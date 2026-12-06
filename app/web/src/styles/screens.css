@@ -322,3 +322,6 @@ tr.mute td{color:var(--muted)}
 .foot .r .in{margin-inline-end:8px}
 @media print{.ent.rb{display:block}}
 .ent.rb h3{font-size:var(--fs-md);margin-block:10px 6px}
+
+/* BUG-18: regional labels in invoice item headers wrap under the English label */
+.inv table.inv-l th.num{white-space:normal}.inv .inv-rg{font-weight:400}
