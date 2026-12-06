@@ -326,3 +326,4 @@ tr.mute td{color:var(--muted)}
 /* BUG-18: regional labels in invoice item headers wrap under the English label */
 .inv table.inv-l th.num{white-space:normal}.inv .inv-rg{font-weight:400}
 .cd.whatif{border-color:var(--warn)}
+.ent.solo{grid-template-columns:minmax(0,1fr)}.ent.ve{grid-template-columns:minmax(0,1fr) 380px}

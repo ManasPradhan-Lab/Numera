@@ -75,6 +75,7 @@ import { ReportBuilder } from './screens/reportbuilder';
 import { Consolidation } from './screens/consolidation';
 import { MyClients, CompanyUsers } from './screens/practice';
 import { Addons } from './screens/addons';
+import { SupplierPortal, VendorScreens } from './screens/vendors';
 import { Integrations } from './screens/integrations';
 import { SplitCompany } from './screens/split';
 import { NewCompany } from './screens/newcompany';
@@ -106,6 +107,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   myclients: c => <MyClients {...c} />,
   companyusers: c => <CompanyUsers {...c} />,
   addons: c => <Addons {...c} />,
+  vendors: c => <VendorScreens {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 
@@ -116,6 +118,7 @@ function App() {
   const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe(false as any));
   useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check(); return () => removeEventListener('hashchange', f); }, []);
   if (route.screen === 'portal' && route.tab) return <CustomerPortal token={route.tab} />;
+  if (route.screen === 'supplier' && route.tab) return <SupplierPortal token={route.tab} />;
   if (me === undefined) return null;
   if ((me as any) === false) return <Login onDone={check} />;
   const signOut = () => fetch('/api/auth/logout', { method: 'POST' }).then(() => setMe(false as any));
