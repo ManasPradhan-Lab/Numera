@@ -388,5 +388,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Pre-filing auditor (AI-09): new screen PF01 gives one verdict before GSTR-1 or 3B (Ready, Review first, Not ready): all GST checks plus each invoice's rate against the rate in force for its HSN, missing IRNs, gaps in invoice numbers, last month's entries made after its GSTR-1, GSTR-2B for credit, and a swing against last month; one-click fixes for item rates and IRNs. 2 new tests: 183 of 183 pass; all 91 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Supplier compliance score (AI-08): new screen SS01 scores each supplier from the imported GSTR-2B (GSTIN valid, bills reported, late, different, rejected in IMS) with the GST credit at risk and the bills behind it; a Payment voucher to a risky supplier now warns and suggests holding back the GST at risk. 1 new test: 184 of 184 pass; all 92 screens open; demo books tie. Phase 1 smart helpers done except bill scanning (AI-01), which needs a paid AI service."
  }
 ]

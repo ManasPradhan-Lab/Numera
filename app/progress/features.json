@@ -2589,7 +2589,24 @@
    "name": "Supplier compliance score",
    "desc": "Scores suppliers on GSTR-1 filing, GSTIN status and past mismatches; warns before paying one whose invoices may not reach 2B",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "gstr2b",
+     "ims_action",
+     "voucher_item"
+    ],
+    "api": [
+     "GET /api/suppliers/scores",
+     "GET /api/suppliers/:id/score"
+    ],
+    "screen": [
+     "supplierscore",
+     "voucher"
+    ],
+    "tests": [
+     "supplierscore"
+    ]
+   }
   },
   {
    "id": "AI-09",

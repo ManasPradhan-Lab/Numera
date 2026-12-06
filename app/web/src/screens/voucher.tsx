@@ -57,6 +57,12 @@ export function Voucher({ tab, toast, go }: Ctx) {
   const kind = (l?: Led) => { const c = l ? gcode(l.group_id) : []; return { bank: c.includes('bank') || c.includes('bod'), cash: c.includes('cash'), party: c.includes('sd') || c.includes('sc') }; };
   const ccByName = useMemo(() => new Map((ccs || []).map(c => [c.name.toLowerCase(), c])), [ccs]);
   const vt = types?.find(t => t.base_type === T.base);
+  // AI-08: before paying a supplier, say if credit on its bills has not reached GSTR-2B.
+  const payees = T.base === 'payment' ? v.lines.map(l => led(l.ledger)).filter(l => l && kind(l).party && gcode(l.group_id).includes('sc')).map(l => l!.id) : [];
+  const [risk, setRisk] = useState<Record<string, any>>({});
+  useEffect(() => { for (const id of payees) if (!(id in risk)) { setRisk(r => ({ ...r, [id]: null }));
+    send('GET', `/api/suppliers/${id}/score`).then(x => setRisk(r => ({ ...r, [id]: x.score }))).catch(() => {}); } }, [payees.join()]);
+  const warnPay = payees.map(id => risk[id]).filter((x: any) => x && (x.atRisk > 0 || x.grade === 'C'));
   const nextNo = v.number || (vt ? vt.prefix + String(vt.next_no).padStart(vt.pad, '0') : '');
 
   // open an existing voucher (from the list on the right, the day book or the ledger report)
@@ -201,6 +207,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
                 <td className="x">{v.lines.length > 2 && !ro && <button className="del" onClick={() => delLine(i)} title="Remove line (Ctrl+Del)">✕</button>}</td></tr>; })}</tbody>
             <tfoot><tr className="tot"><td></td><td>Total</td><td className="num">{f2(tot.d)}</td><td className="num">{f2(tot.c)}</td><td className="cc"></td><td className="nt"></td><td></td></tr></tfoot></table></div>
           <ul className="errs">{errs.map((e, i) => <li key={i}>{e}</li>)}</ul>
+          {warnPay.length > 0 && <ul className="errs mg-w">{warnPay.map((x: any) => <li key={x.id}><b>{x.name}</b>: supplier score {x.score} ({x.grade}).{x.atRisk > 0 ? ` ₹${f2(x.atRisk)} of GST on ${x.atRiskBills.length} bill${x.atRiskBills.length > 1 ? 's' : ''} is not in your GSTR-2B: consider holding back that much until the supplier reports them.` : ` ${x.reasons[0]}.`} <button className="lnk" onClick={() => go('SS01')}>Supplier Scores</button></li>)}</ul>}
           {cancelling != null ? <div className="foot"><span>Reason for cancelling {v.number}:</span><input className="in" style={{ maxWidth: 320 }} autoFocus value={cancelling} onChange={e => setCancelling(e.target.value)} />
             <span className="r"></span><button className="btn" onClick={() => setCancelling(null)}>Keep</button><button className="btn p" onClick={cancelVoucher} disabled={!cancelling.trim()}>Cancel Voucher</button></div>
           : <div className="foot">{!tot.d && !tot.c ? <span className="pill info">Empty</span> : !tot.df ? <span className="pill ok">Balanced</span> : <span className="pill bad">Difference {f2(Math.abs(tot.df))} {tot.df > 0 ? 'Dr' : 'Cr'}</span>}
