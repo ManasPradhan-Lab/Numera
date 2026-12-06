@@ -28,11 +28,12 @@ if grep -q '^DEMO_PASSWORD=$' .env; then
   PW="Numera$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 10)1"
   sed -i '' "s/^DEMO_PASSWORD=$/DEMO_PASSWORD=$PW/" .env
 fi
+if grep -q '^SESSION_SECRET=change-me$' .env; then
+  SS="$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 48)"
+  sed -i '' "s/^SESSION_SECRET=change-me$/SESSION_SECRET=$SS/" .env
+fi
 npm install
 npm run db:migrate
-npm test
+[ "$1" = "--skip-tests" ] || npm test
 npm run progress
-echo
-echo "Numera is starting at http://localhost:4310  (Build Progress: http://localhost:4310/#/progress)"
-echo "Sign in as demo@numera.local with the DEMO_PASSWORD in your .env file"
-npm start
+bash scripts/start-mac.sh
