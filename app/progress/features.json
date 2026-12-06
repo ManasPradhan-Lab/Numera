@@ -198,7 +198,22 @@
    "name": "Cheque printing and post-dated cheques",
    "desc": "Print cheques and track PDCs",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "bank_instrument"
+    ],
+    "api": [
+     "GET /api/bank/pdc",
+     "GET /api/bank/cheque/:lineId"
+    ],
+    "screen": [
+     "banking"
+    ],
+    "tests": [
+     "bank.pdc",
+     "bank.cheque"
+    ]
+   }
   },
   {
    "id": "ACC-09",

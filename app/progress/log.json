@@ -113,5 +113,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Number Series (NS01) and GSTINs and Branches (GS01) built. Numbers restart every financial year; {FY} in a prefix gives the year (SI/26-27/0001); the GST 16-character limit and allowed characters are checked; the next number can only move forward; a format cannot change mid-year once numbers are used. A company can hold several GSTINs (same PAN enforced); a branch takes its GSTIN's state and can have its own invoice series, which its vouchers use automatically. Voucher numbers are now unique per type within a financial year. 4 new tests: 59 of 59 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Post-dated Cheques (PD01) and Cheque Printing (CQ01) built. PDC register lists cheques issued and received that are dated after today, with totals due within 7 days; they stay out of the books and bank balance until their date. Cheque printing fills payee, date boxes (DDMMYYYY), amount in figures and in words in the Indian system (Rupees One Lakh Twenty Five Thousand and Paise Fifty Only) and the A/c Payee crossing on a CTS-2010 leaf (202 x 92 mm); positions can be nudged in mm and saved per bank account. Print buttons in the Cheque Register and PDC list. 2 new tests: 61 of 61 pass."
  }
 ]

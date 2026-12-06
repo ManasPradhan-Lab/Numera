@@ -125,3 +125,11 @@ table.rp small{display:block;color:var(--muted);font-size:var(--fs-xs)}
 .rp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .rp-cards .cd{padding:10px 14px}.rp-cards b{display:block;font-size:var(--fs-kpi);font-variant-numeric:tabular-nums}.rp-cards span{font-size:var(--fs-sm);color:var(--muted)}
 @media print{.top,aside,footer,.tools,.path{display:none!important}body{display:block;overflow:visible}main{padding:0!important;overflow:visible!important}.cd{border:0}}
+/* Cheque printing: positions come from the layout in millimetres */
+.cheque-wrap{padding:16px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:12px;overflow:auto}
+.cheque{position:relative;background:var(--card);border:1px dashed var(--line-strong);font-size:var(--fs-body);color:var(--ink)}
+.cq-date{display:flex}.cq-date span{display:inline-block;text-align:center;font-family:var(--font-mono)}
+.cq-fig{font-family:var(--font-mono);font-weight:600}
+.cq-cross{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);transform:rotate(-20deg);font-size:var(--fs-sm);font-weight:600;padding:0 4px}
+.pad{padding:12px}
+@media print{.no-print,.ph,.rp-cards{display:none!important}.cheque-wrap{padding:0;border:0;background:none;margin:0}.cheque{border:0}}

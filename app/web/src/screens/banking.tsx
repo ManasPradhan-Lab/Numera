@@ -1,4 +1,4 @@
-// BR01 Bank Reconciliation, BS01 Import Statement, CH01 Cheque Register.
+// BR01 Bank Reconciliation, BS01 Import Statement, CH01 Cheque Register, PD01 Post-dated Cheques, CQ01 Cheque Printing.
 import { useEffect, useMemo, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
 import { inr, plain, csv } from '../lib/report';
@@ -129,10 +129,81 @@ export function Cheques({ go }: Ctx) {
         <label className="rp-d"><span>Issued / received</span><select className="in" value={f.dir} onChange={e => setF({ ...f, dir: e.target.value })}><option value="">All</option><option value="issued">Issued</option><option value="received">Received</option></select></label>
         <label className="rp-d"><span>Status</span><select className="in" value={f.status} onChange={e => setF({ ...f, status: e.target.value })}><option value="">All</option><option value="pending">Pending</option><option value="cleared">Cleared</option><option value="cancelled">Cancelled</option></select></label>
         <button className="btn" onClick={() => csv('Cheque register', [['Date', 'Cheque no', 'Cheque date', 'Bank', 'Party', 'Issued/Received', 'Amount', 'Status', 'Bank date'], ...rows.map(c => [ddmmyyyy(c.date), c.cheque_no, ddmmyyyy(c.cheque_date), c.bank, c.party, c.direction, c.amount, c.status, ddmmyyyy(c.bank_date)])])}>Excel (CSV)</button></div></div>
-    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Cheque no.</th><th>Bank</th><th>Party</th><th>Issued / Received</th><th className="num">Amount ₹</th><th>Status</th></tr></thead><tbody>
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Cheque no.</th><th>Bank</th><th>Party</th><th>Issued / Received</th><th className="num">Amount ₹</th><th>Status</th><th></th></tr></thead><tbody>
       {rows.map(c => <tr key={c.id} className="click" onClick={() => openVoucher(c.voucher_id, c.base_type, go)}><td>{ddmmyyyy(c.date)}<small>{c.number}</small></td><td className="code">{c.cheque_no}{c.cheque_date && <small>dated {ddmmyyyy(c.cheque_date)}</small>}</td>
         <td>{c.bank}</td><td>{c.party}</td><td>{c.direction === 'issued' ? 'Issued' : 'Received'}</td><td className="num">{plain(c.amount)}</td>
-        <td><span className={'pill ' + (c.status === 'cleared' ? 'ok' : c.status === 'pending' ? 'warn' : 'bad')}>{c.status[0].toUpperCase() + c.status.slice(1)}</span>{c.bank_date && <small>{ddmmyyyy(c.bank_date)}</small>}</td></tr>)}
-      {data && !rows.length && <tr><td colSpan={7} className="empty">No cheques. Cheque details are entered on the bank line of a payment or receipt.</td></tr>}</tbody></table></div></div>
+        <td><span className={'pill ' + (c.status === 'cleared' ? 'ok' : c.status === 'pending' ? 'warn' : 'bad')}>{c.status[0].toUpperCase() + c.status.slice(1)}</span>{c.bank_date && <small>{ddmmyyyy(c.bank_date)}</small>}</td>
+        <td>{c.direction === 'issued' && c.status !== 'cancelled' && <button className="btn t" onClick={e => { e.stopPropagation(); printCheque(c.id, go); }}>Print</button>}</td></tr>)}
+      {data && !rows.length && <tr><td colSpan={8} className="empty">No cheques. Cheque details are entered on the bank line of a payment or receipt.</td></tr>}</tbody></table></div></div>
+  </>;
+}
+
+export function printCheque(lineId: string, go: Ctx['go']) { sessionStorage.setItem('nm_cheque', lineId); go('CQ01'); }
+
+export function PostDated({ go }: Ctx) {
+  const [dir, setDir] = useState('');
+  const { data } = useLoad<any>('/api/bank/pdc');
+  const rows = (data?.rows || []).filter((r: any) => !dir || r.direction === dir);
+  const t = data?.totals;
+  const due = (d: number) => d <= 0 ? 'Today' : d <= 7 ? `In ${d} day${d > 1 ? 's' : ''}` : `In ${d} days`;
+  return <>
+    <div className="path">Banking › Bank › <b>Post-dated Cheques</b></div>
+    <div className="ph"><div><h1>Post-dated Cheques</h1><p>Cheques dated later than today. They stay out of the books and bank balance until their date.</p></div>
+      <div className="tools rp-bar">
+        <label className="rp-d"><span>Issued / received</span><select className="in" value={dir} onChange={e => setDir(e.target.value)}><option value="">All</option><option value="issued">Issued</option><option value="received">Received</option></select></label>
+        <button className="btn" onClick={() => csv('Post-dated cheques', [['Cheque date', 'Voucher', 'Cheque no', 'Bank', 'Party', 'Issued/Received', 'Amount'], ...rows.map((r: any) => [ddmmyyyy(r.date), r.number, r.cheque_no, r.bank, r.party, r.direction, r.amount])])}>Excel (CSV)</button></div></div>
+    {t && <div className="rp-cards">
+      <div className="cd"><small>Issued, not yet due</small><b>{inr(t.issued)}</b></div>
+      <div className="cd"><small>Issued, due within 7 days</small><b>{inr(t.dueWeekIssued)}</b></div>
+      <div className="cd"><small>Received, not yet due</small><b>{inr(t.received)}</b></div>
+      <div className="cd"><small>Received, due within 7 days</small><b>{inr(t.dueWeekReceived)}</b></div></div>}
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Cheque date</th><th>Due</th><th>Cheque no.</th><th>Bank</th><th>Party</th><th>Issued / Received</th><th className="num">Amount ₹</th><th></th></tr></thead><tbody>
+      {rows.map((r: any) => <tr key={r.id} className="click" onClick={() => openVoucher(r.voucher_id, r.base_type, go)}><td>{ddmmyyyy(r.date)}<small>{r.number}</small></td>
+        <td><span className={'pill ' + (r.days <= 7 ? 'warn' : 'ok')}>{due(r.days)}</span></td><td className="code">{r.cheque_no || '—'}</td><td>{r.bank}</td><td>{r.party}</td>
+        <td>{r.direction === 'issued' ? 'Issued' : 'Received'}</td><td className="num">{plain(r.amount)}</td>
+        <td>{r.direction === 'issued' && <button className="btn t" onClick={e => { e.stopPropagation(); printCheque(r.id, go); }}>Print</button>}</td></tr>)}
+      {data && !rows.length && <tr><td colSpan={8} className="empty">No post-dated cheques. Tick "Post-dated" on a payment or receipt dated later than today.</td></tr>}</tbody></table></div></div>
+  </>;
+}
+
+const mm = (n: number) => n + 'mm';
+export function ChequePrint({ toast, go }: Ctx) {
+  const [id, setId] = useState(() => sessionStorage.getItem('nm_cheque'));
+  const { data: list } = useLoad<any[]>('/api/bank/cheques');
+  const issued = (list || []).filter(c => c.direction === 'issued' && c.status !== 'cancelled');
+  const pickCq = <label className="rp-d"><span>Cheque</span><select className="in" value={id || ''} onChange={e => { sessionStorage.setItem('nm_cheque', e.target.value); setId(e.target.value); }} style={{ width: 300 }}>
+    <option value="">Choose a cheque…</option>{issued.map(c => <option key={c.id} value={c.id}>{c.cheque_no} · {c.party} · {plain(c.amount)}</option>)}</select></label>;
+  const { data, err: error } = useLoad<any>(id ? '/api/bank/cheque/' + id : null);
+  const [lay, setLay] = useState<any>(null);
+  useEffect(() => { if (data) setLay(data.layout); }, [data]);
+  useEffect(() => { const st = document.createElement('style'); st.textContent = '@media print{@page{size:202mm 92mm;margin:0}}'; document.head.appendChild(st); return () => st.remove(); }, []);
+  if (!id) return <><div className="path">Banking › Bank › <b>Cheque Printing</b></div>
+    <div className="ph"><div><h1>Cheque Printing</h1><p>Print the payee, date, amount in figures and in words (Indian system) on the bank's cheque leaf.</p></div><div className="tools rp-bar">{pickCq}</div></div>
+    <div className="cd empty">{list && !issued.length ? 'No cheques issued yet. Enter the cheque number on the bank line of a payment.' : 'Choose a cheque above, or use Print in the Cheque Register.'}</div></>;
+  if (error) return <div className="cd empty">{String(error)}</div>;
+  if (!data || !lay) return <div className="cd empty">Loading…</div>;
+  // Split the words over two lines at the nearest space.
+  const cut = Math.min(data.words.length, 58); const sp = data.words.length > 58 ? data.words.lastIndexOf(' ', cut) : cut;
+  const w1 = data.words.slice(0, sp), w2 = data.words.slice(sp).trim();
+  const nudge = (k: string, ax: 'x' | 'y', d: number) => setLay({ ...lay, [k]: { ...lay[k], [ax]: Math.round((lay[k][ax] + d) * 10) / 10 } });
+  const save = () => send('PUT', `/api/bank/${data.ledger_id}/cheque-layout`, lay).then(() => toast('Layout saved for ' + data.bank)).catch(e => toast(String(e.message || e)));
+  const at = (p: any, extra: any = {}) => ({ position: 'absolute' as const, left: mm(p.x), top: mm(p.y), ...extra });
+  const parts: [string, string][] = [['date', 'Date'], ['payee', 'Payee'], ['words1', 'Amount in words'], ['words2', 'Words line 2'], ['figures', 'Amount in figures']];
+  return <>
+    <div className="path">Banking › Bank › <b>Cheque Printing</b></div>
+    <div className="ph"><div><h1>Cheque {data.instrument_no || ''}</h1><p>{data.bank} · {data.number} · {data.payee}</p></div>
+      <div className="tools rp-bar">{pickCq}<button className="btn" onClick={() => go('CH01')}>Cheque Register</button><button className="btn" onClick={save}>Save Layout</button><button className="btn p" onClick={() => window.print()}>Print Cheque</button></div></div>
+    <div className="cheque-wrap"><div className="cheque" style={{ width: mm(lay.width), height: mm(lay.height) }}>
+      {lay.acPayee && <div className="cq-cross" style={at(lay.acPayeeAt)}>A/c Payee</div>}
+      <div className="cq-date" style={at(lay.date)}>{data.ddmmyyyy.split('').map((d: string, i: number) => <span key={i} style={{ width: mm(lay.date.spacing) }}>{d}</span>)}</div>
+      <div style={at(lay.payee, { width: mm(lay.payee.w) })}>{data.payee}</div>
+      <div style={at(lay.words1, { width: mm(lay.words1.w) })}>{w1}</div>
+      <div style={at(lay.words2, { width: mm(lay.words2.w) })}>{w2}</div>
+      <div className="cq-fig" style={at(lay.figures)}>**{data.figures}/-</div>
+    </div></div>
+    <div className="cd no-print"><div className="pad"><b>Adjust positions (mm from top-left)</b><p className="muted">Moves are saved per bank account with Save Layout. Test on plain paper first.</p>
+      <table className="rp"><tbody>{parts.map(([k, label]) => <tr key={k}><td>{label}</td><td>x {lay[k].x} · y {lay[k].y}</td>
+        <td><button className="btn t" onClick={() => nudge(k, 'x', -1)}>←</button> <button className="btn t" onClick={() => nudge(k, 'x', 1)}>→</button> <button className="btn t" onClick={() => nudge(k, 'y', -1)}>↑</button> <button className="btn t" onClick={() => nudge(k, 'y', 1)}>↓</button></td></tr>)}
+        <tr><td>A/c Payee crossing</td><td colSpan={2}><label><input type="checkbox" checked={!!lay.acPayee} onChange={e => setLay({ ...lay, acPayee: e.target.checked })} /> Print crossing</label></td></tr></tbody></table></div></div>
   </>;
 }

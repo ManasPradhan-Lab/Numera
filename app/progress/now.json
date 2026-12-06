@@ -1,23 +1,23 @@
 {
- "task": "Stage 1: Number series, branches and GSTINs",
+ "task": "Stage 1: Post-dated cheques and cheque printing",
  "stage": "S1",
- "startedAt": "2026-12-06T05:18:00Z",
- "updatedAt": "2026-12-06T06:20:00Z",
+ "startedAt": "2026-12-06T06:20:00Z",
+ "updatedAt": "2026-12-06T06:45:00Z",
  "steps": [
   {
-   "text": "Number series per year with {FY} (NS01)",
+   "text": "Post-dated cheques register, due this week (PD01)",
    "state": "done"
   },
   {
-   "text": "GSTINs and branches, branch series (GS01)",
+   "text": "Cheque printing: CTS layout in mm, amount in words (CQ01)",
    "state": "done"
   },
   {
-   "text": "Tests 59 of 59; progress page, GitHub, your folder",
+   "text": "Tests 61 of 61; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: post-dated cheques register and cheque printing",
+   "text": "Next: multi-currency (foreign currency ledgers, exchange gain/loss)",
    "state": "todo"
   }
  ]

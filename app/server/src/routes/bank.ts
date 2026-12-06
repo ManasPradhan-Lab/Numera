@@ -2,6 +2,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, num, h } from './common.ts';
+import { inWords } from '../lib/words.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -161,5 +162,49 @@ export function registerBank(app: FastifyInstance, db: pg.Pool) {
       join ledger l on l.id = vl.ledger_id left join ledger p on p.id = v.party_ledger_id
       where v.company_id = $1 and bi.mode = 'cheque' and ($2 = '' or vl.ledger_id::text = $2) and v.status <> 'draft'
       order by v.date desc, bi.instrument_no`, [c, str(req.query?.ledger, 40)])).rows;
+  }));
+
+  // ---------- Post-dated cheques ----------
+  app.get('/api/bank/pdc', h(async (req) => {
+    const c = companyOf(req); const t = today();
+    const rows = (await db.query(`
+      select vl.id, v.id voucher_id, vt.base_type, v.number, to_char(v.date,'YYYY-MM-DD') date, l.name bank, coalesce(bi.favouring, p.name) party, bi.instrument_no cheque_no,
+        (vl.dr + vl.cr)::float amount, case when vl.cr > 0 then 'issued' else 'received' end direction, (v.date - $2::date) days
+      from voucher v join voucher_type vt on vt.id = v.voucher_type_id join voucher_line vl on vl.voucher_id = v.id join ledger l on l.id = vl.ledger_id
+      left join bank_instrument bi on bi.voucher_line_id = vl.id left join ledger p on p.id = v.party_ledger_id
+      where v.company_id = $1 and v.status = 'posted' and (v.is_postdated or v.date > $2::date) and v.date >= $2::date
+        and vl.ledger_id in (with recursive g(id) as (select id from account_group where company_id = $1 and code in ('bank','bod') union all select a.id from account_group a join g on a.parent_id = g.id)
+          select id from ledger where group_id in (select id from g))
+      order by v.date`, [c, t])).rows;
+    const sum = (f: (r: any) => boolean) => Math.round(rows.filter(f).reduce((a: number, r: any) => a + r.amount, 0) * 100) / 100;
+    return { today: t, rows, totals: { issued: sum(r => r.direction === 'issued'), received: sum(r => r.direction === 'received'),
+      dueWeekIssued: sum(r => r.direction === 'issued' && r.days <= 7), dueWeekReceived: sum(r => r.direction === 'received' && r.days <= 7) } };
+  }));
+
+  // ---------- Cheque printing ----------
+  // Positions in millimetres from the top-left of a CTS-2010 cheque (202 × 92 mm). Each bank ledger can keep its own adjustments.
+  const DEFAULT_LAYOUT = { width: 202, height: 92, date: { x: 158, y: 8, spacing: 5.0 }, payee: { x: 22, y: 21, w: 150 }, words1: { x: 32, y: 30, w: 140 }, words2: { x: 10, y: 38, w: 130 },
+    figures: { x: 160, y: 37 }, acPayee: true, acPayeeAt: { x: 12, y: 10 }, signLabel: '' };
+  app.get('/api/bank/:id/cheque-layout', h(async (req) => {
+    const c = companyOf(req); const L = await bankLedger(c, req.params.id);
+    return { ...DEFAULT_LAYOUT, ...(L.bank?.cheque || {}) };
+  }));
+  app.put('/api/bank/:id/cheque-layout', h(async (req) => {
+    mustEdit(req); const c = companyOf(req); const L = await bankLedger(c, req.params.id);
+    const lay = req.body || {}; const clean: any = {};
+    for (const k of Object.keys(DEFAULT_LAYOUT) as (keyof typeof DEFAULT_LAYOUT)[]) if (lay[k] !== undefined) clean[k] = lay[k];
+    await db.query(`update ledger set bank = coalesce(bank, '{}'::jsonb) || jsonb_build_object('cheque', $2::jsonb) where id = $1`, [L.id, JSON.stringify(clean)]);
+    return { ...DEFAULT_LAYOUT, ...clean };
+  }));
+  app.get('/api/bank/cheque/:lineId', h(async (req) => {
+    const c = companyOf(req);
+    const r = (await db.query(`select vl.id, vl.ledger_id, vl.cr::float amount, coalesce(bi.instrument_date, v.date) cdate, to_char(coalesce(bi.instrument_date, v.date),'DDMMYYYY') ddmmyyyy,
+        coalesce(bi.favouring, p.name, '') payee, bi.instrument_no, bi.mode, v.number, l.name bank
+      from voucher_line vl join voucher v on v.id = vl.voucher_id left join bank_instrument bi on bi.voucher_line_id = vl.id left join ledger p on p.id = v.party_ledger_id join ledger l on l.id = vl.ledger_id
+      where vl.id = $1 and v.company_id = $2`, [req.params.lineId, c])).rows[0];
+    if (!r) throw new Bad('No such entry', 404);
+    if (!(r.amount > 0)) throw new Bad('Only a payment from the bank (credit side) can be printed as a cheque');
+    const L = await bankLedger(c, r.ledger_id);
+    return { ...r, words: inWords(r.amount), figures: r.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), layout: { ...DEFAULT_LAYOUT, ...(L.bank?.cheque || {}) } };
   }));
 }

@@ -61,3 +61,14 @@ test('bank.cheques: cheque register lists issued and received cheques with statu
   assert.equal(c451.direction, 'issued'); assert.equal(c451.status, 'cleared'); assert.equal(c451.party, 'Shree Logistics');
   assert.equal(r.find((x: any) => x.cheque_no === '112233').direction, 'received');
 });
+
+test('bank.pdc: post-dated cheques are listed until their date and print with the amount in words', async () => {
+  const v = (await S.call('POST', '/api/vouchers', { type: 'payment', date: '2027-01-15', is_postdated: true, lines: [{ ledger_id: id.supp, dr: 125000.5 }, { ledger_id: id.bank, cr: 125000.5, bank: { mode: 'cheque', instrument_no: '000460', favouring: 'Shree Logistics Pvt Ltd' } }] })).body;
+  const p = (await S.call('GET', '/api/bank/pdc')).body;
+  assert.equal(p.rows.length, 1); assert.equal(p.totals.issued, 125000.5);
+  const line = v.lines.find((l: any) => l.cr > 0);
+  const ch = (await S.call('GET', '/api/bank/cheque/' + line.id)).body;
+  assert.equal(ch.words, 'Rupees One Lakh Twenty Five Thousand and Paise Fifty Only'); assert.equal(ch.ddmmyyyy, '15012027'); assert.equal(ch.payee, 'Shree Logistics Pvt Ltd');
+  assert.equal((await S.call('PUT', `/api/bank/${id.bank}/cheque-layout`, { date: { x: 160, y: 9, spacing: 5 } })).status, 200);
+  assert.equal((await S.call('GET', `/api/bank/${id.bank}/cheque-layout`)).body.date.x, 160);
+});
