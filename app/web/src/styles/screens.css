@@ -314,3 +314,11 @@ tr.mute td{color:var(--muted)}
 .ps h3{font-size:var(--fs-body);margin:14px 0 6px}
 /* Printed reports keep their title and period (the toolbar stays off paper); invoices, cheques and labels print without it. */
 @media print{main:not(:has(.inv,.cheque-wrap,.labels)) .ph{display:block!important;margin-bottom:6px}.ph .tools,.ph .rp-bar{display:none!important}}
+/* RB01 report builder: saved list on the left, builder and result on the right; columns as tick chips */
+.ent.rb{grid-template-columns:240px minmax(0,1fr)}
+.rb-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.rb-cols .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:var(--r-sm);padding:3px 9px;font-size:var(--fs-sm);cursor:pointer;background:var(--card)}
+.rb-cols .chip.on{border-color:var(--brand);background:var(--brand-soft)}
+.foot .r .in{margin-inline-end:8px}
+@media print{.ent.rb{display:block}}
+.ent.rb h3{font-size:var(--fs-md);margin-block:10px 6px}
