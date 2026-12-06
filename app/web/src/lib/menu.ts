@@ -10,6 +10,7 @@ export const MODULES: Module[] = [
     { name: 'From Paper', items: [i('AIP1', 'Read Paper Books', 'aitools', 'AIP1')] },
     { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres'), i('FX01', 'Currencies and Rates', 'currencies')] },
     { name: 'Planning', items: [i('BU01', 'Budgets', 'budgets'), i('RE01', 'Recurring and Deferred Entries', 'recurjournals'), i('JB01', 'Job Costing', 'jobcosting')] },
+    { name: 'Fixed Assets', items: [i('FA01', 'Asset Register', 'assets', 'FA01'), i('FAC1', 'Asset Classes', 'assets', 'FAC1'), i('DEP1', 'Depreciation Run', 'assets', 'DEP1'), i('FAS1', 'Fixed Asset Schedule', 'assets', 'FAS1'), i('ITB1', 'Income-tax Depreciation', 'assets', 'ITB1')] },
     { name: 'Period', items: [i('PC01', 'Year-End Close', 'yearend'), i('SPL1', 'Split Company by Year', 'splitcompany'), i('PC02', 'Lock Period', 'lockperiod')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('AIV1', 'Invoice by Typing or Voice', 'aitools', 'AIV1'), i('RI01', 'Recurring Invoices', 'recurring'), i('SR01', 'Sales Return', 'salesreturn'), i('RIN1', 'Rejection In', 'rejectionin'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },

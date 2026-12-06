@@ -1,28 +1,28 @@
 {
- "task": "Phase 3: fixed assets",
+ "task": "Phase 3: report builder and platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T17:45:00Z",
+ "updatedAt": "2026-12-06T18:20:00Z",
  "steps": [
   {
-   "text": "Payroll HR-01 to HR-06 (employees to expense claims)",
+   "text": "Payroll HR-01 to HR-06",
    "state": "done"
   },
   {
-   "text": "Keyboard use on every screen",
-   "state": "done"
-  },
-  {
-   "text": "Fixes from the regression test run (BUG-01 to BUG-10, UX-01/02/09)",
+   "text": "Fixes from the regression test run",
    "state": "done"
   },
   {
    "text": "Asset register (FA-01)",
-   "state": "doing"
+   "state": "done"
   },
   {
    "text": "Depreciation, Companies Act and Income Tax (FA-02)",
-   "state": "todo"
+   "state": "done"
+  },
+  {
+   "text": "Next Phase 3 items (PLT-07 onwards)",
+   "state": "doing"
   }
  ]
 }

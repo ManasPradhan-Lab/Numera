@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto('http://127.0.0.1:4310/');
+await p.fill('input[type=email]', 'demo@numera.local'); await p.fill('input[type=password]', process.env.DEMO_PASSWORD); await p.keyboard.press('Enter'); await p.waitForTimeout(1500);
+const a = () => p.evaluate(() => document.activeElement?.textContent?.slice(0, 40));
+await p.focus('.top .mods button >> text=Accounting'); const out = [await a()];
+await p.keyboard.press('ArrowDown'); await p.waitForTimeout(100); out.push(await a());
+await p.keyboard.press('ArrowDown'); out.push(await a());
+await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100); out.push(await a());
+await p.keyboard.press('Escape'); out.push(await a(), await p.evaluate(() => !!document.querySelector('.dd.o')));
+await p.keyboard.press('ArrowDown'); await p.waitForTimeout(100); await p.keyboard.press('Enter'); await p.waitForTimeout(800); out.push(await p.evaluate(() => location.hash));
+console.log(JSON.stringify(out)); await b.close();

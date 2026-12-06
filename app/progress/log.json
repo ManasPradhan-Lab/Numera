@@ -563,5 +563,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Regression fixes from the full test run: company settings can be changed again on a new database (BUG-01, and the stock error's advice now works, BUG-08); tax invoice print shows supplier and customer addresses with state names, 'Tax payable on reverse charge', Original/Duplicate/Triplicate copies (or all three) and the bank account (BUG-02/03, UX-04); reports print on A4 landscape with their title and wrap to the page, invoices and payslips stay portrait (BUG-04/05); voucher number shown before saving follows the number series (BUG-06); Enter moves from the invoice and order header into the lines (BUG-07); the top menu works with arrow keys (BUG-09); health time is UTC (BUG-10); line boxes visible (UX-01); opening side follows the group (UX-02); F1 shows the keyboard shortcuts (UX-09). 3 new tests: 263 of 263 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "FA-01 Asset register and FA-02 depreciation: asset classes with Schedule II lives and income-tax rates, assets bought from the bank, on credit, linked to a bill or brought in as opening, moves between places and people, sale or scrapping with part-period depreciation and profit or loss; depreciation runs by the day (straight line or WDV) posted as one journal; Fixed Asset Schedule (gross block, depreciation, net block); income-tax block WDV with half rate under 180 days and short-term gain or loss. New screens FA01, FAC1, DEP1, FAS1, ITB1. 3 new tests: 266 of 266 pass."
  }
 ]

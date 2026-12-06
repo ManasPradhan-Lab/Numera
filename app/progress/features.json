@@ -2718,7 +2718,30 @@
    "name": "Asset register",
    "desc": "Assets by location, purchase and disposal",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "asset_class",
+     "asset",
+     "asset_move"
+    ],
+    "api": [
+     "GET /api/assets/classes",
+     "POST /api/assets/classes",
+     "GET /api/assets",
+     "GET /api/assets/:id",
+     "POST /api/assets",
+     "PUT /api/assets/:id",
+     "POST /api/assets/:id/move",
+     "POST /api/assets/:id/dispose"
+    ],
+    "screen": [
+     "assets"
+    ],
+    "tests": [
+     "fa.register",
+     "fa.dispose"
+    ]
+   }
   },
   {
    "id": "FA-02",
@@ -2726,7 +2749,27 @@
    "name": "Depreciation (Companies Act and Income Tax)",
    "desc": "Both rate sets with separate reports",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "depreciation_run",
+     "it_block_opening"
+    ],
+    "api": [
+     "GET /api/assets/depreciation",
+     "POST /api/assets/depreciation",
+     "POST /api/assets/depreciation/:id/cancel",
+     "GET /api/assets/schedule",
+     "GET /api/assets/itblock",
+     "PUT /api/assets/itblock/opening"
+    ],
+    "screen": [
+     "assets"
+    ],
+    "tests": [
+     "fa.depfor",
+     "fa.dispose"
+    ]
+   }
   },
   {
    "id": "PLT-01",
