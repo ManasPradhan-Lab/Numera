@@ -136,7 +136,7 @@ function WipCard({ o, toast, done }: { o: any; toast: (m: string) => void; done:
     {(open || inWip) && <div className="fg">
       <label className="fld"><span>Date</span><input className="in" type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
       {open && inWip && <><label className="fld"><span>Quantity Made</span><input className="in num" inputMode="decimal" placeholder={String(o.pending)} value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>
-        <label className="fld"><span>Labour, Overheads ₹</span><input className="in num" inputMode="decimal" value={f.extra} onChange={e => setF({ ...f, extra: e.target.value })} /></label></>}
+        <label className="fld"><span>Labour, Overheads ₹</span><input className="in num" inputMode="decimal" value={f.extra} onChange={e => setF({ ...f, extra: e.target.value })} aria-describedby="extra-note" /><small id="extra-note" className="note">Adds to the cost of the goods made (AS-2 conversion cost). It books no expense: enter wages, power and other costs as usual, and absorb only what has actually been spent.</small></label></>}
     </div>}
     {err && <ul className="errs"><li>{err}</li></ul>}
     <div className="foot"><span className="r"></span>
