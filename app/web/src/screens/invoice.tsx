@@ -24,7 +24,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const { data: godowns } = useLoad<any[]>('/api/godowns');
   const { data: ref } = useLoad<any>('/api/reference');
   const { data: list, reload } = useLoad<any[]>('/api/invoices?kind=' + kind);
-  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, tx: '' });
+  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false, tx: '' });
   const { data: natures } = useLoad<any[]>('/api/tds/natures');
   const [lines, setLines] = useState<L[]>([blank(), blank()]);
   const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
@@ -35,7 +35,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   // Opened with "Change" from the printed invoice: load it as entered.
   useEffect(() => { const id = sessionStorage.getItem(EDIT_KEY); if (!id) return; sessionStorage.removeItem(EDIT_KEY);
     send('GET', `/api/invoices/${id}/edit`).then((v: any) => { if (v.kind !== kind) return; setEditing({ id: v.id, number: v.number });
-      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' });
+      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, low: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' });
       setLines([...v.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '',
         from_doc_id: l.from_doc_id || undefined, from_line_no: l.from_line_no || undefined, from: l.from_number || undefined })), blank()]);
       setCharges((v.doc?.charges || []).map((x: any) => ({ ledger: x.name, amount: String(x.taxable), gst: String(x.gst_rate), to_stock: !!x.to_stock, by: x.by || 'value' }))); }).catch((e: any) => setErr(e.message)); }, []);
@@ -45,7 +45,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const chLedgers = useMemo(() => (ledgers || []).filter(l => l.is_active && (S ? ['I', 'E'] : ['E']).includes(l.nature)), [ledgers, S]);
   const chBy = (n: string) => chLedgers.find(l => l.name.toLowerCase() === n.trim().toLowerCase());
   usePricing(S ? 'sales' : 'purchase', editing ? undefined : P?.id, h.date, lines, setLines, itemBy);
-  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, [S ? 'tcs' : 'tds']: h.tx || undefined,
+  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined,
     lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined, serials: l.serials || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })),
     charges: charges.filter(x => x.ledger || x.amount).map(x => ({ ledger_id: chBy(x.ledger)?.id, amount: Number(x.amount), gst_rate: x.gst === '' ? null : Number(x.gst), to_stock: !S && x.to_stock, by: x.by })) });
@@ -60,7 +60,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const save = async (print: boolean) => {
     try { const r = await send(editing ? 'PUT' : 'POST', editing ? '/api/invoices/' + editing.id : '/api/invoices', body()); toast(`${r.number} ${editing ? 'changed' : 'saved'} · ₹${f2(r.total)}${r.warning ? ' · ' + r.warning : ''}`); reload(); setEditing(null);
-      setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, tx: '' }); setPv(null); setErr('');
+      setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false, tx: '' }); setPv(null); setErr('');
       if (print) openInvoicePrint(r.id, go); } catch (e: any) { setErr(e.message); }
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
@@ -82,7 +82,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
           </div></div>
         {editing ? <div className="cd"><div className="foot"><span className="pill warn">Changing {editing.number}: the number stays; books, bill and stock are redone when you save</span><span className="r"></span>
-          <button className="btn" onClick={() => { setEditing(null); setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false }); }}>Stop Changing</button></div></div>
+          <button className="btn" onClick={() => { setEditing(null); setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false }); }}>Stop Changing</button></div></div>
           : <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} />}
         <div className="cd"><h2>Items</h2>
           <div className="fg"><ScanBox onItem={addScanned(setLines)} /></div>
@@ -113,6 +113,8 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
           <div className="foot"><span className="note">Freight, packing, insurance on this {S ? 'invoice' : 'bill'}: taxed at the rate of the main goods unless you give one.{!S && ' Tick Add to put it into the cost of the goods.'}</span><span className="r"></span><button className="btn" onClick={() => setCharges([...charges, blankCh()])}>Add Charge</button></div>
           {err && <ul className="errs"><li>{err}</li></ul>}
           {/credit limit/.test(err) && <label className="chkl"><input type="checkbox" checked={h.over} onChange={e => setH({ ...h, over: e.target.checked })} />Allow over limit (owner only)</label>}
+          {S && pv?.margin?.length > 0 && <ul className="errs mg-w">{pv.margin.map((m: any) => <li key={m.item_id}><b>{m.name}</b>: selling at ₹{f2(m.sell)} a {m.uqc} against cost ₹{f2(m.cost)}{m.level === 'below_cost' ? `, below cost: loss ₹${f2(m.loss)}` : `, margin ${m.margin}% against the minimum ${m.min}%`}</li>)}</ul>}
+          {/below cost or minimum margin/i.test(err) && <label className="chkl"><input type="checkbox" checked={h.low} onChange={e => setH({ ...h, low: e.target.checked })} />Allow below margin (owner only)</label>}
           {/price list/.test(err) && <label className="chkl"><input type="checkbox" checked={h.below} onChange={e => setH({ ...h, below: e.target.checked })} />Allow below price list (owner only)</label>}
           <div className="foot">{t ? <span className="pill ok">Total ₹{f2(t.total)}</span> : <span className="pill info">Pick the {S ? 'customer' : 'supplier'} and items</span>}<span className="r"></span>
             <button className="btn" onClick={() => save(false)} disabled={!pv}>Save · Ctrl+S</button><button className="btn p" onClick={() => save(true)} disabled={!pv}>Save and Print</button></div>

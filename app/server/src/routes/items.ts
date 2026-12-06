@@ -5,6 +5,7 @@ import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const numOrNull = (v: unknown, what: string) => { if (v === '' || v == null) return null; const n = Number(v); if (!Number.isFinite(n) || n < 0) throw new Bad(what + ' must be a positive number'); return n; };
+const marginOrNull = (v: unknown) => { if (v === '' || v == null) return null; const n = Number(v); if (!Number.isFinite(n) || n < 0 || n >= 100) throw new Bad('Minimum margin must be from 0 to 99%'); return Math.round(n * 100) / 100; };
 
 /** GST rate of an item on a date (latest rate valid on or before it). */
 export async function itemRate(db: pg.Pool | pg.PoolClient, itemId: string, d: string) {
@@ -39,7 +40,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
   // ---------- items ----------
   app.get('/api/items', h(async (req) => {
     const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : new Date().toLocaleDateString('en-CA');
-    return (await db.query(`select i.id, i.code, i.name, i.is_service, i.uqc, i.hsn, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty, i.supplier_id, i.warranty_months,
+    return (await db.query(`select i.id, i.code, i.name, i.is_service, i.uqc, i.hsn, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty, i.min_margin::float min_margin, i.supplier_id, i.warranty_months,
         i.valuation_method, i.batches_on, i.serials_on, i.itc_type, i.rcm, i.is_active, i.group_id, g.name group_name,
         (select gst_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) gst_rate,
         (select cess_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) cess_rate,
@@ -59,7 +60,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
   }));
   app.get('/api/items/:id', h(async (req) => {
     const c = companyOf(req);
-    const it = (await db.query('select i.*, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty from item i where i.id = $1 and i.company_id = $2', [req.params.id, c])).rows[0];
+    const it = (await db.query('select i.*, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty, i.min_margin::float min_margin from item i where i.id = $1 and i.company_id = $2', [req.params.id, c])).rows[0];
     if (!it) throw new Bad('No such item', 404);
     it.taxes = (await db.query(`select to_char(valid_from,'YYYY-MM-DD') valid_from, gst_rate::float gst_rate, cess_rate::float cess_rate from item_tax where item_id = $1 order by valid_from`, [it.id])).rows;
     it.units = (await db.query(`select uqc, factor::float factor, barcode from item_unit where item_id = $1 order by factor`, [it.id])).rows;
@@ -83,7 +84,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
     if (group_id && !(await db.query('select 1 from item_group where id = $1 and company_id = $2', [group_id, c])).rowCount) throw new Bad('Choose an item group of this company');
     const vm = ['fifo', 'weighted_average', 'last_purchase', 'standard'].includes(b?.valuation_method) ? b.valuation_method : 'weighted_average';
     return { name, code: str(b?.code, 40) || null, is_service, hsn, uqc, group_id, valuation_method: vm,
-      sale_rate: numOrNull(b?.sale_rate, 'Sale rate'), purchase_rate: numOrNull(b?.purchase_rate, 'Purchase rate'), reorder_level: numOrNull(b?.reorder_level, 'Reorder level'), reorder_qty: numOrNull(b?.reorder_qty, 'Reorder quantity'), warranty_months: b?.warranty_months === '' || b?.warranty_months == null ? null : Math.max(0, Math.min(240, Math.round(+b.warranty_months) || 0)),
+      sale_rate: numOrNull(b?.sale_rate, 'Sale rate'), purchase_rate: numOrNull(b?.purchase_rate, 'Purchase rate'), reorder_level: numOrNull(b?.reorder_level, 'Reorder level'), reorder_qty: numOrNull(b?.reorder_qty, 'Reorder quantity'), min_margin: marginOrNull(b?.min_margin), warranty_months: b?.warranty_months === '' || b?.warranty_months == null ? null : Math.max(0, Math.min(240, Math.round(+b.warranty_months) || 0)),
       supplier_id: b?.supplier_id ? await supplierOf(c, b.supplier_id) : null,
       batches_on: !is_service && !!b?.batches_on, serials_on: !is_service && !!b?.serials_on, is_active: b?.is_active !== false,
       rcm: !!b?.rcm,

@@ -47,6 +47,7 @@ import { registerExports } from './routes/exports.ts';
 import { registerHsn } from './routes/hsn.ts';
 import { registerBlocked } from './routes/blocked.ts';
 import { registerRadar } from './routes/radar.ts';
+import { registerMargin } from './routes/margin.ts';
 import { registerPrices } from './routes/prices.ts';
 import pg from 'pg';
 import { join } from 'node:path';
@@ -62,7 +63,7 @@ export function buildApp(opts: { logger?: boolean; scheduler?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); registerSettings(app, db); registerCollections(app, db); registerManufacturing(app, db); registerGst(app, db); registerGstExport(app, db); registerGstChecks(app, db); registerComposition(app, db); registerQrmp(app, db); registerIms(app, db); registerEinvoice(app, db); registerEwaybill(app, db); registerGstr9(app, db); registerNotices(app, db); registerTds(app, db); registerTdsReturn(app, db); registerCompliance(app, db); registerAlerts(app, db); registerSearch(app, db); registerViews(app, db); registerDashboard(app, db); registerImports(app, db); registerBackups(app, db, { scheduler: opts.scheduler }); registerExports(app, db); registerHsn(app, db); registerBlocked(app, db); registerRadar(app, db); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); registerSettings(app, db); registerCollections(app, db); registerManufacturing(app, db); registerGst(app, db); registerGstExport(app, db); registerGstChecks(app, db); registerComposition(app, db); registerQrmp(app, db); registerIms(app, db); registerEinvoice(app, db); registerEwaybill(app, db); registerGstr9(app, db); registerNotices(app, db); registerTds(app, db); registerTdsReturn(app, db); registerCompliance(app, db); registerAlerts(app, db); registerSearch(app, db); registerViews(app, db); registerDashboard(app, db); registerImports(app, db); registerBackups(app, db, { scheduler: opts.scheduler }); registerExports(app, db); registerHsn(app, db); registerBlocked(app, db); registerRadar(app, db); registerMargin(app, db); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

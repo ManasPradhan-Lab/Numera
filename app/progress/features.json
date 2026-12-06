@@ -2662,7 +2662,24 @@
    "name": "Margin guard",
    "desc": "Warns at billing when price, discount or scheme takes a sale below cost or minimum margin",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "item.min_margin",
+     "stock_move"
+    ],
+    "api": [
+     "POST /api/invoices/preview",
+     "GET /api/margin/report"
+    ],
+    "screen": [
+     "invoice",
+     "marginguard",
+     "items"
+    ],
+    "tests": [
+     "margin"
+    ]
+   }
   },
   {
    "id": "AI-14",

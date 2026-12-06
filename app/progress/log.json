@@ -373,5 +373,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Compliance radar (AI-12): new screen RD01 warns before limits are crossed: e-invoicing ₹5 crore, 30-day IRP rule, invoices waiting for an IRN, TDS on goods, tax audit, composition ceiling, each supplier's TDS limit, MSME bills nearing 45 days and e-way bills about to expire; warnings also in the bell. New settings for last year's turnover. 1 new test: 177 of 177 pass; all 89 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Margin guard (AI-13): the Sales Invoice now warns while it is made when an item, after discount and free goods, sells below its cost on that day or below the minimum margin (per item or company default); the company can choose warn, block (owner can allow) or allow. New report MG01 lists such sales with the amount sold under cost. 2 new tests: 179 of 179 pass; all 90 screens open; demo books tie."
  }
 ]

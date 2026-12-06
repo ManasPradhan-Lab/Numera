@@ -249,3 +249,4 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 .rd-m i.warn{background:var(--warn)}.rd-m i.bad{background:var(--bad)}
 .rd-m em{position:absolute;inset-block:-2px;inset-inline-start:80%;width:2px;background:var(--muted)}
 .rd-m span{position:absolute;top:10px;inset-inline-start:0;font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums}
+.mg-w{color:var(--warn)}
