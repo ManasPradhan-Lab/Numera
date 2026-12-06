@@ -31,7 +31,7 @@ export const MODULES: Module[] = [
     { name: 'Documents', items: [i('EI01', 'e-Invoice', 'einvoice'), i('EW01', 'e-Way Bill', 'ewaybill')] },
     { name: 'Compliance', items: [i('CAL1', 'Compliance Calendar', 'compliance'), i('RD01', 'Compliance Radar', 'radar'), i('NT01', 'GST Notices', 'notices')] },
     { name: 'Other Tax', items: [i('TD01', 'TDS and TCS', 'tds')] }] },
-  { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees'), i('AT01', 'Attendance'), i('PY01', 'Run Payroll')] }] },
+  { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees', 'hr', 'EM01'), i('AT01', 'Attendance', 'hr', 'AT01'), i('LV01', 'Leave', 'hr', 'LV01'), i('PY01', 'Run Payroll')] }] },
   { name: 'Reports', groups: [
     { name: 'Ask', items: [i('ASK1', 'Ask Your Books', 'aitools', 'ASK1')] },
     { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport'), i('EX01', 'Exceptions', 'exceptions'), i('ANM1', 'Unusual Entries', 'insights', 'ANM1'), i('FG01', 'Fraud and Mistake Guard', 'insights', 'FG01')] },

@@ -2531,7 +2531,31 @@
    "name": "Employees, attendance and leave",
    "desc": "Employee master, attendance, leave",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "employee",
+     "holiday",
+     "leave_type",
+     "leave_opening",
+     "leave_request",
+     "attendance"
+    ],
+    "api": [
+     "GET /api/hr/employees",
+     "POST /api/hr/employees",
+     "GET /api/hr/attendance",
+     "POST /api/hr/attendance/bulk",
+     "POST /api/hr/leaves",
+     "POST /api/hr/leaves/:id/:action",
+     "GET /api/hr/leave-balance/:employee"
+    ],
+    "screen": [
+     "hr"
+    ],
+    "tests": [
+     "hr"
+    ]
+   }
   },
   {
    "id": "HR-02",

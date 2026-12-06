@@ -89,7 +89,7 @@ export function registerHr(app: FastifyInstance, db: pg.Pool) {
     const x: any = { name: str(b.name, 120), code: str(b.code, 20).toUpperCase(), gender: ['male', 'female', 'other'].includes(b.gender) ? b.gender : null,
       dob: isDate(b.dob) ? b.dob : null, doj: isDate(b.doj) ? b.doj : null, dol: isDate(b.dol) ? b.dol : null, department: str(b.department, 80) || null, designation: str(b.designation, 80) || null,
       branch_id: b.branch_id || null, manager_id: b.manager_id || null, user_id: b.user_id || null, email: str(b.email, 120) || null, phone: str(b.phone, 20) || null,
-      pan: str(b.pan, 10).toUpperCase() || null, aadhaar_last4: str(b.aadhaar_last4, 4) || null, uan: str(b.uan, 12) || null, esic_no: str(b.esic_no, 17) || null,
+      pan: str(b.pan, 10).toUpperCase() || null, aadhaar_last4: String(b.aadhaar_last4 ?? '').replace(/\s/g, '') || null, uan: str(b.uan, 12) || null, esic_no: str(b.esic_no, 17) || null,
       pf_on: b.pf_on !== false, esi_on: b.esi_on !== false, pt_state: /^\d{2}$/.test(String(b.pt_state)) ? b.pt_state : null,
       bank: { acno: str(b.bank?.acno, 20) || null, ifsc: str(b.bank?.ifsc, 11).toUpperCase() || null, name: str(b.bank?.name, 80) || null },
       weekly_off: Array.isArray(b.weekly_off) ? [...new Set(b.weekly_off.map(Number).filter((n: number) => n >= 0 && n <= 6))] : [0], cost_centre_id: b.cost_centre_id || null, note: str(b.note, 300) || null };

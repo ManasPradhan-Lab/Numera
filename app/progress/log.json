@@ -107,7 +107,7 @@
  {
   "date": "2026-12-06",
   "stage": "S1",
-  "text": "Exceptions and Data Checks (EX01) built: cash going negative on any day, cash payments above ₹10,000 to one person in a day (40A(3)), cash received ₹2 lakh or more (269ST), registered parties without GSTIN or state, customers in credit and suppliers in debit, gaps in numbering, possible duplicates, journals without narration, drafts, opening difference. Each finding opens the ledger or voucher to fix. 1 new test: 55 of 55 pass."
+  "text": "Exceptions and Data Checks (EX01) built: cash going negative on any day, cash payments above \u20b910,000 to one person in a day (40A(3)), cash received \u20b92 lakh or more (269ST), registered parties without GSTIN or state, customers in credit and suppliers in debit, gaps in numbering, possible duplicates, journals without narration, drafts, opening difference. Each finding opens the ledger or voucher to fix. 1 new test: 55 of 55 pass."
  },
  {
   "date": "2026-12-06",
@@ -167,7 +167,7 @@
  {
   "date": "2026-12-06",
   "stage": "S2",
-  "text": "Quotation (QT01), Sales Order (SO01), Delivery Challan (DC01), Purchase Order with owner approval above a limit (PO01), Goods Receipt Note (GR02) and a document view/print (OV01). Each document pulls pending lines from the one before (quotation → order → challan → invoice; order → GRN → bill) with pending quantity tracked per line; challans and GRNs move stock and the invoice/bill does not move it again; GRN stock is revalued to the bill rate. Customer credit limit checked on challans and invoices (block, warn or off; owner can override). Rule notes SAL-01, SAL-02, SAL-08, PUR-01, PUR-02 for the CA panel. 3 new tests: 79 of 79 pass; all 52 screens open; books tie."
+  "text": "Quotation (QT01), Sales Order (SO01), Delivery Challan (DC01), Purchase Order with owner approval above a limit (PO01), Goods Receipt Note (GR02) and a document view/print (OV01). Each document pulls pending lines from the one before (quotation \u2192 order \u2192 challan \u2192 invoice; order \u2192 GRN \u2192 bill) with pending quantity tracked per line; challans and GRNs move stock and the invoice/bill does not move it again; GRN stock is revalued to the bill rate. Customer credit limit checked on challans and invoices (block, warn or off; owner can override). Rule notes SAL-01, SAL-02, SAL-08, PUR-01, PUR-02 for the CA panel. 3 new tests: 79 of 79 pass; all 52 screens open; books tie."
  },
  {
   "date": "2026-12-06",
@@ -212,7 +212,7 @@
  {
   "date": "2026-12-06",
   "stage": "S2",
-  "text": "Stock ageing (SA02) and stock movement (MV01) (INV-15): closing stock aged from the latest receipts into 0-30 … over 180 days; movement for a period with turns, days of cover, last sale and Fast/Medium/Slow/Non-moving class; Excel export. 2 new tests: 103 of 103 pass; 65 screens open; demo books tie."
+  "text": "Stock ageing (SA02) and stock movement (MV01) (INV-15): closing stock aged from the latest receipts into 0-30 \u2026 over 180 days; movement for a period with turns, days of cover, last sale and Fast/Medium/Slow/Non-moving class; Excel export. 2 new tests: 103 of 103 pass; 65 screens open; demo books tie."
  },
  {
   "date": "2026-12-06",
@@ -297,7 +297,7 @@
  {
   "date": "2026-12-06",
   "stage": "S3",
-  "text": "e-Way bill practice mode (GST-17, GST-18): EW01 lists invoices and delivery challans above the limit (CO01, default ₹50,000), builds Part A and B in the portal layout and checks them (addresses, PIN, HSN, distance, vehicle format, transporter ID); practice EWB number with validity of a day per 200 km (20 km over-dimensional) to midnight IST; vehicle changes with reason keep validity; extension only within 8 hours of expiry; cancel within 24 hours; invoice and challan locked while active. 4 new tests: 147 of 147 pass; all 82 screens open; demo books tie."
+  "text": "e-Way bill practice mode (GST-17, GST-18): EW01 lists invoices and delivery challans above the limit (CO01, default \u20b950,000), builds Part A and B in the portal layout and checks them (addresses, PIN, HSN, distance, vehicle format, transporter ID); practice EWB number with validity of a day per 200 km (20 km over-dimensional) to midnight IST; vehicle changes with reason keep validity; extension only within 8 hours of expiry; cancel within 24 hours; invoice and challan locked while active. 4 new tests: 147 of 147 pass; all 82 screens open; demo books tie."
  },
  {
   "date": "2026-12-06",
@@ -312,7 +312,7 @@
  {
   "date": "2026-12-06",
   "stage": "S3",
-  "text": "TDS and TCS under the Income-tax Act 2025 (TDS-01, 02, 04, 05, 06): TDS nature on supplier ledgers, worked out on purchase bills on the value before GST with 2026-27 rates and payment codes; per-bill and yearly limits per party with catch-up; 0.1% on goods above ₹50 lakh when switched on; 20% without PAN; lower deduction certificates with their amount; TCS on scrap, timber, minerals, liquor, tendu and motor vehicles on sales invoices, printed on the invoice. TD01 register, party limits and certificates. 5 new tests: 157 of 157 pass; all 84 screens open; demo books tie."
+  "text": "TDS and TCS under the Income-tax Act 2025 (TDS-01, 02, 04, 05, 06): TDS nature on supplier ledgers, worked out on purchase bills on the value before GST with 2026-27 rates and payment codes; per-bill and yearly limits per party with catch-up; 0.1% on goods above \u20b950 lakh when switched on; 20% without PAN; lower deduction certificates with their amount; TCS on scrap, timber, minerals, liquor, tendu and motor vehicles on sales invoices, printed on the invoice. TD01 register, party limits and certificates. 5 new tests: 157 of 157 pass; all 84 screens open; demo books tie."
  },
  {
   "date": "2026-12-06",
@@ -372,7 +372,7 @@
  {
   "date": "2026-12-06",
   "stage": "S4",
-  "text": "Compliance radar (AI-12): new screen RD01 warns before limits are crossed: e-invoicing ₹5 crore, 30-day IRP rule, invoices waiting for an IRN, TDS on goods, tax audit, composition ceiling, each supplier's TDS limit, MSME bills nearing 45 days and e-way bills about to expire; warnings also in the bell. New settings for last year's turnover. 1 new test: 177 of 177 pass; all 89 screens open; demo books tie."
+  "text": "Compliance radar (AI-12): new screen RD01 warns before limits are crossed: e-invoicing \u20b95 crore, 30-day IRP rule, invoices waiting for an IRN, TDS on goods, tax audit, composition ceiling, each supplier's TDS limit, MSME bills nearing 45 days and e-way bills about to expire; warnings also in the bell. New settings for last year's turnover. 1 new test: 177 of 177 pass; all 89 screens open; demo books tie."
  },
  {
   "date": "2026-12-06",
@@ -397,7 +397,7 @@
  {
   "date": "2026-12-06",
   "stage": "S4",
-  "text": "Interest on overdue amounts (ACC-09): new screen IN01 works out interest on customers' overdue bills (party rate or company rate, grace days) and interest owed to micro and small suppliers paid late (3 × RBI bank rate, compounded monthly, MSMED s.16), bill by bill, and posts it as a journal in one click. 3 new tests: 187 of 187 pass; all 93 screens open; demo books tie."
+  "text": "Interest on overdue amounts (ACC-09): new screen IN01 works out interest on customers' overdue bills (party rate or company rate, grace days) and interest owed to micro and small suppliers paid late (3 \u00d7 RBI bank rate, compounded monthly, MSMED s.16), bill by bill, and posts it as a journal in one click. 3 new tests: 187 of 187 pass; all 93 screens open; demo books tie."
  },
  {
   "date": "2026-12-06",
@@ -528,5 +528,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Desktop edition (EDN-03/04/05): a Windows and Mac app with its own database, so the books stay on your computer and work without internet; first-start setup of owner and business; one computer can serve the rest of the office over the office network (other networks refused); optional encrypted cloud copy that the online service cannot read, with restore on a new computer. Installers are built on GitHub on request; the app was packaged and started here. New screens DSK1 This Computer and SYN1 Desktop Sync Keys. 5 new tests: 242 of 242 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Phase 3 started with payroll. HR-01 Employees, attendance and leave: employee master with PAN/UAN/ESIC checks and only the last 4 Aadhaar digits kept; holidays; monthly attendance grid that fills weekly offs, holidays and leave by itself and works out paid days and loss of pay for payroll; leave types, balances by April-March year, requests and manager approval (nobody approves their own). New screens EM01, AT01, LV01. Also: menu items for features not built yet are now greyed out, and Numera runs on Manas's Mac at localhost:4310. 4 new tests: 246 of 246 pass; all screens open; demo books tie."
  }
 ]

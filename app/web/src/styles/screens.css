@@ -284,3 +284,14 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 /* Desktop (desktop.tsx) */
 .kv dd.bad{color:var(--bad)}
 .kv dd.code{font-family:var(--font-mono);word-break:break-all}
+/* HR-01 attendance grid */
+.hr-dow{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;min-height:var(--h-ctl);font-size:var(--fs-md)}
+.hr-dow label{display:inline-flex;gap:4px;align-items:center}
+.hr-att th,.hr-att td.c,.hr-att td.na{padding:2px 1px;text-align:center;min-width:26px}
+.hr-att th small{display:block;color:var(--muted);font-weight:500}
+.hr-att th.ho{color:var(--warn)}
+.hr-att td.c button{width:100%;border:0;background:none;cursor:pointer;font:600 var(--fs-xs) var(--font-mono);padding:4px 0;border-radius:var(--r-sm)}
+.hr-att td.P button{color:var(--ok)}.hr-att td.A button{background:var(--bad-s);color:var(--bad)}.hr-att td.H button,.hr-att td.L button{background:var(--warn-s);color:var(--warn)}
+.hr-att td.WO button,.hr-att td.HO button{color:var(--muted);background:var(--soft)}.hr-att td.blank button{color:var(--line-strong)}
+.hr-att td.auto button{font-weight:500}.hr-att td.na{background:var(--soft)}
+.hr-hol{margin-top:8px}

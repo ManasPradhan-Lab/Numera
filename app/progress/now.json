@@ -1,19 +1,23 @@
 {
- "task": "Phase 2",
+ "task": "Phase 3: payroll",
  "stage": "S4",
- "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T15:14:31Z",
+ "startedAt": "2026-12-06T15:30:00Z",
+ "updatedAt": "2026-12-06T16:05:00Z",
  "steps": [
   {
-   "text": "AI helpers (AI-01/02/03/04/14/15/19)",
+   "text": "Numera running on Manas's Mac (localhost:4310)",
    "state": "done"
   },
   {
-   "text": "Desktop edition: local data, office server, optional cloud copy (EDN-03/04/05)",
+   "text": "Unbuilt menu items greyed out",
    "state": "done"
   },
   {
-   "text": "Windows and Mac installers built on GitHub",
+   "text": "Employees, attendance and leave (HR-01)",
+   "state": "done"
+  },
+  {
+   "text": "Salary structures and payroll run (HR-02)",
    "state": "doing"
   }
  ]

@@ -3,8 +3,10 @@
 # Run from the app folder:   bash scripts/start-mac.sh
 set -e
 cd "$(dirname "$0")/.."
-export PATH="$(brew --prefix postgresql@16)/bin:$(brew --prefix node@22 2>/dev/null || echo /usr/local)/bin:$PATH"
-brew services start postgresql@16 >/dev/null 2>&1 || true
+# Use whichever PostgreSQL (16 or newer) is already running; start Homebrew's only if none answers.
+if ! (pg_isready -q 2>/dev/null || nc -z localhost 5432 2>/dev/null); then
+  for v in 17 16; do brew list postgresql@$v >/dev/null 2>&1 && { brew services start postgresql@$v >/dev/null 2>&1; sleep 3; break; }; done
+fi
 pkill -f "tsx server/src/index.ts" 2>/dev/null || true
 npx vite build >/dev/null
 nohup npx tsx server/src/index.ts > numera-server.log 2>&1 &
