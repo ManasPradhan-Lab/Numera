@@ -25,7 +25,7 @@ export function Projects({ toast, go }: Ctx) {
   const itemId = (n: string) => items?.find(l => l.name.toLowerCase() === n.trim().toLowerCase())?.id;
   const both = () => { reload(); reP(); };
   const run = async (fn: () => Promise<any>, msg: string) => { try { await fn(); toast(msg); setErr(''); both(); } catch (e: any) { setErr(e.message); toast(e.message); } };
-  const saveP = () => run(async () => { const r = await send('POST', '/api/projects', { ...ed, customer_ledger_id: ed.customer ? ledId(ed.customer) || 'x' : null, item_id: ed.item ? itemId(ed.item) || 'x' : null }); setEd(null); setSel(r.id); }, 'Project saved');
+  const saveP = () => run(async () => { const r = await send('POST', '/api/projects', { ...ed, customer_ledger_id: ed.customer ? ledId(ed.customer) || 'x' : null, item_id: ed.item ? itemId(ed.item) || 'x' : null }); setEd(null); setSel(r.id); if (r.warning) setTimeout(() => toast(r.warning), 1600); }, 'Project saved');
   const saveT = () => run(async () => { await send('POST', `/api/projects/${sel}/tasks`, task); setTask(null); }, 'Task saved');
   const setStatus = (t: any, status: string) => run(() => send('POST', `/api/projects/${sel}/tasks`, { ...t, status }), 'Task updated');
   const preview = async () => { try { setBill(await send('GET' as any, `/api/projects/${sel}/to-bill?upto=${today()}`)); } catch (e: any) { toast(e.message); } };

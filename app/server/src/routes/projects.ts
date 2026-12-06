@@ -101,7 +101,10 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
       r = (await db.query(`insert into project (company_id, name, customer_ledger_id, billing, item_id, hourly_rate, retainer_amount, budget_hours, starts_on, ends_on, status, notes, cost_centre_id)
         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`, [c, ...vals, cc])).rows[0];
     }
-    await audit(db, req, 'project', r.id, b.id ? 'update' : 'insert', null, { name, billing }); return proj(c, r.id);
+    await audit(db, req, 'project', r.id, b.id ? 'update' : 'insert', null, { name, billing });
+    // UX-20: a retainer and a recurring invoice schedule for the same customer would bill twice.
+    const dup = billing === 'retainer' && cust ? (await db.query(`select name from recurring_invoice where company_id = $1 and party_ledger_id = $2 and status = 'active' limit 1`, [c, cust])).rows[0] : null;
+    return { ...(await proj(c, r.id)), warning: dup ? `This customer also has the recurring invoice schedule "${dup.name}": check you are not billing twice` : null };
   }));
 
   // ---------- tasks ----------

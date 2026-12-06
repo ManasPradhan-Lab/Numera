@@ -114,10 +114,10 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   return <>
     <div className="top">
       <button className="hb" aria-label="Menu" onClick={e => { e.stopPropagation(); setMenuOpen(o => !o); }}><Icon k="menu" /></button>
-      <div className="brand">{LOGO}<button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); if (cos.length > 1) setCoOpen(!coOpen); }}><b>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · powered by Numera' : 'powered by Numera'}</small></button>
+      <div className="brand">{LOGO}<button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); setCoOpen(!coOpen); }}><b>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · powered by Numera' : 'powered by Numera'}</small></button>
         {coOpen && <div className="co-dd" role="menu"><div className="dh">Select Company</div>{cos.map(c => <button key={c.id} className={c.id === company?.id ? 'on' : ''}
           onClick={() => { setCoOpen(false); if (c.id !== company?.id) send('POST', '/api/session/company', { company_id: c.id }).then(() => { location.hash = '#/home'; location.reload(); }).catch(e => toast(e.message)); }}>
-          <span>{c.name}<small>{c.fy} · {c.state}</small></span>{c.id === company?.id && <code>Open</code>}</button>)}</div>}</div>
+          <span>{c.name}<small>{c.fy} · {c.state}</small></span>{c.id === company?.id && <code>Open</code>}</button>)}<button onClick={() => { setCoOpen(false); go('NC01'); }}><span>+ New Company<small>Start books for another business</small></span></button></div>}</div>
       <nav className="mods" onMouseLeave={() => { clearTimeout(hov.current); hov.current = window.setTimeout(() => setDd(null), 250); }}>
         {MODULES.map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
           onMouseEnter={e => { const el = e.currentTarget; clearTimeout(hov.current); hov.current = window.setTimeout(() => openDd(m.name, el), 180); }}

@@ -23,9 +23,9 @@ export function Recurring({ toast, go }: Ctx) {
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const used = lines.map(l => ({ l, it: itemBy(l.item) })).filter(x => x.it);
   const save = async () => { try { unknownItems(lines.map(l => l.item), itemBy);
-    await send('POST', '/api/recurring', { name: f.name, party_id: P?.id, frequency: f.frequency, day: Number(f.day), start_date: f.start, end_date: f.end || null,
+    const r: any = await send('POST', '/api/recurring', { name: f.name, party_id: P?.id, frequency: f.frequency, day: Number(f.day), start_date: f.start, end_date: f.end || null,
       template: { narration: f.narration, lines: used.map(({ l, it }) => ({ item_id: it.id, qty: Number(l.qty), rate: Number(l.rate) })) } });
-    toast(`Schedule ${f.name} saved`); setF({ ...f, name: '', party: '', narration: '' }); setLines([blank()]); setErr(''); reload(); } catch (e: any) { setErr(e.message); } };
+    toast(r?.warning ? `Schedule ${f.name} saved. ${r.warning}` : `Schedule ${f.name} saved`); setF({ ...f, name: '', party: '', narration: '' }); setLines([blank()]); setErr(''); reload(); } catch (e: any) { setErr(e.message); } };
   const status = async (x: any, st: string) => { try { await send('POST', `/api/recurring/${x.id}/status`, { status: st }); reload(); } catch (e: any) { toast(e.message); } };
   const run = async () => { setBusy(true); try { const r = await send('POST', '/api/recurring/run', {}); toast(`${r.raised.length} invoice${r.raised.length === 1 ? '' : 's'} raised${r.failed.length ? ` · ${r.failed.length} could not be raised` : ''}`); reload(); } catch (e: any) { toast(e.message); } setBusy(false); };
   const due = (list || []).filter(x => x.status === 'active' && x.next_date && x.next_date <= today()).length;
