@@ -8,6 +8,7 @@ import { periodOf, normNo } from './gst.ts';
 import { gstinProblem } from '../../../shared/gstin.ts';
 import { notices } from './notices.ts';
 import { rateMismatches } from './hsn.ts';
+import { blockedCredits } from './blocked.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 type Row = { ref: string; name: string; detail: string; go?: string; id?: string; inv?: boolean; bt?: string };
@@ -75,6 +76,8 @@ export async function gstChecks(db: Db, c: string, q: any) {
     where v.company_id = $1 and vt.base_type = 'purchase' and v.status <> 'cancelled' and v.ref_no is not null
       and v.date between (select starts_on from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on) and $3 order by v.date, v.number`, [p.from, p.to]);
   const seen = new Map<string, any[]>(); for (const b of bills) { const k = b.party_ledger_id + '|' + normNo(b.ref_no); seen.set(k, [...(seen.get(k) || []), b]); }
+  add({ code: 'itc_blocked', area: 'Entries', level: 'error', title: 'Input credit taken on purchases where it is blocked (section 17(5))', fix: 'Food, cars, club fees, gifts, holiday travel and building works on your own account do not give credit unless an exception applies. Mark the item as blocked credit (the tax goes to cost) or reverse the credit in GSTR-3B 4(B)(1).' },
+    (await blockedCredits(db, c, p.from, p.to)).map((x: any) => ({ ref: x.number, name: x.party || x.what, detail: `${x.what}: ${x.title}, section ${x.sec}; credit ₹${x.tax.toLocaleString('en-IN')}`, id: x.voucher_id, inv: true })));
   add({ code: 'dup_bill', area: 'Entries', level: 'error', title: 'Same supplier bill entered twice', fix: 'The bill numbers differ only in punctuation or leading zeros (e.g. KD/12 and KD-0012). Cancel the extra entry so credit is not claimed twice.' },
     [...seen.values()].filter(g => g.length > 1).map(g => ({ ref: g.map(b => b.number).join(', '), name: g[0].party, detail: 'Bills ' + g.map(b => `${b.ref_no} (${b.d})`).join(' and '), id: g[1].id, inv: !!g[1].doc, bt: 'purchase' })));
 

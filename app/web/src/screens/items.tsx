@@ -28,11 +28,14 @@ export function Items({ toast }: Ctx) {
       units: it.units.filter((u: any) => u.uqc !== it.uqc).map((u: any) => ({ uqc: u.uqc, factor: String(u.factor) })), _gst: cur ? String(cur.gst_rate) : '' });
   };
   // AI-10 HSN finder: suggestions from the name (or the HSN typed), with the rate in force from 22-09-2025.
-  const [hs, setHs] = useState<any[]>([]);
+  const [hs, setHs] = useState<any[]>([]); const [bl, setBl] = useState<any>(null);
   useEffect(() => {
     if (!edit) return; const q = (edit.hsn && edit.hsn.length >= 4 ? edit.hsn : edit.name || '').trim();
     if (q.length < 3) { setHs([]); return; }
-    const t = window.setTimeout(() => send('GET', '/api/hsn/suggest?q=' + encodeURIComponent(q)).then(r => setHs(r.slice(0, 3))).catch(() => setHs([])), 300);
+    const t = window.setTimeout(() => {
+      send('GET', '/api/hsn/suggest?q=' + encodeURIComponent(q)).then(r => setHs(r.slice(0, 3))).catch(() => setHs([]));
+      send('GET', `/api/itc/blocked-hint?name=${encodeURIComponent(edit.name || '')}&hsn=${encodeURIComponent(edit.hsn || '')}`).then(setBl).catch(() => setBl(null));   // AI-11
+    }, 300);
     return () => clearTimeout(t);
   }, [edit?.name, edit?.hsn, !!edit]);
   const useHsn = (x: any) => setEdit({ ...edit, hsn: x.hsn, is_service: x.service, uqc: x.service ? 'OTH' : edit.uqc === 'OTH' ? 'NOS' : edit.uqc, gst_rate: String(x.rate),
@@ -81,6 +84,8 @@ export function Items({ toast }: Ctx) {
               <code>{x.hsn}</code><span>{x.desc}</span><b>{x.rate}%</b><em className={'pill ' + (x.confidence === 'high' ? 'ok' : x.confidence === 'medium' ? 'info' : 'mute')}>{x.confidence}</em></button>; })}
             {edit.hsn && hs[0]?.hsn && edit.hsn.startsWith(hs[0].hsn) && edit.gst_rate && edit.gst_rate !== String(hs[0].rate) && <span className="pill warn">Rate in force for {hs[0].hsn} is {hs[0].rate}% from {ddmmyyyy(hs[0].from)}</span>}
             <span className="note">Suggestions: confirm against the notification before saving.</span></div>}
+          {bl && edit.itc_type !== 'blocked' && <div className="fl w hsn-s"><span className="pill warn">Credit usually blocked</span><span className="note">{bl.title}, section {bl.sec}. {bl.except}</span>
+            <button type="button" className="btn t" onClick={() => setEdit({ ...edit, itc_type: 'blocked' })}>Mark as Blocked Credit</button></div>}
           <Field label="Code / SKU"><input value={edit.code} onChange={set('code')} maxLength={40} /></Field>
           <Field label={edit.is_service ? 'SAC' : 'HSN code'} hint={edit.is_service ? '6 digits, starts with 99' : '4 digits up to ₹5 crore turnover, 6 above; 8 for exports'}><input inputMode="numeric" value={edit.hsn} onChange={set('hsn')} maxLength={8} /></Field>
           <Field label="Group"><div className="row"><select value={edit.group_id} onChange={set('group_id')}><option value="">—</option>{groups?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>

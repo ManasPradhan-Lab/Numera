@@ -2613,7 +2613,23 @@
    "name": "Blocked-credit checker",
    "desc": "Flags expenses where ITC is blocked (food, cars, gifts) and suggests treatment",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher_item",
+     "voucher_line"
+    ],
+    "api": [
+     "GET /api/itc/blocked",
+     "GET /api/itc/blocked-hint"
+    ],
+    "screen": [
+     "items",
+     "gstchecks"
+    ],
+    "tests": [
+     "blocked"
+    ]
+   }
   },
   {
    "id": "AI-12",
