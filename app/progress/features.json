@@ -179,16 +179,20 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "bill_ref"
+     "bill_ref",
+     "party_reminder"
     ],
     "api": [
-     "GET /api/reports/outstanding"
+     "GET /api/reports/outstanding",
+     "GET /api/reminders"
     ],
     "screen": [
-     "ageing"
+     "ageing",
+     "reminders"
     ],
     "tests": [
-     "acc.ageing"
+     "acc.ageing",
+     "acc.reminders"
     ]
    }
   },

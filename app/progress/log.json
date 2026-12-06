@@ -133,5 +133,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Funds Flow Statement built (FF01): sources and uses of funds (funds from operations with depreciation added back, capital, long-term loans, fixed assets and investments) and the schedule of changes in working capital. Sources less uses tie to the working capital change, checked on screen and in a test; also ties on the demo books. 66 of 66 tests pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Payment Reminders built (RM01): customers with overdue bills, oldest bill in days, last reminder and next follow-up. Reminder letter in three levels (friendly, second, final) listing each overdue bill; foreign-currency customers are reminded in their own currency. Copy the text, open it in email or WhatsApp, or print; log how it was sent and when to follow up. 2 new tests: 68 of 68 pass."
  }
 ]

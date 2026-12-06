@@ -20,6 +20,3 @@ create table if not exists currency_rate (
 create or replace function fx_rate_on(c_id uuid, cur char(3), d date) returns numeric language sql stable as $$
   select rate from currency_rate where company_id = c_id and currency = cur and on_date <= d order by on_date desc limit 1
 $$;
-
--- Bills of a foreign-currency party are tracked in that currency too.
-alter table bill_ref add column if not exists fx_amount numeric(18,2);

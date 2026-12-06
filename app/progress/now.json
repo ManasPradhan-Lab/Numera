@@ -1,19 +1,23 @@
 {
- "task": "Stage 1: Funds flow and payment reminders",
+ "task": "Stage 1: Payment reminders",
  "stage": "S1",
- "startedAt": "2026-12-06T05:46:00Z",
- "updatedAt": "2026-12-06T05:55:00Z",
+ "startedAt": "2026-12-06T05:56:00Z",
+ "updatedAt": "2026-12-06T06:08:00Z",
  "steps": [
   {
-   "text": "Funds flow statement (FF01), ties to working capital",
+   "text": "Overdue customers and reminder letter in three levels (RM01)",
    "state": "done"
   },
   {
-   "text": "Tests 66 of 66; progress page, GitHub, your folder",
+   "text": "Reminder log and follow-up dates",
+   "state": "done"
+  },
+  {
+   "text": "Tests 68 of 68; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: payment reminders with ageing for overdue customers",
+   "text": "Next: Stage 1 check-through, then Stage 2 (items, sales invoices, stock)",
    "state": "todo"
   }
  ]

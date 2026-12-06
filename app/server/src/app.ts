@@ -13,6 +13,7 @@ import { registerOutstanding } from './routes/outstanding.ts';
 import { registerExceptions } from './routes/exceptions.ts';
 import { registerSetup } from './routes/setup.ts';
 import { registerFx } from './routes/fx.ts';
+import { registerReminders } from './routes/reminders.ts';
 import pg from 'pg';
 import { join } from 'node:path';
 import { buildProgress, ROOT } from './progress.ts';
@@ -27,7 +28,7 @@ export function buildApp(opts: { logger?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

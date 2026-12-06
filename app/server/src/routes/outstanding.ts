@@ -14,8 +14,12 @@ const bucketOf = (days: number) => days < 0 ? 'notdue' : days <= 30 ? 'd30' : da
 type Item = { bill: string; date: string; due: string; days: number; amount: number; bucket: string };
 
 export function registerOutstanding(app: FastifyInstance, db: pg.Pool) {
-  app.get('/api/reports/outstanding', h(async (req) => {
-    const c = companyOf(req); const q = req.query || {};
+  app.get('/api/reports/outstanding', h(async (req) => outstanding(db, companyOf(req), req.query || {})));
+}
+
+/** Outstanding by party and bill, as on a date. Used by ageing (AR01/AP01) and reminders (RM01). */
+export async function outstanding(db: pg.Pool | pg.PoolClient, c: string, q: any) {
+  {
     const side = q.side === 'payable' ? 'payable' : 'receivable'; const sign = side === 'receivable' ? 1 : -1;
     const asOn = isDate(q.to) ? q.to : new Date().toLocaleDateString('en-CA');
     const basis = q.basis === 'bill' ? 'bill' : 'due';
@@ -76,5 +80,5 @@ export function registerOutstanding(app: FastifyInstance, db: pg.Pool) {
     for (const p of out) { totals.balance += p.balance; totals.onAccount += p.onAccount; totals.overdue += p.overdue; totals.msmeOver += p.msmeOver; for (const [k] of BUCKETS) totals[k] += p.buckets[k]; }
     for (const k of Object.keys(totals)) totals[k] = r2(totals[k]);
     return { side, asOn, basis, buckets: BUCKETS, parties: out.sort((a: any, b: any) => b.balance - a.balance), totals };
-  }));
+  }
 }
