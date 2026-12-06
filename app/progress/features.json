@@ -2330,9 +2330,6 @@
    "desc": "Save filters, columns and periods per report",
    "phase": 1,
    "evidence": {
-    "spec": [
-     "docs/specs/PLT-16.md"
-    ],
     "db": [
      "report_view"
     ],
