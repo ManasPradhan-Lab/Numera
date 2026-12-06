@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T14:30:00Z",
+ "updatedAt": "2026-12-06T15:10:00Z",
  "steps": [
   {
-   "text": "Late-payer insights, collection coach, cash forecast, unusual entries, fraud guard (AI-06, AI-16, AI-07, AI-18)",
+   "text": "Festival-aware reorder and festival calendar (AI-17)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: festival-aware reorder (AI-17), e-payments bank file (ACC-21), visitor register (DSK-01)",
+   "text": "Next: e-payments bank file (ACC-21), visitor register (DSK-01), split company by year (PLT-20)",
    "state": "todo"
   }
  ]

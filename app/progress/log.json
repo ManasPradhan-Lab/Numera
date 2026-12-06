@@ -488,5 +488,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Smart helpers (AI-06, AI-16, AI-07, AI-18): late-payer insights learned from each customer's receipts with expected payment dates; collection coach with reminder day, channel and message in 8 Indian languages; 13-week cash forecast; unusual entries (outliers, cash limits, negative cash); fraud and mistake guard (duplicate bills, money going round, edits after GSTR-1, odd hours, back-dating, shared details). New screens LP01, CCH1, CFC1, ANM1, FG01. 3 new tests: 223 of 223 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Festival-aware reorder (AI-17): forecasts each item's demand from its recent sales, last year's month pattern and the lift it showed around the same festival or wedding season, then suggests what to buy and drafts purchase orders per supplier, with the reason on every line. Editable festival calendar with Indian festivals 2025 to 2027. New screens FR01, FCL1. 2 new tests: 225 of 225 pass; all screens open; demo books tie."
  }
 ]

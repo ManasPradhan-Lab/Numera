@@ -69,7 +69,7 @@
   --h-bar:48px;    /* top bar */
   --h-status:26px; /* status line */
   --h-ctl:30px;    /* buttons and inputs: slim, no bulky buttons */
-  --w-side:232px;  /* side panel */
+  --w-side:232px;--w-qty:84px;  /* side panel */
   --shadow-pop-c:rgb(11 18 32/.18);
   --shadow-pop:0 12px 28px var(--shadow-pop-c);
   --shadow-side:6px 0 24px var(--shadow-pop-c);

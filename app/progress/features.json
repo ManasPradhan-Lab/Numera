@@ -3248,7 +3248,23 @@
    "name": "Festival-aware reorder",
    "desc": "Forecasts demand from season, festivals, weddings and monsoon; drafts purchase orders",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "season_event"
+    ],
+    "api": [
+     "GET /api/reorder/forecast",
+     "POST /api/reorder/forecast/po",
+     "GET /api/season-events",
+     "POST /api/season-events"
+    ],
+    "screen": [
+     "festreorder"
+    ],
+    "tests": [
+     "festreorder"
+    ]
+   }
   },
   {
    "id": "AI-18",
