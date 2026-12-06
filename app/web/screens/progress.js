@@ -14,6 +14,7 @@ Numera.screen('progress', {
         <button class="btn" id="bpCsv">${I('down')}Export CSV</button><button class="btn p" id="bpRef">${I('refresh')}Check now</button></div></div>
       <section class="kp" id="bpKp"></section>
       <div class="cd"><h2>Stages<span class="note" style="margin-inline-start:auto">Click a stage to filter the feature list</span></h2><div id="bpStages"></div></div>
+      <div class="cd"><h2>Screen designs<span class="note" style="margin-inline-start:auto">Designed and approved before they are built</span></h2><div class="tw"><table><thead><tr><th>Screen</th><th>Status</th><th>Date</th><th>Note</th></tr></thead><tbody id="bpDes"></tbody></table></div></div>
       <div class="g">
         <div class="col"><div class="cd"><h2>Stage 0: Foundation checklist</h2><ul class="ls" id="bpFound"></ul></div></div>
         <div class="col">
@@ -63,7 +64,7 @@ Numera.screen('progress', {
     }
     function tests() {
       const t = P.tests.results;
-      $('#bpTests').innerHTML = t.length ? t.map(x => `<li><span class="chk ${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'}</span><span>${esc(x.name)}${x.ok ? '' : `<br><small class="note">${esc(x.error)}</small>`}</span><span class="r note">${x.ms} ms</span></li>`).join('')
+      $('#bpTests').innerHTML = t.length ? t.map(x => `<li><span class="chk ${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'}</span><span>${esc(x.name)}${x.ok ? '' : `<br><small class="note">${esc(x.error)}</small>`}</span>${x.ms ? `<span class="r note">${x.ms} ms</span>` : ''}</li>`).join('')
         : '<li class="empty">No test run yet. Run <code>npm test</code>.</li>';
     }
     function cell(st) {
@@ -99,7 +100,13 @@ Numera.screen('progress', {
     function log() {
       $('#bpLog').innerHTML = P.log.map(x => { const d = new Date(x.date); return `<li><span class="dt">${d.getDate()}<small>${d.toLocaleString('en-GB', { month: 'short' })}</small></span><span>${esc(x.text)}</span><span class="r pill info">${x.stage}</span></li>`; }).join('');
     }
-    function render() { kpis(); stages(); found(); dbcard(); tests(); feats(); mods(); code(); log(); }
+    function design() {
+      const L = { approved: ['ok', 'Approved'], built: ['ok', 'Built'], in_design: ['warn', 'In design'], review: ['info', 'Waiting for your review'], not_started: ['', 'Not started'] };
+      $('#bpDes').innerHTML = (P.design || []).map(d => { const [c, t] = L[d.status] || ['', d.status];
+        const name = /^https:\/\//.test(d.link || '') ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.screen)}</a>` : esc(d.screen);
+        return `<tr><td class="wr"><b>${name}</b></td><td><span class="pill ${c}">${t}</span></td><td>${d.date ? new Date(d.date).toLocaleDateString('en-GB') : ''}</td><td class="wr">${esc(d.note || '')}</td></tr>`; }).join('');
+    }
+    function render() { design(); kpis(); stages(); found(); dbcard(); tests(); feats(); mods(); code(); log(); }
 
     async function load(manual) {
       try {
@@ -128,6 +135,6 @@ Numera.screen('progress', {
     };
     load();
     if (!window.NUMERA_SNAPSHOT) every(() => { if (auto && document.visibilityState == 'visible') load(); }, 30000);
-    else { $('#bpRef').style.display = 'none'; $('#bpAuto').parentElement.style.display = 'none'; }
+    else { $('#bpRef').style.display = 'none'; $('#bpCsv').style.display = 'none'; $('#bpAuto').parentElement.outerHTML = '<span class="pill ok">Updates live</span>'; Numera.onLive = () => load(); }
   }
 });

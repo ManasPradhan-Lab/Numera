@@ -16,6 +16,16 @@ for (const st of p.stages) console.log(`  ${st.name.padEnd(34)} ${String(st.pct)
 console.log(`  Features: ${s.inProgress} started, ${s.done} done of ${s.features}. Tests: ${p.tests.results.filter((t: any) => t.ok).length}/${p.tests.results.length} pass.`);
 for (const f of p.foundation.filter((x: any) => !x.done)) console.log(`  open: ${f.label} (${f.detail})`);
 
+if (process.argv.includes('--compact') || process.argv.includes('--snapshot')) {
+  // Small JSON for the published progress page's live data: only features that have started carry detail
+  const { features, steps, source, ...rest } = p;
+  const slim = (st: any) => Object.fromEntries(Object.entries(st).filter(([, v]: any) => v.done || v.detail.length));
+  const live = { ...rest, tests: { ranAt: p.tests.ranAt, results: p.tests.results.map(({ ms, ...t }: any) => t) },
+    f: Object.fromEntries(features.filter((x: any) => x.status !== 'not_started').map((x: any) => [x.id, { pct: x.pct, status: x.status, steps: slim(x.steps) }])) };
+  mkdirSync(join(ROOT, 'progress/out'), { recursive: true });
+  writeFileSync(join(ROOT, 'progress/out/progress-live.json'), JSON.stringify(live));
+  console.log('live data: progress/out/progress-live.json (' + JSON.stringify(live).length + ' bytes)');
+}
 if (process.argv.includes('--snapshot')) {
   const companies = await get('/api/companies');
   const data: Record<string, unknown> = { at: p.generatedAt, '/api/progress': p, '/api/companies': companies, '/api/reference': await get('/api/reference') };

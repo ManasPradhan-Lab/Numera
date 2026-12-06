@@ -18,6 +18,7 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
   const { stages } = read('progress/stages.json');
   const reviews = read('progress/reviews.json') as Record<string, { by: string; date: string }>;
   const log = read('progress/log.json');
+  const design = read('progress/design.json');
   const testsFile = join(ROOT, 'progress/out/tests.json');
   const tests: { ranAt: string | null; results: { name: string; ok: boolean; ms: number; error?: string }[] } =
     existsSync(testsFile) ? JSON.parse(readFileSync(testsFile, 'utf8')) : { ranAt: null, results: [] };
@@ -132,6 +133,6 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
       phase1Pct: avg(by(1)), phase2Pct: avg(by(2)), phase3Pct: avg(by(3)), overallPct: avg(feats),
       foundationPct: stageOut[0].pct,
     },
-    stages: stageOut, foundation, features: feats, db: dbInfo, tests, code, routes, log: [...log].reverse(),
+    stages: stageOut, foundation, design, features: feats, db: dbInfo, tests, code, routes, log: [...log].reverse(),
   };
 }

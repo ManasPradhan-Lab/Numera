@@ -82,7 +82,7 @@ function route() {
   mod = codes[code].mod || 'Home'; bar(); side();
   const main = $('#main'); main.innerHTML = ''; main.scrollTop = 0;
   $('#wrap').classList.remove('m');
-  clearInterval(route.timer);
+  clearInterval(route.timer); window.Numera.onLive = null;
   sc.mount(main, { tab, api, esc, I, toast, inr, every: (fn, ms) => { route.timer = setInterval(fn, ms); } });
 }
 const inr = (n, d = 0) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -127,9 +127,31 @@ async function company() {
   } catch (e) { $('#net').textContent = 'Server not reachable'; $('#net').className = 'bad'; }
 }
 
+// Published copy (no server): figures are embedded, then kept current from the page's live data store.
+// Claude writes the newest progress to progress/current each time a build step lands.
+function stamp(t, live) { $('#net').textContent = (live ? 'Live · updated ' : 'Snapshot ') + new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+function applyLive(d) {
+  const S = window.NUMERA_SNAPSHOT, base = S['/api/progress'];
+  if (!d || !d.summary || !Array.isArray(d.stages)) return;
+  const empty = () => Object.fromEntries(base.steps.map(x => [x.key, { done: false, detail: [], missing: [] }]));
+  const f = d.f || {};
+  const { f: _, ...rest } = d;
+  S['/api/progress'] = { steps: base.steps, source: base.source, ...rest,
+    tests: { ranAt: d.tests?.ranAt, results: (d.tests?.results || []).map(t => ({ ms: 0, ...t })) },
+    features: base.features.map(x => f[x.id] ? { ...x, pct: f[x.id].pct, status: f[x.id].status, steps: { ...empty(), ...f[x.id].steps } } : { ...x, pct: 0, status: 'not_started', steps: empty() }) };
+  S.at = d.generatedAt; stamp(d.generatedAt, true);
+  if (window.Numera.onLive) window.Numera.onLive();
+}
+async function live() {
+  try {
+    const db = await window.claude?.use?.('db'); if (!db) return;
+    db.doc('progress/current').onSnapshot(s => { if (s.exists) applyLive(s.data()); }, () => {});
+  } catch (e) { /* stays on the embedded snapshot */ }
+}
+
 window.Numera = {
   screen(id, def) { screens[id] = def; },
-  start() { wire(); bar(); side(); company().then(route); if (window.NUMERA_SNAPSHOT) $('#net').textContent = 'Snapshot ' + new Date(window.NUMERA_SNAPSHOT.at).toLocaleString('en-GB'); },
+  start() { wire(); bar(); side(); company().then(route); if (window.NUMERA_SNAPSHOT) { stamp(window.NUMERA_SNAPSHOT.at, false); live(); } },
   api, esc, I, toast, inr, go
 };
 })();
