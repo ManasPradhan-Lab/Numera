@@ -2546,7 +2546,23 @@
    "name": "Visitor register and gate kiosk",
    "desc": "Visitor entry, passes and gate log",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "gate_entry"
+    ],
+    "api": [
+     "GET /api/visitors",
+     "POST /api/visitors",
+     "POST /api/visitors/out",
+     "POST /api/visitors/:id/in"
+    ],
+    "screen": [
+     "visitors"
+    ],
+    "tests": [
+     "visitors"
+    ]
+   }
   },
   {
    "id": "FA-01",

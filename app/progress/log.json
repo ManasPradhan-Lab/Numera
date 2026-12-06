@@ -498,5 +498,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "e-Payments from the books (ACC-21): NEFT, RTGS and IMPS payment vouchers go into a batch with checks (account, IFSC, RTGS and IMPS limits), a bulk-upload file for net banking, then are tracked to paid (UTR) or returned, also from the bank statement. New screens EP01, EPB1. 1 new test: 226 of 226 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Visitor register and gate kiosk (DSK-01): visitors, vehicles and goods in or out with day-wise pass numbers, repeat visitors filled from the mobile number, expected visitors, check out by pass, overstay alert; only the last 4 characters of an ID are kept. New screens VR01, GK01. 2 new tests: 228 of 228 pass; all screens open; demo books tie. Also toolbar drop-downs no longer stretch."
  }
 ]

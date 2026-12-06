@@ -58,6 +58,10 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     const ap = await get('/api/approvals/mine');
     if (ap?.length) add({ code: 'approvals_waiting', level: 'warn', area: 'Approvals', title: `${ap.length} entr${ap.length > 1 ? 'ies' : 'y'} waiting for your approval`, detail: ap.slice(0, 3).map((x: any) => x.number).join(', '), count: ap.length, go: 'AQ01' });
 
+    // DSK-01: visitors still inside past the set hours.
+    const os = await get('/api/visitors/overstay');
+    if (os?.length) add({ code: 'visitor_overstay', level: 'warn', area: 'Gate', title: `${os.length} visitor${os.length > 1 ? 's' : ''} still inside after the usual hours`, detail: os.slice(0, 3).map((x: any) => `${x.name} (${x.pass_no})`).join(', '), count: os.length, go: 'VR01' });
+
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };
     const alerts = out.map(a => ({ ...a, snoozed_until: snoozed.get(a.code) || null })).sort((a, b) => order[a.level] - order[b.level]);

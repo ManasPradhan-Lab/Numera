@@ -265,3 +265,5 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 .rp tr.neg td{color:var(--bad)} .cd.note.bad{color:var(--bad);border-color:var(--bad)}
 .fr-q{width:var(--w-qty)}
 .rp small.neg{color:var(--bad)} .cd h2 .pill{margin-inline-start:8px}
+.gk input.in{font-size:var(--fs-kpi);height:auto;padding-block:6px}.gk select.in{height:auto;padding-block:8px}.gk-pass{max-width:420px}.gk-no{font-size:var(--fs-total);font-weight:700;letter-spacing:.06em;color:var(--brand-t);margin-bottom:12px}
+.rp-bar > select.in,.rp-bar > input.in{width:auto}
