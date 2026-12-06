@@ -128,7 +128,7 @@ async function load(db: Db, c: string, id: string) {
       u.name approved_by_name from trade_doc d join ledger p on p.id = d.party_ledger_id left join app_user u on u.id = d.approved_by where d.id = $1 and d.company_id = $2`, [id, c])).rows[0];
   if (!d) throw new Bad('No such document', 404);
   const done = await doneQty(db, d.id);
-  d.lines = (await db.query(`select l.line_no, l.item_id, i.name item, l.description, l.godown_id, g.name godown, l.qty::float qty, l.uqc, l.rate::float rate, l.discount_pct::float discount_pct,
+  d.lines = (await db.query(`select l.line_no, l.item_id, i.name item, i.hsn, i.is_service, l.description, l.godown_id, g.name godown, l.qty::float qty, l.uqc, l.rate::float rate, l.discount_pct::float discount_pct,
       l.taxable::float taxable, l.gst_rate::float gst_rate, l.tax::float tax, l.from_doc_id, l.from_line_no, f.number from_number
     from trade_doc_line l join item i on i.id = l.item_id left join godown g on g.id = l.godown_id left join trade_doc f on f.id = l.from_doc_id where l.doc_id = $1 order by l.line_no`, [d.id])).rows
     .map((l: any) => ({ ...l, done: r3(done.get(l.line_no) || 0), left: r3(l.qty - (done.get(l.line_no) || 0)) }));
@@ -137,6 +137,10 @@ async function load(db: Db, c: string, id: string) {
       union all select v.id, vt.base_type, v.number, to_char(v.date,'YYYY-MM-DD') from voucher_item vi join voucher v on v.id = vi.voucher_id join voucher_type vt on vt.id = v.voucher_type_id
         where vi.from_doc_id = $1 and v.status <> 'cancelled') x order by x.date`, [d.id])).rows;
   d.state = stateOf(d);
+  // UX-05: state names, place-of-supply name and the party's address for the print.
+  const x = (await db.query(`select (select name from state where code = $1) ps, (select name from state where code = $2) ss, (select name from state where code = $3) pos,
+      (select contact from ledger where id = $4) contact`, [d.doc?.party?.state || null, d.doc?.supplier?.state || null, d.doc?.pos || null, d.party_ledger_id])).rows[0];
+  d.state_names = { party: x.ps, supplier: x.ss }; d.pos_name = x.pos; d.party_contact = x.contact || {};
   return d;
 }
 const stateOf = (d: any) => d.status === 'cancelled' ? 'Cancelled' : REJECTION.has(d.kind) ? 'Posted' : d.status === 'closed' ? 'Short closed' : d.approval === 'pending' ? 'Awaiting approval'
