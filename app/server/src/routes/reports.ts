@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { stockValuation } from './stock.ts';
 import { Bad, companyOf, h, str, todayIst } from './common.ts';
+import { registerConsolidation } from './consolidation.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -299,4 +300,5 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
       { group: 'Working capital', name: 'Inventory days', value: cogs > 0 ? Math.round(H('invt') / cogs * days) : null, unit: 'days', formula: `Inventories ÷ cost of goods sold × ${days} days`, parts: [H('invt'), cogs] },
     ] };
   }));
+  registerConsolidation(app, db, { balanceSheet, profitAndLoss });
 }

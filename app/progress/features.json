@@ -3019,7 +3019,23 @@
    "name": "Multi-company consolidation",
    "desc": "Combined reports across companies",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "user_company",
+     "company"
+    ],
+    "api": [
+     "GET /api/reports/consolidated",
+     "GET /api/reports/consolidated/companies"
+    ],
+    "screen": [
+     "consolidation"
+    ],
+    "tests": [
+     "con.combine",
+     "con.access"
+    ]
+   }
   },
   {
    "id": "PLT-12",

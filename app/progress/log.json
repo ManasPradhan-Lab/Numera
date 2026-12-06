@@ -588,5 +588,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "PLT-10 Regional languages: invoices print with labels in English plus Hindi, Marathi, Gujarati, Tamil, Bengali, Telugu or Kannada (from the customer's new Language field, changeable on the print toolbar); the top menu, side panel and screen search switch to Hindi with the हि / EN button. Wording needs a native-speaker check. 3 new tests: 275 of 275 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "PLT-11 Group Accounts (CON1): Balance Sheet and Profit and Loss of several companies combined as on a date, each company's column beside the group total; sales, purchases and balances between group companies (found by GSTIN or name) taken out where both books agree, differences listed. Only companies whose accounts the user may read. 2 new tests: 277 pass."
  }
 ]
