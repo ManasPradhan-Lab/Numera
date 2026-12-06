@@ -46,10 +46,10 @@ async function classLedgers(db: Db, c: string, k: any) {
   return { cost, acc };
 }
 
-type A = { id: string; code: string; name: string; class_id: string; cost: number; residual: number; life: number | null; method: string; put_to_use: string; opening_dep: number; disposal_dep: number; status: string; disposed_on: string | null; run_dep: number };
+type A = { id: string; code: string; name: string; class_id: string; cost: number; residual: number; life: number | null; method: string; put_to_use: string; opening_dep: number; disposal_dep: number; status: string; voucher_id?: string | null; disposed_on: string | null; run_dep: number };
 async function loadAssets(db: Db, c: string, where = '', args: unknown[] = []) {
   return (await db.query(`select a.id, a.code, a.name, a.class_id, a.cost::float cost, a.residual::float residual, coalesce(a.life_years, k.life_years)::float life, k.method,
-      to_char(a.put_to_use,'YYYY-MM-DD') put_to_use, a.opening_dep::float opening_dep, a.disposal_dep::float disposal_dep, a.status, to_char(a.disposed_on,'YYYY-MM-DD') disposed_on,
+      to_char(a.put_to_use,'YYYY-MM-DD') put_to_use, a.opening_dep::float opening_dep, a.disposal_dep::float disposal_dep, a.status, a.voucher_id, to_char(a.disposed_on,'YYYY-MM-DD') disposed_on,
       coalesce((select sum((l->>'amount')::numeric) from depreciation_run r, jsonb_array_elements(r.lines) l where r.company_id = a.company_id and r.status = 'posted' and l->>'asset_id' = a.id::text), 0)::float run_dep
     from asset a join asset_class k on k.id = a.class_id where a.company_id = $1 ${where} order by a.code`, [c, ...args])).rows as A[];
 }
@@ -68,6 +68,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
   const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
   const lastRunTo = async (c: string) => (await db.query(`select to_char(max(date_to),'YYYY-MM-DD') d from depreciation_run where company_id = $1 and status = 'posted'`, [c])).rows[0].d as string | null;
+  const booksFrom = async (c: string) => (await db.query(`select to_char(books_from,'YYYY-MM-DD') d from company where id = $1`, [c])).rows[0]?.d as string | null;
   const kindOf = async (c: string, id: unknown) => (await db.query(`select g.code from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2`, [id, c])).rows[0]?.code as string | undefined;
 
   // ---- classes ----
@@ -143,6 +144,12 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     } else if (mode === 'existing') {
       const v = (await db.query(`select v.id from voucher v where (v.id::text = $1 or v.number = $1) and v.company_id = $2 and v.status = 'posted' order by v.date desc limit 1`, [String(b.pay.voucher_id || b.pay.voucher_number || '').trim(), c])).rows[0]; if (!v) throw new Bad('No posted entry with that number: give the purchase bill or voucher number');
       voucherId = v.id;
+      // The entry must have put this much into fixed asset accounts, less what other assets already took from it.
+      const put = Number((await db.query(`select coalesce(sum(e.dr),0) - coalesce(sum(e.cr),0) n from voucher_line e join ledger l on l.id = e.ledger_id join account_group g on g.id = l.group_id where e.voucher_id = $1 and g.code = 'fa'`, [v.id])).rows[0].n);
+      const used = (await db.query(`select code, cost::float cost from asset where company_id = $1 and voucher_id = $2`, [c, v.id])).rows;
+      const left = r2(put - used.reduce((t: number, x: any) => t + x.cost, 0));
+      if (cost > left + 0.005) throw new Bad(put <= 0 ? 'That entry does not put anything into a fixed asset account: choose the purchase bill or voucher that booked this asset'
+        : `That entry puts ₹${r2(put)} into fixed asset accounts${used.length ? `, of which ₹${r2(put - left)} is already used by ${used.map((x: any) => x.code).join(', ')}` : ''}: ₹${Math.max(left, 0)} is left for this asset`);
     } else if (mode !== 'opening') throw new Bad('Say how it was bought: paid, on credit, already entered, or opening');
     const n = (await db.query(`select coalesce(max(substring(code from 3)::int), 0) + 1 n from asset where company_id = $1 and code ~ '^FA[0-9]+$'`, [c])).rows[0].n;
     const code = str(b.code, 20) || 'FA' + String(n).padStart(4, '0');
@@ -177,8 +184,11 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     if (!isDate(b.date) || b.date < a.put_to_use) throw new Bad('Give the date of sale (on or after it was put to use)');
     const lr = await lastRunTo(c); if (lr && b.date <= lr) throw new Bad(`Depreciation is worked out to ${lr.split('-').reverse().join('-')}: cancel that run, or sell after that date`, 409);
     const sale = num(b.sale_value); if (sale < 0) throw new Bad('Sale value cannot be negative');
-    const from = lr ? addDays(lr, 1) : a.put_to_use; const part = depFor(a, accOf(a), from, addDays(b.date, -1));
+    // With no run yet, depreciation starts when the books start (opening assets carry what came before as opening_dep).
+    const bf = await booksFrom(c); const from = lr ? addDays(lr, 1) : (bf && bf > a.put_to_use ? bf : a.put_to_use); const part = depFor(a, accOf(a), from, addDays(b.date, -1));
     const acc = accOf(a); const k = (await db.query('select * from asset_class where id = $1', [a.class_id])).rows[0]; const L = await classLedgers(db, c, k);
+    // An asset linked to an existing entry leaves the fixed asset ledger that entry debited, when that was not the class ledger.
+    if (a.voucher_id) { const own = (await db.query(`select e.ledger_id from voucher_line e join ledger l on l.id = e.ledger_id join account_group g on g.id = l.group_id where e.voucher_id = $1 and g.code = 'fa' and e.dr > 0 order by (e.ledger_id = $2) desc, e.dr desc limit 1`, [a.voucher_id, L.cost])).rows[0]; if (own) L.cost = own.ledger_id; }
     const dep = await ledgerFor(db, c, 'dep_exp', 'Depreciation', 'ie');
     const lines: any[] = []; let type = 'journal';
     if (sale > 0) {
