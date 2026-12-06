@@ -7,7 +7,7 @@ export const MODULES: Module[] = [
   { name: 'Home', groups: [] },
   { name: 'Accounting', groups: [
     { name: 'Vouchers', items: [i('JV01', 'Journal Voucher'), i('PV01', 'Payment Voucher'), i('RV01', 'Receipt Voucher'), i('CV01', 'Contra Voucher'), i('DN01', 'Debit Note'), i('CN01', 'Credit Note')] },
-    { name: 'Masters', items: [i('LD01', 'Ledgers'), i('GR01', 'Account Groups', 'settings', 'groups'), i('CC01', 'Cost Centres')] },
+    { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres')] },
     { name: 'Period', items: [i('PC01', 'Year-End Close'), i('PC02', 'Lock Period')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('SI01', 'Sales Invoice'), i('SO01', 'Sales Order'), i('DC01', 'Delivery Challan'), i('SR01', 'Sales Return')] },
@@ -27,7 +27,7 @@ export const MODULES: Module[] = [
     { name: 'Financial', items: [i('TB01', 'Trial Balance'), i('PL01', 'Profit and Loss'), i('BS02', 'Balance Sheet')] },
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing'), i('AP01', 'Payables Ageing')] }] },
   { name: 'Settings', groups: [
-    { name: 'Setup', items: [i('CO01', 'Company Settings', 'settings', 'settings'), i('GR01', 'Account Groups', 'settings', 'groups'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('NS01', 'Number Series')] },
+    { name: 'Setup', items: [i('CO01', 'Company Settings', 'settings', 'settings'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('NS01', 'Number Series')] },
     { name: 'Build', items: [i('BP01', 'Build Progress', 'progress')] }] },
 ];
 export const CODES: Record<string, Item & { module: string }> = { HOME: { code: 'HOME', title: 'Dashboard', screen: 'home', module: 'Home' } };

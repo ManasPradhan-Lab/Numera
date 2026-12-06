@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import type { Ctx } from '../shell/Shell';
 
-const TABS = [['settings', 'Company Settings', 'CO01'], ['groups', 'Account Groups', 'GR01'], ['reference', 'GST States, Units, Rates', 'RF01'], ['roles', 'Users and Roles', 'US01']];
+const TABS = [['settings', 'Company Settings', 'CO01'], ['reference', 'GST States, Units, Rates', 'RF01'], ['roles', 'Users and Roles', 'US01']];
 const N: Record<string, string> = { A: 'Asset', L: 'Liability', I: 'Income', E: 'Expense' };
 const dmy = (d?: string) => d ? new Date(d).toLocaleDateString('en-GB') : '—';
 

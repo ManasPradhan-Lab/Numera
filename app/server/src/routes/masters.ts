@@ -1,0 +1,152 @@
+// Accounting masters: account groups, ledgers (incl. parties and banks), cost centres.
+import type { FastifyInstance } from 'fastify';
+import type pg from 'pg';
+import { Bad, companyOf, mustEdit, audit, str, num, GSTIN, PAN, h } from './common.ts';
+
+export function registerMasters(app: FastifyInstance, db: pg.Pool) {
+  // ---------- groups ----------
+  app.get('/api/groups', h(async (req) => (await db.query(`
+    select g.id, g.code, g.name, g.parent_id, p.name parent, g.nature, g.affects_gross, g.schedule3, g.is_fixed,
+      (select count(*)::int from ledger l where l.group_id = g.id) ledgers
+    from account_group g left join account_group p on p.id = g.parent_id where g.company_id = $1 order by g.sort, g.name`, [companyOf(req)])).rows));
+
+  app.post('/api/groups', h(async (req) => {
+    mustEdit(req); const c = companyOf(req);
+    const name = str(req.body?.name, 80); if (!name) throw new Bad('Group name is needed');
+    const parent = (await db.query('select * from account_group where id = $1 and company_id = $2', [req.body?.parent_id, c])).rows[0];
+    if (!parent) throw new Bad('Choose the group it falls under');
+    const r = (await db.query(`insert into account_group (company_id, name, parent_id, nature, affects_gross, schedule3, sort)
+      values ($1,$2,$3,$4,$5,$6,$7) returning *`, [c, name, parent.id, parent.nature, parent.affects_gross, parent.schedule3, parent.sort + 1])).rows[0];
+    await audit(db, req, 'account_group', r.id, 'insert', null, r);
+    return r;
+  }));
+
+  app.put('/api/groups/:id', h(async (req) => {
+    mustEdit(req); const c = companyOf(req);
+    const g = (await db.query('select * from account_group where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
+    if (!g) throw new Bad('No such group', 404);
+    const name = str(req.body?.name, 80); if (!name) throw new Bad('Group name is needed');
+    const r = (await db.query('update account_group set name = $2 where id = $1 returning *', [g.id, name])).rows[0];
+    await audit(db, req, 'account_group', g.id, 'update', g, r);
+    return r;
+  }));
+
+  app.delete('/api/groups/:id', h(async (req) => {
+    mustEdit(req); const c = companyOf(req);
+    const g = (await db.query('select * from account_group where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
+    if (!g) throw new Bad('No such group', 404);
+    if (g.is_fixed) throw new Bad('Fixed groups of the chart of accounts cannot be deleted', 409);
+    const used = (await db.query('select (select count(*) from ledger where group_id = $1) + (select count(*) from account_group where parent_id = $1) n', [g.id])).rows[0].n;
+    if (+used) throw new Bad('Move its ledgers and sub-groups first', 409);
+    await db.query('delete from account_group where id = $1', [g.id]);
+    await audit(db, req, 'account_group', g.id, 'delete', g, null);
+    return { ok: true };
+  }));
+
+  // ---------- ledgers ----------
+  app.get('/api/ledgers', h(async (req) => {
+    const c = companyOf(req);
+    const fy = (await db.query('select starts_on, ends_on from fiscal_year where company_id = $1 order by starts_on desc limit 1', [c])).rows[0];
+    return (await db.query(`
+      select l.id, l.name, l.alias, l.system_code, l.group_id, g.name group_name, g.nature, l.opening_balance::float opening,
+        l.party_type, l.gstin, l.state_code, l.is_bill_wise, l.credit_days, l.is_active, coalesce(tb.closing, l.opening_balance)::float closing,
+        (select count(*)::int from voucher_line vl where vl.ledger_id = l.id) entries
+      from ledger l left join account_group g on g.id = l.group_id
+      left join trial_balance($1, $2, $3) tb on tb.ledger_id = l.id
+      where l.company_id = $1 and ($4 = '' or l.name ilike '%' || $4 || '%' or coalesce(l.alias,'') ilike '%' || $4 || '%')
+      order by g.sort nulls first, l.name`, [c, fy.starts_on, fy.ends_on, str(req.query?.q, 60)])).rows;
+  }));
+
+  app.get('/api/ledgers/:id', h(async (req) => {
+    const r = (await db.query('select *, opening_balance::float opening from ledger where id = $1 and company_id = $2', [req.params.id, companyOf(req)])).rows[0];
+    if (!r) throw new Bad('No such ledger', 404); return r;
+  }));
+
+  const ledgerInput = async (c: string, b: any) => {
+    const name = str(b?.name, 120); if (!name) throw new Bad('Ledger name is needed');
+    const group = (await db.query('select id, nature from account_group where id = $1 and company_id = $2', [b?.group_id, c])).rows[0];
+    if (!group) throw new Bad('Choose the group for this ledger');
+    const gstin = str(b?.gstin, 15).toUpperCase() || null;
+    if (gstin && !GSTIN.test(gstin)) throw new Bad('GSTIN is not in the right format (15 characters, e.g. 27AABCS1234F1Z5)');
+    let state = str(b?.state_code, 2) || null;
+    if (gstin) { if (state && state !== gstin.slice(0, 2)) throw new Bad(`State does not match the GSTIN (GSTIN is for state ${gstin.slice(0, 2)})`); state = gstin.slice(0, 2); }
+    const pan = str(b?.pan, 10).toUpperCase() || (gstin ? gstin.slice(2, 12) : null);
+    if (pan && !PAN.test(pan)) throw new Bad('PAN is not in the right format (e.g. AABCS1234F)');
+    if (gstin && pan && gstin.slice(2, 12) !== pan) throw new Bad('PAN does not match the GSTIN');
+    const amt = num(b?.opening);
+    const opening = String(b?.opening_dc || 'Dr') === 'Cr' ? -Math.abs(amt) : Math.abs(amt);
+    const pt = ['customer', 'supplier', 'both'].includes(b?.party_type) ? b.party_type : null;
+    const gt = ['regular', 'composition', 'unregistered', 'consumer', 'sez', 'overseas', 'deemed_export'].includes(b?.gst_treatment) ? b.gst_treatment : (gstin ? 'regular' : null);
+    const credit_days = b?.credit_days === '' || b?.credit_days == null ? null : Math.max(0, Math.round(+b.credit_days));
+    const credit_limit = b?.credit_limit === '' || b?.credit_limit == null ? null : num(b.credit_limit);
+    return { name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
+      gstin, state_code: state, pan, gst_treatment: gt, credit_days, credit_limit, cost_centres_on: !!b?.cost_centres_on,
+      contact: b?.contact && typeof b.contact === 'object' ? b.contact : {}, bank: b?.bank && typeof b.bank === 'object' ? b.bank : null };
+  };
+
+  app.post('/api/ledgers', h(async (req) => {
+    mustEdit(req); const c = companyOf(req); const v = await ledgerInput(c, req.body);
+    const cols = Object.keys(v);
+    const r = (await db.query(`insert into ledger (company_id, ${cols.join(',')}) values ($1, ${cols.map((_, i) => '$' + (i + 2)).join(',')}) returning *`, [c, ...Object.values(v)])).rows[0];
+    await audit(db, req, 'ledger', r.id, 'insert', null, r);
+    return r;
+  }));
+
+  app.put('/api/ledgers/:id', h(async (req) => {
+    mustEdit(req); const c = companyOf(req);
+    const old = (await db.query('select * from ledger where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
+    if (!old) throw new Bad('No such ledger', 404);
+    const v: Record<string, unknown> = await ledgerInput(c, req.body);
+    if (old.system_code) { v.name = old.name; if (old.system_code === 'pl') v.group_id = null; }   // Numera's own ledgers keep name and place
+    const cols = Object.keys(v);
+    const r = (await db.query(`update ledger set ${cols.map((k, i) => `${k} = $${i + 2}`).join(', ')}, updated_at = now() where id = $1 returning *`, [old.id, ...Object.values(v)])).rows[0];
+    await audit(db, req, 'ledger', old.id, 'update', old, r);
+    return r;
+  }));
+
+  app.delete('/api/ledgers/:id', h(async (req) => {
+    mustEdit(req); const c = companyOf(req);
+    const old = (await db.query('select * from ledger where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
+    if (!old) throw new Bad('No such ledger', 404);
+    if (old.system_code) throw new Bad('Numera needs this ledger; it cannot be deleted', 409);
+    const n = +(await db.query('select count(*) n from voucher_line where ledger_id = $1', [old.id])).rows[0].n;
+    if (n) throw new Bad(`It has ${n} entries. Mark it inactive instead.`, 409);
+    await db.query('delete from ledger where id = $1', [old.id]);
+    await audit(db, req, 'ledger', old.id, 'delete', old, null);
+    return { ok: true };
+  }));
+
+  // Opening balances must agree: total debit = total credit (difference shown, as Tally does)
+  app.get('/api/ledgers-opening-check', h(async (req) => {
+    const r = (await db.query(`select coalesce(sum(greatest(opening_balance,0)),0)::float dr, coalesce(sum(greatest(-opening_balance,0)),0)::float cr from ledger where company_id = $1`, [companyOf(req)])).rows[0];
+    return { ...r, difference: Math.round((r.dr - r.cr) * 100) / 100 };
+  }));
+
+  // ---------- cost centres ----------
+  app.get('/api/cost-centres', h(async (req) => (await db.query(`
+    select cc.id, cc.name, cc.parent_id, p.name parent, cat.name category
+    from cost_centre cc left join cost_centre p on p.id = cc.parent_id left join cost_category cat on cat.id = cc.category_id
+    where cc.company_id = $1 order by cc.name`, [companyOf(req)])).rows));
+
+  app.post('/api/cost-centres', h(async (req) => {
+    mustEdit(req); const c = companyOf(req);
+    const name = str(req.body?.name, 80); if (!name) throw new Bad('Cost centre name is needed');
+    const catName = str(req.body?.category, 60) || 'Primary Cost Category';
+    const cat = (await db.query(`insert into cost_category (company_id, name) values ($1,$2) on conflict (company_id, name) do update set name = excluded.name returning id`, [c, catName])).rows[0].id;
+    const parent = req.body?.parent_id ? (await db.query('select id from cost_centre where id = $1 and company_id = $2', [req.body.parent_id, c])).rows[0]?.id : null;
+    const r = (await db.query('insert into cost_centre (company_id, category_id, parent_id, name) values ($1,$2,$3,$4) returning *', [c, cat, parent, name])).rows[0];
+    await audit(db, req, 'cost_centre', r.id, 'insert', null, r);
+    return r;
+  }));
+
+  app.delete('/api/cost-centres/:id', h(async (req) => {
+    mustEdit(req); const c = companyOf(req);
+    const old = (await db.query('select * from cost_centre where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
+    if (!old) throw new Bad('No such cost centre', 404);
+    await db.query('delete from cost_centre where id = $1', [old.id]);
+    await audit(db, req, 'cost_centre', old.id, 'delete', old, null);
+    return { ok: true };
+  }));
+
+  app.get('/api/states', h(async () => (await db.query('select code, name from state where is_active order by name')).rows));
+}

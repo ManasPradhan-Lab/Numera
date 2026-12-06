@@ -51,8 +51,19 @@
      "account_group",
      "ledger"
     ],
+    "api": [
+     "GET /api/groups",
+     "POST /api/groups",
+     "GET /api/ledgers",
+     "POST /api/ledgers"
+    ],
+    "screen": [
+     "groups",
+     "ledgers"
+    ],
     "tests": [
-     "acc.coa"
+     "acc.coa",
+     "acc.ledger"
     ]
    }
   },
@@ -109,6 +120,16 @@
      "cost_category",
      "cost_centre",
      "cost_allocation"
+    ],
+    "api": [
+     "GET /api/cost-centres",
+     "POST /api/cost-centres"
+    ],
+    "screen": [
+     "costcentres"
+    ],
+    "tests": [
+     "acc.costcentre"
     ]
    }
   },
@@ -1069,7 +1090,8 @@
      "login"
     ],
     "tests": [
-     "plat.auth"
+     "plat.auth",
+     "plat.roles"
     ]
    }
   },

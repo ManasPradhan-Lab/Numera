@@ -1,0 +1,88 @@
+// LD01 Ledgers: list with balances, create and edit (parties, banks, expenses...). Ctrl+S saves, Esc closes, Alt+N new.
+import { useEffect, useMemo, useState } from 'react';
+import { Icon } from '../lib/icons';
+import { useLoad, send, drcr, Field } from '../lib/ui';
+import type { Ctx } from '../shell/Shell';
+
+type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
+const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', acno: '', ifsc: '' };
+
+export function Ledgers({ toast }: Ctx) {
+  const [q, setQ] = useState('');
+  const { data: rows, reload } = useLoad<L[]>('/api/ledgers');
+  const { data: groups } = useLoad<any[]>('/api/groups');
+  const { data: states } = useLoad<any[]>('/api/states');
+  const { data: chk, reload: reChk } = useLoad<any>('/api/ledgers-opening-check');
+  const [edit, setEdit] = useState<any>(null); const [err, setErr] = useState('');
+
+  const open = async (id?: string) => {
+    setErr('');
+    if (!id) { setEdit({ ...BLANK }); return; }
+    const l = await send('GET', '/api/ledgers/' + id);
+    setEdit({ ...BLANK, ...l, opening: l.opening ? Math.abs(l.opening) : '', opening_dc: l.opening < 0 ? 'Cr' : 'Dr', alias: l.alias || '', party_type: l.party_type || '', gstin: l.gstin || '', state_code: l.state_code || '', pan: l.pan || '',
+      gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '' });
+  };
+  const save = async () => {
+    try {
+      const b = { ...edit, contact: { phone: edit.phone, email: edit.email }, bank: edit.acno || edit.ifsc ? { acno: edit.acno, ifsc: edit.ifsc } : null };
+      const r = edit.id ? await send('PUT', '/api/ledgers/' + edit.id, b) : await send('POST', '/api/ledgers', b);
+      toast(`Saved ${r.name}`); setEdit(null); reload(); reChk();
+    } catch (e: any) { setErr(e.message); }
+  };
+  const del = async () => { try { await send('DELETE', '/api/ledgers/' + edit.id); toast('Deleted'); setEdit(null); reload(); reChk(); } catch (e: any) { setErr(e.message); } };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); open(); }
+      else if (edit && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+      else if (edit && e.key === 'Escape') setEdit(null);
+    };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  });
+
+  const shown = useMemo(() => (rows || []).filter(r => !q || (r.name + ' ' + (r.alias || '') + ' ' + r.group_name + ' ' + (r.gstin || '')).toLowerCase().includes(q.toLowerCase())), [rows, q]);
+  const grp = groups?.find(g => g.id === edit?.group_id);
+  const isParty = grp && ['sd', 'sc'].includes(grp.code) || ['Sundry Debtors', 'Sundry Creditors'].includes(grp?.parent);
+  const isBank = grp && (grp.code === 'bank' || grp.code === 'bod');
+  const set = (k: string) => (e: any) => setEdit({ ...edit, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+
+  return <>
+    <div className="path">Accounting › Masters › <b>Ledgers</b></div>
+    <div className="ph"><div><h1>Ledgers</h1><p>{rows ? `${rows.length} ledgers` : 'Loading…'}{chk && chk.difference !== 0 && <> · <span className="pill warn">Opening difference {drcr(chk.difference)}</span></>}</p></div>
+      <div className="tools"><div className="tbar"><input placeholder="Search name, group or GSTIN" value={q} onChange={e => setQ(e.target.value)} /></div>
+        <button className="btn p" onClick={() => open()} title="Alt+N"><Icon k="plus" />New Ledger</button></div></div>
+    <div className={edit ? 'split' : ''}>
+      <div className="cd"><div className="tw"><table><thead><tr><th>Ledger</th><th>Under</th><th>GSTIN</th><th className="num">Opening</th><th className="num">Closing</th><th className="num">Entries</th></tr></thead>
+        <tbody>{shown.map(r => <tr key={r.id} className={'click' + (edit?.id === r.id ? ' sel' : '')} onClick={() => open(r.id)}>
+          <td><b>{r.name}</b>{r.alias && <small className="note"> · {r.alias}</small>}{r.system_code && <> <span className="pill">Numera</span></>}</td>
+          <td>{r.group_name || 'Primary'}</td><td className="code">{r.gstin}</td><td className="num">{drcr(r.opening)}</td><td className="num">{drcr(r.closing)}</td><td className="num">{r.entries || ''}</td></tr>)}
+          {rows && !shown.length && <tr><td colSpan={6} className="empty">No ledgers match.</td></tr>}</tbody></table></div></div>
+      {edit && <div className="cd"><h2>{edit.id ? 'Edit ledger' : 'New ledger'}<span className="note" style={{ marginInlineStart: 'auto' }}><kbd className="k">Ctrl S</kbd> save · <kbd className="k">Esc</kbd> close</span></h2>
+        {err && <p className="msg bad" role="alert">{err}</p>}
+        <div className="frm">
+          <Field label="Name" wide><input autoFocus value={edit.name} onChange={set('name')} disabled={!!edit.system_code} /></Field>
+          <Field label="Under (group)"><select value={edit.group_id} onChange={e => { const g = groups?.find(x => x.id === e.target.value);
+            const pt = g?.code === 'sd' ? 'customer' : g?.code === 'sc' ? 'supplier' : edit.party_type;
+            setEdit({ ...edit, group_id: e.target.value, party_type: pt, is_bill_wise: g && ['sd', 'sc'].includes(g.code) ? true : edit.is_bill_wise }); }} disabled={edit.system_code === 'pl'}><option value="">Choose…</option>
+            {groups?.map(g => <option key={g.id} value={g.id}>{g.parent ? '  ' + g.name + ' (' + g.parent + ')' : g.name}</option>)}</select></Field>
+          <Field label="Alias"><input value={edit.alias} onChange={set('alias')} /></Field>
+          <Field label="Opening balance" hint="As on the books start date"><div className="row"><input inputMode="decimal" value={edit.opening} onChange={set('opening')} /><select value={edit.opening_dc} onChange={set('opening_dc')} style={{ width: 70 }}><option>Dr</option><option>Cr</option></select></div></Field>
+          {isParty && <>
+            <Field label="Party type"><select value={edit.party_type} onChange={set('party_type')}><option value="">—</option><option value="customer">Customer</option><option value="supplier">Supplier</option><option value="both">Both</option></select></Field>
+            <Field label="GSTIN" hint="State and PAN are filled from it"><input value={edit.gstin} onChange={e => setEdit({ ...edit, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>
+            <Field label="GST registration type"><select value={edit.gst_treatment} onChange={set('gst_treatment')}><option value="">—</option><option value="regular">Regular</option><option value="composition">Composition</option><option value="unregistered">Unregistered</option><option value="consumer">Consumer</option><option value="sez">SEZ</option><option value="overseas">Overseas</option><option value="deemed_export">Deemed export</option></select></Field>
+            <Field label="State"><select value={edit.state_code} onChange={set('state_code')}><option value="">—</option>{states?.map(s => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></Field>
+            <Field label="PAN"><input value={edit.pan} onChange={e => setEdit({ ...edit, pan: e.target.value.toUpperCase() })} maxLength={10} /></Field>
+            <Field label="Credit days"><input inputMode="numeric" value={edit.credit_days} onChange={set('credit_days')} /></Field>
+            <Field label="Credit limit"><input inputMode="decimal" value={edit.credit_limit} onChange={set('credit_limit')} /></Field>
+            <Field label="Phone"><input value={edit.phone} onChange={set('phone')} /></Field>
+            <Field label="Email"><input value={edit.email} onChange={set('email')} /></Field>
+            <label className="chkl fl w"><input type="checkbox" checked={edit.is_bill_wise} onChange={set('is_bill_wise')} />Keep bill-by-bill details (for ageing and pending bills)</label>
+          </>}
+          {isBank && <><Field label="Account number"><input value={edit.acno} onChange={set('acno')} /></Field><Field label="IFSC"><input value={edit.ifsc} onChange={e => setEdit({ ...edit, ifsc: e.target.value.toUpperCase() })} maxLength={11} /></Field></>}
+        </div>
+        <div className="fbar"><button className="btn p" onClick={save}>Save</button><button className="btn" onClick={() => setEdit(null)}>Close</button>
+          {edit.id && !edit.system_code && <button className="btn t r" onClick={del}>Delete</button>}</div>
+      </div>}
+    </div>
+  </>;
+}

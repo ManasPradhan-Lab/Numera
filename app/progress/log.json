@@ -68,5 +68,10 @@
   "date": "2026-12-06",
   "stage": "S0",
   "text": "Login screen added in the approved look. 5 sign-in tests added: 16 of 16 tests pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Accounting masters built: Ledgers (LD01) with parties, GSTIN checks (state and PAN taken from it), bank details, opening balances with Dr/Cr and an opening-difference warning; Account Groups (GR01) with your own sub-groups; Cost Centres (CC01). Roles respected: viewers cannot change masters. 7 new tests (23 of 23 pass)."
  }
 ]

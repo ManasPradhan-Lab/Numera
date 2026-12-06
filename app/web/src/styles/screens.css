@@ -85,3 +85,23 @@ table.pg th.c,table.pg td.c{padding:5px 4px}
 .lf .err{margin:0;padding:6px 10px;border-radius:var(--r-sm);background:var(--bad-s);color:var(--bad);font-size:var(--fs-sm)}
 .lf .note{margin:0}
 .av{border:0;cursor:pointer}
+/* forms (masters, vouchers) */
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:12px 14px}
+.fl{display:grid;gap:3px;font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+.fl.w{grid-column:1/-1}
+.fl input,.fl select,.fl textarea{height:var(--h-ctl);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 8px;font-size:var(--fs-md);color:var(--ink);background:var(--card);font-weight:400}
+.fl textarea{height:auto;padding:6px 8px;min-height:56px;resize:vertical}
+.fl input:focus,.fl select:focus,.fl textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+.fl .row{display:flex;gap:6px}.fl .row>*:first-child{flex:1}
+.chkl{display:flex;align-items:center;gap:8px;font-size:var(--fs-md);color:var(--ink);font-weight:400}
+.fbar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--soft)}
+.fbar .r{margin-inline-start:auto}
+.msg{margin:10px 14px 0;padding:6px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm)}
+.msg.bad{background:var(--bad-s);color:var(--bad)}.msg.ok{background:var(--ok-s);color:var(--ok)}
+.split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:14px;align-items:start}
+.split>.cd:last-child{position:sticky;top:0}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbar input{height:var(--h-ctl);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 10px;font-size:var(--fs-md);width:min(280px,100%);background:var(--card)}
+tr.click{cursor:pointer}
+kbd.k{font:500 var(--fs-xs) var(--font-mono);border:1px solid var(--line-strong);border-radius:4px;padding:0 4px;color:var(--muted);background:var(--card)}
+@media(max-width:1060px){.split{grid-template-columns:minmax(0,1fr)}.split>.cd:last-child{position:static}.frm{grid-template-columns:minmax(0,1fr)}}

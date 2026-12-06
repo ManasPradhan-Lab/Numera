@@ -90,7 +90,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
         <h3>Home</h3>
         <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />Dashboard</button>
         {sideItem(CODES.BP01)}
-        <h6>Favourites</h6>{['BP01', 'CO01', 'GR01', 'RF01'].map(c => sideItem(CODES[c]))}
+        <h6>Favourites</h6>{['BP01', 'LD01', 'GR01', 'CC01', 'CO01'].map(c => sideItem(CODES[c]))}
         {recent.length > 0 && <><h6>Recently Opened</h6>{recent.map(c => sideItem(CODES[c]))}</>}
         <div className="sep" /><h6>Modules <small className="note">· % built</small></h6>
         {MODULES.slice(1).map(m => { const v = pct[m.name];

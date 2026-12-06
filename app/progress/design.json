@@ -20,8 +20,9 @@
  },
  {
   "screen": "Lists (ledgers, parties, items)",
-  "status": "not_started",
-  "note": ""
+  "status": "built",
+  "note": "Ledgers, Account Groups, Cost Centres built as list + side form in the approved look; parties and items lists come with billing",
+  "date": "2026-12-06"
  },
  {
   "screen": "Reports (day book, trial balance, P&L, balance sheet)",

@@ -9,10 +9,14 @@ import { Login } from './screens/login';
 import { Home } from './screens/home';
 import { Progress } from './screens/progress';
 import { Settings } from './screens/settings';
+import { Ledgers } from './screens/ledgers';
+import { Groups } from './screens/groups';
+import { CostCentres } from './screens/costcentres';
 import { snapshot, startLive } from './lib/api';
 
 const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   home: c => <Home {...c} />, progress: c => <Progress {...c} />, settings: c => <Settings {...c} />,
+  ledgers: c => <Ledgers {...c} />, groups: c => <Groups {...c} />, costcentres: c => <CostCentres {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 
