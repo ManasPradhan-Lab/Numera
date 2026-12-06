@@ -11,7 +11,7 @@ export const MODULES: Module[] = [
     { name: 'Period', items: [i('PC01', 'Year-End Close', 'yearend'), i('PC02', 'Lock Period', 'lockperiod')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('SR01', 'Sales Return', 'salesreturn'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },
-    { name: 'Masters', items: [i('CU01', 'Customers'), i('PL02', 'Price Lists')] }] },
+    { name: 'Masters', items: [i('CU01', 'Customers'), i('PL02', 'Price Lists', 'pricelists'), i('SC01', 'Schemes', 'schemes')] }] },
   { name: 'Purchase', groups: [
     { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn')] },
     { name: 'Masters', items: [i('VE01', 'Vendors')] }] },

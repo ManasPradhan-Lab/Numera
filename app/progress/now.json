@@ -1,15 +1,15 @@
 {
- "task": "Stage 2: Physical stock, reorder, price lists",
+ "task": "Stage 2: Price lists and schemes",
  "stage": "S2",
- "startedAt": "2026-12-06T08:45:00Z",
- "updatedAt": "2026-12-06T09:20:00Z",
+ "startedAt": "2026-12-06T09:20:00Z",
+ "updatedAt": "2026-12-06T10:00:00Z",
  "steps": [
   {
-   "text": "Physical stock count and adjustment (PS01)",
+   "text": "Price lists and customer-wise rates (PL02)",
    "state": "done"
   },
   {
-   "text": "Reorder levels and purchase order from them (RO01)",
+   "text": "Schemes: free goods and extra discount (SC01)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: price lists and customer-wise rates (SAL-06), schemes and discounts (SAL-07)",
+   "text": "Next: batches and expiry (INV-04), serial numbers (INV-05), barcode (INV-06)",
    "state": "todo"
   }
  ]

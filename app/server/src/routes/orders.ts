@@ -5,6 +5,7 @@ import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { computeInvoice } from './invoices.ts';
 import { checkNegative } from './stock.ts';
+import { belowListCheck } from './prices.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -163,7 +164,8 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
       }
       const r = await computeInvoice(cl, c, K.side, { ...b, lines: raw, ref_no: b.ref_no || '-' });
       const links = await checkLinks(cl, c, kind, r.party.id, raw);
-      const warn = K.side === 'sales' && kind !== 'quotation' ? await creditCheck(cl, c, req, r.party.id, kind === 'delivery_challan' ? r.totals.total : 0, !!b.allow_over_limit) : null;
+      const warn = K.side === 'sales' && kind !== 'quotation' ? [await creditCheck(cl, c, req, r.party.id, kind === 'delivery_challan' ? r.totals.total : 0, !!b.allow_over_limit),
+        await belowListCheck(cl, c, req, r.party.id, b.date, raw, !!b.allow_below_list)].filter(Boolean).join('. ') || null : null;
       let approval = 'approved';
       if (kind === 'purchase_order') {
         const lim = Number((await cl.query(`select coalesce((select value #>> '{}' from company_setting where company_id = $1 and key = 'pur.po_approval_limit'), '0') v`, [c])).rows[0].v) || 0;

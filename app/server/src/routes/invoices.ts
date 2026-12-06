@@ -4,6 +4,7 @@ import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
 import { checkNegative } from './stock.ts';
+import { belowListCheck } from './prices.ts';
 import { itemRate } from './items.ts';
 import { inWords } from '../lib/words.ts';
 import { checkLinks, creditCheck, revalueReceipt } from './orders.ts';
@@ -129,7 +130,8 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       const links = await checkLinks(cl, c, kind, r.party.id, b.lines);
       const fromChallans = links.reduce((a: number, k: any, i: number) => a + (k?.doc.kind === 'delivery_challan' ? r.lines[i].taxable + r.lines[i].cgst + r.lines[i].sgst + r.lines[i].igst + r.lines[i].cess : 0), 0);
       const already = old && old.party_ledger_id === r.party.id ? Number(old.doc?.totals?.total || 0) : 0;
-      const warning = kind === 'sales' ? await creditCheck(cl, c, req, r.party.id, r.totals.total - fromChallans - already, !!b.allow_over_limit) : null;
+      const warning = kind === 'sales' ? [await creditCheck(cl, c, req, r.party.id, r.totals.total - fromChallans - already, !!b.allow_over_limit),
+        await belowListCheck(cl, c, req, r.party.id, b.date, b.lines, !!b.allow_below_list)].filter(Boolean).join('. ') || null : null;
       if (kind === 'purchase') {
         const dupe = (await cl.query(`select v.number from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.party_ledger_id = $2 and lower(v.ref_no) = lower($3)
           and vt.base_type = 'purchase' and v.status <> 'cancelled' and v.id is distinct from $5 and v.date between (select starts_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on) and (select ends_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on)`, [c, r.party.id, str(b.ref_no, 40), b.date, old?.id ?? null])).rows[0];

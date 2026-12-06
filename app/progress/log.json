@@ -178,5 +178,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Physical Stock (PS01): count sheet for a godown with book quantities, counted quantity entered, shortage and excess posted as stock adjustments (closing stock in P&L and BS follows), lock date respected, blank count sheet for Excel. Reorder (RO01): items at or below reorder level less what is on open purchase orders, suggested quantity, grouped by usual supplier, 'Make Purchase Order' fills PO01. Items get reorder quantity and usual supplier. 2 new tests: 84 of 84 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Price Lists (PL02): default and customer-wise lists, quantity breaks, new rates from a date (old invoices untouched), unit conversion; rates fill in on invoices, orders and challans with the source shown. Schemes (SC01): buy X get Y free or extra discount between dates, per item or item group, optionally for one price list; offer shown under the line with 'Add Free Goods' (nil-rate line, no GST on it). Selling below the list warns, can be blocked (owner override). 3 new tests: 87 of 87 pass."
  }
 ]

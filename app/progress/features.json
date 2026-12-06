@@ -611,7 +611,25 @@
    "name": "Price lists and customer-wise rates",
    "desc": "Different rates by customer, group, quantity and date",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "price_list",
+     "price_list_item"
+    ],
+    "api": [
+     "POST /api/price-lists",
+     "PUT /api/price-lists/:id/items",
+     "POST /api/prices/quote"
+    ],
+    "screen": [
+     "pricelists",
+     "salesinvoice"
+    ],
+    "tests": [
+     "price.lists",
+     "price.below"
+    ]
+   }
   },
   {
    "id": "SAL-07",
@@ -619,7 +637,23 @@
    "name": "Schemes, discounts and free quantity",
    "desc": "Trade schemes like buy 10 get 1, slab discounts",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "scheme"
+    ],
+    "api": [
+     "POST /api/schemes",
+     "POST /api/prices/quote"
+    ],
+    "screen": [
+     "schemes",
+     "salesinvoice"
+    ],
+    "tests": [
+     "price.schemes",
+     "price.below"
+    ]
+   }
   },
   {
    "id": "SAL-08",

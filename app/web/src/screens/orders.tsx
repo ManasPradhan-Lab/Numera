@@ -18,8 +18,34 @@ const VIEW_KEY = 'nm_tradedoc';
 export const openDoc = (id: string, go: Ctx['go']) => { sessionStorage.setItem(VIEW_KEY, id); go('OV01'); };
 const stateCls = (s: string) => s === 'Completed' ? 'ok' : s === 'Cancelled' ? 'bad' : s === 'Awaiting approval' || s === 'Short closed' ? 'warn' : 'info';
 
-export type PL = { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string; from_doc_id?: string; from_line_no?: number; from?: string; left?: number };
+export type PL = { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string; from_doc_id?: string; from_line_no?: number; from?: string; left?: number;
+  manual?: boolean; source?: string; scheme_id?: string; description?: string; offer?: { qty: number; uqc: string; scheme: string; scheme_id: string } };
 export const blankLine = (): PL => ({ item: '', qty: '', uqc: '', rate: '', disc: '', godown: '' });
+
+/** Fill rates from the party's price list (unless typed by hand) and show scheme offers under each line. */
+export function usePricing(side: 'sales' | 'purchase', partyId: string | undefined, date: string, lines: PL[], setLines: (f: (ls: PL[]) => PL[]) => void, itemBy: (n: string) => any) {
+  const key = JSON.stringify([partyId, date, lines.map(l => [l.item, l.qty, l.uqc, !!l.manual, l.scheme_id, l.from_doc_id])]);
+  const tm = useRef<number>(0);
+  useEffect(() => { clearTimeout(tm.current);
+    const want = lines.map((l, i) => ({ i, l, it: itemBy(l.item) })).filter(x => x.it && !x.l.scheme_id && !x.l.from_doc_id);
+    if (!partyId || !want.length) return;
+    tm.current = window.setTimeout(() => send('POST', '/api/prices/quote', { side, party_id: partyId, date, lines: want.map(x => ({ item_id: x.it.id, qty: Number(x.l.qty) || 1, uqc: x.l.uqc || x.it.uqc })) }).then((r: any) => {
+      setLines(ls => ls.map((l, k) => { const n = want.findIndex(x => x.i === k); if (n < 0) return l; const p = r.lines[n]; if (!p) return l;
+        const offer = p.free ? { qty: p.free.qty, uqc: p.free.uqc, scheme: p.free.scheme, scheme_id: p.free.scheme_id } : undefined;
+        const upd: PL = { ...l, offer, source: p.source || undefined };
+        if (!l.manual && p.rate != null) { upd.rate = String(p.rate); upd.disc = p.discount_pct ? String(p.discount_pct) : ''; }
+        return JSON.stringify(upd) === JSON.stringify(l) ? l : upd; })); }).catch(() => {}), 300);
+  }, [key]);
+}
+/** Under a line: where the rate came from, and a scheme's free goods with a button to add them. */
+export function PriceNote({ l, lines, setLines }: { l: PL; lines: PL[]; setLines: (f: (ls: PL[]) => PL[]) => void }) {
+  if (l.scheme_id) return <small className="ok-t">{l.description}</small>;
+  const added = l.offer && lines.some(x => x.scheme_id === l.offer!.scheme_id && x.item === l.item);
+  if (!l.source && !l.offer) return null;
+  return <small>{l.source && !l.manual ? `Rate from ${l.source}` : l.source ? 'Rate typed' : ''}{l.offer && <> · <b>{l.offer.scheme}</b>: {l.offer.qty} {l.offer.uqc} free {added ? '(added)' : <button className="btn t" onClick={() => setLines(ls => { const n = ls.filter(x => x.item); return [...n, freeLine(l), blankLine()]; })}>Add Free Goods</button>}</>}</small>;
+}
+/** The free-goods line a scheme gives. */
+export const freeLine = (l: PL): PL => ({ ...blankLine(), item: l.item, qty: String(l.offer!.qty), uqc: l.offer!.uqc, rate: '0', manual: true, scheme_id: l.offer!.scheme_id, description: 'Free: ' + l.offer!.scheme });
 
 /** Open lines of the party's earlier documents, to pull into this one. */
 export function PullPanel({ target, partyId, lines, setLines }: { target: string; partyId?: string; lines: PL[]; setLines: (f: (ls: PL[]) => PL[]) => void }) {
@@ -45,7 +71,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
   const { data: godowns } = useLoad<any[]>('/api/godowns');
   const { data: ref } = useLoad<any>('/api/reference');
   const { data: list, reload } = useLoad<any[]>('/api/orders?kind=' + kind);
-  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', narration: '', terms: '', over: false });
+  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', narration: '', terms: '', over: false, below: false });
   const [lines, setLines] = useState<PL[]>([blankLine(), blankLine()]);
   const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
   // Purchase order started from Reorder (RO01): supplier and lines come filled in.
@@ -55,8 +81,9 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
   const P = parties.find(p => p.name.toLowerCase() === h.party.trim().toLowerCase());
   const itemBy = (n: string) => items?.find(i => i.name.toLowerCase() === n.trim().toLowerCase());
   const pullFor = kind === 'quotation' || kind === 'purchase_order' ? null : kind;
-  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no || undefined, due_date: h.due || undefined, narration: h.narration, terms: h.terms, allow_over_limit: h.over,
-    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined,
+  usePricing(K.side, P?.id, h.date, lines, setLines, itemBy);
+  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no || undefined, due_date: h.due || undefined, narration: h.narration, terms: h.terms, allow_over_limit: h.over, allow_below_list: h.below,
+    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })) });
   const tm = useRef<number>(0);
   useEffect(() => { clearTimeout(tm.current); const b = body();
@@ -69,7 +96,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
   const save = async (view: boolean) => {
     try { const r = await send('POST', '/api/orders', body());
       toast(`${r.number} saved · ₹${f2(r.total)}${r.approval === 'pending' ? ' · waiting for approval' : ''}${r.warning ? ' · ' + r.warning : ''}`); reload();
-      setLines([blankLine(), blankLine()]); setH({ ...h, party: '', ref_no: '', due: '', narration: '', terms: '', over: false }); setPv(null); setErr('');
+      setLines([blankLine(), blankLine()]); setH({ ...h, party: '', ref_no: '', due: '', narration: '', terms: '', over: false, below: false }); setPv(null); setErr('');
       if (view) openDoc(r.id, go); } catch (e: any) { setErr(e.message); }
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
@@ -95,16 +122,18 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length && x.item.id === it?.id);
               return <tr key={i}><td>{i + 1}</td>
                 <td className="lg"><input className="in" list="nm-doc-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id} aria-label={`Item, line ${i + 1}`} />
+                  <PriceNote l={l} lines={lines} setLines={setLines} />
                   <small>{l.from ? `From ${l.from}${l.left != null ? ' · ' + l.left + ' pending' : ''}` : it ? `${it.hsn ? 'HSN ' + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
                   {it && !it.is_service && godowns && godowns.length > 1 && (kind === 'delivery_challan' || kind === 'goods_receipt') && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label={`Quantity, line ${i + 1}`} /></td>
                 <td><select className="in" style={{ minWidth: 76 }} value={l.uqc} onChange={e => setLine(i, { uqc: e.target.value })} disabled={!it || !!l.from_doc_id}>{it?.units.map((u: any) => <option key={u.uqc} value={u.uqc}>{u.uqc}</option>)}</select></td>
-                <td className="amt"><input className="in num" inputMode="decimal" value={l.rate} onChange={e => setLine(i, { rate: e.target.value })} aria-label={`Rate, line ${i + 1}`} /></td>
-                <td className="amt"><input className="in num" inputMode="decimal" value={l.disc} onChange={e => setLine(i, { disc: e.target.value })} aria-label={`Discount, line ${i + 1}`} style={{ width: 60 }} /></td>
+                <td className="amt"><input className="in num" inputMode="decimal" value={l.rate} onChange={e => setLine(i, { rate: e.target.value, manual: true })} aria-label={`Rate, line ${i + 1}`} /></td>
+                <td className="amt"><input className="in num" inputMode="decimal" value={l.disc} onChange={e => setLine(i, { disc: e.target.value, manual: true })} aria-label={`Discount, line ${i + 1}`} style={{ width: 60 }} /></td>
                 <td className="num">{pl ? f2(pl.taxable) : ''}</td><td className="num">{pl ? <>{pl.gst_rate}%<small>{f2(pl.cgst + pl.sgst + pl.igst)}</small></> : ''}</td>
                 <td className="x">{lines.length > 1 && <button className="del" onClick={() => setLines(lines.filter((_, k) => k !== i))} title="Remove line">✕</button>}</td></tr>; })}</tbody></table></div>
           {err && <ul className="errs"><li>{err}</li></ul>}
           {/credit limit/.test(err) && <label className="chkl"><input type="checkbox" checked={h.over} onChange={e => setH({ ...h, over: e.target.checked })} />Allow over limit (owner only)</label>}
+          {/price list/.test(err) && <label className="chkl"><input type="checkbox" checked={h.below} onChange={e => setH({ ...h, below: e.target.checked })} />Allow below price list (owner only)</label>}
           <div className="foot">{t ? <span className="pill ok">Total ₹{f2(t.total)}</span> : <span className="pill info">Pick the {S ? 'customer' : 'supplier'} and items</span>}<span className="r"></span>
             <button className="btn" onClick={() => save(false)} disabled={!pv}>Save · Ctrl+S</button><button className="btn p" onClick={() => save(true)} disabled={!pv}>Save and View</button></div>
         </div>
