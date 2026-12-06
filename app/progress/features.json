@@ -3925,7 +3925,23 @@
    "name": "Peer benchmarks",
    "desc": "Compare margins, stock days, collection days with similar businesses (anonymised, with consent)",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "benchmark_consent",
+     "benchmark_pool"
+    ],
+    "api": [
+     "GET /api/benchmarks",
+     "POST /api/benchmarks/consent",
+     "POST /api/benchmarks/explain"
+    ],
+    "screen": [
+     "benchmarks"
+    ],
+    "tests": [
+     "bench"
+    ]
+   }
   }
  ]
 }
