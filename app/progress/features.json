@@ -2590,7 +2590,22 @@
    "name": "HSN and GST rate finder",
    "desc": "Suggests HSN and rate from item name or photo, with the rate notification and confidence",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "item_tax"
+    ],
+    "api": [
+     "GET /api/hsn/suggest",
+     "GET /api/hsn/check"
+    ],
+    "screen": [
+     "items",
+     "gstchecks"
+    ],
+    "tests": [
+     "hsn"
+    ]
+   }
   },
   {
    "id": "AI-11",

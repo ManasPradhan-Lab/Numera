@@ -358,5 +358,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Exports (PLT-18): every report now has an Export menu (Excel .xlsx, CSV, JSON, PDF). New screen Export Data (EXP1): ledgers, items, groups and vouchers to Excel, CSV, JSON or Tally XML (masters with opening balances and stock; vouchers with every ledger entry), ready for TallyPrime import; checked by importing the file back. 3 new tests: 172 of 172 pass; all 88 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "HSN and GST rate finder (AI-10): Items suggests HSN/SAC and the GST rate in force from 22-09-2025 (Notification 9/2025-CT(Rate)) as the name is typed, with confidence; one click fills code, rate and the date it applies from. GST Checks now flags items still on an old rate (e.g. cement at 28%). Demo tiling service SAC corrected to 995474. 2 new tests: 174 of 174 pass; all 88 screens open; demo books tie."
  }
 ]

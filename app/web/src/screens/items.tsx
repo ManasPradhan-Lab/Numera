@@ -27,6 +27,16 @@ export function Items({ toast }: Ctx) {
       gst_rate: cur ? String(cur.gst_rate) : '', cess_rate: cur?.cess_rate ? String(cur.cess_rate) : '', gst_from: '', barcode: it.units.find((u: any) => u.factor === 1)?.barcode || '',
       units: it.units.filter((u: any) => u.uqc !== it.uqc).map((u: any) => ({ uqc: u.uqc, factor: String(u.factor) })), _gst: cur ? String(cur.gst_rate) : '' });
   };
+  // AI-10 HSN finder: suggestions from the name (or the HSN typed), with the rate in force from 22-09-2025.
+  const [hs, setHs] = useState<any[]>([]);
+  useEffect(() => {
+    if (!edit) return; const q = (edit.hsn && edit.hsn.length >= 4 ? edit.hsn : edit.name || '').trim();
+    if (q.length < 3) { setHs([]); return; }
+    const t = window.setTimeout(() => send('GET', '/api/hsn/suggest?q=' + encodeURIComponent(q)).then(r => setHs(r.slice(0, 3))).catch(() => setHs([])), 300);
+    return () => clearTimeout(t);
+  }, [edit?.name, edit?.hsn, !!edit]);
+  const useHsn = (x: any) => setEdit({ ...edit, hsn: x.hsn, is_service: x.service, uqc: x.service ? 'OTH' : edit.uqc === 'OTH' ? 'NOS' : edit.uqc, gst_rate: String(x.rate),
+    gst_from: edit.id && String(x.rate) !== edit._gst ? (edit.gst_from || x.from) : edit.gst_from });
   const save = async () => {
     try {
       const b = { ...edit };
@@ -66,6 +76,11 @@ export function Items({ toast }: Ctx) {
         <div className="frm">
           <Field label="Name" wide><input autoFocus value={edit.name} onChange={set('name')} /></Field>
           <label className="chkl fl w"><input type="checkbox" checked={edit.is_service} onChange={e => setEdit({ ...edit, is_service: e.target.checked, uqc: e.target.checked ? 'OTH' : 'NOS' })} />This is a service (no stock)</label>
+          {hs.length > 0 && <div className="fl w hsn-s"><span className="note">Suggested HSN/SAC</span>{hs.map(x => { const same = edit.hsn === x.hsn && edit.gst_rate === String(x.rate);
+            return <button key={x.hsn} type="button" className={'hsn-b' + (same ? ' on' : '')} title={`${x.notification}, from ${ddmmyyyy(x.from)}${x.note ? ' · ' + x.note : ''}`} onClick={() => useHsn(x)}>
+              <code>{x.hsn}</code><span>{x.desc}</span><b>{x.rate}%</b><em className={'pill ' + (x.confidence === 'high' ? 'ok' : x.confidence === 'medium' ? 'info' : 'mute')}>{x.confidence}</em></button>; })}
+            {edit.hsn && hs[0]?.hsn && edit.hsn.startsWith(hs[0].hsn) && edit.gst_rate && edit.gst_rate !== String(hs[0].rate) && <span className="pill warn">Rate in force for {hs[0].hsn} is {hs[0].rate}% from {ddmmyyyy(hs[0].from)}</span>}
+            <span className="note">Suggestions: confirm against the notification before saving.</span></div>}
           <Field label="Code / SKU"><input value={edit.code} onChange={set('code')} maxLength={40} /></Field>
           <Field label={edit.is_service ? 'SAC' : 'HSN code'} hint={edit.is_service ? '6 digits, starts with 99' : '4 digits up to ₹5 crore turnover, 6 above; 8 for exports'}><input inputMode="numeric" value={edit.hsn} onChange={set('hsn')} maxLength={8} /></Field>
           <Field label="Group"><div className="row"><select value={edit.group_id} onChange={set('group_id')}><option value="">—</option>{groups?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>

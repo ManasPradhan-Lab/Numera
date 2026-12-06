@@ -7,6 +7,7 @@ import { setting } from './settings.ts';
 import { periodOf, normNo } from './gst.ts';
 import { gstinProblem } from '../../../shared/gstin.ts';
 import { notices } from './notices.ts';
+import { rateMismatches } from './hsn.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 type Row = { ref: string; name: string; detail: string; go?: string; id?: string; inv?: boolean; bt?: string };
@@ -55,6 +56,8 @@ export async function gstChecks(db: Db, c: string, q: any) {
   // ---------- Entries in the period ----------
   const noHsn = await one(`select v.id, v.number, to_char(v.date,'DD-MM-YYYY') d, count(*)::int n from voucher_item vi join voucher v on v.id = vi.voucher_id
     where v.company_id = $1 and v.date between $2 and $3 and ${POSTED} and (vi.hsn is null or vi.hsn = '') group by v.id order by v.date, v.number`, [p.from, p.to]);
+  add({ code: 'item_rate_law', area: 'Masters', level: 'warn', title: 'Items whose GST rate differs from the rate in force for their HSN', fix: 'GST rates changed from 22-09-2025 (Notification 9/2025-CT(Rate)). Check the item: if the new rate applies, add it in Items with the date it applies from; old invoices keep their rate.' },
+    (await rateMismatches(db, c)).map((x: any) => ({ ref: x.hsn, name: x.name, detail: `Charged ${x.rate}%; ${x.notification} lists ${x.expected}% for ${x.desc}${x.note ? ` (${x.note})` : ''}`, go: 'IT01', id: x.id })));
   add({ code: 'line_hsn', area: 'Entries', level: 'error', title: 'Invoice lines with no HSN', fix: 'These lines cannot go into the HSN summary. Add the HSN to the item, then open the invoice and save it again.' },
     noHsn.map((x: any) => ({ ref: x.number, name: x.d, detail: `${x.n} line${x.n > 1 ? 's' : ''} without HSN`, id: x.id, inv: true })));
 
