@@ -1,0 +1,7 @@
+[
+  { "date": "2026-12-06", "stage": "S0", "text": "Stack chosen for the build: TypeScript on Node 22, PostgreSQL 16, Fastify API, plain HTML/JS screens using the approved home page look (theme.css + app.css)." },
+  { "date": "2026-12-06", "stage": "S0", "text": "Database created: 34 tables in 5 migrations (platform, reference data, double-entry books, items, company setup)." },
+  { "date": "2026-12-06", "stage": "S0", "text": "Seeded GST state codes, 45 UQC units, GST rates with GST 2.0 dates, 28-group Indian chart of accounts, 10 voucher types, 25 default settings, 8 roles, demo company." },
+  { "date": "2026-12-06", "stage": "S0", "text": "Database guards added and tested: vouchers must balance, lock date freezes books, audit log cannot be edited, number series never repeats." },
+  { "date": "2026-12-06", "stage": "S0", "text": "Progress screen built: every number on it is checked live against the database, server routes, screen files and test results." }
+]

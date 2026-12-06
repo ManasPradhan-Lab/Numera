@@ -1,0 +1,1460 @@
+{
+ "source": "Numera feature list.pdf (5 Dec 2026), 164 features",
+ "steps": [
+  {
+   "key": "spec",
+   "label": "Spec",
+   "weight": 10,
+   "help": "Screen and rules written in docs/specs/<id>.md"
+  },
+  {
+   "key": "db",
+   "label": "Database",
+   "weight": 20,
+   "help": "Every table the feature needs exists in the live database"
+  },
+  {
+   "key": "api",
+   "label": "API",
+   "weight": 20,
+   "help": "Every server route the feature needs is registered"
+  },
+  {
+   "key": "screen",
+   "label": "Screen",
+   "weight": 25,
+   "help": "Every screen file the feature needs exists in web/screens"
+  },
+  {
+   "key": "tests",
+   "label": "Tests",
+   "weight": 15,
+   "help": "Its automated tests exist and all pass in the last run"
+  },
+  {
+   "key": "review",
+   "label": "CA review",
+   "weight": 10,
+   "help": "Signed off by a reviewer in progress/reviews.json"
+  }
+ ],
+ "features": [
+  {
+   "id": "ACC-01",
+   "module": "Accounting",
+   "name": "Indian chart of accounts and groups",
+   "desc": "Ready Indian ledger groups for proprietor, partnership, LLP and company",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "group_template",
+     "account_group",
+     "ledger"
+    ],
+    "tests": [
+     "acc.coa"
+    ]
+   }
+  },
+  {
+   "id": "ACC-02",
+   "module": "Accounting",
+   "name": "All voucher types",
+   "desc": "Payment, receipt, contra, journal, sales, purchase, debit and credit notes",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "voucher_type_template",
+     "voucher_type",
+     "voucher",
+     "voucher_line"
+    ],
+    "tests": [
+     "acc.voucher"
+    ]
+   }
+  },
+  {
+   "id": "ACC-03",
+   "module": "Accounting",
+   "name": "Keyboard-first fast entry",
+   "desc": "Tally-style keyboard entry and quick navigation, no mouse needed",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-04",
+   "module": "Accounting",
+   "name": "Multi-branch and multi-GSTIN",
+   "desc": "Several branches and GST registrations in one company",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "branch",
+     "gst_registration"
+    ],
+    "tests": [
+     "plat.multigstin"
+    ]
+   }
+  },
+  {
+   "id": "ACC-05",
+   "module": "Accounting",
+   "name": "Cost centres and dimensions",
+   "desc": "Tag entries by branch, project, department for reports",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "cost_category",
+     "cost_centre",
+     "cost_allocation"
+    ]
+   }
+  },
+  {
+   "id": "ACC-06",
+   "module": "Accounting",
+   "name": "Bank feeds and auto-reconciliation",
+   "desc": "Import bank statements or feeds and match them to entries",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-07",
+   "module": "Accounting",
+   "name": "Receivables and payables ageing",
+   "desc": "Outstanding by party and age bucket, with reminders",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-08",
+   "module": "Accounting",
+   "name": "Cheque printing and post-dated cheques",
+   "desc": "Print cheques and track PDCs",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-09",
+   "module": "Accounting",
+   "name": "Interest on overdue amounts",
+   "desc": "Calculate interest on late payments by party",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-10",
+   "module": "Accounting",
+   "name": "Budgets",
+   "desc": "Budgets by ledger, cost centre and period, with variance",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-11",
+   "module": "Accounting",
+   "name": "Multi-currency",
+   "desc": "Foreign currency invoices, rates and exchange gain or loss",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-12",
+   "module": "Accounting",
+   "name": "Recurring journals and deferred revenue/expense",
+   "desc": "Automatic recurring entries and spreading of income or cost",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-13",
+   "module": "Accounting",
+   "name": "Year-end closing and lock dates",
+   "desc": "Close the year, carry balances forward, lock filed periods",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "fiscal_year",
+     "company_setting"
+    ],
+    "tests": [
+     "acc.lock"
+    ]
+   }
+  },
+  {
+   "id": "ACC-14",
+   "module": "Accounting",
+   "name": "Schedule III financial statements",
+   "desc": "Balance sheet and P&L; in Schedule III and LLP/proprietor formats",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-15",
+   "module": "Accounting",
+   "name": "Bill-wise details and pending bills",
+   "desc": "Track each bill against payments, sort pending bills by due date",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "bill_ref"
+    ]
+   }
+  },
+  {
+   "id": "ACC-16",
+   "module": "Accounting",
+   "name": "Optional, memo, reversing and post-dated vouchers",
+   "desc": "Draft entries that do not hit books until confirmed, auto-reversing and future-dated entries",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "voucher"
+    ],
+    "tests": [
+     "acc.optional"
+    ]
+   }
+  },
+  {
+   "id": "ACC-17",
+   "module": "Accounting",
+   "name": "Voucher templates (voucher classes)",
+   "desc": "Predefined ledger splits and defaults per voucher type",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-18",
+   "module": "Accounting",
+   "name": "Separate voucher number series",
+   "desc": "Numbering per GST registration, branch or device, kept on insert and delete",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "number_series"
+    ],
+    "tests": [
+     "acc.series"
+    ]
+   }
+  },
+  {
+   "id": "ACC-19",
+   "module": "Accounting",
+   "name": "Cost categories and job costing",
+   "desc": "Allocate income and cost to jobs and categories",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-20",
+   "module": "Accounting",
+   "name": "Bank reconciliation statement and cheque register",
+   "desc": "Manual and auto BRS, cheque register, deposit slips",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "bank_instrument",
+     "bank_statement_line"
+    ]
+   }
+  },
+  {
+   "id": "ACC-21",
+   "module": "Accounting",
+   "name": "e-Payments from books",
+   "desc": "Send payments to the bank from the voucher and track status",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-22",
+   "module": "Accounting",
+   "name": "Ratio analysis, cash flow and funds flow",
+   "desc": "Key ratios, cash flow and funds flow statements",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-23",
+   "module": "Accounting",
+   "name": "Scenario and what-if reports",
+   "desc": "See reports with or without optional and provisional entries",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "ACC-24",
+   "module": "Accounting",
+   "name": "Exception reports and data verification",
+   "desc": "Negative stock or cash, missing details, analyse and verify books",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-01",
+   "module": "Sales and billing",
+   "name": "Quotations and sales orders",
+   "desc": "Quote, convert to order, track pending orders",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-02",
+   "module": "Sales and billing",
+   "name": "Delivery challans",
+   "desc": "Challans for goods sent, converted to invoice later",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-03",
+   "module": "Sales and billing",
+   "name": "GST invoice, bill of supply, export invoice",
+   "desc": "All GST invoice formats with HSN, place of supply and tax split",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-04",
+   "module": "Sales and billing",
+   "name": "Credit and debit notes",
+   "desc": "Returns, rate differences and corrections linked to the invoice",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-05",
+   "module": "Sales and billing",
+   "name": "Recurring invoices",
+   "desc": "Monthly or yearly invoices raised automatically",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-06",
+   "module": "Sales and billing",
+   "name": "Price lists and customer-wise rates",
+   "desc": "Different rates by customer, group, quantity and date",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-07",
+   "module": "Sales and billing",
+   "name": "Schemes, discounts and free quantity",
+   "desc": "Trade schemes like buy 10 get 1, slab discounts",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-08",
+   "module": "Sales and billing",
+   "name": "Credit limit check",
+   "desc": "Warn or block billing above a customer's credit limit",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-09",
+   "module": "Sales and billing",
+   "name": "UPI QR and payment links",
+   "desc": "Print UPI QR on invoice and send payment links",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-10",
+   "module": "Sales and billing",
+   "name": "WhatsApp and email sharing",
+   "desc": "Send invoices and statements on WhatsApp and email",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-11",
+   "module": "Sales and billing",
+   "name": "Custom invoice templates",
+   "desc": "Design print layouts, logo, signatory, amount in words",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-12",
+   "module": "Sales and billing",
+   "name": "Salesman, beat and commission",
+   "desc": "Track sales by salesman and route, calculate commission",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-13",
+   "module": "Sales and billing",
+   "name": "Customer portal",
+   "desc": "Customers see invoices and statements and pay online",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-14",
+   "module": "Sales and billing",
+   "name": "Digital signature on invoices",
+   "desc": "Sign PDF invoices and reports with a DSC",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "SAL-15",
+   "module": "Sales and billing",
+   "name": "Collections dashboard",
+   "desc": "Receivables ageing, follow-ups and promised dates in one place",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PUR-01",
+   "module": "Purchase",
+   "name": "Purchase requests and orders with approvals",
+   "desc": "Request, approve and raise purchase orders",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PUR-02",
+   "module": "Purchase",
+   "name": "Goods receipt note (GRN)",
+   "desc": "Record goods received against the order",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PUR-03",
+   "module": "Purchase",
+   "name": "Purchase invoices and bills",
+   "desc": "Enter supplier bills with GST and TDS",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PUR-04",
+   "module": "Purchase",
+   "name": "Landed cost",
+   "desc": "Spread freight, duty and charges over item cost",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PUR-05",
+   "module": "Purchase",
+   "name": "Import bill of entry",
+   "desc": "Record imports with customs duty and IGST",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "PUR-06",
+   "module": "Purchase",
+   "name": "MSME 45-day payment tracking",
+   "desc": "Udyam flag on suppliers, due dates, 43B(h) report",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PUR-07",
+   "module": "Purchase",
+   "name": "Vendor portal",
+   "desc": "Suppliers see orders and payments, upload invoices",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "PUR-08",
+   "module": "Purchase",
+   "name": "Vendor management",
+   "desc": "Vendor onboarding, documents and performance",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "INV-01",
+   "module": "Inventory and warehouse",
+   "name": "HSN/SAC on items with rate history",
+   "desc": "Item tax by HSN with effective dates for rate changes",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "item",
+     "item_tax",
+     "hsn_code"
+    ]
+   }
+  },
+  {
+   "id": "INV-02",
+   "module": "Inventory and warehouse",
+   "name": "Units and conversions",
+   "desc": "Box, piece, kg, with conversion between units",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "uqc",
+     "item_unit"
+    ]
+   }
+  },
+  {
+   "id": "INV-03",
+   "module": "Inventory and warehouse",
+   "name": "Multiple godowns and bins",
+   "desc": "Stock by godown, rack and bin",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "godown",
+     "stock_entry"
+    ]
+   }
+  },
+  {
+   "id": "INV-04",
+   "module": "Inventory and warehouse",
+   "name": "Batch and expiry",
+   "desc": "Batch numbers, MFG and expiry dates, FEFO",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-05",
+   "module": "Inventory and warehouse",
+   "name": "Serial numbers",
+   "desc": "Track each unit by serial or IMEI",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-06",
+   "module": "Inventory and warehouse",
+   "name": "Barcode",
+   "desc": "Print and scan barcodes",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-07",
+   "module": "Inventory and warehouse",
+   "name": "Reorder levels and replenishment",
+   "desc": "Minimum stock alerts and suggested purchases",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-08",
+   "module": "Inventory and warehouse",
+   "name": "Stock transfer",
+   "desc": "Move stock between godowns and branches, with e-way bill",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-09",
+   "module": "Inventory and warehouse",
+   "name": "Stock valuation (FIFO, weighted average)",
+   "desc": "Valuation methods per item, linked to accounts",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-10",
+   "module": "Inventory and warehouse",
+   "name": "Physical stock audit",
+   "desc": "Count stock and post differences",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-11",
+   "module": "Inventory and warehouse",
+   "name": "Kits and composite items",
+   "desc": "Sell a set made of several items",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "INV-12",
+   "module": "Inventory and warehouse",
+   "name": "Stock journal (conversion and consumption)",
+   "desc": "Convert, consume or transfer stock with value",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-13",
+   "module": "Inventory and warehouse",
+   "name": "Rejections and tracking numbers",
+   "desc": "Rejection in and out, link receipts and deliveries to orders and invoices",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "INV-14",
+   "module": "Inventory and warehouse",
+   "name": "Inventory-only mode",
+   "desc": "Run stock without accounts for godowns or branches",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "INV-15",
+   "module": "Inventory and warehouse",
+   "name": "Stock ageing and movement analysis",
+   "desc": "Age of stock, fast and slow movers, item movement",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-01",
+   "module": "GST compliance",
+   "name": "GSTR-1 and GSTR-1A",
+   "desc": "Prepare, check and file outward returns",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-02",
+   "module": "GST compliance",
+   "name": "GSTR-3B",
+   "desc": "Prepare 3B from books, locked to GSTR-1 and 2B",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-03",
+   "module": "GST compliance",
+   "name": "IMS actions",
+   "desc": "Accept, reject or keep pending supplier invoices",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-04",
+   "module": "GST compliance",
+   "name": "GSTR-2B reconciliation",
+   "desc": "Match purchase bills with 2B before claiming ITC",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-05",
+   "module": "GST compliance",
+   "name": "ITC tracking and blocked credit",
+   "desc": "Track eligible, blocked and reversed input tax credit",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-06",
+   "module": "GST compliance",
+   "name": "Reverse charge",
+   "desc": "RCM on purchases with self-invoice",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-07",
+   "module": "GST compliance",
+   "name": "Composition scheme",
+   "desc": "Bill of supply and CMP-08 for composition dealers",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-08",
+   "module": "GST compliance",
+   "name": "GSTR-9 annual return data",
+   "desc": "Year summary for the annual return",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "GST-09",
+   "module": "GST compliance",
+   "name": "GSTIN validation and status check",
+   "desc": "Check a party's GSTIN and filing status",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-10",
+   "module": "GST compliance",
+   "name": "GST notice tracking",
+   "desc": "Log notices, due dates and replies",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "GST-11",
+   "module": "GST compliance",
+   "name": "QRMP and IFF support",
+   "desc": "Quarterly returns with monthly payment and invoice furnishing",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-12",
+   "module": "GST compliance",
+   "name": "Return JSON and Excel export",
+   "desc": "Export returns for offline tool or CA filing",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-13",
+   "module": "GST compliance",
+   "name": "GST data-quality check",
+   "desc": "Find uncertain transactions (wrong GSTIN, state, HSN) and fix before filing",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-14",
+   "module": "GST compliance",
+   "name": "IRN and signed QR through GSP",
+   "desc": "Generate e-invoice from the invoice in one click",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-15",
+   "module": "GST compliance",
+   "name": "Bulk e-invoice",
+   "desc": "Generate many e-invoices at once",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-16",
+   "module": "GST compliance",
+   "name": "e-invoice cancellation",
+   "desc": "Cancel within 24 hours with reason",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-17",
+   "module": "GST compliance",
+   "name": "e-way bill Part A and B",
+   "desc": "Generate from invoice or challan",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-18",
+   "module": "GST compliance",
+   "name": "Vehicle update and validity extension",
+   "desc": "Change vehicle, extend e-way bill validity",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-19",
+   "module": "GST compliance",
+   "name": "30-day IRP reporting alert",
+   "desc": "Warn before invoices cross the 30-day limit",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "GST-20",
+   "module": "GST compliance",
+   "name": "e-invoice practice mode",
+   "desc": "Sandbox to practise e-invoicing without touching live data",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "POS-01",
+   "module": "POS",
+   "name": "Fast counter billing",
+   "desc": "Retail billing screen with quick item search",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "POS-02",
+   "module": "POS",
+   "name": "Barcode scan billing",
+   "desc": "Scan items into the bill",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "POS-03",
+   "module": "POS",
+   "name": "Cash drawer and day-end closing",
+   "desc": "Cash in hand, shift and day-end report",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "POS-04",
+   "module": "POS",
+   "name": "Offline POS",
+   "desc": "Keep billing when internet is down",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "CRM-01",
+   "module": "CRM",
+   "name": "Leads and follow-ups",
+   "desc": "Track enquiries and reminders",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "CRM-02",
+   "module": "CRM",
+   "name": "Sales pipeline",
+   "desc": "Stages from lead to won or lost",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "CRM-03",
+   "module": "CRM",
+   "name": "Quote-to-order conversion",
+   "desc": "Turn a won quote into an order and invoice",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "PRJ-01",
+   "module": "Projects and services",
+   "name": "Projects and tasks",
+   "desc": "Projects with tasks and owners",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "PRJ-02",
+   "module": "Projects and services",
+   "name": "Timesheets",
+   "desc": "Log hours by project and task",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "PRJ-03",
+   "module": "Projects and services",
+   "name": "Milestone and retainer billing",
+   "desc": "Bill by milestone, hours or monthly retainer",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "PRJ-04",
+   "module": "Projects and services",
+   "name": "Project profitability",
+   "desc": "Income vs cost by project",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "TDS-01",
+   "module": "TDS/TCS",
+   "name": "TDS on bills and payments (Income Tax Act 2025)",
+   "desc": "Deduct TDS under new sections 392 to 394",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "TDS-02",
+   "module": "TDS/TCS",
+   "name": "TCS",
+   "desc": "Collect TCS where it applies",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "TDS-03",
+   "module": "TDS/TCS",
+   "name": "Form 140 and 131 data, FVU file",
+   "desc": "Quarterly return data and certificates",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "TDS-04",
+   "module": "TDS/TCS",
+   "name": "Lower-deduction certificates",
+   "desc": "Apply lower or nil rates per party",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "TDS-05",
+   "module": "TDS/TCS",
+   "name": "Per-party threshold tracking",
+   "desc": "Track thresholds like purchase of goods per party",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "TDS-06",
+   "module": "TDS/TCS",
+   "name": "PAN checks and higher rate without PAN",
+   "desc": "Validate PAN, apply higher TDS or TCS rate where PAN is missing",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "MFG-01",
+   "module": "Manufacturing",
+   "name": "Bill of materials",
+   "desc": "Raw materials and quantities per finished item",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "MFG-02",
+   "module": "Manufacturing",
+   "name": "Production entry and orders",
+   "desc": "Record production, consume materials, add finished goods",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "MFG-03",
+   "module": "Manufacturing",
+   "name": "Work in progress",
+   "desc": "Track materials and cost in production",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "MFG-04",
+   "module": "Manufacturing",
+   "name": "Job work in and out (ITC-04)",
+   "desc": "Send and receive material for job work, ITC-04 data",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "MFG-05",
+   "module": "Manufacturing",
+   "name": "Scrap and by-products",
+   "desc": "Record scrap and by-product output",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "MFG-06",
+   "module": "Manufacturing",
+   "name": "Material planning (MRP)",
+   "desc": "Plan purchases and production from orders",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "MFG-07",
+   "module": "Manufacturing",
+   "name": "Quality checks",
+   "desc": "Inspect incoming and finished goods",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "MFG-08",
+   "module": "Manufacturing",
+   "name": "Product costing",
+   "desc": "Cost per unit from materials, labour and overheads",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "HR-01",
+   "module": "Payroll and HR",
+   "name": "Employees, attendance and leave",
+   "desc": "Employee master, attendance, leave",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "HR-02",
+   "module": "Payroll and HR",
+   "name": "Salary structures and payslips",
+   "desc": "Earnings, deductions, payslips",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "HR-03",
+   "module": "Payroll and HR",
+   "name": "PF, ESI, professional tax, LWF",
+   "desc": "Statutory deductions and challans",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "HR-04",
+   "module": "Payroll and HR",
+   "name": "Salary TDS and Form 130",
+   "desc": "TDS on salary and annual certificate",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "HR-05",
+   "module": "Payroll and HR",
+   "name": "Gratuity, NPS, loans and advances",
+   "desc": "Employee loans, advances, gratuity and NPS",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "HR-06",
+   "module": "Payroll and HR",
+   "name": "Expense claims",
+   "desc": "Employees submit claims; approved claims post to the books",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "DSK-01",
+   "module": "Front desk",
+   "name": "Visitor register and gate kiosk",
+   "desc": "Visitor entry, passes and gate log",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "FA-01",
+   "module": "Fixed assets",
+   "name": "Asset register",
+   "desc": "Assets by location, purchase and disposal",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "FA-02",
+   "module": "Fixed assets",
+   "name": "Depreciation (Companies Act and Income Tax)",
+   "desc": "Both rate sets with separate reports",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-01",
+   "module": "Platform services",
+   "name": "Roles and permissions",
+   "desc": "Control who sees and edits what",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "role",
+     "user_company",
+     "app_user"
+    ],
+    "api": [
+     "POST /api/auth/login"
+    ]
+   }
+  },
+  {
+   "id": "PLT-02",
+   "module": "Platform services",
+   "name": "Audit trail (edit log)",
+   "desc": "Every change logged, cannot be switched off, 8 years",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "audit_log"
+    ],
+    "tests": [
+     "plat.audit"
+    ]
+   }
+  },
+  {
+   "id": "PLT-03",
+   "module": "Platform services",
+   "name": "Approval workflows",
+   "desc": "Approve orders, bills, discounts and payments",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-04",
+   "module": "Platform services",
+   "name": "Compliance calendar",
+   "desc": "Due dates for GST, TDS and other filings",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-05",
+   "module": "Platform services",
+   "name": "Dashboards",
+   "desc": "Sales, cash, stock and dues at a glance",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-06",
+   "module": "Platform services",
+   "name": "Custom fields",
+   "desc": "Add your own fields to masters and vouchers",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-07",
+   "module": "Platform services",
+   "name": "Report builder",
+   "desc": "Build and save custom reports",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-08",
+   "module": "Platform services",
+   "name": "Open API and integrations",
+   "desc": "Connect e-commerce, banks and other apps",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-09",
+   "module": "Platform services",
+   "name": "Tally and Excel import",
+   "desc": "Bring masters and opening data from Tally or Excel",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-10",
+   "module": "Platform services",
+   "name": "Regional languages",
+   "desc": "Screens and invoices in Hindi and regional languages",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-11",
+   "module": "Platform services",
+   "name": "Multi-company consolidation",
+   "desc": "Combined reports across companies",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-12",
+   "module": "Platform services",
+   "name": "Backup and restore",
+   "desc": "Automatic backups and restore",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-13",
+   "module": "Platform services",
+   "name": "CA multi-client access",
+   "desc": "CAs manage many clients from one login",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-14",
+   "module": "Platform services",
+   "name": "Data encryption and password policy",
+   "desc": "Encrypted data, password rules, user lockout",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-15",
+   "module": "Platform services",
+   "name": "Global search",
+   "desc": "Find any master, voucher or report from one search box",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-16",
+   "module": "Platform services",
+   "name": "Saved report views and filters",
+   "desc": "Save filters, columns and periods per report",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-17",
+   "module": "Platform services",
+   "name": "Notifications and alerts",
+   "desc": "Due dates, approvals, renewals and GST activity alerts",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-18",
+   "module": "Platform services",
+   "name": "Export to Excel, PDF, JSON and XML",
+   "desc": "Export any report or master",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-19",
+   "module": "Platform services",
+   "name": "Customisation and add-ons",
+   "desc": "Scripting, plug-ins and marketplace extensions",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "PLT-20",
+   "module": "Platform services",
+   "name": "Split company data by year",
+   "desc": "Split a large company file into financial years",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "EDN-01",
+   "module": "Editions",
+   "name": "Cloud web app",
+   "desc": "Use from any browser, multi-user, multi-branch",
+   "phase": 1,
+   "evidence": {
+    "api": [
+     "GET /api/health",
+     "GET /api/progress"
+    ],
+    "screen": [
+     "home",
+     "progress"
+    ]
+   }
+  },
+  {
+   "id": "EDN-02",
+   "module": "Editions",
+   "name": "Mobile app (view and quick actions)",
+   "desc": "Dashboards, approvals, quick invoice, receipt, stock check",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "EDN-03",
+   "module": "Editions",
+   "name": "Desktop with local data",
+   "desc": "Installed app, data on your own computer, works offline",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "EDN-04",
+   "module": "Editions",
+   "name": "LAN multi-user on office server",
+   "desc": "Several users on one office server",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "EDN-05",
+   "module": "Editions",
+   "name": "Optional cloud sync for desktop",
+   "desc": "Sync desktop data to cloud only if turned on",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-01",
+   "module": "AI and smart features",
+   "name": "Purchase bill scanning",
+   "desc": "Photo or PDF of a bill becomes a draft purchase entry",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "AI-02",
+   "module": "AI and smart features",
+   "name": "Trusted-supplier auto-approval",
+   "desc": "After N correctly read bills from a supplier, AI entries post without review (owner can switch off)",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-03",
+   "module": "AI and smart features",
+   "name": "Chat assistant over the books",
+   "desc": "Ask questions about sales, dues and stock in plain words",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-04",
+   "module": "AI and smart features",
+   "name": "Invoice drafted from a prompt",
+   "desc": "Type what you sold, get a draft invoice",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-05",
+   "module": "AI and smart features",
+   "name": "Bank transaction suggestions",
+   "desc": "Suggests the ledger for each bank line",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "AI-06",
+   "module": "AI and smart features",
+   "name": "Late-payer insights",
+   "desc": "Shows which customers usually pay late",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-07",
+   "module": "AI and smart features",
+   "name": "Anomaly flags and cash forecast",
+   "desc": "Flags unusual entries and forecasts cash",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-08",
+   "module": "AI and smart features",
+   "name": "Supplier compliance score",
+   "desc": "Scores suppliers on GSTR-1 filing, GSTIN status and past mismatches; warns before paying one whose invoices may not reach 2B",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "AI-09",
+   "module": "AI and smart features",
+   "name": "Pre-filing auditor",
+   "desc": "Before GSTR-1 or 3B, checks every invoice against HSN rates, e-invoice status, 2B, IMS and last month; explains issues with one-click fixes",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "AI-10",
+   "module": "AI and smart features",
+   "name": "HSN and GST rate finder",
+   "desc": "Suggests HSN and rate from item name or photo, with the rate notification and confidence",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "AI-11",
+   "module": "AI and smart features",
+   "name": "Blocked-credit checker",
+   "desc": "Flags expenses where ITC is blocked (food, cars, gifts) and suggests treatment",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "AI-12",
+   "module": "AI and smart features",
+   "name": "Compliance radar",
+   "desc": "Warns before crossing thresholds: e-invoice turnover, 30-day IRP, TDS per party, MSME 45 days, e-way bill expiry, composition limit",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "AI-13",
+   "module": "AI and smart features",
+   "name": "Margin guard",
+   "desc": "Warns at billing when price, discount or scheme takes a sale below cost or minimum margin",
+   "phase": 1,
+   "evidence": {}
+  },
+  {
+   "id": "AI-14",
+   "module": "AI and smart features",
+   "name": "Voice and WhatsApp billing in Indian languages",
+   "desc": "\"Ramesh ko 10 bag cement, 380 rupaye\" spoken or typed becomes a draft invoice; customers reorder on WhatsApp",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-15",
+   "module": "AI and smart features",
+   "name": "Paper-book digitiser",
+   "desc": "Reads handwritten ledgers, kachcha bills and challans into entries",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-16",
+   "module": "AI and smart features",
+   "name": "Collection coach",
+   "desc": "Predicts late payers, picks best day and channel, writes reminders in the customer's language",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-17",
+   "module": "AI and smart features",
+   "name": "Festival-aware reorder",
+   "desc": "Forecasts demand from season, festivals, weddings and monsoon; drafts purchase orders",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-18",
+   "module": "AI and smart features",
+   "name": "Fraud and error guard",
+   "desc": "Flags duplicate bills, edits after filing, round-tripping, after-hours changes",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-19",
+   "module": "AI and smart features",
+   "name": "Ask in your language",
+   "desc": "Questions in Hindi or regional languages, by text or voice, with figures linked to source entries",
+   "phase": 2,
+   "evidence": {}
+  },
+  {
+   "id": "AI-20",
+   "module": "AI and smart features",
+   "name": "GST notice assistant",
+   "desc": "Reads a GST notice, pulls related invoices and reconciliations, drafts a reply for the CA",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "AI-21",
+   "module": "AI and smart features",
+   "name": "Close-the-month agent",
+   "desc": "Reconciles banks, posts depreciation and accruals, matches 2B, lists open items for approval",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "AI-22",
+   "module": "AI and smart features",
+   "name": "Loan-ready pack",
+   "desc": "One-click bank-ready pack: statements, ratios, GST and bank summaries",
+   "phase": 3,
+   "evidence": {}
+  },
+  {
+   "id": "AI-23",
+   "module": "AI and smart features",
+   "name": "Peer benchmarks",
+   "desc": "Compare margins, stock days, collection days with similar businesses (anonymised, with consent)",
+   "phase": 3,
+   "evidence": {}
+  }
+ ]
+}

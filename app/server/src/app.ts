@@ -1,0 +1,61 @@
+// Numera API server. Serves the screens in web/ and the JSON API under /api.
+import 'dotenv/config';
+import Fastify from 'fastify';
+import fstatic from '@fastify/static';
+import pg from 'pg';
+import { join } from 'node:path';
+import { buildProgress, ROOT } from './progress.ts';
+
+export function buildApp(opts: { logger?: boolean } = {}) {
+  const app = Fastify({ logger: opts.logger ?? false });
+  const db = process.env.DATABASE_URL ? new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 }) : null;
+  const routes: string[] = [];
+  app.addHook('onRoute', r => {
+    if (!r.url.startsWith('/api')) return;
+    for (const m of [r.method].flat()) if (m !== 'HEAD') routes.push(`${m} ${r.url}`);
+  });
+  app.addHook('onClose', async () => { await db?.end(); });
+
+  app.register(fstatic, { root: join(ROOT, 'web'), index: 'index.html' });
+
+  app.get('/api/health', async () => {
+    const t = Date.now();
+    const r = db ? await db.query('select now() at time zone \'Asia/Kolkata\' as ist') : null;
+    return { ok: true, db: !!r, dbMs: Date.now() - t, time: r?.rows[0].ist };
+  });
+
+  app.get('/api/progress', async () => buildProgress(db, routes));
+
+  app.get('/api/reference', async () => {
+    if (!db) throw new Error('no database');
+    const q = async (sql: string) => (await db.query(sql)).rows;
+    return {
+      states: await q('select code, name, short, is_ut from state where is_active order by code'),
+      units: await q('select code, name, kind from uqc order by code'),
+      gstRates: await q('select rate::float, valid_from, valid_to, label, note from gst_rate order by rate, valid_from'),
+      roles: await q('select code, name, description from role where tenant_id is null order by name'),
+    };
+  });
+
+  app.get('/api/companies', async () => {
+    if (!db) throw new Error('no database');
+    return (await db.query(`select c.id, c.name, c.constitution, c.state_code, s.name state, c.books_from,
+        (select label from fiscal_year f where f.company_id=c.id order by starts_on desc limit 1) fy
+      from company c left join state s on s.code=c.state_code order by c.created_at`)).rows;
+  });
+
+  app.get<{ Params: { id: string } }>('/api/companies/:id/settings', async (req) => {
+    if (!db) throw new Error('no database');
+    return (await db.query(`select d.section, d.key, d.label, d.help, coalesce(s.value, d.value) value
+      from setting_default d left join company_setting s on s.key=d.key and s.company_id=$1
+      order by d.section, d.key`, [req.params.id])).rows;
+  });
+
+  app.get<{ Params: { id: string } }>('/api/companies/:id/groups', async (req) => {
+    if (!db) throw new Error('no database');
+    return (await db.query(`select g.id, g.code, g.name, p.name parent, g.nature, g.affects_gross, g.schedule3
+      from account_group g left join account_group p on p.id=g.parent_id where g.company_id=$1 order by g.sort`, [req.params.id])).rows;
+  });
+
+  return { app, routes, db };
+}

@@ -1,0 +1,35 @@
+// npm run progress            prints the build progress summary in the terminal
+// npm run progress:snapshot   also writes progress/out/progress-snapshot.html: one file that opens
+//                             anywhere (no server) with the same screens and today's live figures
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { buildApp } from '../server/src/app.ts';
+import { ROOT } from '../server/src/progress.ts';
+
+const { app } = buildApp();
+await app.ready();
+const get = async (url: string) => JSON.parse((await app.inject({ method: 'GET', url })).body);
+const p = await get('/api/progress');
+const s = p.summary;
+console.log(`Numera build progress (${new Date(p.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST)`);
+for (const st of p.stages) console.log(`  ${st.name.padEnd(34)} ${String(st.pct).padStart(3)}%`);
+console.log(`  Features: ${s.inProgress} started, ${s.done} done of ${s.features}. Tests: ${p.tests.results.filter((t: any) => t.ok).length}/${p.tests.results.length} pass.`);
+for (const f of p.foundation.filter((x: any) => !x.done)) console.log(`  open: ${f.label} (${f.detail})`);
+
+if (process.argv.includes('--snapshot')) {
+  const companies = await get('/api/companies');
+  const data: Record<string, unknown> = { at: p.generatedAt, '/api/progress': p, '/api/companies': companies, '/api/reference': await get('/api/reference') };
+  for (const c of companies) {
+    data[`/api/companies/${c.id}/settings`] = await get(`/api/companies/${c.id}/settings`);
+    data[`/api/companies/${c.id}/groups`] = await get(`/api/companies/${c.id}/groups`);
+  }
+  let html = readFileSync(join(ROOT, 'web/index.html'), 'utf8');
+  html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, f) => `<style>${readFileSync(join(ROOT, 'web', f), 'utf8')}</style>`);
+  html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${readFileSync(join(ROOT, 'web', f), 'utf8').replace(/<\/script/g, '<\\/script')}</script>`);
+  html = html.replace('<script>Numera.start()</script>', `<script>window.NUMERA_SNAPSHOT=${JSON.stringify(data).replace(/</g, '\\u003c')};if(!location.hash)location.hash='#/progress';Numera.start()</script>`);
+  html = html.replace('<title>Numera</title>', '<title>Numera Build Progress</title>');
+  mkdirSync(join(ROOT, 'progress/out'), { recursive: true });
+  writeFileSync(join(ROOT, 'progress/out/progress-snapshot.html'), html);
+  console.log('snapshot: progress/out/progress-snapshot.html');
+}
+await app.close();

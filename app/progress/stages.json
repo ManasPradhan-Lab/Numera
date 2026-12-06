@@ -1,0 +1,78 @@
+{
+  "stages": [
+    {
+      "id": "S0",
+      "name": "Stage 0: Foundation",
+      "goal": "Project, database, settings, shared look, progress screen, local Mac setup",
+      "foundation": true
+    },
+    {
+      "id": "S1",
+      "name": "Stage 1: Accounting core",
+      "goal": "Masters, vouchers, books, lock dates, financial statements",
+      "modules": [
+        "Accounting"
+      ],
+      "phase": 1
+    },
+    {
+      "id": "S2",
+      "name": "Stage 2: Billing and stock",
+      "goal": "Sales, purchase and inventory for traders and distributors",
+      "modules": [
+        "Sales and billing",
+        "Purchase",
+        "Inventory and warehouse"
+      ],
+      "phase": 1
+    },
+    {
+      "id": "S3",
+      "name": "Stage 3: GST and TDS",
+      "goal": "Returns, 2B match, e-invoice, e-way bill, TDS/TCS",
+      "modules": [
+        "GST compliance",
+        "TDS/TCS"
+      ],
+      "phase": 1
+    },
+    {
+      "id": "S4",
+      "name": "Stage 4: Platform and launch",
+      "goal": "Users, security, imports, exports, dashboards, POS, mobile view",
+      "modules": [
+        "Platform services",
+        "Editions",
+        "POS",
+        "Manufacturing",
+        "Projects and services",
+        "Payroll and HR",
+        "CRM",
+        "Fixed assets",
+        "Front desk"
+      ],
+      "phase": 1
+    },
+    {
+      "id": "S5",
+      "name": "Stage 5: AI and smart features",
+      "goal": "Bill scanning, HSN finder, pre-filing auditor and more",
+      "modules": [
+        "AI and smart features"
+      ],
+      "phase": 1
+    },
+    {
+      "id": "P2",
+      "name": "Phase 2",
+      "goal": "Next set after the first sellable version",
+      "phase": 2
+    },
+    {
+      "id": "P3",
+      "name": "Phase 3",
+      "goal": "Later",
+      "phase": 3
+    }
+  ]
+}

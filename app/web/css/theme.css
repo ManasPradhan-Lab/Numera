@@ -1,0 +1,78 @@
+/* ==========================================================
+   Numera theme.css: the ONE place for fonts, colours and sizes.
+   Every screen loads this file first, then app.css.
+   To restyle Numera, change a token here; never put a colour,
+   font or size into app.css or a screen.
+   Look: "Ink & Blue" (same rules as Medora):
+   ink top bar, blue only for actions and selection,
+   grey canvas, white work areas.
+   ========================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap");
+
+:root{
+  /* ---- Fonts ---- */
+  --font:Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; /* codes, voucher and bill numbers */
+  --lh:1.5;
+
+  /* ---- Font sizes (one scale for every screen) ---- */
+  --fs-xs:11.5px;   /* codes, small hints */
+  --fs-sm:12.5px;   /* labels, table heads, status line */
+  --fs-md:13px;     /* buttons, inputs */
+  --fs-grid:13.5px; /* tables and grids */
+  --fs-body:14px;   /* normal text */
+  --fs-kpi:20px;    /* key figures */
+  --fs-h1:22px;     /* page title */
+
+  /* ---- Brand and bar ---- */
+  --bar:#0B1220;          /* top bar */
+  --bar-on:#1C2638;       /* open module / hover on bar */
+  --bar-active:#8FB4FF;   /* underline of open module */
+  --bar-field:rgb(255 255 255/.14);
+  --bar-field-focus:rgb(255 255 255/.22);
+  --bar-dim:rgb(255 255 255/.7);
+  --bar-rule:rgb(255 255 255/.2);
+  --bar-dot:#F87171;      /* unread dot */
+  --on-dark:#FFFFFF;      /* text and icons on the bar */
+  --acc:#2DD4BF;          /* logo accent cells only */
+
+  /* ---- Blue: actions only ---- */
+  --brand:#1F63E0;        /* primary button, focus ring */
+  --brand-h:#1A56C8;      /* primary hover */
+  --brand-t:#1A56C8;      /* links, text buttons */
+  --brand-soft:#EAF1FD;   /* selected row, selected side item */
+
+  /* ---- Neutrals ---- */
+  --bg:#F5F7FA;           /* page canvas */
+  --card:#FFFFFF;         /* panels, grids */
+  --soft:#F1F4F8;         /* table heads, hover */
+  --row-hover:#F7F9FC;
+  --line:#E1E6EE;
+  --line-strong:#C9D2DE;
+  --ink:#0B1220;          /* text */
+  --muted:#5A6578;        /* labels, hints */
+  --chart-past:#9DB4D6;
+
+  /* ---- Status: always with a word ---- */
+  --ok:#15803D;  --ok-s:#DCFCE7;
+  --warn:#B45309;--warn-s:#FEF3C7;
+  --bad:#B91C1C; --bad-s:#FEE2E2;
+
+  /* ---- Shape and sizes ---- */
+  --r-sm:6px;      /* buttons, inputs */
+  --r-md:10px;     /* panels, menus */
+  --r-pill:999px;  /* status chips */
+  --h-bar:48px;    /* top bar */
+  --h-status:26px; /* status line */
+  --h-ctl:30px;    /* buttons and inputs: slim, no bulky buttons */
+  --w-side:232px;  /* side panel */
+  --shadow-pop-c:rgb(11 18 32/.18);
+  --shadow-pop:0 12px 28px var(--shadow-pop-c);
+  --shadow-side:6px 0 24px var(--shadow-pop-c);
+
+  color-scheme:light;
+}
+
+/* Optional comfort sizes, switched by a class on <html> (Settings later) */
+:root.size-large{--fs-xs:12.5px;--fs-sm:13.5px;--fs-md:14px;--fs-grid:14.5px;--fs-body:15px;--fs-kpi:22px;--fs-h1:24px;--h-ctl:34px}
+:root.size-compact{--fs-grid:12.5px;--fs-body:13px;--h-ctl:28px}

@@ -1,0 +1,132 @@
+-- Reference data. Safe to run again: existing rows are left alone or updated.
+
+insert into state (code, name, short, is_ut, is_active) values
+('01','Jammu and Kashmir','JK',true,true),('02','Himachal Pradesh','HP',false,true),('03','Punjab','PB',false,true),
+('04','Chandigarh','CH',true,true),('05','Uttarakhand','UK',false,true),('06','Haryana','HR',false,true),
+('07','Delhi','DL',true,true),('08','Rajasthan','RJ',false,true),('09','Uttar Pradesh','UP',false,true),
+('10','Bihar','BR',false,true),('11','Sikkim','SK',false,true),('12','Arunachal Pradesh','AR',false,true),
+('13','Nagaland','NL',false,true),('14','Manipur','MN',false,true),('15','Mizoram','MZ',false,true),
+('16','Tripura','TR',false,true),('17','Meghalaya','ML',false,true),('18','Assam','AS',false,true),
+('19','West Bengal','WB',false,true),('20','Jharkhand','JH',false,true),('21','Odisha','OD',false,true),
+('22','Chhattisgarh','CG',false,true),('23','Madhya Pradesh','MP',false,true),('24','Gujarat','GJ',false,true),
+('25','Daman and Diu (old code)','DD',true,false),
+('26','Dadra and Nagar Haveli and Daman and Diu','DN',true,true),('27','Maharashtra','MH',false,true),
+('28','Andhra Pradesh (old code)','AD',false,false),('29','Karnataka','KA',false,true),('30','Goa','GA',false,true),
+('31','Lakshadweep','LD',true,true),('32','Kerala','KL',false,true),('33','Tamil Nadu','TN',false,true),
+('34','Puducherry','PY',true,true),('35','Andaman and Nicobar Islands','AN',true,true),('36','Telangana','TS',false,true),
+('37','Andhra Pradesh','AD',false,true),('38','Ladakh','LA',true,true),
+('96','Foreign Country','FC',false,true),('97','Other Territory','OT',true,true),('99','Centre Jurisdiction','CJ',false,true)
+on conflict (code) do update set name = excluded.name, short = excluded.short, is_ut = excluded.is_ut, is_active = excluded.is_active;
+
+insert into currency (code, name, symbol, decimals, subunit) values
+('INR','Indian Rupee','₹',2,'paise'),('USD','US Dollar','$',2,'cents'),('EUR','Euro','€',2,'cents'),
+('GBP','Pound Sterling','£',2,'pence'),('AED','UAE Dirham','د.إ',2,'fils'),('SGD','Singapore Dollar','S$',2,'cents'),
+('JPY','Japanese Yen','¥',0,null),('CNY','Chinese Yuan','¥',2,'fen'),('AUD','Australian Dollar','A$',2,'cents'),
+('SAR','Saudi Riyal','﷼',2,'halalas')
+on conflict (code) do nothing;
+
+insert into uqc (code, name, kind) values
+('BAG','Bags','count'),('BAL','Bale','count'),('BDL','Bundles','count'),('BKL','Buckles','count'),
+('BOU','Billion of units','count'),('BOX','Box','count'),('BTL','Bottles','count'),('BUN','Bunches','count'),
+('CAN','Cans','count'),('CBM','Cubic meters','measure'),('CCM','Cubic centimeters','measure'),('CMS','Centimeters','measure'),
+('CTN','Cartons','count'),('DOZ','Dozens','count'),('DRM','Drums','count'),('GGK','Great gross','count'),
+('GMS','Grammes','measure'),('GRS','Gross','count'),('GYD','Gross yards','measure'),('KGS','Kilograms','measure'),
+('KLR','Kilolitre','measure'),('KME','Kilometre','measure'),('LTR','Litres','measure'),('MLT','Millilitre','measure'),
+('MTR','Meters','measure'),('MTS','Metric ton','measure'),('NOS','Numbers','count'),('OTH','Others','count'),
+('PAC','Packs','count'),('PCS','Pieces','count'),('PRS','Pairs','count'),('QTL','Quintal','measure'),
+('ROL','Rolls','count'),('SET','Sets','count'),('SQF','Square feet','measure'),('SQM','Square meters','measure'),
+('SQY','Square yards','measure'),('TBS','Tablets','count'),('TGM','Ten gross','count'),('THD','Thousands','count'),
+('TON','Tonnes','measure'),('TUB','Tubes','count'),('UGS','US gallons','measure'),('UNT','Units','count'),('YDS','Yards','measure')
+on conflict (code) do nothing;
+
+insert into gst_rate (rate, valid_from, valid_to, label, note) values
+(0,    '2017-07-01', null, 'Nil / exempt', null),
+(0.10, '2017-07-01', null, '0.1%', 'Supplies to merchant exporters'),
+(0.25, '2017-07-01', null, '0.25%', 'Rough diamonds and precious stones'),
+(1.50, '2017-07-01', null, '1.5%', 'Cut and polished diamonds'),
+(3,    '2017-07-01', null, '3%', 'Gold, silver, jewellery'),
+(5,    '2017-07-01', null, '5%', 'Merit rate under GST 2.0'),
+(6,    '2017-07-01', null, '6%', 'Special rate (certain job work and items)'),
+(12,   '2017-07-01', '2025-09-21', '12%', 'Merged into 5% and 18% from 22 Sep 2025; kept for old bills'),
+(18,   '2017-07-01', null, '18%', 'Standard rate'),
+(28,   '2017-07-01', null, '28%', 'Most items moved to 18% from 22 Sep 2025; left only for items still at 28% with cess'),
+(40,   '2025-09-22', null, '40%', 'Special rate for luxury and sin goods (GST 2.0)')
+on conflict do nothing;
+
+-- Indian chart of accounts: 28 fixed groups (same as the accounting module)
+insert into group_template (code, name, parent_code, nature, affects_gross, schedule3, sort) values
+('cap','Capital Account',null,'L',false,'equity',10),
+('loan','Loans (Liability)',null,'L',false,'ncl.borrowings',20),
+('cl','Current Liabilities',null,'L',false,'cl',30),
+('susp','Suspense A/c',null,'L',false,'cl.other',40),
+('br','Branch / Divisions',null,'L',false,'cl.other',50),
+('fa','Fixed Assets',null,'A',false,'nca.ppe',60),
+('inv','Investments',null,'A',false,'nca.investments',70),
+('ca','Current Assets',null,'A',false,'ca',80),
+('misc','Misc. Expenses (Asset)',null,'A',false,'nca.other',90),
+('sales','Sales Accounts',null,'I',true,'pl.revenue',100),
+('di','Direct Incomes',null,'I',true,'pl.revenue',110),
+('ii','Indirect Incomes',null,'I',false,'pl.other_income',120),
+('pur','Purchase Accounts',null,'E',true,'pl.purchases',130),
+('de','Direct Expenses',null,'E',true,'pl.direct',140),
+('ie','Indirect Expenses',null,'E',false,'pl.other_exp',150),
+('res','Reserves & Surplus','cap','L',false,'equity.reserves',11),
+('bod','Bank OD A/c','loan','L',false,'cl.borrowings',21),
+('sec','Secured Loans','loan','L',false,'ncl.borrowings',22),
+('uns','Unsecured Loans','loan','L',false,'ncl.borrowings',23),
+('dt','Duties & Taxes','cl','L',false,'cl.other',31),
+('prov','Provisions','cl','L',false,'cl.provisions',32),
+('sc','Sundry Creditors','cl','L',false,'cl.payables',33),
+('bank','Bank Accounts','ca','A',false,'ca.cash',81),
+('cash','Cash-in-Hand','ca','A',false,'ca.cash',82),
+('dep','Deposits (Asset)','ca','A',false,'ca.other',83),
+('la','Loans & Advances (Asset)','ca','A',false,'ca.loans',84),
+('stock','Stock-in-Hand','ca','A',false,'ca.inventories',85),
+('sd','Sundry Debtors','ca','A',false,'ca.receivables',86)
+on conflict (code) do update set name = excluded.name, schedule3 = excluded.schedule3;
+
+insert into voucher_type_template (code, name, shortcut, prefix, affects_books, sort) values
+('contra','Contra','F4','CN/',true,1),('payment','Payment','F5','PY/',true,2),('receipt','Receipt','F6','RC/',true,3),
+('journal','Journal','F7','JV/',true,4),('sales','Sales','F8','SI/',true,5),('purchase','Purchase','F9','PI/',true,6),
+('creditnote','Credit Note','Ctrl+F8','CR/',true,7),('debitnote','Debit Note','Ctrl+F9','DR/',true,8),
+('revjournal','Reversing Journal','F10','RJ/',true,9),('memo','Memorandum','Ctrl+F10','MM/',false,10)
+on conflict (code) do nothing;
+
+insert into setting_default (key, value, section, label, help) values
+('gen.date_format','"DD-MM-YYYY"','General','Date format',null),
+('gen.number_format','"indian"','General','Number format','Indian = 12,34,567.00 (lakh and crore)'),
+('gen.decimals','2','General','Decimals for amounts',null),
+('acc.lock_date','""','Accounting','Lock books up to','Vouchers on or before this date cannot be added, changed or deleted'),
+('acc.bill_wise_default','true','Accounting','Bill-wise details for parties by default',null),
+('acc.cost_centres_on','false','Accounting','Use cost centres',null),
+('acc.optional_vouchers_on','true','Accounting','Allow optional and memo vouchers',null),
+('acc.allow_negative_cash','false','Accounting','Allow cash to go negative','Warns before saving a payment that takes cash below zero'),
+('acc.multi_currency_on','false','Accounting','Use foreign currency',null),
+('gst.on','true','GST','GST is applicable',null),
+('gst.einvoice_on','false','GST','e-Invoicing applicable',null),
+('gst.eway_on','false','GST','e-Way bills applicable',null),
+('gst.round_off','"nearest_rupee"','GST','Round off invoice total',null),
+('inv.valuation_method','"weighted_average"','Inventory','Default stock valuation',null),
+('inv.allow_negative_stock','false','Inventory','Allow negative stock',null),
+('inv.batches_on','false','Inventory','Use batches and expiry',null),
+('print.invoice_template','"classic"','Printing','Invoice layout',null),
+('print.amount_in_words','true','Printing','Show amount in words',null),
+('ui.theme','"ink-blue"','Appearance','Screen theme','Fonts, colours and sizes come from css/theme.css'),
+('ui.size','"normal"','Appearance','Text size','normal, large or compact'),
+('sec.password_min_length','10','Security','Minimum password length',null),
+('sec.lockout_after','5','Security','Lock user after failed sign-ins',null),
+('sec.session_timeout_min','30','Security','Sign out after idle minutes',null),
+('backup.daily','true','Backup','Daily automatic backup',null),
+('backup.retention_days','30','Backup','Keep backups for days',null)
+on conflict (key) do update set section = excluded.section, label = excluded.label, help = excluded.help;
+
+insert into role (tenant_id, code, name, description, permissions) values
+(null,'owner','Owner','Everything, including users and settings','{"*":"admin"}'),
+(null,'accountant','Accountant','All books, vouchers and reports; no user admin','{"acc.*":"edit","sales.*":"edit","pur.*":"edit","inv.*":"edit","gst.*":"edit","rep.*":"view"}'),
+(null,'ca_reviewer','CA / Auditor','Reads everything, adds review notes, cannot change books','{"*":"view","review.*":"edit"}'),
+(null,'sales','Sales','Customers, quotations, orders and invoices','{"sales.*":"edit","inv.stock":"view"}'),
+(null,'purchase','Purchase','Vendors, orders and purchase bills','{"pur.*":"edit","inv.stock":"view"}'),
+(null,'store','Store','Stock, transfers and goods receipts','{"inv.*":"edit"}'),
+(null,'viewer','Viewer','Dashboards and reports only','{"rep.*":"view"}'),
+(null,'guard','Front desk / Guard','Visitor register and gate log only','{"desk.*":"edit"}')
+on conflict (tenant_id, code) do update set name = excluded.name, description = excluded.description, permissions = excluded.permissions;
