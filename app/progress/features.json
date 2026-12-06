@@ -3072,14 +3072,16 @@
    "evidence": {
     "db": [
      "user_company",
-     "app_user"
+     "app_user",
+     "company_invite"
     ],
     "api": [
      "GET /api/users/me/clients",
      "GET /api/users",
      "POST /api/users",
      "PUT /api/users/:id",
-     "DELETE /api/users/:id"
+     "DELETE /api/users/:id",
+     "POST /api/users/me/invites/:id/:act"
     ],
     "screen": [
      "myclients",
@@ -3215,7 +3217,25 @@
    "name": "Customisation and add-ons",
    "desc": "Scripting, plug-ins and marketplace extensions",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "addon_install"
+    ],
+    "api": [
+     "GET /api/addons",
+     "POST /api/addons/install/:key",
+     "POST /api/addons/file",
+     "POST /api/addons/:id/remove",
+     "GET /api/addons/export"
+    ],
+    "screen": [
+     "addons"
+    ],
+    "tests": [
+     "addon.catalogue",
+     "addon.file"
+    ]
+   }
   },
   {
    "id": "PLT-20",
