@@ -4,6 +4,7 @@ import type pg from 'pg';
 import { moveStock } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
+import { salesmanOf } from './salesmen.ts';
 import { checkNegative } from './stock.ts';
 import { belowListCheck } from './prices.ts';
 import { marginCheck, marginOf } from '../lib/margin.ts';
@@ -149,6 +150,13 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
     party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, city: party.contact?.city || null, pin: party.contact?.pin || null, phone: party.contact?.phone || null, email: party.contact?.email || null },
     totals: { ...t, exact, round, total, ...(tds?.tax || tcs?.tax ? { net } : {}) }, ...(tds ? { tds } : {}), ...(tcs ? { tcs } : {}), ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), ...(rcmTax ? { rcm: { ...rcm, total: rcmTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
+  // SAL-12: the salesman chosen, else the customer's (its own, or its beat's).
+  if (kind === 'sales') {
+    const sm = b.salesman_id === 'none' ? null : b.salesman_id ? (await db.query('select id, name from salesman where id::text = $1 and company_id = $2', [String(b.salesman_id), c])).rows[0]
+      : (await db.query('select s.id, s.name from salesman s where s.id = $1', [await salesmanOf(db, c, party.id)])).rows[0];
+    if (b.salesman_id && b.salesman_id !== 'none' && !sm) throw new Bad('Choose a salesman of this company');
+    if (sm) (doc as any).salesman = { id: sm.id, name: sm.name };
+  }
   // ACC-19: a cost centre or job on the invoice takes its income or expense lines (goods, services, charges, cost of blocked tax).
   if (b.cost_centre_id) {
     const cc = (await db.query(`select cc.id, cc.name from cost_centre cc where cc.id::text = $1 and cc.company_id = $2`, [String(b.cost_centre_id), c])).rows[0];
@@ -213,7 +221,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       const t = await voucherType(cl, c, kind);
       // A changed invoice keeps its number; if receipts or payments were already set against it, the new total must still cover them.
       const v = await saveVoucher(cl, req, c, t, { date: b.date, branch_id: b.branch_id || null, ref_no: kind === 'purchase' ? b.ref_no : (b.ref_no || null), ref_date: b.ref_date, narration: b.narration, status: 'posted', lines: r.acc }, old);
-      await cl.query('update voucher set place_of_supply = $2, doc = $3, party_ledger_id = $4 where id = $1', [v.id, r.doc.pos, JSON.stringify(r.doc), r.party.id]);
+      await cl.query('update voucher set place_of_supply = $2, doc = $3, party_ledger_id = $4, salesman_id = $5 where id = $1', [v.id, r.doc.pos, JSON.stringify(r.doc), r.party.id, (r.doc as any).salesman?.id || null]);
       await recordTds(cl, c, v.id, r.party.id, b.date, (r.doc as any).tds ?? null, 'tds'); await recordTds(cl, c, v.id, r.party.id, b.date, (r.doc as any).tcs ?? null, 'tcs');
       if (old) {
         const billName = kind === 'sales' ? old.number : str(b.ref_no, 40);

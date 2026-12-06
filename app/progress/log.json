@@ -418,5 +418,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Cost categories and job costing (ACC-19): categories decide what may be allocated; a line can be split over several categories; jobs with contract value, cost budget, customer and closing date. New screens: Cost Centre Report (CR01) and Job Costing (JB01); invoices and bills take a cost centre or job. 2 new tests: 194 of 194 pass; all 97 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Salesmen, beats and commission (SAL-12): new screen SM01 with salesmen (commission on sales less returns or on collections), beats (routes with visit days and customers), the day's visit plan with what each customer owes, and commission for a period posted as a journal. Sales invoices take the customer's salesman. 2 new tests: 196 of 196 pass; all 98 screens open; demo books tie."
  }
 ]

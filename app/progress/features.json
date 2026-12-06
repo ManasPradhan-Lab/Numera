@@ -843,7 +843,28 @@
    "name": "Salesman, beat and commission",
    "desc": "Track sales by salesman and route, calculate commission",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "salesman",
+     "beat",
+     "commission_run"
+    ],
+    "api": [
+     "GET /api/salesmen",
+     "POST /api/salesmen",
+     "GET /api/beats",
+     "POST /api/beats",
+     "GET /api/beats/plan",
+     "GET /api/salesmen/commission",
+     "POST /api/salesmen/:id/commission/post"
+    ],
+    "screen": [
+     "salesmen"
+    ],
+    "tests": [
+     "salesmen"
+    ]
+   }
   },
   {
    "id": "SAL-13",

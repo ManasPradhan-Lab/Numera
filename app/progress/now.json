@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T11:45:42Z",
+ "updatedAt": "2026-12-06T11:53:37Z",
  "steps": [
   {
-   "text": "Voucher templates (ACC-17), cost categories and job costing (ACC-19)",
+   "text": "Voucher templates (ACC-17), job costing (ACC-19), salesmen and commission (SAL-12)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: salesman, beat and commission (SAL-12)",
+   "text": "Next: import bill of entry (PUR-05)",
    "state": "todo"
   }
  ]

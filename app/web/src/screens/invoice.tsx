@@ -27,6 +27,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false, tx: '' });
   const { data: natures } = useLoad<any[]>('/api/tds/natures');
   const { data: ccs } = useLoad<any[]>('/api/cost-centres'); const [cc, setCc] = useState('');
+  const { data: men } = useLoad<any[]>(kind === 'sales' ? '/api/salesmen' : null); const [sm, setSm] = useState('');
   const [lines, setLines] = useState<L[]>([blank(), blank()]);
   const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
   type CH = { ledger: string; amount: string; gst: string; to_stock: boolean; by: string };
@@ -36,7 +37,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   // Opened with "Change" from the printed invoice: load it as entered.
   useEffect(() => { const id = sessionStorage.getItem(EDIT_KEY); if (!id) return; sessionStorage.removeItem(EDIT_KEY);
     send('GET', `/api/invoices/${id}/edit`).then((v: any) => { if (v.kind !== kind) return; setEditing({ id: v.id, number: v.number });
-      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, low: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' }); setCc(v.doc?.cost_centre?.id || '');
+      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, low: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' }); setCc(v.doc?.cost_centre?.id || ''); setSm(v.doc?.salesman?.id || 'none');
       setLines([...v.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '',
         from_doc_id: l.from_doc_id || undefined, from_line_no: l.from_line_no || undefined, from: l.from_number || undefined })), blank()]);
       setCharges((v.doc?.charges || []).map((x: any) => ({ ledger: x.name, amount: String(x.taxable), gst: String(x.gst_rate), to_stock: !!x.to_stock, by: x.by || 'value' }))); }).catch((e: any) => setErr(e.message)); }, []);
@@ -46,7 +47,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const chLedgers = useMemo(() => (ledgers || []).filter(l => l.is_active && (S ? ['I', 'E'] : ['E']).includes(l.nature)), [ledgers, S]);
   const chBy = (n: string) => chLedgers.find(l => l.name.toLowerCase() === n.trim().toLowerCase());
   usePricing(S ? 'sales' : 'purchase', editing ? undefined : P?.id, h.date, lines, setLines, itemBy);
-  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined, cost_centre_id: cc || undefined,
+  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined, cost_centre_id: cc || undefined, salesman_id: S ? sm || undefined : undefined,
     lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined, serials: l.serials || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })),
     charges: charges.filter(x => x.ledger || x.amount).map(x => ({ ledger_id: chBy(x.ledger)?.id, amount: Number(x.amount), gst_rate: x.gst === '' ? null : Number(x.gst), to_stock: !S && x.to_stock, by: x.by })) });
@@ -61,7 +62,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const save = async (print: boolean) => {
     try { const r = await send(editing ? 'PUT' : 'POST', editing ? '/api/invoices/' + editing.id : '/api/invoices', body()); toast(`${r.number} ${editing ? 'changed' : 'saved'} · ₹${f2(r.total)}${r.warning ? ' · ' + r.warning : ''}`); reload(); setEditing(null);
-      setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false, tx: '' }); setPv(null); setErr('');
+      setSm(''); setCc(''); setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false, tx: '' }); setPv(null); setErr('');
       if (print) openInvoicePrint(r.id, go); } catch (e: any) { setErr(e.message); }
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
@@ -76,6 +77,8 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <label className="fld"><span>{S ? 'Customer' : 'Supplier'} <i>*</i></span><input className="in" list="nm-parties" value={h.party} onChange={e => setH({ ...h, party: e.target.value })} autoFocus autoComplete="off" />
               {P && <small>{P.gstin || 'Unregistered'}{P.state_code ? ' · state ' + P.state_code : ''}</small>}</label>
             <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+            {S && men && men.length > 0 && <label className="fld"><span>Salesman</span><select className="in" value={sm} onChange={e => setSm(e.target.value)} aria-label="Salesman">
+              <option value="">From customer or beat</option><option value="none">None</option>{men.filter(m => m.is_active || m.id === sm).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
             {ccs && ccs.length > 0 && <label className="fld"><span>Cost Centre / Job</span><select className="in" value={cc} onChange={e => setCc(e.target.value)} aria-label="Cost centre or job">
               <option value="">None</option>{ccs.filter(x => !x.is_job || x.job_status === 'open' || x.id === cc).map(x => <option key={x.id} value={x.id}>{x.name}{x.is_job ? ' (job)' : ''}</option>)}</select></label>}
             <label className="fld"><span>{S ? 'Order / Ref. No.' : 'Supplier Bill No.'}{!S && <i> *</i>}</span><input className="in" maxLength={40} value={h.ref_no} onChange={e => setH({ ...h, ref_no: e.target.value })} /></label>
@@ -85,7 +88,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
           </div></div>
         {editing ? <div className="cd"><div className="foot"><span className="pill warn">Changing {editing.number}: the number stays; books, bill and stock are redone when you save</span><span className="r"></span>
-          <button className="btn" onClick={() => { setEditing(null); setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false }); }}>Stop Changing</button></div></div>
+          <button className="btn" onClick={() => { setEditing(null); setSm(''); setCc(''); setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false }); }}>Stop Changing</button></div></div>
           : <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} />}
         <div className="cd"><h2>Items</h2>
           <div className="fg"><ScanBox onItem={addScanned(setLines)} /></div>
