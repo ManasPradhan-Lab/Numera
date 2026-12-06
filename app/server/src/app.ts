@@ -20,12 +20,13 @@ import { registerInvoices } from './routes/invoices.ts';
 import { registerReturns } from './routes/returns.ts';
 import { registerOrders } from './routes/orders.ts';
 import { registerLanded } from './routes/landed.ts';
+import { registerRecurring } from './routes/recurring.ts';
 import { registerPrices } from './routes/prices.ts';
 import pg from 'pg';
 import { join } from 'node:path';
 import { buildProgress, ROOT } from './progress.ts';
 
-export function buildApp(opts: { logger?: boolean } = {}) {
+export function buildApp(opts: { logger?: boolean; scheduler?: boolean } = {}) {
   const app = Fastify({ logger: opts.logger ?? false });
   const db = process.env.DATABASE_URL ? new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 }) : null;
   const routes: string[] = [];
@@ -35,7 +36,7 @@ export function buildApp(opts: { logger?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

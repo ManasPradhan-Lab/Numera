@@ -213,5 +213,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Stock ageing (SA02) and stock movement (MV01) (INV-15): closing stock aged from the latest receipts into 0-30 … over 180 days; movement for a period with turns, days of cover, last sale and Fast/Medium/Slow/Non-moving class; Excel export. 2 new tests: 103 of 103 pass; 65 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Recurring invoices (SAL-05, RI01): template plus schedule (monthly, quarterly, half-yearly, yearly, day 1-28, start and end); server raises due invoices every hour, or at once with Raise Due Now; each period once; failures logged and retried; pause, resume, end. 3 new tests: 106 of 106 pass; 66 screens open; demo books tie."
  }
 ]

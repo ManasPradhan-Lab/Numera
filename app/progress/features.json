@@ -603,7 +603,24 @@
    "name": "Recurring invoices",
    "desc": "Monthly or yearly invoices raised automatically",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "recurring_invoice",
+     "recurring_run"
+    ],
+    "api": [
+     "GET /api/recurring",
+     "POST /api/recurring",
+     "POST /api/recurring/:id/status",
+     "POST /api/recurring/run"
+    ],
+    "screen": [
+     "recurring"
+    ],
+    "tests": [
+     "sal.recurring"
+    ]
+   }
   },
   {
    "id": "SAL-06",

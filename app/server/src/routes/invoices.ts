@@ -114,6 +114,9 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   return { party, lines, charges, acc, doc, totals: doc.totals };
 }
 
+/** Save a new invoice for another module (recurring invoices); set when the routes are registered. */
+export let raiseInvoice: ((req: any) => Promise<{ id: string; number: string; total: number; warning: string | null }>) | null = null;
+
 export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
   const kindOf = (k: unknown): Kind => k === 'purchase' ? 'purchase' : 'sales';
 
@@ -194,6 +197,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       return { id: v.id, number: v.number, total: r.totals.total, warning };
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
   };
+  raiseInvoice = (req) => write(req, null);
   app.post('/api/invoices', h(async (req) => write(req, null)));
   app.put('/api/invoices/:id', h(async (req) => write(req, req.params.id)));
 

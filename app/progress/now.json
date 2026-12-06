@@ -1,20 +1,20 @@
 {
  "task": "Stage 2: sales extras",
  "stage": "S2",
- "startedAt": "2026-12-06T07:04:05Z",
- "updatedAt": "2026-12-06T07:04:05Z",
+ "startedAt": "2026-12-06T07:10:47Z",
+ "updatedAt": "2026-12-06T07:10:47Z",
  "steps": [
   {
    "text": "Stock ageing and movement analysis (INV-15)",
    "state": "done"
   },
   {
-   "text": "Progress page, GitHub, your folder",
-   "state": "doing"
+   "text": "Recurring invoices (SAL-05)",
+   "state": "done"
   },
   {
-   "text": "Next: recurring invoices (SAL-05)",
-   "state": "todo"
+   "text": "Progress page, GitHub, your folder",
+   "state": "doing"
   },
   {
    "text": "Next: UPI QR on invoices (SAL-09)",
