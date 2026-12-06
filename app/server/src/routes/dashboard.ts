@@ -17,7 +17,7 @@ export function registerDashboard(app: FastifyInstance, db: pg.Pool) {
     const fy = (await db.query(`select to_char(starts_on,'YYYY-MM-DD') f, to_char(ends_on,'YYYY-MM-DD') t, label from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, to])).rows[0]
       ?? (await db.query(`select to_char(starts_on,'YYYY-MM-DD') f, to_char(ends_on,'YYYY-MM-DD') t, label from fiscal_year where company_id = $1 order by starts_on desc limit 1`, [c])).rows[0];
     const from = fy.f <= to ? fy.f : to;
-    const get = async (url: string) => { const r = await app.inject({ method: 'GET', url, headers: { cookie: req.headers.cookie || '' } }); return r.statusCode === 200 ? JSON.parse(r.body) : null; };
+    const get = async (url: string) => { const r = await app.inject({ method: 'GET', url, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } }); return r.statusCode === 200 ? JSON.parse(r.body) : null; };
 
     // Month by month in the year: revenue (net of credit notes), purchases (net of debit notes), money in and out of cash and bank (contra left out).
     const months = (await db.query(`

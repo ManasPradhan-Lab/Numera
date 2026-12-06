@@ -39,7 +39,7 @@ async function canDecide(db: Db, req: any, q: any) {
 
 export function registerApprovals(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, url: string, payload: any) => {
-    const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body;
   };
   const ownerOnly = (req: any) => { if (req.user?.role !== 'owner') throw new Bad('Only the owner can change approval rules', 403); };

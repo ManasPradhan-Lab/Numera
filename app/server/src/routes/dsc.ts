@@ -35,7 +35,7 @@ export function registerDsc(app: FastifyInstance, db: pg.Pool) {
   // The invoice as PDF, signed when asked (password of the certificate needed each time).
   app.post('/api/invoices/:id/pdf', h(async (req) => {
     const c = companyOf(req); const b: any = req.body || {};
-    const x = await app.inject({ method: 'GET', url: `/api/invoices/${req.params.id}`, headers: { cookie: req.headers.cookie || '' } });
+    const x = await app.inject({ method: 'GET', url: `/api/invoices/${req.params.id}`, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const v = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(v.error || 'No such invoice', x.statusCode);
     if (!b.sign) { const pdf = await invoicePdf(v); return { name: `${v.number.replace(/[\\/]/g, '-')}.pdf`, signed: false, pdf: Buffer.from(await pdf.save()).toString('base64') }; }
     mustEdit(req, 'sales');

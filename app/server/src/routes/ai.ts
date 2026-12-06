@@ -47,7 +47,7 @@ taxable on a line is the amount before GST. If this is not a bill at all, set is
 
 export function registerAi(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, method: string, url: string, payload?: any) => {
-    const x = await app.inject({ method: method as any, url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const x = await app.inject({ method: method as any, url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     let body: any = null; try { body = x.body ? JSON.parse(x.body) : null; } catch { body = null; }
     return { status: x.statusCode, body };
   };

@@ -11,9 +11,19 @@ const EDITORS: Record<string, string[]> = { acc: ['owner', 'accountant'], sales:
 export function mustEdit(req: FastifyRequest, area: keyof typeof EDITORS = 'acc') {
   if (!EDITORS[area].includes(req.user?.role || '')) throw new Bad('Your role can view but not change this', 403);
 }
+/** Business events a webhook can follow (PLT-08): entity.action as written to the audit log. */
+export const WEBHOOK_EVENTS: Record<string, string> = {
+  'voucher.insert': 'Voucher or invoice saved', 'voucher.update': 'Voucher or invoice changed', 'voucher.cancel': 'Voucher or invoice cancelled', 'voucher.post': 'Optional or held voucher posted',
+  'ledger.insert': 'Ledger (customer, supplier) added', 'ledger.update': 'Ledger changed', 'item.insert': 'Item added', 'item.update': 'Item changed', 'trade_doc.insert': 'Order, quotation or challan saved',
+};
 export async function audit(db: pg.Pool | pg.PoolClient, req: FastifyRequest, entity: string, id: string, action: string, before: unknown, after: unknown) {
   await db.query(`insert into audit_log (tenant_id, company_id, user_id, entity, entity_id, action, before, after) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
     [req.user?.tenant_id, req.user?.company_id, req.user?.id, entity, id, action, before == null ? null : JSON.stringify(before), after == null ? null : JSON.stringify(after)]);
+  // Queued in the same transaction, so a change that is rolled back sends nothing; sent by lib/webhooks.ts.
+  const ev = `${entity}.${action}`;
+  if (req.user?.company_id && WEBHOOK_EVENTS[ev]) await db.query(`insert into webhook_delivery (webhook_id, event, payload)
+      select id, $2, jsonb_build_object('event', $2::text, 'company_id', $1::text, 'id', $3::text, 'at', now(), 'data', $4::jsonb) from webhook where company_id = $1::uuid and active and $2 = any(events)`,
+    [req.user.company_id, ev, id, after == null ? null : JSON.stringify(after)]);
 }
 export const str = (v: unknown, max = 200) => (v == null ? '' : String(v)).trim().slice(0, max);
 export const num = (v: unknown) => { const n = Number(v ?? 0); if (!Number.isFinite(n)) throw new Bad('Amount is not a number'); return Math.round(n * 100) / 100; };

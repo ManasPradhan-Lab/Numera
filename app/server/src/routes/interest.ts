@@ -53,7 +53,7 @@ export function registerInterest(app: FastifyInstance, db: pg.Pool) {
     // The interest ledger: found by name, or made under Indirect Incomes / Indirect Expenses.
     const [name, group] = r.side === 'receivable' ? ['Interest on Late Payment Received', 'ii'] : ['Interest on Delayed MSME Payments', 'ie'];
     let led = (await db.query('select id from ledger where company_id = $1 and lower(name) = lower($2)', [c, name])).rows[0]?.id;
-    const call = async (method: 'POST', url: string, payload: any) => { const x = await app.inject({ method, url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const call = async (method: 'POST', url: string, payload: any) => { const x = await app.inject({ method, url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
       const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
     if (!led) { const g = (await db.query('select id from account_group where company_id = $1 and code = $2', [c, group])).rows[0]; led = (await call('POST', '/api/ledgers', { name, group_id: g.id })).id; }
     const bill = (await db.query('select is_bill_wise from ledger where id = $1', [p.id])).rows[0].is_bill_wise;

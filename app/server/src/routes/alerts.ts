@@ -14,7 +14,7 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/alerts', h(async (req) => {
     const c = companyOf(req); const on = today();
     // Each source is read through its own route, so a user only sees what their role may see; a source that fails is skipped.
-    const get = async (url: string) => { const r = await app.inject({ method: 'GET', url, headers: { cookie: req.headers.cookie || '' } }); return r.statusCode === 200 ? JSON.parse(r.body) : null; };
+    const get = async (url: string) => { const r = await app.inject({ method: 'GET', url, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } }); return r.statusCode === 200 ? JSON.parse(r.body) : null; };
     const [cal, recv, pay, tds, tcs, reorder, expiry, pdc, rec, prom, radar] = await Promise.all([
       get(`/api/compliance/calendar?from=${plus(on, -90)}&to=${plus(on, 7)}`), get(`/api/reports/outstanding?side=receivable&basis=due`), get(`/api/reports/outstanding?side=payable&basis=due`),
       get('/api/tds/deposits?kind=tds'), get('/api/tds/deposits?kind=tcs'), get('/api/stock/reorder'), get('/api/stock/expiry?days=30'), get('/api/bank/pdc'), get('/api/recurring'), get(`/api/collections/promises?to=${on}`), get('/api/radar')]);

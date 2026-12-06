@@ -7,7 +7,7 @@ import { suggest } from '../lib/banksuggest.ts';
 
 export function registerBankSuggest(app: FastifyInstance, db: pg.Pool) {
   const call = async (req: any, method: 'GET' | 'POST', url: string, payload?: any) => {
-    const r = await app.inject({ method, url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const r = await app.inject({ method, url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(r.body || '{}'); if (r.statusCode !== 200) throw new Bad(body.error || 'Could not save', r.statusCode); return body;
   };
   const unmatched = (c: string, bankId: string) => db.query(`select s.id, to_char(s.txn_date,'YYYY-MM-DD') date, s.description, s.ref, s.withdrawal::float withdrawal, s.deposit::float deposit

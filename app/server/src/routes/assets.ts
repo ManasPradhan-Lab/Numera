@@ -65,7 +65,7 @@ export function depFor(a: { cost: number; residual: number; life: number | null;
 const accOf = (a: A) => r2(a.opening_dep + a.run_dep + a.disposal_dep);
 
 export function registerAssets(app: FastifyInstance, db: pg.Pool) {
-  const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
+  const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
   const lastRunTo = async (c: string) => (await db.query(`select to_char(max(date_to),'YYYY-MM-DD') d from depreciation_run where company_id = $1 and status = 'posted'`, [c])).rows[0].d as string | null;
   const kindOf = async (c: string, id: unknown) => (await db.query(`select g.code from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2`, [id, c])).rows[0]?.code as string | undefined;

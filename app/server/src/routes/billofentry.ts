@@ -68,7 +68,7 @@ export function registerBillOfEntry(app: FastifyInstance, db: pg.Pool) {
       throw new Bad(`Bill of entry ${be_no} at ${port} is already entered`, 409);
     let pay = b.pay_ledger_id ? (await db.query(`select l.id from ledger l where l.id = $1 and l.company_id = $2`, [b.pay_ledger_id, c])).rows[0]?.id : null;
     if (b.pay_ledger_id && !pay) throw new Bad('Choose the bank the duty was paid from');
-    const call = async (url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const call = async (url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
       const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
     const duty = r.totals.duty ? await sysLedger(db, c, 'customs_duty', 'Customs Duty on Imports', 'pur') : null;
     const igst = r.totals.igst ? await sysLedger(db, c, 'igst_in', 'Input IGST') : null;
@@ -85,8 +85,8 @@ export function registerBillOfEntry(app: FastifyInstance, db: pg.Pool) {
       await audit(db, req, 'bill_of_entry', row.id, 'insert', null, { be_no, port, ...r.totals });
       return { id: row.id, voucher: v.number, ...r.totals };
     } catch (e) {   // undo the journal (and landed cost) if the rest fails
-      if (landed?.id) await app.inject({ method: 'POST', url: `/api/landed-costs/${landed.id}/cancel`, payload: { reason: 'Bill of entry not saved' }, headers: { cookie: req.headers.cookie || '' } });
-      await app.inject({ method: 'POST', url: `/api/vouchers/${v.id}/cancel`, payload: { reason: 'Bill of entry not saved' }, headers: { cookie: req.headers.cookie || '' } });
+      if (landed?.id) await app.inject({ method: 'POST', url: `/api/landed-costs/${landed.id}/cancel`, payload: { reason: 'Bill of entry not saved' }, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
+      await app.inject({ method: 'POST', url: `/api/vouchers/${v.id}/cancel`, payload: { reason: 'Bill of entry not saved' }, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
       throw e;
     }
   }));
@@ -95,7 +95,7 @@ export function registerBillOfEntry(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req, 'pur'); const c = companyOf(req); const reason = str(req.body?.reason, 300); if (!reason) throw new Bad('Give a reason for cancelling');
     const d = (await db.query(`select * from bill_of_entry where id = $1 and company_id = $2`, [req.params.id, c])).rows[0];
     if (!d) throw new Bad('No such bill of entry', 404); if (d.status === 'cancelled') throw new Bad('Already cancelled', 409);
-    const go = async (url: string) => { const x = await app.inject({ method: 'POST', url, payload: { reason }, headers: { cookie: req.headers.cookie || '' } });
+    const go = async (url: string) => { const x = await app.inject({ method: 'POST', url, payload: { reason }, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
       if (x.statusCode !== 200 && !/Already cancelled|already cancelled/.test(x.body)) throw new Bad(JSON.parse(x.body || '{}').error || 'Could not cancel', x.statusCode); };
     if (d.landed_id) await go(`/api/landed-costs/${d.landed_id}/cancel`);
     if (d.voucher_id) await go(`/api/vouchers/${d.voucher_id}/cancel`);

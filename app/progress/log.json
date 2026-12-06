@@ -578,5 +578,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "PLT-07 Report builder (RB01): make your own report from ledger entries, invoices, invoice lines, ledgers or items; tick the columns, add filters, group by one or two columns with totals and counts, sort, export, print, and save it (private or shared). 3 new tests: 270 of 270 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "PLT-08 Open API and webhooks (API1): API keys for other apps (read or read-write, shown once, revocable) work on every API address with the same checks as the screens; webhooks send signed events when invoices, vouchers, customers, items or orders are saved, queued with the change itself and retried; private network addresses refused; API reference on the screen. 2 new tests: 272 of 272 pass."
  }
 ]

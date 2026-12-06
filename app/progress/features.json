@@ -2943,7 +2943,27 @@
    "name": "Open API and integrations",
    "desc": "Connect e-commerce, banks and other apps",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "api_key",
+     "webhook",
+     "webhook_delivery"
+    ],
+    "api": [
+     "GET /api/integrations",
+     "POST /api/integrations/keys",
+     "POST /api/integrations/keys/:id/revoke",
+     "POST /api/integrations/webhooks",
+     "POST /api/integrations/webhooks/:id/:action"
+    ],
+    "screen": [
+     "integrations"
+    ],
+    "tests": [
+     "api.keys",
+     "api.webhooks"
+    ]
+   }
   },
   {
    "id": "PLT-09",
