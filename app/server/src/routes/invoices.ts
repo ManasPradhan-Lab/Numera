@@ -294,6 +294,12 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
     const v = (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, v.status, v.ref_no, to_char(v.ref_date,'YYYY-MM-DD') ref_date, v.narration, v.doc, vt.base_type kind, s.name pos_name
       from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join state s on s.code = v.place_of_supply where v.id = $1 and v.company_id = $2 and v.doc is not null`, [req.params.id, c])).rows[0];
     if (!v) throw new Bad('No such invoice', 404);
+    // BUG-02: addresses on the print (Rule 46). Old invoices kept no party address, so the ledger's is used for them.
+    const pc = (await db.query(`select l.contact, (select name from state where code = $2) ps, (select name from state where code = $3) ss
+      from voucher x left join ledger l on l.id = x.party_ledger_id where x.id = $1`, [v.id, v.doc?.party?.state || null, v.doc?.supplier?.state || null])).rows[0];
+    v.party_contact = pc?.contact || {}; v.state_names = { party: pc?.ps || null, supplier: pc?.ss || null };
+    if (v.kind === 'sales') v.bank = (await db.query(`select l.name, l.bank->>'acno' acno, l.bank->>'ifsc' ifsc from ledger l join account_group g on g.id = l.group_id
+      where l.company_id = $1 and g.code = 'bank' and l.is_active and coalesce(l.bank->>'acno','') <> '' order by l.created_at limit 1`, [c])).rows[0] || null;
     v.custom = (await db.query(`select f.label, cv.value from custom_field f join custom_value cv on cv.field_id = f.id and cv.record_id = $1 where f.on_print and f.is_active order by f.sort, f.label`, [v.id])).rows;
     v.einvoice = (await db.query(`select irn, ack_no, to_char(ack_dt,'DD-MM-YYYY HH24:MI') ack_dt, signed_qr, mode from einvoice where voucher_id = $1 and status = 'active'`, [v.id])).rows[0] || null;
     v.lines = (await db.query(`select vi.line_no, i.name item, vi.description, vi.hsn, vi.qty::float qty, vi.uqc, vi.rate::float rate, vi.discount_pct::float discount_pct, vi.taxable::float taxable,

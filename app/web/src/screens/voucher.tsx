@@ -66,7 +66,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
   useEffect(() => { for (const id of payees) if (!(id in risk)) { setRisk(r => ({ ...r, [id]: null }));
     send('GET', `/api/suppliers/${id}/score`).then(x => setRisk(r => ({ ...r, [id]: x.score }))).catch(() => {}); } }, [payees.join()]);
   const warnPay = payees.map(id => risk[id]).filter((x: any) => x && (x.atRisk > 0 || x.grade === 'C'));
-  const nextNo = v.number || (vt ? vt.prefix + String(vt.next_no).padStart(vt.pad, '0') : '');
+  const nextNo = v.number || (vt ? vt.preview || (vt.prefix + String(vt.next_no).padStart(vt.pad, '0')) : '');
 
   // open an existing voucher (from the list on the right, the day book or the ledger report)
   const load = (id: string) => send('GET', '/api/vouchers/' + id).then(x => { setErrs([]); setBranch(x.branch_id || ''); setCancelling(null); dirty.current = false; setV({ id: x.id, number: x.number || '', status: x.status, date: x.date, ref: x.ref_no || '', narr: x.narration || '', optional: x.is_optional, postdated: x.is_postdated, reverse_on: x.reverse_on || '',

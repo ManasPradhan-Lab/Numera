@@ -113,8 +113,8 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 .ent{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
 .lines td{padding:4px 6px;vertical-align:top}.lines th{padding:7px 6px}
 .lines td:first-child,.lines th:first-child{padding-inline-start:12px;width:34px;color:var(--muted);font-size:var(--fs-sm);padding-top:10px}
-.lines .in{border-color:transparent;background:transparent}
-.lines .in:hover{border-color:var(--line)}.lines .in:focus{background:var(--card);border-color:var(--brand)}
+.lines .in{border-color:var(--line);background:var(--card)} /* UX-01: line boxes visible before the first click */
+.lines .in:hover{border-color:var(--line-strong)}.lines .in:focus{background:var(--card);border-color:var(--brand)}
 .lines .in.req{border-color:var(--bad)}
 .lines small{display:block;font-size:var(--fs-xs);color:var(--muted);padding:1px 9px 0;white-space:nowrap}
 .lines td.amt{width:140px}.lines td.amt .in{min-width:72px}.lines td.cc{width:150px}.lines td.x{width:34px;text-align:center}
@@ -165,3 +165,4 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 /* keyboard: a focused list row shows like the selected row */
 tr.click:focus{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
 .hr-att td.c button:focus{outline:2px solid var(--brand)}
+.keys-k{padding:8px 14px;margin:0}.keys-k>div{display:flex;gap:12px;padding:4px 0}.keys-k dt{width:150px;flex:none}.keys-k kbd{font-family:var(--font-mono);font-size:var(--fs-xs);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:1px 6px;background:var(--soft)}

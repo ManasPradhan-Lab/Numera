@@ -148,7 +148,14 @@ a.btn{text-decoration:none}
 .inv-l{margin-bottom:12px}
 .inv-f>div{flex:1}.inv-tot{min-width:240px}
 .inv-s{margin-top:24px;align-items:flex-end}.inv-s>div:last-child{text-align:right}
-@media print{@page{size:A4;margin:12mm}.inv{border:0;padding:0;max-width:none}}
+@media print{.inv{border:0;padding:0;max-width:none;page:doc}.inv+.inv{break-before:page}}
+.inv-copy{font-size:var(--fs-sm);font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+/* BUG-04/05/UX-04: reports print on A4 landscape and wrap to the page width; invoices and payslips stay portrait; paper is white. */
+@media print{@page{size:A4 landscape;margin:10mm}@page doc{size:A4 portrait;margin:12mm}.ps{page:doc}
+  html,body,main,.ent,.col,.cd{background:var(--card)!important}
+  .tw{overflow:visible!important;max-height:none!important}
+  table.rp{width:100%;font-size:var(--fs-print)}table.rp th,table.rp td{padding:3px 5px;white-space:normal}
+  .inv .rp th,.inv .rp td{font-size:var(--fs-print);padding:3px 4px}}
 .inv table{width:100%}.inv .rp th,.inv .rp td{padding:4px 6px;font-size:var(--fs-sm)}
 .rp td.neg{color:var(--bad)}
 .ok-t{color:var(--ok)}
@@ -305,3 +312,5 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 tr.mute td{color:var(--muted)}
 .ps-kv dd{text-align:start}
 .ps h3{font-size:var(--fs-body);margin:14px 0 6px}
+/* Printed reports keep their title and period (the toolbar stays off paper); invoices, cheques and labels print without it. */
+@media print{main:not(:has(.inv,.cheque-wrap,.labels)) .ph{display:block!important;margin-bottom:6px}.ph .tools,.ph .rp-bar{display:none!important}}

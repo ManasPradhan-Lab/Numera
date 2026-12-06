@@ -18,6 +18,9 @@ export type Ctx = { tab?: string; company?: Company; toast: (t: string) => void;
 const LOGO_SVG = '<svg class="logo" viewBox="0 0 337.6 80" aria-label="Numera"><g transform="scale(1.0000) translate(-20 -20)"><rect x="20" y="20" width="17" height="17" rx="4" fill="currentColor" opacity="1"/><rect x="41" y="20" width="17" height="17" rx="4" fill="currentColor" opacity="0.2"/><rect x="62" y="20" width="17" height="17" rx="4" fill="currentColor" opacity="0.2"/><rect x="83" y="20" width="17" height="17" rx="4" fill="currentColor" opacity="1"/><rect x="20" y="41" width="17" height="17" rx="4" fill="currentColor" opacity="1"/><rect x="41" y="41" width="17" height="17" rx="4" class="a" opacity="1"/><rect x="62" y="41" width="17" height="17" rx="4" fill="currentColor" opacity="0.2"/><rect x="83" y="41" width="17" height="17" rx="4" fill="currentColor" opacity="1"/><rect x="20" y="62" width="17" height="17" rx="4" fill="currentColor" opacity="1"/><rect x="41" y="62" width="17" height="17" rx="4" fill="currentColor" opacity="0.2"/><rect x="62" y="62" width="17" height="17" rx="4" class="a" opacity="1"/><rect x="83" y="62" width="17" height="17" rx="4" fill="currentColor" opacity="1"/><rect x="20" y="83" width="17" height="17" rx="4" fill="currentColor" opacity="1"/><rect x="41" y="83" width="17" height="17" rx="4" fill="currentColor" opacity="0.2"/><rect x="62" y="83" width="17" height="17" rx="4" fill="currentColor" opacity="0.2"/><rect x="83" y="83" width="17" height="17" rx="4" fill="currentColor" opacity="1"/></g><g fill="currentColor" transform="translate(102.0 58)"><path transform="translate(0.00 0) scale(0.03100 -0.03100)" d="M876 0V510Q876 547 872.0 604.5Q868 662 847.0 720.0Q826 778 778.5 817.0Q731 856 644 856Q609 856 569.0 845.0Q529 834 494.0 802.5Q459 771 436.5 710.0Q414 649 414 548L258 622Q258 750 310.0 862.0Q362 974 466.5 1043.0Q571 1112 730 1112Q857 1112 937.0 1069.0Q1017 1026 1061.5 960.0Q1106 894 1125.0 822.5Q1144 751 1148.0 692.0Q1152 633 1152 606V0ZM138 0V1080H380V722H414V0Z"/><path transform="translate(38.19 0) scale(0.03100 -0.03100)" d="M542 -32Q415 -32 335.0 11.0Q255 54 210.5 120.0Q166 186 147.0 257.5Q128 329 124.0 388.0Q120 447 120 474V1080H396V570Q396 533 400.0 475.5Q404 418 425.0 360.0Q446 302 493.5 263.0Q541 224 628 224Q663 224 703.0 235.0Q743 246 778.0 277.5Q813 309 835.5 370.5Q858 432 858 532L1014 458Q1014 330 962.0 218.0Q910 106 805.5 37.0Q701 -32 542 -32ZM892 0V358H858V1080H1132V0Z"/><path transform="translate(76.38 0) scale(0.03100 -0.03100)" d="M1440 0V638Q1440 745 1389.5 804.5Q1339 864 1250 864Q1193 864 1151.0 837.5Q1109 811 1085.5 763.5Q1062 716 1062 654L948 730Q948 841 1000.5 926.0Q1053 1011 1141.5 1058.5Q1230 1106 1338 1106Q1523 1106 1617.5 996.5Q1712 887 1712 710V0ZM138 0V1080H378V722H412V0ZM790 0V638Q790 745 739.5 804.5Q689 864 600 864Q515 864 463.5 805.5Q412 747 412 654L298 734Q298 840 351.0 924.0Q404 1008 493.5 1057.0Q583 1106 694 1106Q821 1106 902.5 1052.0Q984 998 1023.0 908.0Q1062 818 1062 710V0Z"/><path transform="translate(131.94 0) scale(0.03100 -0.03100)" d="M642 -30Q476 -30 349.5 41.5Q223 113 151.5 238.5Q80 364 80 526Q80 703 150.0 834.0Q220 965 343.0 1037.5Q466 1110 626 1110Q796 1110 915.0 1030.0Q1034 950 1091.0 805.0Q1148 660 1131 464H862V564Q862 729 809.5 801.5Q757 874 638 874Q499 874 433.5 789.5Q368 705 368 540Q368 389 433.5 306.5Q499 224 626 224Q706 224 763.0 259.0Q820 294 850 360L1122 282Q1061 134 929.5 52.0Q798 -30 642 -30ZM284 464V666H1000V464Z"/><path transform="translate(168.39 0) scale(0.03100 -0.03100)" d="M140 0V1080H380V816L354 850Q375 906 410.0 952.0Q445 998 496 1028Q535 1052 581.0 1065.5Q627 1079 676.0 1082.5Q725 1086 774 1080V826Q729 840 669.5 835.5Q610 831 562 808Q514 786 481.0 749.5Q448 713 431.0 663.5Q414 614 414 552V0Z"/><path transform="translate(192.70 0) scale(0.03100 -0.03100)" d="M440 -30Q324 -30 243.5 14.5Q163 59 121.5 133.5Q80 208 80 298Q80 373 103.0 435.0Q126 497 177.5 544.5Q229 592 316 624Q376 646 459.0 663.0Q542 680 647.0 695.5Q752 711 878 730L780 676Q780 772 734.0 817.0Q688 862 580 862Q520 862 455.0 833.0Q390 804 364 730L118 808Q159 942 272.0 1026.0Q385 1110 580 1110Q723 1110 834.0 1066.0Q945 1022 1002 914Q1034 854 1040.0 794.0Q1046 734 1046 660V0H808V222L842 176Q763 67 671.5 18.5Q580 -30 440 -30ZM498 184Q573 184 624.5 210.5Q676 237 706.5 271.0Q737 305 748 328Q769 372 772.5 430.5Q776 489 776 528L856 508Q735 488 660.0 474.5Q585 461 539.0 450.0Q493 439 458 426Q418 410 393.5 391.5Q369 373 357.5 351.0Q346 329 346 302Q346 265 364.5 238.5Q383 212 417.0 198.0Q451 184 498 184Z"/></g></svg>';
 export const LOGO = <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: LOGO_SVG }} />;
 
+const SHORTCUTS: [string, string][] = [['Ctrl K', 'Search menus or type a screen code'], ['Enter', 'Next field (Shift+Enter goes back)'], ['Tab', 'Next field or button'],
+  ['Ctrl S / Ctrl Enter', 'Save: presses the blue button'], ['Esc', 'Close the open form or menu'], ['↑ ↓', 'Move in lists and grids; Enter opens a row'],
+  ['Alt ← →', 'Switch tabs on a screen'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
 export type Me = { name: string; email: string; role: string | null } | null;
 export function Shell({ route, screens, me, onSignOut }: { route: { screen: string; tab?: string }; screens: Record<string, (c: Ctx) => ReactNode>; me?: Me; onSignOut?: () => void }) {
   const current = useMemo(() => Object.values(CODES).find(c => c.screen === route.screen && (!route.tab || c.tab === route.tab)) || CODES.HOME, [route]);
@@ -34,6 +37,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const timer = useRef<number>(0), hov = useRef<number>(0), qRef = useRef<HTMLInputElement>(null);
   // PLT-17 alerts: what needs attention, refreshed on each screen change and every 5 minutes.
   const [al, setAl] = useState<{ alerts: any[]; count: number } | null>(null); const [alOpen, setAlOpen] = useState(false);
+  const [help, setHelp] = useState(false);
   const loadAlerts = () => { if (!me) return; api('/api/alerts').then(setAl).catch(() => setAl(null)); };
   useEffect(() => { loadAlerts(); const t = window.setInterval(loadAlerts, 300000); return () => clearInterval(t); }, [me, route.screen]);
   const snooze = (code: string, days: number) => send('POST', '/api/alerts/snooze', { code, days }).then(loadAlerts).catch(() => {});
@@ -60,7 +64,9 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     }).catch(() => {});
     loadPct(); const pt = snapshot() ? 0 : window.setInterval(loadPct, 30000);
     stamp(); const offLive = onLive(() => { stamp(); loadPct(); }); const off = () => { offLive(); clearInterval(pt); };
-    const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); qRef.current?.focus(); } else if (e.key === 'Escape') { setDd(null); setMenuOpen(false); } };
+    const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); qRef.current?.focus(); } else if (e.key === 'Escape') { setDd(null); setMenuOpen(false); setHelp(false); }
+      // UX-09: F1 (or ? outside a field) shows the keyboard shortcuts
+      else if (e.key === 'F1' || (e.key === '?' && !(e.target as HTMLElement)?.matches?.('input, textarea, select'))) { e.preventDefault(); setHelp(h => !h); } };
     addEventListener('keydown', key); const offKeys = installKeys();
     return () => { clearInterval(t); off(); removeEventListener('keydown', key); offKeys(); };
   }, []);
@@ -84,6 +90,22 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   ];
   const pick = (x?: Hit) => { if (!x) return; setQ(''); setFound(null); qRef.current?.blur(); x.run(); };
   const openDd = (m: string, el: HTMLElement) => { const g = MODULES.find(x => x.name === m)!; if (!g.groups.length) { setDd(null); return; } const r = el.getBoundingClientRect(); setDd({ m, left: Math.min(r.left, innerWidth - 250), top: r.bottom }); };
+  // BUG-09: the top menu by keyboard. Arrow Down opens a module's list, Up/Down walk it, Left/Right move to the next module, Esc closes.
+  const modBtn = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('.top .mods button')].find(b => b.textContent === name);
+  const ddFirst = () => window.setTimeout(() => document.querySelector<HTMLButtonElement>('.dd.o button:not([disabled])')?.focus(), 30);
+  const modStep = (name: string, d: number) => { const i = MODULES.findIndex(x => x.name === name); const n = MODULES[(i + d + MODULES.length) % MODULES.length]; const b = modBtn(n.name); if (!b) return null; b.focus(); return { n: n.name, b }; };
+  const modKey = (e: React.KeyboardEvent<HTMLButtonElement>, name: string) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); clearTimeout(hov.current); openDd(name, e.currentTarget); ddFirst(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const t = modStep(name, e.key === 'ArrowRight' ? 1 : -1); if (t && dd) openDd(t.n, t.b); }
+    else if (e.key === 'Escape') setDd(null);
+  };
+  const ddKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!dd) return; const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not([disabled])')]; const i = list.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = i + (e.key === 'ArrowDown' ? 1 : -1); if (n < 0) { modBtn(dd.m)?.focus(); return; } list[Math.min(n, list.length - 1)]?.focus(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const t = modStep(dd.m, e.key === 'ArrowRight' ? 1 : -1); if (t) { openDd(t.n, t.b); ddFirst(); } }
+    else if (e.key === 'Escape') { e.preventDefault(); const m = dd.m; setDd(null); modBtn(m)?.focus(); }
+    else if (e.key === 'Tab') setDd(null);
+  };
   const built = (it: Item) => !!(it.screen && screens[it.screen]);
   const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{it.title}<code>{it.code}</code></button>;
   const y = company ? +company.fy.slice(3, 7) : 0;
@@ -99,7 +121,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       <nav className="mods" onMouseLeave={() => { clearTimeout(hov.current); hov.current = window.setTimeout(() => setDd(null), 250); }}>
         {MODULES.map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
           onMouseEnter={e => { const el = e.currentTarget; clearTimeout(hov.current); hov.current = window.setTimeout(() => openDd(m.name, el), 180); }}
-          onClick={() => { setMod(m.name); setDd(null); }}>{m.name}</button></div>)}
+          onClick={() => { setMod(m.name); setDd(null); }} onKeyDown={e => modKey(e, m.name)}>{m.name}</button></div>)}
       </nav>
       <span className="sp" />
       <div className="q"><Icon k="search" />
@@ -114,14 +136,16 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
           <button className={n === k ? 'k' : ''} onMouseDown={e => e.preventDefault()} onClick={() => pick(h)}><code>{h.code}</code><span>{h.title}{h.sub && <em>{h.sub}</em>}</span></button></div>)
           : <button disabled>{q.trim().length < 2 ? 'Type a little more' : 'Nothing found'}</button>}</div>
       </div>
-      <div className="ic"><button className="ib h" title="Help (F1)"><Icon k="help" /></button><button className="ib" title="Alerts" aria-expanded={alOpen} onClick={() => setAlOpen(!alOpen)}><Icon k="bell" />{al?.count ? <b className="ib-n">{al.count > 99 ? '99+' : al.count}</b> : null}</button>
+      <div className="ic"><button className="ib h" title="Keyboard shortcuts (F1)" aria-expanded={help} onClick={() => setHelp(!help)}><Icon k="help" /></button>
+        {help && <div className="al" role="dialog" aria-label="Keyboard shortcuts"><div className="al-h"><b>Keyboard Shortcuts</b><span>F1 or ? to show or hide</span></div>
+          <dl className="kv keys-k">{SHORTCUTS.map(([k, t]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{t}</dd></div>)}</dl></div>}<button className="ib" title="Alerts" aria-expanded={alOpen} onClick={() => setAlOpen(!alOpen)}><Icon k="bell" />{al?.count ? <b className="ib-n">{al.count > 99 ? '99+' : al.count}</b> : null}</button>
         {alOpen && <div className="al" role="dialog" aria-label="Alerts"><div className="al-h"><b>Alerts</b><span>{al?.count ? `${al.count} need${al.count === 1 ? 's' : ''} attention` : 'Nothing needs attention'}</span></div>
           {(al?.alerts || []).map(a => <div key={a.code} className={'al-i ' + a.level + (a.snoozed_until ? ' off' : '')}><div><b>{a.title}</b><small>{a.area} · {a.detail}</small></div>
             <div className="al-a"><button className="btn t" onClick={() => { setAlOpen(false); go(a.go); }}>Open</button>
               {a.level !== 'info' && (a.snoozed_until ? <button className="btn t" onClick={() => snooze(a.code, 0)}>Show again</button> : <button className="btn t" onClick={() => snooze(a.code, 1)}>Later today</button>)}</div></div>)}
           {!al && <p className="note">Alerts are not available.</p>}</div>}<button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
     </div>
-    <div className={'dd' + (dd ? ' o' : '')} style={dd ? { left: dd.left, top: dd.top } : undefined}
+    <div className={'dd' + (dd ? ' o' : '')} style={dd ? { left: dd.left, top: dd.top } : undefined} onKeyDown={ddKey}
       onMouseEnter={() => clearTimeout(hov.current)} onMouseLeave={() => { hov.current = window.setTimeout(() => setDd(null), 250); }}>
       {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{g.name}</div>{g.items.map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{it.title}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
     </div>

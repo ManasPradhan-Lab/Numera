@@ -109,8 +109,9 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
 
   app.get('/api/health', async () => {
     const t = Date.now();
-    const r = db ? await db.query('select now() at time zone \'Asia/Kolkata\' as ist') : null;
-    return { ok: true, db: !!r, dbMs: Date.now() - t, time: r?.rows[0].ist };
+    // time = UTC ISO with Z; ist = India time as text with +05:30 (BUG-10)
+    const r = db ? await db.query(`select now() as t, to_char(now() at time zone 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI:SS"+05:30"') as ist`) : null;
+    return { ok: true, db: !!r, dbMs: Date.now() - t, time: r?.rows[0].t, ist: r?.rows[0].ist };
   });
 
   app.get('/api/progress', async () => buildProgress(db, routes));

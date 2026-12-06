@@ -243,9 +243,15 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
   };
 
   app.get('/api/voucher-types', h(async (req) => (await db.query(`
-    select vt.id, vt.code, vt.base_type, vt.name, vt.shortcut, vt.affects_books, s.prefix, s.next_no, s.pad
+    select vt.id, vt.code, vt.base_type, vt.name, vt.shortcut, vt.affects_books, s.prefix, s.pad,
+      coalesce((select n.next_no from number_counter n where n.series_id = s.id and n.fiscal_year_id = f.id), case when s.reset_yearly and f.id is not null then 1 else s.next_no end) next_no,
+      -- the number the next voucher will get this year (BUG-06: the series counter, not voucher_type)
+      replace(s.prefix, '{FY}', coalesce(to_char(f.starts_on,'YY') || '-' || to_char(f.ends_on,'YY'), '')) ||
+        lpad(coalesce((select n.next_no from number_counter n where n.series_id = s.id and n.fiscal_year_id = f.id), case when s.reset_yearly and f.id is not null then 1 else s.next_no end)::text, s.pad, '0') ||
+        replace(s.suffix, '{FY}', coalesce(to_char(f.starts_on,'YY') || '-' || to_char(f.ends_on,'YY'), '')) preview
     from voucher_type vt join voucher_type_template t on t.code = vt.base_type
     left join number_series s on s.voucher_type_id = vt.id and s.is_default
+    left join fiscal_year f on f.company_id = vt.company_id and current_date between f.starts_on and f.ends_on
     where vt.company_id = $1 and vt.is_active order by t.sort, vt.name`, [companyOf(req)])).rows));
 
   app.get('/api/vouchers', h(async (req) => {

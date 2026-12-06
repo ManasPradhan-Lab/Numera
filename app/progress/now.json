@@ -2,7 +2,7 @@
  "task": "Phase 3: fixed assets",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T17:20:00Z",
+ "updatedAt": "2026-12-06T17:45:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06 (employees to expense claims)",
@@ -10,6 +10,10 @@
   },
   {
    "text": "Keyboard use on every screen",
+   "state": "done"
+  },
+  {
+   "text": "Fixes from the regression test run (BUG-01 to BUG-10, UX-01/02/09)",
    "state": "done"
   },
   {

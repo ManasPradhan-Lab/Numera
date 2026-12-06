@@ -61,7 +61,13 @@ export function installKeys(root: Document = document) {
       const list = fieldsIn(card); const i = list.indexOf(el); if (i < 0) return;
       e.preventDefault();
       const next = list[i + (e.shiftKey ? -1 : 1)];
-      if (next) { next.focus(); (next as HTMLInputElement).select?.(); } else if (!e.shiftKey) mainBtn(card)?.focus();
+      if (next) { next.focus(); (next as HTMLInputElement).select?.(); return; }
+      if (e.shiftKey) return;
+      // last field of a card: its main button, else the first field of the next card (header → lines on invoices and orders)
+      const b = mainBtn(card); if (b) { b.focus(); return; }
+      const all = [...(el.closest('main') ?? root.body).querySelectorAll<HTMLElement>(FIELD)].filter(x => visible(x) && !card.contains(x) && !ownKeys(x));
+      const after = all.find(x => card.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (after) { after.focus(); (after as HTMLInputElement).select?.(); }
     }
   };
   root.addEventListener('keydown', onKey);

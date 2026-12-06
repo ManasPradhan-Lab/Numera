@@ -66,7 +66,9 @@ export function Ledgers({ toast }: Ctx) {
           <Field label="Name" wide><input autoFocus value={edit.name} onChange={set('name')} disabled={!!edit.system_code} /></Field>
           <Field label="Under (group)"><select value={edit.group_id} onChange={e => { const g = groups?.find(x => x.id === e.target.value);
             const pt = g?.code === 'sd' ? 'customer' : g?.code === 'sc' ? 'supplier' : edit.party_type;
-            setEdit({ ...edit, group_id: e.target.value, party_type: pt, is_bill_wise: g && ['sd', 'sc'].includes(g.code) ? true : edit.is_bill_wise }); }} disabled={edit.system_code === 'pl'}><option value="">Choose…</option>
+            // UX-02: a new ledger's opening side follows its group (liabilities and income are Cr) until the user picks one
+            const dc = !edit.id && g ? (['L', 'I'].includes(g.nature) ? 'Cr' : 'Dr') : edit.opening_dc;
+            setEdit({ ...edit, group_id: e.target.value, party_type: pt, opening_dc: dc, is_bill_wise: g && ['sd', 'sc'].includes(g.code) ? true : edit.is_bill_wise }); }} disabled={edit.system_code === 'pl'}><option value="">Choose…</option>
             {groups?.map(g => <option key={g.id} value={g.id}>{g.parent ? '  ' + g.name + ' (' + g.parent + ')' : g.name}</option>)}</select></Field>
           <Field label="Alias"><input value={edit.alias} onChange={set('alias')} /></Field>
           <Field label="Opening balance" hint="As on the books start date"><div className="row"><input inputMode="decimal" value={edit.opening} onChange={set('opening')} /><select value={edit.opening_dc} onChange={set('opening_dc')} style={{ width: 70 }}><option>Dr</option><option>Cr</option></select></div></Field>

@@ -23,6 +23,7 @@
   --fs-body:14px;   /* normal text */
   --fs-kpi:20px;    /* key figures */
   --fs-total:28px;  /* amount to pay on the POS counter */
+  --fs-print:9.5px; /* tables on paper: wide reports fit A4 */
   --fs-h1:22px;     /* page title */
 
   /* ---- Brand and bar ---- */

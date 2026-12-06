@@ -153,3 +153,11 @@ insert into role (tenant_id, code, name, description, permissions) values
 (null,'viewer','Viewer','Dashboards and reports only','{"rep.*":"view"}'),
 (null,'guard','Front desk / Guard','Visitor register and gate log only','{"desk.*":"edit"}')
 on conflict (tenant_id, code) do update set name = excluded.name, description = excluded.description, permissions = excluded.permissions;
+
+-- Settings that CO01 can change. Kept here as well as in the migrations because on a new database the
+-- setting rows come from this seed, after the migrations that marked them editable have run (BUG-01).
+update setting_default set editable = true where key in ('acc.overdue_interest','acc.rbi_bank_rate','ai.auto_post','ai.monthly_tokens','ai.on','ai.trust_after','dsk.overstay_hours','gst.aato_peak','gst.aato_prev','gst.b2cl_limit','gst.composition_category','gst.einv_30day','gst.eway_limit','gst.hsn_digits','hr.claim_receipt_above','hr.lwf','hr.pf_full_wages','hr.pt_slabs','inv.allow_negative_stock','inv.inventory_only','it.tax_audit','print.upi_qr','pur.po_approval_limit','sales.below_margin','sales.below_price_list','sales.credit_limit_check','sales.min_margin','sales.upi_id','sales.upi_name','sec.lockout_after','sec.password_min_length','sec.session_timeout_min','sys.backup_keep','tds.goods_purchase','tds.on','tds.tan');
+update setting_default set options = '["block","warn","off"]' where key = 'sales.credit_limit_check';
+update setting_default set options = '["warn","block","allow"]' where key in ('sales.below_price_list','sales.below_margin');
+update setting_default set options = '["4","6"]' where key = 'gst.hsn_digits';
+update setting_default set options = '["trader","manufacturer","restaurant","services"]' where key = 'gst.composition_category';
