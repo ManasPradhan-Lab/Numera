@@ -70,3 +70,22 @@ test('rep.bs: an opening balance difference shows as a difference, not hidden', 
   const r = (await S.call('GET', '/api/reports/balance-sheet?to=' + P.to)).body;
   assert.equal(r.openingDifference, 5000); assert.equal(r.difference, 5000);
 });
+
+test('rep.cashflow: cash flow (indirect method) ties to the change in cash and bank', async () => {
+  const r = (await S.call('GET', q('/api/reports/cash-flow'))).body;
+  // cash 1,00,000 → 90,000; bank 0 → 50,000
+  assert.equal(r.cashOpen, 100000); assert.equal(r.cashClose, 140000); assert.equal(r.net, 40000); assert.equal(r.difference, 0);
+  assert.equal(r.profit, 35000);
+  const wc = Object.fromEntries(r.operating.workingCapital.map((l: any) => [l.label, l.amount]));
+  assert.equal(wc['(Increase) / decrease in trade receivables'], -40000); assert.equal(wc['(Increase) / decrease in inventories'], -15000);
+  assert.equal(wc['Increase / (decrease) in trade payables'], 60000);
+  assert.equal(r.operating.total, 40000);
+});
+
+test('rep.ratios: ratios come from the same balance sheet and profit and loss', async () => {
+  const r = (await S.call('GET', q('/api/reports/ratios'))).body;
+  const v = (n: string) => r.ratios.find((x: any) => x.name === n).value;
+  assert.equal(v('Current ratio'), Math.round(200000 / 60000 * 100) / 100);   // CA 2,00,000 (cash+bank 1,40,000 + debtors 40,000 + stock 15,000 + deposit 5,000) ÷ CL 60,000
+  assert.equal(v('Gross profit margin'), 50);                                  // 45,000 ÷ 90,000
+  assert.equal(v('Debtor days'), Math.round(40000 / 90000 * 91));
+});

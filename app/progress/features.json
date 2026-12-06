@@ -384,7 +384,19 @@
    "name": "Ratio analysis, cash flow and funds flow",
    "desc": "Key ratios, cash flow and funds flow statements",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "GET /api/reports/cash-flow",
+     "GET /api/reports/ratios"
+    ],
+    "screen": [
+     "statements"
+    ],
+    "tests": [
+     "rep.cashflow",
+     "rep.ratios"
+    ]
+   }
   },
   {
    "id": "ACC-23",

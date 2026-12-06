@@ -137,9 +137,9 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
   }));
 
   // ---------- Balance Sheet ----------
-  app.get('/api/reports/balance-sheet', h(async (req) => {
-    const c = companyOf(req);
-    const asOn = isDate(req.query?.to) ? req.query.to : new Date().toLocaleDateString('en-CA');
+  app.get('/api/reports/balance-sheet', h(async (req) => balanceSheet(companyOf(req), isDate(req.query?.to) ? req.query.to : new Date().toLocaleDateString('en-CA'))));
+
+  async function balanceSheet(c: string, asOn: string) {
     const fy = await fyOf(c, asOn);
     const rows = await tb(c, fy.starts_on, asOn);
     const pl = await profitAndLoss(c, fy.starts_on, asOn);
@@ -162,6 +162,70 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     const assets = r2(heads.filter(x => x.side === 'A').reduce((a, x) => a + x.amount, 0));
     const openingDifference = r2(+(await db.query('select coalesce(sum(opening_balance), 0) d from ledger where company_id = $1', [c])).rows[0].d);
     const difference = r2(assets - liabilities);
-    return { asOn, fy, heads, liabilities, assets, difference, openingDifference, profit: pl.profit, stock: pl.stock };
+    return { asOn, fy, heads, liabilities, assets, difference, openingDifference, profit: pl.profit, stock: pl.stock, pl };
+  }
+
+  // ---------- Cash flow statement (AS 3, indirect method) ----------
+  app.get('/api/reports/cash-flow', h(async (req) => {
+    const c = companyOf(req); const { from, to } = await period(c, req.query);
+    const rows = await tb(c, from, to); const pl = await profitAndLoss(c, from, to);
+    const mv = (r: TB) => r2(r.closing - r.opening);   // movement in the period, debit positive
+    const sumIf = (f: (r: TB) => boolean, v: (r: TB) => number) => r2(rows.filter(f).reduce((a, r) => a + v(r), 0));
+    const sc = (r: TB) => r.schedule3 || (r.nature === 'A' ? 'ca' : 'cl');
+    const isAL = (r: TB) => (r.nature === 'A' || r.nature === 'L') && r.system_code !== 'pl';
+    const dep = sumIf(r => r.nature === 'E' && /depreciation|amorti[sz]ation/i.test(r.ledger), r => r.debit - r.credit);
+    const fin = sumIf(r => r.nature === 'E' && /interest|finance (cost|charge)/i.test(r.ledger), r => r.debit - r.credit);
+    const inc = sumIf(r => r.nature === 'I' && /interest|dividend/i.test(r.ledger), r => r.credit - r.debit);
+    const line = (label: string, amount: number, ledgers?: { name: string; amount: number }[]) => ({ label, amount: r2(amount), ledgers: (ledgers || []).filter(l => l.amount) });
+    const group = (codes: string[]) => rows.filter(r => isAL(r) && codes.includes(sc(r)) && mv(r)).map(r => ({ name: r.ledger, amount: r2(-mv(r)) }));
+    const sum = (ls: { amount: number }[]) => r2(ls.reduce((a, x) => a + x.amount, 0));
+    const grp = (label: string, codes: string[]) => { const ls = group(codes); return line(label, sum(ls), ls); };
+    const stockOpen = sumIf(r => r.schedule3 === 'ca.inventories', r => r.opening);
+    const plLedger = sumIf(r => r.system_code === 'pl', r => -mv(r));
+    const wc = [
+      grp('(Increase) / decrease in trade receivables', ['ca.receivables']),
+      line('(Increase) / decrease in inventories', -(pl.stock.closing - stockOpen)),
+      grp('(Increase) / decrease in other current assets, loans and advances', ['ca.loans', 'ca.other', 'ca']),
+      grp('Increase / (decrease) in trade payables', ['cl.payables']),
+      grp('Increase / (decrease) in other current liabilities and provisions', ['cl', 'cl.other', 'cl.provisions']),
+    ];
+    const opAdj = [line('Depreciation and amortisation', dep), line('Finance costs', fin), line('Interest and dividend income', -inc), ...(plLedger ? [line('Stock carried forward and other non-cash transfers', plLedger)] : [])];
+    const operating = r2(pl.profit + sum(opAdj) + sum(wc));
+    const ppe = group(['nca.ppe']);
+    const investing = [line('Purchase of property, plant and equipment (net of sales)', sum(ppe) - dep, ppe), grp('Investments bought (net of sales)', ['nca.investments']),
+      grp('Other non-current assets', ['nca.other', 'nca']), line('Interest and dividend received', inc)];
+    const financing = [grp('Capital introduced / (withdrawn)', ['equity', 'equity.reserves']), grp('Long-term borrowings taken / (repaid)', ['ncl.borrowings', 'ncl']),
+      grp('Short-term borrowings taken / (repaid)', ['cl.borrowings']), line('Finance costs paid', -fin)];
+    const inv = r2(investing.reduce((a, l) => a + l.amount, 0)), finT = r2(financing.reduce((a, l) => a + l.amount, 0));
+    const cashOpen = sumIf(r => r.schedule3 === 'ca.cash', r => r.opening), cashClose = sumIf(r => r.schedule3 === 'ca.cash', r => r.closing);
+    const net = r2(operating + inv + finT);
+    return { from, to, profit: pl.profit, operating: { adjustments: opAdj, workingCapital: wc, total: operating }, investing: { lines: investing, total: inv }, financing: { lines: financing, total: finT },
+      net, cashOpen, cashClose, difference: r2(cashOpen + net - cashClose) };
+  }));
+
+  // ---------- Ratios ----------
+  app.get('/api/reports/ratios', h(async (req) => {
+    const c = companyOf(req); const { from, to } = await period(c, req.query);
+    const bs = await balanceSheet(c, to); const pl = await profitAndLoss(c, from, to);
+    const H = (k: string) => bs.heads.find(x => x.key === k)!.amount; const P = (k: string) => pl.heads.find(x => x.key === k)!.amount;
+    const ca = ['invt', 'tr', 'cash', 'stla', 'oca'].reduce((a, k) => a + H(k), 0), cl = ['stb', 'tp', 'ocl', 'stp'].reduce((a, k) => a + H(k), 0);
+    const equity = H('equity') + H('reserves'), debt = H('ltb') + H('stb');
+    const days = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1);
+    const rev = P('rev'), cogs = P('pur') + pl.stock.change;
+    const fin = (await tb(c, from, to)).filter(r => r.nature === 'E' && /interest|finance (cost|charge)/i.test(r.ledger)).reduce((a, r) => a + r.debit - r.credit, 0);
+    const q = (n: number, d: number) => d ? Math.round(n / d * 100) / 100 : null;
+    const pc = (n: number, d: number) => d ? Math.round(n / d * 10000) / 100 : null;
+    return { from, to, days, ratios: [
+      { group: 'Liquidity', name: 'Current ratio', value: q(ca, cl), unit: 'times', formula: 'Current assets ÷ current liabilities', parts: [ca, cl], hint: 'Above 1.33 is usually comfortable for bankers' },
+      { group: 'Liquidity', name: 'Quick ratio', value: q(ca - H('invt'), cl), unit: 'times', formula: '(Current assets − inventories) ÷ current liabilities', parts: [ca - H('invt'), cl] },
+      { group: 'Solvency', name: 'Debt-equity ratio', value: q(debt, equity), unit: 'times', formula: 'Borrowings ÷ (capital + reserves)', parts: [debt, equity] },
+      { group: 'Solvency', name: 'Interest coverage', value: q(pl.profit + fin, fin), unit: 'times', formula: '(Profit before tax + finance costs) ÷ finance costs', parts: [pl.profit + fin, fin] },
+      { group: 'Profitability', name: 'Gross profit margin', value: pc(pl.grossProfit, rev), unit: '%', formula: 'Gross profit ÷ revenue from operations', parts: [pl.grossProfit, rev] },
+      { group: 'Profitability', name: 'Net profit margin', value: pc(pl.profit, rev), unit: '%', formula: 'Profit before tax ÷ revenue from operations', parts: [pl.profit, rev] },
+      { group: 'Profitability', name: 'Return on capital employed', value: pc(pl.profit + fin, equity + debt), unit: '%', formula: '(Profit before tax + finance costs) ÷ (capital + reserves + borrowings), for the period', parts: [pl.profit + fin, equity + debt] },
+      { group: 'Working capital', name: 'Debtor days', value: rev ? Math.round(H('tr') / rev * days) : null, unit: 'days', formula: `Trade receivables ÷ revenue × ${days} days`, parts: [H('tr'), rev] },
+      { group: 'Working capital', name: 'Creditor days', value: P('pur') ? Math.round(H('tp') / P('pur') * days) : null, unit: 'days', formula: `Trade payables ÷ purchases × ${days} days`, parts: [H('tp'), P('pur')] },
+      { group: 'Working capital', name: 'Inventory days', value: cogs > 0 ? Math.round(H('invt') / cogs * days) : null, unit: 'days', formula: `Inventories ÷ cost of goods sold × ${days} days`, parts: [H('invt'), cogs] },
+    ] };
   }));
 }

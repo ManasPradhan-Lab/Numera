@@ -1,5 +1,5 @@
 // PL01 Profit and Loss, BS02 Balance Sheet: Schedule III (Division I) vertical format. Click a line to see its ledgers; click a ledger for its account.
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useLoad, ddmmyyyy } from '../lib/ui';
 import { usePeriod, PeriodBar, inr, csv } from '../lib/report';
 import { openLedger } from './ledgerreport';
@@ -66,5 +66,51 @@ export function BalanceSheet({ go }: Ctx) {
         <tr className="big"><td>Total assets</td><td></td><td className="num">{inr(r.assets)}</td></tr>
       </tbody></table></div></div>
       <p className="note">Profit for {ddmmyyyy(r.fy.starts_on)} to {ddmmyyyy(r.asOn)}: {inr(r.profit)}, shown under Reserves and surplus. Closing stock: {inr(r.stock.closing)}{r.stock.closingEntered ? ` (entered for ${ddmmyyyy(r.stock.closingAsOn)})` : ' (book value)'}.</p></>}
+  </>;
+}
+
+export function CashFlow({}: Ctx) {
+  const { p, setP, qs, ready } = usePeriod(); const [open, setOpen] = useState<Record<string, boolean>>({});
+  const { data: r, err } = useLoad<any>(ready ? `/api/reports/cash-flow?${qs}` : null);
+  const Rows = ({ ls, k }: { ls: any[]; k: string }) => <>{ls.filter(l => l.amount || l.ledgers.length).map((l, i) => { const id = k + i; return <Fragment key={id}>
+    <tr className={l.ledgers.length ? 'click' : ''} onClick={() => l.ledgers.length && setOpen({ ...open, [id]: !open[id] })}><td className="sub">{l.ledgers.length ? (open[id] ? '▾ ' : '▸ ') : ''}{l.label}</td><td className="num">{inr(l.amount)}</td></tr>
+    {open[id] && l.ledgers.map((x: any, j: number) => <tr key={id + 'l' + j} className="rl"><td style={{ paddingInlineStart: 44 }}>{x.name}</td><td className="num">{inr(x.amount)}</td></tr>)}</Fragment>; })}</>;
+  const exp = () => r && csv(`Cash flow ${p.from} to ${p.to}`, [['Particulars', 'Amount'], ['Profit before tax', r.profit], ...r.operating.adjustments.map((l: any) => [l.label, l.amount]), ...r.operating.workingCapital.map((l: any) => [l.label, l.amount]),
+    ['A. Net cash from operating activities', r.operating.total], ...r.investing.lines.map((l: any) => [l.label, l.amount]), ['B. Net cash from investing activities', r.investing.total],
+    ...r.financing.lines.map((l: any) => [l.label, l.amount]), ['C. Net cash from financing activities', r.financing.total], ['Net change (A+B+C)', r.net], ['Opening cash and bank', r.cashOpen], ['Closing cash and bank', r.cashClose]]);
+  return <>
+    <div className="path">Reports › Financial › <b>Cash Flow</b></div>
+    <div className="ph"><div><h1>Cash Flow Statement</h1><p>{r ? <>{ddmmyyyy(r.from)} to {ddmmyyyy(r.to)} · indirect method (AS 3) · {r.difference === 0 ? <span className="pill ok">Ties to cash and bank</span> : <span className="pill bad">Out by {inr(r.difference)}</span>}</> : 'Loading…'}</p></div><PeriodBar p={p} setP={setP} onCsv={exp} /></div>
+    {err && <p className="msg bad">{err}</p>}
+    {r && <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Particulars</th><th className="num">Amount ₹</th></tr></thead><tbody>
+      <tr className="sec"><td colSpan={2}>A. Cash flow from operating activities</td></tr>
+      <tr><td className="sub">Profit before tax</td><td className="num">{inr(r.profit)}</td></tr>
+      <Rows ls={r.operating.adjustments} k="adj" /><tr className="grp"><td>Changes in working capital</td><td></td></tr><Rows ls={r.operating.workingCapital} k="wc" />
+      <tr className="tot"><td>Net cash from operating activities (A)</td><td className="num">{inr(r.operating.total)}</td></tr>
+      <tr className="sec"><td colSpan={2}>B. Cash flow from investing activities</td></tr><Rows ls={r.investing.lines} k="inv" />
+      <tr className="tot"><td>Net cash from investing activities (B)</td><td className="num">{inr(r.investing.total)}</td></tr>
+      <tr className="sec"><td colSpan={2}>C. Cash flow from financing activities</td></tr><Rows ls={r.financing.lines} k="fin" />
+      <tr className="tot"><td>Net cash from financing activities (C)</td><td className="num">{inr(r.financing.total)}</td></tr>
+      <tr className="big"><td>Net increase / (decrease) in cash and cash equivalents (A + B + C)</td><td className="num">{inr(r.net)}</td></tr>
+      <tr><td className="sub">Cash and cash equivalents at the beginning</td><td className="num">{inr(r.cashOpen)}</td></tr>
+      <tr className="tot"><td>Cash and cash equivalents at the end</td><td className="num">{inr(r.cashClose)}</td></tr>
+    </tbody></table></div></div>}
+    <p className="note">Depreciation, finance costs and interest income are found by ledger name (for example "Depreciation", "Interest on loan"). Bank overdraft is shown under financing.</p>
+  </>;
+}
+
+export function Ratios({}: Ctx) {
+  const { p, setP, qs, ready } = usePeriod();
+  const { data: r, err } = useLoad<any>(ready ? `/api/reports/ratios?${qs}` : null);
+  const groups = r ? [...new Set(r.ratios.map((x: any) => x.group))] as string[] : [];
+  return <>
+    <div className="path">Reports › Financial › <b>Ratio Analysis</b></div>
+    <div className="ph"><div><h1>Ratio Analysis</h1><p>{r ? `${ddmmyyyy(r.from)} to ${ddmmyyyy(r.to)} · balance sheet figures as on ${ddmmyyyy(r.to)}` : 'Loading…'}</p></div>
+      <PeriodBar p={p} setP={setP} onCsv={() => r && csv(`Ratios ${p.from} to ${p.to}`, [['Group', 'Ratio', 'Value', 'Unit', 'Formula', 'Numerator', 'Denominator'], ...r.ratios.map((x: any) => [x.group, x.name, x.value ?? '', x.unit, x.formula, x.parts[0], x.parts[1]])])} /></div>
+    {err && <p className="msg bad">{err}</p>}
+    {r && <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Ratio</th><th className="num">Value</th><th>How it is worked out</th><th className="num">Numerator ₹</th><th className="num">Denominator ₹</th></tr></thead><tbody>
+      {groups.map(g => [<tr key={g} className="grp"><td colSpan={5}>{g}</td></tr>, ...r.ratios.filter((x: any) => x.group === g).map((x: any) =>
+        <tr key={x.name}><td className="sub">{x.name}{x.hint && <small>{x.hint}</small>}</td><td className="num"><b>{x.value == null ? '—' : x.value.toLocaleString('en-IN')}</b> {x.value == null ? '' : x.unit === '%' ? '%' : x.unit}</td>
+          <td className="note">{x.formula}</td><td className="num">{inr(x.parts[0])}</td><td className="num">{inr(x.parts[1])}</td></tr>)])}</tbody></table></div></div>}
   </>;
 }

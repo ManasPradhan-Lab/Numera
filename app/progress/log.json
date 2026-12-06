@@ -98,5 +98,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Receivables (AR01) and Payables (AP01) ageing built: buckets not due, 0-30, 31-60, 61-90, 91-180, over 180 days, by due date or bill date. Bill-wise parties aged by bill; others first in, first out; payments not set against a bill reduce the oldest bills first. Suppliers now carry MSME status and Udyam number (checked format); micro and small suppliers unpaid beyond agreed days (max 45, 15 if none) are flagged with the 43B(h) amount. Reminders (ACC-07) and a full 43B(h) report (PUR-06) still to come, so both are partly counted. 2 new tests: 52 of 52 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Cash Flow Statement (CF01, AS 3 indirect method) and Ratio Analysis (RA01) built. Cash flow starts from the same profit as the P&L, adds back depreciation and finance costs, shows working-capital changes ledger by ledger, and must tie to the change in cash and bank (checked on screen and in tests). Ten ratios (current, quick, debt-equity, interest cover, GP and NP margin, ROCE, debtor, creditor and inventory days), each with its formula and the two figures behind it. Funds flow statement still to come. 2 new tests: 54 of 54 pass."
  }
 ]

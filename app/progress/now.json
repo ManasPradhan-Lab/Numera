@@ -1,27 +1,23 @@
 {
- "task": "Stage 1: Receivables and payables ageing",
+ "task": "Stage 1: Cash flow and ratios",
  "stage": "S1",
- "startedAt": "2026-12-06T05:12:00Z",
- "updatedAt": "2026-12-06T05:50:00Z",
+ "startedAt": "2026-12-06T05:13:00Z",
+ "updatedAt": "2026-12-06T06:00:00Z",
  "steps": [
   {
-   "text": "Outstanding API with ageing buckets, FIFO and bill-wise",
+   "text": "Cash flow statement, AS 3 indirect method (CF01)",
    "state": "done"
   },
   {
-   "text": "MSME status on suppliers; 45-day flag",
+   "text": "Ratio analysis with formulas (RA01)",
    "state": "done"
   },
   {
-   "text": "Screens AR01 and AP01",
-   "state": "done"
-  },
-  {
-   "text": "Tests 52 of 52; progress page, GitHub, your folder",
+   "text": "Tests 54 of 54; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: Stage 1 review pass, then GST masters for Stage 2",
+   "text": "Next: exception reports, post-dated cheques, number series and branch screens",
    "state": "todo"
   }
  ]
