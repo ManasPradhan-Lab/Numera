@@ -3047,7 +3047,24 @@
    "name": "Purchase bill scanning",
    "desc": "Photo or PDF of a bill becomes a draft purchase entry",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ai_draft",
+     "ai_usage"
+    ],
+    "api": [
+     "POST /api/ai/bills",
+     "GET /api/ai/drafts",
+     "PUT /api/ai/drafts/:id",
+     "POST /api/ai/drafts/:id/post"
+    ],
+    "screen": [
+     "ai"
+    ],
+    "tests": [
+     "ai: bill photo"
+    ]
+   }
   },
   {
    "id": "AI-02",
@@ -3055,7 +3072,20 @@
    "name": "Trusted-supplier auto-approval",
    "desc": "After N correctly read bills from a supplier, AI entries post without review (owner can switch off)",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ai_draft"
+    ],
+    "api": [
+     "GET /api/ai/trust"
+    ],
+    "screen": [
+     "ai"
+    ],
+    "tests": [
+     "ai: bill photo"
+    ]
+   }
   },
   {
    "id": "AI-03",
@@ -3063,7 +3093,23 @@
    "name": "Chat assistant over the books",
    "desc": "Ask questions about sales, dues and stock in plain words",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ai_question",
+     "ai_usage"
+    ],
+    "api": [
+     "POST /api/ai/ask",
+     "GET /api/ai/questions",
+     "GET /api/ai/status"
+    ],
+    "screen": [
+     "ai"
+    ],
+    "tests": [
+     "ai: question"
+    ]
+   }
   },
   {
    "id": "AI-04",
@@ -3071,7 +3117,20 @@
    "name": "Invoice drafted from a prompt",
    "desc": "Type what you sold, get a draft invoice",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ai_draft"
+    ],
+    "api": [
+     "POST /api/ai/invoice"
+    ],
+    "screen": [
+     "ai"
+    ],
+    "tests": [
+     "ai: typed or spoken"
+    ]
+   }
   },
   {
    "id": "AI-05",
@@ -3293,7 +3352,20 @@
    "name": "Voice and WhatsApp billing in Indian languages",
    "desc": "\"Ramesh ko 10 bag cement, 380 rupaye\" spoken or typed becomes a draft invoice; customers reorder on WhatsApp",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ai_draft"
+    ],
+    "api": [
+     "POST /api/ai/invoice"
+    ],
+    "screen": [
+     "ai"
+    ],
+    "tests": [
+     "ai: typed or spoken"
+    ]
+   }
   },
   {
    "id": "AI-15",
@@ -3301,7 +3373,20 @@
    "name": "Paper-book digitiser",
    "desc": "Reads handwritten ledgers, kachcha bills and challans into entries",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ai_draft"
+    ],
+    "api": [
+     "POST /api/ai/books"
+    ],
+    "screen": [
+     "ai"
+    ],
+    "tests": [
+     "ai: page of paper books"
+    ]
+   }
   },
   {
    "id": "AI-16",
@@ -3375,7 +3460,20 @@
    "name": "Ask in your language",
    "desc": "Questions in Hindi or regional languages, by text or voice, with figures linked to source entries",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ai_question"
+    ],
+    "api": [
+     "POST /api/ai/ask"
+    ],
+    "screen": [
+     "ai"
+    ],
+    "tests": [
+     "ai: question"
+    ]
+   }
   },
   {
    "id": "AI-20",

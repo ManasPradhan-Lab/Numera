@@ -35,6 +35,7 @@
     "vite-plugin-singlefile": "^2.3.4"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@fastify/cookie": "^11.1.5",
     "@fastify/static": "^11.0.0",
     "@signpdf/placeholder-pdf-lib": "^4.1.0",
@@ -46,6 +47,7 @@
     "node-forge": "^1.4.4",
     "pdf-lib": "^1.17.1",
     "pg": "^8.13.1",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
   }
 }

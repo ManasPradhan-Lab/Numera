@@ -518,5 +518,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Digital signature on invoices (SAL-14): keep the company's .pfx certificate (encrypted; password asked each time), PDF and Signed PDF on each invoice (standard PDF signature, checked valid by an independent PDF checker), register of signed PDFs, and a check that finds any change after signing. New screen DS01. 1 new test: 231 of 231 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "AI helpers on Anthropic's Claude service (approved by Manas): scan a purchase bill photo or PDF into a draft (AI-01), trusted suppliers' bills post by themselves after 5 clean bills (AI-02), invoice from a typed or spoken order in Hindi, Hinglish or 10 other Indian languages (AI-04, AI-14), photos of paper books and kachcha bills into receipts, payments and invoices (AI-15), and Ask Your Books in your own language with links to the entries (AI-03, AI-19). Everything is a draft until a person posts it; monthly usage limit and switch in Settings. Needs the service key in .env to run. New screens AIB1, AIV1, AIP1, ASK1, AIS1. 6 new tests: 237 of 237 pass; all screens open; demo books tie."
  }
 ]

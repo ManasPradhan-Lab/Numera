@@ -50,7 +50,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const c = companyOf(req);
     const fy = (await db.query('select starts_on, ends_on from fiscal_year where company_id = $1 order by starts_on desc limit 1', [c])).rows[0];
     return (await db.query(`
-      select l.id, l.name, l.alias, l.system_code, l.group_id, g.name group_name, g.nature, l.opening_balance::float opening,
+      select l.id, l.name, l.alias, l.system_code, l.group_id, g.name group_name, g.code group_code, g.nature, l.opening_balance::float opening,
         l.party_type, l.gstin, l.pan, l.tds_section, l.tcs_code, l.state_code, l.gst_treatment, l.is_bill_wise, l.credit_days, l.is_active, nullif(l.currency,'INR') currency, l.opening_fx::float opening_fx, l.msme_type, l.udyam_no, l.price_list_id, l.salesman_id, l.beat_id, l.credit_limit::float credit_limit, l.interest_rate::float interest_rate, l.interest_grace, coalesce(tb.closing, l.opening_balance)::float closing,
         (select count(*)::int from voucher_line vl where vl.ledger_id = l.id) entries
       from ledger l left join account_group g on g.id = l.group_id

@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T19:00:00Z",
+ "updatedAt": "2026-12-06T14:54:46Z",
  "steps": [
   {
-   "text": "Digital signature on invoices (SAL-14)",
+   "text": "AI helpers: bill scanning, trusted suppliers, invoice by voice, paper books, Ask Your Books (AI-01/02/03/04/14/15/19)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: desktop editions plan (EDN-03 to 05)",
+   "text": "Next: desktop edition with local data (EDN-03), office LAN (EDN-04), optional cloud sync (EDN-05)",
    "state": "todo"
   }
  ]
