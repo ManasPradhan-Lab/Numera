@@ -463,5 +463,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Job work (MFG-04): delivery challans to job workers (goods stay in stock in a godown per job worker), receipts back made or unprocessed with waste, 1-year / 3-year deadline with deemed-supply flag; register of principals' goods held as job worker; Form ITC-04 Tables 4 and 5A with annual / half-yearly period. New screens JW01, JW02, IT04. 3 new tests: 213 of 213 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "POS (POS-01 to 04): counter billing screen with barcode / code / name search, cash with change, UPI and card split, credit to a named customer; every bill is a sales invoice plus receipts. Shifts with opening cash, paid in / out, X and Z reports, closing count by notes and coins with shortage booked to Cash Short and Excess. Offline: catalogue kept in the browser and bills queued and sent once when back online. 1 new test: 214 of 214 pass; all screens open; demo books tie."
  }
 ]

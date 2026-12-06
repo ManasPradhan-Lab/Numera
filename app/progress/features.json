@@ -1869,7 +1869,22 @@
    "name": "Fast counter billing",
    "desc": "Retail billing screen with quick item search",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "pos_bill",
+     "pos_counter"
+    ],
+    "api": [
+     "POST /api/pos/bills",
+     "GET /api/pos/setup"
+    ],
+    "screen": [
+     "pos"
+    ],
+    "tests": [
+     "pos"
+    ]
+   }
   },
   {
    "id": "POS-02",
@@ -1877,7 +1892,20 @@
    "name": "Barcode scan billing",
    "desc": "Scan items into the bill",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "item_unit"
+    ],
+    "api": [
+     "GET /api/pos/setup"
+    ],
+    "screen": [
+     "pos"
+    ],
+    "tests": [
+     "pos"
+    ]
+   }
   },
   {
    "id": "POS-03",
@@ -1885,7 +1913,23 @@
    "name": "Cash drawer and day-end closing",
    "desc": "Cash in hand, shift and day-end report",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "pos_shift",
+     "pos_cash_move"
+    ],
+    "api": [
+     "POST /api/pos/shifts/:id/close",
+     "POST /api/pos/shifts/:id/cash",
+     "GET /api/pos/shifts/:id/report"
+    ],
+    "screen": [
+     "pos"
+    ],
+    "tests": [
+     "pos"
+    ]
+   }
   },
   {
    "id": "POS-04",
@@ -1893,7 +1937,20 @@
    "name": "Offline POS",
    "desc": "Keep billing when internet is down",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "pos_bill"
+    ],
+    "api": [
+     "POST /api/pos/bills"
+    ],
+    "screen": [
+     "pos"
+    ],
+    "tests": [
+     "pos"
+    ]
+   }
   },
   {
    "id": "CRM-01",

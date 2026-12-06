@@ -22,6 +22,7 @@
   --fs-grid:13.5px; /* tables and grids */
   --fs-body:14px;   /* normal text */
   --fs-kpi:20px;    /* key figures */
+  --fs-total:28px;  /* amount to pay on the POS counter */
   --fs-h1:22px;     /* page title */
 
   /* ---- Brand and bar ---- */

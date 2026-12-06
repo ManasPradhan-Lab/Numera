@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T12:49:28Z",
+ "updatedAt": "2026-12-06T12:58:19Z",
  "steps": [
   {
-   "text": "Job work out and in, ITC-04 (MFG-04)",
+   "text": "POS counter billing, barcode, day-end, offline (POS-01 to 04)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: e-payments (ACC-21), stock items (INV-14), POS",
+   "text": "Next: approval workflows (PLT-03), custom fields (PLT-06), inventory-only mode (INV-14)",
    "state": "todo"
   }
  ]
