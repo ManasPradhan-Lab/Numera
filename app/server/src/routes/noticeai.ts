@@ -99,10 +99,12 @@ export async function evidence(db: Db, c: string, n: any, read: any = null) {
   const named: any[] = [];
   for (const x of (read?.invoices || []).slice(0, 30)) {
     const no = str(x.number, 60), g = str(x.gstin, 15).toUpperCase(); if (!no && !g) continue;
+    // BUG-24: every parameter is used in the SQL, so a notice naming only a number or only a GSTIN works (an unused $n has no type in PostgreSQL).
     const found = (await db.query(`select v.id, v.number, v.ref_no, to_char(v.date,'YYYY-MM-DD') date, vt.base_type kind, l.name party, l.gstin, v.status, coalesce((v.doc->'totals'->>'total')::float, 0) total
         from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join ledger l on l.id = v.party_ledger_id
-        where v.company_id = $1 and ((${no ? `upper(v.number) = upper($2) or upper(coalesce(v.ref_no,'')) = upper($2)` : 'false'}) or (${g ? `l.gstin = $3 and ($4::date is null or v.date between $4 and $5)` : 'false'}))
-        order by v.date limit 10`, [c, no || null, g || null, n.period_from, n.period_to || n.period_from])).rows;
+        where v.company_id = $1 and (($2::text is not null and (upper(v.number) = upper($2::text) or upper(coalesce(v.ref_no,'')) = upper($2::text)))
+          or ($3::text is not null and l.gstin = $3::text and ($4::date is null or v.date between $4::date and $5::date)))
+        order by v.date limit 10`, [c, no || null, g || null, n.period_from || null, n.period_to || n.period_from || null])).rows;
     named.push({ asked: { number: no || null, gstin: g || null }, found });
   }
   const paid = (n.steps || []).filter((s: any) => s.kind === 'payment').map((s: any) => ({ on: s.on_date, ref: s.ref_no, amount: s.amount }));
@@ -162,7 +164,8 @@ export function registerNoticeAi(app: FastifyInstance, db: pg.Pool) {
     try { const c = companyOf(req);
       const p = (await db.query(`select mime, data, file_name from gst_notice_paper where company_id = $1 and id = $2`, [c, req.params.id])).rows[0];
       if (!p) return reply.code(404).send({ error: 'Not found' });
-      return reply.header('content-type', p.mime).header('content-disposition', `inline; filename="${String(p.file_name || 'notice').replace(/[^\w.\- ]/g, '')}"`).send(p.data);
+      return reply.header('content-type', p.mime).header('content-disposition', `inline; filename="${String(p.file_name || 'notice').replace(/[^\w.\- ]/g, '')}"`)
+        .header('x-content-type-options', 'nosniff').header('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox").send(p.data);
     } catch (e: any) { return reply.code(e.code || 400).send({ error: e.message }); }
   });
 
