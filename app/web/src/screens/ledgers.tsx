@@ -6,13 +6,14 @@ import type { Ctx } from '../shell/Shell';
 import { gstinProblem } from '../../../shared/gstin';
 
 type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
-const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', address: '', city: '', pin: '', acno: '', ifsc: '', msme_type: '', udyam_no: '', currency: '', opening_fx: '' };
+const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', address: '', city: '', pin: '', acno: '', ifsc: '', msme_type: '', udyam_no: '', currency: '', opening_fx: '', tds_section: '', tcs_code: '' };
 
 export function Ledgers({ toast }: Ctx) {
   const [q, setQ] = useState('');
   const { data: rows, reload } = useLoad<L[]>('/api/ledgers');
   const { data: groups } = useLoad<any[]>('/api/groups');
   const { data: currencies } = useLoad<any[]>('/api/currencies');
+  const { data: natures } = useLoad<any[]>('/api/tds/natures');
   const { data: states } = useLoad<any[]>('/api/states');
   const { data: chk, reload: reChk } = useLoad<any>('/api/ledgers-opening-check');
   const [edit, setEdit] = useState<any>(null); const [err, setErr] = useState('');
@@ -21,7 +22,7 @@ export function Ledgers({ toast }: Ctx) {
     setErr('');
     if (!id) { setEdit({ ...BLANK }); return; }
     const l = await send('GET', '/api/ledgers/' + id);
-    setEdit({ ...BLANK, ...l, opening: l.opening ? Math.abs(l.opening) : '', opening_dc: l.opening < 0 ? 'Cr' : 'Dr', alias: l.alias || '', party_type: l.party_type || '', gstin: l.gstin || '', state_code: l.state_code || '', pan: l.pan || '',
+    setEdit({ ...BLANK, ...l, opening: l.opening ? Math.abs(l.opening) : '', opening_dc: l.opening < 0 ? 'Cr' : 'Dr', alias: l.alias || '', party_type: l.party_type || '', gstin: l.gstin || '', state_code: l.state_code || '', pan: l.pan || '', tds_section: l.tds_section || '', tcs_code: l.tcs_code || '',
       gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', address: l.contact?.address || '', city: l.contact?.city || '', pin: l.contact?.pin || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '', msme_type: l.msme_type || '', udyam_no: l.udyam_no || '', currency: l.currency || '', opening_fx: l.opening_fx ? Math.abs(l.opening_fx) : '' });
   };
   const save = async () => {
@@ -77,6 +78,10 @@ export function Ledgers({ toast }: Ctx) {
             <Field label="GST registration type"><select value={edit.gst_treatment} onChange={set('gst_treatment')}><option value="">—</option><option value="regular">Regular</option><option value="composition">Composition</option><option value="unregistered">Unregistered</option><option value="consumer">Consumer</option><option value="sez">SEZ</option><option value="overseas">Overseas</option><option value="deemed_export">Deemed export</option></select></Field>
             <Field label="State"><select value={edit.state_code} onChange={set('state_code')}><option value="">—</option>{states?.map(s => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></Field>
             <Field label="PAN"><input value={edit.pan} onChange={e => setEdit({ ...edit, pan: e.target.value.toUpperCase() })} maxLength={10} /></Field>
+            <Field label="TDS on bills from this party" hint={edit.tds_section && !edit.pan ? 'No PAN: TDS at the higher rate (20%)' : 'Nature of payment under section 393'}><select value={edit.tds_section} onChange={set('tds_section')}><option value="">No TDS</option>
+              {natures?.filter(n => n.kind === 'tds').map(n => <option key={n.key} value={n.key}>{n.name} ({n.old}) · {n.rateInd != null ? n.rateInd + '%/' : ''}{n.rate}%</option>)}</select></Field>
+            <Field label="TCS on sales to this party" hint="Section 394, collected on the invoice"><select value={edit.tcs_code} onChange={set('tcs_code')}><option value="">No TCS</option>
+              {natures?.filter(n => n.kind === 'tcs').map(n => <option key={n.key} value={n.key}>{n.name} · {n.rate}%</option>)}</select></Field>
             <Field label="Credit days"><input inputMode="numeric" value={edit.credit_days} onChange={set('credit_days')} /></Field>
             <Field label="Credit limit"><input inputMode="decimal" value={edit.credit_limit} onChange={set('credit_limit')} /></Field>
             <Field label="Address" wide hint="Printed on invoices; needed for e-invoices and e-way bills"><input value={edit.address} onChange={set('address')} maxLength={100} /></Field>

@@ -1816,7 +1816,26 @@
    "name": "TDS on bills and payments (Income Tax Act 2025)",
    "desc": "Deduct TDS under new sections 392 to 394",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "tds_entry",
+     "ledger"
+    ],
+    "api": [
+     "POST /api/invoices",
+     "GET /api/tds/natures",
+     "GET /api/tds/register"
+    ],
+    "screen": [
+     "tds",
+     "purchasebill",
+     "ledgers"
+    ],
+    "tests": [
+     "tds.contract",
+     "tds.nopan"
+    ]
+   }
   },
   {
    "id": "TDS-02",
@@ -1824,7 +1843,24 @@
    "name": "TCS",
    "desc": "Collect TCS where it applies",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "tds_entry",
+     "ledger"
+    ],
+    "api": [
+     "POST /api/invoices",
+     "GET /api/tds/register"
+    ],
+    "screen": [
+     "tds",
+     "salesinvoice",
+     "invoiceprint"
+    ],
+    "tests": [
+     "tds.tcs"
+    ]
+   }
   },
   {
    "id": "TDS-03",
@@ -1840,7 +1876,23 @@
    "name": "Lower-deduction certificates",
    "desc": "Apply lower or nil rates per party",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "tds_cert",
+     "tds_entry"
+    ],
+    "api": [
+     "GET /api/tds/certs",
+     "POST /api/tds/certs",
+     "DELETE /api/tds/certs/:id"
+    ],
+    "screen": [
+     "tds"
+    ],
+    "tests": [
+     "tds.cert"
+    ]
+   }
   },
   {
    "id": "TDS-05",
@@ -1848,7 +1900,21 @@
    "name": "Per-party threshold tracking",
    "desc": "Track thresholds like purchase of goods per party",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "tds_entry"
+    ],
+    "api": [
+     "GET /api/tds/limits"
+    ],
+    "screen": [
+     "tds"
+    ],
+    "tests": [
+     "tds.contract",
+     "tds.goods"
+    ]
+   }
   },
   {
    "id": "TDS-06",
@@ -1856,7 +1922,23 @@
    "name": "PAN checks and higher rate without PAN",
    "desc": "Validate PAN, apply higher TDS or TCS rate where PAN is missing",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ledger",
+     "tds_entry"
+    ],
+    "api": [
+     "POST /api/ledgers",
+     "POST /api/invoices"
+    ],
+    "screen": [
+     "ledgers",
+     "tds"
+    ],
+    "tests": [
+     "tds.nopan"
+    ]
+   }
   },
   {
    "id": "MFG-01",

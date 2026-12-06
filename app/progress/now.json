@@ -1,15 +1,15 @@
 {
- "task": "Stage 3: GST returns",
+ "task": "Stage 3: GST and TDS",
  "stage": "S3",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T09:15:00Z",
+ "updatedAt": "2026-12-06T09:30:00Z",
  "steps": [
   {
-   "text": "GST returns, checks, composition, QRMP, IMS, e-invoice and e-way practice",
+   "text": "GST returns, notices, e-invoice and e-way practice (Stage 3)",
    "state": "done"
   },
   {
-   "text": "Bulk e-invoice, GSTR-9 data, GST notice tracking (GST-15, GST-08, GST-10)",
+   "text": "TDS on bills, TCS on sales, limits, PAN, lower certificates (TDS-01, 02, 04, 05, 06)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: TDS and TCS under the Income Tax Act 2025 (TDS-01 to TDS-06)",
+   "text": "Next: TDS challans, quarterly statements 140/143 and certificates 131/133 (TDS-03)",
    "state": "todo"
   }
  ]

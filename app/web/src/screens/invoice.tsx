@@ -24,7 +24,8 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const { data: godowns } = useLoad<any[]>('/api/godowns');
   const { data: ref } = useLoad<any>('/api/reference');
   const { data: list, reload } = useLoad<any[]>('/api/invoices?kind=' + kind);
-  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false });
+  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, tx: '' });
+  const { data: natures } = useLoad<any[]>('/api/tds/natures');
   const [lines, setLines] = useState<L[]>([blank(), blank()]);
   const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
   type CH = { ledger: string; amount: string; gst: string; to_stock: boolean; by: string };
@@ -34,7 +35,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   // Opened with "Change" from the printed invoice: load it as entered.
   useEffect(() => { const id = sessionStorage.getItem(EDIT_KEY); if (!id) return; sessionStorage.removeItem(EDIT_KEY);
     send('GET', `/api/invoices/${id}/edit`).then((v: any) => { if (v.kind !== kind) return; setEditing({ id: v.id, number: v.number });
-      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false });
+      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' });
       setLines([...v.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '',
         from_doc_id: l.from_doc_id || undefined, from_line_no: l.from_line_no || undefined, from: l.from_number || undefined })), blank()]);
       setCharges((v.doc?.charges || []).map((x: any) => ({ ledger: x.name, amount: String(x.taxable), gst: String(x.gst_rate), to_stock: !!x.to_stock, by: x.by || 'value' }))); }).catch((e: any) => setErr(e.message)); }, []);
@@ -44,7 +45,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const chLedgers = useMemo(() => (ledgers || []).filter(l => l.is_active && (S ? ['I', 'E'] : ['E']).includes(l.nature)), [ledgers, S]);
   const chBy = (n: string) => chLedgers.find(l => l.name.toLowerCase() === n.trim().toLowerCase());
   usePricing(S ? 'sales' : 'purchase', editing ? undefined : P?.id, h.date, lines, setLines, itemBy);
-  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below,
+  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, [S ? 'tcs' : 'tds']: h.tx || undefined,
     lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined, serials: l.serials || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })),
     charges: charges.filter(x => x.ledger || x.amount).map(x => ({ ledger_id: chBy(x.ledger)?.id, amount: Number(x.amount), gst_rate: x.gst === '' ? null : Number(x.gst), to_stock: !S && x.to_stock, by: x.by })) });
@@ -59,11 +60,11 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const save = async (print: boolean) => {
     try { const r = await send(editing ? 'PUT' : 'POST', editing ? '/api/invoices/' + editing.id : '/api/invoices', body()); toast(`${r.number} ${editing ? 'changed' : 'saved'} · ₹${f2(r.total)}${r.warning ? ' · ' + r.warning : ''}`); reload(); setEditing(null);
-      setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false }); setPv(null); setErr('');
+      setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, tx: '' }); setPv(null); setErr('');
       if (print) openInvoicePrint(r.id, go); } catch (e: any) { setErr(e.message); }
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
-  const t = pv?.doc.totals; const exportParty = P && ['sez', 'overseas'].includes(P.gst_treatment);
+  const t = pv?.doc.totals; const X = S ? pv?.doc.tcs : pv?.doc.tds; const exportParty = P && ['sez', 'overseas'].includes(P.gst_treatment);
   return <div>
     <div className="path">{S ? 'Sales' : 'Purchase'} › Documents › <b>{title}</b></div>
     <div className="ph"><div><h1>{editing ? `Change ${title} ${editing.number}` : title}</h1><p>{S ? 'Items with GST: CGST and SGST within the state, IGST to other states. Saving posts to the books, opens the bill and reduces stock.' : 'Supplier bill with items and input GST. Saving posts to the books, opens the bill and adds stock at cost.'}</p></div></div>
@@ -121,7 +122,11 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
       <div className="col view">
         <div className="cd"><h2>Totals</h2><dl className="kv">{t ? <><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{pv.doc.charges ? <><dt>of which charges</dt><dd>{f2(pv.doc.charges.reduce((a: number, x: any) => a + x.taxable, 0))}</dd></> : null}{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}
           {t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}{t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}
-          <dt><b>Total</b></dt><dd><b>{f2(t.total)}</b></dd><dt>Place of supply</dt><dd>{pv.doc.pos}</dd>{pv.doc.due_date && <><dt>Due</dt><dd>{ddmmyyyy(pv.doc.due_date)}</dd></>}</> : <><dt>Totals appear as you add items</dt><dd></dd></>}</dl></div>
+          <dt><b>Total</b></dt><dd><b>{f2(t.total)}</b></dd>{X?.tax ? <><dt>{S ? 'Add TCS' : 'Less TDS'} {X.rate}%</dt><dd>{S ? '' : '−'}{f2(X.tax)}</dd><dt><b>{S ? 'Receivable' : 'Payable'}</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}<dt>Place of supply</dt><dd>{pv.doc.pos}</dd>{pv.doc.due_date && <><dt>Due</dt><dd>{ddmmyyyy(pv.doc.due_date)}</dd></>}</> : <><dt>Totals appear as you add items</dt><dd></dd></>}</dl>
+          {P && <div className="fg one"><label className="fld"><span>{S ? 'TCS' : 'TDS'}</span><select className="in" value={h.tx} onChange={e => setH({ ...h, tx: e.target.value })}>
+            <option value="">{(S ? P.tcs_code : P.tds_section) ? 'As on the party: ' + (natures?.find(n => n.key === (S ? P.tcs_code : P.tds_section))?.name || '') : 'As on the party (none set)'}</option><option value="none">None on this {S ? 'invoice' : 'bill'}</option>
+            {natures?.filter(n => n.kind === (S ? 'tcs' : 'tds')).map(n => <option key={n.key} value={n.key}>{n.name} · {n.old}</option>)}</select>
+            {X && <small>{X.sec} · code {X.pay_code}{X.note ? ' · ' + X.note : ''}</small>}</label></div>}</div>
         <div className="cd"><h2>Recent {title}s</h2><ul className="ls">{list?.length ? list.slice(0, 8).map(x =>
           <li key={x.id}><button onClick={() => openInvoicePrint(x.id, go)}><span className="code">{x.number}</span><span>{x.party}</span><span className="r num">{x.status === 'cancelled' ? 'Cancelled' : f2(x.total)}</span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
@@ -185,7 +190,7 @@ export function InvoicePrint({ go }: Ctx) {
           <tbody>{v.hsnSummary.map((x: any, i: number) => <tr key={i}><td className="code">{x.hsn}</td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}%</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody></table>
           <p><b>Amount in words:</b> {d.words}</p>{v.upi && <UpiQr upi={v.upi} />}{d.reason && <p><b>Reason:</b> {d.reason}</p>}{d.terms && <p>{d.terms}</p>}</div>
         <dl className="kv inv-tot"><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}{t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}
-          {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : 'Invoice total'} ₹</b></dt><dd><b>{f2(t.total)}</b></dd></dl></div>
+          {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : 'Invoice total'} ₹</b></dt><dd><b>{f2(t.total)}</b></dd>{d.tcs?.tax ? <><dt>TCS u/s {d.tcs.sec.replace(' Table', '')} @ {d.tcs.rate}%</dt><dd>{f2(d.tcs.tax)}</dd><dt><b>Total receivable ₹</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}</dl></div>
       {S && <div className="inv-s"><div>Certified that the particulars given above are true and correct.</div><div>For {from.trade || from.name}<br /><br /><br />Authorised Signatory</div></div>}
     </div>
   </>;

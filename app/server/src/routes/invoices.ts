@@ -13,6 +13,7 @@ import { inWords } from '../lib/words.ts';
 import { checkLinks, creditCheck, revalueReceipt } from './orders.ts';
 import { landedUsing } from './landed.ts';
 import { setting } from './settings.ts';
+import { tdsFor, recordTds, type TdsCalc } from './tds.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -36,7 +37,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const party = (await db.query(`
     with recursive chain(gid, code, parent_id) as (select g.id, g.code, g.parent_id from ledger l join account_group g on g.id = l.group_id where l.id = $2 and l.company_id = $1
       union all select p.id, p.code, p.parent_id from chain ch join account_group p on p.id = ch.parent_id)
-    select l.id, l.name, l.gstin, l.state_code, l.gst_treatment, l.credit_days, l.is_bill_wise, l.contact, nullif(l.currency,'INR') currency, array_agg(ch.code) codes
+    select l.id, l.name, l.gstin, l.state_code, l.gst_treatment, l.credit_days, l.is_bill_wise, l.contact, nullif(l.currency,'INR') currency, l.tds_section, l.tcs_code, array_agg(ch.code) codes
     from ledger l, chain ch where l.id = $2 and l.company_id = $1 group by l.id`, [c, b?.party_id])).rows[0];
   if (!party) throw new Bad(kind === 'sales' ? 'Choose the customer' : 'Choose the supplier');
   const isCash = party.codes.includes('cash') || party.codes.includes('bank');
@@ -118,8 +119,20 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const tl = async (code: string, name: string) => sysLedger(db, c, code, name);
   const side = (amt: number, debit: boolean) => debit ? { dr: amt } : { cr: amt };
   const due = isDate(b?.due_date) ? b.due_date : (party.credit_days ? addDays(b.date, party.credit_days) : null);
+  // TDS on a supplier's bill (on the value before GST) or TCS on a sale (on the invoice value): the party pays or is paid the net.
+  // tds / tcs on the request: a nature key to use, 'none' to leave it out, or nothing to use the party's nature.
+  let tds: TdsCalc | null = null, tcs: TdsCalc | null = null;
+  if (!isCash && !S && b?.tds !== 'none' && String(await setting(db, c, 'tds.on')) === 'true') {
+    const nat = str(b?.tds, 30) || party.tds_section;
+    if (nat) tds = await tdsFor(db, c, { kind: 'tds', party_id: party.id, nature: nat, amount: t.taxable, date: b.date, excludeVoucher: b?._old_id });
+  }
+  if (!isCash && S && b?.tcs !== 'none') {
+    const nat = str(b?.tcs, 30) || party.tcs_code;
+    if (nat) tcs = await tdsFor(db, c, { kind: 'tcs', party_id: party.id, nature: nat, amount: total, date: b.date, excludeVoucher: b?._old_id });
+  }
+  const net = r2(total - (tds?.tax || 0) + (tcs?.tax || 0));
   const acc: any[] = [
-    { ledger_id: party.id, ...side(total, S), bills: party.is_bill_wise ? [{ ref_type: 'new', bill_name: S ? '' : str(b.ref_no, 40), due_date: due, amount: total }] : [] },
+    { ledger_id: party.id, ...side(net, S), bills: party.is_bill_wise ? [{ ref_type: 'new', bill_name: S ? '' : str(b.ref_no, 40), due_date: due, amount: net }] : [] },
     { ledger_id: main, ...side(r2(t.taxable - charges.reduce((a, x) => a + x.taxable, 0) + blockedTax), !S) },
     ...charges.map(x => ({ ledger_id: x.ledger_id, ...side(x.taxable, !S) })),
   ];
@@ -130,9 +143,11 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   if (cr.cess) acc.push({ ledger_id: await tl(S ? 'cess_out' : 'cess_in', S ? 'Output Cess' : 'Input Cess'), ...side(cr.cess, !S) });
   for (const [k, n] of [['cgst', 'CGST'], ['sgst', 'SGST'], ['igst', 'IGST'], ['cess', 'Cess']] as const) if ((rcm as any)[k]) acc.push({ ledger_id: await tl(k + '_rcm', n + ' Payable (RCM)'), cr: (rcm as any)[k] });
   if (round) acc.push({ ledger_id: (await db.query(`select id from ledger where company_id = $1 and system_code = 'round_off'`, [c])).rows[0].id, ...side(Math.abs(round), S ? round < 0 : round > 0) });
+  if (tds?.tax) acc.push({ ledger_id: await sysLedger(db, c, 'tds_pay', 'TDS Payable'), cr: tds.tax });
+  if (tcs?.tax) acc.push({ ledger_id: await sysLedger(db, c, 'tcs_pay', 'TCS Payable'), cr: tcs.tax });
   const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
     party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, city: party.contact?.city || null, pin: party.contact?.pin || null, phone: party.contact?.phone || null, email: party.contact?.email || null },
-    totals: { ...t, exact, round, total }, ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), ...(rcmTax ? { rcm: { ...rcm, total: rcmTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
+    totals: { ...t, exact, round, total, ...(tds?.tax || tcs?.tax ? { net } : {}) }, ...(tds ? { tds } : {}), ...(tcs ? { tcs } : {}), ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), ...(rcmTax ? { rcm: { ...rcm, total: rcmTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
   return { party, lines, charges, acc, doc, totals: doc.totals };
 }
 
@@ -170,6 +185,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
         const s = (await cl.query('select uqc, godown_id from trade_doc_line where doc_id = $1 and line_no = $2', [l.from_doc_id, Number(l.from_line_no)])).rows[0];
         if (s) { l.uqc = s.uqc; l.godown_id = s.godown_id || l.godown_id; }
       }
+      b._old_id = old?.id ?? null;
       const r = await computeInvoice(cl, c, kind, b);
       const links = await checkLinks(cl, c, kind, r.party.id, b.lines);
       const fromChallans = links.reduce((a: number, k: any, i: number) => a + (k?.doc.kind === 'delivery_challan' ? r.lines[i].taxable + r.lines[i].cgst + r.lines[i].sgst + r.lines[i].igst + r.lines[i].cess : 0), 0);
@@ -185,6 +201,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       // A changed invoice keeps its number; if receipts or payments were already set against it, the new total must still cover them.
       const v = await saveVoucher(cl, req, c, t, { date: b.date, branch_id: b.branch_id || null, ref_no: kind === 'purchase' ? b.ref_no : (b.ref_no || null), ref_date: b.ref_date, narration: b.narration, status: 'posted', lines: r.acc }, old);
       await cl.query('update voucher set place_of_supply = $2, doc = $3, party_ledger_id = $4 where id = $1', [v.id, r.doc.pos, JSON.stringify(r.doc), r.party.id]);
+      await recordTds(cl, c, v.id, r.party.id, b.date, (r.doc as any).tds ?? null, 'tds'); await recordTds(cl, c, v.id, r.party.id, b.date, (r.doc as any).tcs ?? null, 'tcs');
       if (old) {
         const billName = kind === 'sales' ? old.number : str(b.ref_no, 40);
         const p = (await pendingBills(cl, r.party.id)).find(x => x.bill_name === billName);

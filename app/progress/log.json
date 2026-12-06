@@ -308,5 +308,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "GST notice tracking (GST-10): NT01 logs each notice (ASMT-10, DRC-01/01A/01B/01C, REG-03/17, GSTR-3A, CMP-05, ADT-01, RFD-08, DRC-07, other) with the reply due date worked out from the form, then replies, hearings, extensions, the order (appeal due in 3 months), DRC-03 payments, appeal and closing. Notices due within 7 days or overdue show on GQ01. e-invoice cancellation (GST-16) written up from the rules already built. 2 new tests: 152 of 152 pass; all 84 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "TDS and TCS under the Income-tax Act 2025 (TDS-01, 02, 04, 05, 06): TDS nature on supplier ledgers, worked out on purchase bills on the value before GST with 2026-27 rates and payment codes; per-bill and yearly limits per party with catch-up; 0.1% on goods above ₹50 lakh when switched on; 20% without PAN; lower deduction certificates with their amount; TCS on scrap, timber, minerals, liquor, tendu and motor vehicles on sales invoices, printed on the invoice. TD01 register, party limits and certificates. 5 new tests: 157 of 157 pass; all 84 screens open; demo books tie."
  }
 ]
