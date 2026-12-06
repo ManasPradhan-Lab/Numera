@@ -890,7 +890,24 @@
    "name": "Customer portal",
    "desc": "Customers see invoices and statements and pay online",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "portal_link",
+     "portal_notice"
+    ],
+    "api": [
+     "GET /api/portal/v/:token",
+     "POST /api/portal/v/:token/paid",
+     "POST /api/portal/links",
+     "POST /api/portal/notices/:id/post"
+    ],
+    "screen": [
+     "portal"
+    ],
+    "tests": [
+     "portal"
+    ]
+   }
   },
   {
    "id": "SAL-14",

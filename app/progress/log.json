@@ -508,5 +508,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Split company by year (PLT-20): from a closed year, a new company starts the next day with masters, later entries, closing balances, pending bills (bill by bill) and stock by godown and batch; the old company stays as the archive. Test checks balance sheet, profit, receivables, payables and stock agree. New screen SPL1. 1 new test: 229 of 229 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Customer portal (SAL-13): a private link per customer, no sign-in, showing bills due, invoices, statement, pay by UPI (no gateway fee) and 'I have paid'; reported payments are checked and posted as receipts. Only a hash of the link is stored. New screens PRT1, PRT2 and the customer's page. 1 new test: 230 of 230 pass; all screens open; demo books tie."
  }
 ]

@@ -1,5 +1,6 @@
 // Sign-in: scrypt password hashes, server-side sessions in an httpOnly cookie,
 // lockout after repeated failures, login history. Settings come from setting_default (sec.*).
+import { PORTAL_OPEN } from './routes/portal.ts';
 import { scrypt as _scrypt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -111,7 +112,7 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
   });
 
   // Every /api route except these needs a signed-in user
-  const open = new Set(['/api/health', '/api/progress', '/api/auth/login', '/api/auth/logout', '/api/auth/me']);
+  const open = new Set(['/api/health', '/api/progress', '/api/auth/login', '/api/auth/logout', '/api/auth/me', ...PORTAL_OPEN]);
   // INV-14: a request runs in its own scope; a user limited to some godowns carries that list down to every stock move.
   app.addHook('onRequest', (_req, _reply, done) => scope.run({}, done));
   app.addHook('preHandler', async (req, reply) => {

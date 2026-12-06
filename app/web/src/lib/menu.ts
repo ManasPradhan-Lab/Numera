@@ -12,7 +12,7 @@ export const MODULES: Module[] = [
     { name: 'Period', items: [i('PC01', 'Year-End Close', 'yearend'), i('SPL1', 'Split Company by Year', 'splitcompany'), i('PC02', 'Lock Period', 'lockperiod')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('RI01', 'Recurring Invoices', 'recurring'), i('SR01', 'Sales Return', 'salesreturn'), i('RIN1', 'Rejection In', 'rejectionin'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },
-    { name: 'Masters', items: [i('CU01', 'Customers'), i('SM01', 'Salesmen and Beats', 'salesmen'), i('PL02', 'Price Lists', 'pricelists'), i('SC01', 'Schemes', 'schemes')] },
+    { name: 'Masters', items: [i('CU01', 'Customers'), i('PRT1', 'Customer Portal', 'portaladmin', 'PRT1'), i('PRT2', 'Payments Reported', 'portaladmin', 'PRT2'), i('SM01', 'Salesmen and Beats', 'salesmen'), i('PL02', 'Price Lists', 'pricelists'), i('SC01', 'Schemes', 'schemes')] },
     { name: 'POS', items: [i('POS1', 'Counter Billing', 'pos', 'POS1'), i('POS2', 'Shifts and Day-end', 'pos', 'POS2')] },
     { name: 'CRM', items: [i('LE01', 'Leads', 'leads'), i('PP01', 'Sales Pipeline', 'pipeline')] },
     { name: 'Projects', items: [i('PJ01', 'Projects', 'projects'), i('TS01', 'Timesheets', 'timesheets')] },

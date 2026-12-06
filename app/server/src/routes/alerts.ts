@@ -62,6 +62,10 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     const os = await get('/api/visitors/overstay');
     if (os?.length) add({ code: 'visitor_overstay', level: 'warn', area: 'Gate', title: `${os.length} visitor${os.length > 1 ? 's' : ''} still inside after the usual hours`, detail: os.slice(0, 3).map((x: any) => `${x.name} (${x.pass_no})`).join(', '), count: os.length, go: 'VR01' });
 
+    // SAL-13: payments customers reported on the portal, waiting to be checked.
+    const pn = await get('/api/portal/notices?status=new');
+    if (pn?.length) add({ code: 'portal_payments', level: 'info', area: 'Sales', title: `${pn.length} payment${pn.length > 1 ? 's' : ''} reported by customers on the portal`, detail: pn.slice(0, 3).map((x: any) => `${x.party} ₹${x.amount}`).join(', '), count: pn.length, go: 'PRT2' });
+
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };
     const alerts = out.map(a => ({ ...a, snoozed_until: snoozed.get(a.code) || null })).sort((a, b) => order[a.level] - order[b.level]);
