@@ -348,5 +348,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Tally and Excel import (PLT-09): new screen Import Data (IMP1). Ledgers and items from Excel or CSV (template, common column names, units to UQC), and Tally masters XML (groups, ledgers with GSTIN, address and opening balance, stock items with HSN, GST rate and opening stock; UTF-16 read). Preview first; each row goes through the normal checks; earlier imports listed. 3 new tests: 167 of 167 pass; all 86 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Backup and restore (PLT-12): new screen Backup and Restore (BK01). Daily automatic backups of each company (last 7 kept, setting), Back Up Now, download as a .numera-backup file, and restore as a new company beside the original (never overwrites; all ids renewed; trial balance checked equal). Select Company drop-down at the top left; sign-in opens the last company used. Whole-database script scripts/backup-db.sh. 2 new tests: 169 of 169 pass; all 87 screens open; demo books tie."
  }
 ]

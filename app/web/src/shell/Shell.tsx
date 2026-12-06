@@ -25,6 +25,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const [q, setQ] = useState(''); const [k, setK] = useState(0);
   const [msg, setMsg] = useState(''); const [menuOpen, setMenuOpen] = useState(false);
   const [company, setCompany] = useState<Company>();
+  const [cos, setCos] = useState<(Company & { current?: boolean })[]>([]); const [coOpen, setCoOpen] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
   const [net, setNet] = useState({ ok: true, text: 'Online' });
   const [clock, setClock] = useState(new Date());
@@ -46,7 +47,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
 
   useEffect(() => { setMod(current.module); setMenuOpen(false); if (current.code !== 'HOME') setRecent(r => [current.code, ...r.filter(x => x !== current.code)].slice(0, 4)); }, [current]);
   useEffect(() => {
-    api<Company[]>('/api/companies').then(cs => setCompany(cs[0])).catch(() => setNet({ ok: false, text: 'Server not reachable' }));
+    api<(Company & { current?: boolean })[]>('/api/companies').then(cs => { setCos(cs); setCompany(cs.find(c => c.current) || cs[0]); }).catch(() => setNet({ ok: false, text: 'Server not reachable' }));
     const t = setInterval(() => setClock(new Date()), 30000);
     const stamp = () => { const s = snapshot(); if (s) setNet({ ok: true, text: (s.live ? 'Live · updated ' : 'Snapshot ') + new Date(s.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) }); };
     // % complete per module (Phase 1 features), refreshed with the progress data
@@ -89,7 +90,10 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   return <>
     <div className="top">
       <button className="hb" aria-label="Menu" onClick={e => { e.stopPropagation(); setMenuOpen(o => !o); }}><Icon k="menu" /></button>
-      <div className="brand">{LOGO}<button className="co" title="Switch company"><b>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · powered by Numera' : 'powered by Numera'}</small></button></div>
+      <div className="brand">{LOGO}<button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); if (cos.length > 1) setCoOpen(!coOpen); }}><b>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · powered by Numera' : 'powered by Numera'}</small></button>
+        {coOpen && <div className="co-dd" role="menu"><div className="dh">Select Company</div>{cos.map(c => <button key={c.id} className={c.id === company?.id ? 'on' : ''}
+          onClick={() => { setCoOpen(false); if (c.id !== company?.id) send('POST', '/api/session/company', { company_id: c.id }).then(() => { location.hash = '#/home'; location.reload(); }).catch(e => toast(e.message)); }}>
+          <span>{c.name}<small>{c.fy} · {c.state}</small></span>{c.id === company?.id && <code>Open</code>}</button>)}</div>}</div>
       <nav className="mods" onMouseLeave={() => { clearTimeout(hov.current); hov.current = window.setTimeout(() => setDd(null), 250); }}>
         {MODULES.map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
           onMouseEnter={e => { const el = e.currentTarget; clearTimeout(hov.current); hov.current = window.setTimeout(() => openDd(m.name, el), 180); }}
@@ -119,7 +123,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       onMouseEnter={() => clearTimeout(hov.current)} onMouseLeave={() => { hov.current = window.setTimeout(() => setDd(null), 250); }}>
       {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{g.name}</div>{g.items.map(it => <button key={it.code} onClick={() => go(it.code)}>{it.title}<code>{it.code}</code></button>)}</div>)}
     </div>
-    <div className={'wrap' + (menuOpen ? ' m' : '')} onClick={() => setDd(null)}>
+    <div className={'wrap' + (menuOpen ? ' m' : '')} onClick={() => { setDd(null); setCoOpen(false); }}>
       <aside>{mod === 'Home' ? <>
         <h3>Home</h3>
         <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />Dashboard</button>

@@ -2,14 +2,14 @@
  "task": "Stage 4: Platform and launch",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T11:55:00Z",
+ "updatedAt": "2026-12-06T12:30:00Z",
  "steps": [
   {
    "text": "Stage 3 GST and TDS (all but the paid GSP link)",
    "state": "done"
   },
   {
-   "text": "Calendar, alerts, search, saved views, dashboard, Tally/Excel import",
+   "text": "Calendar, alerts, search, views, dashboard, import, backups",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: backup and restore (PLT-12), exports (PLT-18)",
+   "text": "Next: exports to Excel, PDF, JSON (PLT-18)",
    "state": "todo"
   }
  ]

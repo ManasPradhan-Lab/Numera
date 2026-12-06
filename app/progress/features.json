@@ -2299,7 +2299,25 @@
    "name": "Backup and restore",
    "desc": "Automatic backups and restore",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "company_backup"
+    ],
+    "api": [
+     "GET /api/backups",
+     "POST /api/backups",
+     "GET /api/backups/:id/download",
+     "POST /api/backups/restore",
+     "POST /api/session/company"
+    ],
+    "screen": [
+     "backups",
+     "shell"
+    ],
+    "tests": [
+     "backups"
+    ]
+   }
   },
   {
    "id": "PLT-13",

@@ -71,7 +71,9 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
       }
       return fail('bad_password', `Email or password is wrong (${lockAfter - n.failed_logins} tries left)`);
     }
-    const company = (await db.query('select company_id from user_company where user_id = $1 order by company_id limit 1', [u.id])).rows[0]?.company_id ?? null;
+    // Open the company used last; else the first one the user was given.
+    const company = (await db.query(`select uc.company_id from user_company uc join company c on c.id = uc.company_id where uc.user_id = $1
+      order by (select max(s.created_at) from app_session s where s.user_id = $1 and s.company_id = uc.company_id) desc nulls last, c.created_at limit 1`, [u.id])).rows[0]?.company_id ?? null;
     const token = randomBytes(32).toString('base64url');
     await db.query(`insert into app_session (token_hash, user_id, company_id, expires_at, ip, user_agent) values ($1,$2,$3, now() + interval '12 hours', $4, $5)`,
       [sha(token), u.id, company, req.ip, String(req.headers['user-agent'] || '').slice(0, 300)]);

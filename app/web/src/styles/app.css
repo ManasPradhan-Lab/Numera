@@ -151,3 +151,10 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 /* PLT-15 global search: results grouped by kind */
 .res-g>small{display:block;padding:6px 10px 2px;color:var(--muted);font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .res button span{display:flex;flex-direction:column;min-width:0}.res button em{font-style:normal;color:var(--muted);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Company switcher (Select Company) */
+.brand{position:relative}
+.co-dd{position:absolute;top:calc(100% + 6px);left:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-pop);padding:6px;min-width:280px;z-index:30}
+.co-dd .dh{padding:6px 10px 2px;font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+.co-dd button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;border:0;background:none;padding:6px 10px;border-radius:var(--r-sm);text-align:start;cursor:pointer;color:var(--ink)}
+.co-dd button:hover{background:var(--soft)}.co-dd button.on{background:var(--brand-soft)}
+.co-dd button span{display:grid}.co-dd small{color:var(--muted);font-size:var(--fs-xs)}.co-dd code{font:500 var(--fs-xs) var(--font-mono);color:var(--brand-t)}

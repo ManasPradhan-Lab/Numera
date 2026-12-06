@@ -42,6 +42,7 @@ import { registerSearch } from './routes/search.ts';
 import { registerViews } from './routes/views.ts';
 import { registerDashboard } from './routes/dashboard.ts';
 import { registerImports } from './routes/imports.ts';
+import { registerBackups } from './routes/backups.ts';
 import { registerPrices } from './routes/prices.ts';
 import pg from 'pg';
 import { join } from 'node:path';
@@ -57,7 +58,7 @@ export function buildApp(opts: { logger?: boolean; scheduler?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); registerSettings(app, db); registerCollections(app, db); registerManufacturing(app, db); registerGst(app, db); registerGstExport(app, db); registerGstChecks(app, db); registerComposition(app, db); registerQrmp(app, db); registerIms(app, db); registerEinvoice(app, db); registerEwaybill(app, db); registerGstr9(app, db); registerNotices(app, db); registerTds(app, db); registerTdsReturn(app, db); registerCompliance(app, db); registerAlerts(app, db); registerSearch(app, db); registerViews(app, db); registerDashboard(app, db); registerImports(app, db); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); registerSettings(app, db); registerCollections(app, db); registerManufacturing(app, db); registerGst(app, db); registerGstExport(app, db); registerGstChecks(app, db); registerComposition(app, db); registerQrmp(app, db); registerIms(app, db); registerEinvoice(app, db); registerEwaybill(app, db); registerGstr9(app, db); registerNotices(app, db); registerTds(app, db); registerTdsReturn(app, db); registerCompliance(app, db); registerAlerts(app, db); registerSearch(app, db); registerViews(app, db); registerDashboard(app, db); registerImports(app, db); registerBackups(app, db, { scheduler: opts.scheduler }); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });
@@ -84,9 +85,18 @@ export function buildApp(opts: { logger?: boolean; scheduler?: boolean } = {}) {
   app.get('/api/companies', async (req) => {
     if (!db) throw new Error('no database');
     return (await db.query(`select c.id, c.name, c.constitution, c.state_code, s.name state, c.books_from,
-        (select label from fiscal_year f where f.company_id=c.id order by starts_on desc limit 1) fy
+        (select label from fiscal_year f where f.company_id=c.id order by starts_on desc limit 1) fy, c.id = $2 as current
       from company c left join state s on s.code=c.state_code
-      where c.id in (select company_id from user_company where user_id = $1) order by c.created_at`, [req.user!.id])).rows;
+      where c.id in (select company_id from user_company where user_id = $1) order by c.id = $2 desc, c.created_at`, [req.user!.id, req.user!.company_id])).rows;
+  });
+
+  // Switch the company this sign-in works on (Tally's Select Company). The next sign-in opens the last one used.
+  app.post<{ Body: { company_id?: string } }>('/api/session/company', async (req, reply) => {
+    const id = String(req.body?.company_id || '');
+    if (!/^[0-9a-f-]{36}$/.test(id) || !(await db!.query('select 1 from user_company where user_id = $1 and company_id = $2', [req.user!.id, id])).rowCount)
+      return reply.code(403).send({ error: 'You do not have access to that company' });
+    await db!.query('update app_session set company_id = $2 where id = $1', [req.user!.session_id, id]);
+    return { ok: true };
   });
 
   const mine = async (userId: string, companyId: string) =>
