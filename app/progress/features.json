@@ -2282,7 +2282,21 @@
    "name": "Scrap and by-products",
    "desc": "Record scrap and by-product output",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "bom_line",
+     "stock_doc"
+    ],
+    "api": [
+     "GET /api/mfg/scrap"
+    ],
+    "screen": [
+     "mfgplan"
+    ],
+    "tests": [
+     "mfgplan"
+    ]
+   }
   },
   {
    "id": "MFG-06",
@@ -2290,7 +2304,21 @@
    "name": "Material planning (MRP)",
    "desc": "Plan purchases and production from orders",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "production_order",
+     "trade_doc"
+    ],
+    "api": [
+     "GET /api/mfg/mrp"
+    ],
+    "screen": [
+     "mfgplan"
+    ],
+    "tests": [
+     "mfgplan"
+    ]
+   }
   },
   {
    "id": "MFG-07",
@@ -2306,7 +2334,21 @@
    "name": "Product costing",
    "desc": "Cost per unit from materials, labour and overheads",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "stock_doc",
+     "bom"
+    ],
+    "api": [
+     "GET /api/mfg/costing"
+    ],
+    "screen": [
+     "mfgplan"
+    ],
+    "tests": [
+     "mfgplan"
+    ]
+   }
   },
   {
    "id": "HR-01",

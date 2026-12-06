@@ -443,5 +443,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Projects (PRJ-01 to 04): new screens Projects (PJ01) and Timesheets (TS01). Projects with tasks and milestones; time logged by person; billing by the hour, by milestone or as a monthly retainer raises a normal invoice; profit = billed less the cost of time (staff hourly rates) and costs booked to the project. 2 new tests: 204 of 204 pass; all 104 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Manufacturing reports (MFG-05, MFG-06, MFG-08): new screens Material Planning (MRP1: what to make for open sales orders and what to buy, net of stock, production and purchase orders), Product Costing (CS01: actual cost per unit from materials, labour and overheads less scrap, against standard) and Scrap and By-products (SCR1: made, sold, in stock). 2 new tests: 206 of 206 pass; all 107 screens open; demo books tie."
  }
 ]

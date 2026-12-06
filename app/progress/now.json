@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T12:20:27Z",
+ "updatedAt": "2026-12-06T12:26:45Z",
  "steps": [
   {
-   "text": "CRM (CRM-01 to 03), projects, timesheets and project billing (PRJ-01 to 04)",
+   "text": "Projects (PRJ-01 to 04), MRP, product costing, scrap register (MFG-05, 06, 08)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: manufacturing WIP, scrap, job work, product costing (MFG-03 to 08)",
+   "text": "Next: work in progress (MFG-03), quality checks (MFG-07), job work ITC-04 (MFG-04)",
    "state": "todo"
   }
  ]

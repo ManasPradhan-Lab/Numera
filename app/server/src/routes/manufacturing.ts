@@ -10,7 +10,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.ro
 const today = () => new Date().toLocaleDateString('en-CA');
 const KIND_NAME: Record<string, string> = { input: 'Input', byproduct: 'By-product', scrap: 'Scrap' };
 
-async function loadBom(db: Db, c: string, id: string) {
+export async function loadBom(db: Db, c: string, id: string) {
   const b = (await db.query(`select b.id, b.item_id, i.name item, i.uqc, b.name, b.output_qty::float output_qty, b.is_default, b.is_active, b.notes
     from bom b join item i on i.id = b.item_id where b.id = $1 and b.company_id = $2`, [id, c])).rows[0];
   if (!b) throw new Bad('No such bill of materials', 404);
@@ -21,7 +21,7 @@ async function loadBom(db: Db, c: string, id: string) {
 }
 
 /** Quantities for making `qty` of the product: inputs with wastage added, by-products and scrap scaled; stock in hand and shortage on `date`. */
-async function explode(db: Db, c: string, b: any, qty: number, date: string, godown: string | null) {
+export async function explode(db: Db, c: string, b: any, qty: number, date: string, godown: string | null) {
   const val = await stockValuation(db, c, date, godown);
   const all = godown ? await stockValuation(db, c, date) : val;
   const st = new Map(val.map(r => [r.item_id, r])); const rate = new Map(all.map(r => [r.item_id, r.rate]));
@@ -37,7 +37,7 @@ async function explode(db: Db, c: string, b: any, qty: number, date: string, god
 }
 
 /** What has been made and used against a production order, from its live production entries. */
-async function loadOrder(db: Db, c: string, id: string) {
+export async function loadOrder(db: Db, c: string, id: string) {
   const o = (await db.query(`select o.id, o.number, to_char(o.date,'YYYY-MM-DD') date, to_char(o.due_date,'YYYY-MM-DD') due_date, o.bom_id, b.name bom, o.item_id, i.name item, i.uqc,
       o.qty::float qty, o.status, o.narration, o.close_reason from production_order o join bom b on b.id = o.bom_id join item i on i.id = o.item_id where o.id = $1 and o.company_id = $2`, [id, c])).rows[0];
   if (!o) throw new Bad('No such production order', 404);
