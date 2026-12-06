@@ -533,5 +533,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Phase 3 started with payroll. HR-01 Employees, attendance and leave: employee master with PAN/UAN/ESIC checks and only the last 4 Aadhaar digits kept; holidays; monthly attendance grid that fills weekly offs, holidays and leave by itself and works out paid days and loss of pay for payroll; leave types, balances by April-March year, requests and manager approval (nobody approves their own). New screens EM01, AT01, LV01. Also: menu items for features not built yet are now greyed out, and Numera runs on Manas's Mac at localhost:4310. 4 new tests: 246 of 246 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "HR-02 Salary structures and payslips: pay heads (Basic, DA, HRA as % of basic, allowances, overtime, advance recovery) with PF/ESI wage and taxable flags; salary structure per employee from a date; monthly payroll worked out from attendance (loss of pay, overtime at 2x hourly rate); one-off bonus or recovery lines; salary journal, payment from bank, cancel; printable payslips with year-to-date. New screens PY01, SST1, PHD1, PSL1. 3 new tests: 249 of 249 pass; all screens open; demo books tie."
  }
 ]

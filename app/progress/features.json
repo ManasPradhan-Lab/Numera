@@ -2563,7 +2563,30 @@
    "name": "Salary structures and payslips",
    "desc": "Earnings, deductions, payslips",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "salary_component",
+     "salary_structure",
+     "payroll_run",
+     "payslip"
+    ],
+    "api": [
+     "GET /api/payroll/components",
+     "PUT /api/payroll/structure/:employee",
+     "GET /api/payroll/preview",
+     "POST /api/payroll/runs",
+     "PUT /api/payroll/runs/:id/adjust/:employee",
+     "POST /api/payroll/runs/:id/post",
+     "POST /api/payroll/runs/:id/pay",
+     "GET /api/payroll/payslips/:id"
+    ],
+    "screen": [
+     "payroll"
+    ],
+    "tests": [
+     "payroll"
+    ]
+   }
   },
   {
    "id": "HR-03",

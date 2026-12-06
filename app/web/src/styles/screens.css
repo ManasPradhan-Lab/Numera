@@ -295,3 +295,12 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 .hr-att td.WO button,.hr-att td.HO button{color:var(--muted);background:var(--soft)}.hr-att td.blank button{color:var(--line-strong)}
 .hr-att td.auto button{font-weight:500}.hr-att td.na{background:var(--soft)}
 .hr-hol{margin-top:8px}
+/* HR-02 payslip */
+.ps{max-width:820px}
+.ps-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-strong);padding-bottom:8px;margin-bottom:10px;font-size:var(--fs-body)}
+.ps-h b{font-size:var(--fs-kpi)}
+.ps-kv{grid-template-columns:repeat(3,auto 1fr);margin-bottom:12px}
+.ps-net{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line-strong);margin-top:10px;padding-top:8px}
+.ps-net b{font-size:var(--fs-kpi)}
+tr.mute td{color:var(--muted)}
+.ps-kv dd{text-align:start}

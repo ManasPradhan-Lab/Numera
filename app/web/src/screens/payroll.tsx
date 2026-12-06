@@ -1,0 +1,153 @@
+// PY01 Run Payroll, SST1 Salary Structures, PHD1 Pay Heads, PSL1 Payslips (HR-02).
+import { useState } from 'react';
+import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { csv } from '../lib/report';
+import type { Ctx } from '../shell/Shell';
+
+const TABS: Record<string, string> = { PY01: 'Run Payroll', SST1: 'Salary Structures', PHD1: 'Pay Heads', PSL1: 'Payslips' };
+const CALC: Record<string, string> = { fixed: 'Fixed ₹ a month', pct_basic: '% of Basic + DA', pct_gross: '% of fixed earnings', ot: 'Overtime (× hourly rate)' };
+const ST: Record<string, [string, string]> = { draft: ['Draft', 'warn'], posted: ['Posted', 'ok'], cancelled: ['Cancelled', 'mute'] };
+const rs = (n: number) => (n ?? 0).toLocaleString('en-IN');
+const today = () => new Date().toLocaleDateString('en-CA');
+const lastMonth = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toLocaleDateString('en-CA').slice(0, 7); };
+const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const mname = (ym: string) => `${MN[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
+
+export function PayrollScreens(c: Ctx) {
+  const t = c.tab && TABS[c.tab] ? c.tab : 'PY01';
+  const [slip, setSlip] = useState<string | null>(null);
+  return <div>
+    <div className="path no-print">Payroll › Salary › <b>{slip ? 'Payslip' : TABS[t]}</b></div>
+    {slip ? <Payslip id={slip} close={() => setSlip(null)} /> : <>
+      {t === 'PY01' && <Run {...c} open={setSlip} />}{t === 'SST1' && <Structures {...c} />}{t === 'PHD1' && <PayHeads {...c} />}{t === 'PSL1' && <Payslips {...c} open={setSlip} />}</>}
+  </div>;
+}
+const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => <div className="cd no-print"><div className="tabs">{Object.entries(TABS).map(([k, n]) => <button key={k} className={k === t ? 'on' : ''} onClick={() => k !== t && go(k)}>{n}</button>)}</div></div>;
+
+function Run({ go, toast, open }: Ctx & { open: (id: string) => void }) {
+  const [month, setMonth] = useState(lastMonth());
+  const { data: runs, reload: reloadRuns } = useLoad<any[]>('/api/payroll/runs');
+  const live = runs?.find(r => r.month === month && r.status !== 'cancelled');
+  const { data: run, reload } = useLoad<any>(live ? `/api/payroll/runs/${live.id}` : null);
+  const { data: pre } = useLoad<any>(!live ? `/api/payroll/preview?month=${month}` : null);
+  const { data: leds } = useLoad<any[]>('/api/ledgers');
+  const [adj, setAdj] = useState<{ emp: any; list: any[] } | null>(null); const [msg, setMsg] = useState(''); const [bank, setBank] = useState(''); const [payOn, setPayOn] = useState(today());
+  const both = () => { reloadRuns(); reload(); };
+  const doit = async (fn: () => Promise<any>, done?: string) => { setMsg(''); try { await fn(); if (done) toast(done); both(); } catch (e: any) { setMsg(e.message); } };
+  const workOut = () => doit(() => send('POST', '/api/payroll/runs', { month }), `Salary for ${mname(month)} worked out`);
+  const post = (allow = false) => doit(() => send('POST', `/api/payroll/runs/${run.id}/post`, { allow_unmarked: allow }), 'Salary journal posted');
+  const pay = () => doit(() => send('POST', `/api/payroll/runs/${run.id}/pay`, { bank_ledger_id: bank, date: payOn }), 'Salary payment entered');
+  const cancel = () => { const reason = run.status === 'posted' ? window.prompt('Reason for cancelling this payroll') : 'draft'; if (reason) doit(() => send('POST', `/api/payroll/runs/${run.id}/cancel`, { reason }), 'Payroll cancelled'); };
+  const saveAdj = () => adj && doit(async () => { await send('PUT', `/api/payroll/runs/${run.id}/adjust/${adj.emp.employee_id}`, { adjust: adj.list }); setAdj(null); });
+  const slips = run?.slips ?? pre?.slips ?? [];
+  const tot = { gross: slips.reduce((a: number, s: any) => a + s.gross, 0), ded: slips.reduce((a: number, s: any) => a + s.deductions, 0), net: slips.reduce((a: number, s: any) => a + s.net, 0) };
+  const exp = () => csv('Salary register ' + month, [['Code', 'Name', 'Paid days', 'LOP', 'OT h', 'Gross', 'Deductions', 'Net'], ...slips.map((s: any) => [s.code, s.name, s.paid_days, s.lop_days, s.ot_hours, s.gross, s.deductions, s.net])]);
+  const banks = (leds ?? []).filter(l => ['bank', 'cash', 'bod'].includes(l.group_code));
+  return <>
+    <div className="ph"><div><h1>Run Payroll</h1><p>Pick the month and press Work Out: pay comes from each person's salary structure, cut for loss of pay and with overtime from the attendance sheet. Add a bonus or an advance recovery for the month, then Post (salary journal) and Pay (one payment from the bank). PF, ESI and professional tax are added in the next step of the build.</p></div>
+      <div className="tools rp-bar"><input className="in" type="month" value={month} onChange={e => { setMonth(e.target.value); setMsg(''); setAdj(null); }} /><button className="btn" onClick={exp} disabled={!slips.length}>Export</button>
+        {(!run || run.status === 'draft') && <button className="btn p" onClick={workOut}>{run ? 'Work Out Again' : 'Work Out'}</button>}</div></div>
+    <Tabs t="PY01" go={go} />
+    {msg && <div className="cd"><ul className="errs"><li>{msg}</li></ul>{/not marked/.test(msg) && run?.status === 'draft' && <div className="foot"><span className="r"></span><button className="btn" onClick={() => go('AT01')}>Open Attendance</button><button className="btn p" onClick={() => post(true)}>Post Anyway</button></div>}</div>}
+    <div className="rp-cards"><div className="cd"><span>{run ? <span className={'pill ' + ST[run.status][1]}>{ST[run.status][0]}</span> : 'Not worked out yet'}</span><b>{mname(month)}</b></div>
+      <div className="cd"><span>Employees</span><b>{slips.length}</b></div><div className="cd"><span>Gross</span><b>₹{rs(tot.gross)}</b></div><div className="cd"><span>Net pay</span><b>₹{rs(tot.net)}</b></div></div>
+    {pre?.missing?.length > 0 && <div className="cd note">No salary structure yet for {pre.missing.map((m: any) => m.name).join(', ')}. <button className="btn t" onClick={() => go('SST1')}>Add in Salary Structures</button></div>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th className="num">Paid Days</th><th className="num">LOP</th><th className="num">OT h</th><th className="num">Gross</th><th className="num">Deductions</th><th className="num">Net Pay</th><th></th></tr></thead>
+      <tbody>{slips.length ? slips.map((s: any) => <tr key={s.employee_id}><td><b>{s.name}</b><small>{s.code}{s.adjust?.length ? ' · ' + s.adjust.map((a: any) => a.name || a.code).join(', ') : ''}</small></td><td className="num">{s.paid_days}/{s.month_days}</td><td className="num">{s.lop_days || ''}</td><td className="num">{s.ot_hours || ''}</td>
+        <td className="num">{rs(s.gross)}</td><td className="num">{s.deductions ? rs(s.deductions) : ''}</td><td className="num"><b>{rs(s.net)}</b></td>
+        <td className="row-act">{run?.status === 'draft' && <button className="btn t" onClick={() => setAdj({ emp: s, list: s.adjust?.length ? s.adjust : [{ name: '', kind: 'earning', amount: '' }] })}>This Month</button>}{s.id && run?.status === 'posted' && <button className="btn t" onClick={() => open(s.id)}>Payslip</button>}</td></tr>)
+        : <tr><td colSpan={8} className="empty">{pre || run ? 'Nobody to pay for this month.' : 'Loading…'}</td></tr>}</tbody>
+      {slips.length > 0 && <tfoot><tr><td>Total</td><td /><td /><td /><td className="num">{rs(tot.gross)}</td><td className="num">{rs(tot.ded)}</td><td className="num"><b>{rs(tot.net)}</b></td><td /></tr></tfoot>}</table></div>
+      {run && <div className="foot">{run.voucher && <span className="note">Journal {run.voucher}{run.pay_voucher ? ` · paid ${run.pay_voucher}` : ''}</span>}<span className="r"></span>
+        {run.status !== 'cancelled' && <button className="btn" onClick={cancel}>{run.status === 'draft' ? 'Discard Draft' : 'Cancel Payroll'}</button>}
+        {run.status === 'draft' && <button className="btn p" onClick={() => post(false)}>Post Salary</button>}
+        {run.status === 'posted' && !run.pay_voucher && <><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Pay from…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
+          <input className="in" type="date" value={payOn} onChange={e => setPayOn(e.target.value)} /><button className="btn p" onClick={pay} disabled={!bank}>Pay Salary</button></>}</div>}</div></div>
+      {adj && <div className="col view"><div className="cd"><h2>{adj.emp.name}: this month only</h2><p className="note">Bonus, arrears, incentive, advance recovery, fines: for {mname(month)} only.</p>
+        {adj.list.map((a, i) => <div key={i} className="fg"><label className="fld"><span>What</span><input className="in" value={a.name ?? ''} onChange={e => setAdj({ ...adj, list: adj.list.map((x, j) => j === i ? { ...x, name: e.target.value } : x) })} /></label>
+          <label className="fld"><span>Type</span><select className="in" value={a.kind} onChange={e => setAdj({ ...adj, list: adj.list.map((x, j) => j === i ? { ...x, kind: e.target.value } : x) })}><option value="earning">Add to pay</option><option value="deduction">Deduct</option></select></label>
+          <label className="fld"><span>Amount ₹</span><input className="in num" inputMode="numeric" value={a.amount} onChange={e => setAdj({ ...adj, list: adj.list.map((x, j) => j === i ? { ...x, amount: e.target.value } : x) })} /></label></div>)}
+        <div className="foot"><button className="btn t" onClick={() => setAdj({ ...adj, list: [...adj.list, { name: '', kind: 'earning', amount: '' }] })}>Add Line</button><span className="r"></span><button className="btn" onClick={() => setAdj(null)}>Close</button><button className="btn p" onClick={saveAdj}>Save</button></div></div></div>}</div>
+    {runs && runs.length > 0 && <div className="cd"><h2>Earlier Runs</h2><div className="tw"><table className="rp"><thead><tr><th>Month</th><th>Status</th><th className="num">Employees</th><th className="num">Net Pay</th><th>Journal</th><th>Paid</th></tr></thead>
+      <tbody>{runs.map(r => <tr key={r.id} className="click" onClick={() => setMonth(r.month)}><td>{mname(r.month)}</td><td><span className={'pill ' + ST[r.status][1]}>{ST[r.status][0]}</span></td><td className="num">{r.totals?.employees}</td><td className="num">{rs(r.totals?.net)}</td><td>{r.voucher ?? ''}</td><td>{r.pay_voucher ?? ''}</td></tr>)}</tbody></table></div></div>}
+  </>;
+}
+
+function Structures({ go, toast }: Ctx) {
+  const { data: d, err, reload } = useLoad<any>('/api/payroll/structures');
+  const [f, setF] = useState<any>(null); const [msg, setMsg] = useState('');
+  const comps = (d?.components ?? []).filter((x: any) => x.is_active);
+  const edit = async (r: any) => { setMsg(''); const hist = await send('GET', '/api/payroll/structure/' + r.id); const cur = hist[0];
+    setF({ emp: r, hist, from_date: cur ? today().slice(0, 8) + '01' : today(), vals: Object.fromEntries((cur?.lines ?? []).map((l: any) => [l.code, l.value])), note: '' }); };
+  const save = async () => { setMsg(''); try { await send('PUT', '/api/payroll/structure/' + f.emp.id, { from_date: f.from_date, note: f.note, lines: Object.entries(f.vals).map(([code, value]) => ({ code, value })) }); toast(`Salary for ${f.emp.name} saved from ${ddmmyyyy(f.from_date)}`); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  return <>
+    <div className="ph"><div><h1>Salary Structures</h1><p>Each person's monthly pay by head. A raise is a new structure from a date; earlier months keep the old one. Percent heads (like HRA) work out from Basic + DA.</p></div><div className="tools rp-bar"><button className="btn" onClick={() => go('EM01')}>Employees</button></div></div>
+    <Tabs t="SST1" go={go} />
+    {err && <div className="cd empty">{err}</div>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>From</th>{comps.filter((x: any) => x.kind === 'earning').map((x: any) => <th key={x.code} className="num">{x.code}</th>)}<th className="num">Monthly Gross</th></tr></thead>
+      <tbody>{d?.rows.length ? d.rows.map((r: any) => { const v = Object.fromEntries((r.lines ?? []).map((l: any) => [l.code, l.value]));
+        return <tr key={r.id} className="click" onClick={() => edit(r)}><td><b>{r.name}</b><small>{r.code}</small></td><td>{r.from_date ? ddmmyyyy(r.from_date) : <span className="pill warn">Not set</span>}</td>
+          {comps.filter((x: any) => x.kind === 'earning').map((x: any) => <td key={x.code} className="num">{v[x.code] != null ? (x.calc === 'fixed' ? rs(v[x.code]) : x.calc === 'ot' ? v[x.code] + '×' : v[x.code] + '%') : ''}</td>)}<td className="num"><b>{r.monthly_gross ? rs(r.monthly_gross) : ''}</b></td></tr>; })
+        : <tr><td colSpan={9} className="empty">{d ? 'No employees in service. Add them in Employees.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2>{f.emp.name}</h2><div className="fg">
+        <label className="fld"><span>Starts From</span><input className="in" type="date" value={f.from_date} onChange={e => setF({ ...f, from_date: e.target.value })} /></label>
+        {comps.map((x: any) => <label key={x.code} className="fld"><span>{x.name} ({x.calc === 'fixed' ? '₹ a month' : x.calc === 'ot' ? '× hourly rate' : '%'})</span>
+          <input className="in num" inputMode="decimal" value={f.vals[x.code] ?? ''} onChange={e => setF({ ...f, vals: { ...f.vals, [x.code]: e.target.value } })} /></label>)}
+        <label className="fld"><span>Note (e.g. annual raise)</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div>
+        {msg && <ul className="errs"><li>{msg}</li></ul>}
+        {f.hist.length > 0 && <p className="note">Earlier: {f.hist.map((h: any) => `from ${ddmmyyyy(h.from_date)}${h.note ? ' (' + h.note + ')' : ''}`).join(' · ')}</p>}
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}</div>
+  </>;
+}
+
+function PayHeads({ go, toast }: Ctx) {
+  const { data: rows, reload } = useLoad<any[]>('/api/payroll/components');
+  const [f, setF] = useState<any>(null); const [msg, setMsg] = useState('');
+  const save = async () => { setMsg(''); try { await send('PUT', '/api/payroll/components/' + f.code, f); toast(`${f.name} saved`); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const chk = (k: string, label: string) => <label><input type="checkbox" checked={!!f[k]} onChange={e => setF({ ...f, [k]: e.target.checked })} />{label}</label>;
+  return <>
+    <div className="ph"><div><h1>Pay Heads</h1><p>The earnings and deductions on a payslip. Mark which count as PF wages and ESI wages, which are cut for loss of pay, and which are taxable. PF, ESI, professional tax and TDS are worked out by the law, not set here.</p></div>
+      <div className="tools rp-bar"><button className="btn p" onClick={() => { setMsg(''); setF({ code: '', name: '', kind: 'earning', calc: 'fixed', prorate: true, taxable: true, pf_wage: false, esi_wage: true, sort: 50, is_active: true, isNew: true }); }}>New Pay Head</button></div></div>
+    <Tabs t="PHD1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Worked Out As</th><th>Cut for LOP</th><th>PF Wage</th><th>ESI Wage</th><th>Taxable</th></tr></thead>
+      <tbody>{(rows ?? []).map(x => <tr key={x.code} className={'click' + (x.is_active ? '' : ' mute')} onClick={() => { setMsg(''); setF(x); }}><td>{x.code}</td><td>{x.name}</td><td>{x.kind === 'earning' ? 'Earning' : 'Deduction'}</td><td>{CALC[x.calc]}</td>
+        <td>{x.prorate ? 'Yes' : ''}</td><td>{x.pf_wage ? 'Yes' : ''}</td><td>{x.esi_wage ? 'Yes' : ''}</td><td>{x.taxable ? 'Yes' : ''}</td></tr>)}</tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2>{f.isNew ? 'New Pay Head' : f.name}</h2><div className="fg">
+        <label className="fld"><span>Code</span><input className="in" value={f.code} disabled={!f.isNew} onChange={e => setF({ ...f, code: e.target.value.toUpperCase() })} /></label>
+        <label className="fld"><span>Name</span><input className="in" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
+        <label className="fld"><span>Type</span><select className="in" value={f.kind} onChange={e => setF({ ...f, kind: e.target.value, calc: e.target.value === 'deduction' ? 'fixed' : f.calc })}><option value="earning">Earning</option><option value="deduction">Deduction</option></select></label>
+        <label className="fld"><span>Worked Out As</span><select className="in" value={f.calc} disabled={f.kind === 'deduction'} onChange={e => setF({ ...f, calc: e.target.value })}>{Object.entries(CALC).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+        <label className="fld"><span>Rules</span><div className="hr-dow">{chk('prorate', 'Cut for loss of pay')}{chk('pf_wage', 'PF wage')}{chk('esi_wage', 'ESI wage')}{chk('taxable', 'Taxable')}{chk('is_active', 'In use')}</div></label>
+      </div>{msg && <ul className="errs"><li>{msg}</li></ul>}<div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}</div>
+  </>;
+}
+
+function Payslips({ go, open }: Ctx & { open: (id: string) => void }) {
+  const [month, setMonth] = useState(''); const { data: rows } = useLoad<any[]>(`/api/payroll/payslips${month ? '?month=' + month : ''}`);
+  return <>
+    <div className="ph"><div><h1>Payslips</h1><p>Payslips of posted payroll. Open one to print it or save it as PDF for the employee.</p></div>
+      <div className="tools rp-bar"><input className="in" type="month" value={month} onChange={e => setMonth(e.target.value)} /></div></div>
+    <Tabs t="PSL1" go={go} />
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Month</th><th>Employee</th><th className="num">Paid Days</th><th className="num">Gross</th><th className="num">Deductions</th><th className="num">Net Pay</th></tr></thead>
+      <tbody>{rows?.length ? rows.map(r => <tr key={r.id} className="click" onClick={() => open(r.id)}><td>{mname(r.month)}</td><td><b>{r.name}</b><small>{r.code}</small></td><td className="num">{r.paid_days}</td><td className="num">{rs(r.gross)}</td><td className="num">{r.deductions ? rs(r.deductions) : ''}</td><td className="num"><b>{rs(r.net)}</b></td></tr>)
+        : <tr><td colSpan={6} className="empty">{rows ? 'No payslips yet. Post a payroll in Run Payroll.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+  </>;
+}
+
+function Payslip({ id, close }: { id: string; close: () => void }) {
+  const { data: s, err } = useLoad<any>('/api/payroll/payslips/' + id);
+  if (err) return <div className="cd empty">{err}</div>; if (!s) return <div className="cd empty">Loading…</div>;
+  const earn = s.lines.filter((l: any) => l.kind === 'earning'), ded = s.lines.filter((l: any) => l.kind === 'deduction'); const n = Math.max(earn.length, ded.length);
+  return <>
+    <div className="foot no-print"><span className="r"></span><button className="btn" onClick={close}>Back</button><button className="btn p" onClick={() => window.print()}>Print / Save PDF</button></div>
+    <div className="cd inv ps"><div className="ps-h"><b>{s.company}</b><span>Payslip for {s.month_name}</span></div>
+      <dl className="kv ps-kv"><dt>Employee</dt><dd>{s.name} ({s.code})</dd><dt>Department</dt><dd>{[s.department, s.designation].filter(Boolean).join(' · ') || '—'}</dd><dt>Joined</dt><dd>{ddmmyyyy(s.doj)}</dd>
+        <dt>PAN</dt><dd>{s.pan || '—'}</dd><dt>UAN</dt><dd>{s.uan || '—'}</dd><dt>ESIC No</dt><dd>{s.esic_no || '—'}</dd>
+        <dt>Days in Month</dt><dd>{s.month_days}</dd><dt>Paid Days</dt><dd>{s.paid_days}</dd><dt>Loss of Pay</dt><dd>{s.lop_days || 0}</dd>{s.bank && <><dt>Bank A/c</dt><dd>{s.bank.acno} {s.bank.ifsc ?? ''}</dd></>}</dl>
+      <table className="rp ps-t"><thead><tr><th>Earnings</th><th className="num">Full Month</th><th className="num">This Month</th><th>Deductions</th><th className="num">Amount</th></tr></thead>
+        <tbody>{Array.from({ length: n }, (_, i) => <tr key={i}><td>{earn[i]?.name ?? ''}</td><td className="num">{earn[i] ? rs(earn[i].full) : ''}</td><td className="num">{earn[i] ? rs(earn[i].amount) : ''}</td><td>{ded[i]?.name ?? ''}</td><td className="num">{ded[i] ? rs(ded[i].amount) : ''}</td></tr>)}</tbody>
+        <tfoot><tr><td>Gross Pay</td><td /><td className="num">{rs(s.gross)}</td><td>Total Deductions</td><td className="num">{rs(s.deductions)}</td></tr></tfoot></table>
+      <div className="ps-net"><span>Net Pay</span><b>₹{rs(s.net)}</b></div>
+      <p className="note">Paid this year (from {mname(s.ytd.from)}): gross ₹{rs(s.ytd.gross)}, net ₹{rs(s.ytd.net)}. This is a computer-made payslip and needs no signature.</p></div>
+  </>;
+}
