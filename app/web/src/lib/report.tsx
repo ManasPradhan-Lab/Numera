@@ -62,7 +62,7 @@ export function PeriodBar({ p, setP, single, onCsv, children, extra, setExtra }:
     {mineSel && <button className="btn t" onClick={remove} title="Remove this saved view">Remove</button>}
     {!single && <label className="rp-d"><span>From</span><input className="in" type="date" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /></label>}
     <label className="rp-d"><span>{single ? 'As on' : 'To'}</span><input className="in" type="date" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /></label>
-    {onCsv && <button className="btn" onClick={onCsv} title="Download for Excel">Excel (CSV)</button>}
+    {onCsv && <ExportMenu run={onCsv} />}
     <button className="btn" onClick={() => print()}>Print</button>
     {saving && <div className="rp-save"><input className="in" autoFocus maxLength={60} placeholder="Name, e.g. Monthly review" value={saving.name} onChange={e => setSaving({ ...saving, name: e.target.value })} />
       <select className="in" value={saving.rel} onChange={e => setSaving({ ...saving, rel: e.target.value })} aria-label="Period kept as"><option value="">These dates</option>{RELS.map(([k, n]) => <option key={k} value={k}>{n} (moves with the date)</option>)}</select>
@@ -71,8 +71,32 @@ export function PeriodBar({ p, setP, single, onCsv, children, extra, setExtra }:
       {err && <span className="neg-t">{err}</span>}</div>}</div>;
 }
 
-/** Download rows as a CSV file that opens in Excel. */
+/** How the next csv() call saves: the Export menu sets it, so every report gets Excel, CSV and JSON from one list of rows. */
+let exportAs: 'csv' | 'xlsx' | 'json' = 'csv';
+const save = (blob: Blob, file: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+
+/** Export menu for a report: Excel (.xlsx, made by the server), CSV, JSON, and PDF through the print dialog. */
+export function ExportMenu({ run, disabled }: { run: () => void; disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const pick = (f: 'csv' | 'xlsx' | 'json' | 'pdf') => { setOpen(false); if (f === 'pdf') { window.print(); return; } exportAs = f; try { run(); } finally { exportAs = 'csv'; } };
+  return <span className="xm" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
+    <button className="btn" disabled={disabled} aria-expanded={open} onClick={() => setOpen(!open)}>Export ▾</button>
+    {open && <span className="xm-m" role="menu">
+      <button onClick={() => pick('xlsx')}>Excel<small>.xlsx</small></button><button onClick={() => pick('csv')}>CSV<small>.csv</small></button>
+      <button onClick={() => pick('json')}>JSON<small>.json</small></button><button onClick={() => pick('pdf')}>PDF<small>print, save as PDF</small></button></span>}</span>;
+}
+
+/** Download rows as a CSV file that opens in Excel (or as .xlsx / .json when chosen from the Export menu). */
 export function csv(name: string, rows: (string | number | null | undefined)[][]) {
+  if (exportAs === 'json') {
+    const [h, ...rest] = rows; const keys = (h || []).map(x => String(x ?? ''));
+    save(new Blob([JSON.stringify({ report: name, exported_at: new Date().toISOString(), rows: rest.map(r => Object.fromEntries(keys.map((k, i) => [k, r[i] ?? null]))) }, null, 1)], { type: 'application/json' }), name + '.json'); return;
+  }
+  if (exportAs === 'xlsx') {
+    fetch('/api/export/table', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, rows }) })
+      .then(r => r.ok ? r.blob() : r.json().then(j => Promise.reject(new Error(j.error || 'Export failed'))))
+      .then(b => save(b, name.replace(/[\\/:*?"<>|]+/g, ' ') + '.xlsx')).catch(e => alert(e.message)); return;
+  }
   const esc = (v: any) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const blob = new Blob(['﻿' + rows.map(r => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

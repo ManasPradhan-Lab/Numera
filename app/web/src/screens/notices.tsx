@@ -2,7 +2,7 @@
 // replies, hearings, extensions, the order (appeal due in 3 months), payments and how it ended.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { csv, plain } from '../lib/report';
+import { csv, plain, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -32,7 +32,7 @@ export function Notices({ toast }: Ctx) {
   return <div>
     <div className="path">GST › Compliance › <b>GST Notices</b></div>
     <div className="ph"><div><h1>GST Notices</h1><p>Log each notice the moment it arrives. The reply due date is worked out from the form (change it to the date printed on the notice), and notices due within 7 days or overdue also show on GQ01. Replies are filed on the GST portal; record them here with the acknowledgement number.</p></div>
-      <div className="tools"><button className="btn" onClick={exp} disabled={!r?.notices.length}>Excel (CSV)</button><button className="btn" onClick={() => setSelId(null)}>New Notice</button></div></div>
+      <div className="tools"><ExportMenu run={exp} disabled={!r?.notices.length} /><button className="btn" onClick={() => setSelId(null)}>New Notice</button></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Open notices</span><b>{r.counts.open}</b></div><div className="cd"><span>Overdue</span><b className={r.counts.overdue ? 'neg-t' : ''}>{r.counts.overdue}</b></div>

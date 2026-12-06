@@ -1,7 +1,7 @@
 // SI01 Sales Invoice, PI01 Purchase Bill (items with GST), IP01 invoice print, ST01 Stock Summary with opening stock and item stock ledger.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { inr, plain, csv } from '../lib/report';
+import { inr, plain, csv, ExportMenu } from '../lib/report';
 import { openVoucher } from './voucher';
 import { MOVE_KIND } from '../lib/stockkinds';
 import QRCode from 'qrcode';
@@ -210,7 +210,7 @@ export function StockSummary({ toast }: Ctx) {
     <div className="path">Inventory › Stock › <b>Stock Summary</b></div>
     <div className="ph"><div><h1>Stock Summary</h1><p>{data ? <>Closing stock ₹{f2(data.total)} as on {ddmmyyyy(data.to)}{data.negative ? <> · <span className="pill bad">{data.negative} items below zero</span></> : null}{data.belowReorder ? <> · <span className="pill warn">{data.belowReorder} below reorder level</span></> : null}</> : 'Loading…'}</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
-        {data && <button className="btn" onClick={() => csv('Stock summary ' + to, [['Item', 'Code', 'Unit', 'Quantity', 'Rate', 'Value', 'Method'], ...data.rows.map((r: any) => [r.name, r.code || '', r.uqc, r.qty, r.rate, r.value, r.method])])}>Excel (CSV)</button>}</div></div>
+        {data && <ExportMenu run={() => csv('Stock summary ' + to, [['Item', 'Code', 'Unit', 'Quantity', 'Rate', 'Value', 'Method'], ...data.rows.map((r: any) => [r.name, r.code || '', r.uqc, r.qty, r.rate, r.value, r.method])])} />}</div></div>
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">In</th><th className="num">Out</th><th className="num">Closing qty</th><th className="num">Rate ₹</th><th className="num">Value ₹</th></tr></thead><tbody>
       {data?.rows.map((r: any) => [<tr key={r.item_id} className="click" onClick={() => setOpen(open === r.item_id ? '' : r.item_id)}><td>{open === r.item_id ? '▾ ' : '▸ '}{r.name}<small>{r.code ? r.code + ' · ' : ''}{r.method === 'fifo' ? 'FIFO' : r.method === 'weighted_average' ? 'Weighted average' : r.method === 'last_purchase' ? 'Last purchase' : 'Standard'}</small></td>
         <td className="num">{r.inQty || ''}</td><td className="num">{r.outQty || ''}</td><td className="num">{r.qty < 0 ? <span className="pill bad">{r.qty} {r.uqc}</span> : `${r.qty} ${r.uqc}`}{r.reorder != null && r.qty < r.reorder && <small>Reorder at {r.reorder}</small>}</td>

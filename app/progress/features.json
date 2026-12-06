@@ -2425,7 +2425,25 @@
    "name": "Export to Excel, PDF, JSON and XML",
    "desc": "Export any report or master",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ledger",
+     "item",
+     "voucher"
+    ],
+    "api": [
+     "GET /api/export/:what",
+     "POST /api/export/table"
+    ],
+    "screen": [
+     "exports",
+     "trialbalance",
+     "report menus"
+    ],
+    "tests": [
+     "exports"
+    ]
+   }
   },
   {
    "id": "PLT-19",

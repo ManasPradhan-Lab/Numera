@@ -1,7 +1,7 @@
 // G2B1 GSTR-2B Match: upload the month's 2B file from the GST portal and match it to purchase bills and debit notes.
 import { useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { csv, plain } from '../lib/report';
+import { csv, plain, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -28,7 +28,7 @@ export function Gstr2b({ toast }: Ctx) {
         {regs && regs.length > 1 && <label className="rp-d"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{regs.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
         <label className="rp-d"><span>Month</span><input className="in" type="month" value={period} onChange={e => setPeriod(e.target.value)} /></label>
         <label className="btn">Upload 2B (JSON)<input type="file" accept=".json,application/json" hidden onChange={e => { upload(e.target.files?.[0]); e.target.value = ''; }} /></label>
-        <button className="btn" onClick={exportCsv} disabled={!r?.rows.length}>Excel (CSV)</button></div></div>
+        <ExportMenu run={exportCsv} disabled={!r?.rows.length} /></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
       <div className="cd"><h2>{r.uploaded ? <>2B for {r.period}: {r.uploaded.count} documents <small className="note">{r.uploaded.file} · uploaded {r.uploaded.at}</small></> : <>No 2B uploaded for {r.period} yet</>}</h2>

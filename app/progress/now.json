@@ -2,14 +2,14 @@
  "task": "Stage 4: Platform and launch",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T12:30:00Z",
+ "updatedAt": "2026-12-06T13:05:00Z",
  "steps": [
   {
    "text": "Stage 3 GST and TDS (all but the paid GSP link)",
    "state": "done"
   },
   {
-   "text": "Calendar, alerts, search, views, dashboard, import, backups",
+   "text": "Stage 4 Phase 1 platform: calendar, alerts, search, views, dashboard, import, backups, exports",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: exports to Excel, PDF, JSON (PLT-18)",
+   "text": "Next: Phase 1 AI helpers (HSN finder, blocked credit, compliance radar)",
    "state": "todo"
   }
  ]

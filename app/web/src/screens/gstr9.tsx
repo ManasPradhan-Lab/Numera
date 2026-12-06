@@ -1,7 +1,7 @@
 // G901 GSTR-9: the annual return's tables for a financial year, from the year's invoices, bills, 2B files and set-offs.
 import { useState } from 'react';
 import { useLoad } from '../lib/ui';
-import { csv, plain } from '../lib/report';
+import { csv, plain, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const H = [['txval', 'Taxable'], ['iamt', 'IGST'], ['camt', 'CGST'], ['samt', 'SGST'], ['csamt', 'Cess']] as const;
@@ -25,7 +25,7 @@ export function Gstr9(_: Ctx) {
       <div className="tools rp-bar">
         {regs && regs.length > 1 && <label className="rp-d"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{regs.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
         <label className="rp-d"><span>Financial year</span><select className="in" value={fy} onChange={e => setFy(e.target.value)}>{[y - 2, y - 1, y, y + 1].map(s => `${s}-${String(s + 1).slice(2)}`).map(f => <option key={f}>{f}</option>)}</select></label>
-        <button className="btn" onClick={exp} disabled={!r}>Excel (CSV)</button></div></div>
+        <ExportMenu run={exp} disabled={!r} /></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Turnover in the year</span><b>₹{plain(r.turnover) || '0'}</b></div>

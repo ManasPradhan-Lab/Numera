@@ -2,7 +2,7 @@
 // Suggestions come from the match with your purchase bills; no action is treated by the portal as accepted.
 import { useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { csv, plain } from '../lib/report';
+import { csv, plain, ExportMenu } from '../lib/report';
 import { openInvoicePrint } from './invoice';
 import type { Ctx } from '../shell/Shell';
 
@@ -30,7 +30,7 @@ export function Ims({ toast, go }: Ctx) {
       <div className="tools rp-bar">
         {regs && regs.length > 1 && <label className="rp-d"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{regs.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
         <label className="rp-d"><span>Month</span><input className="in" type="month" value={period} onChange={e => { setPeriod(e.target.value); setEdit({}); }} /></label>
-        <button className="btn" onClick={exp} disabled={!r}>Excel (CSV)</button></div></div>
+        <ExportMenu run={exp} disabled={!r} /></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && !r.uploaded && <div className="cd empty">No supplier records for {r.period} yet. Upload the month’s GSTR-2B (or IMS download) JSON on G2B1. <button className="lnk" onClick={() => go('G2B1')}>Go to G2B1</button></div>}
     {r?.uploaded && <div className="cd-stack">

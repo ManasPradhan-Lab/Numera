@@ -1,7 +1,7 @@
 // FX01 Currencies and Rates: daily rates, foreign-currency position and the exchange difference journal (AS 11).
 import { useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { inr, plain, money, csv } from '../lib/report';
+import { inr, plain, money, csv, ExportMenu } from '../lib/report';
 import { openLedger } from './ledgerreport';
 import type { Ctx } from '../shell/Shell';
 
@@ -20,7 +20,7 @@ export function Currencies({ toast, go }: Ctx) {
     <div className="path">Accounting › Currency › <b>Currencies and Rates</b></div>
     <div className="ph"><div><h1>Currencies and Rates</h1><p>Rates are rupees for one unit. A voucher takes the latest rate on or before its date; you can change it on the line.</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>Position as on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
-        {pos && <button className="btn" onClick={() => csv('Foreign currency position ' + to, [['Ledger', 'Currency', 'Balance in currency', 'Rate', 'Value ₹', 'Books ₹', 'Difference ₹'], ...pos.rows.map((r: any) => [r.name, r.currency, r.fx, r.rate ?? '', r.value ?? '', r.inr, r.diff ?? ''])])}>Excel (CSV)</button>}
+        {pos && <ExportMenu run={() => csv('Foreign currency position ' + to, [['Ledger', 'Currency', 'Balance in currency', 'Rate', 'Value ₹', 'Books ₹', 'Difference ₹'], ...pos.rows.map((r: any) => [r.name, r.currency, r.fx, r.rate ?? '', r.value ?? '', r.inr, r.diff ?? ''])])} />}
         <button className="btn p" onClick={post} disabled={!pos?.rows.some((r: any) => Math.abs(r.diff || 0) >= 0.01)}>Post Exchange Difference</button></div></div>
     {err && <p className="msg bad" role="alert">{err}</p>}
     <div className="cd"><h2>Foreign-currency balances</h2><div className="tw"><table className="rp"><thead><tr><th>Ledger</th><th>Currency</th><th className="num">Balance in currency</th><th className="num">Rate on {ddmmyyyy(to)}</th><th className="num">Value at rate ₹</th><th className="num">In books ₹</th><th className="num">Gain / (loss) ₹</th></tr></thead><tbody>

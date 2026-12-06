@@ -2,7 +2,7 @@
 // Filings are marked done with the date and acknowledgement; TDS deposits and notices follow the books.
 import { useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { csv } from '../lib/report';
+import { csv, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -23,7 +23,7 @@ export function Compliance({ toast, go }: Ctx) {
     <div className="path">GST › Compliance › <b>Compliance Calendar</b></div>
     <div className="ph"><div><h1>Compliance Calendar</h1><p>Every return and payment due for this company, worked out from its GST registrations (monthly, QRMP or composition), TDS and TCS, income tax and open GST notices. Mark a filing done with its date and acknowledgement number; TDS deposits and notices update from their own screens.</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>From</span><input className="in" type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
-        <label className="rp-d"><span>To</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label><button className="btn" onClick={exp} disabled={!r}>Excel (CSV)</button></div></div>
+        <label className="rp-d"><span>To</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label><ExportMenu run={exp} disabled={!r} /></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Overdue</span><b className={r.counts.overdue ? 'neg-t' : ''}>{r.counts.overdue}</b></div><div className="cd"><span>Due within 7 days</span><b>{r.counts.due_soon}</b></div>

@@ -1,7 +1,7 @@
 // CMP1 CMP-08: a composition dealer's quarterly statement: tax on turnover at the rule 7 rate plus reverse-charge tax, and posting it to the books.
 import { useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { csv, plain } from '../lib/report';
+import { csv, plain, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -26,7 +26,7 @@ export function Cmp08({ toast, go }: Ctx) {
         {comp.length > 1 && <label className="rp-d"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{comp.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
         <label className="rp-d"><span>Quarter</span><select className="in" style={{ minWidth: 190 }} value={m} onChange={e => setQuarter(`${y}-${e.target.value}`)}>{Q.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="rp-d"><span>Year</span><input className="in" type="number" value={y} onChange={e => setQuarter(`${e.target.value}-${m}`)} style={{ width: 90 }} /></label>
-        <button className="btn" onClick={exp} disabled={!r}>Excel (CSV)</button></div></div>
+        <ExportMenu run={exp} disabled={!r} /></div></div>
     {regs && !comp.length && <div className="cd empty">None of this company’s GSTINs is under the composition scheme, so it files GSTR-1 and GSTR-3B (G101, G3B1). A GSTIN that opts in is marked Composition on GS01.</div>}
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">

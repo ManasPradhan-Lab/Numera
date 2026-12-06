@@ -2,7 +2,7 @@
 // against the limits, and lower or nil deduction certificates (section 395).
 import { useMemo, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { usePeriod, PeriodBar, csv, plain } from '../lib/report';
+import { usePeriod, PeriodBar, csv, plain, ExportMenu } from '../lib/report';
 import { openInvoicePrint } from './invoice';
 import type { Ctx } from '../shell/Shell';
 
@@ -51,8 +51,8 @@ export function Tds({ toast, go }: Ctx) {
               : <p className="note cd-pad">No TDS or TCS in this period. Set the TDS nature on supplier ledgers (LD01) and it is worked out on their bills.</p>}</>}</>}
         {(tab === 'deposits' || tab === 'statement') && <div className="foot"><label className="rp-d"><span>Show</span><select className="in" value={K} onChange={e => setKind(e.target.value)}><option value="tds">TDS</option><option value="tcs">TCS</option></select></label>
           {tab === 'statement' && <label className="rp-d"><span>Quarter</span><select className="in" value={Qs} onChange={e => setQtr(e.target.value)}>{quarters.map(([k, n]) => <option key={k} value={k}>{n} {k.slice(0, 4)}</option>)}</select></label>}<span className="r"></span>
-          {tab === 'statement' && st && <button className="btn" onClick={() => csv(`Form ${st.form} ${st.quarter}`, [['Challan BSR', 'Challan date', 'Challan No.', 'Party', 'PAN', 'Section', 'Code', 'Date', 'Amount', 'Rate %', 'Tax', 'Flag', 'Certificate'],
-            ...st.rows.map((r: any) => { const ch = st.challans.find((x: any) => x.id === r.challan_id); return [ch?.bsr_code, ch?.paid_on, ch?.challan_no, r.party, r.pan, r.section, r.pay_code, r.date, r.amount_paid, r.rate, r.tax, r.flag, r.cert_no]; })])}>Excel (CSV)</button>}</div>}
+          {tab === 'statement' && st && <ExportMenu run={() => csv(`Form ${st.form} ${st.quarter}`, [['Challan BSR', 'Challan date', 'Challan No.', 'Party', 'PAN', 'Section', 'Code', 'Date', 'Amount', 'Rate %', 'Tax', 'Flag', 'Certificate'],
+            ...st.rows.map((r: any) => { const ch = st.challans.find((x: any) => x.id === r.challan_id); return [ch?.bsr_code, ch?.paid_on, ch?.challan_no, r.party, r.pan, r.section, r.pay_code, r.date, r.amount_paid, r.rate, r.tax, r.flag, r.cert_no]; })])} />}</div>}
         {tab === 'deposits' && dep && <>
           <h3 className="sub">To Pay</h3>
           {dep.pending.length ? <div className="tw"><table className="rp"><thead><tr><th>Month</th><th className="num">Entries</th><th className="num">{K.toUpperCase()} ₹</th><th>Due</th><th className="num">Interest If Paid Today ₹</th><th></th></tr></thead>

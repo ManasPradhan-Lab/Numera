@@ -353,5 +353,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Backup and restore (PLT-12): new screen Backup and Restore (BK01). Daily automatic backups of each company (last 7 kept, setting), Back Up Now, download as a .numera-backup file, and restore as a new company beside the original (never overwrites; all ids renewed; trial balance checked equal). Select Company drop-down at the top left; sign-in opens the last company used. Whole-database script scripts/backup-db.sh. 2 new tests: 169 of 169 pass; all 87 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Exports (PLT-18): every report now has an Export menu (Excel .xlsx, CSV, JSON, PDF). New screen Export Data (EXP1): ledgers, items, groups and vouchers to Excel, CSV, JSON or Tally XML (masters with opening balances and stock; vouchers with every ledger entry), ready for TallyPrime import; checked by importing the file back. 3 new tests: 172 of 172 pass; all 88 screens open; demo books tie."
  }
 ]

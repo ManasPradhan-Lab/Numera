@@ -1,7 +1,7 @@
 // RM01 Payment Reminders: customers with overdue bills, a reminder letter in three levels, and the follow-up log.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { inr, plain, csv } from '../lib/report';
+import { inr, plain, csv, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -25,8 +25,8 @@ export function Reminders({ toast }: Ctx) {
     <div className="path">Reports › Outstanding › <b>Payment Reminders</b></div>
     <div className="ph"><div><h1>Payment Reminders</h1><p>{data ? `${data.totals.parties} customers overdue · ₹${plain(data.totals.overdue) || '0.00'} · ${data.totals.dueToday} to follow up today` : 'Loading…'}</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
-        {data && <button className="btn" onClick={() => csv('Payment reminders ' + to, [['Customer', 'Overdue', 'Outstanding', 'Bills overdue', 'Oldest (days)', 'Last reminder', 'Channel', 'Next follow-up', 'Next level'],
-          ...data.rows.map((r: any) => [r.name, r.overdue, r.balance, r.bills, r.oldestDays, ddmmyyyy(r.last?.reminded_on), r.last?.channel || '', ddmmyyyy(r.last?.next_on), r.level])])}>Excel (CSV)</button>}</div></div>
+        {data && <ExportMenu run={() => csv('Payment reminders ' + to, [['Customer', 'Overdue', 'Outstanding', 'Bills overdue', 'Oldest (days)', 'Last reminder', 'Channel', 'Next follow-up', 'Next level'],
+          ...data.rows.map((r: any) => [r.name, r.overdue, r.balance, r.bills, r.oldestDays, ddmmyyyy(r.last?.reminded_on), r.last?.channel || '', ddmmyyyy(r.last?.next_on), r.level])])} />}</div></div>
     <div className="cd no-print"><div className="tw"><table className="rp"><thead><tr><th>Customer</th><th className="num">Overdue ₹</th><th className="num">Outstanding ₹</th><th className="num">Oldest</th><th>Last reminder</th><th>Follow up</th></tr></thead><tbody>
       {data?.rows.map((r: any) => <tr key={r.id} className={'click' + (r.id === sel ? ' on' : '')} onClick={() => setSel(r.id)}><td>{r.name}<small>{r.bills} bill{r.bills > 1 ? 's' : ''} overdue</small></td>
         <td className="num">{plain(r.overdue)}</td><td className="num">{plain(r.balance)}</td><td className="num">{r.oldestDays} days</td>

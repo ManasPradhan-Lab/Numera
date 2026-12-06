@@ -1,7 +1,7 @@
 // BR01 Bank Reconciliation, BS01 Import Statement, CH01 Cheque Register, PD01 Post-dated Cheques, CQ01 Cheque Printing.
 import { useEffect, useMemo, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { inr, plain, csv } from '../lib/report';
+import { inr, plain, csv, ExportMenu } from '../lib/report';
 import { openVoucher } from './voucher';
 import type { Ctx } from '../shell/Shell';
 
@@ -30,7 +30,7 @@ export function BankReco({ toast, go }: Ctx) {
     <div className="ph"><div><h1>Bank Reconciliation</h1><p>{r ? `${r.ledger.name} · as on ${ddmmyyyy(r.asOn)}` : 'Loading…'}</p></div>
       <div className="tools rp-bar">{pick}<label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
         <button className="btn" onClick={() => go('BS01')}>Import Statement</button>
-        {r && <button className="btn" onClick={() => csv(`BRS ${r.ledger.name} ${r.asOn}`, [['Balance as per books', '', r.books], ['Add: cheques issued but not presented', '', r.notPresented], ['Less: deposits not yet credited', '', r.notCredited], ['Balance as per bank', '', r.asPerBank], [], ['Date', 'Voucher', 'Particulars', 'Deposit', 'Withdrawal', 'Bank date'], ...r.lines.map((l: any) => [ddmmyyyy(l.date), l.number, l.particulars, l.dr || '', l.cr || '', l.bank_date || ''])])}>Excel (CSV)</button>}
+        {r && <ExportMenu run={() => csv(`BRS ${r.ledger.name} ${r.asOn}`, [['Balance as per books', '', r.books], ['Add: cheques issued but not presented', '', r.notPresented], ['Less: deposits not yet credited', '', r.notCredited], ['Balance as per bank', '', r.asPerBank], [], ['Date', 'Voucher', 'Particulars', 'Deposit', 'Withdrawal', 'Bank date'], ...r.lines.map((l: any) => [ddmmyyyy(l.date), l.number, l.particulars, l.dr || '', l.cr || '', l.bank_date || ''])])} />}
         <button className="btn" onClick={() => print()}>Print</button></div></div>
     {(err || msg) && <p className="msg bad" role="alert">{err || msg}</p>}
     {r && <>
@@ -128,7 +128,7 @@ export function Cheques({ go }: Ctx) {
       <div className="tools rp-bar">
         <label className="rp-d"><span>Issued / received</span><select className="in" value={f.dir} onChange={e => setF({ ...f, dir: e.target.value })}><option value="">All</option><option value="issued">Issued</option><option value="received">Received</option></select></label>
         <label className="rp-d"><span>Status</span><select className="in" value={f.status} onChange={e => setF({ ...f, status: e.target.value })}><option value="">All</option><option value="pending">Pending</option><option value="cleared">Cleared</option><option value="cancelled">Cancelled</option></select></label>
-        <button className="btn" onClick={() => csv('Cheque register', [['Date', 'Cheque no', 'Cheque date', 'Bank', 'Party', 'Issued/Received', 'Amount', 'Status', 'Bank date'], ...rows.map(c => [ddmmyyyy(c.date), c.cheque_no, ddmmyyyy(c.cheque_date), c.bank, c.party, c.direction, c.amount, c.status, ddmmyyyy(c.bank_date)])])}>Excel (CSV)</button></div></div>
+        <ExportMenu run={() => csv('Cheque register', [['Date', 'Cheque no', 'Cheque date', 'Bank', 'Party', 'Issued/Received', 'Amount', 'Status', 'Bank date'], ...rows.map(c => [ddmmyyyy(c.date), c.cheque_no, ddmmyyyy(c.cheque_date), c.bank, c.party, c.direction, c.amount, c.status, ddmmyyyy(c.bank_date)])])} /></div></div>
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Cheque no.</th><th>Bank</th><th>Party</th><th>Issued / Received</th><th className="num">Amount ₹</th><th>Status</th><th></th></tr></thead><tbody>
       {rows.map(c => <tr key={c.id} className="click" onClick={() => openVoucher(c.voucher_id, c.base_type, go)}><td>{ddmmyyyy(c.date)}<small>{c.number}</small></td><td className="code">{c.cheque_no}{c.cheque_date && <small>dated {ddmmyyyy(c.cheque_date)}</small>}</td>
         <td>{c.bank}</td><td>{c.party}</td><td>{c.direction === 'issued' ? 'Issued' : 'Received'}</td><td className="num">{plain(c.amount)}</td>
@@ -151,7 +151,7 @@ export function PostDated({ go }: Ctx) {
     <div className="ph"><div><h1>Post-dated Cheques</h1><p>Cheques dated later than today. They stay out of the books and bank balance until their date.</p></div>
       <div className="tools rp-bar">
         <label className="rp-d"><span>Issued / received</span><select className="in" value={dir} onChange={e => setDir(e.target.value)}><option value="">All</option><option value="issued">Issued</option><option value="received">Received</option></select></label>
-        <button className="btn" onClick={() => csv('Post-dated cheques', [['Cheque date', 'Voucher', 'Cheque no', 'Bank', 'Party', 'Issued/Received', 'Amount'], ...rows.map((r: any) => [ddmmyyyy(r.date), r.number, r.cheque_no, r.bank, r.party, r.direction, r.amount])])}>Excel (CSV)</button></div></div>
+        <ExportMenu run={() => csv('Post-dated cheques', [['Cheque date', 'Voucher', 'Cheque no', 'Bank', 'Party', 'Issued/Received', 'Amount'], ...rows.map((r: any) => [ddmmyyyy(r.date), r.number, r.cheque_no, r.bank, r.party, r.direction, r.amount])])} /></div></div>
     {t && <div className="rp-cards">
       <div className="cd"><small>Issued, not yet due</small><b>{inr(t.issued)}</b></div>
       <div className="cd"><small>Issued, due within 7 days</small><b>{inr(t.dueWeekIssued)}</b></div>

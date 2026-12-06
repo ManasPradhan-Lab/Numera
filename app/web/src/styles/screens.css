@@ -226,3 +226,9 @@ i.s1{background:var(--chart-1)}i.s2{background:var(--chart-2)}
 .pill.mute{background:var(--soft);color:var(--muted)}
 .err-line{margin:0;padding:8px 12px;border-radius:var(--r-sm);background:var(--bad-s);color:var(--bad);font-size:var(--fs-sm)}
 a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
+
+/* ---------- Export menu (PLT-18) ---------- */
+.xm{position:relative;display:inline-flex}
+.xm-m{position:absolute;top:calc(100% + 4px);right:0;z-index:25;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-pop);padding:4px;min-width:200px;display:grid}
+.xm-m button{display:flex;justify-content:space-between;gap:16px;border:0;background:none;padding:6px 10px;border-radius:var(--r-sm);cursor:pointer;text-align:start;color:var(--ink);font-size:var(--fs-md)}
+.xm-m button:hover{background:var(--soft)}.xm-m small{color:var(--muted);font-size:var(--fs-xs)}
