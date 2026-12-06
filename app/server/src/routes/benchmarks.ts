@@ -109,6 +109,9 @@ export function registerBenchmarks(app: FastifyInstance, db: pg.Pool, opts: { sc
       catch (e) { app.log.warn({ company: x.company_id, err: String(e) }, 'benchmark refresh skipped'); }
       finally { await db.query('delete from app_session where token_hash = $1', [hash]); }
     }
+    // UX-34: rows of companies that no longer consent or no longer exist (the key cannot be traced back, so keep only known keys).
+    const live = (await db.query(`select c.company_id, f.label from benchmark_consent c join fiscal_year f on f.company_id = c.company_id`)).rows.map((r: any) => poolKey(r.company_id, r.label));
+    await db.query('delete from benchmark_pool where not (key = any($1::text[]))', [live]);
     return n;
   };
   if (opts.scheduler) {
