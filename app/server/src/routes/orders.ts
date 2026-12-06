@@ -82,7 +82,7 @@ export async function checkLinks(db: Db, c: string, target: string, partyId: str
 export async function revalueReceipt(db: Db, docId: string) {
   const lines = (await db.query(`select line_no, qty::float qty, taxable::float taxable from trade_doc_line where doc_id = $1`, [docId])).rows;
   for (const l of lines) {
-    const b = (await db.query(`select coalesce(sum(vi.qty),0)::float q, coalesce(sum(vi.taxable),0)::float t from voucher_item vi join voucher v on v.id = vi.voucher_id
+    const b = (await db.query(`select coalesce(sum(vi.qty),0)::float q, coalesce(sum(vi.taxable + vi.charge_share),0)::float t from voucher_item vi join voucher v on v.id = vi.voucher_id
       where vi.from_doc_id = $1 and vi.from_line_no = $2 and v.status <> 'cancelled'`, [docId, l.line_no])).rows[0];
     const value = r2(b.t + Math.max(0, l.qty - b.q) * (l.taxable / l.qty));
     await db.query('update stock_move set value = $3 where trade_doc_id = $1 and line_no = $2', [docId, l.line_no, value]);

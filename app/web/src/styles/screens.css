@@ -162,3 +162,4 @@ button.lnk{background:none;border:0;padding:0;color:var(--brand-t);cursor:pointe
 .labels{margin-top:12px}
 .rp-bar form.chips{flex-wrap:nowrap}
 .rp td small{display:block;color:var(--muted);font-size:var(--fs-xs)}
+.cd h3.sub{font-size:var(--fs-body);font-weight:600;margin:12px 14px 6px;color:var(--ink)}

@@ -203,5 +203,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Landed cost (PUR-04, LC01): freight, duty and clearing booked on their own voucher are added to the stock value of purchase bill lines, split by value, quantity or typed amounts; linked voucher cannot be over-used; bill and cost voucher locked while the entry is live; lock date respected. 2 new tests: 98 of 98 pass; all 63 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Freight, packing and other charges on invoices and bills: own ledger, GST at the main goods rate (or one given), shown on the print and HSN summary; on a bill, optionally added to stock cost by value or quantity, also when the bill comes from a goods receipt. 3 new tests: 101 of 101 pass; demo books tie."
  }
 ]

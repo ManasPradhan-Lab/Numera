@@ -75,7 +75,7 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
       if (round) acc.push({ ledger_id: await sys('round_off'), ...side(Math.abs(round), S ? round > 0 : round < 0) });
       const vt = await voucherType(cl, c, S ? 'creditnote' : 'debitnote');
       const v = await saveVoucher(cl, req, c, vt, { date: b.date, branch_id: o.branch_id, ref_no: S ? o.number : o.ref_no, narration: str(b.reason, 300) || `${S ? 'Sales' : 'Purchase'} return against ${o.number}`, status: 'posted', lines: acc }, null);
-      const doc = { ...o.doc, kind: S ? 'credit_note' : 'debit_note', against: { id: o.id, number: o.number, ref_no: o.ref_no, date: o.date }, reason: str(b.reason, 300) || null, totals: { ...t, exact, round, total }, words: inWords(total) };
+      const doc = { ...o.doc, charges: undefined, kind: S ? 'credit_note' : 'debit_note', against: { id: o.id, number: o.number, ref_no: o.ref_no, date: o.date }, reason: str(b.reason, 300) || null, totals: { ...t, exact, round, total }, words: inWords(total) };
       await cl.query('update voucher set place_of_supply = $2, doc = $3, party_ledger_id = $4 where id = $1', [v.id, o.doc.pos, JSON.stringify(doc), o.party_ledger_id]);
       for (const l of lines) {
         const s = l.src;

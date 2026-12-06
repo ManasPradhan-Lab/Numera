@@ -73,7 +73,21 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: gst,
       cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * gst / 100), cess: r2(taxable * cessR / 100) });
   }
-  const sum = (k: string) => r2(lines.reduce((a: number, l: any) => a + l[k], 0));
+  // Freight, packing, insurance and similar charges on the same invoice: part of the value of supply (CGST Act s.15(2)(c)), taxed at the rate of the main goods unless given.
+  const principal = lines.reduce((p: any, l: any) => !p || l.gst_rate > p.gst_rate ? l : p, null);
+  const charges: any[] = [];
+  for (const [i, x] of (Array.isArray(b?.charges) ? b.charges.filter((x: any) => x && (x.ledger_id || Number(x.amount))) : []).entries()) {
+    const led = (await db.query(`select l.id, l.name, g.nature from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2`, [x.ledger_id, c])).rows[0];
+    if (!led) throw new Bad(`Charge ${i + 1}: choose the ledger (for example Freight ${kind === 'sales' ? 'Collected' : 'Inward'})`);
+    if (!(kind === 'purchase' ? ['E'] : ['I', 'E']).includes(led.nature)) throw new Bad(kind === 'purchase' ? `${led.name} is not an expense ledger; charges on a bill go to one such as Freight Inward` : `${led.name} is not an income or expense ledger; charges go to one`);
+    const amt = Number(x.amount); if (!(amt > 0) || !Number.isFinite(amt)) throw new Bad(`Charge ${i + 1}: enter the amount of ${led.name}`);
+    const given = x.gst_rate === '' || x.gst_rate == null ? null : Number(x.gst_rate);
+    if (given != null && !(given >= 0 && given <= 40)) throw new Bad(`${led.name}: GST rate must be from 0 to 40%`);
+    const rate = noTax ? 0 : given ?? principal.gst_rate; const taxable = r2(amt); const half = r2(taxable * rate / 200);
+    charges.push({ ledger_id: led.id, name: led.name, taxable, gst_rate: rate, hsn: principal.hsn, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * rate / 100), cess: 0,
+      to_stock: kind === 'purchase' && !!x.to_stock, by: x.by === 'qty' ? 'qty' : 'value' });
+  }
+  const sum = (k: string) => r2([...lines, ...charges].reduce((a: number, l: any) => a + l[k], 0));
   const t = { taxable: sum('taxable'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst'), cess: sum('cess') };
   const exact = r2(t.taxable + t.cgst + t.sgst + t.igst + t.cess);
   const total = b?.no_round ? exact : Math.round(exact), round = r2(total - exact);
@@ -86,7 +100,8 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const due = isDate(b?.due_date) ? b.due_date : (party.credit_days ? addDays(b.date, party.credit_days) : null);
   const acc: any[] = [
     { ledger_id: party.id, ...side(total, S), bills: party.is_bill_wise ? [{ ref_type: 'new', bill_name: S ? '' : str(b.ref_no, 40), due_date: due, amount: total }] : [] },
-    { ledger_id: main, ...side(t.taxable, !S) },
+    { ledger_id: main, ...side(r2(t.taxable - charges.reduce((a, x) => a + x.taxable, 0)), !S) },
+    ...charges.map(x => ({ ledger_id: x.ledger_id, ...side(x.taxable, !S) })),
   ];
   if (t.cgst) acc.push({ ledger_id: await tl(S ? 'cgst_out' : 'cgst_in', S ? 'Output CGST' : 'Input CGST'), ...side(t.cgst, !S) });
   if (t.sgst) acc.push({ ledger_id: await tl(S ? 'sgst_out' : 'sgst_in', S ? 'Output SGST' : 'Input SGST'), ...side(t.sgst, !S) });
@@ -95,8 +110,8 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   if (round) acc.push({ ledger_id: (await db.query(`select id from ledger where company_id = $1 and system_code = 'round_off'`, [c])).rows[0].id, ...side(Math.abs(round), S ? round < 0 : round > 0) });
   const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
     party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, phone: party.contact?.phone || null },
-    totals: { ...t, exact, round, total }, words: inWords(total), terms: str(b?.terms, 500) || null };
-  return { party, lines, acc, doc, totals: doc.totals };
+    totals: { ...t, exact, round, total }, words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
+  return { party, lines, charges, acc, doc, totals: doc.totals };
 }
 
 export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
@@ -152,14 +167,21 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
             where vl.ledger_id = $1 and br.ref_type = 'against' and br.bill_name = $2 and v.status = 'posted' and v.id <> $3 limit 1`, [old.party_ledger_id, kind === 'sales' ? old.number : old.ref_no, old.id])).rowCount)
           throw new Bad(`${old.number} is already settled in part; the party cannot be changed`, 409);
       }
+      // Charges marked for stock cost are shared over the goods lines by value or quantity.
+      const share = new Map<number, number>(); const goods = r.lines.filter((l: any) => l.godown);
+      for (const ch of r.charges.filter((x: any) => x.to_stock)) {
+        if (!goods.length) throw new Bad(`${ch.name}: there are no goods on this bill to add it to`);
+        const w = goods.map((l: any) => ch.by === 'qty' ? l.qty * l.factor : l.taxable); const tw = w.reduce((a: number, x: number) => a + x, 0) || 1; let left = ch.taxable;
+        goods.forEach((l: any, k: number) => { const a = k === goods.length - 1 ? r2(left) : r2(ch.taxable * w[k] / tw); left = r2(left - a); share.set(l.line_no, r2((share.get(l.line_no) || 0) + a)); });
+      }
       for (const l of r.lines) {
         const ln = links[l.line_no - 1];
-        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no)
-          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess, ln?.doc.id ?? null, ln?.line.line_no ?? null]);
+        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no, charge_share)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess, ln?.doc.id ?? null, ln?.line.line_no ?? null, share.get(l.line_no) || 0]);
         // Goods already went out on a challan or came in on a GRN: no second stock movement.
         const src = b.lines[l.line_no - 1] || {};
         if (l.godown && !['delivery_challan', 'goods_receipt'].includes(ln?.doc.kind)) await moveStock(cl, { company_id: c, voucher_id: v.id, line_no: l.line_no, item_id: l.item.id, godown_id: l.godown, date: b.date,
-          qty: kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'sales' ? null : l.taxable, kind: kind === 'sales' ? 'sale' : 'purchase', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date, serials: src.serials });
+          qty: kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'sales' ? null : r2(l.taxable + (share.get(l.line_no) || 0)), kind: kind === 'sales' ? 'sale' : 'purchase', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date, serials: src.serials });
       }
       for (const g of new Set([...oldGrn, ...links.filter((k: any) => k?.doc.kind === 'goods_receipt').map((k: any) => k.doc.id as string)])) await revalueReceipt(cl, g);
       // Stock may not go below nil (unless the company allows it), from the earlier of the old and new dates.
@@ -208,6 +230,8 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
     const hs = new Map<string, any>();
     for (const l of v.lines) { const k = (l.hsn || '') + '|' + l.gst_rate; const x = hs.get(k) || { hsn: l.hsn, gst_rate: l.gst_rate, taxable: 0, cgst: 0, sgst: 0, igst: 0, cess: 0 };
       for (const f of ['taxable', 'cgst', 'sgst', 'igst', 'cess']) x[f] = r2(x[f] + l[f]); hs.set(k, x); }
+    for (const ch of v.doc?.charges || []) { const k = (ch.hsn || '') + '|' + ch.gst_rate; const x = hs.get(k) || { hsn: ch.hsn, gst_rate: ch.gst_rate, taxable: 0, cgst: 0, sgst: 0, igst: 0, cess: 0 };
+      for (const f of ['taxable', 'cgst', 'sgst', 'igst']) x[f] = r2(x[f] + (ch[f] || 0)); hs.set(k, x); }
     v.hsnSummary = [...hs.values()];
     return v;
   }));

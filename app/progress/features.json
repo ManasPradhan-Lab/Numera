@@ -827,13 +827,16 @@
      "GET /api/landed-costs/bills",
      "GET /api/landed-costs/sources",
      "POST /api/landed-costs",
-     "POST /api/landed-costs/:id/cancel"
+     "POST /api/landed-costs/:id/cancel",
+     "POST /api/invoices"
     ],
     "screen": [
-     "landedcost"
+     "landedcost",
+     "purchasebill"
     ],
     "tests": [
-     "pur.landed"
+     "pur.landed",
+     "bill.charges"
     ]
    }
   },

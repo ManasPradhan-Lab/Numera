@@ -11,9 +11,15 @@ _Written from the rules as built and tested, 6 Dec 2026. For review by the CA pa
 - Not allowed on a bill dated in the locked period, since it would change locked closing stock. Cancelling follows the same rule.
 - The cost is added from the bill date. Under weighted average every unit of the item, sold or not, takes the new average; goods already sold before the cost is added are not re-costed in earlier closing stock figures.
 
+## Charges typed on the bill itself
+- Freight, packing, insurance and similar charges can be typed under the items on a purchase bill or sales invoice, each to its own ledger (an expense ledger on a bill; income or expense on an invoice).
+- They are part of the value of supply (CGST Act section 15(2)(c)) and taxed at the rate of the main goods (highest rate on the document) unless a rate is given. They appear in the invoice print and in the HSN summary under the main goods' HSN.
+- On a purchase bill a charge marked "Add" goes into the stock cost of the goods, split by value or quantity. If the bill was made from a goods receipt, the receipt's stock takes the cost.
+- Returns (credit and debit notes) carry goods lines only, not the charges.
+
 ## Points for the CA panel
 - GST paid on freight (GTA under reverse charge or forward charge) stays as input tax credit, not stock cost. Is that the treatment you expect?
 - Should unlinked entries be allowed at all, or should Numera insist on a linked expense voucher so the books and stock cannot drift apart?
 
 ## Not yet
-Freight and other charges typed on the purchase bill itself (with GST on them), import bill of entry with customs duty and IGST (PUR-05), a landed cost register report.
+Returning charges on a credit or debit note, TCS on sale of goods, import bill of entry with customs duty and IGST (PUR-05), a landed cost register report.

@@ -1,15 +1,15 @@
 {
  "task": "Stage 2: inventory and purchase",
  "stage": "S2",
- "startedAt": "2026-12-06T06:53:30Z",
- "updatedAt": "2026-12-06T06:53:30Z",
+ "startedAt": "2026-12-06T07:00:15Z",
+ "updatedAt": "2026-12-06T07:00:15Z",
  "steps": [
   {
-   "text": "Stock journal for conversion and consumption (INV-12)",
+   "text": "Landed cost on purchases (PUR-04)",
    "state": "done"
   },
   {
-   "text": "Landed cost on purchases (PUR-04)",
+   "text": "Freight and other charges on invoices and bills, with GST",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: freight and other charges on the bill itself, with GST",
+   "text": "Next: MSME 45-day payment tracking on bills (PUR-06)",
    "state": "todo"
   }
  ]
