@@ -36,6 +36,7 @@ nav.mods>div.on>button{background:var(--bar-on);box-shadow:inset 0 -3px 0 var(--
 .ib:hover{background:var(--bar-on);opacity:1}.ib svg.i{width:18px;height:18px}
 .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--bar-dot)}
 .av{width:28px;height:28px;border-radius:50%;background:var(--on-dark);color:var(--bar);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:700;margin-inline-start:6px}
+.lng{height:26px;min-width:30px;border:1px solid var(--bar-rule);border-radius:var(--r-sm);background:none;color:var(--on-dark);font-size:var(--fs-xs);font-weight:600;cursor:pointer;padding:0 6px}.lng:hover{background:var(--bar-on)}
 /* body */
 .wrap{display:grid;grid-template-columns:var(--w-side) minmax(0,1fr);overflow:hidden}
 aside{background:var(--card);border-inline-end:1px solid var(--line);overflow-y:auto;padding:12px 0}

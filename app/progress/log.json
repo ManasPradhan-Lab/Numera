@@ -583,5 +583,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "PLT-08 Open API and webhooks (API1): API keys for other apps (read or read-write, shown once, revocable) work on every API address with the same checks as the screens; webhooks send signed events when invoices, vouchers, customers, items or orders are saved, queued with the change itself and retried; private network addresses refused; API reference on the screen. 2 new tests: 272 of 272 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "PLT-10 Regional languages: invoices print with labels in English plus Hindi, Marathi, Gujarati, Tamil, Bengali, Telugu or Kannada (from the customer's new Language field, changeable on the print toolbar); the top menu, side panel and screen search switch to Hindi with the हि / EN button. Wording needs a native-speaker check. 3 new tests: 275 of 275 pass."
  }
 ]

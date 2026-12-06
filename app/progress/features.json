@@ -2994,7 +2994,24 @@
    "name": "Regional languages",
    "desc": "Screens and invoices in Hindi and regional languages",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ledger.contact.language"
+    ],
+    "api": [
+     "PUT /api/ledgers/:id"
+    ],
+    "screen": [
+     "invoiceprint",
+     "ledgers",
+     "shell"
+    ],
+    "tests": [
+     "lang.print",
+     "lang.menu",
+     "lang.ledger"
+    ]
+   }
   },
   {
    "id": "PLT-11",
