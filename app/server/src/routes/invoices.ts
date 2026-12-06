@@ -4,6 +4,7 @@ import type pg from 'pg';
 import { moveStock } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
+import { approvalRule, requestApproval } from './approvals.ts';
 import { salesmanOf } from './salesmen.ts';
 import { checkNegative } from './stock.ts';
 import { belowListCheck } from './prices.ts';
@@ -219,8 +220,12 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
         if (dupe) throw new Bad(`Bill ${b.ref_no} of ${r.party.name} is already entered (${dupe.number})`, 409);
       }
       const t = await voucherType(cl, c, kind);
+      // PLT-03: a purchase bill or a discounted sale may need approval: it is kept as optional (outside the books) until approved.
+      let hold: any = null; const maxDisc = Math.max(0, ...r.lines.map((l: any) => Number(l.disc) || 0));
+      if (!old) hold = kind === 'purchase' ? await approvalRule(cl, c, 'purchase', r.totals.total) : kind === 'sales' && maxDisc > 0 ? await approvalRule(cl, c, 'sales_discount', r.totals.total, maxDisc) : null;
+      const stillHeld = !!old && !!(await cl.query(`select 1 from approval_request where doc_id = $1 and status = 'pending'`, [old.id])).rowCount;
       // A changed invoice keeps its number; if receipts or payments were already set against it, the new total must still cover them.
-      const v = await saveVoucher(cl, req, c, t, { date: b.date, branch_id: b.branch_id || null, ref_no: kind === 'purchase' ? b.ref_no : (b.ref_no || null), ref_date: b.ref_date, narration: b.narration, status: 'posted', lines: r.acc }, old);
+      const v = await saveVoucher(cl, req, c, t, { date: b.date, branch_id: b.branch_id || null, ref_no: kind === 'purchase' ? b.ref_no : (b.ref_no || null), ref_date: b.ref_date, narration: b.narration, status: 'posted', is_optional: !!hold || stillHeld, lines: r.acc }, old);
       await cl.query('update voucher set place_of_supply = $2, doc = $3, party_ledger_id = $4, salesman_id = $5 where id = $1', [v.id, r.doc.pos, JSON.stringify(r.doc), r.party.id, (r.doc as any).salesman?.id || null]);
       await recordTds(cl, c, v.id, r.party.id, b.date, (r.doc as any).tds ?? null, 'tds'); await recordTds(cl, c, v.id, r.party.id, b.date, (r.doc as any).tcs ?? null, 'tcs');
       if (old) {
@@ -254,8 +259,10 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       await checkNegative(cl, c, touched, old && old.d < b.date ? old.d : b.date);
       if (old) await audit(cl, req, 'voucher', v.id, 'update', { number: old.number, date: old.d, total: old.doc?.totals?.total, party: old.party_ledger_id }, { number: v.number, date: b.date, total: r.totals.total, party: r.party.id });
       else await audit(cl, req, 'voucher', v.id, 'insert', null, { invoice: kind, number: v.number, total: r.totals.total });
+      if (hold) await requestApproval(cl, req, c, { doc_type: kind === 'purchase' ? 'purchase' : 'sales_discount', doc_table: 'voucher', doc_id: v.id, number: v.number, amount: r.totals.total, rule: hold,
+        reason: kind === 'purchase' ? `Purchase bill of ₹${r.totals.total}` : `Discount of ${maxDisc}% on a sale of ₹${r.totals.total}` });
       await cl.query('commit');
-      return { id: v.id, number: v.number, total: r.totals.total, warning };
+      return { id: v.id, number: v.number, total: r.totals.total, warning, ...(hold || stillHeld ? { approval: 'pending' } : {}) };
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
   };
   raiseInvoice = (req) => write(req, null);

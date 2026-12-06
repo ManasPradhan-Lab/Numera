@@ -1,5 +1,6 @@
 // QT01 Quotation, SO01 Sales order, DC01 Delivery challan, PO01 Purchase order (with approval), GN01 Goods receipt note.
 // None of these post to the books. A challan takes stock out and a GRN brings it in; the invoice or bill made from them posts later.
+import { approvalRule, requestApproval } from './approvals.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { moveStock } from '../lib/stockmove.ts';
@@ -185,6 +186,8 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
         const lim = Number((await cl.query(`select coalesce((select value #>> '{}' from company_setting where company_id = $1 and key = 'pur.po_approval_limit'), '0') v`, [c])).rows[0].v) || 0;
         if (lim > 0 && r.totals.total > lim) approval = 'pending';
       }
+      const hold = kind === 'purchase_order' || kind === 'sales_order' ? await approvalRule(cl, c, kind, r.totals.total) : null;
+      if (hold) approval = 'pending';
       const number = await nextNumber(cl, c, kind, b.date);
       const doc = { ...r.doc, kind, words: r.doc.words, terms: str(b.terms, 500) || null };
       const d = (await cl.query(`insert into trade_doc (company_id, kind, number, date, party_ledger_id, branch_id, ref_no, ref_date, due_date, approval, approved_by, approved_at, narration, doc, created_by)
@@ -205,6 +208,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
       }
       if (kind === 'delivery_challan' || kind === 'rejection_out') await checkNegative(cl, c, r.lines.filter((l: any) => l.godown).map((l: any) => ({ item_id: l.item.id, godown_id: l.godown })), b.date);
       await audit(cl, req, 'trade_doc', d.id, 'insert', null, { kind, number, total: r.totals.total, approval });
+      if (hold) await requestApproval(cl, req, c, { doc_type: kind, doc_table: 'trade_doc', doc_id: d.id, number, amount: r.totals.total, rule: hold, reason: `${kind === 'purchase_order' ? 'Purchase' : 'Sales'} order of ₹${r.totals.total}` });
       await cl.query('commit');
       return { id: d.id, number, total: r.totals.total, approval, warning: warn };
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
@@ -217,6 +221,8 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
     if (d.status !== 'open') throw new Bad(`${d.number} is ${d.status}`, 409);
     await db.query(`update trade_doc set approval = 'approved', approved_by = $2, approved_at = now() where id = $1`, [d.id, req.user.id]);
     await audit(db, req, 'trade_doc', d.id, 'approve', { approval: 'pending' }, { approval: 'approved' });
+    await db.query(`update approval_request set status = 'approved', decided_at = now(), steps = steps || $2::jsonb where doc_id = $1 and status = 'pending'`,
+      [d.id, JSON.stringify([{ user_id: req.user.id, name: null, decision: 'approve', note: 'Approved on the order', at: new Date().toISOString() }])]);
     return { ok: true };
   }));
 

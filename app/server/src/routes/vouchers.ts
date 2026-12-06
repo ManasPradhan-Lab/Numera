@@ -1,5 +1,6 @@
 // Vouchers: contra, payment, receipt, journal, sales, purchase, credit/debit note, reversing journal, memo.
 // Rules checked here give clear messages; the database also refuses unbalanced posted vouchers and locked dates.
+import { approvalRule, requestApproval } from './approvals.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { landedUsing } from './landed.ts';
@@ -264,9 +265,14 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
 
   app.post('/api/vouchers', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const t = await typeOf(c, req.body?.type);
-    const v = await tx(cl => saveVoucher(cl, req, c, t, req.body, null));
+    // PLT-03: a payment may need approval: kept as optional (outside the books) until approved.
+    const amount = Math.round((Array.isArray(req.body?.lines) ? req.body.lines : []).reduce((a: number, l: any) => a + (Number(l?.dr) || 0), 0) * 100) / 100;
+    const hold = t.base_type === 'payment' && req.body?.status !== 'draft' && !req.body?.is_optional ? await approvalRule(db, c, 'payment', amount) : null;
+    const v = await tx(async cl => { const v = await saveVoucher(cl, req, c, t, hold ? { ...req.body, is_optional: true } : req.body, null);
+      if (hold) await requestApproval(cl, req, c, { doc_type: 'payment', doc_table: 'voucher', doc_id: v.id, number: v.number, amount, rule: hold, reason: `Payment of ₹${amount}` });
+      return v; });
     await audit(db, req, 'voucher', v.id, 'insert', null, { number: v.number, date: req.body.date, type: t.base_type, status: v.status });
-    return full(c, v.id);
+    return { ...(await full(c, v.id)), ...(hold ? { approval: 'pending' } : {}) };
   }));
 
   app.put('/api/vouchers/:id', h(async (req) => {
@@ -277,7 +283,8 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     const before = await full(c, old.id);
     const t = await typeOf(c, req.body?.type ?? old.voucher_type_id);
     if (old.number && t.id !== old.voucher_type_id) throw new Bad('The type of a numbered voucher cannot be changed; cancel it and enter a new one', 409);
-    const v = await tx(cl => saveVoucher(cl, req, c, t, req.body, old));
+    const held = !!(await db.query(`select 1 from approval_request where doc_id = $1 and status = 'pending'`, [old.id])).rowCount;
+    const v = await tx(cl => saveVoucher(cl, req, c, t, held ? { ...req.body, is_optional: true } : req.body, old));
     const after = await full(c, v.id);
     await audit(db, req, 'voucher', v.id, 'update', before, after);
     return after;
@@ -289,7 +296,10 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     const cur = await full(c, old.id);
     const t = await typeOf(c, old.voucher_type_id);
     const lines = cur.lines.map((l: any) => ({ ...l, bills: l.bills.map((b: any) => ({ ...b, bill_name: b.bill_name === 'Draft' ? '' : b.bill_name })) }));
-    await tx(cl => saveVoucher(cl, req, c, t, { ...cur, status: 'posted', lines }, old));
+    const amount = Math.round(lines.reduce((a: number, l: any) => a + (Number(l.dr) || 0), 0) * 100) / 100;
+    const hold = t.base_type === 'payment' && !cur.is_optional ? await approvalRule(db, c, 'payment', amount) : null;
+    await tx(async cl => { const v = await saveVoucher(cl, req, c, t, { ...cur, status: 'posted', lines, ...(hold ? { is_optional: true } : {}) }, old);
+      if (hold) await requestApproval(cl, req, c, { doc_type: 'payment', doc_table: 'voucher', doc_id: v.id, number: v.number, amount, rule: hold, reason: `Payment of ₹${amount}` }); });
     await audit(db, req, 'voucher', old.id, 'post', { status: 'draft' }, { status: 'posted' });
     return full(c, old.id);
   }));

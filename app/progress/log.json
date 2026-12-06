@@ -468,5 +468,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "POS (POS-01 to 04): counter billing screen with barcode / code / name search, cash with change, UPI and card split, credit to a named customer; every bill is a sales invoice plus receipts. Shifts with opening cash, paid in / out, X and Z reports, closing count by notes and coins with shortage booked to Cash Short and Excess. Offline: catalogue kept in the browser and bills queued and sent once when back online. 1 new test: 214 of 214 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Approval workflows (PLT-03): rules by entry type (purchase/sales order, purchase bill, payment, discounted sale), amount or discount, approver role or person and 1 to 3 approvers. Held vouchers stay outside the books (optional) until approved; held orders cannot be received or billed; rejection cancels with the reason; no self-approval; approvers see waiting entries in the alerts bell. New screens AQ01, AQR1. 3 new tests: 217 of 217 pass; all screens open; demo books tie."
  }
 ]

@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T12:58:19Z",
+ "updatedAt": "2026-12-06T13:06:54Z",
  "steps": [
   {
-   "text": "POS counter billing, barcode, day-end, offline (POS-01 to 04)",
+   "text": "Approval workflows (PLT-03)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: approval workflows (PLT-03), custom fields (PLT-06), inventory-only mode (INV-14)",
+   "text": "Next: custom fields (PLT-06), inventory-only mode (INV-14)",
    "state": "todo"
   }
  ]

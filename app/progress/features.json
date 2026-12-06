@@ -2580,7 +2580,23 @@
    "name": "Approval workflows",
    "desc": "Approve orders, bills, discounts and payments",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "approval_rule",
+     "approval_request"
+    ],
+    "api": [
+     "POST /api/approval-rules",
+     "GET /api/approvals",
+     "POST /api/approvals/:id/decide"
+    ],
+    "screen": [
+     "approvals"
+    ],
+    "tests": [
+     "approvals"
+    ]
+   }
   },
   {
    "id": "PLT-04",

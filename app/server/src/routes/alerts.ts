@@ -54,6 +54,10 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     if (fu.late) add({ code: 'crm_followup_late', level: 'warn', area: 'Sales', title: `${fu.late} lead follow-up${fu.late > 1 ? 's' : ''} missed`, detail: 'Call or visit them, or set a new date', count: fu.late, go: 'LE01' });
     if (fu.today) add({ code: 'crm_followup_today', level: 'info', area: 'Sales', title: `${fu.today} lead follow-up${fu.today > 1 ? 's' : ''} today`, detail: 'See Leads', count: fu.today, go: 'LE01' });
 
+    // PLT-03: entries waiting for this user's approval.
+    const ap = await get('/api/approvals/mine');
+    if (ap?.length) add({ code: 'approvals_waiting', level: 'warn', area: 'Approvals', title: `${ap.length} entr${ap.length > 1 ? 'ies' : 'y'} waiting for your approval`, detail: ap.slice(0, 3).map((x: any) => x.number).join(', '), count: ap.length, go: 'AQ01' });
+
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };
     const alerts = out.map(a => ({ ...a, snoozed_until: snoozed.get(a.code) || null })).sort((a, b) => order[a.level] - order[b.level]);
