@@ -2,7 +2,7 @@
  "task": "Phase 3: platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T18:25:00Z",
+ "updatedAt": "2026-12-06T18:40:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06",
@@ -25,7 +25,7 @@
    "state": "done"
   },
   {
-   "text": "Regional languages, consolidation, CA access, add-ons (PLT-10/11/13/19)",
+   "text": "Regional languages (PLT-10) done; consolidation, CA access, add-ons (PLT-11/13/19) next",
    "state": "doing"
   },
   {

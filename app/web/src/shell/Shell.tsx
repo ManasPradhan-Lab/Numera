@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MODULES, CODES, hashFor, moduleFeatures, type Item } from '../lib/menu';
 import { Icon } from '../lib/icons';
+import { tr, both, uiLang, setUiLang } from '../lib/uilang';
 import { api, onLive, snapshot } from '../lib/api';
 import { send } from '../lib/ui';
 import { openLedger } from '../screens/ledgerreport';
@@ -25,6 +26,8 @@ export type Me = { name: string; email: string; role: string | null } | null;
 export function Shell({ route, screens, me, onSignOut }: { route: { screen: string; tab?: string }; screens: Record<string, (c: Ctx) => ReactNode>; me?: Me; onSignOut?: () => void }) {
   const current = useMemo(() => Object.values(CODES).find(c => c.screen === route.screen && (!route.tab || c.tab === route.tab)) || CODES.HOME, [route]);
   const [mod, setMod] = useState(current.module);
+  const [lng, setLng] = useState(uiLang()); // PLT-10: menu language
+  const flipLang = () => { const n = lng === 'hi' ? 'en' : 'hi'; setUiLang(n); setLng(n); };
   const [dd, setDd] = useState<{ m: string; left: number; top: number } | null>(null);
   const [q, setQ] = useState(''); const [k, setK] = useState(0);
   const [msg, setMsg] = useState(''); const [menuOpen, setMenuOpen] = useState(false);
@@ -71,7 +74,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     return () => { clearInterval(t); off(); removeEventListener('keydown', key); offKeys(); };
   }, []);
 
-  const menuHits = q.trim() ? Object.values(CODES).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || c.title.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
+  const menuHits = q.trim() ? Object.values(CODES).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || both(c.title).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
   // PLT-15: records from the books as well as screens, after a short pause in typing.
   const [found, setFound] = useState<any>(null); const sTimer = useRef<number>(0);
   useEffect(() => { clearTimeout(sTimer.current); const t = q.trim(); if (!me || t.length < 2 || CODES[t.toUpperCase()]) { setFound(null); return; }
@@ -80,7 +83,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const KIND: Record<string, string> = { quotation: 'Quotation', sales_order: 'Sales order', delivery_challan: 'Delivery challan', purchase_order: 'Purchase order', goods_receipt: 'Goods receipt', rejection_in: 'Rejection in', rejection_out: 'Rejection out' };
   type Hit = { key: string; code: string; title: string; sub?: string; group: string; run: () => void };
   const hits: Hit[] = [
-    ...menuHits.map(c => ({ key: 'm' + c.code, code: c.code, title: c.title, group: 'Screens', run: () => go(c.code) })),
+    ...menuHits.map(c => ({ key: 'm' + c.code, code: c.code, title: tr(c.title), group: 'Screens', run: () => go(c.code) })),
     ...(found?.ledgers || []).map((l: any) => ({ key: 'l' + l.id, code: 'LR01', title: l.name, sub: [l.grp, l.gstin || l.pan].filter(Boolean).join(' · '), group: 'Ledgers', run: () => openLedger(l.id, go) })),
     ...(found?.items || []).map((i: any) => ({ key: 'i' + i.id, code: 'IT01', title: i.name, sub: [i.code, i.hsn ? (i.is_service ? 'SAC ' : 'HSN ') + i.hsn : ''].filter(Boolean).join(' · '), group: 'Items', run: () => go('IT01') })),
     ...(found?.vouchers || []).map((v: any) => ({ key: 'v' + v.id, code: v.number, title: v.party || v.vtype, sub: `${v.vtype} · ${v.date.split('-').reverse().join('-')} · ₹${f2(v.total)}${v.ref_no ? ' · ' + v.ref_no : ''}${v.status === 'cancelled' ? ' · cancelled' : ''}`, group: 'Vouchers and invoices',
@@ -91,7 +94,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const pick = (x?: Hit) => { if (!x) return; setQ(''); setFound(null); qRef.current?.blur(); x.run(); };
   const openDd = (m: string, el: HTMLElement) => { const g = MODULES.find(x => x.name === m)!; if (!g.groups.length) { setDd(null); return; } const r = el.getBoundingClientRect(); setDd({ m, left: Math.min(r.left, innerWidth - 250), top: r.bottom }); };
   // BUG-09: the top menu by keyboard. Arrow Down opens a module's list, Up/Down walk it, Left/Right move to the next module, Esc closes.
-  const modBtn = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('.top .mods button')].find(b => b.textContent === name);
+  const modBtn = (name: string) => document.querySelector<HTMLButtonElement>(`.top .mods button[data-mod="${name}"]`);
   const ddFirst = () => window.setTimeout(() => document.querySelector<HTMLButtonElement>('.dd.o button:not([disabled])')?.focus(), 30);
   const modStep = (name: string, d: number) => { const i = MODULES.findIndex(x => x.name === name); const n = MODULES[(i + d + MODULES.length) % MODULES.length]; const b = modBtn(n.name); if (!b) return null; b.focus(); return { n: n.name, b }; };
   const modKey = (e: React.KeyboardEvent<HTMLButtonElement>, name: string) => {
@@ -107,7 +110,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     else if (e.key === 'Tab') setDd(null);
   };
   const built = (it: Item) => !!(it.screen && screens[it.screen]);
-  const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{it.title}<code>{it.code}</code></button>;
+  const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{tr(it.title)}<code>{it.code}</code></button>;
   const y = company ? +company.fy.slice(3, 7) : 0;
   const screen = screens[route.screen] || screens.home;
 
@@ -121,7 +124,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       <nav className="mods" onMouseLeave={() => { clearTimeout(hov.current); hov.current = window.setTimeout(() => setDd(null), 250); }}>
         {MODULES.map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
           onMouseEnter={e => { const el = e.currentTarget; clearTimeout(hov.current); hov.current = window.setTimeout(() => openDd(m.name, el), 180); }}
-          onClick={() => { setMod(m.name); setDd(null); }} onKeyDown={e => modKey(e, m.name)}>{m.name}</button></div>)}
+          data-mod={m.name} onClick={() => { setMod(m.name); setDd(null); }} onKeyDown={e => modKey(e, m.name)}>{tr(m.name)}</button></div>)}
       </nav>
       <span className="sp" />
       <div className="q"><Icon k="search" />
@@ -143,26 +146,26 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
           {(al?.alerts || []).map(a => <div key={a.code} className={'al-i ' + a.level + (a.snoozed_until ? ' off' : '')}><div><b>{a.title}</b><small>{a.area} · {a.detail}</small></div>
             <div className="al-a"><button className="btn t" onClick={() => { setAlOpen(false); go(a.go); }}>Open</button>
               {a.level !== 'info' && (a.snoozed_until ? <button className="btn t" onClick={() => snooze(a.code, 0)}>Show again</button> : <button className="btn t" onClick={() => snooze(a.code, 1)}>Later today</button>)}</div></div>)}
-          {!al && <p className="note">Alerts are not available.</p>}</div>}<button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
+          {!al && <p className="note">Alerts are not available.</p>}</div>}<button className="lng" title={lng === 'hi' ? 'Menus in English' : 'मेनू हिन्दी में (Menus in Hindi)'} aria-label="Menu language" onClick={flipLang}>{lng === 'hi' ? 'EN' : 'हि'}</button><button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
     </div>
     <div className={'dd' + (dd ? ' o' : '')} style={dd ? { left: dd.left, top: dd.top } : undefined} onKeyDown={ddKey}
       onMouseEnter={() => clearTimeout(hov.current)} onMouseLeave={() => { hov.current = window.setTimeout(() => setDd(null), 250); }}>
-      {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{g.name}</div>{g.items.map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{it.title}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
+      {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{tr(g.name)}</div>{g.items.map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{tr(it.title)}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
     </div>
     <div className={'wrap' + (menuOpen ? ' m' : '')} onClick={() => { setDd(null); setCoOpen(false); }}>
       <aside>{mod === 'Home' ? <>
         <h3>Home</h3>
-        <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />Dashboard</button>
+        <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />{tr('Dashboard')}</button>
         {sideItem(CODES.BP01)}
         <h6>Favourites</h6>{['BP01', 'LD01', 'GR01', 'CC01', 'CO01'].map(c => sideItem(CODES[c]))}
         {recent.length > 0 && <><h6>Recently Opened</h6>{recent.map(c => sideItem(CODES[c]))}</>}
         <div className="sep" /><h6>Modules <small className="note">· % built</small></h6>
         {MODULES.slice(1).map(m => { const v = pct[m.name];
           return <button key={m.name} className="si" onClick={() => setMod(m.name)} title={v ? `${m.name}: ${v.all}% built (${v.n} features) · Phase 1: ${v.p1}%` : m.name}>
-            <Icon k="list" />{m.name}{v && <span className="mp"><span className="meter"><span style={{ width: v.all + '%' }} /></span><em>{v.all}%</em></span>}</button>; })}
+            <Icon k="list" />{tr(m.name)}{v && <span className="mp"><span className="meter"><span style={{ width: v.all + '%' }} /></span><em>{v.all}%</em></span>}</button>; })}
       </> : <>
-        <h3>{mod}{pct[mod] && <small className="note"> · {pct[mod].all}% built</small>}</h3>
-        {MODULES.find(x => x.name === mod)!.groups.map(g => <div key={g.name}><h6>{g.name}</h6>{g.items.map(sideItem)}</div>)}
+        <h3>{tr(mod)}{pct[mod] && <small className="note"> · {pct[mod].all}% built</small>}</h3>
+        {MODULES.find(x => x.name === mod)!.groups.map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.map(sideItem)}</div>)}
         <div className="sep" /><button className="si" onClick={() => setMod('Home')}><Icon k="home" />Back to Home</button>
       </>}</aside>
       <main key={route.screen + (route.tab || '')}>{screen({ tab: route.tab, company, toast, go })}</main>
