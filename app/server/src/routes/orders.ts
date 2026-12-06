@@ -177,6 +177,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
         if (s) { l.uqc = s.uqc; if (l.rate == null || l.rate === '') l.rate = s.rate; if (l.discount_pct == null || l.discount_pct === '') l.discount_pct = s.discount_pct; if (!l.godown_id) l.godown_id = s.godown_id; }
       }
       const r = await computeInvoice(cl, c, K.side, { ...b, lines: raw, ref_no: b.ref_no || '-' });
+      if (r.party.currency) throw new Bad(`${r.party.name} is kept in ${r.party.currency}; quotations and orders in a foreign currency come later. Raise the sales invoice directly`);
       const links = await checkLinks(cl, c, kind, r.party.id, raw);
       if (REJECTION.has(kind)) {
         const src = kind === 'rejection_in' ? 'delivery challan' : 'goods receipt note';

@@ -45,7 +45,15 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   if (!party) throw new Bad(kind === 'sales' ? 'Choose the customer' : 'Choose the supplier');
   const isCash = party.codes.includes('cash') || party.codes.includes('bank');
   if (!isCash && !party.codes.includes(kind === 'sales' ? 'sd' : 'sc') && !party.codes.includes(kind === 'sales' ? 'sc' : 'sd')) throw new Bad(`${party.name} is not a customer, supplier, cash or bank ledger`);
-  if (party.currency) throw new Bad(`${party.name} is kept in ${party.currency}; foreign-currency invoices come later. Use a voucher for now`);
+  // GAP-01: a sales invoice to a customer kept in a foreign currency. Rates and charges are entered in that currency; the books,
+  // stock and GST returns get rupees at the invoice's exchange rate (Rule 34: the RBI reference / customs notified rate the user picks).
+  let fxRate = 0; const cur: string | null = party.currency;
+  if (cur) {
+    if (kind !== 'sales') throw new Bad(`${party.name} is kept in ${cur}; bills in a foreign currency come later. Book the import by journal for now`);
+    fxRate = Number(b?.fx_rate) || Number((await db.query('select fx_rate_on($1, $2, $3::date)::float r', [c, cur, b.date])).rows[0]?.r) || 0;
+    if (!(fxRate > 0) || fxRate > 100000) throw new Bad(`Give the exchange rate: rupees for 1 ${cur} (Currencies and Rates, FX01)`);
+  }
+  const toInr = (n: number) => cur ? n * fxRate : n;
   const us = await supplier(db, c, b?.branch_id || null, b.date);
   const pos = str(b?.place_of_supply, 2) || (kind === 'sales' ? party.state_code : us.state) || us.state;
   if (!(await db.query('select 1 from state where code = $1', [pos])).rowCount) throw new Bad('Choose the place of supply (state)');
@@ -81,12 +89,13 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     // Reverse charge: the buyer pays the tax whoever the supplier is (registered or not); a registered buyer only.
     const rcm = kind === 'purchase' && !!it.rcm && us.regType !== 'unregistered';
     const gst = noTax && !rcm ? 0 : tax.gst, cessR = noTax && !rcm ? 0 : tax.cess || 0;
-    const taxable = r2(qty * rate * (1 - disc / 100));
+    const fxTaxable = cur ? r2(qty * rate * (1 - disc / 100)) : null;
+    const taxable = r2(toInr(qty * rate * (1 - disc / 100)));
     const half = r2(taxable * gst / 200);
     const godown = it.is_service ? null : (l.godown_id || godownDefault);
     if (godown && l.godown_id && !(await db.query('select 1 from godown where id = $1 and company_id = $2', [godown, c])).rowCount) throw new Bad(`Line ${i + 1}: choose a godown of this company`);
     // Zero-rated under LUT: no tax charged, but the rate that would apply is kept (GSTR-1 reports exports and SEZ supplies by rate).
-    lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: exportLut || (comp && kind === 'sales') ? tax.gst : gst,
+    lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate: cur ? Math.round(rate * fxRate * 10000) / 10000 : rate, disc, taxable, ...(cur ? { fx_rate_each: rate, fx_taxable: fxTaxable } : {}), gst_rate: exportLut || (comp && kind === 'sales') ? tax.gst : gst,
       cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * gst / 100), cess: r2(taxable * cessR / 100),
       // Section 17(5): no credit; the tax becomes part of the cost.
       itc: kind === 'purchase' && (comp || it.itc_type === 'blocked') ? 'blocked' : 'eligible', rcm });
@@ -101,8 +110,8 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     const amt = Number(x.amount); if (!(amt > 0) || !Number.isFinite(amt)) throw new Bad(`Charge ${i + 1}: enter the amount of ${led.name}`);
     const given = x.gst_rate === '' || x.gst_rate == null ? null : Number(x.gst_rate);
     if (given != null && !(given >= 0 && given <= 40)) throw new Bad(`${led.name}: GST rate must be from 0 to 40%`);
-    const rate = noTax ? 0 : given ?? principal.gst_rate; const taxable = r2(amt); const half = r2(taxable * rate / 200);
-    charges.push({ ledger_id: led.id, name: led.name, taxable, gst_rate: exportLut ? given ?? principal.gst_rate : rate, hsn: principal.hsn, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * rate / 100), cess: 0,
+    const rate = noTax ? 0 : given ?? principal.gst_rate; const taxable = r2(toInr(amt)); const half = r2(taxable * rate / 200);
+    charges.push({ ledger_id: led.id, name: led.name, taxable, ...(cur ? { fx_amount: r2(amt) } : {}), gst_rate: exportLut ? given ?? principal.gst_rate : rate, hsn: principal.hsn, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * rate / 100), cess: 0,
       to_stock: kind === 'purchase' && !!x.to_stock, by: x.by === 'qty' ? 'qty' : 'value' });
   }
   const S0 = kind === 'sales';
@@ -114,7 +123,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const rcm = { cgst: rc('cgst'), sgst: rc('sgst'), igst: rc('igst'), cess: rc('cess') }; const rcmTax = r2(rcm.cgst + rcm.sgst + rcm.igst + rcm.cess);
   // The supplier's bill leaves out reverse-charge tax: the buyer pays it to the government.
   const exact = r2(t.taxable + t.cgst + t.sgst + t.igst + t.cess - rcmTax);
-  const total = b?.no_round ? exact : Math.round(exact), round = r2(total - exact);
+  const total = b?.no_round || cur ? exact : Math.round(exact), round = r2(total - exact);
 
   // Accounting lines. Sales: party Dr, income and output tax Cr. Purchase: purchase and input tax Dr, party Cr.
   const S = kind === 'sales';
@@ -129,14 +138,21 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     const nat = str(b?.tds, 30) || party.tds_section;
     if (nat) tds = await tdsFor(db, c, { kind: 'tds', party_id: party.id, nature: nat, amount: t.taxable, date: b.date, excludeVoucher: b?._old_id });
   }
-  if (!isCash && S && b?.tcs !== 'none') {
+  if (!isCash && S && !cur && b?.tcs !== 'none') {
     const nat = str(b?.tcs, 30) || party.tcs_code;
     if (nat) tcs = await tdsFor(db, c, { kind: 'tcs', party_id: party.id, nature: nat, amount: total, date: b.date, excludeVoucher: b?._old_id });
   }
   const net = r2(total - (tds?.tax || 0) + (tcs?.tax || 0));
+  // Foreign currency: the customer owes the value of the goods and charges in its currency. IGST paid on an export (not under LUT)
+  // is not charged to the buyer: it waits as a refund due from the government (IGST Act s.16(3)(b)).
+  const fxTotal = cur ? r2(lines.reduce((a: number, l: any) => a + l.fx_taxable, 0) + charges.reduce((a: number, x: any) => a + x.fx_amount, 0)) : 0;
+  const partyInr = cur ? r2(fxTotal * fxRate) : net;
+  const fxTax = cur ? r2(t.cgst + t.sgst + t.igst + t.cess) : 0;
   const acc: any[] = [
-    { ledger_id: party.id, ...side(net, S), bills: party.is_bill_wise ? [{ ref_type: 'new', bill_name: S ? '' : str(b.ref_no, 40), due_date: due, amount: net }] : [] },
-    { ledger_id: main, ...side(r2(t.taxable - charges.reduce((a, x) => a + x.taxable, 0) + blockedTax), !S) },
+    { ledger_id: party.id, ...side(partyInr, S), ...(cur ? { fx: { currency: cur, amount: fxTotal, rate: fxRate } } : {}),
+      bills: party.is_bill_wise ? [{ ref_type: 'new', bill_name: S ? '' : str(b.ref_no, 40), due_date: due, amount: cur ? fxTotal : net }] : [] },
+    ...(fxTax ? [{ ledger_id: await sysLedger(db, c, 'igst_refund', 'IGST Refund Due (Exports)', 'la'), dr: fxTax }] : []),
+    { ledger_id: main, ...side(r2(t.taxable - charges.reduce((a, x) => a + x.taxable, 0) + blockedTax + (cur ? partyInr - r2(t.taxable) : 0)), !S) },
     ...charges.map(x => ({ ledger_id: x.ledger_id, ...side(x.taxable, !S) })),
   ];
   const cr = { cgst: r2(t.cgst - blocked.cgst), sgst: r2(t.sgst - blocked.sgst), igst: r2(t.igst - blocked.igst), cess: r2(t.cess - blocked.cess) };
@@ -148,7 +164,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   if (round) acc.push({ ledger_id: (await db.query(`select id from ledger where company_id = $1 and system_code = 'round_off'`, [c])).rows[0].id, ...side(Math.abs(round), S ? round < 0 : round > 0) });
   if (tds?.tax) acc.push({ ledger_id: await sysLedger(db, c, 'tds_pay', 'TDS Payable'), cr: tds.tax });
   if (tcs?.tax) acc.push({ ledger_id: await sysLedger(db, c, 'tcs_pay', 'TCS Payable'), cr: tcs.tax });
-  const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
+  const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us, ...(cur ? { fx: { currency: cur, rate: fxRate, total: fxTotal, inr: partyInr, igst_refund: fxTax } } : {}),
     party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, city: party.contact?.city || null, pin: party.contact?.pin || null, phone: party.contact?.phone || null, email: party.contact?.email || null },
     totals: { ...t, exact, round, total, ...(tds?.tax || tcs?.tax ? { net } : {}) }, ...(tds ? { tds } : {}), ...(tcs ? { tcs } : {}), ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), ...(rcmTax ? { rcm: { ...rcm, total: rcmTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
   // SAL-12: the salesman chosen, else the customer's (its own, or its beat's).
