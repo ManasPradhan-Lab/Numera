@@ -15,7 +15,7 @@ export const MODULES: Module[] = [
     { name: 'Masters', items: [i('CU01', 'Customers'), i('SM01', 'Salesmen and Beats', 'salesmen'), i('PL02', 'Price Lists', 'pricelists'), i('SC01', 'Schemes', 'schemes')] },
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
   { name: 'Purchase', groups: [
-    { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn'), i('ROU1', 'Rejection Out', 'rejectionout'), i('LC01', 'Landed Cost', 'landedcost')] },
+    { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn'), i('ROU1', 'Rejection Out', 'rejectionout'), i('LC01', 'Landed Cost', 'landedcost'), i('BE01', 'Bill of Entry', 'billofentry')] },
     { name: 'Masters', items: [i('VE01', 'Vendors')] },
     { name: 'Checks', items: [i('SS01', 'Supplier Scores', 'supplierscores')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },

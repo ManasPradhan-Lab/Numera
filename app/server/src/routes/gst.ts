@@ -1,6 +1,7 @@
 // GST-01 GSTR-1: outward supplies of one GSTIN for a month (or any period), built from sales invoices, credit notes and delivery challans as issued.
 // Tables: 4A B2B (with 6B SEZ and 6C deemed exports), 5 B2C large, 6A exports, 7 B2C others, 8 nil rated, 9B credit notes, 12 HSN (B2B and B2C), 13 documents issued.
 import type { FastifyInstance } from 'fastify';
+import { boeItc } from './billofentry.ts';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, h } from './common.ts';
 import { setting } from './settings.ts';
@@ -208,6 +209,9 @@ export async function gstr3b(db: Db, c: string, q: any) {
     if (free) t5.comp_nil[v.doc.intra ? 'intra' : 'inter'] = r2(t5.comp_nil[v.doc.intra ? 'intra' : 'inter'] + sign * free);
     bills.push({ number: v.number, ref_no: v.ref_no, date: v.date, party: party.name, gstin: party.gstin, kind: sign < 0 ? 'Debit note' : 'Bill', ...Object.fromEntries(HEADS.map(([k]) => [k, r2(sign * (tax as any)[k])])) });
   }
+  // PUR-05: IGST and cess paid to customs on bills of entry are the credit on imported goods.
+  const be = await boeItc(db, c, p.from, p.to);
+  if (be.n) { itc.impg.iamt = r2(itc.impg.iamt + be.igst); itc.impg.csamt = r2(itc.impg.csamt + be.cess); }
   Object.assign(t31[3], rcmIn);
   const availed = four(); for (const b of Object.values(itc)) for (const [k] of HEADS) (availed as any)[k] = r2((availed as any)[k] + b[k]);
   const net: any = four(); for (const [k] of HEADS) net[k] = r2((availed as any)[k] - blocked[k]);

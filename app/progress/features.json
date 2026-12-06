@@ -1010,7 +1010,24 @@
    "name": "Import bill of entry",
    "desc": "Record imports with customs duty and IGST",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "bill_of_entry"
+    ],
+    "api": [
+     "GET /api/bills-of-entry",
+     "GET /api/bills-of-entry/purchases",
+     "POST /api/bills-of-entry/preview",
+     "POST /api/bills-of-entry",
+     "POST /api/bills-of-entry/:id/cancel"
+    ],
+    "screen": [
+     "billofentry"
+    ],
+    "tests": [
+     "billofentry"
+    ]
+   }
   },
   {
    "id": "PUR-06",
