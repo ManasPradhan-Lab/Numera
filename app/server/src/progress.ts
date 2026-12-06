@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type pg from 'pg';
 
-export const ROOT = join(import.meta.dirname, '..', '..');
+export const ROOT = process.env.NUMERA_ROOT || join(import.meta.dirname, '..', '..');
 const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 type Evidence = { db?: string[]; api?: string[]; screen?: string[]; tests?: string[] };

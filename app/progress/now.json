@@ -2,19 +2,19 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T14:54:46Z",
+ "updatedAt": "2026-12-06T15:14:31Z",
  "steps": [
   {
-   "text": "AI helpers: bill scanning, trusted suppliers, invoice by voice, paper books, Ask Your Books (AI-01/02/03/04/14/15/19)",
+   "text": "AI helpers (AI-01/02/03/04/14/15/19)",
    "state": "done"
   },
   {
-   "text": "Progress page, GitHub, your folder",
-   "state": "doing"
+   "text": "Desktop edition: local data, office server, optional cloud copy (EDN-03/04/05)",
+   "state": "done"
   },
   {
-   "text": "Next: desktop edition with local data (EDN-03), office LAN (EDN-04), optional cloud sync (EDN-05)",
-   "state": "todo"
+   "text": "Windows and Mac installers built on GitHub",
+   "state": "doing"
   }
  ]
 }

@@ -16,7 +16,8 @@
     "test": "node --import tsx --test --test-reporter=./scripts/test-reporter.mjs tests/*.test.ts",
     "progress": "tsx scripts/progress.ts",
     "progress:snapshot": "vite build --mode snapshot && tsx scripts/progress.ts --snapshot",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json",
+    "desktop": "tsx server/src/desktop.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -42,6 +43,7 @@
     "@signpdf/signer-p12": "^4.1.0",
     "@signpdf/signpdf": "^4.1.0",
     "dotenv": "^16.4.7",
+    "embedded-postgres": "^16.16.0-beta.19",
     "exceljs": "^4.4.0",
     "fastify": "^5.12.8",
     "node-forge": "^1.4.4",

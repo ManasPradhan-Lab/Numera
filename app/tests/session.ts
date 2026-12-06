@@ -3,8 +3,8 @@ import pg from 'pg';
 import { randomBytes, createHash } from 'node:crypto';
 import { buildApp } from '../server/src/app.ts';
 
-export async function signedIn(role = 'accountant', constitution = 'pvt_ltd', booksFrom = '2026-04-01') {
-  const { app } = buildApp(); await app.ready();
+export async function signedIn(role = 'accountant', constitution = 'pvt_ltd', booksFrom = '2026-04-01', appOpts: Parameters<typeof buildApp>[0] = {}) {
+  const { app } = buildApp(appOpts); await app.ready();
   const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
   const tenant = (await db.query(`insert into tenant (name) values ('api test') returning id`)).rows[0].id;
   const user = (await db.query(`insert into app_user (tenant_id, email, name) values ($1,$2,'Api Tester') returning id`, [tenant, `api${Date.now()}${Math.random()}@numera.test`])).rows[0].id;

@@ -10,7 +10,7 @@ type TableInfo = { name: string; scope: string; params: 'c'; cols: string[]; ski
 export const FORMAT = 'numera-company-backup';
 export const VERSION = 1;
 /** Rows that are not the company's data: sessions, and the backups themselves. */
-const EXCLUDE = new Set(['app_session', 'company_backup']);
+const EXCLUDE = new Set(['app_session', 'company_backup', 'sync_key', 'sync_snapshot', 'ai_usage']);
 /** Inserted last: the lock date would otherwise refuse the vouchers it locks. */
 const LAST = ['company_setting'];
 
@@ -63,7 +63,9 @@ export async function makeBackup(db: Db, companyId: string) {
     if (r.length) { data[t.name] = r; rows += r.length; }
   }
   const mig = (await db.query('select max(name) m from schema_migrations').catch(() => ({ rows: [{ m: null }] }))).rows[0].m;
-  const doc = { format: FORMAT, version: VERSION, schema: mig, made_at: new Date().toISOString(), tenant_id: co.tenant_id, company: co, rows, data };
+  // The account's users (id, email, name only) so a copy can be put back in another account (EDN-05 restore on a new computer).
+  const users = (await db.query('select id, email, name from app_user where tenant_id = $1', [co.tenant_id])).rows;
+  const doc = { format: FORMAT, version: VERSION, schema: mig, made_at: new Date().toISOString(), tenant_id: co.tenant_id, company: co, users, rows, data };
   const buf = gzipSync(Buffer.from(JSON.stringify(doc)), { level: 6 });
   return { buf, rows, company: co.name };
 }
@@ -79,11 +81,14 @@ export function readBackup(buf: Buffer) {
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
 /** Puts a backup back as a new company in the same account. Every id is replaced, so it sits beside the original. */
-export async function restoreAsCopy(cl: pg.PoolClient, doc: any, tenantId: string, name: string, userId: string) {
-  if (doc.tenant_id !== tenantId) throw new Error('This backup is from another Numera account');
+export async function restoreAsCopy(cl: pg.PoolClient, doc: any, tenantId: string, name: string, userId: string, o: { otherAccount?: boolean } = {}) {
+  if (doc.tenant_id !== tenantId && !o.otherAccount) throw new Error('This backup is from another Numera account');
+  if (doc.tenant_id !== tenantId && !Array.isArray(doc.users)) throw new Error('This backup is too old to be put back in another account');
   const tables = await companyTables(cl);
   // Every id of a row in the backup gets a new id; ids of users and reference data stay as they are.
   const map = new Map<string, string>([[doc.company.id, randomUUID()]]);
+  // From another account: that account becomes this one, and its users become the person restoring.
+  if (doc.tenant_id !== tenantId) { map.set(doc.tenant_id, tenantId); for (const u of doc.users) map.set(u.id, userId); }
   for (const rows of Object.values(doc.data) as any[][]) for (const r of rows) if (typeof r.id === 'string' && /^[0-9a-f-]{36}$/.test(r.id)) map.set(r.id, randomUUID());
   const swap = (v: any) => JSON.parse(JSON.stringify(v).replace(UUID, m => map.get(m) ?? m));
   const users = new Set((await cl.query('select id from app_user where tenant_id = $1', [tenantId])).rows.map((r: any) => r.id));
@@ -94,7 +99,7 @@ export async function restoreAsCopy(cl: pg.PoolClient, doc: any, tenantId: strin
   for (const t of tables) {
     let rows: any[] = doc.data[t.name]; if (!rows?.length) continue;
     rows = swap(rows);
-    if (t.name === 'user_company') rows = rows.filter(r => users.has(r.user_id));
+    if (t.name === 'user_company') rows = rows.filter((r, i, a) => users.has(r.user_id) && a.findIndex(x => x.user_id === r.user_id && x.company_id === r.company_id) === i);
     // A table that refers to itself (groups under groups): parents first.
     for (const sc of t.self) {
       const ids = new Set(rows.map(r => r.id)); const done = new Set<string>(); const out: any[] = [];

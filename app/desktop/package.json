@@ -1,0 +1,101 @@
+{
+  "name": "numera-desktop",
+  "productName": "Numera",
+  "version": "0.1.0",
+  "description": "Numera desktop: accounting with the data on your own computer",
+  "author": "Numera",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "bundle": "node bundle.mjs",
+    "start": "npm run bundle && electron .",
+    "dist": "npm run bundle && electron-builder --publish never"
+  },
+  "dependencies": {
+    "embedded-postgres": "16.16.0-beta.19"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  },
+  "build": {
+    "appId": "in.numera.desktop",
+    "productName": "Numera",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "starting.html",
+      "app/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../db",
+        "to": "db",
+        "filter": [
+          "migrations/*.sql",
+          "seed/*.sql"
+        ]
+      },
+      {
+        "from": "../web/dist",
+        "to": "web/dist"
+      },
+      {
+        "from": "../progress",
+        "to": "progress",
+        "filter": [
+          "*.json"
+        ]
+      },
+      {
+        "from": "../docs/specs",
+        "to": "docs/specs"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Numera-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Numera"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.finance",
+      "artifactName": "Numera-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office"
+    },
+    "publish": null,
+    "asar": false
+  },
+  "repository": "https://github.com/ManasPradhan-Lab/Numera"
+}

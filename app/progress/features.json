@@ -3023,7 +3023,25 @@
    "name": "Desktop with local data",
    "desc": "Installed app, data on your own computer, works offline",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "schema_migrations"
+    ],
+    "api": [
+     "GET /api/first-run",
+     "POST /api/first-run",
+     "GET /api/desktop",
+     "PUT /api/desktop/ai-key"
+    ],
+    "screen": [
+     "desktop",
+     "login"
+    ],
+    "tests": [
+     "desktop: first run",
+     "desktop: this computer"
+    ]
+   }
   },
   {
    "id": "EDN-04",
@@ -3031,7 +3049,18 @@
    "name": "LAN multi-user on office server",
    "desc": "Several users on one office server",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "PUT /api/desktop/mode"
+    ],
+    "screen": [
+     "desktop"
+    ],
+    "tests": [
+     "desktop: office-network",
+     "desktop: this computer"
+    ]
+   }
   },
   {
    "id": "EDN-05",
@@ -3039,7 +3068,26 @@
    "name": "Optional cloud sync for desktop",
    "desc": "Sync desktop data to cloud only if turned on",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "sync_key",
+     "sync_snapshot"
+    ],
+    "api": [
+     "POST /api/sync/keys",
+     "POST /api/sync/upload",
+     "GET /api/sync/latest",
+     "PUT /api/desktop/sync",
+     "POST /api/desktop/sync/now",
+     "POST /api/desktop/sync/restore"
+    ],
+    "screen": [
+     "desktop"
+    ],
+    "tests": [
+     "desktop: cloud copy"
+    ]
+   }
   },
   {
    "id": "AI-01",
