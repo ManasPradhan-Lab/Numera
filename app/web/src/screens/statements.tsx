@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 import { useLoad, ddmmyyyy } from '../lib/ui';
 import { usePeriod, PeriodBar, inr, csv } from '../lib/report';
 import { openLedger } from './ledgerreport';
+import { openVoucher } from './voucher';
 import type { Ctx } from '../shell/Shell';
 
 type Head = { key: string; label: string; amount: number; ledgers: { id: string; name: string; group: string; amount: number }[]; section?: string; side?: string };
@@ -20,9 +21,22 @@ function Lines({ h, note, open, toggle, go, pv }: { h: Head; note: number; open:
   </>;
 }
 
+/** ACC-23 what-if: a switch to see the report as if the held (optional) entries were posted, and the list of those entries. */
+export function HeldSwitch({ on, set, n }: { on: boolean; set: (v: boolean) => void; n: number }) {
+  if (!n && !on) return null;
+  return <label className="chkl" style={{ alignSelf: 'center' }} title="Optional and held entries are not in the books; tick to see the figures as if they were posted"><input type="checkbox" checked={on} onChange={e => set(e.target.checked)} />What if the {n} held entr{n === 1 ? 'y were' : 'ies were'} posted</label>;
+}
+export function HeldList({ r, go, extra }: { r: any; go: (c: string) => void; extra?: React.ReactNode }) {
+  if (!r?.heldEntries?.length) return null;
+  return <div className={'cd' + (r.held ? ' whatif' : '')}><h2>{r.held ? 'What-if: these held entries are included above' : `${r.heldEntries.length} held entr${r.heldEntries.length === 1 ? 'y is' : 'ies are'} not included`}</h2>{extra}
+    <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>No.</th><th>Type</th><th>Party / narration</th><th className="num">Amount ₹</th></tr></thead><tbody>
+      {r.heldEntries.map((v: any) => <tr key={v.id} className="click" onClick={() => openVoucher(v.id, v.base_type, go)}><td>{ddmmyyyy(v.date)}</td><td className="code">{v.number}</td><td>{v.type}</td><td>{v.party || v.narration || ''}</td><td className="num">{inr(v.amount)}</td></tr>)}
+    </tbody></table></div><p className="note cd-pad">Held entries are optional vouchers and entries waiting for approval. Post or approve them to make them part of the books.</p></div>;
+}
+
 export function ProfitLoss({ go }: Ctx) {
-  const { p, setP, qs, ready } = usePeriod(); const [open, setOpen] = useState<Record<string, boolean>>({});
-  const { data: r, err } = useLoad<any>(ready ? `/api/reports/profit-loss?${qs}` : null);
+  const { p, setP, qs, ready } = usePeriod(); const [open, setOpen] = useState<Record<string, boolean>>({}); const [held, setHeld] = useState(false);
+  const { data: r, err } = useLoad<any>(ready ? `/api/reports/profit-loss?${qs}${held ? '&held=1' : ''}` : null);
   const H = (k: string): Head => r.heads.find((x: Head) => x.key === k);
   const pv = r?.previous; const P = (v: number | undefined) => <Pc pv={pv} v={v} />;
   let note = 0; const L = (k: string) => <Lines key={k} h={H(k)} note={++note} open={!!open[k]} toggle={() => setOpen({ ...open, [k]: !open[k] })} go={go} pv={pv} />;
@@ -30,7 +44,7 @@ export function ProfitLoss({ go }: Ctx) {
     ['Changes in inventories', '', r.stock.change, ...(pv ? [pv.stockChange] : [])], ['Profit for the period', '', r.profit, ...(pv ? [pv.profit] : [])]]);
   return <>
     <div className="path">Reports › Financial › <b>Profit and Loss</b></div>
-    <div className="ph"><div><h1>Statement of Profit and Loss</h1><p>{r ? `For the period ${ddmmyyyy(r.from)} to ${ddmmyyyy(r.to)} · Schedule III, Division I · amounts in ₹` : 'Loading…'}</p></div><PeriodBar p={p} setP={setP} onCsv={exp} /></div>
+    <div className="ph"><div><h1>Statement of Profit and Loss</h1><p>{r ? `For the period ${ddmmyyyy(r.from)} to ${ddmmyyyy(r.to)} · Schedule III, Division I · amounts in ₹${r.held ? ' · WHAT-IF: held entries included' : ''}` : 'Loading…'}</p></div><PeriodBar p={p} setP={setP} onCsv={exp}><HeldSwitch on={held} set={setHeld} n={r?.heldEntries?.length || 0} /></PeriodBar></div>
     {err && <p className="msg bad">{err}</p>}
     {r && <>
       <div className="rp-cards"><div className="cd"><span>Revenue from operations</span><b>{inr(H('rev').amount)}</b></div><div className="cd"><span>Gross profit</span><b>{inr(r.grossProfit)}</b></div>
@@ -46,13 +60,14 @@ export function ProfitLoss({ go }: Ctx) {
         {r.unmapped.length > 0 && <tr><td className="sub">Other income and expense ledgers not under a standard head<small>{r.unmapped.map((u: any) => u.name).join(', ')}</small></td><td></td><td className="num">{inr(r.unmapped.reduce((a: number, u: any) => a + u.amount, 0))}</td>{pv && <td></td>}</tr>}
         <tr className="big"><td>III. {r.profit >= 0 ? 'Profit' : 'Loss'} for the period (before tax)</td><td></td><td className="num">{inr(r.profit)}</td>{P(pv?.profit)}</tr>
       </tbody></table></div></div>
-      <p className="note">Tax expense and exceptional items are not yet provided for. Figures are from posted, regular vouchers only (drafts, optional and cancelled vouchers are left out).</p></>}
+      <HeldList r={r} go={go} extra={r.whatIf && <p className="cd-pad">{r.profit >= 0 ? 'Profit' : 'Loss'} in the books {inr(r.whatIf.booksProfit)}; with the held entries {inr(r.whatIf.withHeldProfit)} (difference {inr(r.whatIf.withHeldProfit - r.whatIf.booksProfit)}).</p>} />
+      <p className="note">Tax expense and exceptional items are not yet provided for. Figures are from posted, regular vouchers only (drafts, optional and cancelled vouchers are left out){r.held ? ', except the held entries added for this what-if view' : ''}.</p></>}
   </>;
 }
 
 export function BalanceSheet({ go }: Ctx) {
-  const { p, setP, qs, ready } = usePeriod(true); const [open, setOpen] = useState<Record<string, boolean>>({});
-  const { data: r, err } = useLoad<any>(ready ? `/api/reports/balance-sheet?${qs}` : null);
+  const { p, setP, qs, ready } = usePeriod(true); const [open, setOpen] = useState<Record<string, boolean>>({}); const [held, setHeld] = useState(false);
+  const { data: r, err } = useLoad<any>(ready ? `/api/reports/balance-sheet?${qs}${held ? '&held=1' : ''}` : null);
   let note = 0; const pv = r?.previous;
   const side = (s: 'L' | 'A') => { const hs: Head[] = r.heads.filter((x: Head) => x.side === s); const secs = [...new Set(hs.map(h => h.section))];
     return secs.map((sec, i) => { const items = hs.filter(h => h.section === sec);
@@ -61,8 +76,8 @@ export function BalanceSheet({ go }: Ctx) {
   const exp = () => r && csv(`Balance Sheet as on ${p.to}`, [['Side', 'Section', 'Head', 'Ledger', 'Amount'], ...r.heads.flatMap((h: Head) => [[h.side === 'L' ? 'Equity and liabilities' : 'Assets', h.section, h.label, '', h.amount], ...h.ledgers.map(l => ['', '', '', l.name, l.amount])])]);
   return <>
     <div className="path">Reports › Financial › <b>Balance Sheet</b></div>
-    <div className="ph"><div><h1>Balance Sheet</h1><p>{r ? <>As on {ddmmyyyy(r.asOn)} · Schedule III, Division I · amounts in ₹ · {Math.abs(r.difference) < 0.005 ? <span className="pill ok">Balanced</span> : <span className="pill bad">Difference {inr(r.difference)}</span>}</> : 'Loading…'}</p></div>
-      <PeriodBar p={p} setP={setP} single onCsv={exp} /></div>
+    <div className="ph"><div><h1>Balance Sheet</h1><p>{r ? <>As on {ddmmyyyy(r.asOn)} · Schedule III, Division I · amounts in ₹ · {r.held && <><span className="pill warn">What-if: held entries included</span> </>}{Math.abs(r.difference) < 0.005 ? <span className="pill ok">Balanced</span> : <span className="pill bad">Difference {inr(r.difference)}</span>}</> : 'Loading…'}</p></div>
+      <PeriodBar p={p} setP={setP} single onCsv={exp}><HeldSwitch on={held} set={setHeld} n={r?.heldEntries?.length || 0} /></PeriodBar></div>
     {err && <p className="msg bad">{err}</p>}
     {r && <>
       {Math.abs(r.difference) >= 0.005 && <p className="msg bad">Assets and liabilities differ by {inr(r.difference)}.{Math.abs(r.openingDifference - r.difference) < 0.005 ? ' This is the difference in opening balances: check the ledgers’ opening balances (Ledgers, LD01).' : ''}</p>}
@@ -72,7 +87,7 @@ export function BalanceSheet({ go }: Ctx) {
         <tr className="sec"><td colSpan={pv ? 4 : 3}>II. Assets</td></tr>{side('A')}
         <tr className="big"><td>Total assets</td><td></td><td className="num">{inr(r.assets)}</td><Pc pv={pv} v={pv?.assets} /></tr>
       </tbody></table></div></div>
-      <p className="note">Profit for {ddmmyyyy(r.fy.starts_on)} to {ddmmyyyy(r.asOn)}: {inr(r.profit)}, shown under Reserves and surplus. Closing stock: {inr(r.stock.closing)}{r.stock.closingEntered ? ` (entered for ${ddmmyyyy(r.stock.closingAsOn)})` : ' (book value)'}.</p></>}
+      <p className="note">Profit for {ddmmyyyy(r.fy.starts_on)} to {ddmmyyyy(r.asOn)}: {inr(r.profit)}, shown under Reserves and surplus. Closing stock: {inr(r.stock.closing)}{r.stock.closingEntered ? ` (entered for ${ddmmyyyy(r.stock.closingAsOn)})` : ' (book value)'}.</p><HeldList r={r} go={go} /></>}
   </>;
 }
 

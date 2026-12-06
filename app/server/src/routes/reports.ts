@@ -49,7 +49,24 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     if (from > to) throw new Bad('The From date is after the To date');
     return { from, to, fy };
   };
-  const tb = async (c: string, from: string, to: string): Promise<TB[]> => (await db.query(`
+  // ACC-23 what-if: optional (held) vouchers are left out of the books; with `held` they are added on top, to see the books as if posted.
+  const heldMoves = async (c: string, from: string, to: string) => new Map((await db.query(`
+    select vl.ledger_id, sum(case when v.date < $2 then vl.dr - vl.cr else 0 end)::float pre, sum(case when v.date >= $2 then vl.dr else 0 end)::float d, sum(case when v.date >= $2 then vl.cr else 0 end)::float c
+    from voucher v join voucher_type vt on vt.id = v.voucher_type_id join voucher_line vl on vl.voucher_id = v.id
+    where v.company_id = $1 and v.status = 'posted' and v.is_optional and vt.affects_books and v.date <= $3 and (v.reverse_on is null or v.reverse_on > $3)
+    group by vl.ledger_id`, [c, from, to])).rows.map(x => [x.ledger_id, x]));
+  const tb = async (c: string, from: string, to: string, held = false): Promise<TB[]> => {
+    const rows = await tbBooks(c, from, to); if (!held) return rows;
+    const m = await heldMoves(c, from, to);
+    for (const r of rows) { const x: any = m.get(r.ledger_id); if (!x) continue; r.opening = r2(r.opening + x.pre); r.debit = r2(r.debit + x.d); r.credit = r2(r.credit + x.c); r.closing = r2(r.opening + r.debit - r.credit); }
+    return rows;
+  };
+  /** The held (optional) entries a what-if view adds, for the list under the report. */
+  const heldList = async (c: string, from: string, to: string) => (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, vt.name type, vt.base_type, p.name party, v.narration,
+      (select sum(dr)::float from voucher_line where voucher_id = v.id) amount
+    from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join ledger p on p.id = v.party_ledger_id
+    where v.company_id = $1 and v.status = 'posted' and v.is_optional and vt.affects_books and v.date between $2 and $3 order by v.date, v.number`, [c, from, to])).rows;
+  const tbBooks = async (c: string, from: string, to: string): Promise<TB[]> => (await db.query(`
     select t.ledger_id, t.ledger, l.group_id, coalesce(t.group_name, 'Primary') group_name, coalesce(t.nature, 'L') nature, g.schedule3, l.system_code,
       t.opening::float, t.debit::float, t.credit::float, t.closing::float
     from trial_balance($1, $2, $3) t join ledger l on l.id = t.ledger_id left join account_group g on g.id = l.group_id`, [c, from, to])).rows;
@@ -71,8 +88,8 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
   };
 
   /** Profit & Loss for a period, Schedule III style. Income positive. */
-  async function profitAndLoss(c: string, from: string, to: string) {
-    const rows = await tb(c, from, to);
+  async function profitAndLoss(c: string, from: string, to: string, held = false) {
+    const rows = await tb(c, from, to, held);
     const heads = PL_HEADS.map(hd => {
       const ls = rows.filter(r => r.schedule3 && (hd.codes as readonly string[]).includes(r.schedule3)).map(r => ({ id: r.ledger_id, name: r.ledger, group: r.group_name, amount: r2(hd.inc ? r.credit - r.debit : r.debit - r.credit) })).filter(x => x.amount);
       return { key: hd.key, label: hd.label, income: hd.inc, amount: r2(ls.reduce((a, x) => a + x.amount, 0)), ledgers: ls.sort((a, b) => b.amount - a.amount) };
@@ -140,10 +157,10 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
   // ---------- Trial balance ----------
   app.get('/api/reports/trial-balance', h(async (req) => {
     const c = companyOf(req); const { from, to } = await period(c, req.query);
-    const rows = (await tb(c, from, to)).filter(r => r.opening || r.debit || r.credit || r.closing);
+    const held = req.query?.held === '1'; const rows = (await tb(c, from, to, held)).filter(r => r.opening || r.debit || r.credit || r.closing);
     const groups = (await db.query(`select id, name, parent_id, nature, sort from account_group where company_id = $1 order by sort, name`, [c])).rows;
     const t = (f: (r: TB) => number) => r2(rows.reduce((a, r) => a + f(r), 0));
-    return { from, to, ledgers: rows, groups,
+    return { from, to, held, heldEntries: await heldList(c, from, to), ledgers: rows, groups,
       totals: { openingDr: t(r => Math.max(r.opening, 0)), openingCr: t(r => Math.max(-r.opening, 0)), debit: t(r => r.debit), credit: t(r => r.credit),
         closingDr: t(r => Math.max(r.closing, 0)), closingCr: t(r => Math.max(-r.closing, 0)), openingDifference: t(r => r.opening) } };
   }));
@@ -156,7 +173,9 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     ledgers: Object.fromEntries(x.heads.flatMap((h: any) => h.ledgers.map((l: any) => [h.key + '|' + l.name, l.amount]))) });
   app.get('/api/reports/profit-loss', h(async (req) => {
     const c = companyOf(req); const { from, to } = await period(c, req.query);
-    const cur: any = await profitAndLoss(c, from, to);
+    const held = req.query?.held === '1'; const cur: any = await profitAndLoss(c, from, to, held);
+    cur.held = held; cur.heldEntries = await heldList(c, from, to);
+    if (cur.heldEntries.length) cur.whatIf = { booksProfit: held ? (await profitAndLoss(c, from, to)).profit : cur.profit, withHeldProfit: held ? cur.profit : (await profitAndLoss(c, from, to, true)).profit };
     const pf = yearBack(from), pt = yearBack(to);
     if (await covered(c, pf)) { const pr: any = await profitAndLoss(c, pf, pt); cur.previous = { from: pf, to: pt, ...pack(pr), stockChange: pr.stock.change, expense: pr.expense, profit: pr.profit, grossProfit: pr.grossProfit }; }
     return cur;
@@ -164,16 +183,17 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
 
   // ---------- Balance Sheet ----------
   app.get('/api/reports/balance-sheet', h(async (req) => {
-    const c = companyOf(req); const cur: any = await balanceSheet(c, isDate(req.query?.to) ? req.query.to : todayIst());
+    const c = companyOf(req); const held = req.query?.held === '1'; const cur: any = await balanceSheet(c, isDate(req.query?.to) ? req.query.to : todayIst(), held);
+    cur.held = held; cur.heldEntries = await heldList(c, cur.fy.starts_on, cur.asOn);
     const pfy = (await db.query(`select to_char(ends_on,'YYYY-MM-DD') e from fiscal_year where company_id = $1 and ends_on < $2::date order by ends_on desc limit 1`, [c, cur.fy.starts_on])).rows[0];
     if (pfy) { const pr: any = await balanceSheet(c, pfy.e); cur.previous = { asOn: pfy.e, ...pack(pr), liabilities: pr.liabilities, assets: pr.assets }; }
     return cur;
   }));
 
-  async function balanceSheet(c: string, asOn: string) {
+  async function balanceSheet(c: string, asOn: string, held = false) {
     const fy = await fyOf(c, asOn);
-    const rows = await tb(c, fy.starts_on, asOn);
-    const pl = await profitAndLoss(c, fy.starts_on, asOn);
+    const rows = await tb(c, fy.starts_on, asOn, held);
+    const pl = await profitAndLoss(c, fy.starts_on, asOn, held);
     const co = (await db.query('select constitution from company where id = $1', [c])).rows[0];
     // Profit of earlier years: income and expense balances brought into this year, plus the Profit & Loss A/c ledger.
     const prior = r2(-rows.filter(r => r.nature === 'I' || r.nature === 'E' || r.system_code === 'pl').reduce((a, r) => a + (r.system_code === 'pl' ? r.closing : r.opening), 0));
