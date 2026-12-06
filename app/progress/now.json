@@ -1,23 +1,19 @@
 {
- "task": "Stage 1: Cash flow and ratios",
+ "task": "Stage 1: Exception reports and data checks",
  "stage": "S1",
- "startedAt": "2026-12-06T05:13:00Z",
- "updatedAt": "2026-12-06T06:00:00Z",
+ "startedAt": "2026-12-06T05:16:00Z",
+ "updatedAt": "2026-12-06T06:10:00Z",
  "steps": [
   {
-   "text": "Cash flow statement, AS 3 indirect method (CF01)",
+   "text": "Ten data checks with links to fix (EX01)",
    "state": "done"
   },
   {
-   "text": "Ratio analysis with formulas (RA01)",
-   "state": "done"
-  },
-  {
-   "text": "Tests 54 of 54; progress page, GitHub, your folder",
+   "text": "Tests 55 of 55; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: exception reports, post-dated cheques, number series and branch screens",
+   "text": "Next: post-dated cheques and cheque printing, number series (NS01), branches and GSTINs",
    "state": "todo"
   }
  ]

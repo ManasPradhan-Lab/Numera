@@ -103,5 +103,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Cash Flow Statement (CF01, AS 3 indirect method) and Ratio Analysis (RA01) built. Cash flow starts from the same profit as the P&L, adds back depreciation and finance costs, shows working-capital changes ledger by ledger, and must tie to the change in cash and bank (checked on screen and in tests). Ten ratios (current, quick, debt-equity, interest cover, GP and NP margin, ROCE, debtor, creditor and inventory days), each with its formula and the two figures behind it. Funds flow statement still to come. 2 new tests: 54 of 54 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Exceptions and Data Checks (EX01) built: cash going negative on any day, cash payments above ₹10,000 to one person in a day (40A(3)), cash received ₹2 lakh or more (269ST), registered parties without GSTIN or state, customers in credit and suppliers in debit, gaps in numbering, possible duplicates, journals without narration, drafts, opening difference. Each finding opens the ledger or voucher to fix. 1 new test: 55 of 55 pass."
  }
 ]

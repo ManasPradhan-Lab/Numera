@@ -412,7 +412,17 @@
    "name": "Exception reports and data verification",
    "desc": "Negative stock or cash, missing details, analyse and verify books",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "GET /api/reports/exceptions"
+    ],
+    "screen": [
+     "exceptions"
+    ],
+    "tests": [
+     "acc.exceptions"
+    ]
+   }
   },
   {
    "id": "ACC-25",

@@ -23,7 +23,7 @@ export const MODULES: Module[] = [
     { name: 'Other Tax', items: [i('TD01', 'TDS')] }] },
   { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees'), i('AT01', 'Attendance'), i('PY01', 'Run Payroll')] }] },
   { name: 'Reports', groups: [
-    { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport')] },
+    { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport'), i('EX01', 'Exceptions', 'exceptions')] },
     { name: 'Financial', items: [i('TB01', 'Trial Balance', 'trialbalance'), i('PL01', 'Profit and Loss', 'profitloss'), i('BS02', 'Balance Sheet', 'balancesheet'), i('CF01', 'Cash Flow', 'cashflow'), i('RA01', 'Ratio Analysis', 'ratios')] },
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables')] }] },
   { name: 'Settings', groups: [
