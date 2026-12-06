@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { signedIn } from './session.ts';
 import { setAiForTests } from '../server/src/lib/ai.ts';
-import { bandOf, quartiles, standing, poolKey } from '../server/src/routes/benchmarks.ts';
+import { bandOf, quartiles, coarse, standing, poolKey, refreshPool } from '../server/src/routes/benchmarks.ts';
 
 let S: Awaited<ReturnType<typeof signedIn>>; let A: Awaited<ReturnType<typeof signedIn>>;
 const id: Record<string, string> = {}; const seen: any[] = [];
@@ -30,6 +30,9 @@ after(async () => { await S.db.query(`delete from benchmark_pool where key like 
 test('bench: bands, quartiles, standing, key', () => {
   assert.equal(bandOf(8e6), 'Up to ₹1 crore'); assert.equal(bandOf(3e7), '₹1–5 crore'); assert.equal(bandOf(5e9), 'Above ₹100 crore');
   assert.deepEqual(quartiles([1, 2, 3, 4, 5]), { p25: 2, median: 3, p75: 4 });
+  assert.deepEqual(coarse({ p25: 37.26, median: 41.5, p75: 43.4 }, '%'), { p25: 37, median: 42, p75: 43 });   // UX-32: marks rounded
+  assert.deepEqual(coarse({ p25: 31, median: 47.5, p75: 62 }, 'days'), { p25: 30, median: 50, p75: 60 });
+  assert.deepEqual(coarse({ p25: 1.24, median: 1.66, p75: 2.01 }, '×'), { p25: 1.2, median: 1.7, p75: 2 });
   assert.equal(standing(10, { p25: 2, median: 3, p75: 4 }, 'high')!.word, 'Better than most');
   assert.equal(standing(10, { p25: 2, median: 3, p75: 4 }, 'low')!.word, 'Weaker than most');
   assert.equal(standing(3, { p25: 2, median: 3, p75: 4 }, 'low')!.word, 'In the middle half');
@@ -56,6 +59,13 @@ test('bench: nothing shared without consent; owner consents; compare with peers;
   assert.equal(row(r, 'sales_growth').n, 0);                         // peers have no growth figure: not shown
   const e = ok(await S.call('POST', '/api/benchmarks/explain?to=2026-06-30'));
   assert.match(e.explain.headline, /Margins/); assert.match(seen.at(-1).messages[0].content[0].text, /"scope":"Trading, Up to ₹1 crore"/);
+
+  // UX-33: the daily refresh puts the row back without anyone opening the screen, and leaves no session behind.
+  await S.db.query('delete from benchmark_pool where key = $1', [poolKey(S.company, 'FY 2026-27')]);
+  const before = (await S.db.query('select count(*)::int n from app_session')).rows[0].n;
+  assert.ok(await refreshPool() >= 1);
+  assert.equal((await S.db.query(`select count(*)::int n from benchmark_pool where key = $1`, [poolKey(S.company, 'FY 2026-27')])).rows[0].n, 1);
+  assert.equal((await S.db.query('select count(*)::int n from app_session')).rows[0].n, before);
 
   ok(await S.call('POST', '/api/benchmarks/consent', { give: false }));
   assert.equal((await S.db.query(`select count(*)::int n from benchmark_pool where key = $1`, [poolKey(S.company, 'FY 2026-27')])).rows[0].n, 0);

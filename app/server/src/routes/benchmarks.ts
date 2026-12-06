@@ -2,7 +2,7 @@
 // no amounts, turnover only as a band) go into a pool shared by the businesses on this Numera server, under a key that cannot be
 // traced back. Each figure is compared with the middle half of similar businesses (same industry and turnover band, else same
 // industry, else all), shown only when at least MIN_PEERS others are there. Withdrawing consent removes the company's figures.
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, audit, h } from './common.ts';
@@ -35,6 +35,11 @@ export function quartiles(xs: number[]) {
   const s = [...xs].sort((a, b) => a - b); const at = (p: number) => { const i = (s.length - 1) * p; const lo = Math.floor(i), hi = Math.ceil(i); return Math.round((s[lo] + (s[hi] - s[lo]) * (i - lo)) * 100) / 100; };
   return { p25: at(0.25), median: at(0.5), p75: at(0.75) };
 }
+/** UX-32: the marks shown are rounded (whole percent, 5 days, 0.1×), so a small group of peers cannot be read off them. */
+export function coarse(q: { p25: number; median: number; p75: number }, unit: string) {
+  const step = unit === '%' ? 1 : unit === 'days' ? 5 : 0.1; const r = (v: number) => Math.round(Math.round(v / step) * step * 10) / 10;
+  return { p25: r(q.p25), median: r(q.median), p75: r(q.p75) };
+}
 export function standing(v: number | null, q: { p25: number; median: number; p75: number }, better: string) {
   if (v == null) return null;
   const pos = v < q.p25 ? 'below' : v > q.p75 ? 'above' : 'middle';
@@ -43,7 +48,10 @@ export function standing(v: number | null, q: { p25: number; median: number; p75
   return { pos, word: good ? 'Better than most' : 'Weaker than most', tone: good ? 'ok' : 'bad' };
 }
 
-export function registerBenchmarks(app: FastifyInstance, db: pg.Pool) {
+/** UX-33: refreshes the pool rows of consenting companies, so peers see current figures even when nobody opens BM01. */
+export let refreshPool: () => Promise<number> = async () => 0;
+
+export function registerBenchmarks(app: FastifyInstance, db: pg.Pool, opts: { scheduler?: boolean } = {}) {
   const get = async (req: any, url: string) => {
     const x = await app.inject({ method: 'GET', url, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const b = x.body ? JSON.parse(x.body) : {}; if (x.statusCode !== 200) throw new Bad(b.error || `${url} failed`, x.statusCode); return b;
@@ -83,10 +91,29 @@ export function registerBenchmarks(app: FastifyInstance, db: pg.Pool) {
     return METRICS.map(x => {
       for (const [scope, f] of scopes) {
         const vals = pool.filter(f).map((p: any) => p.metrics?.[x.key]).filter((v: any) => typeof v === 'number' && Number.isFinite(v));
-        if (vals.length >= MIN_PEERS) { const q = quartiles(vals); return { ...x, you: m.metrics[x.key], scope, n: vals.length, ...q, standing: standing(m.metrics[x.key], q, x.better) }; }
+        if (vals.length >= MIN_PEERS) { const q = quartiles(vals); return { ...x, you: m.metrics[x.key], scope, n: vals.length, ...coarse(q, x.unit), standing: standing(m.metrics[x.key], q, x.better) }; }
       }
       return { ...x, you: m.metrics[x.key], scope: null, n: 0, p25: null, median: null, p75: null, standing: null };
     });
+  }
+
+  // Runs as the owner who gave consent (a five-minute session made for the run and removed after), only while they still own the company.
+  refreshPool = async () => {
+    const rows = (await db.query(`select c.company_id, c.given_by from benchmark_consent c join user_company uc on uc.company_id = c.company_id and uc.user_id = c.given_by
+      join role r on r.id = uc.role_id and r.code = 'owner'`)).rows;
+    const to = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); let n = 0;
+    for (const x of rows) {
+      const tok = randomBytes(32).toString('base64url'); const hash = createHash('sha256').update(tok).digest('hex');
+      await db.query(`insert into app_session (token_hash, user_id, company_id, expires_at) values ($1,$2,$3, now() + interval '5 minutes')`, [hash, x.given_by, x.company_id]);
+      try { if (await contribute(x.company_id, await mine({ headers: { cookie: 'nm_sid=' + tok } }, x.company_id, to))) n++; }
+      catch (e) { app.log.warn({ company: x.company_id, err: String(e) }, 'benchmark refresh skipped'); }
+      finally { await db.query('delete from app_session where token_hash = $1', [hash]); }
+    }
+    return n;
+  };
+  if (opts.scheduler) {
+    const tick = () => refreshPool().then(n => n && app.log.info({ benchmarks: n }, 'benchmark pool refreshed')).catch(e => app.log.error(e));
+    setTimeout(tick, 5 * 60_000).unref(); setInterval(tick, 24 * 3600_000).unref();
   }
 
   app.get('/api/benchmarks', h(async (req) => {

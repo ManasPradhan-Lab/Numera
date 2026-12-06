@@ -638,5 +638,10 @@
   "date": "2026-12-07",
   "stage": "S4",
   "text": "EDN-02 Mobile app: one phone app for every role at #/m, installable on the home screen (manifest, icons, offline shell; API never cached). Home shows what is waiting and, for the owner and accountant, the month's figures; Approve covers entries, team leave and claims; Add has a quick sale invoice, money in and out, and a bill photo read by AI; Leads for sales, Stock for the store, Gate for the guard, Ask for the office; Me has leave, payslips and expense claims with receipt photos. Pay and staff records are now closed to roles other than owner, accountant and CA reviewer; new employee role and the guard reach only their own things. 4 new tests."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "S4",
+  "text": "Test-run suggestions UX-32 and UX-33 (Peer Benchmarks): peer marks are shown rounded (whole percent, 5 days, 0.1x) so a small group cannot be read off them, and the anonymous pool is refreshed daily for consenting companies, without anyone opening the screen."
  }
 ]
