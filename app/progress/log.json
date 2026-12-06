@@ -618,5 +618,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "AI-20 GST notice assistant: Notice Assistant (NTA1) reads a photo or PDF of a GST notice into the NT01 fields and its points, lays out the figures from the books for the notice period month by month (GSTR-1 tax, 3B tax, ITC claimed, in books and in 2B, cash paid, bills not in 2B, invoices the notice names), and drafts a reply for the CA with a position on each point; the CA edits, marks it checked and records it filed with the ARN. 3 new tests."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "AI-21 Close the month: Close the Month (MC01) lists what each month needs before it is locked (banks reconciled, depreciation, recurring journals, accruals, GSTR-2B match, 3B set-off, payroll, held entries, suspense, lock). Run the Routine does bank auto-match, recurring journals and depreciation by itself; accruals (posted with next-month reversal) and Close and Lock wait for a person; AI writes a close note for the owner. 2 new tests."
  }
 ]
