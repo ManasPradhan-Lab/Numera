@@ -438,5 +438,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "CRM (CRM-01, CRM-02, CRM-03): new screens Leads (LE01) and Sales Pipeline (PP01). Leads with calls, visits and notes, next follow-up (missed ones in the bell), stages to won or lost with reasons; a lead becomes a customer and gets a quotation, and is won when that quotation becomes an order or invoice. Pipeline shows value by stage, win rate, sources that win and why deals are lost. 2 new tests: 202 of 202 pass; all 102 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Projects (PRJ-01 to 04): new screens Projects (PJ01) and Timesheets (TS01). Projects with tasks and milestones; time logged by person; billing by the hour, by milestone or as a monthly retainer raises a normal invoice; profit = billed less the cost of time (staff hourly rates) and costs booked to the project. 2 new tests: 204 of 204 pass; all 104 screens open; demo books tie."
  }
 ]

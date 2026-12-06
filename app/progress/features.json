@@ -1970,7 +1970,25 @@
    "name": "Projects and tasks",
    "desc": "Projects with tasks and owners",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "project",
+     "project_task"
+    ],
+    "api": [
+     "GET /api/projects",
+     "POST /api/projects",
+     "GET /api/projects/:id",
+     "POST /api/projects/:id/tasks",
+     "DELETE /api/projects/:id/tasks/:task"
+    ],
+    "screen": [
+     "projects"
+    ],
+    "tests": [
+     "projects"
+    ]
+   }
   },
   {
    "id": "PRJ-02",
@@ -1978,7 +1996,25 @@
    "name": "Timesheets",
    "desc": "Log hours by project and task",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "timesheet",
+     "staff_rate"
+    ],
+    "api": [
+     "GET /api/timesheets",
+     "POST /api/timesheets",
+     "DELETE /api/timesheets/:id",
+     "GET /api/people",
+     "PUT /api/people/:id/rate"
+    ],
+    "screen": [
+     "timesheets"
+    ],
+    "tests": [
+     "projects"
+    ]
+   }
   },
   {
    "id": "PRJ-03",
@@ -1986,7 +2022,21 @@
    "name": "Milestone and retainer billing",
    "desc": "Bill by milestone, hours or monthly retainer",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "project_bill"
+    ],
+    "api": [
+     "GET /api/projects/:id/to-bill",
+     "POST /api/projects/:id/bill"
+    ],
+    "screen": [
+     "projects"
+    ],
+    "tests": [
+     "projects"
+    ]
+   }
   },
   {
    "id": "PRJ-04",
@@ -1994,7 +2044,20 @@
    "name": "Project profitability",
    "desc": "Income vs cost by project",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "project"
+    ],
+    "api": [
+     "GET /api/projects"
+    ],
+    "screen": [
+     "projects"
+    ],
+    "tests": [
+     "projects"
+    ]
+   }
   },
   {
    "id": "TDS-01",

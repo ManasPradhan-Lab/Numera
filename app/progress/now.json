@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T12:13:04Z",
+ "updatedAt": "2026-12-06T12:20:27Z",
  "steps": [
   {
-   "text": "Kits (INV-11), leads, pipeline and quote-to-order (CRM-01 to 03)",
+   "text": "CRM (CRM-01 to 03), projects, timesheets and project billing (PRJ-01 to 04)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: projects, timesheets and project billing (PRJ-01 to 04)",
+   "text": "Next: manufacturing WIP, scrap, job work, product costing (MFG-03 to 08)",
    "state": "todo"
   }
  ]
