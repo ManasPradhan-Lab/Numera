@@ -538,5 +538,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "HR-02 Salary structures and payslips: pay heads (Basic, DA, HRA as % of basic, allowances, overtime, advance recovery) with PF/ESI wage and taxable flags; salary structure per employee from a date; monthly payroll worked out from attendance (loss of pay, overtime at 2x hourly rate); one-off bonus or recovery lines; salary journal, payment from bank, cancel; printable payslips with year-to-date. New screens PY01, SST1, PHD1, PSL1. 3 new tests: 249 of 249 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "HR-03 PF, ESI, professional tax and LWF on every payslip: PF wages under the Code on Wages 50% rule, new Rs 25,000 ceiling from 17 Sep 2026, EPS stops at 58; ESI coverage by contribution period, rounded up; PT slabs for Maharashtra, Karnataka, Gujarat, West Bengal, Telangana, Andhra (others by setting); LWF by state. Salary journal now books employer shares. New screen STA1 with the PF ECR file, ESI list, PT/LWF lists and challan payment. 3 new tests: 252 of 252 pass; all screens open; demo books tie."
  }
 ]

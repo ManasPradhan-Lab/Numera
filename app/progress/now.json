@@ -2,7 +2,7 @@
  "task": "Phase 3: payroll",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T16:15:00Z",
+ "updatedAt": "2026-12-06T16:25:00Z",
  "steps": [
   {
    "text": "Numera running on Manas's Mac (localhost:4310)",
@@ -22,6 +22,10 @@
   },
   {
    "text": "PF, ESI, professional tax and LWF (HR-03)",
+   "state": "done"
+  },
+  {
+   "text": "Salary TDS and Form 130 (HR-04)",
    "state": "doing"
   }
  ]

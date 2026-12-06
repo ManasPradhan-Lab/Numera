@@ -2594,7 +2594,22 @@
    "name": "PF, ESI, professional tax, LWF",
    "desc": "Statutory deductions and challans",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "statutory_payment"
+    ],
+    "api": [
+     "GET /api/payroll/statutory",
+     "GET /api/payroll/statutory/rules",
+     "POST /api/payroll/statutory/pay"
+    ],
+    "screen": [
+     "payroll"
+    ],
+    "tests": [
+     "statutory"
+    ]
+   }
   },
   {
    "id": "HR-04",

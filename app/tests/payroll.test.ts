@@ -10,8 +10,8 @@ const nov = (d: number) => `2026-11-${String(d).padStart(2, '0')}`;
 
 before(async () => {
   s = await signedIn('owner');
-  asha = ok(await s.call('POST', '/api/hr/employees', { name: 'Asha Rao', doj: '2026-04-01' })).id;
-  ravi = ok(await s.call('POST', '/api/hr/employees', { name: 'Ravi Kumar', doj: '2026-11-16' })).id;
+  asha = ok(await s.call('POST', '/api/hr/employees', { name: 'Asha Rao', doj: '2026-04-01', pf_on: false, esi_on: false })).id;
+  ravi = ok(await s.call('POST', '/api/hr/employees', { name: 'Ravi Kumar', doj: '2026-11-16', pf_on: false, esi_on: false })).id;
   nina = ok(await s.call('POST', '/api/hr/employees', { name: 'Nina Shah', doj: '2026-04-01' })).id;   // no structure
   const marks: any[] = [];
   for (let d = 1; d <= 30; d++) if (new Date(nov(d)).getUTCDay() !== 0) { marks.push({ employee_id: asha, date: nov(d), status: d === 3 ? 'A' : 'P', ot_hours: d === 4 ? 4 : 0 }); if (d >= 16) marks.push({ employee_id: ravi, date: nov(d), status: 'P' }); }
@@ -47,22 +47,22 @@ test('payroll: draft, one-off lines, post, pay, cancel', async () => {
   run = ok(await s.call('POST', '/api/payroll/runs', { month: '2026-11' }));
   assert.equal(run.status, 'draft'); assert.equal(run.slips.length, 2);
   run = ok(await s.call('PUT', `/api/payroll/runs/${run.id}/adjust/${asha}`, { adjust: [{ name: 'Diwali Bonus', kind: 'earning', amount: 5000 }, { code: 'ADV', kind: 'deduction', amount: 2000 }] }));
-  const a = run.slips.find((x: any) => x.employee_id === asha); assert.equal(a.gross, 35000); assert.equal(a.net, 33000);
+  const a = run.slips.find((x: any) => x.employee_id === asha); assert.equal(a.gross, 35000); assert.equal(a.net, 32800);   // professional tax 200 (Maharashtra)
   assert.equal((await s.call('PUT', `/api/payroll/runs/${run.id}/adjust/${ravi}`, { adjust: [{ name: 'Loan', kind: 'deduction', amount: 99999 }] })).status, 400);
   run = ok(await s.call('POST', '/api/payroll/runs', { month: '2026-11' }));            // remake keeps the one-off lines
-  assert.equal(run.slips.find((x: any) => x.employee_id === asha).net, 33000);
+  assert.equal(run.slips.find((x: any) => x.employee_id === asha).net, 32800);
   run = ok(await s.call('POST', `/api/payroll/runs/${run.id}/post`, {}));
   assert.equal(run.status, 'posted');
   const v = ok(await s.call('GET', `/api/vouchers/${run.voucher_id}`));
   const dr = v.lines.reduce((t: number, l: any) => t + (+l.dr || 0), 0); assert.equal(dr, 41750);
-  assert.ok(v.lines.some((l: any) => +l.cr === 2000)); assert.ok(v.lines.some((l: any) => +l.cr === 39750));
+  assert.ok(v.lines.some((l: any) => +l.cr === 2000)); assert.ok(v.lines.some((l: any) => +l.cr === 200)); assert.ok(v.lines.some((l: any) => +l.cr === 39550));
   assert.equal((await s.call('POST', '/api/payroll/runs', { month: '2026-11' })).status, 409);
   assert.equal((await s.call('PUT', `/api/payroll/structure/${asha}`, { from_date: '2026-11-01', lines: [{ code: 'BASIC', value: 1 }] })).status, 409);
   const bank = await s.ledger('cash');
   run = ok(await s.call('POST', `/api/payroll/runs/${run.id}/pay`, { bank_ledger_id: bank, date: '2026-12-01' }));
   assert.ok(run.pay_voucher);
   const slips = ok(await s.call('GET', `/api/payroll/payslips?employee_id=${asha}`)); assert.equal(slips.length, 1);
-  const ps = ok(await s.call('GET', `/api/payroll/payslips/${slips[0].id}`)); assert.equal(ps.month_name, 'November 2026'); assert.equal(ps.ytd.net, 33000);
+  const ps = ok(await s.call('GET', `/api/payroll/payslips/${slips[0].id}`)); assert.equal(ps.month_name, 'November 2026'); assert.equal(ps.ytd.net, 32800);
   assert.equal((await s.call('POST', `/api/payroll/runs/${run.id}/cancel`, {})).status, 400);
   ok(await s.call('POST', `/api/payroll/runs/${run.id}/cancel`, { reason: 'Test' }));
   assert.equal(ok(await s.call('GET', `/api/vouchers/${run.voucher_id}`)).status, 'cancelled');

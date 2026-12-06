@@ -18,7 +18,7 @@ const DEFAULTS = [
   { code: 'DA', name: 'Dearness Allowance', kind: 'earning', calc: 'fixed', pf_wage: true, sort: 15 },
   { code: 'HRA', name: 'House Rent Allowance', kind: 'earning', calc: 'pct_basic', sort: 20 },
   { code: 'CONV', name: 'Conveyance Allowance', kind: 'earning', calc: 'fixed', sort: 30 },
-  { code: 'SPL', name: 'Special Allowance', kind: 'earning', calc: 'fixed', sort: 40 },
+  { code: 'SPL', name: 'Special Allowance', kind: 'earning', calc: 'fixed', pf_wage: true, sort: 40 },
   { code: 'OT', name: 'Overtime', kind: 'earning', calc: 'ot', prorate: false, sort: 60 },
   { code: 'ADV', name: 'Salary Advance Recovery', kind: 'deduction', calc: 'fixed', prorate: false, esi_wage: false, sort: 80 },
 ];
@@ -37,7 +37,16 @@ export async function structureOn(db: Db, empId: string, on: string) {
 }
 
 /** Hook for HR-03/HR-04: statutory deductions on a worked-out payslip. Empty until those are built. */
-export type SlipLine = { code: string; name: string; kind: 'earning' | 'deduction'; full: number; amount: number; pf_wage?: boolean; esi_wage?: boolean; taxable?: boolean; auto?: boolean };
+export type SlipLine = { code: string; name: string; kind: 'earning' | 'deduction' | 'employer'; full: number; amount: number; pf_wage?: boolean; esi_wage?: boolean; taxable?: boolean; auto?: boolean; base?: number };
+/** Statutory dues: the payable ledger each code is credited to (employee and employer shares together). */
+export const STAT_KIND: Record<string, { name: string; codes: string[]; ledger: string; label: string }> = {
+  pf: { name: 'Provident Fund', codes: ['PF', 'EPS', 'PF_ER', 'EDLI', 'PF_ADM'], ledger: 'pay_pf', label: 'PF Payable' },
+  esi: { name: 'ESI', codes: ['ESI', 'ESI_ER'], ledger: 'pay_esi', label: 'ESI Payable' },
+  pt: { name: 'Professional Tax', codes: ['PT'], ledger: 'pay_pt', label: 'Professional Tax Payable' },
+  lwf: { name: 'Labour Welfare Fund', codes: ['LWF', 'LWF_ER'], ledger: 'pay_lwf', label: 'Labour Welfare Fund Payable' },
+};
+const statKind = (code: string) => Object.entries(STAT_KIND).find(([, v]) => v.codes.includes(code));
+const EMPLOYER_EXP: Record<string, [string, string]> = { pf: ['er_pf', 'Employer PF and EDLI'], esi: ['er_esi', 'Employer ESI'], lwf: ['er_lwf', 'Employer Labour Welfare Fund'] };
 export const statutoryHooks: ((db: Db, c: string, emp: any, month: string, lines: SlipLine[]) => Promise<SlipLine[]>)[] = [];
 
 /** Work out one payslip: full monthly amounts from the structure, cut for loss of pay, overtime from hours, one-off lines. */
@@ -192,11 +201,14 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
     if (w.slips.some(s => s.not_marked > 0)) { const n = w.slips.filter(s => s.not_marked > 0); if (!req.body?.allow_unmarked) throw new Bad(`Attendance is not marked on some days for ${n.map(s => s.name).slice(0, 3).join(', ')}${n.length > 3 ? ' and others' : ''}; mark it, or post anyway (unmarked days are paid)`, 422); }
     const exp = await ledgerFor(c, 'salary_exp', 'Salaries and Wages', 'ie'); const pay = await ledgerFor(c, 'salary_pay', 'Salary Payable', 'cl');
     const comps = new Map((await components(db, c)).map((x: any) => [x.code, x]));
-    const cr = new Map<string, number>(); let gross = 0, net = 0;
-    for (const s of r.slips) { gross += s.gross; net += s.net;
-      for (const l of s.lines.filter((l: any) => l.kind === 'deduction')) { const x: any = comps.get(l.code);
-        const led = x?.ledger_id || await ledgerFor(c, 'pay_' + l.code.toLowerCase(), `${x?.name ?? l.name} Payable`, 'cl'); cr.set(led, (cr.get(led) ?? 0) + l.amount); } }
-    const lines = [{ ledger_id: exp, dr: gross }, ...[...cr].filter(([, a]) => a).map(([ledger_id, a]) => ({ ledger_id, cr: a })), ...(net ? [{ ledger_id: pay, cr: net }] : [])];
+    const cr = new Map<string, number>(); const dr = new Map<string, number>([[exp, 0]]); let gross = 0, net = 0;
+    const add = (m: Map<string, number>, k: string, a: number) => m.set(k, (m.get(k) ?? 0) + a);
+    for (const s of r.slips) { gross += s.gross; net += s.net; add(dr, exp, s.gross);
+      for (const l of s.lines.filter((l: any) => l.kind !== 'earning')) { const sk = statKind(l.code); const x: any = comps.get(l.code);
+        const led = sk ? await ledgerFor(c, sk[1].ledger, sk[1].label, 'cl') : x?.ledger_id || await ledgerFor(c, 'pay_' + l.code.toLowerCase(), `${x?.name ?? l.name} Payable`, 'cl');
+        add(cr, led, l.amount);
+        if (l.kind === 'employer') { const [code, name] = EMPLOYER_EXP[sk?.[0] ?? 'pf'] ?? EMPLOYER_EXP.pf; add(dr, await ledgerFor(c, code, name, 'ie'), l.amount); } } }
+    const lines = [...[...dr].filter(([, a]) => a).map(([ledger_id, a]) => ({ ledger_id, dr: a })), ...[...cr].filter(([, a]) => a).map(([ledger_id, a]) => ({ ledger_id, cr: a })), ...(net ? [{ ledger_id: pay, cr: net }] : [])];
     const v = await call(req, 'POST', '/api/vouchers', { type: 'journal', date: monthEnd(r.month), narration: `Salary for ${monthName(r.month)}: ${r.slips.length} employees, gross ₹${gross.toLocaleString('en-IN')}, net ₹${net.toLocaleString('en-IN')}`, lines });
     await db.query(`update payroll_run set status = 'posted', voucher_id = $2, posted_at = now() where id = $1`, [r.id, v.id]);
     await audit(db, req, 'payroll_run', r.id, 'post', { status: 'draft' }, { status: 'posted', voucher: v.number }); return runOut(c, r.id);
