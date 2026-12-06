@@ -72,12 +72,12 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     from trial_balance($1, $2, $3) t join ledger l on l.id = t.ledger_id left join account_group g on g.id = l.group_id`, [c, from, to])).rows;
 
   /** Closing stock: the value entered for the latest date on or before `to` (setting acc.closing_stock), else the stock ledgers' book balance. */
-  const closingStock = async (c: string, to: string, book: number) => {
+  const closingStock = async (c: string, to: string, book: number, held = false) => {
     const v = (await db.query(`select value from company_setting where company_id = $1 and key = 'acc.closing_stock'`, [c])).rows[0]?.value;
     // With items in use, closing stock comes from the stock ledger; a value entered for that very date (say after a physical count) still wins.
     if ((await db.query('select 1 from stock_move where company_id = $1 and date <= $2 limit 1', [c, to])).rowCount) {
       if (v && typeof v === 'object' && v[to] != null) return { value: r2(Number(v[to]) || 0), asOn: to, entered: true, source: 'entered' };
-      const sv = await stockValuation(db, c, to);
+      const sv = await stockValuation(db, c, to, null, held);
       return { value: r2(sv.reduce((a, r) => a + r.value, 0)), asOn: to, entered: false, source: 'stock' };
     }
     if (v && typeof v === 'object') {
@@ -97,7 +97,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     const stockRows = rows.filter(r => r.schedule3 === 'ca.inventories');
     const openStock = r2(stockRows.reduce((a, r) => a + r.opening, 0));
     const bookClose = r2(stockRows.reduce((a, r) => a + r.closing, 0));
-    const cs = await closingStock(c, to, bookClose);
+    const cs = await closingStock(c, to, bookClose, held);
     const change = r2(bookClose - cs.value);   // opening stock (+ any stock ledger entries) less closing stock
     const income = r2(heads.filter(x => x.income).reduce((a, x) => a + x.amount, 0));
     const expense = r2(heads.filter(x => !x.income).reduce((a, x) => a + x.amount, 0) + change);
