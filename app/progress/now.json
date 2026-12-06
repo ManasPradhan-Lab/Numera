@@ -1,28 +1,36 @@
 {
- "task": "Phase 3: report builder and platform",
+ "task": "Phase 3: platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T18:20:00Z",
+ "updatedAt": "2026-12-06T18:15:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06",
    "state": "done"
   },
   {
-   "text": "Fixes from the regression test run",
+   "text": "Fixed assets FA-01, FA-02",
    "state": "done"
   },
   {
-   "text": "Asset register (FA-01)",
+   "text": "Fixes from the regression runs",
    "state": "done"
   },
   {
-   "text": "Depreciation, Companies Act and Income Tax (FA-02)",
+   "text": "Report builder (PLT-07)",
    "state": "done"
   },
   {
-   "text": "Next Phase 3 items (PLT-07 onwards)",
+   "text": "Open API and integrations (PLT-08)",
    "state": "doing"
+  },
+  {
+   "text": "Regional languages, consolidation, CA access, add-ons (PLT-10/11/13/19)",
+   "state": "todo"
+  },
+  {
+   "text": "Vendor portal and management (PUR-07/08), what-if reports (ACC-23), AI-20 to 23",
+   "state": "todo"
   }
  ]
 }

@@ -568,5 +568,15 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "FA-01 Asset register and FA-02 depreciation: asset classes with Schedule II lives and income-tax rates, assets bought from the bank, on credit, linked to a bill or brought in as opening, moves between places and people, sale or scrapping with part-period depreciation and profit or loss; depreciation runs by the day (straight line or WDV) posted as one journal; Fixed Asset Schedule (gross block, depreciation, net block); income-tax block WDV with half rate under 180 days and short-term gain or loss. New screens FA01, FAC1, DEP1, FAS1, ITB1. 3 new tests: 266 of 266 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "BUG-11 and BUG-12 from the second regression round: an invoice or order line whose item is not found is refused with the line named (no longer dropped silently); a new or changed GSTIN must pass the check character (a tick box keeps one printed on the party's bill)."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "PLT-07 Report builder (RB01): make your own report from ledger entries, invoices, invoice lines, ledgers or items; tick the columns, add filters, group by one or two columns with totals and counts, sort, export, print, and save it (private or shared). 3 new tests: 270 of 270 pass."
  }
 ]

@@ -2916,7 +2916,26 @@
    "name": "Report builder",
    "desc": "Build and save custom reports",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "saved_report"
+    ],
+    "api": [
+     "GET /api/reports/builder/sources",
+     "POST /api/reports/builder/run",
+     "GET /api/reports/saved",
+     "POST /api/reports/saved",
+     "DELETE /api/reports/saved/:id"
+    ],
+    "screen": [
+     "reportbuilder"
+    ],
+    "tests": [
+     "rb.run",
+     "rb.safe",
+     "rb.saved"
+    ]
+   }
   },
   {
    "id": "PLT-08",
