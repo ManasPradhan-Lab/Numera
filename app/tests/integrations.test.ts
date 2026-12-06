@@ -51,5 +51,6 @@ test('api.keys regress: a write key cannot split the company, add or list compan
   for (const [m, u, b] of [['POST', '/api/company/split', { at: '2026-04-01' }], ['POST', '/api/companies', { name: 'Key Co', constitution: 'llp', state: '27', books_from: '2026-04-01' }], ['GET', '/api/companies'],
     ['PUT', `/api/inventory/access/${s.user}`, { godowns: [] }], ['PUT', '/api/period/lock', { date: null }]] as [string, string, any][])
     assert.equal((await withKey(wk.token, m, u, b)).status, 403, `${m} ${u}`);
-  assert.match((await s.call('POST', '/api/integrations/webhooks', { url: 'https://[::1]/h', events: ['voucher.saved'] })).body.error, /private network/);
+  setWebhookPrivateForTests(false); const ev = Object.keys(ok(await s.call('GET', '/api/integrations')).events);
+  assert.match((await s.call('POST', '/api/integrations/webhooks', { url: 'https://[::1]/h', events: ev.slice(0, 1) })).body.error, /private network/);
 });
