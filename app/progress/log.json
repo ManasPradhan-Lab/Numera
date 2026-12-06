@@ -248,5 +248,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "GSTR-3B (GST-02, G3B1): 3.1 and 3.2 from GSTR-1, ITC and table 5 from purchase bills and debit notes, payment with credit used in the Rule 88A order, and a set-off journal (output tax, input tax, GST Payable) posted once a month when both sides tie to the books. Bills from composition and unregistered suppliers now carry no GST. 3 new tests: 119 of 119 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "GSTR-2B match (GST-04, G2B1): upload the portal's 2B JSON for a month; bills and supplier notes matched to purchase bills and debit notes by GSTIN and bill number (separators and leading zeros ignored); Matched, Mismatch, In 2B only, In books only, with ITC totals. 2 new tests: 121 of 121 pass; all screens open; demo books tie."
  }
 ]

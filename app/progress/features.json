@@ -1316,7 +1316,21 @@
    "name": "GSTR-2B reconciliation",
    "desc": "Match purchase bills with 2B before claiming ITC",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "gstr2b"
+    ],
+    "api": [
+     "GET /api/gst/gstr2b",
+     "POST /api/gst/gstr2b"
+    ],
+    "screen": [
+     "gstr2b"
+    ],
+    "tests": [
+     "gst.gstr2b"
+    ]
+   }
   },
   {
    "id": "GST-05",

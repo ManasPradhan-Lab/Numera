@@ -222,6 +222,65 @@ export async function gstr3b(db: Db, c: string, q: any) {
     issues: r1.issues, posted, blockers };
 }
 
+// GST-04 GSTR-2B match. The 2B statement (portal JSON) lists the bills suppliers reported; each is matched to a purchase bill by supplier GSTIN and bill number.
+/** Bill numbers as suppliers type them differ in separators and zero padding: KD/2026/0012 = KD-2026-12. */
+const normNo = (s: unknown) => (String(s ?? '').toUpperCase().match(/[A-Z]+|\d+/g) || []).map(t => /^\d/.test(t) ? t.replace(/^0+(?=\d)/, '') : t).join('|');
+const ymd = (d: unknown) => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(d ?? '')); return m ? `${m[3]}-${m[2]}-${m[1]}` : isDate(d) ? String(d) : null; };
+
+/** Bills and notes from a 2B JSON file, in one shape. */
+export function parse2b(raw: any) {
+  const dd = raw?.data?.docdata ?? raw?.docdata ?? raw?.data ?? null;
+  if (!dd || typeof dd !== 'object') throw new Bad('This is not a GSTR-2B file: download the JSON from the GST portal (Returns › GSTR-2B › Download)');
+  const out: any[] = [];
+  const tax = (its: any[]) => { const t = zero(); for (const i of its || []) add(t, { txval: +i.txval || 0, iamt: +i.igst || 0, camt: +i.cgst || 0, samt: +i.sgst || 0, csamt: +i.cess || 0 }); return t; };
+  for (const sup of dd.b2b || []) for (const inv of sup.inv || []) out.push({ kind: 'bill', ctin: sup.ctin, trdnm: sup.trdnm || '', no: String(inv.inum), date: ymd(inv.dt), val: +inv.val || 0, rev: inv.rev === 'Y', itcavl: inv.itcavl !== 'N', rsn: inv.rsn || null, ...tax(inv.items) });
+  for (const sup of dd.cdnr || []) for (const nt of sup.nt || []) out.push({ kind: nt.typ === 'D' ? 'supplier_debit' : 'supplier_credit', ctin: sup.ctin, trdnm: sup.trdnm || '', no: String(nt.ntnum), date: ymd(nt.dt), val: +nt.val || 0, rev: nt.rev === 'Y', itcavl: nt.itcavl !== 'N', rsn: nt.rsn || null, ...tax(nt.items) });
+  if (!out.length && !(dd.b2b || dd.cdnr)) throw new Bad('No B2B bills or notes found in this GSTR-2B file');
+  return out;
+}
+
+export async function match2b(db: Db, c: string, q: any) {
+  const reg = await gstinOf(db, c, q?.gstin); const p = periodOf(q);
+  if (!/^\d{4}-\d{2}$/.test(p.label)) throw new Bad('Choose the month of the GSTR-2B');
+  const tol = 1;
+  const st = (await db.query(`select docs, file_name, to_char(uploaded_at,'YYYY-MM-DD HH24:MI') uploaded_at from gstr2b where company_id = $1 and gstin = $2 and period = $3`, [c, reg.gstin, p.label])).rows[0];
+  // Bills reported in other months' 2B are already matched there.
+  const other = (await db.query(`select docs from gstr2b where company_id = $1 and gstin = $2 and period <> $3`, [c, reg.gstin, p.label])).rows.flatMap((r: any) => r.docs);
+  const seen = new Set(other.filter((d: any) => d.kind === 'bill').map((d: any) => d.ctin + '|' + normNo(d.no)));
+  // Purchase bills with GST from registered suppliers, up to the month end, from the start of the previous financial year.
+  const fyStart = `${Number(p.to.slice(0, 4)) - (Number(p.to.slice(5, 7)) <= 3 ? 2 : 1)}-04-01`;
+  const vs = (await db.query(`select v.id, v.number, v.ref_no, to_char(coalesce(v.ref_date, v.date),'YYYY-MM-DD') bill_date, to_char(v.date,'YYYY-MM-DD') date, v.doc, vt.base_type from voucher v join voucher_type vt on vt.id = v.voucher_type_id
+    where v.company_id = $1 and v.date between $2 and $3 and v.status = 'posted' and not v.is_optional and v.doc is not null and v.doc->'supplier'->>'gstin' = $4
+      and v.doc->'party'->>'gstin' is not null and (vt.base_type = 'purchase' or (vt.base_type = 'debitnote' and v.doc->>'kind' = 'debit_note')) order by v.date, v.number`, [c, fyStart, p.to, reg.gstin])).rows;
+  const books: any[] = [];
+  for (const v of vs) { const t = sumRows((await linesOf(db, v)).map(amt)); if (!(t.iamt + t.camt + t.samt + t.csamt)) continue;
+    books.push({ id: v.id, kind: v.base_type === 'debitnote' ? 'debit_note' : 'bill', number: v.number, no: v.ref_no, date: v.bill_date, entered: v.date, ctin: v.doc.party.gstin, party: v.doc.party.name, val: v.doc.totals?.total ?? 0, ...t }); }
+  const rows: any[] = []; const used = new Set<string>();
+  const diff = (a: any, b: any) => r2(Math.abs(a.txval - b.txval) + ['iamt', 'camt', 'samt', 'csamt'].reduce((s, k) => s + Math.abs(a[k] - b[k]), 0));
+  for (const d of st?.docs || []) {
+    let bk: any = null;
+    if (d.kind === 'bill') bk = books.find(b => b.kind === 'bill' && !used.has(b.id) && b.ctin === d.ctin && normNo(b.no) === normNo(d.no));
+    else if (d.kind === 'supplier_credit') bk = books.find(b => b.kind === 'debit_note' && !used.has(b.id) && b.ctin === d.ctin && diff(b, d) <= tol);
+    if (bk) used.add(bk.id);
+    const why: string[] = [];
+    if (bk) { if (diff(bk, d) > tol) why.push(`tax or value differs by ₹${f(diff(bk, d))}`); if (d.kind === 'bill' && bk.date !== d.date) why.push(`date ${d.date} in 2B, ${bk.date} in books`); }
+    if (!d.itcavl) why.push('2B says ITC not available' + (d.rsn ? ` (${d.rsn})` : ''));
+    if (d.rev) why.push('reverse charge');
+    rows.push({ status: !bk ? 'In 2B only' : why.length ? 'Mismatch' : 'Matched', why, two: d, book: bk });
+  }
+  for (const b of books) {
+    if (used.has(b.id) || (b.kind === 'bill' && seen.has(b.ctin + '|' + normNo(b.no)))) continue;
+    const earlier = b.entered < p.from; if (earlier && b.kind !== 'bill') continue;
+    rows.push({ status: 'In books only', why: [earlier ? 'entered in an earlier month; not yet in any 2B' : 'supplier has not reported it (yet)'], two: null, book: b });
+  }
+  const cnt = (s: string) => rows.filter(r => r.status === s).length;
+  const itc = (rs: any[], side: 'two' | 'book') => rs.reduce((a: any, r: any) => { const x = r[side]; if (!x) return a; const sg = x.kind === 'supplier_credit' || x.kind === 'debit_note' ? -1 : 1; for (const k of ['iamt', 'camt', 'samt', 'csamt']) a[k] = r2(a[k] + sg * x[k]); return a; }, four());
+  return { gstin: reg.gstin, period: p.label, uploaded: st ? { file: st.file_name, at: st.uploaded_at, count: st.docs.length } : null, tolerance: tol, rows,
+    counts: { matched: cnt('Matched'), mismatch: cnt('Mismatch'), twoOnly: cnt('In 2B only'), booksOnly: cnt('In books only') },
+    itc: { in2b: itc(rows.filter(r => r.two && r.two.itcavl && !r.two.rev), 'two'), matched: itc(rows.filter(r => r.status === 'Matched'), 'book'), books: itc(rows.filter(r => r.book && r.book.entered >= p.from), 'book') } };
+}
+const f = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 async function sysLedger(db: Db, c: string, code: string, name: string) {
   return (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
     ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = 'dt' returning id`, [c, code, name])).rows[0].id;
@@ -229,6 +288,19 @@ async function sysLedger(db: Db, c: string, code: string, name: string) {
 
 export function registerGst(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/gst/gstr1', h(async (req) => gstr1(db, companyOf(req), req.query)));
+  app.get('/api/gst/gstr2b', h(async (req) => match2b(db, companyOf(req), req.query)));
+  app.post('/api/gst/gstr2b', h(async (req) => {
+    mustEdit(req); const c = companyOf(req); const b = req.body || {};
+    const reg = await gstinOf(db, c, b.gstin); const p = periodOf(b); if (!/^\d{4}-\d{2}$/.test(p.label)) throw new Bad('Choose the month of the GSTR-2B');
+    const raw = typeof b.data === 'string' ? (() => { try { return JSON.parse(b.data); } catch { throw new Bad('The file is not valid JSON'); } })() : b.data;
+    const fileGstin = raw?.data?.gstin ?? raw?.gstin; if (fileGstin && fileGstin !== reg.gstin) throw new Bad(`This 2B is for ${fileGstin}, not ${reg.gstin}`);
+    const prd = raw?.data?.rtnprd ?? raw?.rtnprd; if (prd && /^\d{6}$/.test(prd) && `${prd.slice(2)}-${prd.slice(0, 2)}` !== p.label) throw new Bad(`This 2B is for ${prd.slice(0, 2)}/${prd.slice(2)}, not the month chosen`);
+    const docs = parse2b(raw);
+    await db.query(`insert into gstr2b (company_id, gstin, period, docs, file_name, uploaded_by) values ($1,$2,$3,$4,$5,$6)
+      on conflict (company_id, gstin, period) do update set docs = excluded.docs, file_name = excluded.file_name, uploaded_by = excluded.uploaded_by, uploaded_at = now()`, [c, reg.gstin, p.label, JSON.stringify(docs), String(b.file_name || '').slice(0, 120) || null, req.user.id]);
+    await audit(db, req, 'gstr2b', c, 'insert', null, { gstin: reg.gstin, period: p.label, docs: docs.length });
+    return match2b(db, c, { gstin: reg.gstin, period: p.label });
+  }));
   app.get('/api/gst/gstr3b', h(async (req) => gstr3b(db, companyOf(req), req.query)));
   /** Post the month's set-off: output tax ledgers debited, input tax ledgers credited by the credit used, the rest to GST Payable (paid in cash). */
   app.post('/api/gst/gstr3b/setoff', h(async (req) => {

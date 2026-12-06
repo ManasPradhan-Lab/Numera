@@ -19,7 +19,7 @@ export const MODULES: Module[] = [
     { name: 'Manufacturing', items: [i('BOM1', 'Bill of Materials', 'boms'), i('PRD1', 'Production Orders', 'productionorders')] }] },
   { name: 'Banking', groups: [{ name: 'Bank', items: [i('BR01', 'Bank Reconciliation', 'bankreco'), i('BS01', 'Import Statement', 'bankimport'), i('CH01', 'Cheque Register', 'cheques'), i('PD01', 'Post-dated Cheques', 'postdated'), i('CQ01', 'Cheque Printing', 'chequeprint')] }] },
   { name: 'GST', groups: [
-    { name: 'Returns', items: [i('G101', 'GSTR-1', 'gstr1'), i('G3B1', 'GSTR-3B', 'gstr3b'), i('G2B1', 'GSTR-2B Match')] },
+    { name: 'Returns', items: [i('G101', 'GSTR-1', 'gstr1'), i('G3B1', 'GSTR-3B', 'gstr3b'), i('G2B1', 'GSTR-2B Match', 'gstr2b')] },
     { name: 'Documents', items: [i('EI01', 'e-Invoice'), i('EW01', 'e-Way Bill')] },
     { name: 'Other Tax', items: [i('TD01', 'TDS')] }] },
   { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees'), i('AT01', 'Attendance'), i('PY01', 'Run Payroll')] }] },
