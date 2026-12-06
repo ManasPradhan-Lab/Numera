@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../lib/icons';
 import { useLoad, send, drcr, Field } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
+import { gstinProblem } from '../../../shared/gstin';
 
 type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
 const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', acno: '', ifsc: '', msme_type: '', udyam_no: '', currency: '', opening_fx: '' };
@@ -72,7 +73,7 @@ export function Ledgers({ toast }: Ctx) {
           {edit.currency && <Field label={'Opening in ' + edit.currency} hint={'Same Dr/Cr side; rupee opening above'}><input inputMode="decimal" value={edit.opening_fx} onChange={set('opening_fx')} /></Field>}
           {isParty && <>
             <Field label="Party type"><select value={edit.party_type} onChange={set('party_type')}><option value="">—</option><option value="customer">Customer</option><option value="supplier">Supplier</option><option value="both">Both</option></select></Field>
-            <Field label="GSTIN" hint="State and PAN are filled from it"><input value={edit.gstin} onChange={e => setEdit({ ...edit, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>
+            <Field label="GSTIN" hint={(edit.gstin.length === 15 && gstinProblem(edit.gstin)) || 'State and PAN are filled from it'}><input value={edit.gstin} onChange={e => setEdit({ ...edit, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>
             <Field label="GST registration type"><select value={edit.gst_treatment} onChange={set('gst_treatment')}><option value="">—</option><option value="regular">Regular</option><option value="composition">Composition</option><option value="unregistered">Unregistered</option><option value="consumer">Consumer</option><option value="sez">SEZ</option><option value="overseas">Overseas</option><option value="deemed_export">Deemed export</option></select></Field>
             <Field label="State"><select value={edit.state_code} onChange={set('state_code')}><option value="">—</option>{states?.map(s => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></Field>
             <Field label="PAN"><input value={edit.pan} onChange={e => setEdit({ ...edit, pan: e.target.value.toUpperCase() })} maxLength={10} /></Field>

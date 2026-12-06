@@ -1405,7 +1405,24 @@
    "name": "GSTIN validation and status check",
    "desc": "Check a party's GSTIN and filing status",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ledger",
+     "gst_registration"
+    ],
+    "api": [
+     "POST /api/ledgers",
+     "POST /api/gst-registrations",
+     "GET /api/gst/checks"
+    ],
+    "screen": [
+     "ledgers",
+     "gstchecks"
+    ],
+    "tests": [
+     "gst.gstin"
+    ]
+   }
   },
   {
    "id": "GST-10",
@@ -1453,7 +1470,24 @@
    "name": "GST data-quality check",
    "desc": "Find uncertain transactions (wrong GSTIN, state, HSN) and fix before filing",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher",
+     "voucher_item",
+     "item",
+     "ledger",
+     "gst_setoff"
+    ],
+    "api": [
+     "GET /api/gst/checks"
+    ],
+    "screen": [
+     "gstchecks"
+    ],
+    "tests": [
+     "gst.checks"
+    ]
+   }
   },
   {
    "id": "GST-14",

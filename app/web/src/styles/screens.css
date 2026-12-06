@@ -176,3 +176,4 @@ button.lnk{background:none;border:0;padding:0;color:var(--brand-t);cursor:pointe
 .cd-stack{display:flex;flex-direction:column;gap:14px;margin-top:14px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 @media(max-width:1060px){.g2{grid-template-columns:minmax(0,1fr)}}
+.cd>p.note{margin:0;padding:8px 14px}

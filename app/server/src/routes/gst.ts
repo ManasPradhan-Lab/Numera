@@ -235,7 +235,7 @@ export async function gstr3b(db: Db, c: string, q: any) {
 
 // GST-04 GSTR-2B match. The 2B statement (portal JSON) lists the bills suppliers reported; each is matched to a purchase bill by supplier GSTIN and bill number.
 /** Bill numbers as suppliers type them differ in separators and zero padding: KD/2026/0012 = KD-2026-12. */
-const normNo = (s: unknown) => (String(s ?? '').toUpperCase().match(/[A-Z]+|\d+/g) || []).map(t => /^\d/.test(t) ? t.replace(/^0+(?=\d)/, '') : t).join('|');
+export const normNo = (s: unknown) => (String(s ?? '').toUpperCase().match(/[A-Z]+|\d+/g) || []).map(t => /^\d/.test(t) ? t.replace(/^0+(?=\d)/, '') : t).join('|');
 const ymd = (d: unknown) => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(d ?? '')); return m ? `${m[3]}-${m[2]}-${m[1]}` : isDate(d) ? String(d) : null; };
 
 /** Bills and notes from a 2B JSON file, in one shape. */

@@ -1,5 +1,6 @@
 // Company setup masters: GST registrations (GSTINs), branches, number series.
 import type { FastifyInstance } from 'fastify';
+import { gstinProblem } from '../../../shared/gstin.ts';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, GSTIN, h } from './common.ts';
 
@@ -26,7 +27,8 @@ export function registerSetup(app: FastifyInstance, db: pg.Pool) {
     if (pan && pan !== v.gstin.slice(2, 12)) throw new Bad('All GSTINs of a company share its PAN; this GSTIN has a different PAN');
     const cols = Object.keys(v);
     const r = (await db.query(`insert into gst_registration (company_id, ${cols.join(',')}) values ($1, ${cols.map((_, i) => '$' + (i + 2)).join(',')}) returning *`, [c, ...Object.values(v)])).rows[0];
-    await audit(db, req, 'gst_registration', r.id, 'insert', null, r); return r;
+    await audit(db, req, 'gst_registration', r.id, 'insert', null, r);
+    const w = gstinProblem(r.gstin); return w ? { ...r, warnings: ['GSTIN: ' + w + '. A GSTIN cannot be changed once added, so check it against the registration certificate'] } : r;
   }));
   app.put('/api/gst-registrations/:id', h(async (req) => {
     owner(req); const c = companyOf(req);

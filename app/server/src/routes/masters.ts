@@ -2,6 +2,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, num, GSTIN, PAN, h } from './common.ts';
+import { gstinProblem } from '../../../shared/gstin.ts';
 
 export function registerMasters(app: FastifyInstance, db: pg.Pool) {
   // ---------- groups ----------
@@ -62,6 +63,9 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     if (!r) throw new Bad('No such ledger', 404); return r;
   }));
 
+  // GST-09: a GSTIN whose check character does not fit is saved (test and old data have them) but flagged.
+  const withWarnings = (r: any) => { const w = gstinProblem(r.gstin); return w ? { ...r, warnings: ['GSTIN: ' + w] } : r; };
+
   const ledgerInput = async (c: string, b: any) => {
     const name = str(b?.name, 120); if (!name) throw new Bad('Ledger name is needed');
     const group = (await db.query('select id, nature from account_group where id = $1 and company_id = $2', [b?.group_id, c])).rows[0];
@@ -98,7 +102,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const cols = Object.keys(v);
     const r = (await db.query(`insert into ledger (company_id, ${cols.join(',')}) values ($1, ${cols.map((_, i) => '$' + (i + 2)).join(',')}) returning *`, [c, ...Object.values(v)])).rows[0];
     await audit(db, req, 'ledger', r.id, 'insert', null, r);
-    return r;
+    return withWarnings(r);
   }));
 
   app.put('/api/ledgers/:id', h(async (req) => {
@@ -112,7 +116,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const cols = Object.keys(v);
     const r = (await db.query(`update ledger set ${cols.map((k, i) => `${k} = $${i + 2}`).join(', ')}, updated_at = now() where id = $1 returning *`, [old.id, ...Object.values(v)])).rows[0];
     await audit(db, req, 'ledger', old.id, 'update', old, r);
-    return r;
+    return withWarnings(r);
   }));
 
   app.delete('/api/ledgers/:id', h(async (req) => {

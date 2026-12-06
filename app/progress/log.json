@@ -268,5 +268,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "Return files (GST-12): GSTR-1 and GSTR-3B JSON in the portal's upload layout, and a GSTR-1 workbook with the GST offline tool's sheets and headings (exceljs). Download buttons on G101 and G3B1. 3 new tests: 130 of 130 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "GSTIN check (GST-09) and GST Checks GQ01 (GST-13): every GSTIN tested for format, state code and the portal's check character (warning on LD01 and GS01, shown as you type); GQ01 lists 12 checks before filing: wrong GSTINs, registration type and state gaps, HSN and rate gaps, credit taken on bills without a supplier GSTIN, the same bill entered twice, plain vouchers on GST ledgers, entries changed after the set-off, GSTIN changed after billing. 4 new tests: 134 of 134 pass; all 76 screens open; demo books tie."
  }
 ]
