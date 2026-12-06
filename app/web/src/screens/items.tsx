@@ -57,7 +57,7 @@ export function Items({ toast }: Ctx) {
       <div className="cd"><div className="tw"><table><thead><tr><th>Item</th><th>Group</th><th>HSN / SAC</th><th>Unit</th><th className="num">GST %</th><th className="num">Sale rate ₹</th></tr></thead>
         <tbody>{shown.map(r => <tr key={r.id} className={'click' + (edit?.id === r.id ? ' sel' : '')} onClick={() => open(r.id)}>
           <td><b>{r.name}</b>{r.code && <small className="code"> {r.code}</small>}{r.is_service && <> <span className="pill">Service</span></>}{!r.is_active && <> <span className="pill bad">Inactive</span></>}</td>
-          <td>{r.group_name}</td><td className="code">{r.hsn}</td><td className="code">{r.units.map((u: any) => u.factor === 1 ? u.uqc : `${u.uqc}=${u.factor}`).join(' · ')}</td>
+          <td>{r.group_name}</td><td className="code">{r.hsn}</td><td className="code">{r.units.map((u: any) => u.factor === 1 ? u.uqc : `1 ${u.uqc} = ${u.factor} ${r.uqc}`).join(', ')}</td>
           <td className="num">{r.gst_rate ?? <span className="pill warn">Not set</span>}</td><td className="num">{plain(r.sale_rate)}</td></tr>)}
           {rows && !shown.length && <tr><td colSpan={6} className="empty">{rows.length ? 'No items match.' : 'No items yet. Add the goods and services you sell or buy.'}</td></tr>}</tbody></table></div></div>
       {edit && <div className="cd"><h2>{edit.id ? 'Edit item' : 'New item'}<span className="note" style={{ marginInlineStart: 'auto' }}><kbd className="k">Ctrl S</kbd> save · <kbd className="k">Esc</kbd> close</span></h2>

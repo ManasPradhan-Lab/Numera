@@ -1,0 +1,151 @@
+// SI01 Sales invoice and PI01 Purchase bill with items: GST split by place of supply, round off, posting to the books, stock movement.
+import type { FastifyInstance } from 'fastify';
+import type pg from 'pg';
+import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
+import { saveVoucher, voucherType } from './vouchers.ts';
+import { itemRate } from './items.ts';
+import { inWords } from '../lib/words.ts';
+
+const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
+const addDays = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+type Kind = 'sales' | 'purchase';
+
+/** Our GST registration for a branch (or the default one) and its state. */
+async function supplier(db: pg.Pool | pg.PoolClient, c: string, branchId: string | null, d: string) {
+  const reg = branchId ? (await db.query(`select g.* from branch b join gst_registration g on g.id = b.gst_registration_id where b.id = $1`, [branchId])).rows[0] : null;
+  const r = reg ?? (await db.query(`select * from gst_registration where company_id = $1 and valid_from <= $2 and (valid_to is null or valid_to >= $2) order by valid_from limit 1`, [c, d])).rows[0];
+  const co = (await db.query('select name, legal_name, state_code, address, phone, email from company where id = $1', [c])).rows[0];
+  return { gstin: r?.gstin ?? null, state: r?.state_code ?? co.state_code, regType: r?.reg_type ?? 'unregistered', name: r?.legal_name || co.legal_name || co.name, trade: co.name, address: co.address, phone: co.phone };
+}
+const sysLedger = async (db: pg.Pool | pg.PoolClient, c: string, code: string, name: string, group = 'dt') =>
+  (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
+  ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+
+/** Work out every line, the tax split and the accounting lines. Nothing is written here. */
+export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kind: Kind, b: any) {
+  if (!isDate(b?.date)) throw new Bad('Enter the invoice date');
+  const party = (await db.query(`
+    with recursive chain(gid, code, parent_id) as (select g.id, g.code, g.parent_id from ledger l join account_group g on g.id = l.group_id where l.id = $2 and l.company_id = $1
+      union all select p.id, p.code, p.parent_id from chain ch join account_group p on p.id = ch.parent_id)
+    select l.id, l.name, l.gstin, l.state_code, l.gst_treatment, l.credit_days, l.is_bill_wise, l.contact, nullif(l.currency,'INR') currency, array_agg(ch.code) codes
+    from ledger l, chain ch where l.id = $2 and l.company_id = $1 group by l.id`, [c, b?.party_id])).rows[0];
+  if (!party) throw new Bad(kind === 'sales' ? 'Choose the customer' : 'Choose the supplier');
+  const isCash = party.codes.includes('cash') || party.codes.includes('bank');
+  if (!isCash && !party.codes.includes(kind === 'sales' ? 'sd' : 'sc') && !party.codes.includes(kind === 'sales' ? 'sc' : 'sd')) throw new Bad(`${party.name} is not a customer, supplier, cash or bank ledger`);
+  if (party.currency) throw new Bad(`${party.name} is kept in ${party.currency}; foreign-currency invoices come later. Use a voucher for now`);
+  const us = await supplier(db, c, b?.branch_id || null, b.date);
+  const pos = str(b?.place_of_supply, 2) || (kind === 'sales' ? party.state_code : us.state) || us.state;
+  if (!(await db.query('select 1 from state where code = $1', [pos])).rowCount) throw new Bad('Choose the place of supply (state)');
+  const theirState = kind === 'sales' ? pos : (party.state_code || pos);
+  const intra = kind === 'sales' ? pos === us.state : theirState === us.state;
+  const exportLut = kind === 'sales' && ['sez', 'overseas'].includes(party.gst_treatment) && !!b?.lut;
+  const noTax = us.regType === 'composition' || exportLut || us.regType === 'unregistered';
+  const docKind = us.regType === 'composition' ? 'bill_of_supply' : ['sez', 'overseas'].includes(party.gst_treatment) && kind === 'sales' ? 'export_invoice' : 'tax_invoice';
+  if (kind === 'purchase' && !str(b?.ref_no, 40)) throw new Bad("Enter the supplier's bill number");
+
+  const raw: any[] = Array.isArray(b?.lines) ? b.lines.filter((l: any) => l && l.item_id) : [];
+  if (!raw.length) throw new Bad('Add at least one item');
+  const godownDefault = (await db.query(`select id from godown where company_id = $1 order by parent_id nulls first, name limit 1`, [c])).rows[0]?.id;
+  const lines: any[] = [];
+  for (const [i, l] of raw.entries()) {
+    const it = (await db.query(`select i.id, i.name, i.hsn, i.uqc, i.is_service from item i where i.id = $1 and i.company_id = $2 and i.is_active`, [l.item_id, c])).rows[0];
+    if (!it) throw new Bad(`Line ${i + 1}: choose an item`);
+    const qty = Number(l.qty), rate = Number(l.rate), disc = Number(l.discount_pct || 0);
+    if (!(qty > 0)) throw new Bad(`Line ${i + 1}: enter the quantity of ${it.name}`);
+    if (!(rate >= 0) || !Number.isFinite(rate)) throw new Bad(`Line ${i + 1}: enter the rate of ${it.name}`);
+    if (!(disc >= 0 && disc <= 100)) throw new Bad(`Line ${i + 1}: discount is a percentage from 0 to 100`);
+    const uqc = str(l.uqc, 3).toUpperCase() || it.uqc;
+    const u = (await db.query('select factor::float f from item_unit where item_id = $1 and uqc = $2', [it.id, uqc])).rows[0];
+    const factor = uqc === it.uqc ? 1 : u?.f; if (!factor) throw new Bad(`Line ${i + 1}: ${it.name} has no unit ${uqc}`);
+    const tax = await itemRate(db, it.id, b.date);
+    if (!tax) throw new Bad(`Line ${i + 1}: set the GST rate of ${it.name} (Items, IT01)`);
+    const gst = noTax ? 0 : tax.gst, cessR = noTax ? 0 : tax.cess || 0;
+    const taxable = r2(qty * rate * (1 - disc / 100));
+    const half = r2(taxable * gst / 200);
+    const godown = it.is_service ? null : (l.godown_id || godownDefault);
+    if (godown && l.godown_id && !(await db.query('select 1 from godown where id = $1 and company_id = $2', [godown, c])).rowCount) throw new Bad(`Line ${i + 1}: choose a godown of this company`);
+    lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: gst,
+      cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * gst / 100), cess: r2(taxable * cessR / 100) });
+  }
+  const sum = (k: string) => r2(lines.reduce((a: number, l: any) => a + l[k], 0));
+  const t = { taxable: sum('taxable'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst'), cess: sum('cess') };
+  const exact = r2(t.taxable + t.cgst + t.sgst + t.igst + t.cess);
+  const total = b?.no_round ? exact : Math.round(exact), round = r2(total - exact);
+
+  // Accounting lines. Sales: party Dr, income and output tax Cr. Purchase: purchase and input tax Dr, party Cr.
+  const S = kind === 'sales';
+  const main = b?.ledger_id || (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, S ? 'sales' : 'purchase'])).rows[0].id;
+  const tl = async (code: string, name: string) => sysLedger(db, c, code, name);
+  const side = (amt: number, debit: boolean) => debit ? { dr: amt } : { cr: amt };
+  const due = isDate(b?.due_date) ? b.due_date : (party.credit_days ? addDays(b.date, party.credit_days) : null);
+  const acc: any[] = [
+    { ledger_id: party.id, ...side(total, S), bills: party.is_bill_wise ? [{ ref_type: 'new', bill_name: S ? '' : str(b.ref_no, 40), due_date: due, amount: total }] : [] },
+    { ledger_id: main, ...side(t.taxable, !S) },
+  ];
+  if (t.cgst) acc.push({ ledger_id: await tl(S ? 'cgst_out' : 'cgst_in', S ? 'Output CGST' : 'Input CGST'), ...side(t.cgst, !S) });
+  if (t.sgst) acc.push({ ledger_id: await tl(S ? 'sgst_out' : 'sgst_in', S ? 'Output SGST' : 'Input SGST'), ...side(t.sgst, !S) });
+  if (t.igst) acc.push({ ledger_id: await tl(S ? 'igst_out' : 'igst_in', S ? 'Output IGST' : 'Input IGST'), ...side(t.igst, !S) });
+  if (t.cess) acc.push({ ledger_id: await tl(S ? 'cess_out' : 'cess_in', S ? 'Output Cess' : 'Input Cess'), ...side(t.cess, !S) });
+  if (round) acc.push({ ledger_id: (await db.query(`select id from ledger where company_id = $1 and system_code = 'round_off'`, [c])).rows[0].id, ...side(Math.abs(round), S ? round < 0 : round > 0) });
+  const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
+    party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, phone: party.contact?.phone || null },
+    totals: { ...t, exact, round, total }, words: inWords(total), terms: str(b?.terms, 500) || null };
+  return { party, lines, acc, doc, totals: doc.totals };
+}
+
+export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
+  const kindOf = (k: unknown): Kind => k === 'purchase' ? 'purchase' : 'sales';
+
+  app.post('/api/invoices/preview', h(async (req) => { const r = await computeInvoice(db, companyOf(req), kindOf(req.body?.kind), req.body); return { lines: r.lines, doc: r.doc }; }));
+
+  app.post('/api/invoices', h(async (req) => {
+    mustEdit(req); const c = companyOf(req); const kind = kindOf(req.body?.kind); const b = req.body || {};
+    const cl = await db.connect();
+    try {
+      await cl.query('begin');
+      const r = await computeInvoice(cl, c, kind, b);
+      if (kind === 'purchase') {
+        const dupe = (await cl.query(`select v.number from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.party_ledger_id = $2 and lower(v.ref_no) = lower($3)
+          and vt.base_type = 'purchase' and v.status <> 'cancelled' and v.date between (select starts_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on) and (select ends_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on)`, [c, r.party.id, str(b.ref_no, 40), b.date])).rows[0];
+        if (dupe) throw new Bad(`Bill ${b.ref_no} of ${r.party.name} is already entered (${dupe.number})`, 409);
+      }
+      const t = await voucherType(cl, c, kind);
+      const v = await saveVoucher(cl, req, c, t, { date: b.date, branch_id: b.branch_id || null, ref_no: kind === 'purchase' ? b.ref_no : (b.ref_no || null), ref_date: b.ref_date, narration: b.narration, status: 'posted', lines: r.acc }, null);
+      await cl.query('update voucher set place_of_supply = $2, doc = $3, party_ledger_id = $4 where id = $1', [v.id, r.doc.pos, JSON.stringify(r.doc), r.party.id]);
+      for (const l of r.lines) {
+        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess]);
+        if (l.godown) await cl.query(`insert into stock_move (company_id, voucher_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [c, v.id, l.line_no, l.item.id, l.godown, b.date, kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), kind === 'sales' ? null : l.taxable, kind === 'sales' ? 'sale' : 'purchase']);
+      }
+      await audit(cl, req, 'voucher', v.id, 'insert', null, { invoice: kind, number: v.number, total: r.totals.total });
+      await cl.query('commit');
+      return { id: v.id, number: v.number, total: r.totals.total };
+    } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
+  }));
+
+  app.get('/api/invoices', h(async (req) => {
+    const c = companyOf(req); const kind = kindOf(req.query?.kind);
+    return (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, v.status, v.ref_no, p.name party, (v.doc #>> '{totals,total}')::float total,
+        (v.doc #>> '{totals,taxable}')::float taxable, v.doc->>'kind' doc_kind
+      from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join ledger p on p.id = v.party_ledger_id
+      where v.company_id = $1 and vt.base_type = $2 and v.doc is not null order by v.date desc, v.created_at desc limit 300`, [c, kind])).rows;
+  }));
+
+  /** The invoice as issued, with an HSN-wise tax summary (as GSTR-1 table 12 needs). */
+  app.get('/api/invoices/:id', h(async (req) => {
+    const c = companyOf(req);
+    const v = (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, v.status, v.ref_no, to_char(v.ref_date,'YYYY-MM-DD') ref_date, v.narration, v.doc, vt.base_type kind, s.name pos_name
+      from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join state s on s.code = v.place_of_supply where v.id = $1 and v.company_id = $2 and v.doc is not null`, [req.params.id, c])).rows[0];
+    if (!v) throw new Bad('No such invoice', 404);
+    v.lines = (await db.query(`select vi.line_no, i.name item, vi.description, vi.hsn, vi.qty::float qty, vi.uqc, vi.rate::float rate, vi.discount_pct::float discount_pct, vi.taxable::float taxable,
+        vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, g.name godown
+      from voucher_item vi join item i on i.id = vi.item_id left join godown g on g.id = vi.godown_id where vi.voucher_id = $1 order by vi.line_no`, [v.id])).rows;
+    const hs = new Map<string, any>();
+    for (const l of v.lines) { const k = (l.hsn || '') + '|' + l.gst_rate; const x = hs.get(k) || { hsn: l.hsn, gst_rate: l.gst_rate, taxable: 0, cgst: 0, sgst: 0, igst: 0, cess: 0 };
+      for (const f of ['taxable', 'cgst', 'sgst', 'igst', 'cess']) x[f] = r2(x[f] + l[f]); hs.set(k, x); }
+    v.hsnSummary = [...hs.values()];
+    return v;
+  }));
+}

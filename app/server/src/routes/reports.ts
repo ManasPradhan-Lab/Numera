@@ -2,6 +2,7 @@
 // Every figure comes from posted, regular vouchers (book_line) plus ledger opening balances: the same source as trial_balance().
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { stockValuation } from './stock.ts';
 import { Bad, companyOf, h, str } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -55,11 +56,17 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
   /** Closing stock: the value entered for the latest date on or before `to` (setting acc.closing_stock), else the stock ledgers' book balance. */
   const closingStock = async (c: string, to: string, book: number) => {
     const v = (await db.query(`select value from company_setting where company_id = $1 and key = 'acc.closing_stock'`, [c])).rows[0]?.value;
+    // With items in use, closing stock comes from the stock ledger; a value entered for that very date (say after a physical count) still wins.
+    if ((await db.query('select 1 from stock_move where company_id = $1 and date <= $2 limit 1', [c, to])).rowCount) {
+      if (v && typeof v === 'object' && v[to] != null) return { value: r2(Number(v[to]) || 0), asOn: to, entered: true, source: 'entered' };
+      const sv = await stockValuation(db, c, to);
+      return { value: r2(sv.reduce((a, r) => a + r.value, 0)), asOn: to, entered: false, source: 'stock' };
+    }
     if (v && typeof v === 'object') {
       const k = Object.keys(v).filter(d => isDate(d) && d <= to).sort().pop();
-      if (k) return { value: r2(Number(v[k]) || 0), asOn: k, entered: true };
+      if (k) return { value: r2(Number(v[k]) || 0), asOn: k, entered: true, source: 'entered' };
     }
-    return { value: r2(book), asOn: null, entered: false };
+    return { value: r2(book), asOn: null, entered: false, source: 'book' };
   };
 
   /** Profit & Loss for a period, Schedule III style. Income positive. */
@@ -79,7 +86,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     const other = rows.filter(r => (r.nature === 'I' || r.nature === 'E') && !PL_HEADS.some(hd => r.schedule3 && (hd.codes as readonly string[]).includes(r.schedule3)) && r2(r.debit - r.credit));
     const otherAmt = r2(other.reduce((a, r) => a + (r.credit - r.debit), 0));
     const grossProfit = r2(heads[0].amount - heads[2].amount - heads[3].amount - change);
-    return { from, to, heads, stock: { opening: openStock, bookClosing: bookClose, closing: cs.value, closingAsOn: cs.asOn, closingEntered: cs.entered, change },
+    return { from, to, heads, stock: { opening: openStock, bookClosing: bookClose, closing: cs.value, closingAsOn: cs.asOn, closingEntered: cs.entered, closingSource: cs.source, change },
       income: r2(income + otherAmt), expense, grossProfit, profit: r2(income + otherAmt - expense), unmapped: other.map(r => ({ id: r.ledger_id, name: r.ledger, amount: r2(r.credit - r.debit) })) };
   }
 
@@ -173,7 +180,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
       const L = hd.side === 'L';
       let ls = rows.filter(r => r.system_code !== 'pl' && (r.nature === 'A' || r.nature === 'L') && (hd.codes as readonly string[]).includes(r.schedule3 || (r.nature === 'A' ? 'ca' : 'cl')))
         .map(r => ({ id: r.ledger_id, name: r.ledger, group: r.group_name, amount: r2(L ? -r.closing : r.closing) })).filter(x => x.amount);
-      if (hd.key === 'invt') ls = pl.stock.closing ? [{ id: '', name: pl.stock.closingEntered ? `Closing stock (value entered for ${pl.stock.closingAsOn})` : 'Closing stock (book value)', group: 'Stock-in-Hand', amount: pl.stock.closing }] : [];
+      if (hd.key === 'invt') ls = pl.stock.closing ? [{ id: '', name: pl.stock.closingEntered ? `Closing stock (value entered for ${pl.stock.closingAsOn})` : pl.stock.closingSource === 'stock' ? 'Closing stock (from the stock ledger)' : 'Closing stock (book value)', group: 'Stock-in-Hand', amount: pl.stock.closing }] : [];
       if (hd.key === 'reserves') {
         if (prior) ls.push({ id: '', name: 'Surplus: profit of earlier years', group: 'Profit & Loss A/c', amount: prior });
         if (pl.profit) ls.push({ id: '', name: `Surplus: profit for the period ${fy.starts_on} to ${asOn}`, group: 'Profit & Loss A/c', amount: pl.profit });

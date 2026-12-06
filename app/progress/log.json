@@ -148,5 +148,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Stage 2 started. Items master built (IT01): goods and services, HSN/SAC checked (services start with 99), GST rate with history by date so old invoices keep their rate; rates not in force are refused (12% and most 28% after GST 2.0 from 22-09-2025). Units with conversions (1 BOX = 4 NOS), item groups, valuation method, barcode, batch and serial switches. Godowns with racks and bins (GD01). 2 new tests: 70 of 70 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Stock and invoices (server side): opening stock by godown (the Stock-in-Hand opening follows it), stock ledger per item, valuation by weighted average, FIFO, last purchase or standard rate. Sales invoice and purchase bill with items: CGST+SGST within the state, IGST across states (place of supply), discounts, cess, round off to the rupee, bill of supply for composition dealers, exports under LUT without tax. They post to the books (party, sales/purchase, GST ledgers, round off), open the bill with its due date, and move stock. Duplicate supplier bill numbers refused. Closing stock in the P&L and balance sheet now comes from the stock ledger. 4 new tests: 74 of 74 pass."
  }
 ]

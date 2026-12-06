@@ -123,76 +123,81 @@ export async function pendingBills(db: pg.Pool | pg.PoolClient, ledgerId: string
     order by min(v.date), b.bill_name`, [ledgerId, exceptVoucher])).rows as { bill_name: string; due_date: string; bill_date: string; pending: number; pending_fx: number | null }[];
 }
 
-export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
-  const typeOf = async (c: string, key: unknown) => {
-    const t = (await db.query(`select vt.*, (select id from number_series s where s.voucher_type_id = vt.id and s.is_default limit 1) series_id
-      from voucher_type vt where vt.company_id = $1 and (vt.id::text = $2 or vt.code = $2 or vt.base_type = $2) and vt.is_active
-      order by (vt.id::text = $2) desc, (vt.code = $2) desc limit 1`, [c, String(key ?? '')])).rows[0];
-    if (!t) throw new Bad('Choose a voucher type');
-    return t;
-  };
+/** Save a voucher (new or existing) with all rules; numbering, bills, cost centres, bank details. */
+export async function saveVoucher(client: pg.PoolClient, req: any, c: string, t: any, body: any, existing: any | null) {
+  const status = body?.status === 'draft' ? 'draft' : 'posted';
+  if (!isDate(body?.date)) throw new Bad('Enter the voucher date');
+  const fy = (await client.query('select status from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on', [c, body.date])).rows[0];
+  if (!fy) throw new Bad('The date is outside every financial year of this company');
+  if (fy.status === 'closed') throw new Bad('That financial year is closed');
+  const reverse_on = isDate(body?.reverse_on) ? body.reverse_on : null;
+  if (t.base_type === 'revjournal' && !reverse_on) throw new Bad('A reversing journal needs the date it reverses on');
+  if (reverse_on && reverse_on <= body.date) throw new Bad('The reversing date must be after the voucher date');
+  const { lines, info, party } = await checkVoucher(client, c, t.base_type, body, status === 'posted');
 
-  async function save(client: pg.PoolClient, req: any, c: string, t: any, body: any, existing: any | null) {
-    const status = body?.status === 'draft' ? 'draft' : 'posted';
-    if (!isDate(body?.date)) throw new Bad('Enter the voucher date');
-    const fy = (await client.query('select status from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on', [c, body.date])).rows[0];
-    if (!fy) throw new Bad('The date is outside every financial year of this company');
-    if (fy.status === 'closed') throw new Bad('That financial year is closed');
-    const reverse_on = isDate(body?.reverse_on) ? body.reverse_on : null;
-    if (t.base_type === 'revjournal' && !reverse_on) throw new Bad('A reversing journal needs the date it reverses on');
-    if (reverse_on && reverse_on <= body.date) throw new Bad('The reversing date must be after the voucher date');
-    const { lines, info, party } = await checkVoucher(client, c, t.base_type, body, status === 'posted');
-
-    // Bill-wise: party ledgers marked bill-wise get a default reference; "against" must not exceed what is pending.
-    for (const l of lines) {
-      const L = info.get(l.ledger_id)!;
-      if (L.is_bill_wise && !l.bills!.length) l.bills = [{ ref_type: ['receipt', 'payment'].includes(t.base_type) ? 'on_account' : 'new', bill_name: '', amount: l.dr || l.cr, fx_amount: l.fx?.amount ?? null }];
-      for (const b of l.bills!.filter(b => b.ref_type === 'against')) {
-        const p = (await pendingBills(client, l.ledger_id, existing?.id ?? null)).find(x => x.bill_name === b.bill_name);
-        if (!p) throw new Bad(`${L.name}: no pending bill ${b.bill_name}`);
-        const sideOk = (p.pending > 0 && l.cr > 0) || (p.pending < 0 && l.dr > 0);
-        if (!sideOk) throw new Bad(`${L.name}: bill ${b.bill_name} is settled from the other side`);
-        if (p.pending_fx != null && b.fx_amount != null) {
-          if (b.fx_amount - Math.abs(p.pending_fx) > 0.004) throw new Bad(`${L.name}: only ${L.currency} ${Math.abs(p.pending_fx)} is pending on bill ${b.bill_name}`);
-        } else if (b.amount - Math.abs(p.pending) > 0.004) throw new Bad(`${L.name}: only ${Math.abs(p.pending)} is pending on bill ${b.bill_name}`);
-      }
+  // Bill-wise: party ledgers marked bill-wise get a default reference; "against" must not exceed what is pending.
+  for (const l of lines) {
+    const L = info.get(l.ledger_id)!;
+    if (L.is_bill_wise && !l.bills!.length) l.bills = [{ ref_type: ['receipt', 'payment'].includes(t.base_type) ? 'on_account' : 'new', bill_name: '', amount: l.dr || l.cr, fx_amount: l.fx?.amount ?? null }];
+    for (const b of l.bills!.filter(b => b.ref_type === 'against')) {
+      const p = (await pendingBills(client, l.ledger_id, existing?.id ?? null)).find(x => x.bill_name === b.bill_name);
+      if (!p) throw new Bad(`${L.name}: no pending bill ${b.bill_name}`);
+      const sideOk = (p.pending > 0 && l.cr > 0) || (p.pending < 0 && l.dr > 0);
+      if (!sideOk) throw new Bad(`${L.name}: bill ${b.bill_name} is settled from the other side`);
+      if (p.pending_fx != null && b.fx_amount != null) {
+        if (b.fx_amount - Math.abs(p.pending_fx) > 0.004) throw new Bad(`${L.name}: only ${L.currency} ${Math.abs(p.pending_fx)} is pending on bill ${b.bill_name}`);
+      } else if (b.amount - Math.abs(p.pending) > 0.004) throw new Bad(`${L.name}: only ${Math.abs(p.pending)} is pending on bill ${b.bill_name}`);
     }
-
-    // Branch and GSTIN: the voucher's branch decides its GST registration and, if it has one, its own number series.
-    let branch: any = null;
-    if (body?.branch_id) {
-      branch = (await client.query('select id, gst_registration_id from branch where id = $1 and company_id = $2', [body.branch_id, c])).rows[0];
-      if (!branch) throw new Bad('Choose a branch of this company');
-    } else if (existing?.branch_id) branch = { id: existing.branch_id, gst_registration_id: existing.gst_registration_id };
-    const series = (existing?.number ? existing.series_id : null) ?? (await client.query(`select id from number_series where voucher_type_id = $1
-        order by (branch_id is not distinct from $2) and $2 is not null desc, (gst_registration_id is not distinct from $3) and $3 is not null desc, is_default desc limit 1`,
-      [t.id, branch?.id ?? null, branch?.gst_registration_id ?? null])).rows[0]?.id ?? t.series_id;
-    let number = existing?.number ?? null;
-    if (!number && status === 'posted' && series) number = (await client.query('select next_voucher_number($1, $2) n', [series, body.date])).rows[0].n;
-    const vals = [c, t.id, number, series, body.date, party, str(body.ref_no, 40) || null, isDate(body.ref_date) ? body.ref_date : null,
-      str(body.narration, 1000) || null, status, !!body.is_optional || t.base_type === 'memo', !!body.is_postdated, reverse_on, branch?.id ?? null, branch?.gst_registration_id ?? null, req.user.id];
-    let v: any;
-    if (existing) {
-      v = (await client.query(`update voucher set voucher_type_id=$2, number=$3, series_id=$4, date=$5, party_ledger_id=$6, ref_no=$7, ref_date=$8,
-        narration=$9, status=$10, is_optional=$11, is_postdated=$12, reverse_on=$13, branch_id=$14, gst_registration_id=$15, updated_at=now() where id=$16 and company_id=$1 returning *`, [...vals.slice(0, 15), existing.id])).rows[0];
-      await client.query('delete from voucher_line where voucher_id = $1', [v.id]);
-    } else {
-      v = (await client.query(`insert into voucher (company_id, voucher_type_id, number, series_id, date, party_ledger_id, ref_no, ref_date, narration, status,
-        is_optional, is_postdated, reverse_on, branch_id, gst_registration_id, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning *`, vals)).rows[0];
-    }
-    let n = 0;
-    for (const l of lines) {
-      const vl = (await client.query('insert into voucher_line (voucher_id, line_no, ledger_id, dr, cr, narration, fx_currency, fx_amount, fx_rate) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id',
-        [v.id, ++n, l.ledger_id, l.dr, l.cr, l.narration ?? null, l.fx?.currency ?? null, l.fx?.amount ?? null, l.fx?.rate ?? null])).rows[0].id;
-      for (const b of l.bills!) await client.query('insert into bill_ref (voucher_line_id, ref_type, bill_name, due_date, amount, fx_amount) values ($1,$2,$3,$4,$5,$6)',
-        [vl, b.ref_type, b.bill_name || number || 'Draft', b.due_date ?? null, b.amount, b.fx_amount ?? null]);
-      for (const cc of l.cost!) await client.query('insert into cost_allocation (voucher_line_id, cost_centre_id, amount) select $1, id, $3 from cost_centre where id = $2 and company_id = $4',
-        [vl, cc.cost_centre_id, cc.amount, c]);
-      if (l.bank) await client.query('insert into bank_instrument (voucher_line_id, mode, instrument_no, instrument_date, favouring) values ($1,$2,$3,$4,$5)',
-        [vl, l.bank.mode, l.bank.instrument_no || null, l.bank.instrument_date, l.bank.favouring || null]);
-    }
-    return v;
   }
+
+  // Branch and GSTIN: the voucher's branch decides its GST registration and, if it has one, its own number series.
+  let branch: any = null;
+  if (body?.branch_id) {
+    branch = (await client.query('select id, gst_registration_id from branch where id = $1 and company_id = $2', [body.branch_id, c])).rows[0];
+    if (!branch) throw new Bad('Choose a branch of this company');
+  } else if (existing?.branch_id) branch = { id: existing.branch_id, gst_registration_id: existing.gst_registration_id };
+  const series = (existing?.number ? existing.series_id : null) ?? (await client.query(`select id from number_series where voucher_type_id = $1
+      order by (branch_id is not distinct from $2) and $2 is not null desc, (gst_registration_id is not distinct from $3) and $3 is not null desc, is_default desc limit 1`,
+    [t.id, branch?.id ?? null, branch?.gst_registration_id ?? null])).rows[0]?.id ?? t.series_id;
+  let number = existing?.number ?? null;
+  if (!number && status === 'posted' && series) number = (await client.query('select next_voucher_number($1, $2) n', [series, body.date])).rows[0].n;
+  const vals = [c, t.id, number, series, body.date, party, str(body.ref_no, 40) || null, isDate(body.ref_date) ? body.ref_date : null,
+    str(body.narration, 1000) || null, status, !!body.is_optional || t.base_type === 'memo', !!body.is_postdated, reverse_on, branch?.id ?? null, branch?.gst_registration_id ?? null, req.user.id];
+  let v: any;
+  if (existing) {
+    v = (await client.query(`update voucher set voucher_type_id=$2, number=$3, series_id=$4, date=$5, party_ledger_id=$6, ref_no=$7, ref_date=$8,
+      narration=$9, status=$10, is_optional=$11, is_postdated=$12, reverse_on=$13, branch_id=$14, gst_registration_id=$15, updated_at=now() where id=$16 and company_id=$1 returning *`, [...vals.slice(0, 15), existing.id])).rows[0];
+    await client.query('delete from voucher_line where voucher_id = $1', [v.id]);
+  } else {
+    v = (await client.query(`insert into voucher (company_id, voucher_type_id, number, series_id, date, party_ledger_id, ref_no, ref_date, narration, status,
+      is_optional, is_postdated, reverse_on, branch_id, gst_registration_id, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning *`, vals)).rows[0];
+  }
+  let n = 0;
+  for (const l of lines) {
+    const vl = (await client.query('insert into voucher_line (voucher_id, line_no, ledger_id, dr, cr, narration, fx_currency, fx_amount, fx_rate) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id',
+      [v.id, ++n, l.ledger_id, l.dr, l.cr, l.narration ?? null, l.fx?.currency ?? null, l.fx?.amount ?? null, l.fx?.rate ?? null])).rows[0].id;
+    for (const b of l.bills!) await client.query('insert into bill_ref (voucher_line_id, ref_type, bill_name, due_date, amount, fx_amount) values ($1,$2,$3,$4,$5,$6)',
+      [vl, b.ref_type, b.bill_name || number || 'Draft', b.due_date ?? null, b.amount, b.fx_amount ?? null]);
+    for (const cc of l.cost!) await client.query('insert into cost_allocation (voucher_line_id, cost_centre_id, amount) select $1, id, $3 from cost_centre where id = $2 and company_id = $4',
+      [vl, cc.cost_centre_id, cc.amount, c]);
+    if (l.bank) await client.query('insert into bank_instrument (voucher_line_id, mode, instrument_no, instrument_date, favouring) values ($1,$2,$3,$4,$5)',
+      [vl, l.bank.mode, l.bank.instrument_no || null, l.bank.instrument_date, l.bank.favouring || null]);
+  }
+  return v;
+}
+
+/** A voucher type of the company, by id, code or base type. */
+export async function voucherType(db: pg.Pool | pg.PoolClient, c: string, key: unknown) {
+  const t = (await db.query(`select vt.*, (select id from number_series s where s.voucher_type_id = vt.id and s.is_default limit 1) series_id
+    from voucher_type vt where vt.company_id = $1 and (vt.id::text = $2 or vt.code = $2 or vt.base_type = $2) and vt.is_active
+    order by (vt.id::text = $2) desc, (vt.code = $2) desc limit 1`, [c, String(key ?? '')])).rows[0];
+  if (!t) throw new Bad('Choose a voucher type');
+  return t;
+}
+
+export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
+  const typeOf = (c: string, key: unknown) => voucherType(db, c, key);
+
 
   const tx = async <T>(fn: (cl: pg.PoolClient) => Promise<T>) => {
     const cl = await db.connect();
@@ -243,7 +248,7 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
 
   app.post('/api/vouchers', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const t = await typeOf(c, req.body?.type);
-    const v = await tx(cl => save(cl, req, c, t, req.body, null));
+    const v = await tx(cl => saveVoucher(cl, req, c, t, req.body, null));
     await audit(db, req, 'voucher', v.id, 'insert', null, { number: v.number, date: req.body.date, type: t.base_type, status: v.status });
     return full(c, v.id);
   }));
@@ -251,10 +256,11 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
   app.put('/api/vouchers/:id', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const old = await own(c, req.params.id);
     if (old.status === 'cancelled') throw new Bad('A cancelled voucher cannot be changed', 409);
+    if ((await db.query('select 1 from voucher_item where voucher_id = $1 limit 1', [old.id])).rowCount) throw new Bad('This entry was made from an invoice or bill with items; change it there', 409);
     const before = await full(c, old.id);
     const t = await typeOf(c, req.body?.type ?? old.voucher_type_id);
     if (old.number && t.id !== old.voucher_type_id) throw new Bad('The type of a numbered voucher cannot be changed; cancel it and enter a new one', 409);
-    const v = await tx(cl => save(cl, req, c, t, req.body, old));
+    const v = await tx(cl => saveVoucher(cl, req, c, t, req.body, old));
     const after = await full(c, v.id);
     await audit(db, req, 'voucher', v.id, 'update', before, after);
     return after;
@@ -266,7 +272,7 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     const cur = await full(c, old.id);
     const t = await typeOf(c, old.voucher_type_id);
     const lines = cur.lines.map((l: any) => ({ ...l, bills: l.bills.map((b: any) => ({ ...b, bill_name: b.bill_name === 'Draft' ? '' : b.bill_name })) }));
-    await tx(cl => save(cl, req, c, t, { ...cur, status: 'posted', lines }, old));
+    await tx(cl => saveVoucher(cl, req, c, t, { ...cur, status: 'posted', lines }, old));
     await audit(db, req, 'voucher', old.id, 'post', { status: 'draft' }, { status: 'posted' });
     return full(c, old.id);
   }));
