@@ -24,11 +24,13 @@ export function lateInterest(kind: 'tds' | 'tcs', rows: { date: string; tax: num
   const rate = kind === 'tcs' ? 1 : 1.5;
   return Math.round(rows.reduce((s, r) => s + r.tax * rate / 100 * monthsOrPart(r.date, paidOn), 0));
 }
-export const quarterOf = (q: string) => {
+export const quarterOf = (q: string, kind: 'tds' | 'tcs' = 'tds') => {
   if (!/^\d{4}-(04|07|10|01)$/.test(q || '')) throw new Bad('Choose the quarter');
   const [y, m] = q.split('-').map(Number); const months = [0, 1, 2].map(i => { const d = new Date(Date.UTC(y, m - 1 + i, 1)); return iso(d).slice(0, 7); });
   const to = iso(new Date(Date.UTC(y, m + 2, 0)));
-  const due = m === 4 ? `${y}-07-31` : m === 7 ? `${y}-10-31` : m === 10 ? `${y + 1}-01-31` : `${y}-05-31`;
+  // TDS statements by the last day of the month after the quarter (31 May for Q4); TCS by the 15th.
+  const dd = kind === 'tcs' ? '15' : '31';
+  const due = m === 4 ? `${y}-07-${dd}` : m === 7 ? `${y}-10-${dd}` : m === 10 ? `${y + 1}-01-${kind === 'tcs' ? '15' : '31'}` : `${y}-05-${dd}`;
   return { from: `${q}-01`, to, months, due, label: `Q${m === 4 ? 1 : m === 7 ? 2 : m === 10 ? 3 : 4} ${m === 1 ? `${y - 1}-${String(y).slice(2)}` : `${y}-${String(y + 1).slice(2)}`}` };
 };
 
@@ -52,7 +54,7 @@ export async function deposits(db: Db, c: string, q: any) {
 
 /** Quarterly statement: challans of the quarter with the deductee (or collectee) rows paid by each. */
 export async function statement(db: Db, c: string, q: any) {
-  const kind = kindOf(q.kind); const Q = quarterOf(q.quarter);
+  const kind = kindOf(q.kind); const Q = quarterOf(q.quarter, kind);
   const co = (await db.query(`select c.name, c.legal_name, c.pan, c.address, c.phone, c.email, c.state_code from company c where c.id = $1`, [c])).rows[0];
   const tan = String(await setting(db, c, 'tds.tan') || '').replace(/"/g, '');
   const rows = (await db.query(`select e.id, to_char(e.date,'YYYY-MM-DD') date, e.nature, e.pay_code, e.amount_paid::float amount_paid, e.base::float base, e.rate::float rate, e.tax::float tax, e.reason,

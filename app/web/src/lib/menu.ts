@@ -21,7 +21,7 @@ export const MODULES: Module[] = [
   { name: 'GST', groups: [
     { name: 'Returns', items: [i('G101', 'GSTR-1', 'gstr1'), i('G3B1', 'GSTR-3B', 'gstr3b'), i('G2B1', 'GSTR-2B Match', 'gstr2b'), i('IM01', 'IMS Actions', 'ims'), i('ITC1', 'ITC Register', 'itcregister'), i('G901', 'GSTR-9 Annual', 'gstr9'), i('QR01', 'QRMP (Quarterly)', 'qrmp'), i('CMP1', 'CMP-08 (Composition)', 'cmp08'), i('GQ01', 'GST Checks', 'gstchecks')] },
     { name: 'Documents', items: [i('EI01', 'e-Invoice', 'einvoice'), i('EW01', 'e-Way Bill', 'ewaybill')] },
-    { name: 'Compliance', items: [i('NT01', 'GST Notices', 'notices')] },
+    { name: 'Compliance', items: [i('CAL1', 'Compliance Calendar', 'compliance'), i('NT01', 'GST Notices', 'notices')] },
     { name: 'Other Tax', items: [i('TD01', 'TDS and TCS', 'tds')] }] },
   { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees'), i('AT01', 'Attendance'), i('PY01', 'Run Payroll')] }] },
   { name: 'Reports', groups: [

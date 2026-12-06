@@ -191,3 +191,6 @@ button.lnk{background:none;border:0;padding:0;color:var(--brand-t);cursor:pointe
 .nt-split{grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr)}
 .nt-list td.wr{white-space:normal;min-width:180px}
 @media(max-width:1060px){.nt-split{grid-template-columns:minmax(0,1fr)}}
+/* CAL1 compliance calendar */
+table.rp td.wr{white-space:normal;min-width:220px}
+td.row-act .btn+.btn{margin-inline-start:6px}

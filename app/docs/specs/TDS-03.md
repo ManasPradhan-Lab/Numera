@@ -11,7 +11,7 @@ _Written from the rules as built and tested, 6 Dec 2026. For review by the CA pa
 - Cancelling the payment voucher puts the month back to unpaid.
 
 ## Quarterly statement (TD01, Quarterly Statement)
-- Form 140 (TDS on payments to residents, old 26Q) and Form 143 (TCS, old 27EQ) for each quarter. Due 31 July, 31 October, 31 January and 31 May.
+- Form 140 (TDS on payments to residents, old 26Q) and Form 143 (TCS, old 27EQ) for each quarter. TDS due 31 July, 31 October, 31 January and 31 May; TCS by the 15th of those months.
 - Shows the deductor (name, TAN, PAN), the challans of the quarter and every deductee row: PAN (PANNOTAVBL when missing), section, payment code, date, amount, rate, tax, the challan that paid it, and the flag: A for a lower deduction certificate, C for the higher rate without PAN.
 - Checks before preparing: TAN set, every entry paid, entries without PAN, challans paid late without interest, challans that no longer match their entries (a bill changed or cancelled after paying).
 - Exports to Excel (CSV) for the free return preparation utility, which makes the file to upload.

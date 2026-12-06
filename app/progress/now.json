@@ -1,15 +1,15 @@
 {
- "task": "Stage 3: GST and TDS",
- "stage": "S3",
+ "task": "Stage 4: Platform and launch",
+ "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T09:45:00Z",
+ "updatedAt": "2026-12-06T09:58:00Z",
  "steps": [
   {
-   "text": "GST returns, notices, e-invoice and e-way practice",
+   "text": "Stage 3 GST and TDS (all but the paid GSP link)",
    "state": "done"
   },
   {
-   "text": "TDS and TCS: bills, limits, PAN, certificates, deposits, quarterly statements (TDS-01 to TDS-06)",
+   "text": "Compliance calendar (PLT-04)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: remaining Stage 3 items, then Stage 4 platform (compliance calendar, dashboards, imports, backups)",
+   "text": "Next: alerts and notifications (PLT-17), global search (PLT-15)",
    "state": "todo"
   }
  ]

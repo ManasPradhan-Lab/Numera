@@ -2187,7 +2187,25 @@
    "name": "Compliance calendar",
    "desc": "Due dates for GST, TDS and other filings",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "compliance_done",
+     "gst_registration",
+     "tds_entry",
+     "gst_notice"
+    ],
+    "api": [
+     "GET /api/compliance/calendar",
+     "POST /api/compliance/done",
+     "DELETE /api/compliance/done"
+    ],
+    "screen": [
+     "compliance"
+    ],
+    "tests": [
+     "compliance.calendar"
+    ]
+   }
   },
   {
    "id": "PLT-05",

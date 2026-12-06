@@ -132,7 +132,8 @@ insert into setting_default (key, value, section, label, help) values
 ('gst.b2cl_limit','100000','GST','B2C large invoice limit ₹','Inter-state invoices to unregistered buyers above this go to GSTR-1 table 5 (₹1,00,000 from 1 Aug 2024)'),
 ('tds.tan','""','TDS','TAN','Tax deduction account number (e.g. PNES12345A): printed on certificates and the quarterly statements'),
 ('tds.on','true','TDS','Deduct TDS on bills','Work out TDS on purchase bills from the supplier''s TDS nature'),
-('tds.goods_purchase','false','TDS','TDS on purchase of goods (0.1%)','On if last year''s turnover was above ₹10 crore: TDS on purchases from a seller above ₹50 lakh in the year')
+('tds.goods_purchase','false','TDS','TDS on purchase of goods (0.1%)','On if last year''s turnover was above ₹10 crore: TDS on purchases from a seller above ₹50 lakh in the year'),
+('it.tax_audit','false','Income Tax','Tax audit applies','On if the books need a tax audit (turnover above the limit): return due 31 October and the audit report by 30 September. Companies always file by 31 October')
 on conflict (key) do update set section = excluded.section, label = excluded.label, help = excluded.help;
 
 insert into role (tenant_id, code, name, description, permissions) values
