@@ -144,6 +144,8 @@ export function registerVendors(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req, 'pur'); const c = companyOf(req); const l = await ledgerOf(c, req.params.id); const b: any = req.body || {}; const before = await profile(c, l.id);
     const status = b.status ?? before.status; if (!['new', 'documents', 'approved', 'blocked'].includes(status)) throw new Bad('Unknown status');
     if (status === 'blocked' && !str(b.blocked_reason ?? before.blocked_reason, 200)) throw new Bad('Give the reason for blocking this vendor');
+    // BUG-22: lifting a block is the owner's or the accountant's call, like approving.
+    if (before.status === 'blocked' && status !== 'blocked' && !['owner', 'accountant'].includes(req.user.role)) throw new Bad('Only the owner or the accountant can lift a block', 403);
     if (status === 'approved' && before.status !== 'approved') {
       if (!['owner', 'accountant'].includes(req.user.role)) throw new Bad('Only the owner or the accountant can approve a vendor', 403);
       const have = new Set((await docsOf(c, l.id)).map(d => d.kind)); const miss = NEEDED.filter(k => !have.has(k) && !(k === 'gst' && !l.gstin));

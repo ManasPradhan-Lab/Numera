@@ -226,6 +226,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
     const d = await load(db, c, req.params.id);
     if (d.approval === 'approved') throw new Bad(`${d.number} is already approved`, 409);
     if (d.status !== 'open') throw new Bad(`${d.number} is ${d.status}`, 409);
+    if (d.kind === 'purchase_order') { const blk = await vendorBlocked(db, c, d.party_ledger_id); if (blk) throw new Bad(`This vendor is blocked (${blk.blocked_reason}). Unblock it in Vendors (VE01) or cancel the order.`); }
     await db.query(`update trade_doc set approval = 'approved', approved_by = $2, approved_at = now() where id = $1`, [d.id, req.user.id]);
     await audit(db, req, 'trade_doc', d.id, 'approve', { approval: 'pending' }, { approval: 'approved' });
     await db.query(`update approval_request set status = 'approved', decided_at = now(), steps = steps || $2::jsonb where doc_id = $1 and status = 'pending'`,

@@ -103,7 +103,13 @@ export function registerApprovals(app: FastifyInstance, db: pg.Pool) {
     } else if (approvals >= q.levels) {
       status = 'approved';
       if (q.doc_table === 'voucher') await db.query('update voucher set is_optional = false, updated_at = now() where id = $1 and company_id = $2', [q.doc_id, c]);
-      else await db.query(`update trade_doc set approval = 'approved', approved_by = $2, approved_at = now() where id = $1`, [q.doc_id, req.user.id]);
+      else {
+        // PUR-08: a vendor blocked after the order was raised cannot have it approved.
+        const blk = (await db.query(`select p.blocked_reason from trade_doc d join vendor_profile p on p.company_id = d.company_id and p.ledger_id = d.party_ledger_id
+          where d.id = $1 and d.kind = 'purchase_order' and p.status = 'blocked'`, [q.doc_id])).rows[0];
+        if (blk) throw new Bad(`This vendor is blocked (${blk.blocked_reason}). Unblock it in Vendors (VE01) or reject the order.`);
+        await db.query(`update trade_doc set approval = 'approved', approved_by = $2, approved_at = now() where id = $1`, [q.doc_id, req.user.id]);
+      }
     }
     await db.query(`update approval_request set steps = $2, status = $3, decided_at = case when $3 = 'pending' then null else now() end where id = $1`, [q.id, JSON.stringify(steps), status]);
     await audit(db, req, 'approval_request', q.id, 'update', { status: 'pending' }, { status, decision });
