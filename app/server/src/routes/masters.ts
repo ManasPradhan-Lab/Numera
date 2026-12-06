@@ -49,7 +49,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const fy = (await db.query('select starts_on, ends_on from fiscal_year where company_id = $1 order by starts_on desc limit 1', [c])).rows[0];
     return (await db.query(`
       select l.id, l.name, l.alias, l.system_code, l.group_id, g.name group_name, g.nature, l.opening_balance::float opening,
-        l.party_type, l.gstin, l.state_code, l.is_bill_wise, l.credit_days, l.is_active, coalesce(tb.closing, l.opening_balance)::float closing,
+        l.party_type, l.gstin, l.state_code, l.is_bill_wise, l.credit_days, l.is_active, nullif(l.currency,'INR') currency, l.opening_fx::float opening_fx, l.msme_type, l.udyam_no, coalesce(tb.closing, l.opening_balance)::float closing,
         (select count(*)::int from voucher_line vl where vl.ledger_id = l.id) entries
       from ledger l left join account_group g on g.id = l.group_id
       left join trial_balance($1, $2, $3) tb on tb.ledger_id = l.id
@@ -82,7 +82,10 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const msme_type = ['micro', 'small', 'medium'].includes(b?.msme_type) ? b.msme_type : null;
     const udyam_no = str(b?.udyam_no, 19).toUpperCase() || null;
     if (udyam_no && !/^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/.test(udyam_no)) throw new Bad('Udyam number looks like UDYAM-MH-26-0012345');
-    return { msme_type, udyam_no, name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
+    const currency = str(b?.currency, 3).toUpperCase() || null;
+    if (currency && !(await db.query('select 1 from currency where code = $1', [currency])).rowCount) throw new Bad('Unknown currency ' + currency);
+    const opening_fx = currency && currency !== 'INR' ? (String(b?.opening_dc || 'Dr') === 'Cr' ? -Math.abs(num(b?.opening_fx)) : Math.abs(num(b?.opening_fx))) : 0;
+    return { currency: currency === 'INR' ? null : currency, opening_fx, msme_type, udyam_no, name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
       gstin, state_code: state, pan, gst_treatment: gt, credit_days, credit_limit, cost_centres_on: !!b?.cost_centres_on,
       contact: b?.contact && typeof b.contact === 'object' ? b.contact : {}, bank: b?.bank && typeof b.bank === 'object' ? b.bank : null };
   };
@@ -100,6 +103,8 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const old = (await db.query('select * from ledger where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
     if (!old) throw new Bad('No such ledger', 404);
     const v: Record<string, unknown> = await ledgerInput(c, req.body);
+    if ((v.currency ?? null) !== (old.currency === 'INR' ? null : old.currency ?? null) && (await db.query('select 1 from voucher_line where ledger_id = $1 limit 1', [old.id])).rowCount)
+      throw new Bad('The currency of a ledger cannot change once it has entries');
     if (old.system_code) { v.name = old.name; if (old.system_code === 'pl') v.group_id = null; }   // Numera's own ledgers keep name and place
     const cols = Object.keys(v);
     const r = (await db.query(`update ledger set ${cols.map((k, i) => `${k} = $${i + 2}`).join(', ')}, updated_at = now() where id = $1 returning *`, [old.id, ...Object.values(v)])).rows[0];

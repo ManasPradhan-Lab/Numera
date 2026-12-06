@@ -24,13 +24,13 @@ export function LedgerReport({ go }: Ctx) {
       </PeriodBar></div>
     <datalist id="nm-lr">{ledgers?.map(l => <option key={l.id} value={l.name}>{l.group_name}</option>)}</datalist>
     {err && <p className="msg bad">{err}</p>}
-    {data && <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Particulars</th><th>Type</th><th>Voucher No.</th><th className="num">Debit ₹</th><th className="num">Credit ₹</th><th className="num">Balance ₹</th></tr></thead>
-      <tbody><tr className="grp"><td>{ddmmyyyy(data.from)}</td><td>Opening balance</td><td></td><td></td><td></td><td></td><td className="num">{money(data.opening) || '0.00'}</td></tr>
+    {data && <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Particulars</th><th>Type</th><th>Voucher No.</th><th className="num">Debit ₹</th><th className="num">Credit ₹</th><th className="num">Balance ₹</th>{data.fx && <><th className="num">{data.fx.currency} Amount</th><th className="num">Rate</th><th className="num">{data.fx.currency} Balance</th></>}</tr></thead>
+      <tbody><tr className="grp"><td>{ddmmyyyy(data.from)}</td><td>Opening balance</td><td></td><td></td><td></td><td></td><td className="num">{money(data.opening) || '0.00'}</td>{data.fx && <><td></td><td></td><td className="num">{money(data.fx.opening) || '0.00'}</td></>}</tr>
         {data.entries.map((e: any, i: number) => <tr key={i} className="click" onClick={() => openVoucher(e.voucher_id, e.base_type, go)}>
           <td>{ddmmyyyy(e.date)}</td><td>{e.particulars}{e.narration && <small>{e.narration}</small>}</td><td>{e.type}</td><td className="code">{e.number}</td>
-          <td className="num">{plain(e.dr)}</td><td className="num">{plain(e.cr)}</td><td className="num">{money(e.balance)}</td></tr>)}
+          <td className="num">{plain(e.dr)}</td><td className="num">{plain(e.cr)}</td><td className="num">{money(e.balance)}</td>{data.fx && <><td className="num">{e.fx ? money(e.fx) : ''}</td><td className="num">{e.fx_rate || ''}</td><td className="num">{money(e.fx_balance) || '0.00'}</td></>}</tr>)}
         {!data.entries.length && <tr><td colSpan={7} className="empty">No entries in this period.</td></tr>}</tbody>
-      <tfoot><tr className="tot"><td></td><td>Total of the period</td><td></td><td></td><td className="num">{plain(data.debit)}</td><td className="num">{plain(data.credit)}</td><td></td></tr>
-        <tr className="big"><td>{ddmmyyyy(data.to)}</td><td>Closing balance</td><td></td><td></td><td></td><td></td><td className="num">{money(data.closing) || '0.00'}</td></tr></tfoot></table></div></div>}
+      <tfoot><tr className="tot"><td></td><td>Total of the period</td><td></td><td></td><td className="num">{plain(data.debit)}</td><td className="num">{plain(data.credit)}</td><td></td>{data.fx && <><td></td><td></td><td></td></>}</tr>
+        <tr className="big"><td>{ddmmyyyy(data.to)}</td><td>Closing balance</td><td></td><td></td><td></td><td></td><td className="num">{money(data.closing) || '0.00'}</td>{data.fx && <><td></td><td></td><td className="num">{money(data.fx.closing) || '0.00'}</td></>}</tr></tfoot></table></div></div>}
   </>;
 }

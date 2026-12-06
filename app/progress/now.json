@@ -1,24 +1,24 @@
 {
- "task": "Stage 1: Post-dated cheques and cheque printing",
+ "task": "Stage 1: Multi-currency",
  "stage": "S1",
- "startedAt": "2026-12-06T06:20:00Z",
- "updatedAt": "2026-12-06T06:45:00Z",
+ "startedAt": "2026-12-06T05:25:00Z",
+ "updatedAt": "2026-12-06T05:35:00Z",
  "steps": [
   {
-   "text": "Post-dated cheques register, due this week (PD01)",
+   "text": "Currencies and daily rates; foreign-currency ledgers",
    "state": "done"
   },
   {
-   "text": "Cheque printing: CTS layout in mm, amount in words (CQ01)",
+   "text": "Vouchers with currency amount and rate; bills in the foreign currency",
    "state": "done"
   },
   {
-   "text": "Tests 61 of 61; progress page, GitHub, your folder",
+   "text": "Exchange gain or loss (FX01), ledger report in both currencies",
+   "state": "done"
+  },
+  {
+   "text": "Tests 64 of 64; progress page, GitHub, your folder",
    "state": "doing"
-  },
-  {
-   "text": "Next: multi-currency (foreign currency ledgers, exchange gain/loss)",
-   "state": "todo"
   }
  ]
 }

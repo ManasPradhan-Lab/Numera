@@ -7,7 +7,7 @@ export const MODULES: Module[] = [
   { name: 'Home', groups: [] },
   { name: 'Accounting', groups: [
     { name: 'Vouchers', items: [i('JV01', 'Journal Voucher', 'voucher', 'JV01'), i('PV01', 'Payment Voucher', 'voucher', 'PV01'), i('RV01', 'Receipt Voucher', 'voucher', 'RV01'), i('CV01', 'Contra Voucher', 'voucher', 'CV01'), i('DN01', 'Debit Note', 'voucher', 'DN01'), i('CN01', 'Credit Note', 'voucher', 'CN01'), i('SA01', 'Sales Voucher', 'voucher', 'SA01'), i('PA01', 'Purchase Voucher', 'voucher', 'PA01'), i('RJ01', 'Reversing Journal', 'voucher', 'RJ01')] },
-    { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres')] },
+    { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres'), i('FX01', 'Currencies and Rates', 'currencies')] },
     { name: 'Period', items: [i('PC01', 'Year-End Close', 'yearend'), i('PC02', 'Lock Period', 'lockperiod')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('SI01', 'Sales Invoice'), i('SO01', 'Sales Order'), i('DC01', 'Delivery Challan'), i('SR01', 'Sales Return')] },

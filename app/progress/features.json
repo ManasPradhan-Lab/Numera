@@ -237,7 +237,24 @@
    "name": "Multi-currency",
    "desc": "Foreign currency invoices, rates and exchange gain or loss",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "currency_rate"
+    ],
+    "api": [
+     "PUT /api/fx/rates",
+     "GET /api/fx/position",
+     "POST /api/fx/revalue"
+    ],
+    "screen": [
+     "currency"
+    ],
+    "tests": [
+     "fx.rates",
+     "fx.voucher",
+     "fx.revalue"
+    ]
+   }
   },
   {
    "id": "ACC-12",

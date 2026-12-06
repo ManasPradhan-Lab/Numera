@@ -102,21 +102,31 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
   // ---------- Ledger account ----------
   app.get('/api/reports/ledger/:id', h(async (req) => {
     const c = companyOf(req); const { from, to } = await period(c, req.query);
-    const L = (await db.query(`select l.id, l.name, g.name group_name, l.opening_balance::float ob from ledger l left join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2`, [req.params.id, c])).rows[0];
+    const L = (await db.query(`select l.id, l.name, g.name group_name, l.opening_balance::float ob, nullif(l.currency,'INR') currency, l.opening_fx::float obfx from ledger l left join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2`, [req.params.id, c])).rows[0];
     if (!L) throw new Bad('No such ledger', 404);
     const opening = (await db.query(`select $3::numeric + coalesce(sum(dr - cr), 0) o from book_line where company_id = $1 and ledger_id = $2 and date < $4 and (reverse_on is null or reverse_on > $5)`,
       [c, L.id, L.ob, from, to])).rows[0].o;
     const rows = (await db.query(`
       select v.id voucher_id, to_char(v.date,'YYYY-MM-DD') date, v.number, vt.name type, vt.base_type, bl.dr::float dr, bl.cr::float cr, v.narration,
         (select string_agg(distinct l2.name, ', ') from voucher_line x join ledger l2 on l2.id = x.ledger_id
-          where x.voucher_id = v.id and x.ledger_id <> $2 and (case when bl.dr > 0 then x.cr > 0 else x.dr > 0 end)) particulars
+          where x.voucher_id = v.id and x.ledger_id <> $2 and (case when bl.dr > 0 then x.cr > 0 else x.dr > 0 end)) particulars,
+        (select sum(case when x.dr > 0 then x.fx_amount else -x.fx_amount end)::float from voucher_line x where x.voucher_id = v.id and x.ledger_id = $2 and x.fx_amount is not null) fx,
+        (select max(x.fx_rate)::float from voucher_line x where x.voucher_id = v.id and x.ledger_id = $2) fx_rate
       from book_line bl join voucher v on v.id = bl.voucher_id join voucher_type vt on vt.id = v.voucher_type_id
       where bl.company_id = $1 and bl.ledger_id = $2 and bl.date between $3 and $4 and (bl.reverse_on is null or bl.reverse_on > $4)
       order by bl.date, v.created_at`, [c, L.id, from, to])).rows;
     let bal = +opening;
     for (const r of rows) { bal = r2(bal + r.dr - r.cr); r.balance = bal; }
     const debit = r2(rows.reduce((a, r) => a + r.dr, 0)), credit = r2(rows.reduce((a, r) => a + r.cr, 0));
-    return { from, to, ledger: { id: L.id, name: L.name, group: L.group_name }, opening: r2(+opening), entries: rows, debit, credit, closing: r2(+opening + debit - credit) };
+    let fx: any = null;
+    if (L.currency) {
+      const ofx = +(await db.query(`select $3::numeric + coalesce(sum(case when vl.dr > 0 then vl.fx_amount else -vl.fx_amount end), 0) o from voucher_line vl join voucher v on v.id = vl.voucher_id
+          join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and vl.ledger_id = $2 and v.status = 'posted' and not v.is_optional and vt.affects_books
+          and v.date < $4 and (v.reverse_on is null or v.reverse_on > $5)`, [c, L.id, L.obfx, from, to])).rows[0].o;
+      let b = ofx; for (const r of rows) { b = r2(b + (r.fx || 0)); r.fx_balance = b; }
+      fx = { currency: L.currency, opening: r2(ofx), closing: r2(b) };
+    }
+    return { from, to, ledger: { id: L.id, name: L.name, group: L.group_name, currency: L.currency }, fx, opening: r2(+opening), entries: rows, debit, credit, closing: r2(+opening + debit - credit) };
   }));
 
   // ---------- Trial balance ----------

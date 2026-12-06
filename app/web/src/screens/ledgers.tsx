@@ -5,12 +5,13 @@ import { useLoad, send, drcr, Field } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
-const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', acno: '', ifsc: '', msme_type: '', udyam_no: '' };
+const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', acno: '', ifsc: '', msme_type: '', udyam_no: '', currency: '', opening_fx: '' };
 
 export function Ledgers({ toast }: Ctx) {
   const [q, setQ] = useState('');
   const { data: rows, reload } = useLoad<L[]>('/api/ledgers');
   const { data: groups } = useLoad<any[]>('/api/groups');
+  const { data: currencies } = useLoad<any[]>('/api/currencies');
   const { data: states } = useLoad<any[]>('/api/states');
   const { data: chk, reload: reChk } = useLoad<any>('/api/ledgers-opening-check');
   const [edit, setEdit] = useState<any>(null); const [err, setErr] = useState('');
@@ -20,7 +21,7 @@ export function Ledgers({ toast }: Ctx) {
     if (!id) { setEdit({ ...BLANK }); return; }
     const l = await send('GET', '/api/ledgers/' + id);
     setEdit({ ...BLANK, ...l, opening: l.opening ? Math.abs(l.opening) : '', opening_dc: l.opening < 0 ? 'Cr' : 'Dr', alias: l.alias || '', party_type: l.party_type || '', gstin: l.gstin || '', state_code: l.state_code || '', pan: l.pan || '',
-      gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '', msme_type: l.msme_type || '', udyam_no: l.udyam_no || '' });
+      gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '', msme_type: l.msme_type || '', udyam_no: l.udyam_no || '', currency: l.currency || '', opening_fx: l.opening_fx ? Math.abs(l.opening_fx) : '' });
   };
   const save = async () => {
     try {
@@ -66,6 +67,9 @@ export function Ledgers({ toast }: Ctx) {
             {groups?.map(g => <option key={g.id} value={g.id}>{g.parent ? '  ' + g.name + ' (' + g.parent + ')' : g.name}</option>)}</select></Field>
           <Field label="Alias"><input value={edit.alias} onChange={set('alias')} /></Field>
           <Field label="Opening balance" hint="As on the books start date"><div className="row"><input inputMode="decimal" value={edit.opening} onChange={set('opening')} /><select value={edit.opening_dc} onChange={set('opening_dc')} style={{ width: 70 }}><option>Dr</option><option>Cr</option></select></div></Field>
+          {!edit.system_code && <Field label="Currency" hint={edit.entries ? 'Cannot change once the ledger has entries' : 'For export customers, import suppliers and foreign bank accounts'}><select value={edit.currency} onChange={set('currency')} disabled={!!edit.entries}>
+            <option value="">INR (rupees)</option>{currencies?.filter(c => c.code !== 'INR').map(c => <option key={c.code} value={c.code}>{c.code} · {c.name}</option>)}</select></Field>}
+          {edit.currency && <Field label={'Opening in ' + edit.currency} hint={'Same Dr/Cr side; rupee opening above'}><input inputMode="decimal" value={edit.opening_fx} onChange={set('opening_fx')} /></Field>}
           {isParty && <>
             <Field label="Party type"><select value={edit.party_type} onChange={set('party_type')}><option value="">—</option><option value="customer">Customer</option><option value="supplier">Supplier</option><option value="both">Both</option></select></Field>
             <Field label="GSTIN" hint="State and PAN are filled from it"><input value={edit.gstin} onChange={e => setEdit({ ...edit, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>

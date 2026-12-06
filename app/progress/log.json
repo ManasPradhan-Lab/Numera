@@ -118,5 +118,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Post-dated Cheques (PD01) and Cheque Printing (CQ01) built. PDC register lists cheques issued and received that are dated after today, with totals due within 7 days; they stay out of the books and bank balance until their date. Cheque printing fills payee, date boxes (DDMMYYYY), amount in figures and in words in the Indian system (Rupees One Lakh Twenty Five Thousand and Paise Fifty Only) and the A/c Payee crossing on a CTS-2010 leaf (202 x 92 mm); positions can be nudged in mm and saved per bank account. Print buttons in the Cheque Register and PDC list. 2 new tests: 61 of 61 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Multi-currency built (FX01 Currencies and Rates). A ledger can be kept in a foreign currency (export customers, import suppliers, foreign bank accounts); its currency cannot change once it has entries. Daily rates in rupees per unit; a voucher line takes the latest rate on or before its date, and rupees are always amount x rate. Bills of a foreign party are tracked in that currency, so a receipt of the full dollars settles the bill even at a different rate. The ledger report shows the currency amount, rate and running currency balance. Post Exchange Difference restates every foreign balance at the rate of a date (AS 11): realised gain or loss on settled bills and unrealised on open ones, to an Exchange Gain or Loss ledger. 3 new tests: 64 of 64 pass."
  }
 ]

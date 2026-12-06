@@ -18,6 +18,7 @@ import { LedgerReport } from './screens/ledgerreport';
 import { TrialBalance } from './screens/trialbalance';
 import { ProfitLoss, BalanceSheet, CashFlow, Ratios } from './screens/statements';
 import { LockPeriod, YearEnd } from './screens/period';
+import { Currencies } from './screens/currency';
 import { BankReco, ImportStatement, Cheques, PostDated, ChequePrint } from './screens/banking';
 import { Ageing } from './screens/ageing';
 import { Exceptions } from './screens/exceptions';
@@ -27,7 +28,7 @@ import { snapshot, startLive } from './lib/api';
 const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   home: c => <Home {...c} />, progress: c => <Progress {...c} />, settings: c => <Settings {...c} />,
   ledgers: c => <Ledgers {...c} />, groups: c => <Groups {...c} />, costcentres: c => <CostCentres {...c} />, voucher: c => <Voucher {...c} />,
-  daybook: c => <DayBook {...c} />, ledgerreport: c => <LedgerReport {...c} />, trialbalance: c => <TrialBalance {...c} />, profitloss: c => <ProfitLoss {...c} />, balancesheet: c => <BalanceSheet {...c} />, cashflow: c => <CashFlow {...c} />, ratios: c => <Ratios {...c} />, lockperiod: c => <LockPeriod {...c} />, yearend: c => <YearEnd {...c} />, bankreco: c => <BankReco {...c} />, bankimport: c => <ImportStatement {...c} />, cheques: c => <Cheques {...c} />, postdated: c => <PostDated {...c} />, chequeprint: c => <ChequePrint {...c} />, exceptions: c => <Exceptions {...c} />, numberseries: c => <NumberSeries {...c} />, branches: c => <Branches {...c} />, receivables: c => <Ageing {...c} side="receivable" />, payables: c => <Ageing {...c} side="payable" />,
+  daybook: c => <DayBook {...c} />, ledgerreport: c => <LedgerReport {...c} />, trialbalance: c => <TrialBalance {...c} />, profitloss: c => <ProfitLoss {...c} />, balancesheet: c => <BalanceSheet {...c} />, cashflow: c => <CashFlow {...c} />, ratios: c => <Ratios {...c} />, lockperiod: c => <LockPeriod {...c} />, yearend: c => <YearEnd {...c} />, bankreco: c => <BankReco {...c} />, bankimport: c => <ImportStatement {...c} />, cheques: c => <Cheques {...c} />, postdated: c => <PostDated {...c} />, currencies: c => <Currencies {...c} />, chequeprint: c => <ChequePrint {...c} />, exceptions: c => <Exceptions {...c} />, numberseries: c => <NumberSeries {...c} />, branches: c => <Branches {...c} />, receivables: c => <Ageing {...c} side="receivable" />, payables: c => <Ageing {...c} side="payable" />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 

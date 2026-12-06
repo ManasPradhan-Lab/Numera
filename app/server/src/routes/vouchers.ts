@@ -4,10 +4,12 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, num, h } from './common.ts';
 
-type Bill = { ref_type: string; bill_name: string; due_date?: string | null; amount: number };
-type Line = { ledger_id: string; dr: number; cr: number; narration?: string; bills?: Bill[]; cost?: { cost_centre_id: string; amount: number }[];
+type Bill = { ref_type: string; bill_name: string; due_date?: string | null; amount: number; fx_amount?: number | null };
+type Fx = { currency: string; amount: number; rate: number };
+type Line = { ledger_id: string; dr: number; cr: number; narration?: string; fx?: Fx | null; bills?: Bill[]; cost?: { cost_centre_id: string; amount: number }[];
   bank?: { mode: string; instrument_no?: string; instrument_date?: string | null; favouring?: string } | null };
-type LedgerInfo = { id: string; name: string; is_bill_wise: boolean; is_active: boolean; codes: string[] };
+type LedgerInfo = { id: string; name: string; is_bill_wise: boolean; is_active: boolean; codes: string[]; currency: string | null };
+const r2 = (n: number) => Math.round(n * 100) / 100;
 
 const CASH_BANK = ['cash', 'bank', 'bod'];
 const PARTY = ['sd', 'sc'];
@@ -24,7 +26,7 @@ async function ledgerInfo(db: pg.Pool | pg.PoolClient, company: string, ids: str
       where l.company_id = $1 and l.id = any($2::uuid[])
       union all
       select c.ledger_id, p.id, p.code, p.parent_id from chain c join account_group p on p.id = c.parent_id)
-    select l.id, l.name, l.is_bill_wise, l.is_active, coalesce(array_agg(c.code) filter (where c.code is not null), '{}') codes
+    select l.id, l.name, l.is_bill_wise, l.is_active, nullif(l.currency, 'INR') currency, coalesce(array_agg(c.code) filter (where c.code is not null), '{}') codes
     from ledger l left join chain c on c.ledger_id = l.id
     where l.company_id = $1 and l.id = any($2::uuid[]) group by l.id`, [company, ids]);
   return new Map<string, LedgerInfo>(r.rows.map((x: LedgerInfo) => [x.id, x]));
@@ -38,6 +40,7 @@ export async function checkVoucher(db: pg.Pool | pg.PoolClient, company: string,
     bills: Array.isArray(l.bills) ? l.bills.filter((b: any) => b && num(b.amount)).map((b: any) => ({
       ref_type: str(b.ref_type, 20) || 'new', bill_name: str(b.bill_name, 60), due_date: isDate(b.due_date) ? b.due_date : null, amount: num(b.amount) })) : [],
     cost: Array.isArray(l.cost) ? l.cost.filter((c: any) => c && c.cost_centre_id && num(c.amount)).map((c: any) => ({ cost_centre_id: String(c.cost_centre_id), amount: num(c.amount) })) : [],
+    fx: l.fx && l.fx.currency ? { currency: str(l.fx.currency, 3).toUpperCase(), amount: num(l.fx.amount), rate: Number(l.fx.rate) || 0 } : null,
     bank: l.bank && l.bank.mode ? { mode: str(l.bank.mode, 10), instrument_no: str(l.bank.instrument_no, 40), instrument_date: isDate(l.bank.instrument_date) ? l.bank.instrument_date : null, favouring: str(l.bank.favouring, 100) } : null,
   }));
   const where = (i: number) => `Line ${i + 1}`;
@@ -51,6 +54,22 @@ export async function checkVoucher(db: pg.Pool | pg.PoolClient, company: string,
     const L = info.get(l.ledger_id);
     if (!L) throw new Bad(`${where(i)}: choose a ledger`);
     if (!L.is_active) throw new Bad(`${where(i)}: ${L.name} is inactive`);
+    // Foreign currency: the rupee amount is always foreign amount × rate; bills on such a line are given in the foreign currency.
+    if (l.fx && !L.currency) throw new Bad(`${where(i)}: ${L.name} is kept in rupees; foreign currency goes on a ledger set to that currency`);
+    if (L.currency) {
+      if (!l.fx) throw new Bad(`${where(i)}: ${L.name} is kept in ${L.currency}; give the ${L.currency} amount and the rate`);
+      if (l.fx.currency !== L.currency) throw new Bad(`${where(i)}: ${L.name} is kept in ${L.currency}, not ${l.fx.currency}`);
+      if (!(l.fx.amount > 0)) throw new Bad(`${where(i)}: give the ${L.currency} amount`);
+      if (!(l.fx.rate > 0) || l.fx.rate > 100000) throw new Bad(`${where(i)}: give the exchange rate (rupees for 1 ${L.currency})`);
+      const inr = r2(l.fx.amount * l.fx.rate);
+      if (l.dr) l.dr = inr; else l.cr = inr;
+      if (l.bills!.length) {
+        const fs = r2(l.bills!.reduce((a, b) => a + b.amount, 0));
+        if (fs !== l.fx.amount) throw new Bad(`${where(i)}: bill-wise amounts (${L.currency} ${fs}) must add up to the line (${L.currency} ${l.fx.amount})`);
+        let left = inr;
+        l.bills!.forEach((b, k) => { b.fx_amount = b.amount; b.amount = k === l.bills!.length - 1 ? r2(left) : r2(b.amount * l.fx!.rate); left -= b.amount; });
+      }
+    }
     const amt = l.dr || l.cr;
     for (const b of l.bills!) {
       if (!REF_TYPES.includes(b.ref_type)) throw new Bad(`${where(i)}: bill type must be new, against, advance or on account`);
@@ -94,11 +113,14 @@ export async function checkVoucher(db: pg.Pool | pg.PoolClient, company: string,
 export async function pendingBills(db: pg.Pool | pg.PoolClient, ledgerId: string, exceptVoucher: string | null = null) {
   return (await db.query(`
     select b.bill_name, min(b.due_date) due_date, min(v.date) bill_date,
-      sum((case when vl.dr > 0 then 1 else -1 end) * b.amount)::float pending
+      sum((case when vl.dr > 0 then 1 else -1 end) * b.amount)::float pending,
+      case when bool_or(b.fx_amount is not null and b.ref_type = 'new') then sum((case when vl.dr > 0 then 1 else -1 end) * coalesce(b.fx_amount, 0))::float end pending_fx
     from bill_ref b join voucher_line vl on vl.id = b.voucher_line_id join voucher v on v.id = vl.voucher_id
     where vl.ledger_id = $1 and v.status = 'posted' and not v.is_optional and b.ref_type <> 'on_account' and ($2::uuid is null or v.id <> $2)
-    group by b.bill_name having abs(sum((case when vl.dr > 0 then 1 else -1 end) * b.amount)) > 0.004
-    order by min(v.date), b.bill_name`, [ledgerId, exceptVoucher])).rows as { bill_name: string; due_date: string; bill_date: string; pending: number }[];
+    group by b.bill_name having case when bool_or(b.fx_amount is not null and b.ref_type = 'new')
+        then abs(sum((case when vl.dr > 0 then 1 else -1 end) * coalesce(b.fx_amount, 0))) > 0.004
+        else abs(sum((case when vl.dr > 0 then 1 else -1 end) * b.amount)) > 0.004 end
+    order by min(v.date), b.bill_name`, [ledgerId, exceptVoucher])).rows as { bill_name: string; due_date: string; bill_date: string; pending: number; pending_fx: number | null }[];
 }
 
 export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
@@ -124,13 +146,15 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     // Bill-wise: party ledgers marked bill-wise get a default reference; "against" must not exceed what is pending.
     for (const l of lines) {
       const L = info.get(l.ledger_id)!;
-      if (L.is_bill_wise && !l.bills!.length) l.bills = [{ ref_type: ['receipt', 'payment'].includes(t.base_type) ? 'on_account' : 'new', bill_name: '', amount: l.dr || l.cr }];
+      if (L.is_bill_wise && !l.bills!.length) l.bills = [{ ref_type: ['receipt', 'payment'].includes(t.base_type) ? 'on_account' : 'new', bill_name: '', amount: l.dr || l.cr, fx_amount: l.fx?.amount ?? null }];
       for (const b of l.bills!.filter(b => b.ref_type === 'against')) {
         const p = (await pendingBills(client, l.ledger_id, existing?.id ?? null)).find(x => x.bill_name === b.bill_name);
         if (!p) throw new Bad(`${L.name}: no pending bill ${b.bill_name}`);
         const sideOk = (p.pending > 0 && l.cr > 0) || (p.pending < 0 && l.dr > 0);
         if (!sideOk) throw new Bad(`${L.name}: bill ${b.bill_name} is settled from the other side`);
-        if (b.amount - Math.abs(p.pending) > 0.004) throw new Bad(`${L.name}: only ${Math.abs(p.pending)} is pending on bill ${b.bill_name}`);
+        if (p.pending_fx != null && b.fx_amount != null) {
+          if (b.fx_amount - Math.abs(p.pending_fx) > 0.004) throw new Bad(`${L.name}: only ${L.currency} ${Math.abs(p.pending_fx)} is pending on bill ${b.bill_name}`);
+        } else if (b.amount - Math.abs(p.pending) > 0.004) throw new Bad(`${L.name}: only ${Math.abs(p.pending)} is pending on bill ${b.bill_name}`);
       }
     }
 
@@ -158,10 +182,10 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     }
     let n = 0;
     for (const l of lines) {
-      const vl = (await client.query('insert into voucher_line (voucher_id, line_no, ledger_id, dr, cr, narration) values ($1,$2,$3,$4,$5,$6) returning id',
-        [v.id, ++n, l.ledger_id, l.dr, l.cr, l.narration ?? null])).rows[0].id;
-      for (const b of l.bills!) await client.query('insert into bill_ref (voucher_line_id, ref_type, bill_name, due_date, amount) values ($1,$2,$3,$4,$5)',
-        [vl, b.ref_type, b.bill_name || number || 'Draft', b.due_date ?? null, b.amount]);
+      const vl = (await client.query('insert into voucher_line (voucher_id, line_no, ledger_id, dr, cr, narration, fx_currency, fx_amount, fx_rate) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id',
+        [v.id, ++n, l.ledger_id, l.dr, l.cr, l.narration ?? null, l.fx?.currency ?? null, l.fx?.amount ?? null, l.fx?.rate ?? null])).rows[0].id;
+      for (const b of l.bills!) await client.query('insert into bill_ref (voucher_line_id, ref_type, bill_name, due_date, amount, fx_amount) values ($1,$2,$3,$4,$5,$6)',
+        [vl, b.ref_type, b.bill_name || number || 'Draft', b.due_date ?? null, b.amount, b.fx_amount ?? null]);
       for (const cc of l.cost!) await client.query('insert into cost_allocation (voucher_line_id, cost_centre_id, amount) select $1, id, $3 from cost_centre where id = $2 and company_id = $4',
         [vl, cc.cost_centre_id, cc.amount, c]);
       if (l.bank) await client.query('insert into bank_instrument (voucher_line_id, mode, instrument_no, instrument_date, favouring) values ($1,$2,$3,$4,$5)',
@@ -182,7 +206,8 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
         vt.code type_code, vt.base_type, vt.name type_name from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.id = $1 and v.company_id = $2`, [id, c])).rows[0];
     if (!v) throw new Bad('No such voucher', 404);
     v.lines = (await db.query(`select vl.id, vl.line_no, vl.ledger_id, l.name ledger, vl.dr::float dr, vl.cr::float cr, vl.narration,
-        coalesce((select json_agg(json_build_object('ref_type', b.ref_type, 'bill_name', b.bill_name, 'due_date', b.due_date, 'amount', b.amount::float)) from bill_ref b where b.voucher_line_id = vl.id), '[]') bills,
+        case when vl.fx_currency is not null then json_build_object('currency', vl.fx_currency, 'amount', vl.fx_amount::float, 'rate', vl.fx_rate::float) end fx,
+        coalesce((select json_agg(json_build_object('ref_type', b.ref_type, 'bill_name', b.bill_name, 'due_date', b.due_date, 'amount', coalesce(b.fx_amount, b.amount)::float, 'inr', b.amount::float)) from bill_ref b where b.voucher_line_id = vl.id), '[]') bills,
         coalesce((select json_agg(json_build_object('cost_centre_id', a.cost_centre_id, 'cost_centre', cc.name, 'amount', a.amount::float)) from cost_allocation a join cost_centre cc on cc.id = a.cost_centre_id where a.voucher_line_id = vl.id), '[]') cost,
         (select row_to_json(bi) from (select mode, instrument_no, instrument_date, favouring, bank_date from bank_instrument where voucher_line_id = vl.id) bi) bank
       from voucher_line vl join ledger l on l.id = vl.ledger_id where vl.voucher_id = $1 order by vl.line_no`, [id])).rows;

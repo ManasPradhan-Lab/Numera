@@ -20,9 +20,9 @@ const HINT: Record<string, string> = {
   debitnote: 'Debit a party for a return or a claim.',
   revjournal: 'A provisional entry that reverses itself on the date you give (for example, month-end accruals).',
 };
-type Line = { ledger: string; dr: string; cr: string; cc: string; note: string; ref_type: string; bill: string; due: string; mode: string; instr: string };
-type Led = { id: string; name: string; group_id: string; group_name: string; closing: number; is_bill_wise: boolean; is_active: boolean };
-const blankLine = (): Line => ({ ledger: '', dr: '', cr: '', cc: '', note: '', ref_type: 'new', bill: '', due: '', mode: '', instr: '' });
+type Line = { ledger: string; dr: string; cr: string; cc: string; note: string; ref_type: string; bill: string; due: string; mode: string; instr: string; fxa: string; rate: string };
+type Led = { id: string; name: string; group_id: string; group_name: string; closing: number; is_bill_wise: boolean; is_active: boolean; currency?: string | null };
+const blankLine = (): Line => ({ ledger: '', dr: '', cr: '', cc: '', note: '', ref_type: 'new', bill: '', due: '', mode: '', instr: '', fxa: '', rate: '' });
 const n = (v: string | number) => { const x = parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(x) ? Math.round(x * 100) / 100 : 0; };
 const f2 = (x: number) => x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const show = (v: string) => n(v) ? f2(n(v)) : '';
@@ -62,7 +62,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
   // open an existing voucher (from the list on the right, the day book or the ledger report)
   const load = (id: string) => send('GET', '/api/vouchers/' + id).then(x => { setErrs([]); setBranch(x.branch_id || ''); setCancelling(null); dirty.current = false; setV({ id: x.id, number: x.number || '', status: x.status, date: x.date, ref: x.ref_no || '', narr: x.narration || '', optional: x.is_optional, postdated: x.is_postdated, reverse_on: x.reverse_on || '',
       lines: x.lines.map((l: any) => ({ ...blankLine(), ledger: l.ledger, dr: l.dr ? String(l.dr) : '', cr: l.cr ? String(l.cr) : '', note: l.narration || '', cc: l.cost[0]?.cost_centre || '',
-        ref_type: l.bills[0]?.ref_type || 'new', bill: l.bills[0]?.bill_name || '', due: l.bills[0]?.due_date || '', mode: l.bank?.mode || '', instr: l.bank?.instrument_no || '' })) }); })
+        ref_type: l.bills[0]?.ref_type || 'new', bill: l.bills[0]?.bill_name || '', due: l.bills[0]?.due_date || '', mode: l.bank?.mode || '', instr: l.bank?.instrument_no || '', fxa: l.fx ? String(l.fx.amount) : '', rate: l.fx ? String(l.fx.rate) : '' })) }); })
       .catch(e => toast(e.message));
   useEffect(() => { const id = sessionStorage.getItem(OPEN_KEY); if (id) { sessionStorage.removeItem(OPEN_KEY); load(id); } }, []);
 
@@ -76,6 +76,14 @@ export function Voucher({ tab, toast, go }: Ctx) {
   }); };
   const addLine = () => setV(s => ({ ...s, lines: [...s.lines, blankLine()] }));
   const delLine = (i: number) => setV(s => s.lines.length <= 2 ? s : { ...s, lines: s.lines.filter((_, k) => k !== i) });
+
+  // Foreign-currency ledger: rupees = amount × rate, put on the side already used (or the side that balances).
+  const setFx = (i: number, patch: { fxa?: string; rate?: string }) => {
+    const l = { ...v.lines[i], ...patch }; const inr = Math.round(n(l.fxa) * (Number(l.rate) || 0) * 100) / 100;
+    const side = n(l.cr) ? 'cr' : n(l.dr) ? 'dr' : tot.df > 0 ? 'cr' : tot.df < 0 ? 'dr' : ['receipt', 'purchase', 'creditnote'].includes(T.base) ? 'cr' : 'dr';
+    setLine(i, { ...patch, ...(inr ? { [side]: String(inr) } : {}) } as any);
+  };
+  const fetchRate = (i: number, L?: Led) => { if (L?.currency && !v.lines[i].rate) send('GET', `/api/fx/rate/${L.currency}?date=${v.date}`).then(r => r.rate && setLine(i, { rate: String(r.rate) })).catch(() => {}); };
 
   // pending bills for bill-wise parties (for "against" references)
   const loadPending = (l?: Led) => { if (l?.is_bill_wise && !pending[l.id]) send('GET', `/api/ledgers/${l.id}/pending-bills${v.id ? '?except=' + v.id : ''}`).then(p => setPending(s => ({ ...s, [l.id]: p }))).catch(() => {}); };
@@ -93,8 +101,10 @@ export function Voucher({ tab, toast, go }: Ctx) {
       const amt = n(l.dr) || n(l.cr); if (!amt) E.push(`Line ${i + 1}: enter a debit or credit amount`);
       const cc = l.cc.trim() ? ccByName.get(l.cc.trim().toLowerCase()) : null; if (l.cc.trim() && !cc) E.push(`Line ${i + 1}: no cost centre called ${l.cc}`);
       const k = kind(L);
-      return { ledger_id: L?.id, dr: n(l.dr), cr: n(l.cr), narration: l.note,
-        bills: L?.is_bill_wise && amt ? [{ ref_type: l.ref_type, bill_name: l.bill.trim(), due_date: l.due || null, amount: amt }] : [],
+      const fx = L?.currency ? { currency: L.currency, amount: n(l.fxa), rate: Number(l.rate) || 0 } : null;
+      if (fx && (!fx.amount || !fx.rate)) E.push(`Line ${i + 1}: ${L!.name} is kept in ${fx.currency}; give the ${fx.currency} amount and the rate`);
+      return { ledger_id: L?.id, dr: n(l.dr), cr: n(l.cr), narration: l.note, fx,
+        bills: L?.is_bill_wise && amt ? [{ ref_type: l.ref_type, bill_name: l.bill.trim(), due_date: l.due || null, amount: fx ? fx.amount : amt }] : [],
         cost: cc ? [{ cost_centre_id: cc.id, amount: amt }] : [], bank: k.bank && l.mode ? { mode: l.mode, instrument_no: l.instr } : null };
     });
     if (status === 'posted' && tot.df) E.push(`Debit and credit differ by ${f2(Math.abs(tot.df))}`);
@@ -166,8 +176,12 @@ export function Voucher({ tab, toast, go }: Ctx) {
               return <tr key={i} data-i={i}>
                 <td>{i + 1}</td>
                 <td className="lg"><input className="in" data-f="ledger" list="nm-ledgers" value={l.ledger} disabled={ro} autoComplete="off" aria-label={`Ledger, line ${i + 1}`}
-                  onFocus={() => setFocusL(i)} onChange={e => { setLine(i, { ledger: e.target.value }); loadPending(led(e.target.value)); }} />
+                  onFocus={() => setFocusL(i)} onChange={e => { setLine(i, { ledger: e.target.value }); loadPending(led(e.target.value)); fetchRate(i, led(e.target.value)); }} />
                   <small>{L ? `${L.group_name} · ${drcr(L.closing)}` : ''}</small>
+                  {L?.currency ? <div className="row bw">
+                    <small className="code">{L.currency}</small><input className="in num" inputMode="decimal" placeholder={L.currency + ' amount'} value={l.fxa} disabled={ro} onChange={e => setFx(i, { fxa: e.target.value })} aria-label={`${L.currency} amount, line ${i + 1}`} />
+                    <small>@ ₹</small><input className="in num" inputMode="decimal" placeholder="Rate ₹" value={l.rate} disabled={ro} onChange={e => setFx(i, { rate: e.target.value })} aria-label={`Rate, line ${i + 1}`} title={'Rupees for 1 ' + L.currency} />
+                  </div> : null}
                   {L?.is_bill_wise && (n(l.dr) || n(l.cr)) ? <div className="row bw">
                     <select className="in" value={l.ref_type} onChange={e => { setLine(i, { ref_type: e.target.value }); loadPending(L); }} aria-label="Bill reference type">
                       <option value="new">New bill</option><option value="against">Against bill</option><option value="advance">Advance</option><option value="on_account">On account</option></select>
