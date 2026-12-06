@@ -95,6 +95,12 @@ export async function gstChecks(db: Db, c: string, q: any) {
   add({ code: 'gstin_changed', area: 'Entries', level: 'warn', title: 'Party GSTIN changed after the invoice was made', fix: 'Returns use the GSTIN printed on the invoice. If the old one was wrong, open the invoice and save it again to pick up the new GSTIN (and send the party the corrected copy).' },
     moved.map((x: any) => ({ ref: x.number, name: x.party, detail: `On invoice ${x.on_bill || 'none'}, ledger now ${x.now || 'none'} (${x.d})`, id: x.id, inv: true })));
 
+  const rej = new Map((await one(`select doc_key, reason from ims_action where company_id = $1 and action = 'reject'`)).map((x: any) => [x.doc_key, x.reason]));
+  const inBooks = rej.size ? await one(`select v.id, v.number, v.ref_no, to_char(v.date,'DD-MM-YYYY') d, v.doc->'party'->>'gstin' ctin, v.doc->'party'->>'name' party from voucher v
+    join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.date between $2 and $3 and ${POSTED} and vt.base_type = 'purchase' and v.doc is not null order by v.date, v.number`, [p.from, p.to]) : [];
+  add({ code: 'ims_rejected', area: 'Entries', level: 'error', title: 'Bills in the books that you rejected in IMS', fix: 'A rejected bill gives no credit in GSTR-2B. Cancel the bill if it is not yours, or change the IMS action on IM01 to accept it.' },
+    inBooks.filter((x: any) => rej.has(`bill|${x.ctin}|${normNo(x.ref_no)}`)).map((x: any) => ({ ref: x.number, name: x.party, detail: `Bill ${x.ref_no} of ${x.d}: rejected (${rej.get(`bill|${x.ctin}|${normNo(x.ref_no)}`)})`, id: x.id, inv: true })));
+
   const errors = out.filter(k => k.level === 'error').reduce((s, k) => s + k.rows.length, 0), warnings = out.filter(k => k.level === 'warn').reduce((s, k) => s + k.rows.length, 0);
   return { from: p.from, to: p.to, period: p.label, hsn_digits: digits, checks: out, errors, warnings, clean: !errors && !warnings };
 }

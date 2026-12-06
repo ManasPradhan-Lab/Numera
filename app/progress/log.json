@@ -283,5 +283,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "QRMP (GST-11): screen QR01 for quarterly filers: IFF figures and JSON for months 1 and 2, PMT-06 deposits by fixed sum (35% of last quarter's cash) or self-assessment, posted as payments into an Electronic Cash Ledger; GSTR-1 and GSTR-3B for the quarter (portal period = last month, due dates by state), with the quarter's set-off using the deposits first. 2 new tests: 138 of 138 pass; all 78 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "IMS actions (GST-03): screen IM01 lists each bill and note suppliers reported (from the 2B/IMS upload), suggests accept or pending from the match with your books, saves accept/reject/pending with reasons (reject needs one), totals accepted, pending and rejected credit; GQ01 flags rejected bills still in the books. 2 new tests: 140 of 140 pass; all 79 screens open; demo books tie."
  }
 ]

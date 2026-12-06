@@ -1308,7 +1308,23 @@
    "name": "IMS actions",
    "desc": "Accept, reject or keep pending supplier invoices",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ims_action",
+     "gstr2b"
+    ],
+    "api": [
+     "GET /api/gst/ims",
+     "POST /api/gst/ims",
+     "GET /api/gst/checks"
+    ],
+    "screen": [
+     "ims"
+    ],
+    "tests": [
+     "gst.ims"
+    ]
+   }
   },
   {
    "id": "GST-04",
