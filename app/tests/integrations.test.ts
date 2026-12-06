@@ -45,3 +45,11 @@ test('api.webhooks: public https only; events are queued with the change, signed
   fail = false; await s.db.query(`update webhook_delivery set next_at = now() where status = 'pending'`); await sendWebhooks(s.db);
   assert.equal(ok(await s.call('GET', '/api/integrations')).hooks[0].sent, 3);
 });
+
+test('api.keys regress: a write key cannot split the company, add or list companies, change godown access or the lock date', async () => {
+  const wk = ok(await s.call('POST', '/api/integrations/keys', { name: 'Automation', scope: 'write' }));
+  for (const [m, u, b] of [['POST', '/api/company/split', { at: '2026-04-01' }], ['POST', '/api/companies', { name: 'Key Co', constitution: 'llp', state: '27', books_from: '2026-04-01' }], ['GET', '/api/companies'],
+    ['PUT', `/api/inventory/access/${s.user}`, { godowns: [] }], ['PUT', '/api/period/lock', { date: null }]] as [string, string, any][])
+    assert.equal((await withKey(wk.token, m, u, b)).status, 403, `${m} ${u}`);
+  assert.match((await s.call('POST', '/api/integrations/webhooks', { url: 'https://[::1]/h', events: ['voucher.saved'] })).body.error, /private network/);
+});
