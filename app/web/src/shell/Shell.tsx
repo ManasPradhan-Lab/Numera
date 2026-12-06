@@ -83,7 +83,8 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   ];
   const pick = (x?: Hit) => { if (!x) return; setQ(''); setFound(null); qRef.current?.blur(); x.run(); };
   const openDd = (m: string, el: HTMLElement) => { const g = MODULES.find(x => x.name === m)!; if (!g.groups.length) { setDd(null); return; } const r = el.getBoundingClientRect(); setDd({ m, left: Math.min(r.left, innerWidth - 250), top: r.bottom }); };
-  const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{it.title}<code>{it.code}</code></button>;
+  const built = (it: Item) => !!(it.screen && screens[it.screen]);
+  const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{it.title}<code>{it.code}</code></button>;
   const y = company ? +company.fy.slice(3, 7) : 0;
   const screen = screens[route.screen] || screens.home;
 
@@ -121,7 +122,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     </div>
     <div className={'dd' + (dd ? ' o' : '')} style={dd ? { left: dd.left, top: dd.top } : undefined}
       onMouseEnter={() => clearTimeout(hov.current)} onMouseLeave={() => { hov.current = window.setTimeout(() => setDd(null), 250); }}>
-      {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{g.name}</div>{g.items.map(it => <button key={it.code} onClick={() => go(it.code)}>{it.title}<code>{it.code}</code></button>)}</div>)}
+      {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{g.name}</div>{g.items.map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{it.title}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
     </div>
     <div className={'wrap' + (menuOpen ? ' m' : '')} onClick={() => { setDd(null); setCoOpen(false); }}>
       <aside>{mod === 'Home' ? <>

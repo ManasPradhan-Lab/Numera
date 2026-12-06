@@ -158,3 +158,7 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 .co-dd button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;border:0;background:none;padding:6px 10px;border-radius:var(--r-sm);text-align:start;cursor:pointer;color:var(--ink)}
 .co-dd button:hover{background:var(--soft)}.co-dd button.on{background:var(--brand-soft)}
 .co-dd button span{display:grid}.co-dd small{color:var(--muted);font-size:var(--fs-xs)}.co-dd code{font:500 var(--fs-xs) var(--font-mono);color:var(--brand-t)}
+/* Menu items for features still being built: shown, greyed, not clickable. */
+.si:disabled,.dd button:disabled{color:var(--muted);cursor:not-allowed;opacity:.55}
+.si:disabled:hover,.dd button:disabled:hover{background:none}
+.dd .soon{margin-inline-start:auto;font:500 var(--fs-xs) var(--font);font-style:normal;color:var(--muted)}
