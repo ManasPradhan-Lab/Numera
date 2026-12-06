@@ -152,7 +152,15 @@
    "name": "Bank feeds and auto-reconciliation",
    "desc": "Import bank statements or feeds and match them to entries",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "POST /api/bank/:id/statement",
+     "POST /api/bank/:id/auto-match"
+    ],
+    "tests": [
+     "bank.import"
+    ]
+   }
   },
   {
    "id": "ACC-07",
@@ -334,6 +342,18 @@
     "db": [
      "bank_instrument",
      "bank_statement_line"
+    ],
+    "api": [
+     "GET /api/bank/:id/reco",
+     "PUT /api/bank/reco",
+     "GET /api/bank/cheques"
+    ],
+    "screen": [
+     "banking"
+    ],
+    "tests": [
+     "bank.reco",
+     "bank.cheques"
     ]
    }
   },

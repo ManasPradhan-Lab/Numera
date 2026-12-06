@@ -16,7 +16,7 @@ export const MODULES: Module[] = [
     { name: 'Documents', items: [i('PI01', 'Purchase Bill'), i('PO01', 'Purchase Order'), i('GR02', 'Goods Receipt'), i('PR01', 'Purchase Return')] },
     { name: 'Masters', items: [i('VE01', 'Vendors')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items'), i('ST01', 'Stock Summary'), i('ST02', 'Stock Transfer'), i('BOM1', 'Bill of Materials')] }] },
-  { name: 'Banking', groups: [{ name: 'Bank', items: [i('BR01', 'Bank Reconciliation'), i('BS01', 'Import Statement'), i('CH01', 'Cheque Register')] }] },
+  { name: 'Banking', groups: [{ name: 'Bank', items: [i('BR01', 'Bank Reconciliation', 'bankreco'), i('BS01', 'Import Statement', 'bankimport'), i('CH01', 'Cheque Register', 'cheques')] }] },
   { name: 'GST', groups: [
     { name: 'Returns', items: [i('G101', 'GSTR-1'), i('G3B1', 'GSTR-3B'), i('G2B1', 'GSTR-2B Match')] },
     { name: 'Documents', items: [i('EI01', 'e-Invoice'), i('EW01', 'e-Way Bill')] },

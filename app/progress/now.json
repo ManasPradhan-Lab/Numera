@@ -1,27 +1,27 @@
 {
- "task": "Stage 1: Lock period and year-end close",
+ "task": "Stage 1: Bank reconciliation and cheque register",
  "stage": "S1",
- "startedAt": "2026-12-06T05:02:00Z",
- "updatedAt": "2026-12-06T05:30:00Z",
+ "startedAt": "2026-12-06T05:06:00Z",
+ "updatedAt": "2026-12-06T05:40:00Z",
  "steps": [
   {
-   "text": "Lock date and closing stock by date (API and screen PC02)",
+   "text": "Bank reconciliation with statement check (BR01)",
    "state": "done"
   },
   {
-   "text": "Year-end close: checks, carry stock forward, open next year, lock (API and screen PC01)",
+   "text": "Import bank statement CSV and auto-match (BS01)",
    "state": "done"
   },
   {
-   "text": "Tests: 46 of 46 pass",
+   "text": "Cheque register (CH01)",
    "state": "done"
   },
   {
-   "text": "Progress page, GitHub, your folder",
+   "text": "Tests 50 of 50; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: bank reconciliation and cheque register, then receivables/payables ageing",
+   "text": "Next: receivables and payables ageing (AR01, AP01)",
    "state": "todo"
   }
  ]

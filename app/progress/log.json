@@ -88,5 +88,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Period controls built: Lock Period (PC02) with closing stock by date, and Year-End Close (PC01). Owner or accountant can lock; only the owner can move a lock back or close a year. Year-end checks: year has ended, earlier years closed, debit = credit, opening balances agree, no drafts, closing stock entered; optional and post-dated vouchers flagged. Closing opens the next year, carries closing stock forward (journal into the new year), closes and locks the old year; the balance sheet still balances (tested). Every change is in the audit log. Fixes: audit actions widened (making an optional voucher regular was not being logged), deleting a user or a company no longer trips the lock date. 5 new tests: 46 of 46 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Banking built: Bank Reconciliation (BR01) with balance as per books, cheques issued but not presented, deposits not credited, balance as per bank, and a check against the statement's own closing balance; Import Statement (BS01) reads a bank CSV (column names detected, dates like 02/06/26 or 02-Jun-2026), never imports a line twice; Auto-match by amount, side, date (within 10 days) and cheque/UTR number, leaving look-alikes for a person; manual match, and 'not in books' lines go straight to a receipt or payment; Cheque Register (CH01). Bank dates can be marked in a locked period (they do not change the accounts). Live bank feeds (Account Aggregator) are still to come, so ACC-06 is only partly counted. 4 new tests: 50 of 50 pass."
  }
 ]
