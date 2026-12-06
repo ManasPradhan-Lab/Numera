@@ -1,6 +1,6 @@
 // Shared pieces for report screens: period bar (From, To), CSV export, print, Indian amount format.
 import { useEffect, useState } from 'react';
-import { useLoad } from './ui';
+import { useLoad, send } from './ui';
 
 export const money = (n: number) => !n ? '' : Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (n < 0 ? ' Cr' : ' Dr');
 export const inr = (n: number) => (n < 0 ? '(' : '') + Math.abs(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (n < 0 ? ')' : '');
@@ -17,12 +17,58 @@ export function usePeriod(single = false) {
   return { p, setP, qs, ready: single ? !!p.to : !!(p.from && p.to) };
 }
 
-export function PeriodBar({ p, setP, single, onCsv, children }: { p: any; setP: (x: any) => void; single?: boolean; onCsv?: () => void; children?: React.ReactNode }) {
+const iso = (d: Date) => d.toLocaleDateString('en-CA');
+/** A period named relative to today ("last month"), worked out on the day a saved view is used. */
+export function relPeriod(rel: string, on = new Date()) {
+  const y = on.getFullYear(), m = on.getMonth(), t = iso(on);
+  const fyY = m >= 3 ? y : y - 1, qStart = Math.floor(((m + 9) % 12) / 3) * 3;   // months since April, rounded to the quarter
+  const q0 = new Date(fyY, 3 + qStart, 1);
+  switch (rel) {
+    case 'today': return { from: t, to: t };
+    case 'this_month': return { from: iso(new Date(y, m, 1)), to: t };
+    case 'last_month': return { from: iso(new Date(y, m - 1, 1)), to: iso(new Date(y, m, 0)) };
+    case 'this_quarter': return { from: iso(q0), to: t };
+    case 'last_quarter': return { from: iso(new Date(q0.getFullYear(), q0.getMonth() - 3, 1)), to: iso(new Date(q0.getFullYear(), q0.getMonth(), 0)) };
+    case 'this_fy': return { from: `${fyY}-04-01`, to: t };
+    case 'last_fy': return { from: `${fyY - 1}-04-01`, to: `${fyY}-03-31` };
+  }
+  return null;
+}
+const RELS: [string, string][] = [['today', 'Today'], ['this_month', 'This month'], ['last_month', 'Last month'], ['this_quarter', 'This quarter'], ['last_quarter', 'Last quarter'], ['this_fy', 'This financial year'], ['last_fy', 'Last financial year']];
+
+/** Period bar with quick periods and PLT-16 saved views (period plus any filters the screen passes in `extra`). */
+export function PeriodBar({ p, setP, single, onCsv, children, extra, setExtra }: { p: any; setP: (x: any) => void; single?: boolean; onCsv?: () => void; children?: React.ReactNode; extra?: any; setExtra?: (x: any) => void }) {
+  const screen = location.hash.replace(/^#\/?/, '') || 'home';
+  const { data: views, reload } = useLoad<any[]>(`/api/views?screen=${encodeURIComponent(screen)}`);
+  const [pick, setPick] = useState(''); const [saving, setSaving] = useState<{ name: string; rel: string; shared: boolean } | null>(null); const [err, setErr] = useState('');
+  const apply = (v: string) => {
+    setPick(v); if (!v) return;
+    if (v === '+') { setSaving({ name: '', rel: '', shared: false }); return; }
+    if (v.startsWith('r:')) { const r = relPeriod(v.slice(2)); if (r) setP(single ? { ...p, to: r.to } : { ...p, ...r }); return; }
+    const sv = views?.find(x => x.id === v); if (!sv) return;
+    const r = sv.params.rel ? relPeriod(sv.params.rel) : { from: sv.params.from || p.from, to: sv.params.to || p.to };
+    if (r) setP(single ? { ...p, to: r.to } : { ...p, ...r }); if (sv.params.extra && setExtra) setExtra(sv.params.extra);
+  };
+  const save = async () => { try {
+    const r = await send('POST', '/api/views', { screen, name: saving!.name, shared: saving!.shared, params: { rel: saving!.rel || null, from: p.from, to: p.to, ...(extra ? { extra } : {}) } });
+    setSaving(null); setErr(''); await reload(); setPick(r.id); } catch (e: any) { setErr(e.message); } };
+  const mineSel = views?.find(x => x.id === pick && x.mine);
+  const remove = async () => { try { await send('DELETE', '/api/views/' + pick); setPick(''); reload(); } catch (e: any) { setErr(e.message); } };
   return <div className="tools rp-bar">{children}
+    <label className="rp-d"><span>View</span><select className="in" value={pick} onChange={e => apply(e.target.value)} aria-label="Saved views and quick periods">
+      <option value="">Choose…</option><optgroup label="Period">{RELS.map(([k, n]) => <option key={k} value={'r:' + k}>{n}</option>)}</optgroup>
+      {views && views.length > 0 && <optgroup label="Saved views">{views.map(v => <option key={v.id} value={v.id}>{v.name}{v.shared ? (v.mine ? ' (shared)' : ` (by ${v.by})`) : ''}</option>)}</optgroup>}
+      <option value="+">Save this view…</option></select></label>
+    {mineSel && <button className="btn t" onClick={remove} title="Remove this saved view">Remove</button>}
     {!single && <label className="rp-d"><span>From</span><input className="in" type="date" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /></label>}
     <label className="rp-d"><span>{single ? 'As on' : 'To'}</span><input className="in" type="date" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /></label>
     {onCsv && <button className="btn" onClick={onCsv} title="Download for Excel">Excel (CSV)</button>}
-    <button className="btn" onClick={() => print()}>Print</button></div>;
+    <button className="btn" onClick={() => print()}>Print</button>
+    {saving && <div className="rp-save"><input className="in" autoFocus maxLength={60} placeholder="Name, e.g. Monthly review" value={saving.name} onChange={e => setSaving({ ...saving, name: e.target.value })} />
+      <select className="in" value={saving.rel} onChange={e => setSaving({ ...saving, rel: e.target.value })} aria-label="Period kept as"><option value="">These dates</option>{RELS.map(([k, n]) => <option key={k} value={k}>{n} (moves with the date)</option>)}</select>
+      <label className="chkl"><input type="checkbox" checked={saving.shared} onChange={e => setSaving({ ...saving, shared: e.target.checked })} />Share with the team</label>
+      <button className="btn p" disabled={!saving.name.trim()} onClick={save}>Save View</button><button className="btn" onClick={() => { setSaving(null); setPick(''); setErr(''); }}>Cancel</button>
+      {err && <span className="neg-t">{err}</span>}</div>}</div>;
 }
 
 /** Download rows as a CSV file that opens in Excel. */

@@ -194,3 +194,7 @@ button.lnk{background:none;border:0;padding:0;color:var(--brand-t);cursor:pointe
 /* CAL1 compliance calendar */
 table.rp td.wr{white-space:normal;min-width:220px}
 td.row-act .btn+.btn{margin-inline-start:6px}
+/* PLT-16 saved views on the period bar */
+.rp-bar{flex-wrap:wrap}
+.rp-save{flex-basis:100%;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.rp-save>.in{width:auto;min-width:180px}

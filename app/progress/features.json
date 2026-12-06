@@ -2329,7 +2329,28 @@
    "name": "Saved report views and filters",
    "desc": "Save filters, columns and periods per report",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "spec": [
+     "docs/specs/PLT-16.md"
+    ],
+    "db": [
+     "report_view"
+    ],
+    "api": [
+     "GET /api/views",
+     "POST /api/views",
+     "DELETE /api/views/:id"
+    ],
+    "screen": [
+     "trialbalance",
+     "daybook",
+     "statements",
+     "ledgerreport"
+    ],
+    "tests": [
+     "views"
+    ]
+   }
   },
   {
    "id": "PLT-17",

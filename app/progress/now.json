@@ -2,14 +2,14 @@
  "task": "Stage 4: Platform and launch",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T10:25:00Z",
+ "updatedAt": "2026-12-06T10:55:00Z",
  "steps": [
   {
    "text": "Stage 3 GST and TDS (all but the paid GSP link)",
    "state": "done"
   },
   {
-   "text": "Compliance calendar (PLT-04), alerts (PLT-17), global search (PLT-15)",
+   "text": "Compliance calendar, alerts, global search, saved report views",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: saved report views (PLT-16), dashboards (PLT-05)",
+   "text": "Next: dashboards (PLT-05), data import",
    "state": "todo"
   }
  ]
