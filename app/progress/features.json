@@ -1284,7 +1284,23 @@
    "name": "GSTR-3B",
    "desc": "Prepare 3B from books, locked to GSTR-1 and 2B",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "gst_setoff",
+     "voucher"
+    ],
+    "api": [
+     "GET /api/gst/gstr3b",
+     "POST /api/gst/gstr3b/setoff"
+    ],
+    "screen": [
+     "gstr3b"
+    ],
+    "tests": [
+     "gst.gstr3b",
+     "gst.setoff"
+    ]
+   }
   },
   {
    "id": "GST-03",

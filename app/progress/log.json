@@ -243,5 +243,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "Stage 3 started. GSTR-1 (GST-01, G101): B2B with SEZ and deemed exports, B2C large, exports, B2C others net of small credit notes, nil rated, credit notes (CDNR, CDNUR), HSN split B2B and B2C, documents issued; checks for missing or short HSN and plain sales vouchers; ties to output tax in the books. LUT invoices now keep the applicable rate with nil tax. 2 new tests: 116 of 116 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "GSTR-3B (GST-02, G3B1): 3.1 and 3.2 from GSTR-1, ITC and table 5 from purchase bills and debit notes, payment with credit used in the Rule 88A order, and a set-off journal (output tax, input tax, GST Payable) posted once a month when both sides tie to the books. Bills from composition and unregistered suppliers now carry no GST. 3 new tests: 119 of 119 pass; all screens open; demo books tie."
  }
 ]

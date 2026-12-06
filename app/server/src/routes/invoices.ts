@@ -46,7 +46,8 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const theirState = kind === 'sales' ? pos : (party.state_code || pos);
   const intra = kind === 'sales' ? pos === us.state : theirState === us.state;
   const exportLut = kind === 'sales' && ['sez', 'overseas'].includes(party.gst_treatment) && !!b?.lut;
-  const noTax = us.regType === 'composition' || exportLut || us.regType === 'unregistered';
+  // Suppliers under composition or not registered charge no GST on their bills.
+  const noTax = us.regType === 'composition' || exportLut || us.regType === 'unregistered' || (kind === 'purchase' && ['composition', 'unregistered', 'consumer'].includes(party.gst_treatment));
   const docKind = us.regType === 'composition' ? 'bill_of_supply' : ['sez', 'overseas'].includes(party.gst_treatment) && kind === 'sales' ? 'export_invoice' : 'tax_invoice';
   if (kind === 'purchase' && !str(b?.ref_no, 40)) throw new Bad("Enter the supplier's bill number");
 

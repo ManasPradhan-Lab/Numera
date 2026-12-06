@@ -2,10 +2,14 @@
  "task": "Stage 3: GST returns",
  "stage": "S3",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T07:43:07Z",
+ "updatedAt": "2026-12-06T07:48:39Z",
  "steps": [
   {
    "text": "GSTR-1 (GST-01)",
+   "state": "done"
+  },
+  {
+   "text": "GSTR-3B with set-off journal (GST-02)",
    "state": "done"
   },
   {
@@ -13,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: GSTR-3B from the books (GST-02)",
+   "text": "Next: GSTR-2B reconciliation (GST-04)",
    "state": "todo"
   }
  ]
