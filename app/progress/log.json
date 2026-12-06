@@ -228,5 +228,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Collections dashboard (SAL-15, CD01): receivable, overdue %, DSO, money in, ageing, follow-ups from reminders, promises to pay (kept or broken worked out from receipts). Bills due today now count as not due in all ageing reports. 2 new tests: 110 of 110 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Rejections in and out (INV-13, RIN1 and ROU1): goods a customer sends back from a challan, and goods sent back to a supplier from a GRN, before invoicing. Stock moves (out at the GRN rate), pending quantity on the challan or GRN goes down, no books entry. 2 new tests: 112 of 112 pass; all screens open; demo books tie."
  }
 ]

@@ -18,13 +18,20 @@ export const KINDS = {
   delivery_challan: { prefix: 'DC', side: 'sales', name: 'Delivery challan', area: 'sales' },
   purchase_order:   { prefix: 'PO', side: 'purchase', name: 'Purchase order', area: 'pur' },
   goods_receipt:    { prefix: 'GRN', side: 'purchase', name: 'Goods receipt note', area: 'inv' },
+  rejection_in:     { prefix: 'RIN', side: 'sales', name: 'Rejection in', area: 'sales' },
+  rejection_out:    { prefix: 'ROUT', side: 'purchase', name: 'Rejection out', area: 'pur' },
 } as const;
+/** Rejections only undo part of a challan or GRN that is not yet invoiced: they post nothing to the books. */
+export const REJECTION = new Set<string>(['rejection_in', 'rejection_out']);
 export type DocKind = keyof typeof KINDS;
 /** What each document can be made from. 'sales' and 'purchase' are the invoice and the bill. */
 export const SOURCES: Record<string, DocKind[]> = {
   sales_order: ['quotation'], delivery_challan: ['sales_order'], goods_receipt: ['purchase_order'],
   sales: ['sales_order', 'delivery_challan'], purchase: ['purchase_order', 'goods_receipt'],
+  rejection_in: ['delivery_challan'], rejection_out: ['goods_receipt'],
 };
+const MOVES: Partial<Record<DocKind, { move: string; out: boolean }>> = { delivery_challan: { move: 'challan_out', out: true }, goods_receipt: { move: 'goods_receipt', out: false },
+  rejection_in: { move: 'rejection_in', out: false }, rejection_out: { move: 'rejection_out', out: true } };
 const kindOf = (k: unknown): DocKind => { if (typeof k === 'string' && k in KINDS) return k as DocKind; throw new Bad('Unknown document kind'); };
 
 /** Quantity already delivered, received or invoiced against each line of a document. */
@@ -130,7 +137,7 @@ async function load(db: Db, c: string, id: string) {
   d.state = stateOf(d);
   return d;
 }
-const stateOf = (d: any) => d.status === 'cancelled' ? 'Cancelled' : d.status === 'closed' ? 'Short closed' : d.approval === 'pending' ? 'Awaiting approval'
+const stateOf = (d: any) => d.status === 'cancelled' ? 'Cancelled' : REJECTION.has(d.kind) ? 'Posted' : d.status === 'closed' ? 'Short closed' : d.approval === 'pending' ? 'Awaiting approval'
   : d.lines.every((l: any) => l.left <= 0.0005) ? 'Completed' : d.lines.some((l: any) => l.done > 0) ? 'Part done' : 'Open';
 
 export function registerOrders(app: FastifyInstance, db: pg.Pool) {
@@ -165,7 +172,12 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
       }
       const r = await computeInvoice(cl, c, K.side, { ...b, lines: raw, ref_no: b.ref_no || '-' });
       const links = await checkLinks(cl, c, kind, r.party.id, raw);
-      const warn = K.side === 'sales' && kind !== 'quotation' ? [await creditCheck(cl, c, req, r.party.id, kind === 'delivery_challan' ? r.totals.total : 0, !!b.allow_over_limit),
+      if (REJECTION.has(kind)) {
+        const src = kind === 'rejection_in' ? 'delivery challan' : 'goods receipt note';
+        const bad = links.findIndex((x: any) => !x); if (bad >= 0) throw new Bad(`Line ${bad + 1}: pick it from a ${src}; a rejection must point to the goods it sends back`);
+        if (!str(b.narration, 300)) throw new Bad('Give the reason for the rejection');
+      }
+      const warn = K.side === 'sales' && kind !== 'quotation' && !REJECTION.has(kind) ? [await creditCheck(cl, c, req, r.party.id, kind === 'delivery_challan' ? r.totals.total : 0, !!b.allow_over_limit),
         await belowListCheck(cl, c, req, r.party.id, b.date, raw, !!b.allow_below_list)].filter(Boolean).join('. ') || null : null;
       let approval = 'approved';
       if (kind === 'purchase_order') {
@@ -183,12 +195,14 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
         await cl.query(`insert into trade_doc_line (doc_id, line_no, item_id, description, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, tax, from_doc_id, from_line_no)
           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`, [d.id, l.line_no, l.item.id, l.description, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate,
           r2(l.cgst + l.sgst + l.igst + l.cess), ln?.doc.id ?? null, ln?.line.line_no ?? null]);
-        if (l.godown && (kind === 'delivery_challan' || kind === 'goods_receipt'))
-          { const src = raw[i] || {}; await moveStock(cl, { company_id: c, trade_doc_id: d.id, line_no: l.line_no, item_id: l.item.id, godown_id: l.godown, date: b.date,
-            qty: kind === 'delivery_challan' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'goods_receipt' ? l.taxable : null,
-            kind: kind === 'delivery_challan' ? 'challan_out' : 'goods_receipt', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date, serials: src.serials }); }
+        if (l.godown && MOVES[kind]) {
+          const src = raw[i] || {}; const M = MOVES[kind]; const q = r3(l.qty * l.factor);
+          // Goods sent back to the supplier leave at the GRN rate, so the GRN's value comes back out of stock.
+          const value = kind === 'goods_receipt' ? l.taxable : kind === 'rejection_out' ? -r2(ln!.line.taxable / ln!.line.qty * l.qty) : null;
+          await moveStock(cl, { company_id: c, trade_doc_id: d.id, line_no: l.line_no, item_id: l.item.id, godown_id: l.godown, date: b.date, qty: M.out ? -q : q, value,
+            kind: M.move, batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date, serials: src.serials }); }
       }
-      if (kind === 'delivery_challan') await checkNegative(cl, c, r.lines.filter((l: any) => l.godown).map((l: any) => ({ item_id: l.item.id, godown_id: l.godown })), b.date);
+      if (kind === 'delivery_challan' || kind === 'rejection_out') await checkNegative(cl, c, r.lines.filter((l: any) => l.godown).map((l: any) => ({ item_id: l.item.id, godown_id: l.godown })), b.date);
       await audit(cl, req, 'trade_doc', d.id, 'insert', null, { kind, number, total: r.totals.total, approval });
       await cl.query('commit');
       return { id: d.id, number, total: r.totals.total, approval, warning: warn };

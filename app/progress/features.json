@@ -1207,7 +1207,25 @@
    "name": "Rejections and tracking numbers",
    "desc": "Rejection in and out, link receipts and deliveries to orders and invoices",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "trade_doc",
+     "stock_move"
+    ],
+    "api": [
+     "POST /api/orders (rejection_in, rejection_out)",
+     "GET /api/orders/pending",
+     "POST /api/orders/:id/cancel"
+    ],
+    "screen": [
+     "rejectionin",
+     "rejectionout",
+     "docview"
+    ],
+    "tests": [
+     "inv.rejections"
+    ]
+   }
   },
   {
    "id": "INV-14",

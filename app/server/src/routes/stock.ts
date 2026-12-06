@@ -34,12 +34,18 @@ export async function stockValuation(db: pg.Pool | pg.PoolClient, c: string, asO
     if (it.method === 'fifo') {
       // value of the closing quantity from the newest receipts backwards
       let left = Math.max(all, 0), val = 0;
-      for (const m of [...ins].reverse()) { if (left <= 0) break; const t = Math.min(left, m.qty); val += t * (m.value / m.qty); left -= t; }
+      // A rejection back to the supplier cancels that much of the receipts before it.
+      let skip = 0; const seq = ms.filter(m => (m.qty > 0 || m.kind === 'rejection_out') && m.value != null);
+      for (const m of [...seq].reverse()) { if (left <= 0) break; if (m.qty < 0) { skip += -m.qty; continue; }
+        let q = m.qty; const s = Math.min(skip, q); skip -= s; q -= s; const t = Math.min(left, q); val += t * (m.value / m.qty); left -= t; }
       if (left > 0) val += left * (ins.length ? ins[0].value / ins[0].qty : it.prate || 0);
       rate = all > 0 ? val / all : 0;
     } else if (it.method === 'last_purchase') rate = ins.length ? ins[ins.length - 1].value / ins[ins.length - 1].qty : it.prate || 0;
     else if (it.method === 'standard') rate = it.prate || 0;
-    else { const q = ins.reduce((a, m) => a + m.qty, 0), v = ins.reduce((a, m) => a + m.value, 0); rate = q ? v / q : it.prate || 0; }
+    else {
+      // Goods rejected back to a supplier undo part of a receipt: they come off both the quantity and the value received.
+      const w = [...ins, ...ms.filter(m => m.kind === 'rejection_out' && m.value != null)];
+      const q = w.reduce((a, m) => a + m.qty, 0), v = w.reduce((a, m) => a + m.value, 0); rate = q > 0.0005 ? v / q : it.prate || 0; }
     // Negative stock is shown at nil value (it needs a purchase entered).
     out.push({ item_id: it.id, name: it.name, code: it.code, uqc: it.uqc, method: it.method, qty, value: qty > 0 ? r2(qty * rate) : 0, rate: Math.round(rate * 10000) / 10000, inQty, outQty, reorder: it.reorder });
   }

@@ -1,4 +1,4 @@
-// QT01 Quotation, SO01 Sales Order, DC01 Delivery Challan, PO01 Purchase Order, GR02 Goods Receipt, OV01 document view and print.
+// QT01 Quotation, SO01 Sales Order, DC01 Delivery Challan, PO01 Purchase Order, GR02 Goods Receipt, RIN1/ROU1 Rejections, OV01 document view and print.
 // Lines can be pulled from the earlier document (quotation → order → challan → invoice; order → GRN → bill).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
@@ -6,17 +6,22 @@ import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export type DocKind = 'quotation' | 'sales_order' | 'delivery_challan' | 'purchase_order' | 'goods_receipt';
+export type DocKind = 'quotation' | 'sales_order' | 'delivery_challan' | 'purchase_order' | 'goods_receipt' | 'rejection_in' | 'rejection_out';
 export const DOC: Record<DocKind, { title: string; code: string; side: 'sales' | 'purchase'; due?: string; ref: string; about: string }> = {
   quotation: { title: 'Quotation', code: 'QT01', side: 'sales', due: 'Valid Until', ref: 'Enquiry Ref.', about: 'Prices offered to a customer. Nothing is posted; it can be turned into a sales order.' },
   sales_order: { title: 'Sales Order', code: 'SO01', side: 'sales', due: 'Delivery By', ref: 'Customer PO No.', about: 'What the customer has ordered. Delivered on challans or invoiced directly; the pending quantity is tracked line by line.' },
   delivery_challan: { title: 'Delivery Challan', code: 'DC01', side: 'sales', ref: 'Vehicle / LR No.', about: 'Goods sent before the invoice. Stock goes out now; the books are posted when the challan is invoiced.' },
   purchase_order: { title: 'Purchase Order', code: 'PO01', side: 'purchase', due: 'Delivery By', ref: 'Supplier Quote Ref.', about: 'Order placed on a supplier. Orders above the approval limit wait for the owner before goods can be received.' },
   goods_receipt: { title: 'Goods Receipt', code: 'GR02', side: 'purchase', ref: 'Supplier Challan No.', about: 'Goods received against an order. Stock comes in at the order rate and is revalued when the bill is entered.' },
+  rejection_in: { title: 'Rejection In', code: 'RIN1', side: 'sales', ref: 'Customer Ref. / LR No.', about: 'Goods the customer sent back from a delivery challan before it was invoiced. Stock comes back in; the challan’s pending quantity goes down. Nothing is posted to the books.' },
+  rejection_out: { title: 'Rejection Out', code: 'ROU1', side: 'purchase', ref: 'Our Challan / LR No.', about: 'Goods sent back to the supplier from a goods receipt before the bill. Stock goes out at the receipt rate; the GRN’s pending quantity goes down. Nothing is posted to the books.' },
 };
+const REJ = (k: DocKind) => k === 'rejection_in' || k === 'rejection_out';
+const MOVES_STOCK = (k: DocKind) => k === 'delivery_challan' || k === 'goods_receipt' || REJ(k);
+const INWARD = (k: DocKind) => k === 'goods_receipt' || k === 'rejection_in';
 const VIEW_KEY = 'nm_tradedoc';
 export const openDoc = (id: string, go: Ctx['go']) => { sessionStorage.setItem(VIEW_KEY, id); go('OV01'); };
-const stateCls = (s: string) => s === 'Completed' ? 'ok' : s === 'Cancelled' ? 'bad' : s === 'Awaiting approval' || s === 'Short closed' ? 'warn' : 'info';
+const stateCls = (s: string) => s === 'Completed' || s === 'Posted' ? 'ok' : s === 'Cancelled' ? 'bad' : s === 'Awaiting approval' || s === 'Short closed' ? 'warn' : 'info';
 
 export type PL = { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string; from_doc_id?: string; from_line_no?: number; from?: string; left?: number;
   manual?: boolean; source?: string; batch_no?: string; expiry_date?: string; mfg_date?: string; serials?: string; scheme_id?: string; description?: string; offer?: { qty: number; uqc: string; scheme: string; scheme_id: string } };
@@ -156,12 +161,12 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length && x.item.id === it?.id);
               return <tr key={i}><td>{i + 1}</td>
-                <td className="lg"><input className="in" list="nm-doc-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id} aria-label={`Item, line ${i + 1}`} />
+                <td className="lg"><input className="in" list="nm-doc-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id || REJ(kind)} placeholder={REJ(kind) && !l.item ? 'Add lines from the pending list above' : undefined} aria-label={`Item, line ${i + 1}`} />
                   <PriceNote l={l} lines={lines} setLines={setLines} />
-                  {(kind === 'delivery_challan' || kind === 'goods_receipt') && <><BatchFields l={l} it={it} inward={kind === 'goods_receipt'} godown={l.godown || undefined} set={p => setLine(i, p)} />
-                    <SerialFields l={l} it={it} inward={kind === 'goods_receipt'} godown={l.godown || undefined} set={p => setLine(i, p)} /></>}
+                  {MOVES_STOCK(kind) && <><BatchFields l={l} it={it} inward={INWARD(kind)} godown={l.godown || undefined} set={p => setLine(i, p)} />
+                    <SerialFields l={l} it={it} inward={INWARD(kind)} godown={l.godown || undefined} set={p => setLine(i, p)} /></>}
                   <small>{l.from ? `From ${l.from}${l.left != null ? ' · ' + l.left + ' pending' : ''}` : it ? `${it.hsn ? 'HSN ' + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
-                  {it && !it.is_service && godowns && godowns.length > 1 && (kind === 'delivery_challan' || kind === 'goods_receipt') && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
+                  {it && !it.is_service && godowns && godowns.length > 1 && MOVES_STOCK(kind) && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label={`Quantity, line ${i + 1}`} /></td>
                 <td><select className="in" style={{ minWidth: 76 }} value={l.uqc} onChange={e => setLine(i, { uqc: e.target.value })} disabled={!it || !!l.from_doc_id}>{it?.units.map((u: any) => <option key={u.uqc} value={u.uqc}>{u.uqc}</option>)}</select></td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.rate} onChange={e => setLine(i, { rate: e.target.value, manual: true })} aria-label={`Rate, line ${i + 1}`} /></td>
@@ -174,8 +179,9 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
           <div className="foot">{t ? <span className="pill ok">Total ₹{f2(t.total)}</span> : <span className="pill info">Pick the {S ? 'customer' : 'supplier'} and items</span>}<span className="r"></span>
             <button className="btn" onClick={() => save(false)} disabled={!pv}>Save · Ctrl+S</button><button className="btn p" onClick={() => save(true)} disabled={!pv}>Save and View</button></div>
         </div>
-        <div className="cd"><h2>Terms and Narration</h2><div className="fg one"><textarea className="in" maxLength={500} placeholder="Terms printed on the document" value={h.terms} onChange={e => setH({ ...h, terms: e.target.value })} />
-          <textarea className="in" maxLength={300} placeholder="Internal note" value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></div></div>
+        {REJ(kind) ? <div className="cd"><h2>Reason <span className="req-mark">*</span></h2><div className="fg one"><textarea className="in" maxLength={300} placeholder="Why the goods were rejected (damaged, wrong item, short shelf life…)" value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} aria-label="Reason for rejection" /></div></div>
+        : <div className="cd"><h2>Terms and Narration</h2><div className="fg one"><textarea className="in" maxLength={500} placeholder="Terms printed on the document" value={h.terms} onChange={e => setH({ ...h, terms: e.target.value })} />
+          <textarea className="in" maxLength={300} placeholder="Internal note" value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></div></div>}
       </div>
       <div className="col view">
         <div className="cd"><h2>Totals</h2><dl className="kv">{t ? <><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}
@@ -195,7 +201,7 @@ export function DocView({ go, toast }: Ctx) {
   const id = sessionStorage.getItem(VIEW_KEY);
   const { data: d, err, reload } = useLoad<any>(id ? '/api/orders/' + id : null);
   const [ask, setAsk] = useState<null | 'close' | 'cancel'>(null); const [reason, setReason] = useState('');
-  if (!id) return <div className="cd empty">Open a document from its screen (Quotation, Sales Order, Delivery Challan, Purchase Order or Goods Receipt).</div>;
+  if (!id) return <div className="cd empty">Open a document from its screen (Quotation, Sales Order, Delivery Challan, Purchase Order, Goods Receipt or a Rejection).</div>;
   if (err) return <div className="cd empty">{err}</div>;
   if (!d) return <div className="cd empty">Loading…</div>;
   const K = DOC[d.kind as DocKind]; const S = K.side === 'sales'; const doc = d.doc || {}; const t = doc.totals || {};
@@ -218,7 +224,7 @@ export function DocView({ go, toast }: Ctx) {
       <div className="inv-h"><div><b className="inv-co">{from?.trade || from?.name}</b>{from?.gstin && <div>GSTIN {from.gstin}</div>}{from?.state && <div>State code {from.state}</div>}</div>
         <div className="inv-t"><b>{K.title}</b><div>No. <b className="code">{d.number}</b></div><div>Date {ddmmyyyy(d.date)}</div>{d.ref_no && <div>{K.ref} {d.ref_no}</div>}{d.due_date && K.due && <div>{K.due} {ddmmyyyy(d.due_date)}</div>}</div></div>
       <div className="inv-p"><div><span>{S ? 'To' : 'Supplier'}</span><b>{S ? to?.name : from?.name}</b>{(S ? to : from)?.gstin ? <div>GSTIN {(S ? to : from).gstin}</div> : <div>Unregistered</div>}</div>
-        <div>{d.kind === 'delivery_challan' && <><span>Purpose</span><b>Supply against order; not a tax invoice</b></>}{doc.pos && <div>Place of supply {doc.pos}</div>}</div></div>
+        <div>{d.kind === 'delivery_challan' && <><span>Purpose</span><b>Supply against order; not a tax invoice</b></>}{REJ(d.kind) && <><span>Purpose</span><b>{d.kind === 'rejection_out' ? 'Goods returned to supplier; not a tax invoice' : 'Goods received back from customer'}</b>{d.narration && <div>Reason: {d.narration}</div>}</>}{doc.pos && <div>Place of supply {doc.pos}</div>}</div></div>
       <table className="rp inv-l"><thead><tr><th>#</th><th>Item</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Disc %</th><th className="num">Taxable</th><th className="num">GST %</th><th className="num">Tax</th><th className="num no-print">Done</th><th className="num no-print">Pending</th></tr></thead>
         <tbody>{d.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{l.from_number && <small>From {l.from_number}</small>}{l.godown && <small>{l.godown}</small>}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td><td className="num">{l.discount_pct || ''}</td>
           <td className="num">{f2(l.taxable)}</td><td className="num">{l.gst_rate}</td><td className="num">{f2(l.tax)}</td><td className="num no-print">{l.done || ''}</td><td className="num no-print">{l.left > 0 ? l.left : ''}</td></tr>)}</tbody>

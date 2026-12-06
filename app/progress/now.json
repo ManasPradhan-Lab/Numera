@@ -2,10 +2,10 @@
  "task": "Stage 2: sales and inventory extras",
  "stage": "S2",
  "startedAt": "2026-12-06T07:20:14Z",
- "updatedAt": "2026-12-06T07:20:14Z",
+ "updatedAt": "2026-12-06T07:29:07Z",
  "steps": [
   {
-   "text": "Collections dashboard with promises to pay (SAL-15)",
+   "text": "Rejections in and out (INV-13)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: rejections in and out (INV-13)",
+   "text": "Next: bill of materials and production (MFG-01, MFG-02)",
    "state": "todo"
   }
  ]
