@@ -133,7 +133,7 @@ export function registerSalesmen(app: FastifyInstance, db: pg.Pool) {
       where r.salesman_id = $1 and r.date_from <= $3 and r.date_to >= $2 and (v.id is null or v.status = 'posted') limit 1`, [r.id, b.from, b.to])).rows[0];
     if (over) throw new Bad(`Commission for ${r.name} is already posted for ${over.f} to ${over.t}`, 409);
     if (!(r.commission > 0)) throw new Bad(`No commission for ${r.name} from ${dmy(b.from)} to ${dmy(b.to)}`);
-    const call = async (url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const call = async (url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
       const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
     const grp = async (code: string) => (await db.query('select id from account_group where company_id = $1 and code = $2', [c, code])).rows[0].id;
     let exp = (await db.query(`select id from ledger where company_id = $1 and lower(name) = 'sales commission'`, [c])).rows[0]?.id;

@@ -57,7 +57,7 @@ export async function itc04Period(db: Db, c: string, fy: number, half: 1 | 2 | 0
 
 export function registerJobWork(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, url: string, payload: any) => {
-    const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body;
   };
   const party = async (c: string, id: unknown) => { const p = (await db.query('select id, name, gstin from ledger where id = $1 and company_id = $2', [id, c])).rows[0]; if (!p) throw new Bad('Choose the party'); return p; };

@@ -44,7 +44,7 @@ async function shiftFigures(db: Db, s: any) {
 
 export function registerPos(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, method: string, url: string, payload?: any) => {
-    const x = await app.inject({ method: method as any, url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const x = await app.inject({ method: method as any, url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body;
   };
   const shiftOf = async (c: string, id: unknown) => {

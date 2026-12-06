@@ -216,7 +216,7 @@ export function registerImports(app: FastifyInstance, db: pg.Pool) {
 
   app.post('/api/import/run', { bodyLimit: 12 * 1024 * 1024 }, h(async (req) => {
     mustEdit(req); const c = companyOf(req); const p = await plan(c, req.body);
-    const call = async (method: 'POST' | 'PUT', url: string, payload: any) => { const r = await app.inject({ method, url, payload, headers: { cookie: req.headers.cookie || '' } }); const body = r.body ? JSON.parse(r.body) : {}; if (r.statusCode !== 200) throw new Error(body.error || body.message || 'Refused'); return body; };
+    const call = async (method: 'POST' | 'PUT', url: string, payload: any) => { const r = await app.inject({ method, url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } }); const body = r.body ? JSON.parse(r.body) : {}; if (r.statusCode !== 200) throw new Error(body.error || body.message || 'Refused'); return body; };
     const gid = async (name: string) => (await db.query('select id from account_group where company_id = $1 and lower(name) = lower($2)', [c, name])).rows[0]?.id;
     const done = { created: 0, updated: 0, failed: 0, skipped: 0 }; const results: any[] = [];
     const out = (r: Row, state: string, note = '') => { results.push({ line: r.line, type: r.type, name: r.name, state, note }); };

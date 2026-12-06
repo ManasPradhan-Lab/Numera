@@ -93,7 +93,7 @@ export function registerCrm(app: FastifyInstance, db: pg.Pool) {
     return one(c, l.id);
   }));
 
-  const call = async (req: any, method: 'POST', url: string, payload: any) => { const x = await app.inject({ method, url, payload, headers: { cookie: req.headers.cookie || '' } });
+  const call = async (req: any, method: 'POST', url: string, payload: any) => { const x = await app.inject({ method, url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
 
   /** Make the customer ledger from the lead (or link an existing one). */

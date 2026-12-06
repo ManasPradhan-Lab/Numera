@@ -20,7 +20,7 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
       l.name customer, i.name item from project p left join ledger l on l.id = p.customer_ledger_id left join item i on i.id = p.item_id where p.id = $1 and p.company_id = $2`, [id, c])).rows[0];
     if (!p) throw new Bad('No such project', 404); return p;
   };
-  const inject = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
+  const inject = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
 
   /** Figures for each project: hours, cost of time, billed, unbilled, booked costs, profit. */

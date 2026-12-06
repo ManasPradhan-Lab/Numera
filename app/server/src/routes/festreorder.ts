@@ -141,7 +141,7 @@ export async function festivalReorder(db: Db, c: string, o: Opt) {
 
 export function registerFestivalReorder(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, method: string, url: string, payload?: any) => {
-    const x = await app.inject({ method: method as any, url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const x = await app.inject({ method: method as any, url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body;
   };
   const opts = (q: any): Opt => ({ on: isDate(q?.on) ? q.on : today(), cover: Math.min(120, Math.max(7, Number(q?.cover) || 30)),

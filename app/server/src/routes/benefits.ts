@@ -61,7 +61,7 @@ export async function gratuityOf(db: Db, empId: string, on: string) {
 }
 
 export function registerBenefits(app: FastifyInstance, db: pg.Pool) {
-  const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
+  const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
   const ledgerFor = async (c: string, code: string, name: string, group: string) => (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
     ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
@@ -121,7 +121,7 @@ export function registerBenefits(app: FastifyInstance, db: pg.Pool) {
   // Bring the provision in the books to the worked-out liability (journal for the difference).
   app.post('/api/payroll/gratuity/provision', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const on = isDate(req.body?.date) ? req.body.date : new Date().toISOString().slice(0, 10);
-    const g = await (await app.inject({ method: 'GET', url: `/api/payroll/gratuity?on=${on}`, headers: { cookie: req.headers.cookie || '' } })).json();
+    const g = await (await app.inject({ method: 'GET', url: `/api/payroll/gratuity?on=${on}`, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } })).json();
     const diff = Math.round(g.difference); if (!diff) throw new Bad('The provision already matches the liability', 409);
     const exp = await ledgerFor(c, 'grat_exp', 'Gratuity', 'ie'), prov = await ledgerFor(c, 'grat_prov', 'Provision for Gratuity', 'prov');
     const lines = diff > 0 ? [{ ledger_id: exp, dr: diff }, { ledger_id: prov, cr: diff }] : [{ ledger_id: prov, dr: -diff }, { ledger_id: exp, cr: -diff }];

@@ -41,7 +41,7 @@ export async function wipBalances(db: Db, c: string, on: string, orderId: string
 
 export function registerWip(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, url: string, payload: any) => {
-    const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '' } });
+    const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body;
   };
   const openOrder = async (c: string, id: string, date: unknown) => {

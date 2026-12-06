@@ -38,11 +38,21 @@ export function passwordProblem(pw: string, minLen: number): string | null {
   return null;
 }
 
-export type SessionUser = { id: string; email: string; name: string; tenant_id: string; company_id: string | null; role: string | null; session_id: string };
+export type SessionUser = { id: string; email: string; name: string; tenant_id: string; company_id: string | null; role: string | null; session_id: string; api_scope?: 'read' | 'write' };
 declare module 'fastify' { interface FastifyRequest { user?: SessionUser } }
 
 export async function currentUser(db: pg.Pool, req: FastifyRequest): Promise<SessionUser | undefined> {
-  const tok = req.cookies?.[COOKIE]; if (!tok) return;
+  const tok = req.cookies?.[COOKIE];
+  // PLT-08: an API key (Authorization: Bearer nmk_...) acts as the user who made it, in its company, with its scope.
+  const bearer = /^Bearer (nmk_[A-Za-z0-9_-]{20,})$/.exec(String(req.headers.authorization || ''))?.[1];
+  if (!tok && bearer) {
+    const r = await db.query(`update api_key k set last_used_at = now() from app_user u
+        where k.token_hash = $1 and k.revoked_at is null and u.id = k.user_id and u.status = 'active'
+        returning u.id, u.email, u.name, u.tenant_id, k.company_id, null::uuid session_id, k.scope api_scope,
+          (select r.code from user_company uc join role r on r.id = uc.role_id where uc.user_id = u.id and uc.company_id = k.company_id) role`, [sha(bearer)]);
+    return r.rows[0];
+  }
+  if (!tok) return;
   const { idleMin } = await policy(db);
   const r = await db.query(`
     update app_session s set last_seen_at = now()
@@ -123,6 +133,11 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
     const u = await currentUser(db, req);
     if (!u) return reply.code(401).send({ error: 'Not signed in' });
     req.user = u;
+    if (u.api_scope) {   // keys cannot manage keys or users; a read key only reads
+      if (!u.role) return reply.code(403).send({ error: 'The user of this key no longer has access to the company' });
+      if (/^\/api\/(integrations|users|auth|session|backups|sync|desktop|split|dsc)/.test(path)) return reply.code(403).send({ error: 'Not available with an API key' });
+      if (u.api_scope === 'read' && req.method !== 'GET') return reply.code(403).send({ error: 'This API key can only read' });
+    }
     if (u.company_id && u.role !== 'owner') {
       const g = (await db.query('select array_agg(godown_id) g from user_godown where user_id = $1 and company_id = $2', [u.id, u.company_id])).rows[0].g;
       const st = scope.getStore(); if (st) st.godowns = g?.length ? g : null;
