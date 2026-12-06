@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T12:34:02Z",
+ "updatedAt": "2026-12-06T12:41:26Z",
  "steps": [
   {
-   "text": "Work in progress (MFG-03): issue to WIP, make from WIP, return, WIP register",
+   "text": "Quality checks (MFG-07): plans, inspections, Rejected Stock godown, rejection analysis",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: quality checks (MFG-07), job work ITC-04 (MFG-04)",
+   "text": "Next: job work in and out with ITC-04 (MFG-04)",
    "state": "todo"
   }
  ]

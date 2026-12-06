@@ -63,7 +63,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
 
   const raw: any[] = Array.isArray(b?.lines) ? b.lines.filter((l: any) => l && l.item_id) : [];
   if (!raw.length) throw new Bad('Add at least one item');
-  const godownDefault = (await db.query(`select id from godown where company_id = $1 and not is_wip order by parent_id nulls first, name limit 1`, [c])).rows[0]?.id;
+  const godownDefault = (await db.query(`select id from godown where company_id = $1 and not is_wip and not is_rejected order by parent_id nulls first, name limit 1`, [c])).rows[0]?.id;
   const lines: any[] = [];
   for (const [i, l] of raw.entries()) {
     const it = (await db.query(`select i.id, i.name, i.hsn, i.uqc, i.is_service, i.itc_type, i.rcm from item i where i.id = $1 and i.company_id = $2 and i.is_active`, [l.item_id, c])).rows[0];

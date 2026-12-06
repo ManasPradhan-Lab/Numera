@@ -2345,7 +2345,24 @@
    "name": "Quality checks",
    "desc": "Inspect incoming and finished goods",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "qc_plan",
+     "qc_inspection"
+    ],
+    "api": [
+     "PUT /api/qc/plans/:item_id",
+     "GET /api/qc/pending",
+     "POST /api/qc/inspections",
+     "GET /api/qc/summary"
+    ],
+    "screen": [
+     "quality"
+    ],
+    "tests": [
+     "quality"
+    ]
+   }
   },
   {
    "id": "MFG-08",
