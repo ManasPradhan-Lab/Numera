@@ -524,7 +524,21 @@
    "name": "GST invoice, bill of supply, export invoice",
    "desc": "All GST invoice formats with HSN, place of supply and tax split",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher_item"
+    ],
+    "api": [
+     "POST /api/invoices",
+     "GET /api/invoices/:id"
+    ],
+    "screen": [
+     "invoice"
+    ],
+    "tests": [
+     "inv.sales"
+    ]
+   }
   },
   {
    "id": "SAL-04",
@@ -588,7 +602,14 @@
    "name": "Custom invoice templates",
    "desc": "Design print layouts, logo, signatory, amount in words",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "GET /api/invoices/:id"
+    ],
+    "screen": [
+     "invoice"
+    ]
+   }
   },
   {
    "id": "SAL-12",
@@ -644,7 +665,20 @@
    "name": "Purchase invoices and bills",
    "desc": "Enter supplier bills with GST and TDS",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher_item"
+    ],
+    "api": [
+     "POST /api/invoices"
+    ],
+    "screen": [
+     "invoice"
+    ],
+    "tests": [
+     "inv.purchase"
+    ]
+   }
   },
   {
    "id": "PUR-04",
@@ -803,7 +837,22 @@
    "name": "Stock valuation (FIFO, weighted average)",
    "desc": "Valuation methods per item, linked to accounts",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "stock_move"
+    ],
+    "api": [
+     "GET /api/stock/summary",
+     "GET /api/stock/item/:id"
+    ],
+    "screen": [
+     "invoice"
+    ],
+    "tests": [
+     "inv.stock",
+     "inv.valuation"
+    ]
+   }
   },
   {
    "id": "INV-10",

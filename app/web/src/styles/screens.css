@@ -137,3 +137,15 @@ table.rp small{display:block;color:var(--muted);font-size:var(--fs-xs)}
 .letter{white-space:pre-wrap;font-family:var(--font);font-size:var(--fs-body);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;margin:8px 0;color:var(--ink)}
 .rp tr.on td{background:var(--brand-soft)}
 a.btn{text-decoration:none}
+/* Invoice print: A4 portrait */
+.inv{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:20px;max-width:210mm;color:var(--ink);font-size:var(--fs-body)}
+.inv-h,.inv-p,.inv-f,.inv-s{display:flex;justify-content:space-between;gap:16px;margin-bottom:12px}
+.inv-co{font-size:var(--fs-h1)}
+.inv-t{text-align:right}
+.inv-p>div{flex:1;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px}
+.inv-p span{display:block;color:var(--muted);font-size:var(--fs-sm)}
+.inv-l{margin-bottom:12px}
+.inv-f>div{flex:1}.inv-tot{min-width:240px}
+.inv-s{margin-top:24px;align-items:flex-end}.inv-s>div:last-child{text-align:right}
+@media print{@page{size:A4;margin:12mm}.inv{border:0;padding:0;max-width:none}}
+.inv table{width:100%}.inv .rp th,.inv .rp td{padding:4px 6px;font-size:var(--fs-sm)}

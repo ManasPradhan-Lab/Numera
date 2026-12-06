@@ -32,8 +32,9 @@
  },
  {
   "screen": "Sales invoice and print layout",
-  "status": "not_started",
-  "note": ""
+  "status": "built",
+  "note": "Sales Invoice and Purchase Bill entry in the voucher-entry layout; A4 tax invoice print with HSN summary. Design thread can refine.",
+  "date": "2026-12-06"
  },
  {
   "screen": "GST returns (GSTR-1, 3B, 2B match)",

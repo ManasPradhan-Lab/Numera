@@ -1,0 +1,163 @@
+// SI01 Sales Invoice, PI01 Purchase Bill (items with GST), IP01 invoice print, ST01 Stock Summary with opening stock and item stock ledger.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { inr, plain, csv } from '../lib/report';
+import { openVoucher } from './voucher';
+import type { Ctx } from '../shell/Shell';
+
+const today = () => new Date().toLocaleDateString('en-CA');
+const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+type L = { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string };
+const blank = (): L => ({ item: '', qty: '', uqc: '', rate: '', disc: '', godown: '' });
+const PRINT_KEY = 'nm_invoice';
+export const openInvoicePrint = (id: string, go: Ctx['go']) => { sessionStorage.setItem(PRINT_KEY, id); go('IP01'); };
+
+export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purchase' }) {
+  const S = kind === 'sales'; const title = S ? 'Sales Invoice' : 'Purchase Bill';
+  const { data: ledgers } = useLoad<any[]>('/api/ledgers');
+  const { data: items } = useLoad<any[]>('/api/items');
+  const { data: godowns } = useLoad<any[]>('/api/godowns');
+  const { data: ref } = useLoad<any>('/api/reference');
+  const { data: list, reload } = useLoad<any[]>('/api/invoices?kind=' + kind);
+  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '' });
+  const [lines, setLines] = useState<L[]>([blank(), blank()]);
+  const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
+  const parties = useMemo(() => (ledgers || []).filter(l => l.is_active && ['Sundry Debtors', 'Sundry Creditors', 'Cash-in-Hand', 'Bank Accounts'].includes(l.group_name)), [ledgers]);
+  const P = parties.find(p => p.name.toLowerCase() === h.party.trim().toLowerCase());
+  const itemBy = (n: string) => items?.find(i => i.name.toLowerCase() === n.trim().toLowerCase());
+  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration,
+    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined })) });
+  // Live preview of tax and totals from the server, so the screen shows exactly what will be saved.
+  const tm = useRef<number>(0);
+  useEffect(() => { clearTimeout(tm.current); const b = body();
+    if (!P || !b.lines.length || b.lines.some(l => !(l.qty > 0))) { setPv(null); return; }
+    tm.current = window.setTimeout(() => send('POST', '/api/invoices/preview', b).then(r => { setPv(r); setErr(''); }).catch(e => { setPv(null); setErr(e.message); }), 250);
+  }, [h, lines, items, ledgers]);
+  const setLine = (i: number, p: Partial<L>) => setLines(ls => { const n = ls.map((l, k) => k === i ? { ...l, ...p } : l);
+    if (p.item !== undefined) { const it = itemBy(p.item); if (it) { n[i].uqc = it.uqc; if (!n[i].rate) n[i].rate = String((S ? it.sale_rate : it.purchase_rate) ?? ''); if (!n[i].qty) n[i].qty = '1'; } }
+    if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
+  const save = async (print: boolean) => {
+    try { const r = await send('POST', '/api/invoices', body()); toast(`${r.number} saved · ₹${f2(r.total)}`); reload();
+      setLines([blank(), blank()]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '' }); setPv(null); setErr('');
+      if (print) openInvoicePrint(r.id, go); } catch (e: any) { setErr(e.message); }
+  };
+  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
+  const t = pv?.doc.totals; const exportParty = P && ['sez', 'overseas'].includes(P.gst_treatment);
+  return <div>
+    <div className="path">{S ? 'Sales' : 'Purchase'} › Documents › <b>{title}</b></div>
+    <div className="ph"><div><h1>{title}</h1><p>{S ? 'Items with GST: CGST and SGST within the state, IGST to other states. Saving posts to the books, opens the bill and reduces stock.' : 'Supplier bill with items and input GST. Saving posts to the books, opens the bill and adds stock at cost.'}</p></div></div>
+    <div className="ent">
+      <div className="col view">
+        <div className="cd"><h2>{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.kind === 'bill_of_supply' ? 'Bill of supply' : pv.doc.kind === 'export_invoice' ? 'Export invoice' : 'Tax invoice'} · {pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
+          <div className="fg">
+            <label className="fld"><span>{S ? 'Customer' : 'Supplier'} <i>*</i></span><input className="in" list="nm-parties" value={h.party} onChange={e => setH({ ...h, party: e.target.value })} autoFocus autoComplete="off" />
+              {P && <small>{P.gstin || 'Unregistered'}{P.state_code ? ' · state ' + P.state_code : ''}</small>}</label>
+            <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+            <label className="fld"><span>{S ? 'Order / Ref. No.' : 'Supplier Bill No.'}{!S && <i> *</i>}</span><input className="in" maxLength={40} value={h.ref_no} onChange={e => setH({ ...h, ref_no: e.target.value })} /></label>
+            <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
+              {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>
+            <label className="fld"><span>Due Date</span><input className="in" type="date" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
+            {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
+          </div></div>
+        <div className="cd"><h2>Items</h2>
+          <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
+            <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.item.id === it?.id && x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length);
+              return <tr key={i}><td>{i + 1}</td>
+                <td className="lg"><input className="in" list="nm-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" aria-label={`Item, line ${i + 1}`} />
+                  <small>{it ? `${it.hsn ? (it.is_service ? 'SAC ' : 'HSN ') + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
+                  {it && !it.is_service && godowns && godowns.length > 1 && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
+                <td className="amt"><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label={`Quantity, line ${i + 1}`} /></td>
+                <td><select className="in" style={{ minWidth: 76 }} value={l.uqc} onChange={e => setLine(i, { uqc: e.target.value })} disabled={!it}>{it?.units.map((u: any) => <option key={u.uqc} value={u.uqc}>{u.uqc}</option>)}</select></td>
+                <td className="amt"><input className="in num" inputMode="decimal" value={l.rate} onChange={e => setLine(i, { rate: e.target.value })} aria-label={`Rate, line ${i + 1}`} /></td>
+                <td className="amt"><input className="in num" inputMode="decimal" value={l.disc} onChange={e => setLine(i, { disc: e.target.value })} aria-label={`Discount, line ${i + 1}`} style={{ width: 60 }} /></td>
+                <td className="num">{pl ? f2(pl.taxable) : ''}</td><td className="num">{pl ? <>{pl.gst_rate}%<small>{f2(pl.cgst + pl.sgst + pl.igst)}</small></> : ''}</td>
+                <td className="x">{lines.length > 1 && <button className="del" onClick={() => setLines(lines.filter((_, k) => k !== i))} title="Remove line">✕</button>}</td></tr>; })}</tbody></table></div>
+          {err && <ul className="errs"><li>{err}</li></ul>}
+          <div className="foot">{t ? <span className="pill ok">Total ₹{f2(t.total)}</span> : <span className="pill info">Pick the {S ? 'customer' : 'supplier'} and items</span>}<span className="r"></span>
+            <button className="btn" onClick={() => save(false)} disabled={!pv}>Save · Ctrl+S</button><button className="btn p" onClick={() => save(true)} disabled={!pv}>Save and Print</button></div>
+        </div>
+        <div className="cd"><h2>Narration</h2><div className="fg one"><textarea className="in" maxLength={1000} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></div></div>
+      </div>
+      <div className="col view">
+        <div className="cd"><h2>Totals</h2><dl className="kv">{t ? <><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}
+          {t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}{t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}
+          <dt><b>Total</b></dt><dd><b>{f2(t.total)}</b></dd><dt>Place of supply</dt><dd>{pv.doc.pos}</dd>{pv.doc.due_date && <><dt>Due</dt><dd>{ddmmyyyy(pv.doc.due_date)}</dd></>}</> : <><dt>Totals appear as you add items</dt><dd></dd></>}</dl></div>
+        <div className="cd"><h2>Recent {title}s</h2><ul className="ls">{list?.length ? list.slice(0, 8).map(x =>
+          <li key={x.id}><button onClick={() => openInvoicePrint(x.id, go)}><span className="code">{x.number}</span><span>{x.party}</span><span className="r num">{x.status === 'cancelled' ? 'Cancelled' : f2(x.total)}</span></button></li>)
+          : <li className="note">None saved yet.</li>}</ul></div>
+      </div>
+    </div>
+    <datalist id="nm-parties">{parties.map(l => <option key={l.id} value={l.name}>{l.group_name}</option>)}</datalist>
+    <datalist id="nm-items">{items?.filter(i => i.is_active).map(i => <option key={i.id} value={i.name}>{i.code || ''}</option>)}</datalist>
+  </div>;
+}
+
+export function InvoicePrint({ go }: Ctx) {
+  const id = sessionStorage.getItem(PRINT_KEY);
+  const { data: v, err } = useLoad<any>(id ? '/api/invoices/' + id : null);
+  if (!id) return <div className="cd empty">Open an invoice from the Sales Invoice or Purchase Bill screen.</div>;
+  if (err) return <div className="cd empty">{err}</div>;
+  if (!v) return <div className="cd empty">Loading…</div>;
+  const d = v.doc, t = d.totals, S = v.kind === 'sales'; const intra = d.intra;
+  const head = d.kind === 'bill_of_supply' ? 'Bill of Supply' : d.kind === 'export_invoice' ? (d.lut ? 'Export Invoice (supply under LUT without payment of IGST)' : 'Export Invoice (with payment of IGST)') : S ? 'Tax Invoice' : 'Purchase Bill';
+  const [from, to] = S ? [d.supplier, d.party] : [d.party, d.supplier];
+  return <>
+    <div className="path no-print">{S ? 'Sales' : 'Purchase'} › <b>{v.number}</b></div>
+    <div className="ph no-print"><div><h1>{head} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
+      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button><button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
+    <div className="inv">
+      <div className="inv-h"><div><b className="inv-co">{from.trade || from.name}</b>{from.gstin && <div>GSTIN {from.gstin}</div>}<div>State code {from.state}</div></div>
+        <div className="inv-t"><b>{head}</b><div>No. <b className="code">{S ? v.number : v.ref_no}</b></div><div>Date {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}</div></div>
+      <div className="inv-p"><div><span>{S ? 'Bill to' : 'Received by'}</span><b>{to.name}</b>{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>Unregistered</div>}{to.state && <div>State code {to.state}</div>}</div>
+        <div><span>Place of supply</span><b>{d.pos} {v.pos_name}</b>{d.due_date && <div>Due {ddmmyyyy(d.due_date)}</div>}{v.ref_no && S && <div>Order ref. {v.ref_no}</div>}</div></div>
+      <table className="rp inv-l"><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Disc %</th><th className="num">Taxable</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
+        <tbody>{v.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{l.description && <small>{l.description}</small>}</td><td className="code">{l.hsn}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td><td className="num">{l.discount_pct || ''}</td>
+          <td className="num">{f2(l.taxable)}</td><td className="num">{l.gst_rate}</td>{intra ? <><td className="num">{f2(l.cgst)}</td><td className="num">{f2(l.sgst)}</td></> : <td className="num">{f2(l.igst)}</td>}</tr>)}</tbody>
+        <tfoot><tr className="tot"><td></td><td colSpan={5}>Total</td><td className="num">{f2(t.taxable)}</td><td></td>{intra ? <><td className="num">{f2(t.cgst)}</td><td className="num">{f2(t.sgst)}</td></> : <td className="num">{f2(t.igst)}</td>}</tr></tfoot></table>
+      <div className="inv-f">
+        <div><table className="rp inv-hsn"><thead><tr><th>HSN/SAC</th><th className="num">Taxable</th><th className="num">Rate</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
+          <tbody>{v.hsnSummary.map((x: any, i: number) => <tr key={i}><td className="code">{x.hsn}</td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}%</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody></table>
+          <p><b>Amount in words:</b> {d.words}</p>{d.terms && <p>{d.terms}</p>}</div>
+        <dl className="kv inv-tot"><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}{t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}
+          {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>Invoice total ₹</b></dt><dd><b>{f2(t.total)}</b></dd></dl></div>
+      {S && <div className="inv-s"><div>Certified that the particulars given above are true and correct.</div><div>For {from.trade || from.name}<br /><br /><br />Authorised Signatory</div></div>}
+    </div>
+  </>;
+}
+
+export function StockSummary({ toast }: Ctx) {
+  const [to, setTo] = useState(today()); const [open, setOpen] = useState('');
+  const { data, reload } = useLoad<any>('/api/stock/summary?to=' + to);
+  const { data: led } = useLoad<any>(open ? `/api/stock/item/${open}?to=${to}` : null);
+  const { data: items } = useLoad<any[]>('/api/items'); const { data: godowns } = useLoad<any[]>('/api/godowns');
+  const { data: ob, reload: reOb } = useLoad<any[]>('/api/stock/opening');
+  const [f, setF] = useState({ item: '', godown_id: '', qty: '', rate: '' }); const [err, setErr] = useState('');
+  const it = items?.find(i => i.name.toLowerCase() === f.item.trim().toLowerCase());
+  const saveOb = () => send('PUT', '/api/stock/opening', { item_id: it?.id, godown_id: f.godown_id || undefined, qty: f.qty, rate: f.rate })
+    .then(() => { toast('Opening stock saved for ' + it?.name); setF({ item: '', godown_id: '', qty: '', rate: '' }); setErr(''); reload(); reOb(); }).catch(e => setErr(e.message));
+  return <>
+    <div className="path">Inventory › Stock › <b>Stock Summary</b></div>
+    <div className="ph"><div><h1>Stock Summary</h1><p>{data ? <>Closing stock ₹{f2(data.total)} as on {ddmmyyyy(data.to)}{data.negative ? <> · <span className="pill bad">{data.negative} items below zero</span></> : null}{data.belowReorder ? <> · <span className="pill warn">{data.belowReorder} below reorder level</span></> : null}</> : 'Loading…'}</p></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+        {data && <button className="btn" onClick={() => csv('Stock summary ' + to, [['Item', 'Code', 'Unit', 'Quantity', 'Rate', 'Value', 'Method'], ...data.rows.map((r: any) => [r.name, r.code || '', r.uqc, r.qty, r.rate, r.value, r.method])])}>Excel (CSV)</button>}</div></div>
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">In</th><th className="num">Out</th><th className="num">Closing qty</th><th className="num">Rate ₹</th><th className="num">Value ₹</th></tr></thead><tbody>
+      {data?.rows.map((r: any) => [<tr key={r.item_id} className="click" onClick={() => setOpen(open === r.item_id ? '' : r.item_id)}><td>{open === r.item_id ? '▾ ' : '▸ '}{r.name}<small>{r.code ? r.code + ' · ' : ''}{r.method === 'fifo' ? 'FIFO' : r.method === 'weighted_average' ? 'Weighted average' : r.method === 'last_purchase' ? 'Last purchase' : 'Standard'}</small></td>
+        <td className="num">{r.inQty || ''}</td><td className="num">{r.outQty || ''}</td><td className="num">{r.qty < 0 ? <span className="pill bad">{r.qty} {r.uqc}</span> : `${r.qty} ${r.uqc}`}{r.reorder != null && r.qty < r.reorder && <small>Reorder at {r.reorder}</small>}</td>
+        <td className="num">{f2(r.rate)}</td><td className="num">{plain(r.value)}</td></tr>,
+        open === r.item_id && led && <tr key={r.item_id + 'l'}><td colSpan={6}><table className="rp"><thead><tr><th>Date</th><th>Entry</th><th>Party</th><th>Godown</th><th className="num">In</th><th className="num">Out</th><th className="num">Balance</th></tr></thead><tbody>
+          <tr className="grp"><td>{ddmmyyyy(led.from)}</td><td>Opening</td><td></td><td></td><td></td><td></td><td className="num">{led.opening}</td></tr>
+          {led.rows.map((m: any, i: number) => <tr key={i}><td>{ddmmyyyy(m.date)}</td><td>{m.number}<small>{m.kind}</small></td><td>{m.party}</td><td>{m.godown}</td><td className="num">{m.qty > 0 ? m.qty : ''}</td><td className="num">{m.qty < 0 ? -m.qty : ''}</td><td className="num">{m.balance}</td></tr>)}</tbody></table></td></tr>])}
+      {data && !data.rows.length && <tr><td colSpan={6} className="empty">No stock yet. Enter opening stock below, or a purchase bill (PI01).</td></tr>}</tbody>
+      {data?.rows.length > 0 && <tfoot><tr className="tot"><td colSpan={5}>Total closing stock</td><td className="num">{inr(data.total)}</td></tr></tfoot>}</table></div></div>
+    <div className="cd"><h2>Opening Stock</h2>{err && <p className="msg bad">{err}</p>}
+      <div className="tools rp-bar pad"><label className="rp-d"><span>Item</span><input className="in" list="nm-st-items" value={f.item} onChange={e => setF({ ...f, item: e.target.value })} style={{ width: 240 }} /></label>
+        <label className="rp-d"><span>Godown</span><select className="in" value={f.godown_id} onChange={e => setF({ ...f, godown_id: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+        <label className="rp-d"><span>Quantity{it ? ' (' + it.uqc + ')' : ''}</span><input className="in num" inputMode="decimal" value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>
+        <label className="rp-d"><span>Cost rate ₹</span><input className="in num" inputMode="decimal" value={f.rate} onChange={e => setF({ ...f, rate: e.target.value })} /></label>
+        <button className="btn p" onClick={saveOb} disabled={!it}>Save</button></div>
+      {ob && ob.length > 0 && <div className="tw"><table className="rp"><thead><tr><th>Item</th><th>Godown</th><th className="num">Quantity</th><th className="num">Value ₹</th></tr></thead><tbody>
+        {ob.map(o => <tr key={o.id}><td>{o.item}</td><td>{o.godown}</td><td className="num">{o.qty} {o.uqc}</td><td className="num">{plain(o.value)}</td></tr>)}</tbody>
+        <tfoot><tr className="tot"><td colSpan={3}>Total (the Stock-in-Hand opening balance follows this)</td><td className="num">{inr(ob.reduce((a, o) => a + o.value, 0))}</td></tr></tfoot></table></div>}
+      <datalist id="nm-st-items">{items?.filter(i => !i.is_service).map(i => <option key={i.id} value={i.name} />)}</datalist></div>
+  </>;
+}
