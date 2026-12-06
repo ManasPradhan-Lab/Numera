@@ -44,7 +44,7 @@ export async function gstinOf(db: Db, c: string, gstin: unknown) {
 
 /** Lines of an invoice or note, with its charges (freight, packing…) under the main goods' HSN. */
 export async function linesOf(db: Db, v: any) {
-  const ls = (await db.query(`select vi.hsn, vi.uqc, vi.qty::float qty, vi.factor::float factor, vi.taxable::float taxable, vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, vi.itc, vi.rcm, i.name item
+  const ls = (await db.query(`select vi.hsn, vi.uqc, vi.qty::float qty, vi.factor::float factor, vi.taxable::float taxable, vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, vi.itc, vi.rcm, vi.rate::float rate, i.name item, i.is_service
     from voucher_item vi join item i on i.id = vi.item_id where vi.voucher_id = $1 order by vi.line_no`, [v.id])).rows;
   for (const ch of v.doc?.charges || []) ls.push({ hsn: ch.hsn, uqc: ls.find((l: any) => l.hsn === ch.hsn)?.uqc || 'OTH', qty: 0, taxable: ch.taxable, gst_rate: ch.gst_rate, cgst: ch.cgst, sgst: ch.sgst, igst: ch.igst, cess: ch.cess || 0, item: ch.name, charge: true });
   return ls;

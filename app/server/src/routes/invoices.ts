@@ -6,6 +6,7 @@ import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
 import { checkNegative } from './stock.ts';
 import { belowListCheck } from './prices.ts';
+import { irnGuard } from './einvoice.ts';
 import { itemRate } from './items.ts';
 import { inWords } from '../lib/words.ts';
 import { checkLinks, creditCheck, revalueReceipt } from './orders.ts';
@@ -22,7 +23,7 @@ async function supplier(db: pg.Pool | pg.PoolClient, c: string, branchId: string
   const reg = branchId ? (await db.query(`select g.* from branch b join gst_registration g on g.id = b.gst_registration_id where b.id = $1`, [branchId])).rows[0] : null;
   const r = reg ?? (await db.query(`select * from gst_registration where company_id = $1 and valid_from <= $2 and (valid_to is null or valid_to >= $2) order by valid_from limit 1`, [c, d])).rows[0];
   const co = (await db.query('select name, legal_name, state_code, address, phone, email from company where id = $1', [c])).rows[0];
-  return { gstin: r?.gstin ?? null, state: r?.state_code ?? co.state_code, regType: r?.reg_type ?? 'unregistered', name: r?.legal_name || co.legal_name || co.name, trade: co.name, address: co.address, phone: co.phone };
+  return { gstin: r?.gstin ?? null, state: r?.state_code ?? co.state_code, regType: r?.reg_type ?? 'unregistered', name: r?.legal_name || co.legal_name || co.name, trade: co.name, address: co.address, phone: co.phone, email: co.email };
 }
 const sysLedger = async (db: pg.Pool | pg.PoolClient, c: string, code: string, name: string, group = 'dt') =>
   (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
@@ -129,7 +130,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   for (const [k, n] of [['cgst', 'CGST'], ['sgst', 'SGST'], ['igst', 'IGST'], ['cess', 'Cess']] as const) if ((rcm as any)[k]) acc.push({ ledger_id: await tl(k + '_rcm', n + ' Payable (RCM)'), cr: (rcm as any)[k] });
   if (round) acc.push({ ledger_id: (await db.query(`select id from ledger where company_id = $1 and system_code = 'round_off'`, [c])).rows[0].id, ...side(Math.abs(round), S ? round < 0 : round > 0) });
   const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
-    party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, phone: party.contact?.phone || null },
+    party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, city: party.contact?.city || null, pin: party.contact?.pin || null, phone: party.contact?.phone || null, email: party.contact?.email || null },
     totals: { ...t, exact, round, total }, ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), ...(rcmTax ? { rcm: { ...rcm, total: rcmTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
   return { party, lines, charges, acc, doc, totals: doc.totals };
 }
@@ -155,6 +156,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
         if (!old || !['sales', 'purchase'].includes(old.base_type)) throw new Bad('No such invoice or bill', 404);
         if (old.base_type !== kind) throw new Bad('An invoice cannot be changed into a bill or the other way round', 409);
         if (old.status !== 'posted') throw new Bad(`${old.number} is ${old.status} and cannot be changed`, 409);
+        await irnGuard(cl, old.id, old.number);
         const ret = (await cl.query(`select number from voucher where company_id = $1 and doc->'against'->>'id' = $2 and status = 'posted' limit 1`, [c, String(old.id)])).rows[0];
         if (ret) throw new Bad(`${old.number} has a return (${ret.number}); cancel the return first or issue a credit/debit note`, 409);
         const lc = await landedUsing(cl, old.id); if (lc) throw new Bad(`${old.number} has landed cost added (${lc}); cancel that entry first`, 409);
@@ -246,6 +248,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
     const v = (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, v.status, v.ref_no, to_char(v.ref_date,'YYYY-MM-DD') ref_date, v.narration, v.doc, vt.base_type kind, s.name pos_name
       from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join state s on s.code = v.place_of_supply where v.id = $1 and v.company_id = $2 and v.doc is not null`, [req.params.id, c])).rows[0];
     if (!v) throw new Bad('No such invoice', 404);
+    v.einvoice = (await db.query(`select irn, ack_no, to_char(ack_dt,'DD-MM-YYYY HH24:MI') ack_dt, signed_qr, mode from einvoice where voucher_id = $1 and status = 'active'`, [v.id])).rows[0] || null;
     v.lines = (await db.query(`select vi.line_no, i.name item, vi.description, vi.hsn, vi.qty::float qty, vi.uqc, vi.rate::float rate, vi.discount_pct::float discount_pct, vi.taxable::float taxable,
         vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, g.name godown,
         (select string_agg(bt.batch_no || coalesce(' exp ' || to_char(bt.expiry_date,'MM/YYYY'), ''), ', ' order by bt.expiry_date) from stock_move m join batch bt on bt.id = m.batch_id

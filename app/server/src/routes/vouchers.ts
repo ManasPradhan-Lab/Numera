@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { landedUsing } from './landed.ts';
 import { Bad, companyOf, mustEdit, audit, str, num, h } from './common.ts';
+import { irnGuard } from './einvoice.ts';
 import { revalueReceipt } from './orders.ts';
 import { checkNegative } from './stock.ts';
 
@@ -292,6 +293,7 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/vouchers/:id/cancel', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const old = await own(c, req.params.id);
     if (old.status === 'cancelled') throw new Bad('Already cancelled', 409);
+    await irnGuard(db, old.id, old.number);
     const reason = str(req.body?.reason, 300); if (!reason) throw new Bad('Give a reason for cancelling');
     const ret = (await db.query(`select number from voucher where company_id = $1 and doc->'against'->>'id' = $2 and status = 'posted' limit 1`, [c, String(old.id)])).rows[0];
     if (ret) throw new Bad(`${old.number} has a return (${ret.number}); cancel the return first`, 409);

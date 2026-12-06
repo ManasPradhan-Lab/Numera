@@ -1,5 +1,5 @@
 // NS01 Number Series; GS01 GSTINs and Branches. Owner only for changes.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, Field } from '../lib/ui';
 import { gstinProblem } from '../../../shared/gstin';
 import type { Ctx } from '../shell/Shell';
@@ -72,5 +72,35 @@ export function Branches({ toast }: Ctx) {
       {regs && !regs.length && <tr><td colSpan={6} className="empty">No GSTIN added yet.</td></tr>}</tbody></table></div></div>
     <div className="cd"><h2>Branches</h2><div className="tw"><table className="rp"><thead><tr><th>Code</th><th>Branch</th><th>State</th><th>GSTIN</th><th className="num">Vouchers</th></tr></thead><tbody>
       {branches?.map(x => <tr key={x.id} className="click" onClick={() => { setG(null); setB({ ...x, gst_registration_id: x.gst_registration_id || '' }); }}><td className="code">{x.code}</td><td><b>{x.name}</b>{x.is_head_office && <small>Head office</small>}</td><td>{x.state}</td><td className="code">{x.gstin}</td><td className="num">{x.vouchers || ''}</td></tr>)}</tbody></table></div></div>
+  </>;
+}
+
+/** CP01 Company Profile: names, PAN and the address printed on invoices (needed for e-invoices and e-way bills). */
+export function CompanyProfile({ toast }: Ctx) {
+  const { data, reload } = useLoad<any>('/api/company/profile');
+  const [f, setF] = useState<any>(null); const [err, setErr] = useState('');
+  useEffect(() => { if (data) setF({ ...data, address: { line1: '', line2: '', city: '', pin: '', ...(data.address || {}) } }); }, [data]);
+  const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
+  const setA = (k: string) => (e: any) => setF({ ...f, address: { ...f.address, [k]: e.target.value } });
+  const save = async () => { try { setErr(''); await send('PUT', '/api/company/profile', f); toast('Company profile saved'); reload(); } catch (e: any) { setErr(e.message); } };
+  return <>
+    <div className="path">Settings › Setup › <b>Company Profile</b></div>
+    <div className="ph"><div><h1>Company Profile</h1><p>Names, PAN and address as printed on invoices. The address and PIN code are needed for e-invoices and e-way bills.</p></div></div>
+    {f && <div className="cd"><h2>{f.name}</h2>
+      {err && <p className="msg bad" role="alert">{err}</p>}
+      <div className="frm">
+        <Field label="Trade name"><input value={f.name || ''} onChange={set('name')} /></Field>
+        <Field label="Legal name" hint="As on the PAN and GST registration"><input value={f.legal_name || ''} onChange={set('legal_name')} /></Field>
+        <Field label="PAN"><input value={f.pan || ''} onChange={e => setF({ ...f, pan: e.target.value.toUpperCase() })} maxLength={10} /></Field>
+        <Field label="CIN / LLPIN"><input value={f.cin || ''} onChange={e => setF({ ...f, cin: e.target.value.toUpperCase() })} maxLength={21} /></Field>
+        <Field label="Address line 1" wide><input value={f.address.line1} onChange={setA('line1')} maxLength={100} /></Field>
+        <Field label="Address line 2" wide><input value={f.address.line2} onChange={setA('line2')} maxLength={100} /></Field>
+        <Field label="City / Place"><input value={f.address.city} onChange={setA('city')} maxLength={50} /></Field>
+        <Field label="PIN code"><input inputMode="numeric" value={f.address.pin} onChange={setA('pin')} maxLength={6} /></Field>
+        <Field label="State" hint="Set when the company was created"><input value={f.state || ''} disabled /></Field>
+        <Field label="Phone"><input value={f.phone || ''} onChange={set('phone')} /></Field>
+        <Field label="Email"><input value={f.email || ''} onChange={set('email')} /></Field>
+      </div>
+      <div className="fbar"><button className="btn p" onClick={save}>Save</button></div></div>}
   </>;
 }

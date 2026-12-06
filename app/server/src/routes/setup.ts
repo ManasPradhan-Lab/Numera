@@ -39,6 +39,25 @@ export function registerSetup(app: FastifyInstance, db: pg.Pool) {
     await audit(db, req, 'gst_registration', old.id, 'update', old, r); return r;
   }));
 
+  // ---------- Company profile (names, PAN, address: printed on invoices, needed for e-invoices and e-way bills) ----------
+  app.get('/api/company/profile', h(async (req) => (await db.query(`select c.id, c.name, c.legal_name, c.constitution, c.pan, c.cin, c.llpin, c.state_code, s.name state, c.address, c.phone, c.email
+    from company c left join state s on s.code = c.state_code where c.id = $1`, [companyOf(req)])).rows[0]));
+  app.put('/api/company/profile', h(async (req) => {
+    owner(req); const c = companyOf(req); const b = req.body || {};
+    const old = (await db.query('select * from company where id = $1', [c])).rows[0];
+    const name = str(b.name, 120); if (!name) throw new Bad('Enter the company name');
+    const pan = str(b.pan, 10).toUpperCase() || null; if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) throw new Bad('PAN is not in the right format (e.g. AABCS1234F)');
+    const gpan = (await db.query(`select substring(gstin, 3, 10) p from gst_registration where company_id = $1 limit 1`, [c])).rows[0]?.p;
+    if (pan && gpan && pan !== gpan) throw new Bad(`PAN does not match the company’s GSTIN (${gpan})`);
+    const a = b.address && typeof b.address === 'object' ? b.address : {};
+    const address = { line1: str(a.line1, 100), line2: str(a.line2, 100), city: str(a.city, 50), pin: str(a.pin, 6) };
+    if (address.pin && !/^[1-9][0-9]{5}$/.test(address.pin)) throw new Bad('PIN code has 6 digits and does not start with 0');
+    const email = str(b.email, 100) || null; if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Bad('Email is not in the right format');
+    const r = (await db.query(`update company set name = $2, legal_name = $3, pan = $4, cin = $5, address = $6, phone = $7, email = $8 where id = $1 returning id, name, legal_name, pan, cin, address, phone, email`,
+      [c, name, str(b.legal_name, 120) || null, pan, str(b.cin, 21).toUpperCase() || null, address, str(b.phone, 20) || null, email])).rows[0];
+    await audit(db, req, 'company', c, 'update', old, r); return r;
+  }));
+
   // ---------- Branches ----------
   app.get('/api/branches', h(async (req) => (await db.query(`select b.*, g.gstin, s.name state,
       (select count(*)::int from voucher v where v.branch_id = b.id) vouchers from branch b left join gst_registration g on g.id = b.gst_registration_id left join state s on s.code = b.state_code

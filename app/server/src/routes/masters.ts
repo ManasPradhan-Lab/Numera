@@ -86,6 +86,9 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const msme_type = ['micro', 'small', 'medium'].includes(b?.msme_type) ? b.msme_type : null;
     const udyam_no = str(b?.udyam_no, 19).toUpperCase() || null;
     if (udyam_no && !/^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/.test(udyam_no)) throw new Bad('Udyam number looks like UDYAM-MH-26-0012345');
+    const contact = b?.contact && typeof b.contact === 'object' ? { ...b.contact } : {};
+    for (const k of Object.keys(contact)) if (typeof contact[k] === 'string') contact[k] = contact[k].trim();
+    if (contact.pin && !/^[1-9][0-9]{5}$/.test(contact.pin)) throw new Bad('PIN code has 6 digits and does not start with 0');
     const currency = str(b?.currency, 3).toUpperCase() || null;
     if (currency && !(await db.query('select 1 from currency where code = $1', [currency])).rowCount) throw new Bad('Unknown currency ' + currency);
     const opening_fx = currency && currency !== 'INR' ? (String(b?.opening_dc || 'Dr') === 'Cr' ? -Math.abs(num(b?.opening_fx)) : Math.abs(num(b?.opening_fx))) : 0;
@@ -94,7 +97,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     if (plist.price_list_id && !(await db.query('select 1 from price_list where id = $1 and company_id = $2', [plist.price_list_id, c])).rowCount) throw new Bad('Choose a price list of this company');
     return { ...plist, currency: currency === 'INR' ? null : currency, opening_fx, msme_type, udyam_no, name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
       gstin, state_code: state, pan, gst_treatment: gt, credit_days, credit_limit, cost_centres_on: !!b?.cost_centres_on,
-      contact: b?.contact && typeof b.contact === 'object' ? b.contact : {}, bank: b?.bank && typeof b.bank === 'object' ? b.bank : null };
+      contact, bank: b?.bank && typeof b.bank === 'object' ? b.bank : null };
   };
 
   app.post('/api/ledgers', h(async (req) => {

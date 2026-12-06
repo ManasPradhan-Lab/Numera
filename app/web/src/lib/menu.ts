@@ -20,7 +20,7 @@ export const MODULES: Module[] = [
   { name: 'Banking', groups: [{ name: 'Bank', items: [i('BR01', 'Bank Reconciliation', 'bankreco'), i('BS01', 'Import Statement', 'bankimport'), i('CH01', 'Cheque Register', 'cheques'), i('PD01', 'Post-dated Cheques', 'postdated'), i('CQ01', 'Cheque Printing', 'chequeprint')] }] },
   { name: 'GST', groups: [
     { name: 'Returns', items: [i('G101', 'GSTR-1', 'gstr1'), i('G3B1', 'GSTR-3B', 'gstr3b'), i('G2B1', 'GSTR-2B Match', 'gstr2b'), i('IM01', 'IMS Actions', 'ims'), i('ITC1', 'ITC Register', 'itcregister'), i('QR01', 'QRMP (Quarterly)', 'qrmp'), i('CMP1', 'CMP-08 (Composition)', 'cmp08'), i('GQ01', 'GST Checks', 'gstchecks')] },
-    { name: 'Documents', items: [i('EI01', 'e-Invoice'), i('EW01', 'e-Way Bill')] },
+    { name: 'Documents', items: [i('EI01', 'e-Invoice', 'einvoice'), i('EW01', 'e-Way Bill')] },
     { name: 'Other Tax', items: [i('TD01', 'TDS')] }] },
   { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees'), i('AT01', 'Attendance'), i('PY01', 'Run Payroll')] }] },
   { name: 'Reports', groups: [
@@ -28,7 +28,7 @@ export const MODULES: Module[] = [
     { name: 'Financial', items: [i('TB01', 'Trial Balance', 'trialbalance'), i('PL01', 'Profit and Loss', 'profitloss'), i('BS02', 'Balance Sheet', 'balancesheet'), i('CF01', 'Cash Flow', 'cashflow'), i('FF01', 'Funds Flow', 'fundsflow'), i('RA01', 'Ratio Analysis', 'ratios')] },
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables'), i('RM01', 'Payment Reminders', 'reminders'), i('CD01', 'Collections', 'collections')] }] },
   { name: 'Settings', groups: [
-    { name: 'Setup', items: [i('CO01', 'Company Settings', 'settings', 'settings'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches')] },
+    { name: 'Setup', items: [i('CP01', 'Company Profile', 'companyprofile'), i('CO01', 'Company Settings', 'settings', 'settings'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches')] },
     { name: 'Build', items: [i('BP01', 'Build Progress', 'progress')] }] },
 ];
 export const CODES: Record<string, Item & { module: string }> = { HOME: { code: 'HOME', title: 'Dashboard', screen: 'home', module: 'Home' } };

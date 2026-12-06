@@ -1586,7 +1586,21 @@
    "name": "30-day IRP reporting alert",
    "desc": "Warn before invoices cross the 30-day limit",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "setting_default",
+     "einvoice"
+    ],
+    "api": [
+     "GET /api/einvoice"
+    ],
+    "screen": [
+     "einvoice"
+    ],
+    "tests": [
+     "gst.einvoice"
+    ]
+   }
   },
   {
    "id": "GST-20",
@@ -1594,7 +1608,28 @@
    "name": "e-invoice practice mode",
    "desc": "Sandbox to practise e-invoicing without touching live data",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "einvoice",
+     "company",
+     "ledger"
+    ],
+    "api": [
+     "GET /api/einvoice",
+     "GET /api/einvoice/:id",
+     "POST /api/einvoice/:id/generate",
+     "POST /api/einvoice/:id/cancel",
+     "PUT /api/company/profile"
+    ],
+    "screen": [
+     "einvoice",
+     "companyprofile",
+     "invoiceprint"
+    ],
+    "tests": [
+     "gst.einvoice"
+    ]
+   }
   },
   {
    "id": "POS-01",

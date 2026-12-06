@@ -288,5 +288,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "IMS actions (GST-03): screen IM01 lists each bill and note suppliers reported (from the 2B/IMS upload), suggests accept or pending from the match with your books, saves accept/reject/pending with reasons (reject needs one), totals accepted, pending and rejected credit; GQ01 flags rejected bills still in the books. 2 new tests: 140 of 140 pass; all 79 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "e-Invoice practice mode (GST-20) and 30-day alert (GST-19): EI01 lists invoices and credit notes that need an IRN, builds the IRP request (schema 1.1) and checks it like the IRP; practice IRN (same SHA-256 formula as the IRP), acknowledgement and QR shown on the invoice print marked PRACTICE; invoice locked while the IRN is active; cancel within 24 hours with reason code; 30-day rule setting with alerts and refusal. New CP01 Company Profile (address, PIN) and address/city/PIN on party ledgers. 3 new tests: 143 of 143 pass; all 81 screens open; demo books tie. Live IRN waits for a GST Suvidha Provider (paid, needs your approval)."
  }
 ]

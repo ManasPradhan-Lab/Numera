@@ -134,6 +134,14 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
 }
 
 /** SAL-09: UPI QR for the amount still due; any UPI app can scan it. */
+/** e-Invoice block: IRN, acknowledgement and the signed QR (practice IRNs are marked as such). */
+function Irn({ e }: { e: any }) {
+  const [svg, setSvg] = useState('');
+  useEffect(() => { QRCode.toString(e.signed_qr, { type: 'svg', margin: 0, errorCorrectionLevel: 'L' }).then(setSvg).catch(() => setSvg('')); }, [e.signed_qr]);
+  return <div className="inv-irn"><div className="upi-qr" dangerouslySetInnerHTML={{ __html: svg }} /><div>{e.mode === 'practice' && <span className="pill warn">PRACTICE: not a valid e-invoice</span>}
+    <div>IRN <span className="code">{e.irn}</span></div><div>Ack No. {e.ack_no} · Ack Date {e.ack_dt}</div></div></div>;
+}
+
 function UpiQr({ upi }: { upi: any }) {
   const [svg, setSvg] = useState('');
   useEffect(() => { QRCode.toString(upi.link, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(setSvg).catch(() => setSvg('')); }, [upi.link]);
@@ -164,6 +172,7 @@ export function InvoicePrint({ go }: Ctx) {
     <div className="inv">
       <div className="inv-h"><div><b className="inv-co">{from.trade || from.name}</b>{from.gstin && <div>GSTIN {from.gstin}</div>}<div>State code {from.state}</div></div>
         <div className="inv-t"><b>{head}</b>{d.kind === 'bill_of_supply' && <div className="inv-decl">Composition taxable person, not eligible to collect tax on supplies</div>}<div>No. <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>Date {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
+      {v.einvoice && <Irn e={v.einvoice} />}
       <div className="inv-p"><div><span>{S ? 'Bill to' : 'Received by'}</span><b>{to.name}</b>{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>Unregistered</div>}{to.state && <div>State code {to.state}</div>}</div>
         <div><span>Place of supply</span><b>{d.pos} {v.pos_name}</b>{d.due_date && <div>Due {ddmmyyyy(d.due_date)}</div>}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
       <table className="rp inv-l"><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Disc %</th><th className="num">Taxable</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>

@@ -6,7 +6,7 @@ import type { Ctx } from '../shell/Shell';
 import { gstinProblem } from '../../../shared/gstin';
 
 type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
-const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', acno: '', ifsc: '', msme_type: '', udyam_no: '', currency: '', opening_fx: '' };
+const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', address: '', city: '', pin: '', acno: '', ifsc: '', msme_type: '', udyam_no: '', currency: '', opening_fx: '' };
 
 export function Ledgers({ toast }: Ctx) {
   const [q, setQ] = useState('');
@@ -22,11 +22,11 @@ export function Ledgers({ toast }: Ctx) {
     if (!id) { setEdit({ ...BLANK }); return; }
     const l = await send('GET', '/api/ledgers/' + id);
     setEdit({ ...BLANK, ...l, opening: l.opening ? Math.abs(l.opening) : '', opening_dc: l.opening < 0 ? 'Cr' : 'Dr', alias: l.alias || '', party_type: l.party_type || '', gstin: l.gstin || '', state_code: l.state_code || '', pan: l.pan || '',
-      gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '', msme_type: l.msme_type || '', udyam_no: l.udyam_no || '', currency: l.currency || '', opening_fx: l.opening_fx ? Math.abs(l.opening_fx) : '' });
+      gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', address: l.contact?.address || '', city: l.contact?.city || '', pin: l.contact?.pin || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '', msme_type: l.msme_type || '', udyam_no: l.udyam_no || '', currency: l.currency || '', opening_fx: l.opening_fx ? Math.abs(l.opening_fx) : '' });
   };
   const save = async () => {
     try {
-      const b = { ...edit, contact: { phone: edit.phone, email: edit.email }, bank: edit.acno || edit.ifsc ? { acno: edit.acno, ifsc: edit.ifsc } : null };
+      const b = { ...edit, contact: { phone: edit.phone, email: edit.email, address: edit.address, city: edit.city, pin: edit.pin }, bank: edit.acno || edit.ifsc ? { acno: edit.acno, ifsc: edit.ifsc } : null };
       const r = edit.id ? await send('PUT', '/api/ledgers/' + edit.id, b) : await send('POST', '/api/ledgers', b);
       toast(`Saved ${r.name}`); setEdit(null); reload(); reChk();
     } catch (e: any) { setErr(e.message); }
@@ -79,6 +79,9 @@ export function Ledgers({ toast }: Ctx) {
             <Field label="PAN"><input value={edit.pan} onChange={e => setEdit({ ...edit, pan: e.target.value.toUpperCase() })} maxLength={10} /></Field>
             <Field label="Credit days"><input inputMode="numeric" value={edit.credit_days} onChange={set('credit_days')} /></Field>
             <Field label="Credit limit"><input inputMode="decimal" value={edit.credit_limit} onChange={set('credit_limit')} /></Field>
+            <Field label="Address" wide hint="Printed on invoices; needed for e-invoices and e-way bills"><input value={edit.address} onChange={set('address')} maxLength={100} /></Field>
+            <Field label="City / Place"><input value={edit.city} onChange={set('city')} maxLength={50} /></Field>
+            <Field label="PIN code"><input inputMode="numeric" value={edit.pin} onChange={set('pin')} maxLength={6} /></Field>
             <Field label="Phone"><input value={edit.phone} onChange={set('phone')} /></Field>
             <Field label="Email"><input value={edit.email} onChange={set('email')} /></Field>
             <Field label="MSME (Udyam) status" hint="Micro and small suppliers must be paid within 45 days"><select value={edit.msme_type} onChange={set('msme_type')}><option value="">Not MSME / not known</option><option value="micro">Micro</option><option value="small">Small</option><option value="medium">Medium</option></select></Field>

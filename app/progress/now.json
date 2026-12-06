@@ -2,14 +2,14 @@
  "task": "Stage 3: GST returns",
  "stage": "S3",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T08:40:02Z",
+ "updatedAt": "2026-12-06T08:47:52Z",
  "steps": [
   {
-   "text": "GSTR-1, 3B, 2B, ITC, RCM, return files, GST checks, composition, QRMP",
+   "text": "GST returns, checks, composition, QRMP, IMS",
    "state": "done"
   },
   {
-   "text": "IMS actions on supplier invoices (GST-03)",
+   "text": "e-Invoice practice mode and 30-day alert (GST-20, GST-19)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: e-invoice practice mode and 30-day IRP alert (GST-20, GST-19)",
+   "text": "Next: e-way bill data and practice (GST-17, GST-18)",
    "state": "todo"
   }
  ]
