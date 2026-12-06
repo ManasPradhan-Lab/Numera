@@ -1232,11 +1232,13 @@
    "evidence": {
     "api": [
      "GET /api/health",
-     "GET /api/progress"
+     "GET /api/progress",
+     "POST /api/auth/login"
     ],
     "screen": [
      "home",
-     "progress"
+     "progress",
+     "login"
     ]
    }
   },

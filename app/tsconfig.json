@@ -1,5 +1,17 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true, "types": ["node"] },
-  "include": ["server/src", "db", "scripts", "tests"]
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "server/src",
+    "db",
+    "scripts",
+    "tests",
+    "vite.config.ts"
+  ]
 }

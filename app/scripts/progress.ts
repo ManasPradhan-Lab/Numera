@@ -33,10 +33,9 @@ if (process.argv.includes('--snapshot')) {
     data[`/api/companies/${c.id}/settings`] = await get(`/api/companies/${c.id}/settings`);
     data[`/api/companies/${c.id}/groups`] = await get(`/api/companies/${c.id}/groups`);
   }
-  let html = readFileSync(join(ROOT, 'web/index.html'), 'utf8');
-  html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, f) => `<style>${readFileSync(join(ROOT, 'web', f), 'utf8')}</style>`);
-  html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${readFileSync(join(ROOT, 'web', f), 'utf8').replace(/<\/script/g, '<\\/script')}</script>`);
-  html = html.replace('<script>Numera.start()</script>', `<script>window.NUMERA_SNAPSHOT=${JSON.stringify(data).replace(/</g, '\\u003c')};if(!location.hash)location.hash='#/progress';Numera.start()</script>`);
+  // The one-file build (vite build --mode snapshot) gets today's figures embedded
+  let html = readFileSync(join(ROOT, 'progress/out/snapshot/index.html'), 'utf8');
+  html = html.replace('<!--snapshot-->', `<script>window.NUMERA_SNAPSHOT=${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
   html = html.replace('<title>Numera</title>', '<title>Numera Build Progress</title>');
   mkdirSync(join(ROOT, 'progress/out'), { recursive: true });
   writeFileSync(join(ROOT, 'progress/out/progress-snapshot.html'), html);

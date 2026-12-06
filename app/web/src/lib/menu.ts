@@ -1,0 +1,56 @@
+// Top menu, side panel and screen codes. A code with `screen` opens that screen; others say "not built yet".
+export type Item = { code: string; title: string; screen?: string; tab?: string };
+export type Group = { name: string; items: Item[] };
+export type Module = { name: string; groups: Group[] };
+const i = (code: string, title: string, screen?: string, tab?: string): Item => ({ code, title, screen, tab });
+export const MODULES: Module[] = [
+  { name: 'Home', groups: [] },
+  { name: 'Accounting', groups: [
+    { name: 'Vouchers', items: [i('JV01', 'Journal Voucher'), i('PV01', 'Payment Voucher'), i('RV01', 'Receipt Voucher'), i('CV01', 'Contra Voucher'), i('DN01', 'Debit Note'), i('CN01', 'Credit Note')] },
+    { name: 'Masters', items: [i('LD01', 'Ledgers'), i('GR01', 'Account Groups', 'settings', 'groups'), i('CC01', 'Cost Centres')] },
+    { name: 'Period', items: [i('PC01', 'Year-End Close'), i('PC02', 'Lock Period')] }] },
+  { name: 'Sales', groups: [
+    { name: 'Documents', items: [i('SI01', 'Sales Invoice'), i('SO01', 'Sales Order'), i('DC01', 'Delivery Challan'), i('SR01', 'Sales Return')] },
+    { name: 'Masters', items: [i('CU01', 'Customers'), i('PL02', 'Price Lists')] }] },
+  { name: 'Purchase', groups: [
+    { name: 'Documents', items: [i('PI01', 'Purchase Bill'), i('PO01', 'Purchase Order'), i('GR02', 'Goods Receipt'), i('PR01', 'Purchase Return')] },
+    { name: 'Masters', items: [i('VE01', 'Vendors')] }] },
+  { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items'), i('ST01', 'Stock Summary'), i('ST02', 'Stock Transfer'), i('BOM1', 'Bill of Materials')] }] },
+  { name: 'Banking', groups: [{ name: 'Bank', items: [i('BR01', 'Bank Reconciliation'), i('BS01', 'Import Statement'), i('CH01', 'Cheque Register')] }] },
+  { name: 'GST', groups: [
+    { name: 'Returns', items: [i('G101', 'GSTR-1'), i('G3B1', 'GSTR-3B'), i('G2B1', 'GSTR-2B Match')] },
+    { name: 'Documents', items: [i('EI01', 'e-Invoice'), i('EW01', 'e-Way Bill')] },
+    { name: 'Other Tax', items: [i('TD01', 'TDS')] }] },
+  { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees'), i('AT01', 'Attendance'), i('PY01', 'Run Payroll')] }] },
+  { name: 'Reports', groups: [
+    { name: 'Books', items: [i('DB01', 'Day Book'), i('LR01', 'Ledger')] },
+    { name: 'Financial', items: [i('TB01', 'Trial Balance'), i('PL01', 'Profit and Loss'), i('BS02', 'Balance Sheet')] },
+    { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing'), i('AP01', 'Payables Ageing')] }] },
+  { name: 'Settings', groups: [
+    { name: 'Setup', items: [i('CO01', 'Company Settings', 'settings', 'settings'), i('GR01', 'Account Groups', 'settings', 'groups'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('NS01', 'Number Series')] },
+    { name: 'Build', items: [i('BP01', 'Build Progress', 'progress')] }] },
+];
+export const CODES: Record<string, Item & { module: string }> = { HOME: { code: 'HOME', title: 'Dashboard', screen: 'home', module: 'Home' } };
+for (const m of MODULES) for (const g of m.groups) for (const it of g.items) if (!CODES[it.code]) CODES[it.code] = { ...it, module: m.name };
+CODES.BP01.module = 'Home';
+export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab : '');
+
+// Which planned features (progress/features.json) belong to each top-menu module, for the % shown beside it.
+const BANK = ['ACC-06', 'ACC-08', 'ACC-20', 'ACC-21'];
+const REPORTS = ['ACC-14', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PLT-07', 'PLT-16', 'PLT-18'];
+const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
+  Accounting: { mods: ['Accounting', 'Fixed assets'] },
+  Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services'] },
+  Purchase: { mods: ['Purchase'] },
+  Inventory: { mods: ['Inventory and warehouse', 'Manufacturing'] },
+  Banking: { ids: BANK },
+  GST: { mods: ['GST compliance', 'TDS/TCS'] },
+  Payroll: { mods: ['Payroll and HR', 'Front desk'] },
+  Reports: { ids: REPORTS },
+  Settings: { mods: ['Platform services', 'Editions'] },
+};
+export function moduleFeatures<F extends { id: string; module: string }>(menu: string, all: F[]): F[] {
+  const m = MAP[menu]; if (!m) return [];
+  if (m.ids) return all.filter(f => m.ids!.includes(f.id));
+  return all.filter(f => m.mods!.includes(f.module) && !BANK.includes(f.id) && !REPORTS.includes(f.id));
+}

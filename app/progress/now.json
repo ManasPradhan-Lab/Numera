@@ -1,0 +1,32 @@
+{
+ "task": "Move screens to React + Vite",
+ "stage": "S0",
+ "startedAt": "2026-12-06T04:10:00Z",
+ "updatedAt": "2026-12-06T04:16:24.839116Z",
+ "steps": [
+  {
+   "text": "Install React 19 and Vite 8",
+   "state": "done"
+  },
+  {
+   "text": "Move theme.css, app.css, screens.css into the React app (still the only style files)",
+   "state": "done"
+  },
+  {
+   "text": "Shell: top menu, side panel, code search, status bar",
+   "state": "done"
+  },
+  {
+   "text": "Screens: Home, Build Progress (simple grid like your Excel, total % on top, % per module, working-now banner), Settings",
+   "state": "done"
+  },
+  {
+   "text": "One-file published copy and live updates",
+   "state": "done"
+  },
+  {
+   "text": "Tests, push to GitHub, refresh your Smart Accounting folder",
+   "state": "doing"
+  }
+ ]
+}

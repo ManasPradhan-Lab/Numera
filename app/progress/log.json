@@ -43,5 +43,20 @@
   "date": "2026-12-06",
   "stage": "S0",
   "text": "Decided: React + Vite for screens next, thin Windows client later with Tauri, analytics later in Python."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S0",
+  "text": "Screens moved to React 19 + Vite 8 (Home, Build Progress, Settings). Same approved look: theme.css is still the only place for fonts, colours and sizes."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S0",
+  "text": "Build Progress made simpler at your request: total % on top, % per module (also in the side panel), a feature grid like your Excel, and a 'working on now' banner."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S0",
+  "text": "Checked the figures: 'Cloud web app' now needs sign-in and a login screen before it counts, so it no longer shows 45%."
  }
 ]

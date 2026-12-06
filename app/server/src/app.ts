@@ -16,7 +16,8 @@ export function buildApp(opts: { logger?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
 
-  app.register(fstatic, { root: join(ROOT, 'web'), index: 'index.html' });
+  // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
+  app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });
 
   app.get('/api/health', async () => {
     const t = Date.now();

@@ -19,6 +19,7 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
   const reviews = read('progress/reviews.json') as Record<string, { by: string; date: string }>;
   const log = read('progress/log.json');
   const design = read('progress/design.json');
+  const now = read('progress/now.json');
   const testsFile = join(ROOT, 'progress/out/tests.json');
   const tests: { ranAt: string | null; results: { name: string; ok: boolean; ms: number; error?: string }[] } =
     existsSync(testsFile) ? JSON.parse(readFileSync(testsFile, 'utf8')) : { ranAt: null, results: [] };
@@ -60,7 +61,7 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
     st.spec = existsSync(join(ROOT, 'docs/specs', f.id + '.md')) ? { done: true, detail: [`docs/specs/${f.id}.md`], missing: [] } : { done: false, detail: [], missing: [] };
     chk('db', ev.db, t => tables.has(t));
     chk('api', ev.api, r => routeSet.has(r));
-    chk('screen', ev.screen, s => existsSync(join(ROOT, 'web/screens', s + '.js')));
+    chk('screen', ev.screen, s => existsSync(join(ROOT, 'web/src/screens', s + '.tsx')));
     if (ev.tests?.length) {
       const found = ev.tests.flatMap(testMatch);
       const missing = ev.tests.filter(p => !testMatch(p).length).concat(found.filter(t => !t.ok).map(t => 'failing: ' + t.name));
@@ -77,9 +78,11 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
   const passCount = tests.results.filter(t => t.ok).length;
   const c = dbInfo.counts || {};
   const has = (p: string) => existsSync(join(ROOT, p));
-  const appCss = has('web/css/app.css') ? readFileSync(join(ROOT, 'web/css/app.css'), 'utf8') : '';
-  const extraCss = has('web/css') ? readdirSync(join(ROOT, 'web/css')).filter(f => f !== 'theme.css') : [];
-  const hardCoded = extraCss.filter(f => /#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d/.test(readFileSync(join(ROOT, 'web/css', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')));
+  const CSS = 'web/src/styles';
+  const extraCss = has(CSS) ? readdirSync(join(ROOT, CSS)).filter(f => f.endsWith('.css') && f !== 'theme.css') : [];
+  const hardCoded = extraCss.filter(f => /#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d/.test(readFileSync(join(ROOT, CSS, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')));
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  const react = !!(pkg.devDependencies?.react || pkg.dependencies?.react) && has('web/src/main.tsx');
   const foundation = [
     ['Project scaffold (TypeScript, Node 22)', has('package.json') && has('tsconfig.json'), 'package.json, tsconfig.json'],
     ['PostgreSQL database reachable', !!dbInfo.ok, dbInfo.ok ? `PostgreSQL ${dbInfo.version}, ${dbInfo.size}` : (dbInfo.error || 'not connected')],
@@ -91,9 +94,10 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
     ['User roles', c.roles >= 8, `${c.roles ?? 0} roles`],
     ['Demo company created', c.companies >= 1, `${c.companies ?? 0} companies, ${c.ledgers ?? 0} ledgers`],
     ['Database guard tests pass', tests.results.length > 0 && passCount === tests.results.length, `${passCount} of ${tests.results.length} pass`],
-    ['Global theme: one file for fonts, colours, sizes', has('web/css/theme.css') && hardCoded.length === 0, hardCoded.length ? 'colours typed in: ' + hardCoded.join(', ') : 'theme.css; other CSS uses tokens only'],
-    ['App shell (top menu + left sidebar)', has('web/index.html') && has('web/js/shell.js'), 'web/index.html, web/js/shell.js'],
-    ['Progress screen', has('web/screens/progress.js'), 'web/screens/progress.js'],
+    ['Global theme: one file for fonts, colours, sizes', has(CSS + '/theme.css') && hardCoded.length === 0, hardCoded.length ? 'colours typed in: ' + hardCoded.join(', ') : 'theme.css; ' + extraCss.join(', ') + ' use tokens only'],
+    ['Screens in React + Vite', react, react ? 'React ' + (pkg.devDependencies?.react || pkg.dependencies?.react) + ', web/src/main.tsx' : 'not yet'],
+    ['App shell (top menu + left sidebar)', has('web/src/shell/Shell.tsx'), 'web/src/shell/Shell.tsx'],
+    ['Progress screen', has('web/src/screens/progress.tsx'), 'web/src/screens/progress.tsx'],
     ['Code on GitHub (Numera repo, app/ folder)', has('.git') || has('../.git'), has('.git') || has('../.git') ? 'git repository' : 'not yet in git'],
     ['Sign-in and sessions', routeSet.has('POST /api/auth/login'), routeSet.has('POST /api/auth/login') ? 'login route' : 'next step'],
     ['Runs locally on a Mac (one-command setup)', has('scripts/setup-mac.sh'), 'scripts/setup-mac.sh'],
@@ -117,11 +121,11 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
     let files = 0, lines = 0;
     for (const f of readdirSync(p, { recursive: true }) as string[]) {
       const fp = join(p, f);
-      if (ext.test(f) && statSync(fp).isFile() && !fp.includes('node_modules') && !fp.includes('/out/')) { files++; lines += readFileSync(fp, 'utf8').split('\n').length; }
+      if (ext.test(f) && statSync(fp).isFile() && !fp.includes('node_modules') && !fp.includes('/out/') && !fp.includes('/dist/')) { files++; lines += readFileSync(fp, 'utf8').split('\n').length; }
     }
     return { files, lines };
   };
-  const code = { database: count('db', /\.sql$/), server: count('server', /\.ts$/), screens: count('web', /\.(js|html|css)$/), tests: count('tests', /\.ts$/) };
+  const code = { database: count('db', /\.sql$/), server: count('server', /\.ts$/), screens: count('web/src', /\.(tsx?|css)$/), tests: count('tests', /\.ts$/) };
 
   const all = feats.length;
   const by = (p: number) => feats.filter(f => f.phase === p);
@@ -133,6 +137,6 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
       phase1Pct: avg(by(1)), phase2Pct: avg(by(2)), phase3Pct: avg(by(3)), overallPct: avg(feats),
       foundationPct: stageOut[0].pct,
     },
-    stages: stageOut, foundation, design, features: feats, db: dbInfo, tests, code, routes, log: [...log].reverse(),
+    now, stages: stageOut, foundation, design, features: feats, db: dbInfo, tests, code, routes, log: [...log].reverse(),
   };
 }
