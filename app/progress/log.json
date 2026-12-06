@@ -208,5 +208,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Freight, packing and other charges on invoices and bills: own ledger, GST at the main goods rate (or one given), shown on the print and HSN summary; on a bill, optionally added to stock cost by value or quantity, also when the bill comes from a goods receipt. 3 new tests: 101 of 101 pass; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Stock ageing (SA02) and stock movement (MV01) (INV-15): closing stock aged from the latest receipts into 0-30 … over 180 days; movement for a period with turns, days of cover, last sale and Fast/Medium/Slow/Non-moving class; Excel export. 2 new tests: 103 of 103 pass; 65 screens open; demo books tie."
  }
 ]

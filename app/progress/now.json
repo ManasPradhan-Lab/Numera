@@ -1,15 +1,11 @@
 {
- "task": "Stage 2: inventory and purchase",
+ "task": "Stage 2: sales extras",
  "stage": "S2",
- "startedAt": "2026-12-06T07:00:15Z",
- "updatedAt": "2026-12-06T07:00:15Z",
+ "startedAt": "2026-12-06T07:04:05Z",
+ "updatedAt": "2026-12-06T07:04:05Z",
  "steps": [
   {
-   "text": "Landed cost on purchases (PUR-04)",
-   "state": "done"
-  },
-  {
-   "text": "Freight and other charges on invoices and bills, with GST",
+   "text": "Stock ageing and movement analysis (INV-15)",
    "state": "done"
   },
   {
@@ -17,7 +13,11 @@
    "state": "doing"
   },
   {
-   "text": "Next: MSME 45-day payment tracking on bills (PUR-06)",
+   "text": "Next: recurring invoices (SAL-05)",
+   "state": "todo"
+  },
+  {
+   "text": "Next: UPI QR on invoices (SAL-09)",
    "state": "todo"
   }
  ]

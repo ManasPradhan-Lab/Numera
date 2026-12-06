@@ -1168,7 +1168,19 @@
    "name": "Stock ageing and movement analysis",
    "desc": "Age of stock, fast and slow movers, item movement",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "GET /api/stock/ageing",
+     "GET /api/stock/movement"
+    ],
+    "screen": [
+     "stockageing",
+     "stockmovement"
+    ],
+    "tests": [
+     "inv.ageing"
+    ]
+   }
   },
   {
    "id": "GST-01",
