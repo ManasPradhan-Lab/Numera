@@ -458,5 +458,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Quality checks (MFG-07): inspection plans per item (on receipt and/or after production, sample %, limits or pass/fail checks); receipts and production lots waiting for inspection; inspections judged against limits with rejected quantity moved to a Rejected Stock godown; rejection rates by supplier and item. New screens QC01, QCP1, QCR1. 2 new tests: 210 of 210 pass; all 111 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Job work (MFG-04): delivery challans to job workers (goods stay in stock in a godown per job worker), receipts back made or unprocessed with waste, 1-year / 3-year deadline with deemed-supply flag; register of principals' goods held as job worker; Form ITC-04 Tables 4 and 5A with annual / half-yearly period. New screens JW01, JW02, IT04. 3 new tests: 213 of 213 pass; all screens open; demo books tie."
  }
 ]

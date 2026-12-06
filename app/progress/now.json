@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T12:41:26Z",
+ "updatedAt": "2026-12-06T12:49:28Z",
  "steps": [
   {
-   "text": "Quality checks (MFG-07): plans, inspections, Rejected Stock godown, rejection analysis",
+   "text": "Job work out and in, ITC-04 (MFG-04)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: job work in and out with ITC-04 (MFG-04)",
+   "text": "Next: e-payments (ACC-21), stock items (INV-14), POS",
    "state": "todo"
   }
  ]

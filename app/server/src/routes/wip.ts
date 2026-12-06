@@ -53,7 +53,7 @@ export function registerWip(app: FastifyInstance, db: pg.Pool) {
   };
   const store = async (c: string, id: unknown) => {
     if (id) { const g = (await db.query('select id, is_wip from godown where id = $1 and company_id = $2', [id, c])).rows[0]; if (!g) throw new Bad('Choose the store godown'); if (g.is_wip) throw new Bad('Choose a store godown, not Work in Progress'); return g.id as string; }
-    return (await db.query('select id from godown where company_id = $1 and not is_wip and not is_rejected order by parent_id nulls first, name limit 1', [c])).rows[0]?.id as string;
+    return (await db.query('select id from godown where company_id = $1 and not is_wip and not is_rejected and job_ledger_id is null order by parent_id nulls first, name limit 1', [c])).rows[0]?.id as string;
   };
   const lineQty = (raw: unknown) => (Array.isArray(raw) ? raw : []).filter((l: any) => l && l.item_id && Number(l.qty) > 0).map((l: any) => ({ item_id: String(l.item_id), qty: r3(Number(l.qty)) }));
   const tag = (docId: string, oid: string) => db.query('update stock_doc set production_order_id = $1 where id = $2', [oid, docId]);

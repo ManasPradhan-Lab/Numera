@@ -2293,7 +2293,24 @@
    "name": "Job work in and out (ITC-04)",
    "desc": "Send and receive material for job work, ITC-04 data",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "jobwork_doc",
+     "godown"
+    ],
+    "api": [
+     "POST /api/jobwork/out/challans",
+     "POST /api/jobwork/out/receipts",
+     "POST /api/jobwork/in/receipts",
+     "GET /api/itc04"
+    ],
+    "screen": [
+     "jobwork"
+    ],
+    "tests": [
+     "jobwork"
+    ]
+   }
   },
   {
    "id": "MFG-05",
