@@ -197,10 +197,17 @@ export function registerVendors(app: FastifyInstance, db: pg.Pool) {
       await db.query(`update vendor_upload set status = 'rejected', reason = $2, checked_by = $3 where id = $1`, [u.id, reason, req.user.id]);
     } else if (act === 'booked') {
       // Booked by hand in Purchase Bill: link the bill with the same supplier bill number.
-      const v = (await db.query(`select v.id from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.party_ledger_id = $2 and vt.base_type = 'purchase' and v.status = 'posted' and upper(v.ref_no) = $3 limit 1`,
+      const v = (await db.query(`select v.id, v.number, coalesce((v.doc #>> '{totals,total}')::float, (select sum(vl.cr)::float from voucher_line vl where vl.voucher_id = v.id and vl.ledger_id = v.party_ledger_id)) total
+        from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.party_ledger_id = $2 and vt.base_type = 'purchase' and v.status = 'posted' and upper(v.ref_no) = $3 limit 1`,
         [c, u.ledger_id, u.bill_no])).rows[0];
       if (!v) throw new Bad(`No purchase bill with supplier bill no. ${u.bill_no} for this vendor yet. Book it in Purchase Bill (PI01) first.`);
-      await db.query(`update vendor_upload set status = 'booked', voucher_id = $2, checked_by = $3 where id = $1`, [u.id, v.id, req.user.id]);
+      // UX-27: the bill booked should be for what the vendor sent; a difference needs a yes and is shown to the vendor.
+      const sent = Number(u.amount), booked = Math.round(Number(v.total || 0) * 100) / 100, diff = Math.round((booked - sent) * 100) / 100;
+      const inr = (n: number) => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (Math.abs(diff) >= 1 && !req.body?.accept_difference)
+        throw new Bad(`${v.number} is booked at ${inr(booked)} but the vendor sent ${inr(sent)} (${inr(Math.abs(diff))} ${diff < 0 ? 'less' : 'more'}). Mark it booked anyway?`, 409);
+      await db.query(`update vendor_upload set status = 'booked', voucher_id = $2, checked_by = $3, reason = $4 where id = $1`,
+        [u.id, v.id, req.user.id, Math.abs(diff) >= 1 ? `Booked at ${inr(booked)} against ${inr(sent)} sent` : null]);
     } else if (act === 'read') {
       // AI reads the invoice into a draft purchase bill (AI-01): the draft is checked and posted in Scan Purchase Bills.
       const x = await app.inject({ method: 'POST', url: '/api/ai/bills', payload: { file: u.data.toString('base64'), mime: u.mime },

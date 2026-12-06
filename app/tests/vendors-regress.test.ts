@@ -45,3 +45,17 @@ test('vendor.regress: a pending PO cannot be approved once its vendor is blocked
   assert.ok(req, "approval request listed"); { const d = await S.call('POST', `/api/approvals/${req.id}/decide`, { decision: 'approve' }); assert.equal(d.status, 400, JSON.stringify(d.body)); }
   assert.equal((await S.call('GET', '/api/orders/' + po.id)).body.approval, 'pending');
 });
+
+test('vendor.regress: UX-27 Mark Booked asks when the amounts differ; UX-28 a bill for a blocked vendor is flagged', async () => {
+  const L = (await S.call('POST', '/api/portal/links', { ledger_id: id.sup, days: 30 })).body.token;
+  const PDF = Buffer.from('%PDF-1.4\n%%EOF').toString('base64');
+  const up = await S.app.inject({ method: 'POST', url: `/api/portal/s/${L}/bill`, payload: { bill_no: 'VR-9', bill_date: '2026-07-01', amount: 6000, file: PDF } }); assert.equal(up.statusCode, 200, up.body);
+  ok(await S.call('PUT', '/api/vendors/' + id.sup, { status: 'blocked', blocked_reason: 'Disputed rates' }));
+  const bill = ok(await S.call('POST', '/api/invoices', { kind: 'purchase', date: '2026-07-02', ref_no: 'VR-9', party_id: id.sup, lines: [{ item_id: id.item, qty: 10, rate: 500 }] }));
+  assert.match(bill.warning || '', /blocked \(Disputed rates\)/);
+  const u = (await S.call('GET', '/api/vendors/uploads?status=new')).body.find((x: any) => x.bill_no === 'VR-9');
+  const r = await S.call('POST', `/api/vendors/uploads/${u.id}/booked`, {}); assert.equal(r.status, 409); assert.match(r.body.error, /anyway\?$/);
+  ok(await S.call('POST', `/api/vendors/uploads/${u.id}/booked`, { accept_difference: true }));
+  const b = (await S.call('GET', '/api/vendors/uploads?status=booked')).body.find((x: any) => x.id === u.id); assert.match(b.reason, /^Booked at ₹5,000\.00 against ₹6,000\.00 sent/);
+  ok(await S.call('PUT', '/api/vendors/' + id.sup, { status: 'new' }));
+});

@@ -229,7 +229,10 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       const already = old && old.party_ledger_id === r.party.id ? Number(old.doc?.totals?.total || 0) : 0;
       const warning = kind === 'sales' ? [await creditCheck(cl, c, req, r.party.id, r.totals.total - fromChallans - already, !!b.allow_over_limit),
         await belowListCheck(cl, c, req, r.party.id, b.date, b.lines, !!b.allow_below_list),
-        await marginCheck(cl, c, req, b.date, r.lines, !!b.allow_below_margin)].filter(Boolean).join('. ') || null : null;
+        await marginCheck(cl, c, req, b.date, r.lines, !!b.allow_below_margin)].filter(Boolean).join('. ') || null
+        // UX-28: a bill from a blocked vendor is saved (the goods came) but flagged.
+        : kind === 'purchase' ? await cl.query(`select blocked_reason from vendor_profile where company_id = $1 and ledger_id = $2 and status = 'blocked'`, [c, r.party.id])
+          .then(q => q.rows[0] ? `This vendor is blocked (${q.rows[0].blocked_reason}): check before paying` : null) : null;
       if (kind === 'purchase') {
         const dupe = (await cl.query(`select v.number from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.party_ledger_id = $2 and lower(v.ref_no) = lower($3)
           and vt.base_type = 'purchase' and v.status <> 'cancelled' and v.id is distinct from $5 and v.date between (select starts_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on) and (select ends_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on)`, [c, r.party.id, str(b.ref_no, 40), b.date, old?.id ?? null])).rows[0];

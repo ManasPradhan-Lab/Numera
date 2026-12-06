@@ -17,12 +17,12 @@ const tax4 = (x: any) => r2(Number(x?.iamt || 0) + Number(x?.camt || 0) + Number
 const CHECKERS = ['owner', 'accountant', 'ca_reviewer'];
 export const MAX_MONTHS = 24;
 
-/** Months from one date to another (YYYY-MM), at most MAX_MONTHS. */
+/** Months from one date to another (YYYY-MM), at most MAX_MONTHS: the latest ones (UX-30), as the recent months matter most. */
 export function monthsOf(from: string | null, to: string | null) {
   if (!isDate(from) || !isDate(to) || to! < from!) return [];
   const out: string[] = []; let [y, m] = from!.split('-').map(Number); const end = to!.slice(0, 7);
-  while (out.length < MAX_MONTHS) { const k = `${y}-${String(m).padStart(2, '0')}`; out.push(k); if (k >= end) break; m++; if (m > 12) { m = 1; y++; } }
-  return out;
+  while (out.length < 1200) { const k = `${y}-${String(m).padStart(2, '0')}`; out.push(k); if (k >= end) break; m++; if (m > 12) { m = 1; y++; } }
+  return out.slice(-MAX_MONTHS);
 }
 
 const READ_SYS = `You read notices, letters and orders from the Indian GST department (CBIC / state tax) for an accounting app.
@@ -66,10 +66,16 @@ const DRAFT_SCHEMA = {
 
 /** The figures from the books and returns for a notice: no AI, so the CA can check every number the draft uses. */
 export async function evidence(db: Db, c: string, n: any, read: any = null) {
-  const months = monthsOf(n.period_from, n.period_to);
+  // UX-30: months before the GSTIN was registered have no returns: start the figures at its registration.
+  const reg = n.gstin ? (await db.query(`select to_char(valid_from,'YYYY-MM-DD') f from gst_registration where company_id = $1 and gstin = $2`, [c, n.gstin])).rows[0]?.f : null;
+  const start = reg && isDate(n.period_from) && reg > n.period_from ? reg : n.period_from;
+  const months = monthsOf(start, n.period_to);
   const rows: any[] = []; const mismatches: any[] = []; const notes: string[] = [];
   if (!months.length) notes.push('The notice has no period: add Period From and To on NT01 to bring in the return figures.');
-  else if (n.period_to.slice(0, 7) > months[months.length - 1]) notes.push(`Only the first ${MAX_MONTHS} months are shown.`);
+  else {
+    if (start !== n.period_from) notes.push(`The notice period starts before the GSTIN was registered (${start.split('-').reverse().join('-')}): figures start from registration.`);
+    if (start.slice(0, 7) < months[0]) notes.push(`Only the latest ${MAX_MONTHS} months are shown (from ${months[0]}).`);
+  }
   for (const m of months) {
     try {
       const b = await gstr3b(db, c, { gstin: n.gstin, period: m });

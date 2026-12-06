@@ -39,3 +39,13 @@ test('noticeai.regress: the notice copy is served with nosniff and a sandbox pol
   assert.equal(r.statusCode, 200); assert.equal(r.headers['content-type'], 'image/png');
   assert.equal(r.headers['x-content-type-options'], 'nosniff'); assert.match(String(r.headers['content-security-policy']), /sandbox/);
 });
+
+test('noticeai.regress: UX-30 a long notice keeps the latest 24 months and starts at registration', async () => {
+  const { monthsOf } = await import('../server/src/routes/noticeai.ts');
+  assert.deepEqual([monthsOf('2020-04-01', '2026-03-31')[0], monthsOf('2020-04-01', '2026-03-31').at(-1)], ['2024-04', '2026-03']);
+  const n = await S.call('POST', '/api/gst/notices', { form: 'DRC-01', ref_no: 'LONG-1', issued_on: '2026-11-30', gstin: '27AABCS1234F1Z5', period_from: '2023-04-01', period_to: '2026-11-30', subject: 'long' });
+  assert.equal(n.status, 200, JSON.stringify(n.body));
+  const a = await S.call('GET', `/api/gst/notice-ai/${n.body.id}`); assert.equal(a.status, 200);
+  assert.equal(a.body.evidence.months[0].month, '2025-04'); assert.equal(a.body.evidence.months.at(-1).month, '2026-11');
+  assert.match(a.body.evidence.notes.join(' '), /before the GSTIN was registered/);
+});
