@@ -73,3 +73,28 @@ test('inv.edit: a saved invoice is changed in place: same number, books, bill an
   const tb = ok(await S.call('GET', '/api/reports/trial-balance?from=2026-04-01&to=2026-05-31'));
   assert.equal(tb.totals.debit, tb.totals.credit);
 });
+
+test('inv.count: a physical count posts the shortage and excess as stock adjustments; closing stock in the books follows', async () => {
+  // Main Location now holds 56 tiles (100 opening, 30 to the shop, 15 sold, 1 returned). Count finds 50.
+  const sheet = ok(await S.call('GET', `/api/stock/count-sheet?godown=${id.main}&date=2026-05-31`));
+  const row = sheet.rows.find((r: any) => r.name === 'Vitrified Tile 600x600'); assert.equal(row.book, 56); assert.equal(row.rate, 600);
+  const pc = ok(await S.call('POST', '/api/stock/counts', { date: '2026-05-31', godown_id: id.main, lines: [{ item_id: id.tile, counted: 50, reason: 'Breakage' }] }));
+  assert.match(pc.number, /^PS\/26-27\/0001$/); assert.deepEqual([pc.differences, pc.shortage, pc.excess], [1, 3600, 0]);
+  assert.equal(await qty('Vitrified Tile 600x600', id.main), 50);
+  const pl = ok(await S.call('GET', '/api/reports/profit-loss?from=2026-04-01&to=2026-05-31'));
+  assert.deepEqual([pl.stock.closingSource, pl.stock.closing], ['stock', (50 + 20) * 600]);
+  // Negative counts are refused; cancelling the count puts the book quantity back.
+  assert.equal((await S.call('POST', '/api/stock/counts', { date: '2026-05-31', godown_id: id.main, lines: [{ item_id: id.tile, counted: -1 }] })).status, 400);
+  ok(await S.call('POST', `/api/stock/counts/${pc.id}/cancel`, { reason: 'Recount' }));
+  assert.equal(await qty('Vitrified Tile 600x600', id.main), 56);
+});
+
+test('inv.reorder: items at or below the reorder level are listed with what is on order and a suggested quantity', async () => {
+  const r = await S.call('PUT', '/api/items/' + id.tile, { name: 'Vitrified Tile 600x600', hsn: '69072100', uqc: 'BOX', reorder_level: 100, reorder_qty: 50, supplier_id: id.sup });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  let list = ok(await S.call('GET', '/api/stock/reorder?date=2026-06-30'));
+  assert.deepEqual(list.map((x: any) => [x.name, x.stock, x.on_order, x.suggest, x.supplier]), [['Vitrified Tile 600x600', 76, 0, 50, 'Mehta Cement Agency']]);
+  ok(await S.call('POST', '/api/orders', { kind: 'purchase_order', date: '2026-06-01', party_id: id.sup, lines: [{ item_id: id.tile, qty: 20, rate: 600 }] }));
+  list = ok(await S.call('GET', '/api/stock/reorder?date=2026-06-30'));
+  assert.deepEqual([list[0].on_order, list[0].suggest], [20, 50]);
+});

@@ -920,7 +920,21 @@
    "name": "Reorder levels and replenishment",
    "desc": "Minimum stock alerts and suggested purchases",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "item"
+    ],
+    "api": [
+     "GET /api/stock/reorder"
+    ],
+    "screen": [
+     "reorder",
+     "items"
+    ],
+    "tests": [
+     "inv.reorder"
+    ]
+   }
   },
   {
    "id": "INV-08",
@@ -974,7 +988,23 @@
    "name": "Physical stock audit",
    "desc": "Count stock and post differences",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "stock_doc",
+     "stock_move"
+    ],
+    "api": [
+     "GET /api/stock/count-sheet",
+     "POST /api/stock/counts",
+     "POST /api/stock/counts/:id/cancel"
+    ],
+    "screen": [
+     "physicalstock"
+    ],
+    "tests": [
+     "inv.count"
+    ]
+   }
   },
   {
    "id": "INV-11",

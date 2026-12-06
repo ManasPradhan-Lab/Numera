@@ -39,7 +39,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
   // ---------- items ----------
   app.get('/api/items', h(async (req) => {
     const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : new Date().toLocaleDateString('en-CA');
-    return (await db.query(`select i.id, i.code, i.name, i.is_service, i.uqc, i.hsn, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level,
+    return (await db.query(`select i.id, i.code, i.name, i.is_service, i.uqc, i.hsn, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty, i.supplier_id,
         i.valuation_method, i.batches_on, i.serials_on, i.is_active, i.group_id, g.name group_name,
         (select gst_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) gst_rate,
         (select cess_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) cess_rate,
@@ -48,13 +48,17 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
   }));
   app.get('/api/items/:id', h(async (req) => {
     const c = companyOf(req);
-    const it = (await db.query('select i.*, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level from item i where i.id = $1 and i.company_id = $2', [req.params.id, c])).rows[0];
+    const it = (await db.query('select i.*, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty from item i where i.id = $1 and i.company_id = $2', [req.params.id, c])).rows[0];
     if (!it) throw new Bad('No such item', 404);
     it.taxes = (await db.query(`select to_char(valid_from,'YYYY-MM-DD') valid_from, gst_rate::float gst_rate, cess_rate::float cess_rate from item_tax where item_id = $1 order by valid_from`, [it.id])).rows;
     it.units = (await db.query(`select uqc, factor::float factor, barcode from item_unit where item_id = $1 order by factor`, [it.id])).rows;
     return it;
   }));
 
+  const supplierOf = async (c: string, id: string) => {
+    if (!(await db.query(`select 1 from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2`, [id, c])).rowCount) throw new Bad('Choose the usual supplier from your ledgers');
+    return id;
+  };
   const input = async (c: string, b: any) => {
     const name = str(b?.name, 120); if (!name) throw new Bad('Give the item a name');
     const is_service = !!b?.is_service;
@@ -68,7 +72,8 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
     if (group_id && !(await db.query('select 1 from item_group where id = $1 and company_id = $2', [group_id, c])).rowCount) throw new Bad('Choose an item group of this company');
     const vm = ['fifo', 'weighted_average', 'last_purchase', 'standard'].includes(b?.valuation_method) ? b.valuation_method : 'weighted_average';
     return { name, code: str(b?.code, 40) || null, is_service, hsn, uqc, group_id, valuation_method: vm,
-      sale_rate: numOrNull(b?.sale_rate, 'Sale rate'), purchase_rate: numOrNull(b?.purchase_rate, 'Purchase rate'), reorder_level: numOrNull(b?.reorder_level, 'Reorder level'),
+      sale_rate: numOrNull(b?.sale_rate, 'Sale rate'), purchase_rate: numOrNull(b?.purchase_rate, 'Purchase rate'), reorder_level: numOrNull(b?.reorder_level, 'Reorder level'), reorder_qty: numOrNull(b?.reorder_qty, 'Reorder quantity'),
+      supplier_id: b?.supplier_id ? await supplierOf(c, b.supplier_id) : null,
       batches_on: !is_service && !!b?.batches_on, serials_on: !is_service && !!b?.serials_on, is_active: b?.is_active !== false };
   };
   /** Alternate units: 1 BOX = 12 NOS etc. The item's own unit is always factor 1. */

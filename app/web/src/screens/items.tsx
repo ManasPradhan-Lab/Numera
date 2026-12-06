@@ -6,7 +6,7 @@ import { plain } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
-const BLANK = { name: '', code: '', is_service: false, hsn: '', uqc: 'NOS', group_id: '', sale_rate: '', purchase_rate: '', reorder_level: '', valuation_method: 'weighted_average',
+const BLANK = { name: '', code: '', is_service: false, hsn: '', uqc: 'NOS', group_id: '', sale_rate: '', purchase_rate: '', reorder_level: '', reorder_qty: '', supplier_id: '', valuation_method: 'weighted_average',
   batches_on: false, serials_on: false, gst_rate: '', cess_rate: '', gst_from: '', barcode: '', units: [] as { uqc: string; factor: string }[], taxes: [] as any[] };
 
 export function Items({ toast }: Ctx) {
@@ -14,6 +14,7 @@ export function Items({ toast }: Ctx) {
   const { data: rows, reload } = useLoad<any[]>('/api/items');
   const { data: groups, reload: reGroups } = useLoad<any[]>('/api/item-groups');
   const { data: ref } = useLoad<any>('/api/reference');
+  const { data: ledgers } = useLoad<any[]>('/api/ledgers');
   const [edit, setEdit] = useState<any>(null); const [err, setErr] = useState('');
   const rates = useMemo(() => (ref?.gstRates || []).filter((r: any) => !r.valid_to || r.valid_to >= today()), [ref]);
 
@@ -22,7 +23,7 @@ export function Items({ toast }: Ctx) {
     if (!id) { setEdit({ ...BLANK, units: [] }); return; }
     const it = await send('GET', '/api/items/' + id);
     const cur = it.taxes.filter((t: any) => t.valid_from <= today()).pop();
-    setEdit({ ...BLANK, ...it, code: it.code || '', hsn: it.hsn || '', group_id: it.group_id || '', sale_rate: it.sale_rate ?? '', purchase_rate: it.purchase_rate ?? '', reorder_level: it.reorder_level ?? '',
+    setEdit({ ...BLANK, ...it, code: it.code || '', hsn: it.hsn || '', group_id: it.group_id || '', sale_rate: it.sale_rate ?? '', purchase_rate: it.purchase_rate ?? '', reorder_level: it.reorder_level ?? '', reorder_qty: it.reorder_qty ?? '', supplier_id: it.supplier_id || '',
       gst_rate: cur ? String(cur.gst_rate) : '', cess_rate: cur?.cess_rate ? String(cur.cess_rate) : '', gst_from: '', barcode: it.units.find((u: any) => u.factor === 1)?.barcode || '',
       units: it.units.filter((u: any) => u.uqc !== it.uqc).map((u: any) => ({ uqc: u.uqc, factor: String(u.factor) })), _gst: cur ? String(cur.gst_rate) : '' });
   };
@@ -83,6 +84,8 @@ export function Items({ toast }: Ctx) {
           <Field label="Purchase rate ₹"><input inputMode="decimal" value={edit.purchase_rate} onChange={set('purchase_rate')} /></Field>
           {!edit.is_service && <>
             <Field label="Reorder level"><input inputMode="decimal" value={edit.reorder_level} onChange={set('reorder_level')} /></Field>
+            <Field label="Reorder quantity"><input inputMode="decimal" value={edit.reorder_qty} onChange={set('reorder_qty')} /></Field>
+            <Field label="Usual supplier"><select value={edit.supplier_id} onChange={set('supplier_id')}><option value="">None</option>{ledgers?.filter(l => l.is_active && l.group_name === 'Sundry Creditors').map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></Field>
             <Field label="Stock valuation"><select value={edit.valuation_method} onChange={set('valuation_method')}><option value="weighted_average">Weighted average</option><option value="fifo">FIFO</option><option value="last_purchase">Last purchase rate</option><option value="standard">Standard rate</option></select></Field>
             <Field label="Barcode"><input value={edit.barcode} onChange={set('barcode')} maxLength={40} /></Field>
             <label className="chkl fl"><input type="checkbox" checked={edit.batches_on} onChange={set('batches_on')} />Batches and expiry</label>

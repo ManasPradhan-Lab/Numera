@@ -48,6 +48,9 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
   const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', narration: '', terms: '', over: false });
   const [lines, setLines] = useState<PL[]>([blankLine(), blankLine()]);
   const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
+  // Purchase order started from Reorder (RO01): supplier and lines come filled in.
+  useEffect(() => { if (kind !== 'purchase_order') return; const raw = sessionStorage.getItem('nm_po_prefill'); if (!raw) return; sessionStorage.removeItem('nm_po_prefill');
+    const p = JSON.parse(raw); setH(x => ({ ...x, party: p.party || '' })); setLines([...p.lines.map((l: any) => ({ ...blankLine(), item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(l.rate ?? '') })), blankLine()]); }, []);
   const parties = useMemo(() => (ledgers || []).filter(l => l.is_active && ['Sundry Debtors', 'Sundry Creditors'].includes(l.group_name)), [ledgers]);
   const P = parties.find(p => p.name.toLowerCase() === h.party.trim().toLowerCase());
   const itemBy = (n: string) => items?.find(i => i.name.toLowerCase() === n.trim().toLowerCase());

@@ -1,19 +1,15 @@
 {
- "task": "Stage 2: Stock transfer, negative stock, changing invoices",
+ "task": "Stage 2: Physical stock, reorder, price lists",
  "stage": "S2",
- "startedAt": "2026-12-06T08:10:00Z",
- "updatedAt": "2026-12-06T08:45:00Z",
+ "startedAt": "2026-12-06T08:45:00Z",
+ "updatedAt": "2026-12-06T09:20:00Z",
  "steps": [
   {
-   "text": "Stock transfer between godowns (ST02)",
+   "text": "Physical stock count and adjustment (PS01)",
    "state": "done"
   },
   {
-   "text": "Negative stock check everywhere stock goes out",
-   "state": "done"
-  },
-  {
-   "text": "Changing a saved invoice or bill; 82 of 82 tests",
+   "text": "Reorder levels and purchase order from them (RO01)",
    "state": "done"
   },
   {
@@ -21,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: physical stock count and adjustment (INV-10), reorder levels (INV-07), price lists (SAL-06)",
+   "text": "Next: price lists and customer-wise rates (SAL-06), schemes and discounts (SAL-07)",
    "state": "todo"
   }
  ]

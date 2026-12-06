@@ -149,3 +149,4 @@ a.btn{text-decoration:none}
 .inv-s{margin-top:24px;align-items:flex-end}.inv-s>div:last-child{text-align:right}
 @media print{@page{size:A4;margin:12mm}.inv{border:0;padding:0;max-width:none}}
 .inv table{width:100%}.inv .rp th,.inv .rp td{padding:4px 6px;font-size:var(--fs-sm)}
+.rp td.neg{color:var(--bad)}

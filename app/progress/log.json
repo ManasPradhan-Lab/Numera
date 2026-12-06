@@ -173,5 +173,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Stock Transfer between godowns (ST02): no accounting entry, total stock and value unchanged, refused if the source godown would go below nil. Negative stock check on invoices, challans, purchase returns, transfers and cancellations (setting 'Allow negative stock', off by default), looking at every later date too. Changing a saved invoice or bill ('Change' on the print): same number, books, bill and stock redone; refused after a return or when receipts exceed the new total. Cancelling an invoice that has a return is refused. 3 new tests: 82 of 82 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Physical Stock (PS01): count sheet for a godown with book quantities, counted quantity entered, shortage and excess posted as stock adjustments (closing stock in P&L and BS follows), lock date respected, blank count sheet for Excel. Reorder (RO01): items at or below reorder level less what is on open purchase orders, suggested quantity, grouped by usual supplier, 'Make Purchase Order' fills PO01. Items get reorder quantity and usual supplier. 2 new tests: 84 of 84 pass."
  }
 ]
