@@ -142,6 +142,7 @@ a.btn{text-decoration:none}
 .inv-h,.inv-p,.inv-f,.inv-s{display:flex;justify-content:space-between;gap:16px;margin-bottom:12px}
 .inv-co{font-size:var(--fs-h1)}
 .inv-t{text-align:right}
+.inv-decl{font-size:var(--fs-sm);font-weight:600;margin-block:2px}
 .inv-p>div{flex:1;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px}
 .inv-p span{display:block;color:var(--muted);font-size:var(--fs-sm)}
 .inv-l{margin-bottom:12px}

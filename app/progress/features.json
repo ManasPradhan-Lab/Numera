@@ -1389,7 +1389,25 @@
    "name": "Composition scheme",
    "desc": "Bill of supply and CMP-08 for composition dealers",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "gst_registration",
+     "setting_default",
+     "gst_setoff"
+    ],
+    "api": [
+     "GET /api/gst/cmp08",
+     "POST /api/gst/cmp08/post",
+     "POST /api/invoices"
+    ],
+    "screen": [
+     "cmp08",
+     "invoiceprint"
+    ],
+    "tests": [
+     "gst.composition"
+    ]
+   }
   },
   {
    "id": "GST-08",

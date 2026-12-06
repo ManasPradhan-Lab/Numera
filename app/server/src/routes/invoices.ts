@@ -48,8 +48,12 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const exportLut = kind === 'sales' && ['sez', 'overseas'].includes(party.gst_treatment) && !!b?.lut;
   // Suppliers under composition or not registered charge no GST on their bills.
   const partyNoTax = kind === 'purchase' && ['composition', 'unregistered', 'consumer'].includes(party.gst_treatment);
-  const noTax = us.regType === 'composition' || exportLut || us.regType === 'unregistered' || partyNoTax;
-  const docKind = us.regType === 'composition' ? 'bill_of_supply' : ['sez', 'overseas'].includes(party.gst_treatment) && kind === 'sales' ? 'export_invoice' : 'tax_invoice';
+  // Composition dealer (section 10): sells on a bill of supply without tax, only within the state; pays GST on its purchases
+  // like anyone else but takes no credit, so that tax is part of cost (treated as blocked below).
+  const comp = us.regType === 'composition';
+  if (comp && kind === 'sales' && !intra) throw new Bad('A composition dealer cannot make supplies to another state (section 10(2)(c)). Change the place of supply or opt out of composition');
+  const noTax = (comp && kind === 'sales') || exportLut || us.regType === 'unregistered' || partyNoTax;
+  const docKind = comp && kind === 'sales' ? 'bill_of_supply' : ['sez', 'overseas'].includes(party.gst_treatment) && kind === 'sales' ? 'export_invoice' : 'tax_invoice';
   if (kind === 'purchase' && !str(b?.ref_no, 40)) throw new Bad("Enter the supplier's bill number");
 
   const raw: any[] = Array.isArray(b?.lines) ? b.lines.filter((l: any) => l && l.item_id) : [];
@@ -76,10 +80,10 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     const godown = it.is_service ? null : (l.godown_id || godownDefault);
     if (godown && l.godown_id && !(await db.query('select 1 from godown where id = $1 and company_id = $2', [godown, c])).rowCount) throw new Bad(`Line ${i + 1}: choose a godown of this company`);
     // Zero-rated under LUT: no tax charged, but the rate that would apply is kept (GSTR-1 reports exports and SEZ supplies by rate).
-    lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: exportLut ? tax.gst : gst,
+    lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: exportLut || (comp && kind === 'sales') ? tax.gst : gst,
       cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * gst / 100), cess: r2(taxable * cessR / 100),
       // Section 17(5): no credit; the tax becomes part of the cost.
-      itc: kind === 'purchase' && it.itc_type === 'blocked' ? 'blocked' : 'eligible', rcm });
+      itc: kind === 'purchase' && (comp || it.itc_type === 'blocked') ? 'blocked' : 'eligible', rcm });
   }
   // Freight, packing, insurance and similar charges on the same invoice: part of the value of supply (CGST Act s.15(2)(c)), taxed at the rate of the main goods unless given.
   const principal = lines.reduce((p: any, l: any) => !p || l.gst_rate > p.gst_rate ? l : p, null);
@@ -95,9 +99,10 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     charges.push({ ledger_id: led.id, name: led.name, taxable, gst_rate: exportLut ? given ?? principal.gst_rate : rate, hsn: principal.hsn, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * rate / 100), cess: 0,
       to_stock: kind === 'purchase' && !!x.to_stock, by: x.by === 'qty' ? 'qty' : 'value' });
   }
+  const S0 = kind === 'sales';
   const sum = (k: string) => r2([...lines, ...charges].reduce((a: number, l: any) => a + l[k], 0));
   const t = { taxable: sum('taxable'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst'), cess: sum('cess') };
-  const bl = (k: string) => r2(lines.filter((l: any) => l.itc === 'blocked').reduce((a: number, l: any) => a + l[k], 0));
+  const bl = (k: string) => r2(lines.filter((l: any) => l.itc === 'blocked').reduce((a: number, l: any) => a + l[k], 0) + (comp && !S0 ? charges.reduce((a: number, x: any) => a + x[k], 0) : 0));
   const blocked = { cgst: bl('cgst'), sgst: bl('sgst'), igst: bl('igst'), cess: bl('cess') }; const blockedTax = r2(blocked.cgst + blocked.sgst + blocked.igst + blocked.cess);
   const rc = (k: string) => r2(lines.filter((l: any) => l.rcm).reduce((a: number, l: any) => a + l[k], 0));
   const rcm = { cgst: rc('cgst'), sgst: rc('sgst'), igst: rc('igst'), cess: rc('cess') }; const rcmTax = r2(rcm.cgst + rcm.sgst + rcm.igst + rcm.cess);

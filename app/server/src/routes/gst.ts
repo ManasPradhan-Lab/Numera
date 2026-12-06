@@ -35,7 +35,7 @@ export async function gstinOf(db: Db, c: string, gstin: unknown) {
 }
 
 /** Lines of an invoice or note, with its charges (freight, packing…) under the main goods' HSN. */
-async function linesOf(db: Db, v: any) {
+export async function linesOf(db: Db, v: any) {
   const ls = (await db.query(`select vi.hsn, vi.uqc, vi.qty::float qty, vi.factor::float factor, vi.taxable::float taxable, vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, vi.itc, vi.rcm, i.name item
     from voucher_item vi join item i on i.id = vi.item_id where vi.voucher_id = $1 order by vi.line_no`, [v.id])).rows;
   for (const ch of v.doc?.charges || []) ls.push({ hsn: ch.hsn, uqc: ls.find((l: any) => l.hsn === ch.hsn)?.uqc || 'OTH', qty: 0, taxable: ch.taxable, gst_rate: ch.gst_rate, cgst: ch.cgst, sgst: ch.sgst, igst: ch.igst, cess: ch.cess || 0, item: ch.name, charge: true });
@@ -45,8 +45,10 @@ const byRate = (ls: any[]) => { const m = new Map<number, Amt>(); for (const l o
 const sumRows = (rows: any[]) => rows.reduce((a: Amt, r: any) => add(a, r), zero());
 const seriesOf = (n: string) => { const m = /^(.*?)(\d+)$/.exec(n || ''); return m ? { pre: m[1], no: Number(m[2]) } : { pre: n || '', no: 0 }; };
 
+export const notComposition = (reg: any) => { if (reg.reg_type === 'composition') throw new Bad('A composition dealer files CMP-08 every quarter and GSTR-4 for the year, not GSTR-1 or GSTR-3B: see CMP1'); };
+
 export async function gstr1(db: Db, c: string, q: any) {
-  const reg = await gstinOf(db, c, q?.gstin); const p = periodOf(q);
+  const reg = await gstinOf(db, c, q?.gstin); notComposition(reg); const p = periodOf(q);
   const limit = Number(await setting(db, c, 'gst.b2cl_limit') ?? 100000) || 100000;
   const digits = Number(await setting(db, c, 'gst.hsn_digits') ?? 4) || 4;
   const vs = (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, v.status, v.is_optional, v.doc, vt.base_type from voucher v join voucher_type vt on vt.id = v.voucher_type_id
@@ -328,7 +330,7 @@ export async function itcRegister(db: Db, c: string, q: any) {
     counts: { bills: rows.length, notIn2b: rows.filter(r => r.in2b === false).length, rule37: rows.filter(r => r.rule37).length, blocked: rows.filter(r => HEADS.some(([h2]) => r.blocked[h2])).length } };
 }
 
-async function sysLedger(db: Db, c: string, code: string, name: string) {
+export async function sysLedger(db: Db, c: string, code: string, name: string) {
   return (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
     ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = 'dt' returning id`, [c, code, name])).rows[0].id;
 }
