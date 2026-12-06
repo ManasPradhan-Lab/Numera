@@ -915,7 +915,23 @@
    "name": "Digital signature on invoices",
    "desc": "Sign PDF invoices and reports with a DSC",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "company_dsc",
+     "signed_doc"
+    ],
+    "api": [
+     "POST /api/dsc",
+     "POST /api/invoices/:id/pdf",
+     "POST /api/dsc/verify"
+    ],
+    "screen": [
+     "dsc"
+    ],
+    "tests": [
+     "dsc"
+    ]
+   }
   },
   {
    "id": "SAL-15",

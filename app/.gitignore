@@ -4,3 +4,4 @@ dist/
 *.log
 progress/out/
 .DS_Store
+scratch/

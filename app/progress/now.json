@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T18:10:00Z",
+ "updatedAt": "2026-12-06T19:00:00Z",
  "steps": [
   {
-   "text": "Customer portal (SAL-13)",
+   "text": "Digital signature on invoices (SAL-14)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: digital signature on invoices (SAL-14)",
+   "text": "Next: desktop editions plan (EDN-03 to 05)",
    "state": "todo"
   }
  ]

@@ -1,4 +1,5 @@
 // SI01 Sales Invoice, PI01 Purchase Bill (items with GST), IP01 invoice print, ST01 Stock Summary with opening stock and item stock ledger.
+import { PdfButtons } from './dsc';
 import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
@@ -171,7 +172,7 @@ function ShareButtons({ v }: { v: any }) {
     <a className="btn" href={`mailto:${v.contact?.email || ''}?subject=${encodeURIComponent(`Invoice ${v.number} from ${from.trade || from.name}`)}&body=${encodeURIComponent(msg)}`} title={v.contact?.email ? 'Opens your email app' : 'No email on the customer ledger'}>Email</a></>;
 }
 
-export function InvoicePrint({ go }: Ctx) {
+export function InvoicePrint({ go, toast }: Ctx) {
   const id = sessionStorage.getItem(PRINT_KEY);
   const { data: v, err } = useLoad<any>(id ? '/api/invoices/' + id : null);
   if (!id) return <div className="cd empty">Open an invoice from the Sales Invoice or Purchase Bill screen.</div>;
@@ -183,7 +184,7 @@ export function InvoicePrint({ go }: Ctx) {
   return <>
     <div className="path no-print">{S ? 'Sales' : 'Purchase'} › <b>{v.number}</b></div>
     <div className="ph no-print"><div><h1>{head} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
-      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
+      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button>{['sales', 'creditnote', 'debitnote'].includes(v.kind) && <PdfButtons v={v} toast={toast} />}<button className="btn p" onClick={() => window.print()}>Print</button></div></div>
     <div className="inv">
       <div className="inv-h"><div><b className="inv-co">{from.trade || from.name}</b>{from.gstin && <div>GSTIN {from.gstin}</div>}<div>State code {from.state}</div></div>
         <div className="inv-t"><b>{head}</b>{d.kind === 'bill_of_supply' && <div className="inv-decl">Composition taxable person, not eligible to collect tax on supplies</div>}<div>No. <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>Date {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
