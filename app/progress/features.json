@@ -2653,7 +2653,23 @@
    "name": "Custom fields",
    "desc": "Add your own fields to masters and vouchers",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "custom_field",
+     "custom_value"
+    ],
+    "api": [
+     "POST /api/custom-fields",
+     "PUT /api/custom/:entity/:id",
+     "GET /api/custom/:entity"
+    ],
+    "screen": [
+     "customfields"
+    ],
+    "tests": [
+     "customfields"
+    ]
+   }
   },
   {
    "id": "PLT-07",

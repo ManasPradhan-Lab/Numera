@@ -1,4 +1,5 @@
 // SI01 Sales Invoice, PI01 Purchase Bill (items with GST), IP01 invoice print, ST01 Stock Summary with opening stock and item stock ledger.
+import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
 import { inr, plain, csv, ExportMenu } from '../lib/report';
@@ -125,6 +126,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
           <div className="foot">{t ? <span className="pill ok">Total ₹{f2(t.total)}</span> : <span className="pill info">Pick the {S ? 'customer' : 'supplier'} and items</span>}<span className="r"></span>
             <button className="btn" onClick={() => save(false)} disabled={!pv}>Save · Ctrl+S</button><button className="btn p" onClick={() => save(true)} disabled={!pv}>Save and Print</button></div>
         </div>
+        {editing && <CustomFields key={editing.id} entity="voucher" id={editing.id} toast={toast} />}
         <div className="cd"><h2>Narration</h2><div className="fg one"><textarea className="in" maxLength={1000} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></div></div>
       </div>
       <div className="col view">
@@ -187,7 +189,7 @@ export function InvoicePrint({ go }: Ctx) {
         <div className="inv-t"><b>{head}</b>{d.kind === 'bill_of_supply' && <div className="inv-decl">Composition taxable person, not eligible to collect tax on supplies</div>}<div>No. <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>Date {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
       {v.einvoice && <Irn e={v.einvoice} />}
       <div className="inv-p"><div><span>{S ? 'Bill to' : 'Received by'}</span><b>{to.name}</b>{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>Unregistered</div>}{to.state && <div>State code {to.state}</div>}</div>
-        <div><span>Place of supply</span><b>{d.pos} {v.pos_name}</b>{d.due_date && <div>Due {ddmmyyyy(d.due_date)}</div>}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
+        <div><span>Place of supply</span><b>{d.pos} {v.pos_name}</b>{d.due_date && <div>Due {ddmmyyyy(d.due_date)}</div>}{(v.custom || []).map((x: any) => <div key={x.label}>{x.label}: {x.value === true ? 'Yes' : x.value === false ? 'No' : String(x.value)}</div>)}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
       <table className="rp inv-l"><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Disc %</th><th className="num">Taxable</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
         <tbody>{v.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{l.description && <small>{l.description}</small>}{l.batches && <small>Batch {l.batches}</small>}</td><td className="code">{l.hsn}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td><td className="num">{l.discount_pct || ''}</td>
           <td className="num">{f2(l.taxable)}</td><td className="num">{d.kind === 'bill_of_supply' ? '—' : l.gst_rate}</td>{intra ? <><td className="num">{f2(l.cgst)}</td><td className="num">{f2(l.sgst)}</td></> : <td className="num">{f2(l.igst)}</td>}</tr>)}

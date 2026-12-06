@@ -1,4 +1,5 @@
 // IT01 Items: goods and services with HSN/SAC, GST rate history, units and conversions, groups; GD01 Godowns.
+import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../lib/icons';
 import { useLoad, send, Field, ddmmyyyy } from '../lib/ui';
@@ -117,6 +118,7 @@ export function Items({ toast }: Ctx) {
           </>}
         </div>
         <div className="fbar"><button className="btn p" onClick={save}>Save</button><button className="btn" onClick={() => setEdit(null)}>Close</button></div>
+        {edit.id && <CustomFields key={edit.id} entity="item" id={edit.id} toast={toast} />}
       </div>}
     </div>
   </>;

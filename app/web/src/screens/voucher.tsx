@@ -1,5 +1,6 @@
 // JV01 PV01 RV01 CV01 DN01 CN01 RJ01: Voucher Entry. Layout follows the approved Voucher Entry design (design thread).
 // Keyboard: F4 Contra, F5 Payment, F6 Receipt, F7 Journal, F10 Reversing; Enter next box; Ctrl+S save; Alt+N add line; Ctrl+Del remove line; Esc back.
+import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, drcr, ddmmyyyy } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
@@ -239,6 +240,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
             {!ro && <button className="btn" onClick={() => save(true)}>Save and New</button>}
             {!ro && <button className="btn p" onClick={() => save(false)}>{v.status === 'draft' ? 'Post' : 'Save'} · Ctrl+S</button>}</div>}
         </div>
+        {v.id && <CustomFields key={v.id} entity="voucher" id={v.id} toast={toast} readOnly={ro} />}
         <div className="cd"><h2>Narration</h2><div className="fg one"><textarea className="in" id="f-narr" maxLength={1000} disabled={ro} placeholder="Why this entry was made" value={v.narr} onChange={e => setV({ ...v, narr: e.target.value })} /></div></div>
       </div>
       <div className="col view">

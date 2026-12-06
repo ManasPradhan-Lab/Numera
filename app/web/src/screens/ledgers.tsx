@@ -1,4 +1,5 @@
 // LD01 Ledgers: list with balances, create and edit (parties, banks, expenses...). Ctrl+S saves, Esc closes, Alt+N new.
+import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../lib/icons';
 import { useLoad, send, drcr, Field } from '../lib/ui';
@@ -99,6 +100,7 @@ export function Ledgers({ toast }: Ctx) {
         </div>
         <div className="fbar"><button className="btn p" onClick={save}>Save</button><button className="btn" onClick={() => setEdit(null)}>Close</button>
           {edit.id && !edit.system_code && <button className="btn t r" onClick={del}>Delete</button>}</div>
+        {edit.id && <CustomFields key={edit.id} entity="ledger" id={edit.id} toast={toast} />}
       </div>}
     </div>
   </>;
