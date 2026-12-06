@@ -9,7 +9,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 const addDays = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 export const BUCKETS = [['notdue', 'Not due'], ['d30', '0–30 days'], ['d60', '31–60'], ['d90', '61–90'], ['d180', '91–180'], ['over', 'Over 180']] as const;
-const bucketOf = (days: number) => days < 0 ? 'notdue' : days <= 30 ? 'd30' : days <= 60 ? 'd60' : days <= 90 ? 'd90' : days <= 180 ? 'd180' : 'over';
+const bucketOf = (days: number) => days <= 0 ? 'notdue' : days <= 30 ? 'd30' : days <= 60 ? 'd60' : days <= 90 ? 'd90' : days <= 180 ? 'd180' : 'over';
 
 type Item = { bill: string; date: string; due: string; days: number; amount: number; bucket: string };
 

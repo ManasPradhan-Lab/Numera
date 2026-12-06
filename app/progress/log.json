@@ -223,5 +223,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "UPI QR on sales invoices for the amount still due (SAL-09); WhatsApp and email buttons that open the message to the customer from their ledger contact (SAL-10, nothing sent by Numera itself); Company Settings (CO01) now editable by the owner for settings in use, checked by type and choice. 2 new tests: 108 of 108 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Collections dashboard (SAL-15, CD01): receivable, overdue %, DSO, money in, ageing, follow-ups from reminders, promises to pay (kept or broken worked out from receipts). Bills due today now count as not due in all ageing reports. 2 new tests: 110 of 110 pass; all screens open; demo books tie."
  }
 ]

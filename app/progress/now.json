@@ -1,15 +1,11 @@
 {
- "task": "Stage 2: sales extras",
+ "task": "Stage 2: sales and inventory extras",
  "stage": "S2",
- "startedAt": "2026-12-06T07:15:27Z",
- "updatedAt": "2026-12-06T07:15:27Z",
+ "startedAt": "2026-12-06T07:20:14Z",
+ "updatedAt": "2026-12-06T07:20:14Z",
  "steps": [
   {
-   "text": "Recurring invoices (SAL-05)",
-   "state": "done"
-  },
-  {
-   "text": "UPI QR (SAL-09), WhatsApp and email sharing (SAL-10), editable settings",
+   "text": "Collections dashboard with promises to pay (SAL-15)",
    "state": "done"
   },
   {
@@ -17,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: collections dashboard (SAL-15)",
+   "text": "Next: rejections in and out (INV-13)",
    "state": "todo"
   }
  ]

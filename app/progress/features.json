@@ -779,7 +779,22 @@
    "name": "Collections dashboard",
    "desc": "Receivables ageing, follow-ups and promised dates in one place",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "payment_promise"
+    ],
+    "api": [
+     "GET /api/collections",
+     "GET /api/collections/promises",
+     "POST /api/collections/promises"
+    ],
+    "screen": [
+     "collections"
+    ],
+    "tests": [
+     "sal.collections"
+    ]
+   }
   },
   {
    "id": "PUR-01",
