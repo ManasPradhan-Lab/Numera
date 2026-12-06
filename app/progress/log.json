@@ -198,5 +198,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Stock journal (INV-12, SJ01): materials consumed and goods produced in one entry, or consumption alone with a reason. Produced goods carry the cost consumed plus extra cost (labour, power), split by share %, purchase rate or quantity. No accounting entry; lock date and negative stock rules apply; cancel refused once products are used. 3 new tests: 96 of 96 pass; demo books still tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Landed cost (PUR-04, LC01): freight, duty and clearing booked on their own voucher are added to the stock value of purchase bill lines, split by value, quantity or typed amounts; linked voucher cannot be over-used; bill and cost voucher locked while the entry is live; lock date respected. 2 new tests: 98 of 98 pass; all 63 screens open; demo books tie."
  }
 ]

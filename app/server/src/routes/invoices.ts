@@ -9,6 +9,7 @@ import { belowListCheck } from './prices.ts';
 import { itemRate } from './items.ts';
 import { inWords } from '../lib/words.ts';
 import { checkLinks, creditCheck, revalueReceipt } from './orders.ts';
+import { landedUsing } from './landed.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -118,6 +119,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
         if (old.status !== 'posted') throw new Bad(`${old.number} is ${old.status} and cannot be changed`, 409);
         const ret = (await cl.query(`select number from voucher where company_id = $1 and doc->'against'->>'id' = $2 and status = 'posted' limit 1`, [c, String(old.id)])).rows[0];
         if (ret) throw new Bad(`${old.number} has a return (${ret.number}); cancel the return first or issue a credit/debit note`, 409);
+        const lc = await landedUsing(cl, old.id); if (lc) throw new Bad(`${old.number} has landed cost added (${lc}); cancel that entry first`, 409);
         oldGrn = (await cl.query(`select distinct vi.from_doc_id id from voucher_item vi join trade_doc d on d.id = vi.from_doc_id where vi.voucher_id = $1 and d.kind = 'goods_receipt'`, [old.id])).rows.map((x: any) => x.id);
         await cl.query('delete from stock_move where voucher_id = $1', [old.id]);
         await cl.query('delete from voucher_item where voucher_id = $1', [old.id]);

@@ -1,15 +1,15 @@
 {
- "task": "Stage 2: Stock journal and landed cost",
+ "task": "Stage 2: inventory and purchase",
  "stage": "S2",
- "startedAt": "2026-12-06T06:47:25Z",
- "updatedAt": "2026-12-06T06:47:25Z",
+ "startedAt": "2026-12-06T06:53:30Z",
+ "updatedAt": "2026-12-06T06:53:30Z",
  "steps": [
   {
-   "text": "Serial numbers (INV-05), barcode scan and labels (INV-06)",
+   "text": "Stock journal for conversion and consumption (INV-12)",
    "state": "done"
   },
   {
-   "text": "Stock journal for conversion and consumption (INV-12)",
+   "text": "Landed cost on purchases (PUR-04)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: landed cost on purchases (PUR-04)",
+   "text": "Next: freight and other charges on the bill itself, with GST",
    "state": "todo"
   }
  ]

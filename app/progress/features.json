@@ -816,7 +816,26 @@
    "name": "Landed cost",
    "desc": "Spread freight, duty and charges over item cost",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "landed_cost",
+     "landed_cost_line",
+     "stock_move"
+    ],
+    "api": [
+     "GET /api/landed-costs",
+     "GET /api/landed-costs/bills",
+     "GET /api/landed-costs/sources",
+     "POST /api/landed-costs",
+     "POST /api/landed-costs/:id/cancel"
+    ],
+    "screen": [
+     "landedcost"
+    ],
+    "tests": [
+     "pur.landed"
+    ]
+   }
   },
   {
    "id": "PUR-05",

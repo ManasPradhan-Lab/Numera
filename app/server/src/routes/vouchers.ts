@@ -2,6 +2,7 @@
 // Rules checked here give clear messages; the database also refuses unbalanced posted vouchers and locked dates.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { landedUsing } from './landed.ts';
 import { Bad, companyOf, mustEdit, audit, str, num, h } from './common.ts';
 import { revalueReceipt } from './orders.ts';
 import { checkNegative } from './stock.ts';
@@ -258,6 +259,7 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
   app.put('/api/vouchers/:id', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const old = await own(c, req.params.id);
     if (old.status === 'cancelled') throw new Bad('A cancelled voucher cannot be changed', 409);
+    { const lc = await landedUsing(db, old.id); if (lc) throw new Bad(`${old.number} is used in landed cost ${lc}; cancel that entry first`, 409); }
     if ((await db.query('select 1 from voucher_item where voucher_id = $1 limit 1', [old.id])).rowCount) throw new Bad('This entry was made from an invoice or bill with items; change it there', 409);
     const before = await full(c, old.id);
     const t = await typeOf(c, req.body?.type ?? old.voucher_type_id);
@@ -293,6 +295,7 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     const reason = str(req.body?.reason, 300); if (!reason) throw new Bad('Give a reason for cancelling');
     const ret = (await db.query(`select number from voucher where company_id = $1 and doc->'against'->>'id' = $2 and status = 'posted' limit 1`, [c, String(old.id)])).rows[0];
     if (ret) throw new Bad(`${old.number} has a return (${ret.number}); cancel the return first`, 409);
+    const lc = await landedUsing(db, old.id); if (lc) throw new Bad(`${old.number} is used in landed cost ${lc}; cancel that entry first`, 409);
     await tx(async cl => {
       await cl.query(`update voucher set status = 'cancelled', narration = trim(coalesce(narration,'') || ' [Cancelled: ' || $2 || ']'), updated_at = now() where id = $1`, [old.id, reason]);
       await audit(cl, req, 'voucher', old.id, 'cancel', { status: old.status }, { status: 'cancelled', reason });

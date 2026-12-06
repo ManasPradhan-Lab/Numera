@@ -18,7 +18,7 @@ export type StockRow = { item_id: string; name: string; code: string | null; uqc
 export async function stockValuation(db: pg.Pool | pg.PoolClient, c: string, asOn: string, godown: string | null = null): Promise<StockRow[]> {
   const items = (await db.query(`select id, name, code, uqc, valuation_method method, reorder_level::float reorder, purchase_rate::float prate from item where company_id = $1 and not is_service order by name`, [c])).rows;
   if (!items.length) return [];
-  const moves = (await db.query(`select m.item_id, m.godown_id, to_char(m.date,'YYYY-MM-DD') date, m.qty::float qty, m.value::float value, m.kind from stock_move m
+  const moves = (await db.query(`select m.item_id, m.godown_id, to_char(m.date,'YYYY-MM-DD') date, m.qty::float qty, (m.value + m.landed)::float value, m.kind from stock_move m
       where m.company_id = $1 and m.date <= $2 and ${LIVE} order by m.date, m.created_at`, [c, asOn])).rows;
   const by = new Map<string, any[]>(); for (const m of moves) { if (!by.has(m.item_id)) by.set(m.item_id, []); by.get(m.item_id)!.push(m); }
   const out: StockRow[] = [];
@@ -106,7 +106,7 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     const it = (await db.query('select id, name, uqc from item where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
     if (!it) throw new Bad('No such item', 404);
     const opening = +(await db.query(`select coalesce(sum(m.qty),0) q from stock_move m where m.item_id = $1 and (m.date < $2 or (m.kind = 'opening' and m.date = $2)) and ${LIVE}`, [it.id, from])).rows[0].q;
-    const rows = (await db.query(`select to_char(m.date,'YYYY-MM-DD') date, m.kind, m.qty::float qty, m.value::float value, g.name godown, v.id voucher_id, coalesce(v.number, td.number, sd.number) number, coalesce(vt.base_type, td.kind, sd.kind) base_type, coalesce(p.name, tp.name) party, td.id trade_doc_id
+    const rows = (await db.query(`select to_char(m.date,'YYYY-MM-DD') date, m.kind, m.qty::float qty, (m.value + m.landed)::float value, g.name godown, v.id voucher_id, coalesce(v.number, td.number, sd.number) number, coalesce(vt.base_type, td.kind, sd.kind) base_type, coalesce(p.name, tp.name) party, td.id trade_doc_id
       from stock_move m join godown g on g.id = m.godown_id left join voucher v on v.id = m.voucher_id left join voucher_type vt on vt.id = v.voucher_type_id left join ledger p on p.id = v.party_ledger_id
       left join trade_doc td on td.id = m.trade_doc_id left join ledger tp on tp.id = td.party_ledger_id left join stock_doc sd on sd.id = m.stock_doc_id
       where m.item_id = $1 and m.date between $2 and $3 and m.kind <> 'opening' and ${LIVE} order by m.date, m.created_at`, [it.id, from, to])).rows;
