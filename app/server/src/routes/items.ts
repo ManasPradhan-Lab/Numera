@@ -1,4 +1,5 @@
 // Item masters: items with HSN/SAC and GST rate history, units and conversions, item groups and godowns.
+import { scope } from '../lib/scope.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
@@ -28,7 +29,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
     return (await db.query('insert into item_group (company_id, name, parent_id) values ($1,$2,$3) returning *', [c, name, parent])).rows[0];
   }));
   app.get('/api/godowns', h(async (req) => (await db.query(`select g.id, g.name, g.parent_id, p.name parent, g.branch_id, b.name branch from godown g left join godown p on p.id = g.parent_id
-    left join branch b on b.id = g.branch_id where g.company_id = $1 order by coalesce(p.name, g.name), g.parent_id nulls first, g.name`, [companyOf(req)])).rows));
+    left join branch b on b.id = g.branch_id where g.company_id = $1 and ($2::uuid[] is null or g.id = any($2)) order by coalesce(p.name, g.name), g.parent_id nulls first, g.name`, [companyOf(req), scope.getStore()?.godowns ?? null])).rows));
   app.post('/api/godowns', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const name = str(req.body?.name, 80); if (!name) throw new Bad('Give the godown a name');
     const parent = req.body?.parent_id || null, branch = req.body?.branch_id || null;

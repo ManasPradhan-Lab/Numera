@@ -143,6 +143,8 @@ export async function pendingBills(db: pg.Pool | pg.PoolClient, ledgerId: string
 /** Save a voucher (new or existing) with all rules; numbering, bills, cost centres, bank details. */
 export async function saveVoucher(client: pg.PoolClient, req: any, c: string, t: any, body: any, existing: any | null) {
   const status = body?.status === 'draft' ? 'draft' : 'posted';
+  if ((await client.query(`select value from company_setting where company_id = $1 and key = 'inv.inventory_only'`, [c])).rows[0]?.value === true)
+    throw new Bad('This company keeps stock only, without accounts: use goods receipts, delivery challans and stock entries (or switch it off in Company Settings)', 409);
   if (!isDate(body?.date)) throw new Bad('Enter the voucher date');
   const fy = (await client.query('select status from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on', [c, body.date])).rows[0];
   if (!fy) throw new Bad('The date is outside every financial year of this company');

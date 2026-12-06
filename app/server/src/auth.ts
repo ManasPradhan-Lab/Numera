@@ -4,6 +4,7 @@ import { scrypt as _scrypt, randomBytes, createHash, timingSafeEqual } from 'nod
 import { promisify } from 'node:util';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
+import { scope } from './lib/scope.ts';
 
 const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
 const N = 16384, R = 8, P = 1, LEN = 64;
@@ -111,11 +112,17 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
 
   // Every /api route except these needs a signed-in user
   const open = new Set(['/api/health', '/api/progress', '/api/auth/login', '/api/auth/logout', '/api/auth/me']);
+  // INV-14: a request runs in its own scope; a user limited to some godowns carries that list down to every stock move.
+  app.addHook('onRequest', (_req, _reply, done) => scope.run({}, done));
   app.addHook('preHandler', async (req, reply) => {
     const path = req.routeOptions.url || '';
     if (!path.startsWith('/api') || open.has(path)) return;
     const u = await currentUser(db, req);
     if (!u) return reply.code(401).send({ error: 'Not signed in' });
     req.user = u;
+    if (u.company_id && u.role !== 'owner') {
+      const g = (await db.query('select array_agg(godown_id) g from user_godown where user_id = $1 and company_id = $2', [u.id, u.company_id])).rows[0].g;
+      const st = scope.getStore(); if (st) st.godowns = g?.length ? g : null;
+    }
   });
 }

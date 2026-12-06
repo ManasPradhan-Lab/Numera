@@ -1,4 +1,5 @@
 // Stock: opening stock by godown, stock summary, item stock ledger, and valuation (weighted average or FIFO) used by the P&L and balance sheet.
+import { scope } from '../lib/scope.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { moveStock, ensureBatch, batchStock, serialsInStock, expandKits } from '../lib/stockmove.ts';
@@ -73,7 +74,8 @@ export async function checkNegative(db: pg.Pool | pg.PoolClient, c: string, pair
 
 export function registerStock(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/stock/summary', h(async (req) => {
-    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : today(); const g = req.query?.godown || null;
+    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : today(); const mine = scope.getStore()?.godowns;
+    const g = mine ? (mine.includes(req.query?.godown) ? req.query.godown : mine[0]) : req.query?.godown || null;
     const rows = (await stockValuation(db, c, to, g)).filter(r => r.qty || r.inQty || r.outQty);
     return { to, rows, total: r2(rows.reduce((a, r) => a + r.value, 0)), negative: rows.filter(r => r.qty < 0).length, belowReorder: rows.filter(r => r.reorder != null && r.qty < r.reorder).length };
   }));

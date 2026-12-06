@@ -478,5 +478,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Custom fields (PLT-06): your own fields (text, number, date, choice, yes/no; required; show on print) on ledgers, items, vouchers and invoices, orders and leads; More Details card on item, ledger, voucher and invoice screens; printed invoice shows print fields; Find by Field with export. New screens FLD1, FLD2. 1 new test: 218 of 218 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Inventory-only mode (INV-14): company switch to keep stock without accounts (vouchers and invoices refused; GRN, challans, transfers, stock journals, counts work) and godown access per user (they see and move stock only in their godowns). New screen IVM1. 2 new tests: 220 of 220 pass; all screens open; demo books tie."
  }
 ]

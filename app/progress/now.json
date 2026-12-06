@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T13:14:13Z",
+ "updatedAt": "2026-12-06T13:20:41Z",
  "steps": [
   {
-   "text": "Custom fields (PLT-06)",
+   "text": "Stock-only mode and godown access (INV-14)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: inventory-only mode (INV-14), late-payer insights (AI-06), anomaly flags and cash forecast (AI-07)",
+   "text": "Next: late-payer insights (AI-06), anomaly flags and cash forecast (AI-07), fraud and error guard (AI-18)",
    "state": "todo"
   }
  ]

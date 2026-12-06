@@ -1374,7 +1374,21 @@
    "name": "Inventory-only mode",
    "desc": "Run stock without accounts for godowns or branches",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "user_godown"
+    ],
+    "api": [
+     "GET /api/inventory/access",
+     "PUT /api/inventory/access/:user"
+    ],
+    "screen": [
+     "invmode"
+    ],
+    "tests": [
+     "invmode"
+    ]
+   }
   },
   {
    "id": "INV-15",

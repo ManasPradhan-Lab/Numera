@@ -2,6 +2,7 @@
 // goods going out take the batch asked for or, if none, the earliest-expiring batches first (FEFO). Expired batches are not sold.
 import type pg from 'pg';
 import { Bad } from '../routes/common.ts';
+import { scope } from './scope.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -88,6 +89,12 @@ export async function expandKits<T extends { item_id: string }>(db: Db, pairs: T
 }
 
 export async function moveStock(db: Db, m: Move): Promise<{ batch_id: string; qty: number }[]> {
+  // INV-14: a user limited to some godowns moves stock only there (and the system's own WIP, rejected and job-worker godowns).
+  const allowed = scope.getStore()?.godowns;
+  if (allowed && !allowed.includes(m.godown_id)) {
+    const g = (await db.query('select name, is_wip or is_rejected or job_ledger_id is not null special from godown where id = $1', [m.godown_id])).rows[0];
+    if (!g?.special) throw new Bad(`You can enter stock only for your own godowns, not ${g?.name ?? 'that godown'}`, 403);
+  }
   const it = (await db.query('select id, name, batches_on, serials_on, is_kit from item where id = $1', [m.item_id])).rows[0];
   if (it?.is_kit) {
     // A kit holds no stock: its components go out (sale, challan) or come back (sales return). Kits are not bought as such.
