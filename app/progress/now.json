@@ -2,7 +2,7 @@
  "task": "Phase 3: platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T19:45:00Z",
+ "updatedAt": "2026-12-06T19:55:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06",
@@ -29,7 +29,7 @@
    "state": "done"
   },
   {
-   "text": "What-if reports (ACC-23), vendor portal (PUR-07/08), GST notice assistant (AI-20) done; AI-21 to 23 next",
+   "text": "What-if reports (ACC-23), vendor portal (PUR-07/08), GST notice assistant (AI-20), close the month (AI-21) done; AI-22, AI-23 next",
    "state": "doing"
   }
  ]

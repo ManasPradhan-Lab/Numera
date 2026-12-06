@@ -327,3 +327,4 @@ tr.mute td{color:var(--muted)}
 .ent.solo{grid-template-columns:minmax(0,1fr)}.ent.ve{grid-template-columns:minmax(0,1fr) 380px}
 .na-points{margin:4px 0 8px;padding:0 14px 0 32px}.na-points li+li{margin-top:4px}
 .na-letter{min-height:320px;line-height:1.5}
+.mc-act{display:inline-flex;gap:6px;align-items:center}.mc-act .in{width:110px}

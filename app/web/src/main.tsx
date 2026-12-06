@@ -77,6 +77,7 @@ import { MyClients, CompanyUsers } from './screens/practice';
 import { Addons } from './screens/addons';
 import { SupplierPortal, VendorScreens } from './screens/vendors';
 import { NoticeAssistant } from './screens/noticeai';
+import { CloseMonth } from './screens/closemonth';
 import { Integrations } from './screens/integrations';
 import { SplitCompany } from './screens/split';
 import { CustomerPortal, PortalAdmin } from './screens/portal';
@@ -109,6 +110,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   addons: c => <Addons {...c} />,
   vendors: c => <VendorScreens {...c} />,
   noticeai: c => <NoticeAssistant {...c} />,
+  closemonth: c => <CloseMonth {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 

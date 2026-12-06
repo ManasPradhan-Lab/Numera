@@ -3881,7 +3881,24 @@
    "name": "Close-the-month agent",
    "desc": "Reconciles banks, posts depreciation and accruals, matches 2B, lists open items for approval",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "month_close"
+    ],
+    "api": [
+     "GET /api/close/:month",
+     "POST /api/close/:month/run",
+     "POST /api/close/:month/do",
+     "POST /api/close/:month/close",
+     "POST /api/close/:month/memo"
+    ],
+    "screen": [
+     "closemonth"
+    ],
+    "tests": [
+     "close.month"
+    ]
+   }
   },
   {
    "id": "AI-22",
