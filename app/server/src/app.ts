@@ -17,6 +17,7 @@ import { registerReminders } from './routes/reminders.ts';
 import { registerItems } from './routes/items.ts';
 import { registerStock } from './routes/stock.ts';
 import { registerInvoices } from './routes/invoices.ts';
+import { registerReturns } from './routes/returns.ts';
 import pg from 'pg';
 import { join } from 'node:path';
 import { buildProgress, ROOT } from './progress.ts';
@@ -31,7 +32,7 @@ export function buildApp(opts: { logger?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

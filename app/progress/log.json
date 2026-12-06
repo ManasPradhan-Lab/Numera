@@ -158,5 +158,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Screens: Sales Invoice (SI01) and Purchase Bill (PI01) with live tax preview from the server, invoice print (IP01) on A4 with HSN-wise summary and amount in words, Stock Summary (ST01) with item stock ledger and opening stock entry. Written rules for SAL-03, PUR-03, INV-01, INV-02, INV-09. Demo books still tie after a real invoice: trial balance, P&L = balance sheet profit, cash flow and funds flow all nil difference. 74 of 74 tests pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Sales Return / Credit Note (SR01) and Purchase Return / Debit Note (PR01) against an invoice or bill: same rate and GST as the original, quantity limited to what is not yet returned, 30 November GST time limit (s.34), party adjusted against the original bill, stock back in or out, printed as Credit/Debit Note. 2 new tests: 76 of 76 pass."
  }
 ]

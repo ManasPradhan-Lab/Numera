@@ -69,3 +69,33 @@ test('inv.valuation: closing stock in the P&L and balance sheet comes from the s
   const bs = (await S.call('GET', '/api/reports/balance-sheet?to=2026-05-31')).body;
   assert.equal(bs.difference, 0); assert.equal(bs.heads.find((h: any) => h.key === 'invt').amount, 115200);
 });
+
+test('inv.returns: a sales return credits the customer against the invoice, reverses GST and puts stock back; over-returns and late GST notes are refused', async () => {
+  const src = (await S.call('GET', '/api/returns/source/' + inv.a.id)).body;
+  assert.equal(src.invoice.deadline, '2027-11-30');
+  const tileLine = src.lines.find((l: any) => l.item === 'Vitrified Tile 600x600').line_no;
+  const r = await S.call('POST', '/api/returns', { against_id: inv.a.id, date: '2026-05-20', reason: 'Broken in transit', lines: [{ line_no: tileLine, qty: 4 }] });
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.total, 3498);
+  const N = (await S.call('GET', '/api/invoices/' + r.body.id)).body;
+  assert.equal(N.doc.kind, 'credit_note'); assert.equal(N.doc.against.number, inv.a.number);
+  assert.deepEqual([N.doc.totals.taxable, N.doc.totals.cgst, N.doc.totals.sgst, N.doc.totals.round], [2964, 266.76, 266.76, 0.48]);
+  const over = await S.call('POST', '/api/returns', { against_id: inv.a.id, date: '2026-05-21', lines: [{ line_no: tileLine, qty: 7 }] });
+  assert.equal(over.status, 400); assert.match(over.body.error, /only 6 BOX of 10/);
+  const late = await S.call('POST', '/api/returns', { against_id: inv.a.id, date: '2027-12-01', lines: [{ line_no: tileLine, qty: 1 }] });
+  assert.equal(late.status, 400); assert.match(late.body.error, /section 34/);
+  const pend = (await S.call('GET', `/api/ledgers/${id.mum}/pending-bills`)).body;
+  assert.equal(pend[0].pending, 17948 - 3498);
+});
+
+test('inv.returns: a purchase return debits the supplier against the bill and takes stock out', async () => {
+  const bills = (await S.call('GET', '/api/invoices?kind=purchase')).body;
+  const r = await S.call('POST', '/api/returns', { against_id: bills[0].id, date: '2026-05-25', lines: [{ line_no: 1, qty: 15 }] });
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.total, 6018);
+  assert.equal((await S.call('GET', `/api/ledgers/${id.meh}/pending-bills`)).body[0].pending, -(80240 - 6018));
+  const s = (await S.call('GET', '/api/stock/summary?to=2026-05-31')).body;
+  const q = (n: string) => s.rows.find((x: any) => x.name === n);
+  assert.deepEqual([q('Vitrified Tile 600x600').qty, q('Cement OPC 53').qty], [94, 165]);
+  const tb = (await S.call('GET', '/api/reports/trial-balance?from=2026-04-01&to=2026-05-31')).body;
+  assert.equal(tb.totals.debit, tb.totals.credit);
+  assert.equal(tb.ledgers.find((l: any) => l.ledger === 'Output CGST').closing, -(1368.9 - 266.76));
+});

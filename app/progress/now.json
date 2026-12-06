@@ -1,23 +1,23 @@
 {
- "task": "Stage 2: Sales invoice, purchase bill, stock",
+ "task": "Stage 2: Returns, credit and debit notes, challans",
  "stage": "S2",
- "startedAt": "2026-12-06T06:26:00Z",
- "updatedAt": "2026-12-06T06:55:00Z",
+ "startedAt": "2026-12-06T06:56:00Z",
+ "updatedAt": "2026-12-06T07:10:00Z",
  "steps": [
   {
-   "text": "Stock ledger and valuation; opening stock",
+   "text": "Sales return / credit note against an invoice (SR01)",
    "state": "done"
   },
   {
-   "text": "Sales Invoice (SI01), Purchase Bill (PI01), invoice print (IP01), Stock Summary (ST01)",
+   "text": "Purchase return / debit note against a bill (PR01)",
    "state": "done"
   },
   {
-   "text": "Tests 74 of 74; progress page, GitHub, your folder",
+   "text": "Tests 76 of 76; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: credit/debit notes against invoices, sales return, delivery challan",
+   "text": "Next: delivery challan and sales order, converted to invoice",
    "state": "todo"
   }
  ]

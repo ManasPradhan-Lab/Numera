@@ -546,7 +546,18 @@
    "name": "Credit and debit notes",
    "desc": "Returns, rate differences and corrections linked to the invoice",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "POST /api/returns",
+     "GET /api/returns/source/:id"
+    ],
+    "screen": [
+     "invoice"
+    ],
+    "tests": [
+     "inv.returns"
+    ]
+   }
   },
   {
    "id": "SAL-05",

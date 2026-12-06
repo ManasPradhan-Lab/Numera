@@ -98,8 +98,8 @@ export function InvoicePrint({ go }: Ctx) {
   if (!id) return <div className="cd empty">Open an invoice from the Sales Invoice or Purchase Bill screen.</div>;
   if (err) return <div className="cd empty">{err}</div>;
   if (!v) return <div className="cd empty">Loading…</div>;
-  const d = v.doc, t = d.totals, S = v.kind === 'sales'; const intra = d.intra;
-  const head = d.kind === 'bill_of_supply' ? 'Bill of Supply' : d.kind === 'export_invoice' ? (d.lut ? 'Export Invoice (supply under LUT without payment of IGST)' : 'Export Invoice (with payment of IGST)') : S ? 'Tax Invoice' : 'Purchase Bill';
+  const d = v.doc, t = d.totals, S = v.kind === 'sales' || v.kind === 'creditnote'; const intra = d.intra;
+  const head = d.kind === 'credit_note' ? 'Credit Note' : d.kind === 'debit_note' ? 'Debit Note' : d.kind === 'bill_of_supply' ? 'Bill of Supply' : d.kind === 'export_invoice' ? (d.lut ? 'Export Invoice (supply under LUT without payment of IGST)' : 'Export Invoice (with payment of IGST)') : S ? 'Tax Invoice' : 'Purchase Bill';
   const [from, to] = S ? [d.supplier, d.party] : [d.party, d.supplier];
   return <>
     <div className="path no-print">{S ? 'Sales' : 'Purchase'} › <b>{v.number}</b></div>
@@ -107,9 +107,9 @@ export function InvoicePrint({ go }: Ctx) {
       <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button><button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
     <div className="inv">
       <div className="inv-h"><div><b className="inv-co">{from.trade || from.name}</b>{from.gstin && <div>GSTIN {from.gstin}</div>}<div>State code {from.state}</div></div>
-        <div className="inv-t"><b>{head}</b><div>No. <b className="code">{S ? v.number : v.ref_no}</b></div><div>Date {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}</div></div>
+        <div className="inv-t"><b>{head}</b><div>No. <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>Date {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
       <div className="inv-p"><div><span>{S ? 'Bill to' : 'Received by'}</span><b>{to.name}</b>{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>Unregistered</div>}{to.state && <div>State code {to.state}</div>}</div>
-        <div><span>Place of supply</span><b>{d.pos} {v.pos_name}</b>{d.due_date && <div>Due {ddmmyyyy(d.due_date)}</div>}{v.ref_no && S && <div>Order ref. {v.ref_no}</div>}</div></div>
+        <div><span>Place of supply</span><b>{d.pos} {v.pos_name}</b>{d.due_date && <div>Due {ddmmyyyy(d.due_date)}</div>}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
       <table className="rp inv-l"><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Disc %</th><th className="num">Taxable</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
         <tbody>{v.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{l.description && <small>{l.description}</small>}</td><td className="code">{l.hsn}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td><td className="num">{l.discount_pct || ''}</td>
           <td className="num">{f2(l.taxable)}</td><td className="num">{l.gst_rate}</td>{intra ? <><td className="num">{f2(l.cgst)}</td><td className="num">{f2(l.sgst)}</td></> : <td className="num">{f2(l.igst)}</td>}</tr>)}</tbody>
@@ -117,9 +117,9 @@ export function InvoicePrint({ go }: Ctx) {
       <div className="inv-f">
         <div><table className="rp inv-hsn"><thead><tr><th>HSN/SAC</th><th className="num">Taxable</th><th className="num">Rate</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
           <tbody>{v.hsnSummary.map((x: any, i: number) => <tr key={i}><td className="code">{x.hsn}</td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}%</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody></table>
-          <p><b>Amount in words:</b> {d.words}</p>{d.terms && <p>{d.terms}</p>}</div>
+          <p><b>Amount in words:</b> {d.words}</p>{d.reason && <p><b>Reason:</b> {d.reason}</p>}{d.terms && <p>{d.terms}</p>}</div>
         <dl className="kv inv-tot"><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}{t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}
-          {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>Invoice total ₹</b></dt><dd><b>{f2(t.total)}</b></dd></dl></div>
+          {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : 'Invoice total'} ₹</b></dt><dd><b>{f2(t.total)}</b></dd></dl></div>
       {S && <div className="inv-s"><div>Certified that the particulars given above are true and correct.</div><div>For {from.trade || from.name}<br /><br /><br />Authorised Signatory</div></div>}
     </div>
   </>;
@@ -159,5 +159,32 @@ export function StockSummary({ toast }: Ctx) {
         {ob.map(o => <tr key={o.id}><td>{o.item}</td><td>{o.godown}</td><td className="num">{o.qty} {o.uqc}</td><td className="num">{plain(o.value)}</td></tr>)}</tbody>
         <tfoot><tr className="tot"><td colSpan={3}>Total (the Stock-in-Hand opening balance follows this)</td><td className="num">{inr(ob.reduce((a, o) => a + o.value, 0))}</td></tr></tfoot></table></div>}
       <datalist id="nm-st-items">{items?.filter(i => !i.is_service).map(i => <option key={i.id} value={i.name} />)}</datalist></div>
+  </>;
+}
+
+export function Returns({ toast, go, kind }: Ctx & { kind: 'sales' | 'purchase' }) {
+  const S = kind === 'sales'; const title = S ? 'Sales Return (Credit Note)' : 'Purchase Return (Debit Note)';
+  const { data: list } = useLoad<any[]>('/api/invoices?kind=' + kind);
+  const [src, setSrc] = useState(''); const [date, setDate] = useState(today()); const [reason, setReason] = useState('');
+  const { data: R, reload } = useLoad<any>(src ? '/api/returns/source/' + src : null);
+  const [q, setQ] = useState<Record<number, string>>({}); const [err, setErr] = useState('');
+  useEffect(() => { setQ({}); setErr(''); }, [src]);
+  const save = () => send('POST', '/api/returns', { against_id: src, date, reason, lines: Object.entries(q).filter(([, v]) => Number(v) > 0).map(([k, v]) => ({ line_no: Number(k), qty: Number(v) })) })
+    .then(r => { toast(`${r.number} saved against ${r.against} · ₹${f2(r.total)}`); reload(); openInvoicePrint(r.id, go); }).catch(e => setErr(e.message));
+  return <>
+    <div className="path">{S ? 'Sales' : 'Purchase'} › Documents › <b>{title}</b></div>
+    <div className="ph"><div><h1>{title}</h1><p>Goods returned against {S ? 'an invoice' : 'a bill'}: same rate and GST as the original, stock {S ? 'comes back' : 'goes out'}, and the {S ? 'customer' : 'supplier'} account is adjusted against that bill.</p></div></div>
+    <div className="cd"><div className="tools rp-bar pad">
+      <label className="rp-d" style={{ flex: 1 }}><span>Against {S ? 'invoice' : 'bill'}</span><select className="in" style={{ minWidth: 380 }} value={src} onChange={e => setSrc(e.target.value)}><option value="">Choose…</option>
+        {list?.filter(x => x.status === 'posted').map(x => <option key={x.id} value={x.id}>{x.number}{x.ref_no && !S ? ' (' + x.ref_no + ')' : ''} · {ddmmyyyy(x.date)} · {x.party} · ₹{f2(x.total)}</option>)}</select></label>
+      <label className="rp-d"><span>Return date</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+      <label className="rp-d" style={{ flex: 1 }}><span>Reason</span><input className="in" maxLength={300} value={reason} onChange={e => setReason(e.target.value)} placeholder="Damaged, wrong item, rate difference…" /></label></div>
+      {err && <p className="msg bad">{err}</p>}
+      {R && <><p className="pad muted">{R.invoice.party.name} · {R.invoice.party.gstin || 'Unregistered'} · GST notes allowed up to {ddmmyyyy(R.invoice.deadline)}</p>
+        <div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">On {S ? 'invoice' : 'bill'}</th><th className="num">Returned before</th><th className="num">Can return</th><th className="num">Rate ₹</th><th className="num">GST %</th><th className="num">Return now</th></tr></thead><tbody>
+          {R.lines.map((l: any) => <tr key={l.line_no}><td>{l.item}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{l.returned || ''}</td><td className="num">{l.left}</td><td className="num">{f2(l.rate)}</td><td className="num">{l.gst}</td>
+            <td className="num"><input className="in num" inputMode="decimal" style={{ width: 90 }} disabled={!l.left} value={q[l.line_no] || ''} onChange={e => setQ({ ...q, [l.line_no]: e.target.value })} aria-label={'Return quantity of ' + l.item} /></td></tr>)}</tbody></table></div>
+        <div className="foot"><span className="r"></span><button className="btn p" onClick={save} disabled={!Object.values(q).some(v => Number(v) > 0)}>Save {S ? 'Credit' : 'Debit'} Note and Print</button></div></>}
+    </div>
   </>;
 }
