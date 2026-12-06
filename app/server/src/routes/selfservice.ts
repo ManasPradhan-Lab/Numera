@@ -11,7 +11,7 @@ const OFFICE_HR = ['owner', 'accountant', 'ca_reviewer'];
 /** Pay and personnel records: office roles only (the person's own come through /api/me). */
 export const HR_PRIVATE = /^\/api\/(payroll(\/|$)|hr\/(employees|attendance|leave-opening|leave-balance)(\/|$))/;
 /** What the employee role may call: itself, its claims and leave, the lists those forms need, and choosing a company. */
-export const EMPLOYEE_OPEN = /^\/api\/(me(\/|$)|auth\/|companies$|session\/company$|claims(\/|$)|hr\/leaves(\/[^/]+\/(approve|reject|cancel))?$|hr\/leave-types$|hr\/holidays$|ai\/status$)/;
+export const EMPLOYEE_OPEN = /^\/api\/(me(\/|$)|auth\/|companies$|session\/company$|claims(\/|$)|hr\/leaves(\/[^/]+\/(approve|reject|cancel|:action))?$|hr\/leave-types$|hr\/holidays$|ai\/status$)/;
 /** The guard: the gate register, plus the same own things as staff. */
 export const GUARD_OPEN = /^\/api\/visitors(\/|$)/;
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });

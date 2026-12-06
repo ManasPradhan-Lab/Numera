@@ -40,8 +40,10 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
   };
 
   // ---------- people and their hourly cost ----------
-  app.get('/api/people', h(async (req) => (await db.query(`select u.id, u.name, ro.code role, sr.cost_rate::float cost_rate from user_company uc join app_user u on u.id = uc.user_id join role ro on ro.id = uc.role_id
-    left join staff_rate sr on sr.user_id = u.id and sr.company_id = uc.company_id where uc.company_id = $1 order by u.name`, [companyOf(req)])).rows));
+  // BUG-30: the cost of an hour is pay data: only the owner, accountant and CA reviewer see it (others get the names for timesheets).
+  app.get('/api/people', h(async (req) => { const pay = ['owner', 'accountant', 'ca_reviewer'].includes(req.user?.role);
+    return (await db.query(`select u.id, u.name, ro.code role, case when $2 then sr.cost_rate::float end cost_rate from user_company uc join app_user u on u.id = uc.user_id join role ro on ro.id = uc.role_id
+    left join staff_rate sr on sr.user_id = u.id and sr.company_id = uc.company_id where uc.company_id = $1 order by u.name`, [companyOf(req), pay])).rows; }));
   app.put('/api/people/:id/rate', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const rate = r2(Number(req.body?.cost_rate)); if (!(rate >= 0)) throw new Bad('Give the cost of an hour');
     if (!(await db.query('select 1 from user_company where user_id = $1 and company_id = $2', [req.params.id, c])).rowCount) throw new Bad('No such person', 404);
