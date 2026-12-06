@@ -1,6 +1,7 @@
 // Stock: opening stock by godown, stock summary, item stock ledger, and valuation (weighted average or FIFO) used by the P&L and balance sheet.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { moveStock, ensureBatch, batchStock } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, h } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -70,8 +71,8 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     return { to, rows, total: r2(rows.reduce((a, r) => a + r.value, 0)), negative: rows.filter(r => r.qty < 0).length, belowReorder: rows.filter(r => r.reorder != null && r.qty < r.reorder).length };
   }));
 
-  app.get('/api/stock/opening', h(async (req) => (await db.query(`select m.id, m.item_id, i.name item, i.uqc, m.godown_id, g.name godown, m.qty::float qty, m.value::float value
-      from stock_move m join item i on i.id = m.item_id join godown g on g.id = m.godown_id where m.company_id = $1 and m.kind = 'opening' order by i.name, g.name`, [companyOf(req)])).rows));
+  app.get('/api/stock/opening', h(async (req) => (await db.query(`select m.id, m.item_id, i.name item, i.uqc, m.godown_id, g.name godown, m.qty::float qty, m.value::float value, bt.batch_no, to_char(bt.expiry_date,'YYYY-MM-DD') expiry_date
+      from stock_move m join item i on i.id = m.item_id join godown g on g.id = m.godown_id left join batch bt on bt.id = m.batch_id where m.company_id = $1 and m.kind = 'opening' order by i.name, g.name`, [companyOf(req)])).rows));
 
   /** Opening stock of an item in a godown, at the books start date. Quantity 0 removes it. */
   app.put('/api/stock/opening', h(async (req) => {
@@ -84,8 +85,11 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     if (qty && !(rate >= 0)) throw new Bad('Give the cost rate of the opening stock');
     const co = (await db.query(`select to_char(books_from,'YYYY-MM-DD') d, (select value #>> '{}' from company_setting where company_id = $1 and key = 'acc.lock_date') lock from company where id = $1`, [c])).rows[0];
     if (co.lock && co.lock >= co.d) throw new Bad('The books start date is locked; unlock it to change opening stock', 409);
-    await db.query(`delete from stock_move where item_id = $1 and godown_id = $2 and kind = 'opening'`, [it.id, g.id]);
-    if (qty) await db.query(`insert into stock_move (company_id, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,'opening')`, [c, it.id, g.id, co.d, r3(qty), r2(qty * rate)]);
+    // A batch item's opening is per batch; anything else has one opening line per godown.
+    const full = (await db.query('select id, name, batches_on from item where id = $1', [it.id])).rows[0];
+    const bid = full.batches_on ? await ensureBatch(db, c, full, b.batch_no, b.mfg_date, b.expiry_date) : null;
+    await db.query(`delete from stock_move where item_id = $1 and godown_id = $2 and kind = 'opening' and batch_id is not distinct from $3`, [it.id, g.id, bid]);
+    if (qty) await moveStock(db, { company_id: c, item_id: it.id, godown_id: g.id, date: co.d, qty: r3(qty), value: r2(qty * rate), kind: 'opening', batch_id: bid });
     // As in the books: the Stock-in-Hand opening balance follows the items' opening stock.
     const tot = +(await db.query(`select coalesce(sum(value),0) v from stock_move where company_id = $1 and kind = 'opening'`, [c])).rows[0].v;
     const sl = (await db.query(`select id from ledger where company_id = $1 and system_code = 'stock'`, [c])).rows[0]?.id;
@@ -144,8 +148,11 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
       }
       const d = (await cl.query(`insert into stock_doc (company_id, number, date, from_godown_id, to_godown_id, lines, narration, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
         [c, number, b.date, from.id, to.id, JSON.stringify(lines), String(b.narration || '').slice(0, 300) || null, req.user.id])).rows[0];
-      for (const l of lines) for (const [gd, sign] of [[from.id, -1], [to.id, 1]] as const)
-        await cl.query(`insert into stock_move (company_id, stock_doc_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,null,'transfer')`, [c, d.id, l.line_no, l.item_id, gd, b.date, sign * r3(l.qty * l.factor)]);
+      for (const l of lines) {
+        // Out of one godown (by batch for batch items), into the other in the same batches.
+        const used = await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: from.id, date: b.date, qty: -r3(l.qty * l.factor), value: null, kind: 'transfer', batch_no: raw[l.line_no - 1]?.batch_no });
+        for (const u of used.length ? used : [{ batch_id: null, qty: r3(l.qty * l.factor) }]) await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: to.id, date: b.date, qty: u.qty, value: null, kind: 'transfer', batch_id: u.batch_id });
+      }
       await checkNegative(cl, c, lines.map(l => ({ item_id: l.item_id, godown_id: from.id })), b.date);
       await audit(cl, req, 'stock_doc', d.id, 'insert', null, { number, from: from.name, to: to.name, lines: lines.length });
       await cl.query('commit');
@@ -217,8 +224,8 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
         [c, number, b.date, g.id, JSON.stringify(lines), String(b.narration || '').slice(0, 300) || null, req.user.id])).rows[0];
       // Shortages go out; excess comes in at the item's current rate so the valuation is not disturbed.
       for (const l of lines.filter(x => x.diff !== 0))
-        await cl.query(`insert into stock_move (company_id, stock_doc_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,$8,'adjust')`,
-          [c, d.id, l.line_no, l.item_id, g.id, b.date, l.diff, l.diff > 0 && l.rate ? l.value : null]);
+        await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: g.id, date: b.date, qty: l.diff, value: l.diff > 0 && l.rate ? l.value : null, kind: 'adjust',
+          batch_no: raw[l.line_no - 1]?.batch_no, expiry_date: raw[l.line_no - 1]?.expiry_date });
       await checkNegative(cl, c, lines.filter(x => x.diff < 0).map(x => ({ item_id: x.item_id, godown_id: g.id })), b.date);
       await audit(cl, req, 'stock_doc', d.id, 'insert', null, { number, godown: g.name, shortage: r2(lines.filter(x => x.diff < 0).reduce((a, x) => a + x.value, 0)), excess: r2(lines.filter(x => x.diff > 0).reduce((a, x) => a + x.value, 0)) });
       await cl.query('commit');
@@ -242,5 +249,25 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
       const short = r3(i.lvl - qty - oo); const suggest = short >= 0 ? Math.max(i.rq || 0, short) : 0;
       return { item_id: i.id, name: i.name, uqc: i.uqc, level: i.lvl, stock: qty, on_order: oo, reorder_qty: i.rq, suggest: r3(suggest), rate: i.rate, supplier_id: i.supplier_id, supplier: i.supplier, below: qty <= i.lvl }; })
       .filter((r: any) => r.below);
+  }));
+
+  // Batches of an item with stock (for choosing one on a sale), and the expiry report.
+  app.get('/api/stock/batches', h(async (req) => {
+    const c = companyOf(req);
+    const it = (await db.query('select id from item where id = $1 and company_id = $2', [req.query?.item_id, c])).rows[0]; if (!it) throw new Bad('Choose an item');
+    return batchStock(db, it.id, req.query?.godown || null);
+  }));
+  app.get('/api/stock/expiry', h(async (req) => {
+    const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : today(); const days = Math.max(0, Math.min(730, Number(req.query?.days ?? 90)));
+    const rows = (await db.query(`select b.id, i.name item, i.uqc, b.batch_no, to_char(b.mfg_date,'YYYY-MM-DD') mfg_date, to_char(b.expiry_date,'YYYY-MM-DD') expiry_date, g.name godown, sum(m.qty)::float qty,
+        (b.expiry_date - $2::date) days_left
+      from stock_move m join batch b on b.id = m.batch_id join item i on i.id = m.item_id join godown g on g.id = m.godown_id
+      where m.company_id = $1 and b.expiry_date is not null and b.expiry_date <= $2::date + $3::int and ${LIVE}
+      group by b.id, i.name, i.uqc, g.name having sum(m.qty) > 0.0005 order by b.expiry_date, i.name`, [c, d, days])).rows;
+    const val = new Map((await stockValuation(db, c, d)).map(r => [r.item_id, r.rate]));
+    const ids = (await db.query('select id, item_id from batch where id = any($1)', [rows.map((r: any) => r.id)])).rows;
+    const itemOf = new Map(ids.map((x: any) => [x.id, x.item_id]));
+    for (const r of rows) r.value = r2(r.qty * (val.get(itemOf.get(r.id)) ?? 0));
+    return { date: d, days, rows, expired: rows.filter((r: any) => r.days_left < 0).length, value: r2(rows.reduce((a: number, r: any) => a + r.value, 0)) };
   }));
 }

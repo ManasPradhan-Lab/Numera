@@ -183,5 +183,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Price Lists (PL02): default and customer-wise lists, quantity breaks, new rates from a date (old invoices untouched), unit conversion; rates fill in on invoices, orders and challans with the source shown. Schemes (SC01): buy X get Y free or extra discount between dates, per item or item group, optionally for one price list; offer shown under the line with 'Add Free Goods' (nil-rate line, no GST on it). Selling below the list warns, can be blocked (owner override). 3 new tests: 87 of 87 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Batches and expiry (INV-04): batch number (and expiry) required when a batch item comes in; going out takes the chosen batch or earliest expiry first, never an expired batch; returns go back to the original batches, transfers keep them; batch printed on the invoice; Expiry report (EX02). All stock movements now go through one routine. 2 new tests: 89 of 89 pass."
  }
 ]

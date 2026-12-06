@@ -1,6 +1,7 @@
 // SR01 Sales return (credit note) and PR01 Purchase return (debit note) against an invoice or bill: items back, GST reversed, linked to the original.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { moveStock } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
 import { inWords } from '../lib/words.ts';
@@ -81,8 +82,16 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
         // keep the original line number so returned quantities can be tracked per line
         await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess)
           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`, [v.id, s.line_no, s.item_id, s.description, s.hsn, s.godown_id, l.qty, s.uqc, s.factor, s.rate, s.disc, l.taxable, s.gst, l.cgst, l.sgst, l.igst, l.cess]);
-        if (s.godown_id && !s.is_service) await cl.query(`insert into stock_move (company_id, voucher_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,null,$8)`,
-          [c, v.id, s.line_no, s.item_id, s.godown_id, b.date, S ? r3(l.qty * s.factor) : -r3(l.qty * s.factor), S ? 'sales_return' : 'purchase_return']);
+        if (s.godown_id && !s.is_service) {
+          // Batch items go back to (or out of) the batches the original line moved, in that order.
+          const orig = (await cl.query(`select m.batch_id, abs(sum(m.qty))::float q from stock_move m join batch bt on bt.id = m.batch_id where ((m.voucher_id = $1 and m.line_no = $2) or (m.trade_doc_id = $3 and m.line_no = $4)) group by m.batch_id, bt.expiry_date, bt.batch_no order by bt.expiry_date nulls last, bt.batch_no`,
+            [o.id, s.line_no, s.from_doc_id, s.from_line_no])).rows;
+          let left = r3(l.qty * s.factor);
+          const parts = orig.length ? orig.map((x: any) => { const t = Math.min(left, x.q); left = r3(left - t); return { batch_id: x.batch_id, qty: t }; }).filter((x: any) => x.qty > 0) : [{ batch_id: null, qty: left }];
+          if (orig.length && left > 0.0005) parts[parts.length - 1].qty = r3(parts[parts.length - 1].qty + left);
+          for (const p of parts) await moveStock(cl, { company_id: c, voucher_id: v.id, line_no: s.line_no, item_id: s.item_id, godown_id: s.godown_id, date: b.date,
+            qty: S ? p.qty : -p.qty, value: null, kind: S ? 'sales_return' : 'purchase_return', batch_id: p.batch_id });
+        }
       }
       if (!S) await checkNegative(cl, c, lines.filter(l => l.src.godown_id && !l.src.is_service).map(l => ({ item_id: l.src.item_id, godown_id: l.src.godown_id })), b.date);
       await audit(cl, req, 'voucher', v.id, 'insert', null, { return_of: o.number, total });

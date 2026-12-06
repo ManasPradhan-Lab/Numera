@@ -930,7 +930,25 @@
    "name": "Batch and expiry",
    "desc": "Batch numbers, MFG and expiry dates, FEFO",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "batch",
+     "stock_move"
+    ],
+    "api": [
+     "GET /api/stock/batches",
+     "GET /api/stock/expiry",
+     "POST /api/invoices"
+    ],
+    "screen": [
+     "expiry",
+     "salesinvoice",
+     "purchasebill"
+    ],
+    "tests": [
+     "inv.batch"
+    ]
+   }
   },
   {
    "id": "INV-05",

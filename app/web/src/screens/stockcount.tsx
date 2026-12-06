@@ -82,3 +82,20 @@ export function Reorder({ go }: Ctx) {
         <div className="foot"><span className="r"></span><button className="btn p" onClick={() => makePO(sup, list)}>Make Purchase Order</button></div></div>)}
   </div>;
 }
+
+/** EX02 Expiry: batches with stock that have expired or expire within the days chosen. */
+export function Expiry(_: Ctx) {
+  const [days, setDays] = useState('90'); const [date, setDate] = useState(today());
+  const { data } = useLoad<any>(`/api/stock/expiry?date=${date}&days=${Number(days) || 0}`);
+  return <div>
+    <div className="path">Inventory › Stock › <b>Expiry</b></div>
+    <div className="ph"><div><h1>Expiry</h1><p>{data ? <>Batches with stock that expire within {data.days} days of {ddmmyyyy(data.date)}: ₹{f2(data.value)} at cost{data.expired ? <> · <span className="pill bad">{data.expired} already expired</span></> : null}</> : 'Loading…'}</p></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+        <label className="rp-d"><span>Within days</span><input className="in num" inputMode="numeric" value={days} onChange={e => setDays(e.target.value)} style={{ width: 70 }} /></label>
+        {data && <button className="btn" onClick={() => csv(`expiry-${date}.csv`, [['Item', 'Batch', 'Godown', 'Expiry', 'Days left', 'Qty', 'Value'], ...data.rows.map((r: any) => [r.item, r.batch_no, r.godown, r.expiry_date, r.days_left, r.qty, r.value])])}>Excel</button>}</div></div>
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th>Batch</th><th>Godown</th><th>Expiry</th><th className="num">Days Left</th><th className="num">Qty</th><th className="num">Value ₹</th></tr></thead>
+      <tbody>{data?.rows.map((r: any, i: number) => <tr key={i}><td>{r.item}</td><td className="code">{r.batch_no}</td><td>{r.godown}</td><td>{ddmmyyyy(r.expiry_date)}</td>
+        <td className="num">{r.days_left < 0 ? <span className="pill bad">Expired {-r.days_left}d ago</span> : r.days_left}</td><td className="num">{r.qty} {r.uqc}</td><td className="num">{f2(r.value)}</td></tr>)}
+        {data && !data.rows.length && <tr><td colSpan={7} className="empty">Nothing expires in this period.</td></tr>}</tbody></table></div></div>
+  </div>;
+}

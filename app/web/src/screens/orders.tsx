@@ -19,7 +19,7 @@ export const openDoc = (id: string, go: Ctx['go']) => { sessionStorage.setItem(V
 const stateCls = (s: string) => s === 'Completed' ? 'ok' : s === 'Cancelled' ? 'bad' : s === 'Awaiting approval' || s === 'Short closed' ? 'warn' : 'info';
 
 export type PL = { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string; from_doc_id?: string; from_line_no?: number; from?: string; left?: number;
-  manual?: boolean; source?: string; scheme_id?: string; description?: string; offer?: { qty: number; uqc: string; scheme: string; scheme_id: string } };
+  manual?: boolean; source?: string; batch_no?: string; expiry_date?: string; mfg_date?: string; scheme_id?: string; description?: string; offer?: { qty: number; uqc: string; scheme: string; scheme_id: string } };
 export const blankLine = (): PL => ({ item: '', qty: '', uqc: '', rate: '', disc: '', godown: '' });
 
 /** Fill rates from the party's price list (unless typed by hand) and show scheme offers under each line. */
@@ -42,7 +42,16 @@ export function PriceNote({ l, lines, setLines }: { l: PL; lines: PL[]; setLines
   if (l.scheme_id) return <small className="ok-t">{l.description}</small>;
   const added = l.offer && lines.some(x => x.scheme_id === l.offer!.scheme_id && x.item === l.item);
   if (!l.source && !l.offer) return null;
-  return <small>{l.source && !l.manual ? `Rate from ${l.source}` : l.source ? 'Rate typed' : ''}{l.offer && <> · <b>{l.offer.scheme}</b>: {l.offer.qty} {l.offer.uqc} free {added ? '(added)' : <button className="btn t" onClick={() => setLines(ls => { const n = ls.filter(x => x.item); return [...n, freeLine(l), blankLine()]; })}>Add Free Goods</button>}</>}</small>;
+  return <small>{l.source && !l.manual ? (l.source === 'Item rate' ? "Item's own rate" : `Rate from ${l.source}`) : l.source ? 'Rate typed' : ''}{l.offer && <> · <b>{l.offer.scheme}</b>: {l.offer.qty} {l.offer.uqc} free {added ? '(added)' : <button className="btn t" onClick={() => setLines(ls => { const n = ls.filter(x => x.item); return [...n, freeLine(l), blankLine()]; })}>Add Free Goods</button>}</>}</small>;
+}
+/** Batch of a batch-kept item: typed (with expiry) when goods come in; picked from stock, or earliest expiry first, when they go out. */
+export function BatchFields({ l, it, inward, godown, set }: { l: PL; it: any; inward: boolean; godown?: string; set: (p: Partial<PL>) => void }) {
+  const { data: bs } = useLoad<any[]>(it?.batches_on && !inward ? `/api/stock/batches?item_id=${it.id}${godown ? '&godown=' + godown : ''}` : null);
+  if (!it?.batches_on) return null;
+  if (inward) return <div className="row bw"><input className="in" placeholder="Batch No. *" maxLength={40} value={l.batch_no || ''} onChange={e => set({ batch_no: e.target.value })} aria-label="Batch number" style={{ width: 120 }} />
+    <input className="in" type="date" title="Expiry date" value={l.expiry_date || ''} onChange={e => set({ expiry_date: e.target.value })} aria-label="Expiry date" /></div>;
+  return <div className="row bw"><select className="in" value={l.batch_no || ''} onChange={e => set({ batch_no: e.target.value })} aria-label="Batch">
+    <option value="">Earliest expiry first</option>{bs?.map(b => <option key={b.id} value={b.batch_no}>{b.batch_no} · {b.qty} left{b.expiry_date ? ' · exp ' + ddmmyyyy(b.expiry_date) : ''}</option>)}</select></div>;
 }
 /** The free-goods line a scheme gives. */
 export const freeLine = (l: PL): PL => ({ ...blankLine(), item: l.item, qty: String(l.offer!.qty), uqc: l.offer!.uqc, rate: '0', manual: true, scheme_id: l.offer!.scheme_id, description: 'Free: ' + l.offer!.scheme });
@@ -83,7 +92,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
   const pullFor = kind === 'quotation' || kind === 'purchase_order' ? null : kind;
   usePricing(K.side, P?.id, h.date, lines, setLines, itemBy);
   const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no || undefined, due_date: h.due || undefined, narration: h.narration, terms: h.terms, allow_over_limit: h.over, allow_below_list: h.below,
-    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description,
+    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })) });
   const tm = useRef<number>(0);
   useEffect(() => { clearTimeout(tm.current); const b = body();
@@ -123,6 +132,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
               return <tr key={i}><td>{i + 1}</td>
                 <td className="lg"><input className="in" list="nm-doc-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id} aria-label={`Item, line ${i + 1}`} />
                   <PriceNote l={l} lines={lines} setLines={setLines} />
+                  {(kind === 'delivery_challan' || kind === 'goods_receipt') && <BatchFields l={l} it={it} inward={kind === 'goods_receipt'} godown={l.godown || undefined} set={p => setLine(i, p)} />}
                   <small>{l.from ? `From ${l.from}${l.left != null ? ' · ' + l.left + ' pending' : ''}` : it ? `${it.hsn ? 'HSN ' + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
                   {it && !it.is_service && godowns && godowns.length > 1 && (kind === 'delivery_challan' || kind === 'goods_receipt') && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label={`Quantity, line ${i + 1}`} /></td>

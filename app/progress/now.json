@@ -1,15 +1,11 @@
 {
- "task": "Stage 2: Price lists and schemes",
+ "task": "Stage 2: Batches, serial numbers, barcode",
  "stage": "S2",
- "startedAt": "2026-12-06T09:20:00Z",
- "updatedAt": "2026-12-06T10:00:00Z",
+ "startedAt": "2026-12-06T10:00:00Z",
+ "updatedAt": "2026-12-06T10:40:00Z",
  "steps": [
   {
-   "text": "Price lists and customer-wise rates (PL02)",
-   "state": "done"
-  },
-  {
-   "text": "Schemes: free goods and extra discount (SC01)",
+   "text": "Batches and expiry, FEFO, expiry report (INV-04)",
    "state": "done"
   },
   {
@@ -17,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: batches and expiry (INV-04), serial numbers (INV-05), barcode (INV-06)",
+   "text": "Next: serial numbers (INV-05), barcode scanning (INV-06)",
    "state": "todo"
   }
  ]

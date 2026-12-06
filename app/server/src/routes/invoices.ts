@@ -1,6 +1,7 @@
 // SI01 Sales invoice and PI01 Purchase bill with items: GST split by place of supply, round off, posting to the books, stock movement.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { moveStock } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
 import { checkNegative } from './stock.ts';
@@ -154,8 +155,9 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
         await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no)
           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess, ln?.doc.id ?? null, ln?.line.line_no ?? null]);
         // Goods already went out on a challan or came in on a GRN: no second stock movement.
-        if (l.godown && !['delivery_challan', 'goods_receipt'].includes(ln?.doc.kind)) await cl.query(`insert into stock_move (company_id, voucher_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-          [c, v.id, l.line_no, l.item.id, l.godown, b.date, kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), kind === 'sales' ? null : l.taxable, kind === 'sales' ? 'sale' : 'purchase']);
+        const src = b.lines[l.line_no - 1] || {};
+        if (l.godown && !['delivery_challan', 'goods_receipt'].includes(ln?.doc.kind)) await moveStock(cl, { company_id: c, voucher_id: v.id, line_no: l.line_no, item_id: l.item.id, godown_id: l.godown, date: b.date,
+          qty: kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'sales' ? null : l.taxable, kind: kind === 'sales' ? 'sale' : 'purchase', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date });
       }
       for (const g of new Set([...oldGrn, ...links.filter((k: any) => k?.doc.kind === 'goods_receipt').map((k: any) => k.doc.id as string)])) await revalueReceipt(cl, g);
       // Stock may not go below nil (unless the company allows it), from the earlier of the old and new dates.
@@ -197,7 +199,9 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join state s on s.code = v.place_of_supply where v.id = $1 and v.company_id = $2 and v.doc is not null`, [req.params.id, c])).rows[0];
     if (!v) throw new Bad('No such invoice', 404);
     v.lines = (await db.query(`select vi.line_no, i.name item, vi.description, vi.hsn, vi.qty::float qty, vi.uqc, vi.rate::float rate, vi.discount_pct::float discount_pct, vi.taxable::float taxable,
-        vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, g.name godown
+        vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, g.name godown,
+        (select string_agg(bt.batch_no || coalesce(' exp ' || to_char(bt.expiry_date,'MM/YYYY'), ''), ', ' order by bt.expiry_date) from stock_move m join batch bt on bt.id = m.batch_id
+          where (m.voucher_id = vi.voucher_id and m.line_no = vi.line_no) or (m.trade_doc_id = vi.from_doc_id and m.line_no = vi.from_line_no)) batches
       from voucher_item vi join item i on i.id = vi.item_id left join godown g on g.id = vi.godown_id where vi.voucher_id = $1 order by vi.line_no`, [v.id])).rows;
     const hs = new Map<string, any>();
     for (const l of v.lines) { const k = (l.hsn || '') + '|' + l.gst_rate; const x = hs.get(k) || { hsn: l.hsn, gst_rate: l.gst_rate, taxable: 0, cgst: 0, sgst: 0, igst: 0, cess: 0 };
