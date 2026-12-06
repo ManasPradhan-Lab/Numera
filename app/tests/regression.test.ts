@@ -28,3 +28,10 @@ test('fix.health: time is UTC with Z and India time is given with +05:30', async
   const h = (await S.call('GET', '/api/health')).body;
   assert.ok(Math.abs(new Date(h.time).getTime() - Date.now()) < 60000); assert.match(h.ist, /\+05:30$/);
 });
+
+test('fix.gstin: a new GSTIN with a wrong check character is refused unless accepted', async () => {
+  const sd = await S.group('sd');
+  const bad = await S.call('POST', '/api/ledgers', { name: 'Check Digit Co', group_id: sd, gstin: '27AABCS1234F1Z9', accept_gstin: false });
+  assert.equal(bad.status, 422); assert.match(bad.body.error, /Save with this GSTIN/);
+  const ok = await S.call('POST', '/api/ledgers', { name: 'Check Digit Co', group_id: sd, gstin: '27AABCS1234F1Z9', accept_gstin: true }); assert.equal(ok.status, 200);
+});

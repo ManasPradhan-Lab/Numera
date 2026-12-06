@@ -1,7 +1,7 @@
 // QT01 Quotation, SO01 Sales Order, DC01 Delivery Challan, PO01 Purchase Order, GR02 Goods Receipt, RIN1/ROU1 Rejections, OV01 document view and print.
 // Lines can be pulled from the earlier document (quotation → order → challan → invoice; order → GRN → bill).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -133,7 +133,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
     if (p.item !== undefined) { const it = itemBy(p.item); if (it) { n[i].uqc = it.uqc; if (!n[i].rate) n[i].rate = String((S ? it.sale_rate : it.purchase_rate) ?? ''); if (!n[i].qty) n[i].qty = '1'; } }
     if (i === n.length - 1 && n[i].item) n.push(blankLine()); return n; });
   const save = async (view: boolean) => {
-    try { const r = await send('POST', '/api/orders', body());
+    try { unknownItems(lines.map(l => l.item), itemBy); const r = await send('POST', '/api/orders', body());
       toast(`${r.number} saved · ₹${f2(r.total)}${r.approval === 'pending' ? ' · waiting for approval' : ''}${r.warning ? ' · ' + r.warning : ''}`); reload();
       setLines([blankLine(), blankLine()]); setH({ ...h, party: '', ref_no: '', due: '', narration: '', terms: '', over: false, below: false }); setPv(null); setErr('');
       if (view) openDoc(r.id, go); } catch (e: any) { setErr(e.message); }
@@ -161,7 +161,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length && x.item.id === it?.id);
               return <tr key={i}><td>{i + 1}</td>
-                <td className="lg"><input className="in" list="nm-doc-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id || REJ(kind)} placeholder={REJ(kind) && !l.item ? 'Add lines from the pending list above' : undefined} aria-label={`Item, line ${i + 1}`} />
+                <td className="lg"><input className="in" list="nm-doc-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id || REJ(kind)} placeholder={REJ(kind) && !l.item ? 'Add lines from the pending list above' : undefined} aria-label={`Item, line ${i + 1}`} />{l.item.trim() && items && !itemBy(l.item) && <small className="bad">No such item: pick from the list</small>}
                   <PriceNote l={l} lines={lines} setLines={setLines} />
                   {MOVES_STOCK(kind) && <><BatchFields l={l} it={it} inward={INWARD(kind)} godown={l.godown || undefined} set={p => setLine(i, p)} />
                     <SerialFields l={l} it={it} inward={INWARD(kind)} godown={l.godown || undefined} set={p => setLine(i, p)} /></>}

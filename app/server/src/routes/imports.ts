@@ -231,7 +231,7 @@ export function registerImports(app: FastifyInstance, db: pg.Pool) {
           done.updated++; out(r, 'updated', 'Opening balance set'); continue;
         } else if (r.type === 'ledger') {
           const d = r.data;
-          await call('POST', '/api/ledgers', { name: d.name, group_id: await gid(d.groupName), alias: d.alias, gstin: d.gstin, pan: d.gstin ? undefined : d.pan, opening: Math.abs(d.opening || 0), opening_dc: (d.opening || 0) < 0 ? 'Cr' : 'Dr',
+          await call('POST', '/api/ledgers', { accept_gstin: true, name: d.name, group_id: await gid(d.groupName), alias: d.alias, gstin: d.gstin, pan: d.gstin ? undefined : d.pan, opening: Math.abs(d.opening || 0), opening_dc: (d.opening || 0) < 0 ? 'Cr' : 'Dr',
             credit_days: d.credit_days, credit_limit: d.credit_limit, is_bill_wise: d.bill_wise, contact: Object.fromEntries(Object.entries({ phone: d.phone, email: d.email, address: d.address, city: d.city, pin: d.pin }).filter(([, v]) => v)) });
         } else {
           const d = r.data;

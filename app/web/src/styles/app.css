@@ -117,6 +117,7 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 .lines .in:hover{border-color:var(--line-strong)}.lines .in:focus{background:var(--card);border-color:var(--brand)}
 .lines .in.req{border-color:var(--bad)}
 .lines small{display:block;font-size:var(--fs-xs);color:var(--muted);padding:1px 9px 0;white-space:nowrap}
+.lines small.bad{color:var(--bad)}
 .lines td.amt{width:140px}.lines td.amt .in{min-width:72px}.lines td.cc{width:150px}.lines td.x{width:34px;text-align:center}
 .lines tbody tr:hover td{background:var(--card)}
 .del{border:0;background:none;color:var(--muted);cursor:pointer;width:26px;height:26px;border-radius:var(--r-sm);margin-top:2px}

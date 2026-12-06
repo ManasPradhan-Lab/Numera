@@ -67,7 +67,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
   // GST-09: a GSTIN whose check character does not fit is saved (test and old data have them) but flagged.
   const withWarnings = (r: any) => { const w = gstinProblem(r.gstin); return w ? { ...r, warnings: ['GSTIN: ' + w] } : r; };
 
-  const ledgerInput = async (c: string, b: any) => {
+  const ledgerInput = async (c: string, b: any, oldGstin: string | null = null) => {
     const name = str(b?.name, 120); if (!name) throw new Bad('Ledger name is needed');
     const group = (await db.query('select id, nature from account_group where id = $1 and company_id = $2', [b?.group_id, c])).rows[0];
     if (!group) throw new Bad('Choose the group for this ledger');
@@ -78,6 +78,9 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const pan = str(b?.pan, 10).toUpperCase() || (gstin ? gstin.slice(2, 12) : null);
     if (pan && !PAN.test(pan)) throw new Bad('PAN is not in the right format (e.g. AABCS1234F)');
     if (gstin && pan && gstin.slice(2, 12) !== pan) throw new Bad('PAN does not match the GSTIN');
+    // BUG-12: a new or changed GSTIN must pass the check character; old records copied as they are can be kept with accept_gstin.
+    const bad = gstin && gstin !== oldGstin ? gstinProblem(gstin) : null;
+    if (bad && b?.accept_gstin !== true) throw new Bad(`GSTIN ${gstin}: ${bad}. Check it on the GST portal (Search Taxpayer); if it is right as printed on the party's bill, tick "Save with this GSTIN".`, 422);
     const amt = num(b?.opening);
     const opening = String(b?.opening_dc || 'Dr') === 'Cr' ? -Math.abs(amt) : Math.abs(amt);
     const pt = ['customer', 'supplier', 'both'].includes(b?.party_type) ? b.party_type : null;
@@ -123,7 +126,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req);
     const old = (await db.query('select * from ledger where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
     if (!old) throw new Bad('No such ledger', 404);
-    const v: Record<string, unknown> = await ledgerInput(c, req.body);
+    const v: Record<string, unknown> = await ledgerInput(c, req.body, old.gstin);
     if ((v.currency ?? null) !== (old.currency === 'INR' ? null : old.currency ?? null) && (await db.query('select 1 from voucher_line where ledger_id = $1 limit 1', [old.id])).rowCount)
       throw new Bad('The currency of a ledger cannot change once it has entries');
     if (old.system_code) { v.name = old.name; if (old.system_code === 'pl') v.group_id = null; }   // Numera's own ledgers keep name and place

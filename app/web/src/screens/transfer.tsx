@@ -1,6 +1,6 @@
 // ST02 Stock Transfer: move goods from one godown to another. No accounting entry; total stock and its value do not change.
 import { useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -23,7 +23,7 @@ export function StockTransfer({ toast }: Ctx) {
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const body = () => ({ date: h.date, from_godown_id: from, to_godown_id: h.to, narration: h.narration,
     lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc })) });
-  const save = async () => { try { const r = await send('POST', '/api/stock/transfers', body()); toast(`${r.number} saved`); setLines([blank(), blank()]); setH({ ...h, narration: '' }); setErr(''); reload(); } catch (e: any) { setErr(e.message); } };
+  const save = async () => { try { unknownItems(lines.map(l => l.item), itemBy); const r = await send('POST', '/api/stock/transfers', body()); toast(`${r.number} saved`); setLines([blank(), blank()]); setH({ ...h, narration: '' }); setErr(''); reload(); } catch (e: any) { setErr(e.message); } };
   const cancel = async () => { try { await send('POST', `/api/stock/transfers/${cancelling.id}/cancel`, { reason }); toast(`${cancelling.number} cancelled`); setCancelling(null); setReason(''); reload(); } catch (e: any) { toast(e.message); } };
   const b = body(); const ready = !!from && !!h.to && from !== h.to && b.lines.length > 0 && b.lines.every(l => l.qty > 0);
   return <div>

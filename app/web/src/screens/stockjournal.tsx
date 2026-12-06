@@ -1,7 +1,7 @@
 // SJ01 Stock Journal: materials consumed and goods produced (conversion, repacking, assembly), or consumption alone (own use, samples, damage).
 import { useEffect, useMemo, useState } from 'react';
 import { SJ_PREFILL } from './manufacturing';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
 import { BatchFields, SerialFields } from './orders';
 import type { Ctx } from '../shell/Shell';
 
@@ -52,7 +52,7 @@ export function StockJournal({ toast }: Ctx) {
     const tw = w.reduce((a, x) => a + x, 0) || 1;
     return made.map((x, k) => isF[k] ? { value: base[k] * (Number(x.l.fixed) || 0), per: Number(x.l.fixed) || 0 } : { value: rest * w[k] / tw, per: base[k] ? rest * w[k] / tw / base[k] : 0 }); }, [made, cost]);
   const line = (l: L, g: string) => { const it = itemBy(l.item)!; return { item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, godown_id: g, share: l.share === '' ? null : Number(l.share), fixed_rate: l.fixed == null || l.fixed === '' ? undefined : Number(l.fixed), batch_no: l.batch_no, expiry_date: l.expiry_date, serials: l.serials }; };
-  const save = async () => { try {
+  const save = async () => { try { unknownItems([...outs.map(l => l.item), ...ins.map(l => l.item)], itemBy);
     const r = await send('POST', '/api/stock/journals', { date: h.date, narration: h.narration, extra_cost: Number(h.extra) || 0, bom_id: mk.bom || undefined, production_order_id: mk.order, consume: used.map(x => line(x.l, outG)), produce: made.map(x => line(x.l, inG)) });
     toast(`${r.number} saved`); setMk({ bom: '', qty: '' }); setOuts([blank()]); setIns([blank()]); setH({ ...h, extra: '', narration: '' }); setErr(''); reload(); } catch (e: any) { setErr(e.message); } };
   const cancel = async () => { try { await send('POST', `/api/stock/journals/${cancelling.id}/cancel`, { reason }); toast(`${cancelling.number} cancelled`); setCancelling(null); setReason(''); reload(); } catch (e: any) { toast(e.message); } };

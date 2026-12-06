@@ -26,3 +26,9 @@ export const Field = ({ label, children, wide, hint }: { label: string; children
   <label className={'fl' + (wide ? ' w' : '')}><span>{label}</span>{children}{hint && <small className="note">{hint}</small>}</label>;
 
 export const ddmmyyyy = (d?: string) => d ? d.slice(0, 10).split('-').reverse().join('-') : '';
+
+/** BUG-11: a line whose item name matches no item must not vanish on save. Throws the lines to fix. */
+export function unknownItems(names: string[], find: (n: string) => unknown) {
+  const bad = names.map((n, i) => [n || '', i] as const).filter(([n]) => n.trim() && !find(n));
+  if (bad.length) throw new Error(bad.map(([n, i]) => `Line ${i + 1}: no item called "${n.trim()}"`).join('; ') + '. Pick it from the list, or add it in Items (IT01).');
+}

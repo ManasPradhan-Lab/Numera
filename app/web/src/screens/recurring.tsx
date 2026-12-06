@@ -1,6 +1,6 @@
 // RI01 Recurring Invoices: a sales invoice template raised every month, quarter, half-year or year. Due invoices are raised every hour, or now with one click.
 import { useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
 import { openInvoicePrint } from './invoice';
 import type { Ctx } from '../shell/Shell';
 
@@ -22,7 +22,7 @@ export function Recurring({ toast, go }: Ctx) {
     if (p.item !== undefined) { const it = itemBy(p.item); if (it && !n[i].rate) n[i].rate = String(it.sale_rate ?? ''); }
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const used = lines.map(l => ({ l, it: itemBy(l.item) })).filter(x => x.it);
-  const save = async () => { try {
+  const save = async () => { try { unknownItems(lines.map(l => l.item), itemBy);
     await send('POST', '/api/recurring', { name: f.name, party_id: P?.id, frequency: f.frequency, day: Number(f.day), start_date: f.start, end_date: f.end || null,
       template: { narration: f.narration, lines: used.map(({ l, it }) => ({ item_id: it.id, qty: Number(l.qty), rate: Number(l.rate) })) } });
     toast(`Schedule ${f.name} saved`); setF({ ...f, name: '', party: '', narration: '' }); setLines([blank()]); setErr(''); reload(); } catch (e: any) { setErr(e.message); } };

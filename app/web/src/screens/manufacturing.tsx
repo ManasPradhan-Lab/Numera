@@ -1,6 +1,6 @@
 // BOM1 Bill of Materials and PRD1 Production Orders. Production itself is entered on SJ01 Stock Journal, filled from the recipe.
 import { useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -24,7 +24,7 @@ export function Boms({ toast }: Ctx) {
   const open = (b: any | null) => { setErr(''); if (!b) { setEdit(null); setH({ name: '', item: '', out: '', def: true, active: true, notes: '' }); setLines([blank(), blank()]); return; }
     setEdit(b.id); setH({ name: b.name, item: b.item, out: String(b.output_qty), def: b.is_default, active: b.is_active, notes: b.notes || '' });
     setLines([...b.lines.map((l: any) => ({ kind: l.kind, item: l.item, qty: String(l.qty), wastage: l.wastage_pct ? String(l.wastage_pct) : '', rate: l.rate != null ? String(l.rate) : '' })), blank()]); };
-  const save = async () => { try {
+  const save = async () => { try { unknownItems(lines.map(l => l.item), itemBy);
     const body = { name: h.name, item_id: P?.id, output_qty: Number(h.out), is_default: h.def, is_active: h.active, notes: h.notes,
       lines: lines.map(l => ({ l, it: itemBy(l.item) })).filter(x => x.it).map(({ l, it }) => ({ kind: l.kind, item_id: it.id, qty: Number(l.qty), wastage_pct: Number(l.wastage || 0), rate: l.rate === '' ? 0 : Number(l.rate) })) };
     const r = await send(edit ? 'PUT' : 'POST', edit ? '/api/boms/' + edit : '/api/boms', body); toast(`${r.name} saved`); reload(); open(r); } catch (e: any) { setErr(e.message); } };
