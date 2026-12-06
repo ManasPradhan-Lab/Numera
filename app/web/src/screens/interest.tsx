@@ -1,7 +1,7 @@
 // IN01 Interest on Overdue (ACC-09): interest on customers' overdue bills, and interest owed to micro and small
 // suppliers paid late (MSMED Act section 16), bill by bill, with one-click posting as a journal.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -17,7 +17,7 @@ export function Interest({ toast, go }: Ctx) {
     <div className="path">Reports › Outstanding › <b>Interest on Overdue</b></div>
     <div className="ph"><div><h1>Interest on Overdue</h1><p>{side === 'receivable' ? 'Interest on customers’ bills past their due date, at each customer’s rate or the company rate (Company Settings, Accounting), after any grace days. Post it to bill the customer.'
       : 'Interest you owe micro and small suppliers paid after the agreed days (at most 45): three times the RBI bank rate, compounded monthly (MSMED Act section 16). It is not an allowed expense for income tax. Post it to provide for it.'}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>Up To</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label><ExportMenu run={exp} disabled={!r} /></div></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>Up To</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label><ExportMenu run={exp} disabled={!r} /></div></div>
     <div className="cd"><div className="tabs">{([['receivable', 'From Customers'], ['payable', 'To MSME Suppliers']] as const).map(([k, n]) => <button key={k} className={side === k ? 'on' : ''} onClick={() => setSide(k)}>{n}</button>)}</div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">

@@ -1,6 +1,6 @@
 // PC02 Lock Period and Closing Stock; PC01 Year-End Close.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { inr } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -24,7 +24,7 @@ export function LockPeriod({ toast }: Ctx) {
     {data && <div className="ent">
       <div className="col view">
         <div className="cd"><h2>Lock Date{data.lockDate ? <span className="pill warn" style={{ marginInlineStart: 8 }}>Locked up to {ddmmyyyy(data.lockDate)}</span> : <span className="pill info" style={{ marginInlineStart: 8 }}>Not locked</span>}</h2>
-          <div className="fg"><label className="fld"><span>Lock books up to and including</span><input className="in" type="date" value={lockVal} onChange={e => setLock(e.target.value)} /></label></div>
+          <div className="fg"><label className="fld"><span>Lock books up to and including</span><DateInput className="in" value={lockVal} onChange={e => setLock(e.target.value)} /></label></div>
           <div className="foot"><span className="note">Vouchers dated on or before this date cannot be added, changed, cancelled or deleted. Only the owner can move it back.</span><span className="r"></span>
             {data.lockDate && <button className="btn" onClick={() => run(() => send('PUT', '/api/period/lock', { lock_date: '' }), 'Lock removed')}>Remove Lock</button>}
             <button className="btn p" disabled={!lockVal || lockVal === data.lockDate} onClick={() => run(() => send('PUT', '/api/period/lock', { lock_date: lockVal }), `Locked up to ${ddmmyyyy(lockVal)}`)}>Lock</button></div></div>
@@ -33,7 +33,7 @@ export function LockPeriod({ toast }: Ctx) {
             {data.closingStock.map((s: any) => <tr key={s.date}><td>{ddmmyyyy(s.date)}</td><td className="num">{inr(s.value)}</td>
               <td className="num">{(!data.lockDate || s.date > data.lockDate) && <button className="btn t" onClick={() => run(() => send('PUT', '/api/period/closing-stock', { date: s.date, value: null }), 'Removed')}>Remove</button>}</td></tr>)}
             {!data.closingStock.length && <tr><td colSpan={3} className="empty">None entered. Reports use the stock ledgers' book value until you enter one.</td></tr>}</tbody></table></div>
-          <div className="fg"><label className="fld"><span>Date</span><input className="in" type="date" value={cs.date} onChange={e => setCs({ ...cs, date: e.target.value })} /></label>
+          <div className="fg"><label className="fld"><span>Date</span><DateInput className="in" value={cs.date} onChange={e => setCs({ ...cs, date: e.target.value })} /></label>
             <label className="fld"><span>Value ₹</span><input className="in num" inputMode="decimal" value={cs.value} onChange={e => setCs({ ...cs, value: e.target.value })} /></label></div>
           <div className="foot"><span className="note">Use the value of stock counted at cost or market price, whichever is lower (AS 2).</span><span className="r"></span>
             <button className="btn p" disabled={!cs.date || cs.value === ''} onClick={() => run(async () => { await send('PUT', '/api/period/closing-stock', cs); setCs({ date: '', value: '' }); }, 'Closing stock saved')}>Save Value</button></div></div>

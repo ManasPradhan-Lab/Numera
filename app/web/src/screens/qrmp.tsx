@@ -1,7 +1,7 @@
 // QR01 QRMP: quarterly returns with monthly payment. Months 1 and 2: IFF (B2B invoices, optional) and PMT-06 deposit by the
 // fixed sum or self-assessment method; the quarter: GSTR-1 and GSTR-3B, with the deposits used first at the set-off.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { plain, download } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -46,7 +46,7 @@ export function Qrmp({ toast, go }: Ctx) {
           <label className="fl"><span>Month</span><input value={MONTH(pay.period)} disabled /></label>
           <label className="fl"><span>Method</span><select value={pay.method} onChange={e => open(r.monthly.find((x: any) => x.month === pay.period), e.target.value)}><option value="fixed">Fixed sum (35%)</option><option value="self">Self-assessment</option></select></label>
           <label className="fl"><span>Paid from</span><select value={pay.bank_ledger_id} onChange={e => setPay({ ...pay, bank_ledger_id: e.target.value })}><option value="">Choose…</option>{banks.map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-          <label className="fl"><span>Date</span><input type="date" value={pay.date} onChange={e => setPay({ ...pay, date: e.target.value })} /></label>
+          <label className="fl"><span>Date</span><DateInput value={pay.date} onChange={e => setPay({ ...pay, date: e.target.value })} /></label>
           {H.map(([, h, n]) => <label key={h} className="fl"><span>{n} ₹</span><input inputMode="decimal" value={pay[h]} onChange={e => setPay({ ...pay, [h]: e.target.value })} /></label>)}
           <div className="fbar w"><button className="btn p" onClick={deposit}>Save Deposit</button><button className="btn" onClick={() => setPay(null)}>Close</button></div></div>}
       </div>

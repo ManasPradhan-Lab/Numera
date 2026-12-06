@@ -1,6 +1,6 @@
 // NC01 New Company (UX-19): add another company to this account (a CA keeping books for many clients, or a second business).
 import { useState } from 'react';
-import { useLoad, send } from '../lib/ui';
+import { useLoad, send, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const CONS: [string, string][] = [['proprietor', 'Proprietorship'], ['partnership', 'Partnership firm'], ['llp', 'LLP'], ['pvt_ltd', 'Private limited company'], ['public_ltd', 'Public limited company'],
@@ -28,7 +28,7 @@ export function NewCompany({ toast }: Ctx) {
       <label className="fld"><span>Company name <i>*</i></span><input className="in" autoFocus maxLength={120} value={f.name} onChange={set('name')} /></label>
       <label className="fld"><span>Type of business <i>*</i></span><select className="in" value={f.constitution} onChange={set('constitution')}>{CONS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
       <label className="fld"><span>State <i>*</i></span><select className="in" value={f.state} onChange={set('state')}>{states.filter(s => !['96', '97', '99'].includes(s.code)).map(s => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>
-      <label className="fld"><span>Books start from <i>*</i></span><input className="in" type="date" value={f.books_from} onChange={set('books_from')} /></label>
+      <label className="fld"><span>Books start from <i>*</i></span><DateInput className="in" value={f.books_from} onChange={set('books_from')} /></label>
       <label className="fld"><span>Industry</span><select className="in" value={f.industry} onChange={set('industry')}>{IND.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label></div>
       {err && <ul className="errs"><li>{err}</li></ul>}
       <div className="foot"><span className="r"></span><button className="btn p" disabled={busy || !f.name.trim()} onClick={make}>{busy ? 'Creating…' : 'Create Company'}</button></div></div>}

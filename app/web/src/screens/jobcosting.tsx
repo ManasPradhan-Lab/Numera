@@ -1,6 +1,6 @@
 // JB01 Job Costing (ACC-19): each job's cost to date against its budget, billing against the contract value, and profit.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv, ExportMenu, inr } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -33,7 +33,7 @@ export function JobCosting({ toast, go }: Ctx) {
           <td className="num">{f2(j.income)}</td><td className="num">{f2(j.to_bill)}</td><td className="num">{inr(j.profit)}</td><td className="num">{j.margin != null ? j.margin + '%' : ''}</td>
           <td className="row-act">{j.status === 'open' ? <button className="btn t" onClick={e => { e.stopPropagation(); setClosing({ id: j.id, on: today() }); }}>Close Job</button>
             : <button className="btn t" onClick={e => { e.stopPropagation(); setStatus(j.id, 'open'); }}>Reopen</button>}</td></tr>,
-          closing && closing.id === j.id && <tr key={j.id + "c"}><td colSpan={10}><div className="foot"><span>Close {j.name} from</span><input className="in" type="date" value={closing.on} onChange={e => setClosing({ id: j.id, on: e.target.value })} />
+          closing && closing.id === j.id && <tr key={j.id + "c"}><td colSpan={10}><div className="foot"><span>Close {j.name} from</span><DateInput className="in" value={closing.on} onChange={e => setClosing({ id: j.id, on: e.target.value })} />
             <span className="note">Nothing can be booked to it after this date until it is reopened.</span><span className="r"></span><button className="btn" onClick={() => setClosing(null)}>Keep Open</button><button className="btn p" onClick={() => setStatus(j.id, "closed", closing.on)}>Close Job</button></div></td></tr>,
           open === j.id && d && <tr key={j.id + 'd'}><td colSpan={10}><table className="rp"><thead><tr><th>Date</th><th>Voucher</th><th>Ledger</th><th className="num">Debit ₹</th><th className="num">Credit ₹</th></tr></thead>
             <tbody>{d.entries.length ? d.entries.map((e: any, k: number) => <tr key={k}><td>{ddmmyyyy(e.date)}</td><td className="code">{e.number}</td><td>{e.ledger}</td><td className="num">{f2(e.dr || null)}</td><td className="num">{f2(e.cr || null)}</td></tr>)

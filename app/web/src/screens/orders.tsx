@@ -1,7 +1,7 @@
 // QT01 Quotation, SO01 Sales Order, DC01 Delivery Challan, PO01 Purchase Order, GR02 Goods Receipt, RIN1/ROU1 Rejections, OV01 document view and print.
 // Lines can be pulled from the earlier document (quotation → order → challan → invoice; order → GRN → bill).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -54,7 +54,7 @@ export function BatchFields({ l, it, inward, godown, set }: { l: PL; it: any; in
   const { data: bs } = useLoad<any[]>(it?.batches_on && !inward ? `/api/stock/batches?item_id=${it.id}${godown ? '&godown=' + godown : ''}` : null);
   if (!it?.batches_on) return null;
   if (inward) return <div className="row bw"><input className="in" placeholder="Batch No. *" maxLength={40} value={l.batch_no || ''} onChange={e => set({ batch_no: e.target.value })} aria-label="Batch number" style={{ width: 120 }} />
-    <input className="in" type="date" title="Expiry date" value={l.expiry_date || ''} onChange={e => set({ expiry_date: e.target.value })} aria-label="Expiry date" /></div>;
+    <DateInput className="in" title="Expiry date" value={l.expiry_date || ''} onChange={e => set({ expiry_date: e.target.value })} aria-label="Expiry date" /></div>;
   return <div className="row bw"><select className="in" value={l.batch_no || ''} onChange={e => set({ batch_no: e.target.value })} aria-label="Batch">
     <option value="">Earliest expiry first</option>{bs?.map(b => <option key={b.id} value={b.batch_no}>{b.batch_no} · {b.qty} left{b.expiry_date ? ' · exp ' + ddmmyyyy(b.expiry_date) : ''}</option>)}</select></div>;
 }
@@ -149,11 +149,11 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
           <div className="fg">
             <label className="fld"><span>{S ? 'Customer' : 'Supplier'} <i>*</i></span><input className="in" list="nm-doc-parties" value={h.party} onChange={e => setH({ ...h, party: e.target.value })} autoFocus autoComplete="off" />
               {P && <small>{P.gstin || 'Unregistered'}{P.state_code ? ' · state ' + P.state_code : ''}{P.credit_limit ? ' · credit limit ₹' + f2(P.credit_limit) : ''}</small>}</label>
-            <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+            <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
             <label className="fld"><span>{K.ref}</span><input className="in" maxLength={40} value={h.ref_no} onChange={e => setH({ ...h, ref_no: e.target.value })} /></label>
             {S && <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
               {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>}
-            {K.due && <label className="fld"><span>{K.due}</span><input className="in" type="date" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} /></label>}
+            {K.due && <label className="fld"><span>{K.due}</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} /></label>}
           </div></div>
         {pullFor && <PullPanel target={pullFor} partyId={P?.id} lines={lines} setLines={setLines} />}
         <div className="cd"><h2>Items</h2>

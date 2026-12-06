@@ -1,7 +1,7 @@
 // SJ01 Stock Journal: materials consumed and goods produced (conversion, repacking, assembly), or consumption alone (own use, samples, damage).
 import { useEffect, useMemo, useState } from 'react';
 import { SJ_PREFILL } from './manufacturing';
-import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems, DateInput } from '../lib/ui';
 import { BatchFields, SerialFields } from './orders';
 import type { Ctx } from '../shell/Shell';
 
@@ -83,7 +83,7 @@ export function StockJournal({ toast }: Ctx) {
           <div className="fld"><span>&nbsp;</span><button className="btn" disabled={!mk.bom || !(Number(mk.qty) > 0)} onClick={() => fill(mk.bom, Number(mk.qty))}>Fill Lines</button></div>
         </div><p className="note">Fills the materials (with wastage) and the goods made. Change the quantities to what was actually used and made.</p></div>}
         <div className="cd"><h2>Details</h2><div className="fg">
-          <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+          <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
           <label className="fld"><span>Consumed From</span><select className="in" value={outG} onChange={e => setH({ ...h, out_g: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="fld"><span>Produced Into</span><select className="in" value={inG} onChange={e => setH({ ...h, in_g: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="fld"><span>Note {!made.length && <i>*</i>}</span><input className="in" maxLength={300} placeholder={made.length ? '' : 'Why the goods were used up'} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></label>

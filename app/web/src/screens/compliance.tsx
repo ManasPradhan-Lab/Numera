@@ -1,7 +1,7 @@
 // CAL1 Compliance Calendar: GST returns, TDS and TCS deposits and statements, income tax and GST notices, by due date.
 // Filings are marked done with the date and acknowledgement; TDS deposits and notices follow the books.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -22,8 +22,8 @@ export function Compliance({ toast, go }: Ctx) {
   return <div>
     <div className="path">GST › Compliance › <b>Compliance Calendar</b></div>
     <div className="ph"><div><h1>Compliance Calendar</h1><p>Every return and payment due for this company, worked out from its GST registrations (monthly, QRMP or composition), TDS and TCS, income tax and open GST notices. Mark a filing done with its date and acknowledgement number; TDS deposits and notices update from their own screens.</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>From</span><input className="in" type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
-        <label className="rp-d"><span>To</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label><ExportMenu run={exp} disabled={!r} /></div></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>From</span><DateInput className="in" value={from} onChange={e => setFrom(e.target.value)} /></label>
+        <label className="rp-d"><span>To</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label><ExportMenu run={exp} disabled={!r} /></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Overdue</span><b className={r.counts.overdue ? 'neg-t' : ''}>{r.counts.overdue}</b></div><div className="cd"><span>Due within 7 days</span><b>{r.counts.due_soon}</b></div>
@@ -40,7 +40,7 @@ export function Compliance({ toast, go }: Ctx) {
                 {!x.auto && (x.status.startsWith('done') ? <button className="btn t" onClick={() => undo(x)}>Undo</button> : <button className="btn t" onClick={() => setMark({ key: x.key, done_on: today(), ref: '', title: x.title + ' · ' + x.detail })}>Mark Done</button>)}</td></tr>]; })}</tbody></table></div>
           : <p className="note cd-pad">Nothing in this range.</p>}
         {mark && <div className="fg"><label className="fld fl w"><span>Mark Done</span><input className="in" value={mark.title} readOnly /></label>
-          <label className="fld"><span>Filed or Paid On <i>*</i></span><input className="in" type="date" value={mark.done_on} onChange={e => setMark({ ...mark, done_on: e.target.value })} /></label>
+          <label className="fld"><span>Filed or Paid On <i>*</i></span><DateInput className="in" value={mark.done_on} onChange={e => setMark({ ...mark, done_on: e.target.value })} /></label>
           <label className="fld"><span>ARN or Reference</span><input className="in code" maxLength={60} value={mark.ref} onChange={e => setMark({ ...mark, ref: e.target.value })} /></label></div>}
         {mark && <div className="foot"><span className="r"></span><button className="btn" onClick={() => setMark(null)}>Cancel</button><button className="btn p" onClick={save}>Save</button></div>}
       </div></div>}

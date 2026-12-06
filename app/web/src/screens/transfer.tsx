@@ -1,6 +1,6 @@
 // ST02 Stock Transfer: move goods from one godown to another. No accounting entry; total stock and its value do not change.
 import { useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -32,7 +32,7 @@ export function StockTransfer({ toast }: Ctx) {
     <div className="ent">
       <div className="col view">
         <div className="cd"><h2>From and To</h2><div className="fg">
-          <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+          <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
           <label className="fld"><span>From Godown <i>*</i></span><select className="in" value={from} onChange={e => setH({ ...h, from: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="fld"><span>To Godown <i>*</i></span><select className="in" value={h.to} onChange={e => setH({ ...h, to: e.target.value })}><option value="">Choose</option>{godowns?.filter(g => g.id !== from).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="fld"><span>Note</span><input className="in" maxLength={300} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></label>

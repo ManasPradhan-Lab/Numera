@@ -2,7 +2,7 @@
 import { PdfButtons } from './dsc';
 import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems, DateInput } from '../lib/ui';
 import { inr, plain, csv, ExportMenu } from '../lib/report';
 import { openVoucher } from './voucher';
 import { MOVE_KIND } from '../lib/stockkinds';
@@ -83,7 +83,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
           <div className="fg">
             <label className="fld"><span>{S ? 'Customer' : 'Supplier'} <i>*</i></span><input className="in" list="nm-parties" value={h.party} onChange={e => setH({ ...h, party: e.target.value })} autoFocus autoComplete="off" />
               {P && <small>{P.gstin || 'Unregistered'}{P.state_code ? ' · state ' + P.state_code : ''}</small>}</label>
-            <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+            <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
             {S && men && men.length > 0 && <label className="fld"><span>Salesman</span><select className="in" value={sm} onChange={e => setSm(e.target.value)} aria-label="Salesman">
               <option value="">From customer or beat</option><option value="none">None</option>{men.filter(m => m.is_active || m.id === sm).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
             {ccs && ccs.length > 0 && <label className="fld"><span>Cost Centre / Job</span><select className="in" value={cc} onChange={e => setCc(e.target.value)} aria-label="Cost centre or job">
@@ -91,7 +91,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <label className="fld"><span>{S ? 'Order / Ref. No.' : 'Supplier Bill No.'}{!S && <i> *</i>}</span><input className="in" maxLength={40} value={h.ref_no} onChange={e => setH({ ...h, ref_no: e.target.value })} /></label>
             <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
               {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>
-            <label className="fld"><span>Due Date</span><input className="in" type="date" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
+            <label className="fld"><span>Due Date</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
             {cur && <label className="fld"><span>Exchange rate ₹ for 1 {cur} <i>*</i></span><input className="in num" inputMode="decimal" value={fx} onChange={e => { fxTyped.current = true; setFx(e.target.value); }} aria-label={`Exchange rate for ${cur}`} title="Rates and charges below are in this currency; the books and GST returns get rupees at this rate" /></label>}
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
           </div></div>
@@ -238,7 +238,7 @@ export function StockSummary({ toast }: Ctx) {
   return <>
     <div className="path">Inventory › Stock › <b>Stock Summary</b></div>
     <div className="ph"><div><h1>Stock Summary</h1><p>{data ? <>Closing stock ₹{f2(data.total)} as on {ddmmyyyy(data.to)}{data.negative ? <> · <span className="pill bad">{data.negative} items below zero</span></> : null}{data.belowReorder ? <> · <span className="pill warn">{data.belowReorder} below reorder level</span></> : null}</> : 'Loading…'}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label>
         {data && <ExportMenu run={() => csv('Stock summary ' + to, [['Item', 'Code', 'Unit', 'Quantity', 'Rate', 'Value', 'Method'], ...data.rows.map((r: any) => [r.name, r.code || '', r.uqc, r.qty, r.rate, r.value, r.method])])} />}</div></div>
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">In</th><th className="num">Out</th><th className="num">Closing qty</th><th className="num">Rate ₹</th><th className="num">Value ₹</th></tr></thead><tbody>
       {data?.rows.map((r: any) => [<tr key={r.item_id} className="click" onClick={() => setOpen(open === r.item_id ? '' : r.item_id)}><td>{open === r.item_id ? '▾ ' : '▸ '}{r.name}<small>{r.code ? r.code + ' · ' : ''}{r.method === 'fifo' ? 'FIFO' : r.method === 'weighted_average' ? 'Weighted average' : r.method === 'last_purchase' ? 'Last purchase' : 'Standard'}</small></td>
@@ -255,7 +255,7 @@ export function StockSummary({ toast }: Ctx) {
         <label className="rp-d"><span>Quantity{it ? ' (' + it.uqc + ')' : ''}</span><input className="in num" inputMode="decimal" value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>
         <label className="rp-d"><span>Cost rate ₹</span><input className="in num" inputMode="decimal" value={f.rate} onChange={e => setF({ ...f, rate: e.target.value })} /></label>
         {it?.batches_on && <><label className="rp-d"><span>Batch No. *</span><input className="in" maxLength={40} value={f.batch_no} onChange={e => setF({ ...f, batch_no: e.target.value })} style={{ width: 110 }} /></label>
-          <label className="rp-d"><span>Expiry</span><input className="in" type="date" value={f.expiry_date} onChange={e => setF({ ...f, expiry_date: e.target.value })} /></label></>}
+          <label className="rp-d"><span>Expiry</span><DateInput className="in" value={f.expiry_date} onChange={e => setF({ ...f, expiry_date: e.target.value })} /></label></>}
         {it?.serials_on && <label className="rp-d"><span>Serial Nos. *</span><input className="in" value={f.serials} onChange={e => setF({ ...f, serials: e.target.value })} placeholder="SN1, SN2…" style={{ width: 200 }} /></label>}
         <button className="btn p" onClick={saveOb} disabled={!it}>Save</button></div>
       {ob && ob.length > 0 && <div className="tw"><table className="rp"><thead><tr><th>Item</th><th>Godown</th><th className="num">Quantity</th><th className="num">Value ₹</th></tr></thead><tbody>
@@ -280,7 +280,7 @@ export function Returns({ toast, go, kind }: Ctx & { kind: 'sales' | 'purchase' 
     <div className="cd"><div className="tools rp-bar pad">
       <label className="rp-d" style={{ flex: 1 }}><span>Against {S ? 'invoice' : 'bill'}</span><select className="in" style={{ minWidth: 380 }} value={src} onChange={e => setSrc(e.target.value)}><option value="">Choose…</option>
         {list?.filter(x => x.status === 'posted').map(x => <option key={x.id} value={x.id}>{x.number}{x.ref_no && !S ? ' (' + x.ref_no + ')' : ''} · {ddmmyyyy(x.date)} · {x.party} · ₹{f2(x.total)}</option>)}</select></label>
-      <label className="rp-d"><span>Return date</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+      <label className="rp-d"><span>Return date</span><DateInput className="in" value={date} onChange={e => setDate(e.target.value)} /></label>
       <label className="rp-d" style={{ flex: 1 }}><span>Reason</span><input className="in" maxLength={300} value={reason} onChange={e => setReason(e.target.value)} placeholder="Damaged, wrong item, rate difference…" /></label></div>
       {err && <p className="msg bad">{err}</p>}
       {R && <><p className="pad muted">{R.invoice.party.name} · {R.invoice.party.gstin || 'Unregistered'} · GST notes allowed up to {ddmmyyyy(R.invoice.deadline)}</p>

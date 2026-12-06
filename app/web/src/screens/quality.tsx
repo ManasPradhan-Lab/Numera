@@ -1,6 +1,6 @@
 // QC01 Inspections, QCP1 Inspection Plans, QCR1 Rejection Analysis (MFG-07 quality checks).
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { usePeriod, PeriodBar, csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -56,7 +56,7 @@ export function Quality({ tab, go, toast }: Ctx) {
             <td>{r.item}</td><td className="num">{q3(r.qty)} {r.uqc}</td><td className="num">{q3(r.sample)}</td><td className="row-act"><button className="btn t" onClick={() => pick(r)}>Inspect</button></td></tr>)
             : <tr><td colSpan={5} className="empty">{pend ? 'Nothing waiting. Add an inspection plan for an item to start.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
         {sel && <div className="cd"><h2>Inspect {sel.item} · {sel.source_no}</h2><div className="fg">
-          <label className="fld"><span>Date</span><input className="in" type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
+          <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
           <label className="fld"><span>Qty Inspected</span><input className="in num" inputMode="decimal" value={f.qty_inspected} onChange={e => setF({ ...f, qty_inspected: e.target.value })} /></label>
           {sel.parameters.map((p: any) => <label key={p.name} className="fld"><span>{p.name} <small>({lim(p)}{p.unit ? ' ' + p.unit : ''})</small></span>
             {p.check ? <select className="in" value={f.res[p.name] ? 'y' : 'n'} onChange={e => setF({ ...f, res: { ...f.res, [p.name]: e.target.value === 'y' } })}><option value="n">Fail</option><option value="y">Pass</option></select>

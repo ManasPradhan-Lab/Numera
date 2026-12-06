@@ -1,6 +1,6 @@
 // EC01 Expense Claims (HR-06): list, new claim with bills, approve, book and repay.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -40,7 +40,7 @@ export function Claims({ toast }: Ctx) {
         <label className="fld"><span>Title</span><input className="in" placeholder="Pune visit, 3-4 Nov" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
         <label className="fld"><span>Repay</span><select className="in" value={f.pay_mode} onChange={e => setF({ ...f, pay_mode: e.target.value })}><option value="bank">From the bank</option><option value="salary">With next salary</option></select></label></div>
         <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>For</th><th className="num">Amount</th><th>Bill No</th><th>Bill</th><th></th></tr></thead>
-          <tbody>{f.lines.map((l: any, i: number) => <tr key={i}><td><input className="in" type="date" value={l.date} onChange={e => L(i, 'date', e.target.value)} /></td>
+          <tbody>{f.lines.map((l: any, i: number) => <tr key={i}><td><DateInput className="in" value={l.date} onChange={e => L(i, 'date', e.target.value)} /></td>
             <td><select className="in" value={l.ledger_id} onChange={e => L(i, 'ledger_id', e.target.value)}><option value="">Choose…</option>{heads.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></td>
             <td><input className="in num" inputMode="decimal" value={l.amount} onChange={e => L(i, 'amount', e.target.value)} /></td><td><input className="in" value={l.bill_no} onChange={e => L(i, 'bill_no', e.target.value)} /></td>
             <td><input type="file" accept="image/*,application/pdf" onChange={e => L(i, 'file', e.target.files?.[0] ?? null)} /></td>

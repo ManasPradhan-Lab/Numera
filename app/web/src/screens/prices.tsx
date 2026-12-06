@@ -1,6 +1,6 @@
 // PL02 Price Lists (default and customer-wise, quantity breaks, new rates from a date) and SC01 Schemes (buy X get Y free, extra discount).
 import { useEffect, useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -52,9 +52,9 @@ export function PriceLists({ toast }: Ctx) {
       <div className="col view">
         <div className="cd"><h2>{cur ? <>{cur.name} <span className="pill info" style={{ marginInlineStart: 8 }}>{cur.side === 'purchase' ? 'Purchase' : 'Sales'}{cur.is_default ? ' · Default' : ''}</span></> : 'No price list yet'}</h2>
           {cur && <><div className="fg">
-            <label className="fld"><span>Show Rates As On</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+            <label className="fld"><span>Show Rates As On</span><DateInput className="in" value={date} onChange={e => setDate(e.target.value)} /></label>
             <label className="fld"><span>Find Item</span><input className="in" value={q} onChange={e => setQ(e.target.value)} /></label>
-            <label className="fld"><span>New Rates Apply From <i>*</i></span><input className="in" type="date" value={from} onChange={e => setFrom(e.target.value)} /></label></div>
+            <label className="fld"><span>New Rates Apply From <i>*</i></span><DateInput className="in" value={from} onChange={e => setFrom(e.target.value)} /></label></div>
           <div className="tw"><table className="rp"><thead><tr><th>Item</th><th>Unit</th><th className="num">From Qty</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Item Rate</th><th></th></tr></thead>
             <tbody>{shown.map(({ r, i }) => <tr key={i}><td>{r.item}</td><td>{r.uqc}</td>
               <td className="amt"><input className="in num" inputMode="decimal" value={r.min_qty} placeholder="0" onChange={e => set(i, { min_qty: e.target.value })} style={{ width: 80 }} aria-label={`From quantity ${r.item}`} /></td>
@@ -107,8 +107,8 @@ export function Schemes({ toast }: Ctx) {
       <div className="col view">
         <div className="cd"><h2>New Scheme</h2><div className="fg one">
           <label className="fld"><span>Name <i>*</i></span><input className="in" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} placeholder="Diwali tile offer" /></label>
-          <label className="fld"><span>From <i>*</i></span><input className="in" type="date" value={f.valid_from} onChange={e => setF({ ...f, valid_from: e.target.value })} /></label>
-          <label className="fld"><span>To <i>*</i></span><input className="in" type="date" value={f.valid_to} onChange={e => setF({ ...f, valid_to: e.target.value })} /></label>
+          <label className="fld"><span>From <i>*</i></span><DateInput className="in" value={f.valid_from} onChange={e => setF({ ...f, valid_from: e.target.value })} /></label>
+          <label className="fld"><span>To <i>*</i></span><DateInput className="in" value={f.valid_to} onChange={e => setF({ ...f, valid_to: e.target.value })} /></label>
           <label className="fld"><span>On</span><select className="in" value={f.on} onChange={e => setF({ ...f, on: e.target.value })}><option value="item">One item</option><option value="group">Every item of a group</option></select></label>
           {f.on === 'item' ? <label className="fld"><span>Item <i>*</i></span><input className="in" list="nm-sc-items" value={f.item} onChange={e => setF({ ...f, item: e.target.value })} /></label>
             : <label className="fld"><span>Item Group <i>*</i></span><select className="in" value={f.item_group_id} onChange={e => setF({ ...f, item_group_id: e.target.value })}><option value="">Choose</option>{groups?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}

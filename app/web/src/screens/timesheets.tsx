@@ -1,6 +1,6 @@
 // TS01 Timesheets (PRJ-02): log hours against a project and task, for a day or the week; owners see everyone's time.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -27,7 +27,7 @@ export function Timesheets({ toast, go }: Ctx) {
       <div className="tools rp-bar"><button className="btn" onClick={() => setWk(addDays(wk, -7))}>‹ Week</button><span className="pill info">{ddmmyyyy(wk)} to {ddmmyyyy(to)}</span><button className="btn" onClick={() => setWk(addDays(wk, 7))}>Week ›</button>
         <label className="chkl"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} />Everyone</label><button className="btn" onClick={exp} disabled={!rows?.length}>Export</button></div></div>
     <div className="cd"><h2>Log time</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Project</th><th>Task</th><th className="num">Hours</th><th>Note</th><th>Billable</th><th></th></tr></thead>
-      <tbody><tr><td><input className="in" type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} aria-label="Date" /></td>
+      <tbody><tr><td><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} aria-label="Date" /></td>
         <td><select className="in" value={f.project_id} onChange={e => setF({ ...f, project_id: e.target.value, task_id: '' })} aria-label="Project"><option value="">Choose…</option>{open.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></td>
         <td><select className="in" value={f.task_id} onChange={e => setF({ ...f, task_id: e.target.value })} aria-label="Task"><option value="">General</option>{P?.tasks?.filter((t: any) => t.status !== 'done').map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></td>
         <td><input className="in num" inputMode="decimal" value={f.hours} onChange={e => setF({ ...f, hours: e.target.value })} aria-label="Hours" /></td>

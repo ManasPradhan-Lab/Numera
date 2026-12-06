@@ -1,6 +1,6 @@
 // PY01 Run Payroll, SST1 Salary Structures, PHD1 Pay Heads, PSL1 Payslips (HR-02).
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -62,7 +62,7 @@ function Run({ go, toast, open }: Ctx & { open: (id: string) => void }) {
         {run.status !== 'cancelled' && <button className="btn" onClick={cancel}>{run.status === 'draft' ? 'Discard Draft' : 'Cancel Payroll'}</button>}
         {run.status === 'draft' && <button className="btn p" onClick={() => post(false)}>Post Salary</button>}
         {run.status === 'posted' && !run.pay_voucher && <><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Pay from…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
-          <input className="in" type="date" value={payOn} onChange={e => setPayOn(e.target.value)} /><button className="btn p" onClick={pay} disabled={!bank}>Pay Salary</button></>}</div>}</div></div>
+          <DateInput className="in" value={payOn} onChange={e => setPayOn(e.target.value)} /><button className="btn p" onClick={pay} disabled={!bank}>Pay Salary</button></>}</div>}</div></div>
       {adj && <div className="col view"><div className="cd"><h2>{adj.emp.name}: this month only</h2><p className="note">Bonus, arrears, incentive, advance recovery, fines: for {mname(month)} only.</p>
         {adj.list.map((a, i) => <div key={i} className="fg"><label className="fld"><span>What</span><input className="in" value={a.name ?? ''} onChange={e => setAdj({ ...adj, list: adj.list.map((x, j) => j === i ? { ...x, name: e.target.value } : x) })} /></label>
           <label className="fld"><span>Type</span><select className="in" value={a.kind} onChange={e => setAdj({ ...adj, list: adj.list.map((x, j) => j === i ? { ...x, kind: e.target.value } : x) })}><option value="earning">Add to pay</option><option value="deduction">Deduct</option></select></label>
@@ -90,7 +90,7 @@ function Structures({ go, toast }: Ctx) {
           {comps.filter((x: any) => x.kind === 'earning').map((x: any) => <td key={x.code} className="num">{v[x.code] != null ? (x.calc === 'fixed' ? rs(v[x.code]) : x.calc === 'ot' ? v[x.code] + '×' : v[x.code] + '%') : ''}</td>)}<td className="num"><b>{r.monthly_gross ? rs(r.monthly_gross) : ''}</b></td></tr>; })
         : <tr><td colSpan={9} className="empty">{d ? 'No employees in service. Add them in Employees.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       {f && <div className="col view"><div className="cd"><h2>{f.emp.name}</h2><div className="fg">
-        <label className="fld"><span>Starts From</span><input className="in" type="date" value={f.from_date} onChange={e => setF({ ...f, from_date: e.target.value })} /></label>
+        <label className="fld"><span>Starts From</span><DateInput className="in" value={f.from_date} onChange={e => setF({ ...f, from_date: e.target.value })} /></label>
         {comps.map((x: any) => <label key={x.code} className="fld"><span>{x.name} ({x.calc === 'fixed' ? '₹ a month' : x.calc === 'ot' ? '× hourly rate' : '%'})</span>
           <input className="in num" inputMode="decimal" value={f.vals[x.code] ?? ''} onChange={e => setF({ ...f, vals: { ...f.vals, [x.code]: e.target.value } })} /></label>)}
         <label className="fld"><span>Note (e.g. annual raise)</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div>
@@ -174,7 +174,7 @@ function Statutory({ go, toast }: Ctx) {
       {(d.pf.missing_uan.length > 0 || d.esi.missing_ip.length > 0) && <div className="cd note">{d.pf.missing_uan.length > 0 && `No UAN for ${d.pf.missing_uan.join(', ')}. `}{d.esi.missing_ip.length > 0 && `No ESI IP number for ${d.esi.missing_ip.join(', ')}. `}Add them in Employees before filing.</div>}
       {p && <div className="cd"><h2>Pay {KN[p.kind]} for {mname(month)}</h2><div className="fg">
         <label className="fld"><span>From</span><select className="in" value={p.bank_ledger_id} onChange={e => setP({ ...p, bank_ledger_id: e.target.value })}><option value="">Choose…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-        <label className="fld"><span>Paid On</span><input className="in" type="date" value={p.date} onChange={e => setP({ ...p, date: e.target.value })} /></label>
+        <label className="fld"><span>Paid On</span><DateInput className="in" value={p.date} onChange={e => setP({ ...p, date: e.target.value })} /></label>
         <label className="fld"><span>Challan / TRRN No</span><input className="in" value={p.ref_no} onChange={e => setP({ ...p, ref_no: e.target.value })} /></label></div>
         {msg && <ul className="errs"><li>{msg}</li></ul>}<div className="foot"><span className="r"></span><button className="btn" onClick={() => setP(null)}>Close</button><button className="btn p" onClick={pay} disabled={!p.bank_ledger_id}>Pay</button></div></div>}
       <div className="cd"><h2>Provident Fund<button className="btn t" onClick={() => sheet('pf')} disabled={!d.pf.rows.length}>Export</button></h2><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>UAN</th><th className="num">Gross</th><th className="num">EPF Wages</th><th className="num">EPS Wages</th><th className="num">Employee 12%</th><th className="num">EPS 8.33%</th><th className="num">Employer EPF</th><th className="num">NCP Days</th></tr></thead>
@@ -294,7 +294,7 @@ function Loans({ go, toast }: Ctx) {
         <label className="fld"><span>Type</span><select className="in" value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="advance">Salary advance</option><option value="loan">Loan</option></select></label>
         <label className="fld"><span>Amount ₹</span><input className="in num" inputMode="numeric" value={f.amount} onChange={e => setF({ ...f, amount: e.target.value })} /></label>
         <label className="fld"><span>Recover a Month ₹</span><input className="in num" inputMode="numeric" value={f.emi} onChange={e => setF({ ...f, emi: e.target.value })} /></label>
-        <label className="fld"><span>Given On</span><input className="in" type="date" value={f.given_on} onChange={e => setF({ ...f, given_on: e.target.value })} /></label>
+        <label className="fld"><span>Given On</span><DateInput className="in" value={f.given_on} onChange={e => setF({ ...f, given_on: e.target.value })} /></label>
         <label className="fld"><span>Recovery Starts</span><input className="in" type="month" value={f.start_month} onChange={e => setF({ ...f, start_month: e.target.value })} /></label>
         <label className="fld"><span>Paid From</span><select className="in" value={f.bank_ledger_id} onChange={e => setF({ ...f, bank_ledger_id: e.target.value })}><option value="">Choose…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label className="fld"><span>Note</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div>
@@ -310,7 +310,7 @@ function Gratuity({ go, toast }: Ctx) {
   const pay = async (r: any) => { if (!bank) { toast('Choose the bank to pay from'); return; } try { const x = await send('POST', `/api/payroll/gratuity/pay/${r.employee_id}`, { bank_ledger_id: bank, date: on }); toast(`Gratuity ₹${rs(x.amount)} paid: ${x.voucher}`); reload(); } catch (e: any) { toast(e.message); } };
   return <>
     <div className="ph"><div><h1>Gratuity</h1><p>Gratuity earned by each employee: 15 days' wages (basic + DA, 26 working days a month) for each year of service, a part year over 6 months counting as a year, up to ₹20 lakh. Due after 5 years (1 year for fixed-term staff). Keep the provision in the books equal to the liability, and pay it when someone leaves.</p></div>
-      <div className="tools rp-bar"><input className="in" type="date" value={on} onChange={e => setOn(e.target.value)} /><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Pay from…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div></div>
+      <div className="tools rp-bar"><DateInput className="in" value={on} onChange={e => setOn(e.target.value)} /><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Pay from…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div></div>
     <Tabs t="GRT1" go={go} />
     {err && <div className="cd empty">{err}</div>}
     {d && <><div className="rp-cards"><div className="cd"><span>Liability</span><b>₹{rs(d.liability)}</b></div><div className="cd"><span>Provision in books</span><b>₹{rs(d.provision)}</b></div>

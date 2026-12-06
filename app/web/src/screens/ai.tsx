@@ -3,7 +3,7 @@
 // ASK1 Ask Your Books (AI-03, AI-19), AIS1 AI Helpers settings and usage.
 // Whatever the AI reads becomes a draft that a person checks and posts; figures and names it was unsure of are marked.
 import { useEffect, useRef, useState } from 'react';
-import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, amt, DateInput } from '../lib/ui';
 import { openVoucher } from './voucher';
 import type { Ctx } from '../shell/Shell';
 
@@ -77,7 +77,7 @@ function Review({ id, go, toast, done }: { id: string; go: Ctx['go']; toast: Ctx
     <Problems list={d.problems} />
     {d.kind !== 'book' ? <>
       <div className="fg"><label className="fld"><span>{d.kind === 'bill' ? 'Supplier' : 'Customer'}</span>{ledgerSel(b.party_id, v => setB({ ...b, party_id: v }))}</label>
-        <label className="fld"><span>Date</span><input className="in" type="date" disabled={!open} value={b.date || ''} onChange={e => setB({ ...b, date: e.target.value })} /></label>
+        <label className="fld"><span>Date</span><DateInput className="in" disabled={!open} value={b.date || ''} onChange={e => setB({ ...b, date: e.target.value })} /></label>
         {d.kind === 'bill' && <label className="fld"><span>Supplier's bill no.</span><input className="in" disabled={!open} value={b.ref_no || ''} onChange={e => setB({ ...b, ref_no: e.target.value })} /></label>}</div>
       <div className="tw"><table className="rp"><thead><tr><th>Read as</th><th>Item</th><th className="n">Qty</th><th className="n">Rate</th><th className="n">Disc %</th></tr></thead>
         <tbody>{b.lines.map((l: any, i: number) => <tr key={i}><td>{b.read_as?.[i] ?? ''}</td><td>{itemSel(l.item_id, v => L(i, 'item_id', v))}</td>
@@ -86,7 +86,7 @@ function Review({ id, go, toast, done }: { id: string; go: Ctx['go']; toast: Ctx
           <td className="n"><input className="in n ai-q" disabled={!open} value={l.discount_pct ?? ''} onChange={e => L(i, 'discount_pct', e.target.value)} /></td></tr>)}</tbody></table></div></>
       : <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Written</th><th>Party</th><th>Kind</th><th>Cash / bank</th><th className="n">Amount</th><th>Skip</th></tr></thead>
         <tbody>{b.entries.map((e: any, i: number) => <tr key={i} className={e.skip ? 'ai-skip' : ''}>
-          <td><input className="in" type="date" disabled={!open || e.voucher_id} value={e.date || ''} onChange={x => E(i, 'date', x.target.value)} /></td>
+          <td><DateInput className="in" disabled={!open || e.voucher_id} value={e.date || ''} onChange={x => E(i, 'date', x.target.value)} /></td>
           <td>{e.particulars}{e.unsure && <span className="pill warn">check</span>}{e.party && <small>{e.party}</small>}{(e.lines || []).length > 0 && <small>{e.lines.map((l: any) => `${l.read_as} ${l.qty ?? ''} × ${l.rate ?? ''}`).join('; ')}</small>}{e.number && <small className="click" onClick={() => openVoucher(e.voucher_id, e.direction === 'received' ? 'receipt' : e.direction === 'paid' ? 'payment' : e.direction === 'sold' ? 'sales' : 'purchase', go)}>{e.number}</small>}</td>
           <td>{ledgerSel(e.party_id, v => E(i, 'party_id', v))}</td>
           <td><select className="in" disabled={!open || e.voucher_id} value={e.direction} onChange={x => E(i, 'direction', x.target.value)}><option value="received">Received</option><option value="paid">Paid</option><option value="sold">Sold</option><option value="bought">Bought</option><option value="other">Other</option></select></td>

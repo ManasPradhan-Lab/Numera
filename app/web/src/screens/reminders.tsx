@@ -1,6 +1,6 @@
 // RM01 Payment Reminders: customers with overdue bills, a reminder letter in three levels, and the follow-up log.
 import { useEffect, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { inr, plain, csv, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -24,7 +24,7 @@ export function Reminders({ toast }: Ctx) {
   return <>
     <div className="path">Reports › Outstanding › <b>Payment Reminders</b></div>
     <div className="ph"><div><h1>Payment Reminders</h1><p>{data ? `${data.totals.parties} customers overdue · ₹${plain(data.totals.overdue) || '0.00'} · ${data.totals.dueToday} to follow up today` : 'Loading…'}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label>
         {data && <ExportMenu run={() => csv('Payment reminders ' + to, [['Customer', 'Overdue', 'Outstanding', 'Bills overdue', 'Oldest (days)', 'Last reminder', 'Channel', 'Next follow-up', 'Next level'],
           ...data.rows.map((r: any) => [r.name, r.overdue, r.balance, r.bills, r.oldestDays, ddmmyyyy(r.last?.reminded_on), r.last?.channel || '', ddmmyyyy(r.last?.next_on), r.level])])} />}</div></div>
     <div className="cd no-print"><div className="tw"><table className="rp"><thead><tr><th>Customer</th><th className="num">Overdue ₹</th><th className="num">Outstanding ₹</th><th className="num">Oldest</th><th>Last reminder</th><th>Follow up</th></tr></thead><tbody>
@@ -44,7 +44,7 @@ export function Reminders({ toast }: Ctx) {
           <button className="btn" onClick={() => window.print()}>Print Letter</button></div>
         <div className="tools rp-bar no-print" style={{ marginTop: 12, alignItems: 'flex-end' }}>
           <label className="rp-d"><span>Sent by</span><select className="in" value={f.channel} onChange={e => setF({ ...f, channel: e.target.value })}>{CH.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <label className="rp-d"><span>Next follow-up</span><input className="in" type="date" value={f.next_on} onChange={e => setF({ ...f, next_on: e.target.value })} /></label>
+          <label className="rp-d"><span>Next follow-up</span><DateInput className="in" value={f.next_on} onChange={e => setF({ ...f, next_on: e.target.value })} /></label>
           <label className="rp-d" style={{ flex: 1 }}><span>Note</span><input className="in" maxLength={500} value={f.note} onChange={e => setF({ ...f, note: e.target.value })} placeholder="Promised to pay by…" /></label>
           <button className="btn p" onClick={mark}>Mark as Reminded</button></div>
         {log && log.length > 0 && <table className="rp no-print" style={{ marginTop: 12 }}><thead><tr><th>Date</th><th>Level</th><th>Sent by</th><th className="num">Amount ₹</th><th>Note</th><th>Follow up</th></tr></thead><tbody>

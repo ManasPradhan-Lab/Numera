@@ -1,6 +1,6 @@
 // Shared pieces for report screens: period bar (From, To), CSV export, print, Indian amount format.
 import { useEffect, useState } from 'react';
-import { useLoad, send } from './ui';
+import { useLoad, send, DateInput } from './ui';
 
 export const money = (n: number) => !n ? '' : Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (n < 0 ? ' Cr' : ' Dr');
 export const inr = (n: number) => (n < 0 ? '(' : '') + Math.abs(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (n < 0 ? ')' : '');
@@ -60,8 +60,8 @@ export function PeriodBar({ p, setP, single, onCsv, children, extra, setExtra }:
       {views && views.length > 0 && <optgroup label="Saved views">{views.map(v => <option key={v.id} value={v.id}>{v.name}{v.shared ? (v.mine ? ' (shared)' : ` (by ${v.by})`) : ''}</option>)}</optgroup>}
       <option value="+">Save this view…</option></select></label>
     {mineSel && <button className="btn t" onClick={remove} title="Remove this saved view">Remove</button>}
-    {!single && <label className="rp-d"><span>From</span><input className="in" type="date" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /></label>}
-    <label className="rp-d"><span>{single ? 'As on' : 'To'}</span><input className="in" type="date" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /></label>
+    {!single && <label className="rp-d"><span>From</span><DateInput className="in" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /></label>}
+    <label className="rp-d"><span>{single ? 'As on' : 'To'}</span><DateInput className="in" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /></label>
     {onCsv && <ExportMenu run={onCsv} />}
     <button className="btn" onClick={() => print()}>Print</button>
     {saving && <div className="rp-save"><input className="in" autoFocus maxLength={60} placeholder="Name, e.g. Monthly review" value={saving.name} onChange={e => setSaving({ ...saving, name: e.target.value })} />

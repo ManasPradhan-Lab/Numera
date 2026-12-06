@@ -1,6 +1,6 @@
 // VR01 Visitor Register and GK01 Gate Kiosk (DSK-01): visitors, vehicles and goods at the gate, passes, check out.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -42,7 +42,7 @@ export function Visitors({ tab, go, toast }: Ctx) {
     <label className="fld"><span>Vehicle No</span><input className="in" value={f.vehicle_no ?? ''} onChange={e => set('vehicle_no', e.target.value)} /></label>
     <label className="fld"><span>Carrying</span><input className="in" value={f.carrying ?? ''} onChange={e => set('carrying', e.target.value)} /></label>
     {f.kind.startsWith('material') && <label className="fld"><span>Bill / Challan No</span><input className="in" value={f.doc_ref ?? ''} onChange={e => set('doc_ref', e.target.value)} /></label>}
-    {t === 'VR01' && <label className="fld"><span>Expected On (for a later visit)</span><input className="in" type="date" value={f.expected_on} onChange={e => set('expected_on', e.target.value)} /></label>}
+    {t === 'VR01' && <label className="fld"><span>Expected On (for a later visit)</span><DateInput className="in" value={f.expected_on} onChange={e => set('expected_on', e.target.value)} /></label>}
   </div>{msg && <ul className="errs"><li>{msg}</li></ul>}
     <div className="foot"><span className="r"></span>{t === 'VR01' && <button className="btn" onClick={() => setForm(false)}>Back</button>}
       {t === 'VR01' && <button className="btn" onClick={() => save(true)} disabled={!f.expected_on}>Note as Expected</button>}<button className="btn p" onClick={() => save(false)}>Check In and Print Pass</button></div></div>;
@@ -56,7 +56,7 @@ export function Visitors({ tab, go, toast }: Ctx) {
     <div className="path no-print">Inventory › Gate › <b>{TABS[t]}</b></div>
     <div className="ph no-print"><div><h1>{TABS[t]}</h1><p>{t === 'VR01' ? 'Everyone and everything through the gate on a day: visitors, vehicles, goods in and out, with pass numbers and times. Note visitors you expect so the gate only has to check them in. Only the last 4 characters of an ID are kept.'
       : 'For the gate desk or a tablet at reception: type the mobile number and a repeat visitor\'s details fill in; check in prints a pass. Type the pass number to check out.'}</p></div>
-      <div className="tools rp-bar">{t === 'VR01' && <><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} />
+      <div className="tools rp-bar">{t === 'VR01' && <><DateInput className="in" value={date} onChange={e => setDate(e.target.value)} />
         <select className="in" value={st} onChange={e => setSt(e.target.value)}><option value="">All</option>{Object.entries(ST).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select>
         <button className="btn" onClick={exp} disabled={!r}>Export</button><button className="btn p" onClick={() => { setMsg(''); setForm(true); }}>New Entry</button></>}</div></div>
     <div className="cd no-print"><div className="tabs">{Object.entries(TABS).map(([k, n]) => <button key={k} className={k === t ? 'on' : ''} onClick={() => k !== t && go(k)}>{n}</button>)}</div></div>

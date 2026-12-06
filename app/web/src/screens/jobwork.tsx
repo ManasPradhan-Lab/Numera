@@ -1,6 +1,6 @@
 // JW01 Job Work Out, JW02 Job Work In, IT04 Form GST ITC-04 (MFG-04).
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -65,7 +65,7 @@ export function JobWork({ tab, go, toast }: Ctx) {
       <div className="col view">
         {form && <div className="cd"><h2>{t === 'JW01' ? 'Delivery Challan to Job Worker' : 'Goods Received for Job Work'}</h2><div className="fg">
           <label className="fld"><span>{t === 'JW01' ? 'Job Worker' : 'Principal'} <i>*</i></span><select className="in" value={form.party_id} onChange={e => setForm({ ...form, party_id: e.target.value })}><option value="">Choose…</option>{parties.map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-          <label className="fld"><span>Date</span><input className="in" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></label>
+          <label className="fld"><span>Date</span><DateInput className="in" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></label>
           <label className="fld"><span>Nature of Job Work</span><input className="in" value={form.nature} onChange={e => setForm({ ...form, nature: e.target.value })} /></label>
           {t === 'JW02' && <label className="fld"><span>Their Challan No</span><input className="in" value={form.their_no} onChange={e => setForm({ ...form, their_no: e.target.value })} /></label>}
         </div>
@@ -80,9 +80,9 @@ export function JobWork({ tab, go, toast }: Ctx) {
           <div className="foot"><button className="btn" onClick={() => setForm({ ...form, lines: [...form.lines, {}] })}>Add Line</button><span className="r"></span><button className="btn" onClick={() => setForm(null)}>Back</button><button className="btn p" disabled={!form.party_id} onClick={saveForm}>Save</button></div></div>}
 
         {rec && <div className="cd"><h2>{t === 'JW01' ? 'Receive from Job Worker' : 'Return to Principal'} · {rec.doc.number}</h2><div className="fg">
-          <label className="fld"><span>Date</span><input className="in" type="date" value={rec.date} onChange={e => setRec({ ...rec, date: e.target.value })} /></label>
+          <label className="fld"><span>Date</span><DateInput className="in" value={rec.date} onChange={e => setRec({ ...rec, date: e.target.value })} /></label>
           {t === 'JW01' && <><label className="fld"><span>Job Worker’s Challan No</span><input className="in" value={rec.their_no} onChange={e => setRec({ ...rec, their_no: e.target.value })} /></label>
-            <label className="fld"><span>Their Challan Date</span><input className="in" type="date" value={rec.their_date} onChange={e => setRec({ ...rec, their_date: e.target.value })} /></label>
+            <label className="fld"><span>Their Challan Date</span><DateInput className="in" value={rec.their_date} onChange={e => setRec({ ...rec, their_date: e.target.value })} /></label>
             <label className="fld"><span>Job Charges to Add to Cost ₹</span><input className="in num" inputMode="decimal" value={rec.job_charges} onChange={e => setRec({ ...rec, job_charges: e.target.value })} /></label></>}
         </div>
           <div className="tw"><table className="rp"><thead><tr><th>Sent</th><th className="num">Balance</th><th className="num">{t === 'JW01' ? 'Used or Back' : 'Returned'}</th><th className="num">Waste</th></tr></thead>

@@ -1,6 +1,6 @@
 // LC01 Landed Cost: freight, duty, clearing and loading booked on their own voucher, added to the stock value of goods on purchase bills.
 import { useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -34,7 +34,7 @@ export function LandedCost({ toast }: Ctx) {
     <div className="ent">
       <div className="col view">
         <div className="cd"><h2>Cost</h2><div className="fg">
-          <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+          <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
           <label className="fld"><span>Booked On</span><select className="in" value={h.src} onChange={e => chooseSrc(e.target.value)}><option value="">Not linked</option>
             {sources?.map(s => <option key={s.id} value={s.id}>{s.number} · {ddmmyyyy(s.date)}{s.party ? ' · ' + s.party : ''} · ₹{f2(s.cost - s.used)} left</option>)}</select></label>
           <label className="fld"><span>Amount ₹ <i>*</i></span><input className="in num" inputMode="decimal" value={h.amount} onChange={e => setH({ ...h, amount: e.target.value })} /></label>
@@ -42,8 +42,8 @@ export function LandedCost({ toast }: Ctx) {
           <label className="fld fl w"><span>Description</span><input className="in" maxLength={200} placeholder="Freight, LR number…" value={h.description} onChange={e => setH({ ...h, description: e.target.value })} /></label>
         </div></div>
         <div className="cd"><h2>Purchase Bills</h2>
-          <div className="fg"><label className="fld"><span>Bills From</span><input className="in" type="date" value={h.from || bl?.from || ''} onChange={e => setH({ ...h, from: e.target.value })} /></label>
-            <label className="fld"><span>To</span><input className="in" type="date" value={h.to} onChange={e => setH({ ...h, to: e.target.value })} /></label></div>
+          <div className="fg"><label className="fld"><span>Bills From</span><DateInput className="in" value={h.from || bl?.from || ''} onChange={e => setH({ ...h, from: e.target.value })} /></label>
+            <label className="fld"><span>To</span><DateInput className="in" value={h.to} onChange={e => setH({ ...h, to: e.target.value })} /></label></div>
           <div className="tw"><table className="rp"><thead><tr><th></th><th>Bill</th><th>Date</th><th>Supplier</th><th className="num">Goods ₹</th><th className="num">Landed So Far ₹</th></tr></thead>
             <tbody>{bl?.bills.map((b: any) => <tr key={b.id} className={picked.includes(b.id) ? 'on' : ''}><td><input type="checkbox" aria-label={`Choose ${b.number}`} checked={picked.includes(b.id)} onChange={e => setPicked(e.target.checked ? [...picked, b.id] : picked.filter(x => x !== b.id))} /></td>
               <td className="code">{b.number}<small>{b.ref_no}</small></td><td>{ddmmyyyy(b.date)}</td><td>{b.party}</td><td className="num">{f2(b.taxable)}</td><td className="num">{b.landed ? f2(b.landed) : ''}</td></tr>)}

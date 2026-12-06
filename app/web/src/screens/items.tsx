@@ -2,7 +2,7 @@
 import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../lib/icons';
-import { useLoad, send, Field, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, Field, ddmmyyyy, DateInput } from '../lib/ui';
 import { plain } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -93,7 +93,7 @@ export function Items({ toast }: Ctx) {
             <input id="nm-new-group" placeholder="New group" style={{ width: 110 }} onKeyDown={e => e.key === 'Enter' && newGroup()} /></div></Field>
           <Field label="GST rate %" hint={edit.taxes?.length ? 'History: ' + edit.taxes.map((t: any) => `${t.gst_rate}% from ${ddmmyyyy(t.valid_from)}`).join(', ') : ''}>
             <div className="row"><select value={edit.gst_rate} onChange={set('gst_rate')}><option value="">Choose…</option>{rates.map((r: any) => <option key={r.rate + r.valid_from} value={String(r.rate)}>{r.label}</option>)}</select>
-              {edit.id && edit.gst_rate !== edit._gst && <input type="date" value={edit.gst_from} onChange={set('gst_from')} title="New rate applies from" />}</div></Field>
+              {edit.id && edit.gst_rate !== edit._gst && <DateInput value={edit.gst_from} onChange={set('gst_from')} title="New rate applies from" />}</div></Field>
           <Field label="Cess %"><input inputMode="decimal" value={edit.cess_rate} onChange={set('cess_rate')} /></Field>
           <Field label="Main unit"><select value={edit.uqc} onChange={set('uqc')}>{ref?.units.map((u: any) => <option key={u.code} value={u.code}>{u.code} · {u.name}</option>)}</select></Field>
           {!edit.is_service && <Field label="Other units" wide hint={`How many ${edit.uqc} make one of each`}><div>

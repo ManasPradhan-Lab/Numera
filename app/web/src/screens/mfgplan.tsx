@@ -1,6 +1,6 @@
 // MRP1 Material Planning (MFG-06), CS01 Product Costing (MFG-08), SCR1 Scrap and By-products (MFG-05).
 import { useState } from 'react';
-import { useLoad, ddmmyyyy } from '../lib/ui';
+import { useLoad, ddmmyyyy, DateInput } from '../lib/ui';
 import { usePeriod, PeriodBar, csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -30,7 +30,7 @@ export function MfgPlan({ tab, go }: Ctx) {
       : t === 'WIP1' ? 'Materials issued to production orders and not yet used, by order, valued at stock rates. They stay in stock (in the Work in Progress godown), so the balance sheet does not change; this shows where the goods are.'
       : t === 'CS01' ? 'Actual cost per unit of each product made in the period: materials consumed, labour and overheads added on the production entry, less scrap and by-products at their set rate. Standard is the default bill of materials at today’s stock rates.'
       : 'Scrap and by-products made in production (at their set rate), sold in the period, and in stock. Sell scrap with GST at its own rate and HSN.'}</p></div>
-      {t === 'WIP1' ? <div className="tools rp-bar"><input className="in" type="date" value={on} onChange={e => setOn(e.target.value)} /><button className="btn" onClick={exp} disabled={!wip}>Export</button></div>
+      {t === 'WIP1' ? <div className="tools rp-bar"><DateInput className="in" value={on} onChange={e => setOn(e.target.value)} /><button className="btn" onClick={exp} disabled={!wip}>Export</button></div>
         : t === 'MRP1' ? <div className="tools rp-bar"><button className="btn" onClick={exp} disabled={!plan}>Export</button></div> : <PeriodBar p={p} setP={setP} onCsv={exp} />}</div>
     <div className="cd"><div className="tabs">{Object.entries(TABS).map(([k, n]) => <button key={k} className={k === t ? 'on' : ''} onClick={() => k !== t && go(k)}>{n}</button>)}</div></div>
     {err && <div className="cd empty">{err}</div>}

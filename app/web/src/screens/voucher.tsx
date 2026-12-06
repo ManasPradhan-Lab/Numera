@@ -2,7 +2,7 @@
 // Keyboard: F4 Contra, F5 Payment, F6 Receipt, F7 Journal, F10 Reversing; Enter next box; Ctrl+S save; Alt+N add line; Ctrl+Del remove line; Esc back.
 import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLoad, send, drcr, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, drcr, ddmmyyyy, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 export const VTYPES: Record<string, { base: string; name: string; key?: string }> = {
@@ -190,11 +190,11 @@ export function Voucher({ tab, toast, go }: Ctx) {
         <div className="cd"><h2>Voucher Details{v.status && <span className={'pill ' + (v.status === 'posted' ? 'ok' : v.status === 'draft' ? 'info' : 'bad')} style={{ marginInlineStart: 8 }}>{v.status[0].toUpperCase() + v.status.slice(1)}</span>}</h2>
           <div className="fg">
             <label className="fld"><span>Voucher No.</span><input className="in" readOnly value={nextNo} title="Given when saved, from the number series" /></label>
-            <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={v.date} disabled={ro} onChange={e => { dirty.current = true; setV({ ...v, date: e.target.value }); }} /></label>
+            <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={v.date} disabled={ro} onChange={e => { dirty.current = true; setV({ ...v, date: e.target.value }); }} /></label>
             <label className="fld"><span>Reference / Cheque No.</span><input className="in" maxLength={40} value={v.ref} disabled={ro} onChange={e => setV({ ...v, ref: e.target.value })} /></label>
             {branches && branches.length > 1 && <label className="fld"><span>Branch</span><select className="in" value={branch} disabled={!!v.number} onChange={e => setBranch(e.target.value)}>
               <option value="">{branches.find(b => b.is_head_office)?.name || 'Head office'}</option>{branches.filter(b => !b.is_head_office).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
-            {T.base === 'revjournal' && <label className="fld"><span>Reverses On <i>*</i></span><input className="in" type="date" value={v.reverse_on} onChange={e => setV({ ...v, reverse_on: e.target.value })} /></label>}
+            {T.base === 'revjournal' && <label className="fld"><span>Reverses On <i>*</i></span><DateInput className="in" value={v.reverse_on} onChange={e => setV({ ...v, reverse_on: e.target.value })} /></label>}
             <label className="fld"><span>Options</span><span className="row"><label className="chkl"><input type="checkbox" checked={v.optional} onChange={e => setV({ ...v, optional: e.target.checked })} />Optional</label>
               <label className="chkl"><input type="checkbox" checked={v.postdated} onChange={e => setV({ ...v, postdated: e.target.checked })} />Post-dated</label></span></label>
           </div></div>
@@ -214,7 +214,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
                     <select className="in" value={l.ref_type} onChange={e => { setLine(i, { ref_type: e.target.value }); loadPending(L); }} aria-label="Bill reference type">
                       <option value="new">New bill</option><option value="against">Against bill</option><option value="advance">Advance</option><option value="on_account">On account</option></select>
                     {l.ref_type !== 'on_account' && <input className="in" list={'nm-bills-' + i} placeholder={l.ref_type === 'new' ? 'Bill no. (blank = voucher no.)' : 'Bill no.'} value={l.bill} onChange={e => setLine(i, { bill: e.target.value })} aria-label="Bill number" />}
-                    {l.ref_type === 'new' && <input className="in" type="date" value={l.due} onChange={e => setLine(i, { due: e.target.value })} title="Due date" aria-label="Due date" />}
+                    {l.ref_type === 'new' && <DateInput className="in" value={l.due} onChange={e => setLine(i, { due: e.target.value })} title="Due date" aria-label="Due date" />}
                     <datalist id={'nm-bills-' + i}>{pend?.map(p => <option key={p.bill_name} value={p.bill_name}>{`${drcr(p.pending)} · ${ddmmyyyy(p.bill_date)}`}</option>)}</datalist>
                   </div> : null}
                   {k.bank && (n(l.dr) || n(l.cr)) ? <div className="row bw">
