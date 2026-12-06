@@ -564,7 +564,25 @@
    "name": "Scenario and what-if reports",
    "desc": "See reports with or without optional and provisional entries",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher.is_optional"
+    ],
+    "api": [
+     "GET /api/reports/trial-balance?held=1",
+     "GET /api/reports/profit-loss?held=1",
+     "GET /api/reports/balance-sheet?held=1"
+    ],
+    "screen": [
+     "trialbalance",
+     "profitloss",
+     "balancesheet"
+    ],
+    "tests": [
+     "whatif.pl",
+     "whatif.tb_bs"
+    ]
+   }
   },
   {
    "id": "ACC-24",

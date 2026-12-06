@@ -323,3 +323,4 @@ tr.mute td{color:var(--muted)}
 @media print{.ent.rb{display:block}}
 .ent.rb h3{font-size:var(--fs-md);margin-block:10px 6px}
 .con-cos{padding:4px 0 0}
+.cd.whatif{border-color:var(--warn)}
