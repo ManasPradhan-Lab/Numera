@@ -124,7 +124,9 @@ insert into setting_default (key, value, section, label, help) values
 ('sales.below_price_list','"warn"','Sales','Selling below the price list','warn = save with a warning, block = refuse (owner can allow), allow = no check'),
 ('sales.upi_id','""','Sales','UPI ID for payments','Printed as a UPI QR on sales invoices, with the amount filled in. Example: sharmatraders@okhdfcbank'),
 ('sales.upi_name','""','Sales','Name shown for UPI payments','Blank: the company name'),
-('print.upi_qr','true','Printing','UPI QR on sales invoices','Shown only when a UPI ID is set')
+('print.upi_qr','true','Printing','UPI QR on sales invoices','Shown only when a UPI ID is set'),
+('gst.hsn_digits','"4"','GST','HSN digits to report','4 if last year''s turnover was up to ₹5 crore, 6 above (Notification 78/2020-CT)'),
+('gst.b2cl_limit','100000','GST','B2C large invoice limit ₹','Inter-state invoices to unregistered buyers above this go to GSTR-1 table 5 (₹1,00,000 from 1 Aug 2024)')
 on conflict (key) do update set section = excluded.section, label = excluded.label, help = excluded.help;
 
 insert into role (tenant_id, code, name, description, permissions) values

@@ -71,7 +71,8 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     const half = r2(taxable * gst / 200);
     const godown = it.is_service ? null : (l.godown_id || godownDefault);
     if (godown && l.godown_id && !(await db.query('select 1 from godown where id = $1 and company_id = $2', [godown, c])).rowCount) throw new Bad(`Line ${i + 1}: choose a godown of this company`);
-    lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: gst,
+    // Zero-rated under LUT: no tax charged, but the rate that would apply is kept (GSTR-1 reports exports and SEZ supplies by rate).
+    lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: exportLut ? tax.gst : gst,
       cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * gst / 100), cess: r2(taxable * cessR / 100) });
   }
   // Freight, packing, insurance and similar charges on the same invoice: part of the value of supply (CGST Act s.15(2)(c)), taxed at the rate of the main goods unless given.
@@ -85,7 +86,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     const given = x.gst_rate === '' || x.gst_rate == null ? null : Number(x.gst_rate);
     if (given != null && !(given >= 0 && given <= 40)) throw new Bad(`${led.name}: GST rate must be from 0 to 40%`);
     const rate = noTax ? 0 : given ?? principal.gst_rate; const taxable = r2(amt); const half = r2(taxable * rate / 200);
-    charges.push({ ledger_id: led.id, name: led.name, taxable, gst_rate: rate, hsn: principal.hsn, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * rate / 100), cess: 0,
+    charges.push({ ledger_id: led.id, name: led.name, taxable, gst_rate: exportLut ? given ?? principal.gst_rate : rate, hsn: principal.hsn, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * rate / 100), cess: 0,
       to_stock: kind === 'purchase' && !!x.to_stock, by: x.by === 'qty' ? 'qty' : 'value' });
   }
   const sum = (k: string) => r2([...lines, ...charges].reduce((a: number, l: any) => a + l[k], 0));

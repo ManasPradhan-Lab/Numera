@@ -1,11 +1,11 @@
 {
  "task": "Stage 3: GST returns",
  "stage": "S3",
- "startedAt": "2026-12-06T07:36:11Z",
- "updatedAt": "2026-12-06T07:36:11Z",
+ "startedAt": "2026-12-06T07:40:00Z",
+ "updatedAt": "2026-12-06T07:43:07Z",
  "steps": [
   {
-   "text": "Bill of materials and production orders (MFG-01, MFG-02)",
+   "text": "GSTR-1 (GST-01)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: GSTR-1 from invoices, notes and charges (GST-01)",
+   "text": "Next: GSTR-3B from the books (GST-02)",
    "state": "todo"
   }
  ]

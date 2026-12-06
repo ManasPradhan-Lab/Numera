@@ -238,5 +238,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Manufacturing: bill of materials (MFG-01, BOM1) with wastage %, by-products and scrap at a set rate, cost per unit; production orders (MFG-02, PRD1) with materials needed and shortages, made and pending, actual cost per unit; production entered on SJ01 filled from the recipe. 2 new tests: 114 of 114 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "Stage 3 started. GSTR-1 (GST-01, G101): B2B with SEZ and deemed exports, B2C large, exports, B2C others net of small credit notes, nil rated, credit notes (CDNR, CDNUR), HSN split B2B and B2C, documents issued; checks for missing or short HSN and plain sales vouchers; ties to output tax in the books. LUT invoices now keep the applicable rate with nil tax. 2 new tests: 116 of 116 pass; all screens open; demo books tie."
  }
 ]

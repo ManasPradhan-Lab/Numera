@@ -52,8 +52,9 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
         if (qty > left + 0.0005) throw new Bad(`${s.item}: only ${left} ${s.uqc} of ${s.qty} can still be returned`);
         // Same rate, discount and GST as the original line.
         const taxable = qty === s.qty && !s.returned ? s.taxable : r2(qty * s.rate * (1 - s.disc / 100));
-        const half = r2(taxable * s.gst / 200);
-        lines.push({ line_no: lines.length + 1, src: s, qty, serials: w.serials, taxable, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * s.gst / 100), cess: s.cess_amt ? r2(s.cess_amt * qty / s.qty) : 0 });
+        const g = o.doc.lut ? 0 : s.gst; // zero-rated under LUT: the rate is kept for reporting, no tax
+        const half = r2(taxable * g / 200);
+        lines.push({ line_no: lines.length + 1, src: s, qty, serials: w.serials, taxable, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * g / 100), cess: s.cess_amt ? r2(s.cess_amt * qty / s.qty) : 0 });
       }
       const sum = (k: string) => r2(lines.reduce((a, l) => a + l[k], 0));
       const t = { taxable: sum('taxable'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst'), cess: sum('cess') };

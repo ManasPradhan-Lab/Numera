@@ -1261,7 +1261,22 @@
    "name": "GSTR-1 and GSTR-1A",
    "desc": "Prepare, check and file outward returns",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher",
+     "voucher_item",
+     "setting_default"
+    ],
+    "api": [
+     "GET /api/gst/gstr1"
+    ],
+    "screen": [
+     "gstr1"
+    ],
+    "tests": [
+     "gst.gstr1"
+    ]
+   }
   },
   {
    "id": "GST-02",
