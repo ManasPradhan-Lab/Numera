@@ -12,6 +12,9 @@ const isDate = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v
 const SEE = ['owner', 'accountant', 'ca_reviewer', 'viewer'];
 const OUT = ['cgst_out', 'sgst_out', 'igst_out', 'cess_out'], IN = ['cgst_in', 'sgst_in', 'igst_in', 'cess_in'];
 export const RETURN_WORDS = /\b(RETURN(ED)?|RTN|BOUNCE[D]?|DISHONOU?R(ED)?|INSUFF(ICIENT)?)\b/i;
+// BUG-27: a bounce brings a charges line too, and "return" also appears in refunds and tax-return fees: count only the bounce itself.
+const NOT_A_BOUNCE = /\b(CHGS?|CHARGES?|FEES?|GST|COMM(ISSION)?|PENALTY)\b|\b(INCOME\s+TAX|TAX|GST|IT|ITR)\s+RETURNS?\b|\bRETURN\s+OF\b|\bITR\b/i;
+export const isChequeReturn = (text: string) => RETURN_WORDS.test(text) && !NOT_A_BOUNCE.test(text);
 
 /** The 12 months ending with the month of a date. */
 export function last12(to: string) {
@@ -84,7 +87,7 @@ export function registerLoanPack(app: FastifyInstance, db: pg.Pool) {
       const st = (await db.query(`select description, ref, withdrawal::float w, deposit::float d, to_char(txn_date,'YYYY-MM') m from bank_statement_line where company_id = $1 and ledger_id = $2 and txn_date between $3 and $4`, [c, b.id, from12, to])).rows;
       let bal = before; const mrows = months.map(({ month }) => {
         const x = mv.find((r: any) => r.m === month) || { cr_in: 0, dr_out: 0, n: 0 }; const open = bal; bal = r2(bal + x.cr_in - x.dr_out);
-        return { month, opening: r2(open), credits: r2(x.cr_in), debits: r2(x.dr_out), closing: bal, entries: x.n, returns: st.filter((s: any) => s.m === month && RETURN_WORDS.test(`${s.description} ${s.ref || ''}`)).length };
+        return { month, opening: r2(open), credits: r2(x.cr_in), debits: r2(x.dr_out), closing: bal, entries: x.n, returns: st.filter((s: any) => s.m === month && isChequeReturn(`${s.description} ${s.ref || ''}`)).length };
       });
       const closings = mrows.map(r => r.closing);
       bankOut.push({ id: b.id, name: b.name, account: b.bank?.acno ? '…' + String(b.bank.acno).slice(-4) : null, months: mrows,
