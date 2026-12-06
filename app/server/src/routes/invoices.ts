@@ -2,7 +2,8 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
-import { saveVoucher, voucherType } from './vouchers.ts';
+import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
+import { checkNegative } from './stock.ts';
 import { itemRate } from './items.ts';
 import { inWords } from '../lib/words.ts';
 import { checkLinks, creditCheck, revalueReceipt } from './orders.ts';
@@ -100,12 +101,25 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
 
   app.post('/api/invoices/preview', h(async (req) => { const r = await computeInvoice(db, companyOf(req), kindOf(req.body?.kind), req.body); return { lines: r.lines, doc: r.doc }; }));
 
-  app.post('/api/invoices', h(async (req) => {
+  /** Save a new invoice or bill, or redo a saved one (books, items and stock together). */
+  const write = async (req: any, oldId: string | null) => {
     mustEdit(req); const c = companyOf(req); const kind = kindOf(req.body?.kind);
     const b = { ...(req.body || {}) }; b.lines = (Array.isArray(b.lines) ? b.lines : []).filter((l: any) => l && l.item_id);
     const cl = await db.connect();
     try {
       await cl.query('begin');
+      let old: any = null, oldGrn: string[] = [];
+      if (oldId) {
+        old = (await cl.query(`select v.*, to_char(v.date,'YYYY-MM-DD') d, vt.base_type from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.id = $1 and v.company_id = $2 and v.doc is not null for update`, [oldId, c])).rows[0];
+        if (!old || !['sales', 'purchase'].includes(old.base_type)) throw new Bad('No such invoice or bill', 404);
+        if (old.base_type !== kind) throw new Bad('An invoice cannot be changed into a bill or the other way round', 409);
+        if (old.status !== 'posted') throw new Bad(`${old.number} is ${old.status} and cannot be changed`, 409);
+        const ret = (await cl.query(`select number from voucher where company_id = $1 and doc->'against'->>'id' = $2 and status = 'posted' limit 1`, [c, String(old.id)])).rows[0];
+        if (ret) throw new Bad(`${old.number} has a return (${ret.number}); cancel the return first or issue a credit/debit note`, 409);
+        oldGrn = (await cl.query(`select distinct vi.from_doc_id id from voucher_item vi join trade_doc d on d.id = vi.from_doc_id where vi.voucher_id = $1 and d.kind = 'goods_receipt'`, [old.id])).rows.map((x: any) => x.id);
+        await cl.query('delete from stock_move where voucher_id = $1', [old.id]);
+        await cl.query('delete from voucher_item where voucher_id = $1', [old.id]);
+      }
       // Lines pulled from an order, challan or GRN keep its unit and godown.
       for (const l of b.lines) if (l.from_doc_id) {
         const s = (await cl.query('select uqc, godown_id from trade_doc_line where doc_id = $1 and line_no = $2', [l.from_doc_id, Number(l.from_line_no)])).rows[0];
@@ -113,16 +127,26 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       }
       const r = await computeInvoice(cl, c, kind, b);
       const links = await checkLinks(cl, c, kind, r.party.id, b.lines);
-      const warning = kind === 'sales' ? await creditCheck(cl, c, req, r.party.id,
-        r.totals.total - links.reduce((a: number, k: any, i: number) => a + (k?.doc.kind === 'delivery_challan' ? r.lines[i].taxable + r.lines[i].cgst + r.lines[i].sgst + r.lines[i].igst + r.lines[i].cess : 0), 0), !!b.allow_over_limit) : null;
+      const fromChallans = links.reduce((a: number, k: any, i: number) => a + (k?.doc.kind === 'delivery_challan' ? r.lines[i].taxable + r.lines[i].cgst + r.lines[i].sgst + r.lines[i].igst + r.lines[i].cess : 0), 0);
+      const already = old && old.party_ledger_id === r.party.id ? Number(old.doc?.totals?.total || 0) : 0;
+      const warning = kind === 'sales' ? await creditCheck(cl, c, req, r.party.id, r.totals.total - fromChallans - already, !!b.allow_over_limit) : null;
       if (kind === 'purchase') {
         const dupe = (await cl.query(`select v.number from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.party_ledger_id = $2 and lower(v.ref_no) = lower($3)
-          and vt.base_type = 'purchase' and v.status <> 'cancelled' and v.date between (select starts_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on) and (select ends_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on)`, [c, r.party.id, str(b.ref_no, 40), b.date])).rows[0];
+          and vt.base_type = 'purchase' and v.status <> 'cancelled' and v.id is distinct from $5 and v.date between (select starts_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on) and (select ends_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on)`, [c, r.party.id, str(b.ref_no, 40), b.date, old?.id ?? null])).rows[0];
         if (dupe) throw new Bad(`Bill ${b.ref_no} of ${r.party.name} is already entered (${dupe.number})`, 409);
       }
       const t = await voucherType(cl, c, kind);
-      const v = await saveVoucher(cl, req, c, t, { date: b.date, branch_id: b.branch_id || null, ref_no: kind === 'purchase' ? b.ref_no : (b.ref_no || null), ref_date: b.ref_date, narration: b.narration, status: 'posted', lines: r.acc }, null);
+      // A changed invoice keeps its number; if receipts or payments were already set against it, the new total must still cover them.
+      const v = await saveVoucher(cl, req, c, t, { date: b.date, branch_id: b.branch_id || null, ref_no: kind === 'purchase' ? b.ref_no : (b.ref_no || null), ref_date: b.ref_date, narration: b.narration, status: 'posted', lines: r.acc }, old);
       await cl.query('update voucher set place_of_supply = $2, doc = $3, party_ledger_id = $4 where id = $1', [v.id, r.doc.pos, JSON.stringify(r.doc), r.party.id]);
+      if (old) {
+        const billName = kind === 'sales' ? old.number : str(b.ref_no, 40);
+        const p = (await pendingBills(cl, r.party.id)).find(x => x.bill_name === billName);
+        if (p && (kind === 'sales' ? p.pending < -0.004 : p.pending > 0.004)) throw new Bad(`More has already been ${kind === 'sales' ? 'received' : 'paid'} against ${old.number} than the new total; adjust that entry first`, 409);
+        if (old.party_ledger_id !== r.party.id && (await cl.query(`select 1 from bill_ref br join voucher_line vl on vl.id = br.voucher_line_id join voucher v on v.id = vl.voucher_id
+            where vl.ledger_id = $1 and br.ref_type = 'against' and br.bill_name = $2 and v.status = 'posted' and v.id <> $3 limit 1`, [old.party_ledger_id, kind === 'sales' ? old.number : old.ref_no, old.id])).rowCount)
+          throw new Bad(`${old.number} is already settled in part; the party cannot be changed`, 409);
+      }
       for (const l of r.lines) {
         const ln = links[l.line_no - 1];
         await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no)
@@ -131,11 +155,29 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
         if (l.godown && !['delivery_challan', 'goods_receipt'].includes(ln?.doc.kind)) await cl.query(`insert into stock_move (company_id, voucher_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
           [c, v.id, l.line_no, l.item.id, l.godown, b.date, kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), kind === 'sales' ? null : l.taxable, kind === 'sales' ? 'sale' : 'purchase']);
       }
-      for (const g of new Set(links.filter((k: any) => k?.doc.kind === 'goods_receipt').map((k: any) => k.doc.id as string))) await revalueReceipt(cl, g);
-      await audit(cl, req, 'voucher', v.id, 'insert', null, { invoice: kind, number: v.number, total: r.totals.total });
+      for (const g of new Set([...oldGrn, ...links.filter((k: any) => k?.doc.kind === 'goods_receipt').map((k: any) => k.doc.id as string)])) await revalueReceipt(cl, g);
+      // Stock may not go below nil (unless the company allows it), from the earlier of the old and new dates.
+      const touched = r.lines.filter((l: any) => l.godown).map((l: any) => ({ item_id: l.item.id, godown_id: l.godown }));
+      if (old) touched.push(...(await cl.query(`select distinct item_id, godown_id from stock_move where voucher_id = $1`, [old.id])).rows);
+      await checkNegative(cl, c, touched, old && old.d < b.date ? old.d : b.date);
+      if (old) await audit(cl, req, 'voucher', v.id, 'update', { number: old.number, date: old.d, total: old.doc?.totals?.total, party: old.party_ledger_id }, { number: v.number, date: b.date, total: r.totals.total, party: r.party.id });
+      else await audit(cl, req, 'voucher', v.id, 'insert', null, { invoice: kind, number: v.number, total: r.totals.total });
       await cl.query('commit');
       return { id: v.id, number: v.number, total: r.totals.total, warning };
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
+  };
+  app.post('/api/invoices', h(async (req) => write(req, null)));
+  app.put('/api/invoices/:id', h(async (req) => write(req, req.params.id)));
+
+  /** The invoice as entered, for changing it on SI01/PI01. */
+  app.get('/api/invoices/:id/edit', h(async (req) => {
+    const c = companyOf(req);
+    const v = (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, v.status, v.ref_no, to_char(v.ref_date,'YYYY-MM-DD') ref_date, v.narration, v.place_of_supply, v.branch_id, v.doc, p.name party, v.party_ledger_id party_id, vt.base_type kind
+      from voucher v join voucher_type vt on vt.id = v.voucher_type_id join ledger p on p.id = v.party_ledger_id where v.id = $1 and v.company_id = $2 and v.doc is not null and vt.base_type in ('sales','purchase')`, [req.params.id, c])).rows[0];
+    if (!v) throw new Bad('No such invoice', 404);
+    v.lines = (await db.query(`select vi.line_no, vi.item_id, i.name item, vi.qty::float qty, vi.uqc, vi.rate::float rate, vi.discount_pct::float discount_pct, vi.godown_id, vi.from_doc_id, vi.from_line_no, d.number from_number
+      from voucher_item vi join item i on i.id = vi.item_id left join trade_doc d on d.id = vi.from_doc_id where vi.voucher_id = $1 order by vi.line_no`, [v.id])).rows;
+    return v;
   }));
 
   app.get('/api/invoices', h(async (req) => {

@@ -4,6 +4,7 @@ import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
 import { inWords } from '../lib/words.ts';
+import { checkNegative } from './stock.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -83,6 +84,7 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
         if (s.godown_id && !s.is_service) await cl.query(`insert into stock_move (company_id, voucher_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,null,$8)`,
           [c, v.id, s.line_no, s.item_id, s.godown_id, b.date, S ? r3(l.qty * s.factor) : -r3(l.qty * s.factor), S ? 'sales_return' : 'purchase_return']);
       }
+      if (!S) await checkNegative(cl, c, lines.filter(l => l.src.godown_id && !l.src.is_service).map(l => ({ item_id: l.src.item_id, godown_id: l.src.godown_id })), b.date);
       await audit(cl, req, 'voucher', v.id, 'insert', null, { return_of: o.number, total });
       await cl.query('commit');
       return { id: v.id, number: v.number, total, against: o.number };

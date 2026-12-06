@@ -15,5 +15,12 @@ _Written from the rules as built and tested, 6 Dec 2026. For review by the CA pa
 ## Screens
 SI01 Sales Invoice, IP01 Invoice Print.
 
+## Changing a saved invoice or bill
+- "Change" on the printed invoice opens it on SI01/PI01. The number stays; books, bill, items and stock are redone together, and the audit trail keeps the old and new totals.
+- Refused when: the invoice is cancelled; it has a sales or purchase return (use a credit or debit note); more has been received or paid against it than the new total; the party is changed after part settlement; the date is in a locked period.
+
+## Stock check
+- An invoice, challan, purchase return, transfer or cancellation that would take an item below nil in a godown on any later date is refused (setting "Allow negative stock", off by default).
+
 ## Not yet
-Editing a saved invoice; e-invoice IRN and QR (Stage 3); e-way bill; credit notes against an invoice (SAL-04); foreign-currency invoices.
+e-invoice IRN and QR (Stage 3); e-way bill; foreign-currency invoices.

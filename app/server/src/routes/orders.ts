@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { computeInvoice } from './invoices.ts';
+import { checkNegative } from './stock.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -184,6 +185,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
             [c, d.id, l.line_no, l.item.id, l.godown, b.date, kind === 'delivery_challan' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), kind === 'goods_receipt' ? l.taxable : null,
               kind === 'delivery_challan' ? 'challan_out' : 'goods_receipt']);
       }
+      if (kind === 'delivery_challan') await checkNegative(cl, c, r.lines.filter((l: any) => l.godown).map((l: any) => ({ item_id: l.item.id, godown_id: l.godown })), b.date);
       await audit(cl, req, 'trade_doc', d.id, 'insert', null, { kind, number, total: r.totals.total, approval });
       await cl.query('commit');
       return { id: d.id, number, total: r.totals.total, approval, warning: warn };
@@ -219,7 +221,9 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
     try {
       await cl.query('begin');
       await cl.query(`update trade_doc set status = 'cancelled', cancel_reason = $2 where id = $1`, [d.id, reason]);
+      const ins = (await cl.query('select distinct item_id, godown_id from stock_move where trade_doc_id = $1 and qty > 0', [d.id])).rows;
       await cl.query('delete from stock_move where trade_doc_id = $1', [d.id]);
+      await checkNegative(cl, c, ins, d.date);
       await audit(cl, req, 'trade_doc', d.id, 'cancel', { status: d.status }, { status: 'cancelled', reason });
       await cl.query('commit');
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }

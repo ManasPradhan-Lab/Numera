@@ -1,15 +1,19 @@
 {
- "task": "Stage 2: Orders, challans and goods receipts",
+ "task": "Stage 2: Stock transfer, negative stock, changing invoices",
  "stage": "S2",
- "startedAt": "2026-12-06T07:20:00Z",
- "updatedAt": "2026-12-06T08:10:00Z",
+ "startedAt": "2026-12-06T08:10:00Z",
+ "updatedAt": "2026-12-06T08:45:00Z",
  "steps": [
   {
-   "text": "Quotation, sales order, delivery challan, purchase order with approval, goods receipt note",
+   "text": "Stock transfer between godowns (ST02)",
    "state": "done"
   },
   {
-   "text": "Invoice and bill made from them; credit limit check; 79 of 79 tests",
+   "text": "Negative stock check everywhere stock goes out",
+   "state": "done"
+  },
+  {
+   "text": "Changing a saved invoice or bill; 82 of 82 tests",
    "state": "done"
   },
   {
@@ -17,7 +21,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: stock transfer between godowns, negative stock check, editing invoices",
+   "text": "Next: physical stock count and adjustment (INV-10), reorder levels (INV-07), price lists (SAL-06)",
    "state": "todo"
   }
  ]

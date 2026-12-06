@@ -12,6 +12,8 @@ type L = PL;
 const blank = (): L => ({ item: '', qty: '', uqc: '', rate: '', disc: '', godown: '' });
 const PRINT_KEY = 'nm_invoice';
 export const openInvoicePrint = (id: string, go: Ctx['go']) => { sessionStorage.setItem(PRINT_KEY, id); go('IP01'); };
+const EDIT_KEY = 'nm_invoice_edit';
+export const changeInvoice = (id: string, kind: string, go: Ctx['go']) => { sessionStorage.setItem(EDIT_KEY, id); go(kind === 'purchase' ? 'PI01' : 'SI01'); };
 
 export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purchase' }) {
   const S = kind === 'sales'; const title = S ? 'Sales Invoice' : 'Purchase Bill';
@@ -23,6 +25,13 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '', over: false });
   const [lines, setLines] = useState<L[]>([blank(), blank()]);
   const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
+  const [editing, setEditing] = useState<{ id: string; number: string } | null>(null);
+  // Opened with "Change" from the printed invoice: load it as entered.
+  useEffect(() => { const id = sessionStorage.getItem(EDIT_KEY); if (!id) return; sessionStorage.removeItem(EDIT_KEY);
+    send('GET', `/api/invoices/${id}/edit`).then((v: any) => { if (v.kind !== kind) return; setEditing({ id: v.id, number: v.number });
+      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false });
+      setLines([...v.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '',
+        from_doc_id: l.from_doc_id || undefined, from_line_no: l.from_line_no || undefined, from: l.from_number || undefined })), blank()]); }).catch((e: any) => setErr(e.message)); }, []);
   const parties = useMemo(() => (ledgers || []).filter(l => l.is_active && ['Sundry Debtors', 'Sundry Creditors', 'Cash-in-Hand', 'Bank Accounts'].includes(l.group_name)), [ledgers]);
   const P = parties.find(p => p.name.toLowerCase() === h.party.trim().toLowerCase());
   const itemBy = (n: string) => items?.find(i => i.name.toLowerCase() === n.trim().toLowerCase());
@@ -39,7 +48,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     if (p.item !== undefined) { const it = itemBy(p.item); if (it) { n[i].uqc = it.uqc; if (!n[i].rate) n[i].rate = String((S ? it.sale_rate : it.purchase_rate) ?? ''); if (!n[i].qty) n[i].qty = '1'; } }
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const save = async (print: boolean) => {
-    try { const r = await send('POST', '/api/invoices', body()); toast(`${r.number} saved · ₹${f2(r.total)}${r.warning ? ' · ' + r.warning : ''}`); reload();
+    try { const r = await send(editing ? 'PUT' : 'POST', editing ? '/api/invoices/' + editing.id : '/api/invoices', body()); toast(`${r.number} ${editing ? 'changed' : 'saved'} · ₹${f2(r.total)}${r.warning ? ' · ' + r.warning : ''}`); reload(); setEditing(null);
       setLines([blank(), blank()]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false }); setPv(null); setErr('');
       if (print) openInvoicePrint(r.id, go); } catch (e: any) { setErr(e.message); }
   };
@@ -47,7 +56,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const t = pv?.doc.totals; const exportParty = P && ['sez', 'overseas'].includes(P.gst_treatment);
   return <div>
     <div className="path">{S ? 'Sales' : 'Purchase'} › Documents › <b>{title}</b></div>
-    <div className="ph"><div><h1>{title}</h1><p>{S ? 'Items with GST: CGST and SGST within the state, IGST to other states. Saving posts to the books, opens the bill and reduces stock.' : 'Supplier bill with items and input GST. Saving posts to the books, opens the bill and adds stock at cost.'}</p></div></div>
+    <div className="ph"><div><h1>{editing ? `Change ${title} ${editing.number}` : title}</h1><p>{S ? 'Items with GST: CGST and SGST within the state, IGST to other states. Saving posts to the books, opens the bill and reduces stock.' : 'Supplier bill with items and input GST. Saving posts to the books, opens the bill and adds stock at cost.'}</p></div></div>
     <div className="ent">
       <div className="col view">
         <div className="cd"><h2>{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.kind === 'bill_of_supply' ? 'Bill of supply' : pv.doc.kind === 'export_invoice' ? 'Export invoice' : 'Tax invoice'} · {pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
@@ -61,13 +70,15 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <label className="fld"><span>Due Date</span><input className="in" type="date" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
           </div></div>
-        <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} />
+        {editing ? <div className="cd"><div className="foot"><span className="pill warn">Changing {editing.number}: the number stays; books, bill and stock are redone when you save</span><span className="r"></span>
+          <button className="btn" onClick={() => { setEditing(null); setLines([blank(), blank()]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false }); }}>Stop Changing</button></div></div>
+          : <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} />}
         <div className="cd"><h2>Items</h2>
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.item.id === it?.id && x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length);
               return <tr key={i}><td>{i + 1}</td>
                 <td className="lg"><input className="in" list="nm-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id} aria-label={`Item, line ${i + 1}`} />
-                  <small>{l.from ? `From ${l.from} · ${l.left} pending · ` : ''}{it ? `${it.hsn ? (it.is_service ? 'SAC ' : 'HSN ') + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
+                  <small>{l.from ? `From ${l.from}${l.left != null ? ' · ' + l.left + ' pending' : ''} · ` : ''}{it ? `${it.hsn ? (it.is_service ? 'SAC ' : 'HSN ') + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
                   {it && !it.is_service && godowns && godowns.length > 1 && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label={`Quantity, line ${i + 1}`} /></td>
                 <td><select className="in" style={{ minWidth: 76 }} value={l.uqc} onChange={e => setLine(i, { uqc: e.target.value })} disabled={!it}>{it?.units.map((u: any) => <option key={u.uqc} value={u.uqc}>{u.uqc}</option>)}</select></td>
@@ -108,7 +119,7 @@ export function InvoicePrint({ go }: Ctx) {
   return <>
     <div className="path no-print">{S ? 'Sales' : 'Purchase'} › <b>{v.number}</b></div>
     <div className="ph no-print"><div><h1>{head} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
-      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button><button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
+      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
     <div className="inv">
       <div className="inv-h"><div><b className="inv-co">{from.trade || from.name}</b>{from.gstin && <div>GSTIN {from.gstin}</div>}<div>State code {from.state}</div></div>
         <div className="inv-t"><b>{head}</b><div>No. <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>Date {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>

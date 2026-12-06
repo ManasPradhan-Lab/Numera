@@ -17,14 +17,16 @@ export type StockRow = { item_id: string; name: string; code: string | null; uqc
 export async function stockValuation(db: pg.Pool | pg.PoolClient, c: string, asOn: string, godown: string | null = null): Promise<StockRow[]> {
   const items = (await db.query(`select id, name, code, uqc, valuation_method method, reorder_level::float reorder, purchase_rate::float prate from item where company_id = $1 and not is_service order by name`, [c])).rows;
   if (!items.length) return [];
-  const moves = (await db.query(`select m.item_id, m.godown_id, to_char(m.date,'YYYY-MM-DD') date, m.qty::float qty, m.value::float value from stock_move m
+  const moves = (await db.query(`select m.item_id, m.godown_id, to_char(m.date,'YYYY-MM-DD') date, m.qty::float qty, m.value::float value, m.kind from stock_move m
       where m.company_id = $1 and m.date <= $2 and ${LIVE} order by m.date, m.created_at`, [c, asOn])).rows;
   const by = new Map<string, any[]>(); for (const m of moves) { if (!by.has(m.item_id)) by.set(m.item_id, []); by.get(m.item_id)!.push(m); }
   const out: StockRow[] = [];
   for (const it of items) {
     const ms = by.get(it.id) || [];
     const ins = ms.filter(m => m.qty > 0 && m.value != null);
-    const inQty = r3(ms.filter(m => m.qty > 0).reduce((a, m) => a + m.qty, 0)), outQty = r3(-ms.filter(m => m.qty < 0).reduce((a, m) => a + m.qty, 0));
+    // Company-wide, a transfer between godowns is neither in nor out; for one godown it is.
+    const mv = godown ? ms.filter(m => m.godown_id === godown) : ms.filter(m => m.kind !== 'transfer');
+    const inQty = r3(mv.filter(m => m.qty > 0).reduce((a, m) => a + m.qty, 0)), outQty = r3(-mv.filter(m => m.qty < 0).reduce((a, m) => a + m.qty, 0));
     const all = r3(ms.reduce((a, m) => a + m.qty, 0));
     const qty = godown ? r3(ms.filter(m => m.godown_id === godown).reduce((a, m) => a + m.qty, 0)) : all;
     let rate = 0;
@@ -41,6 +43,24 @@ export async function stockValuation(db: pg.Pool | pg.PoolClient, c: string, asO
     out.push({ item_id: it.id, name: it.name, code: it.code, uqc: it.uqc, method: it.method, qty, value: qty > 0 ? r2(qty * rate) : 0, rate: Math.round(rate * 10000) / 10000, inQty, outQty, reorder: it.reorder });
   }
   return out;
+}
+
+/** Refuse an entry that takes an item below nil in a godown on any date from `from` onwards, unless the company allows negative stock. */
+export async function checkNegative(db: pg.Pool | pg.PoolClient, c: string, pairs: { item_id: string; godown_id: string }[], from: string) {
+  if (!pairs.length) return;
+  const allow = (await db.query(`select coalesce((select value from company_setting where company_id = $1 and key = 'inv.allow_negative_stock'), (select value from setting_default where key = 'inv.allow_negative_stock'), 'false'::jsonb) v`, [c])).rows[0].v;
+  if (allow === true || allow === 'true') return;
+  const seen = new Set<string>();
+  for (const p of pairs) {
+    const k = p.item_id + p.godown_id; if (seen.has(k)) continue; seen.add(k);
+    const low = (await db.query(`select to_char(x.date,'YYYY-MM-DD') date, x.bal::float bal from (
+        select m.date, sum(m.qty) over (order by m.date, (m.qty < 0), m.created_at rows unbounded preceding) bal from stock_move m where m.item_id = $1 and m.godown_id = $2 and ${LIVE}) x
+      where x.date >= $3 and x.bal < -0.0005 order by x.date limit 1`, [p.item_id, p.godown_id, from])).rows[0];
+    if (low) {
+      const n = (await db.query('select i.name, i.uqc, g.name godown from item i, godown g where i.id = $1 and g.id = $2', [p.item_id, p.godown_id])).rows[0];
+      throw new Bad(`Not enough ${n.name} in ${n.godown}: stock would be ${low.bal} ${n.uqc} on ${low.date.split('-').reverse().join('-')}. Enter the purchase or transfer first, or allow negative stock in Company Settings`, 409);
+    }
+  }
 }
 
 export function registerStock(app: FastifyInstance, db: pg.Pool) {
@@ -82,12 +102,73 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     const it = (await db.query('select id, name, uqc from item where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
     if (!it) throw new Bad('No such item', 404);
     const opening = +(await db.query(`select coalesce(sum(m.qty),0) q from stock_move m where m.item_id = $1 and (m.date < $2 or (m.kind = 'opening' and m.date = $2)) and ${LIVE}`, [it.id, from])).rows[0].q;
-    const rows = (await db.query(`select to_char(m.date,'YYYY-MM-DD') date, m.kind, m.qty::float qty, m.value::float value, g.name godown, v.id voucher_id, coalesce(v.number, td.number) number, coalesce(vt.base_type, td.kind) base_type, coalesce(p.name, tp.name) party, td.id trade_doc_id
+    const rows = (await db.query(`select to_char(m.date,'YYYY-MM-DD') date, m.kind, m.qty::float qty, m.value::float value, g.name godown, v.id voucher_id, coalesce(v.number, td.number, sd.number) number, coalesce(vt.base_type, td.kind, case when sd.id is not null then 'transfer' end) base_type, coalesce(p.name, tp.name) party, td.id trade_doc_id
       from stock_move m join godown g on g.id = m.godown_id left join voucher v on v.id = m.voucher_id left join voucher_type vt on vt.id = v.voucher_type_id left join ledger p on p.id = v.party_ledger_id
-      left join trade_doc td on td.id = m.trade_doc_id left join ledger tp on tp.id = td.party_ledger_id
+      left join trade_doc td on td.id = m.trade_doc_id left join ledger tp on tp.id = td.party_ledger_id left join stock_doc sd on sd.id = m.stock_doc_id
       where m.item_id = $1 and m.date between $2 and $3 and m.kind <> 'opening' and ${LIVE} order by m.date, m.created_at`, [it.id, from, to])).rows;
     let q = opening; for (const r of rows) { q = r3(q + r.qty); r.balance = q; }
     const val = (await stockValuation(db, c, to)).find(x => x.item_id === it.id);
     return { item: it, from, to, opening: r3(opening), rows, closing: q, rate: val?.rate ?? 0, value: val?.value ?? 0 };
+  }));
+
+  // ST02 Stock transfer between godowns.
+  app.get('/api/stock/transfers', h(async (req) => (await db.query(`select d.id, d.number, to_char(d.date,'YYYY-MM-DD') date, d.status, f.name from_godown, t.name to_godown, d.narration, d.lines, d.cancel_reason
+    from stock_doc d join godown f on f.id = d.from_godown_id join godown t on t.id = d.to_godown_id where d.company_id = $1 order by d.date desc, d.number desc limit 300`, [companyOf(req)])).rows));
+
+  app.post('/api/stock/transfers', h(async (req) => {
+    mustEdit(req, 'inv'); const c = companyOf(req); const b = req.body || {};
+    if (!isDate(b.date)) throw new Bad('Enter the date');
+    const g = async (id: unknown, what: string) => { const r = (await db.query('select id, name from godown where id = $1 and company_id = $2', [id, c])).rows[0]; if (!r) throw new Bad('Choose the godown ' + what); return r; };
+    const from = await g(b.from_godown_id, 'goods go from'), to = await g(b.to_godown_id, 'goods go to');
+    if (from.id === to.id) throw new Bad('From and to godowns are the same');
+    const raw = (Array.isArray(b.lines) ? b.lines : []).filter((l: any) => l && l.item_id);
+    if (!raw.length) throw new Bad('Add at least one item');
+    const cl = await db.connect();
+    try {
+      await cl.query('begin');
+      const fy = (await cl.query(`select to_char(starts_on,'YY') || '-' || to_char(ends_on,'YY') tag from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, b.date])).rows[0];
+      if (!fy) throw new Bad('The date is outside every financial year of this company');
+      await cl.query('select pg_advisory_xact_lock(hashtext($1))', [c + 'transfer']);
+      const pre = `ST/${fy.tag}/`;
+      const n = +(await cl.query(`select coalesce(max(substring(number from '([0-9]+)$')::int), 0) n from stock_doc where company_id = $1 and number like $2`, [c, pre + '%'])).rows[0].n;
+      const number = pre + String(n + 1).padStart(4, '0');
+      const lines: any[] = [];
+      for (const [i, l] of raw.entries()) {
+        const it = (await cl.query('select id, name, uqc, is_service from item where id = $1 and company_id = $2', [l.item_id, c])).rows[0];
+        if (!it || it.is_service) throw new Bad(`Line ${i + 1}: choose a stock item`);
+        const qty = Number(l.qty); if (!(qty > 0)) throw new Bad(`Line ${i + 1}: enter the quantity of ${it.name}`);
+        const uqc = String(l.uqc || it.uqc).toUpperCase();
+        const factor = uqc === it.uqc ? 1 : (await cl.query('select factor::float f from item_unit where item_id = $1 and uqc = $2', [it.id, uqc])).rows[0]?.f;
+        if (!factor) throw new Bad(`Line ${i + 1}: ${it.name} has no unit ${uqc}`);
+        lines.push({ line_no: i + 1, item_id: it.id, item: it.name, qty: r3(qty), uqc, factor });
+      }
+      const d = (await cl.query(`insert into stock_doc (company_id, number, date, from_godown_id, to_godown_id, lines, narration, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
+        [c, number, b.date, from.id, to.id, JSON.stringify(lines), String(b.narration || '').slice(0, 300) || null, req.user.id])).rows[0];
+      for (const l of lines) for (const [gd, sign] of [[from.id, -1], [to.id, 1]] as const)
+        await cl.query(`insert into stock_move (company_id, stock_doc_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,null,'transfer')`, [c, d.id, l.line_no, l.item_id, gd, b.date, sign * r3(l.qty * l.factor)]);
+      await checkNegative(cl, c, lines.map(l => ({ item_id: l.item_id, godown_id: from.id })), b.date);
+      await audit(cl, req, 'stock_doc', d.id, 'insert', null, { number, from: from.name, to: to.name, lines: lines.length });
+      await cl.query('commit');
+      return { id: d.id, number };
+    } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
+  }));
+
+  app.post('/api/stock/transfers/:id/cancel', h(async (req) => {
+    mustEdit(req, 'inv'); const c = companyOf(req);
+    const d = (await db.query(`select id, number, status, to_char(date,'YYYY-MM-DD') date, to_godown_id from stock_doc where id = $1 and company_id = $2`, [req.params.id, c])).rows[0];
+    if (!d) throw new Bad('No such transfer', 404);
+    if (d.status === 'cancelled') throw new Bad('Already cancelled', 409);
+    const reason = String(req.body?.reason || '').trim().slice(0, 300); if (!reason) throw new Bad('Give a reason for cancelling');
+    const cl = await db.connect();
+    try {
+      await cl.query('begin');
+      const ins = (await cl.query('select distinct item_id, godown_id from stock_move where stock_doc_id = $1 and qty > 0', [d.id])).rows;
+      await cl.query(`update stock_doc set status = 'cancelled', cancel_reason = $2 where id = $1`, [d.id, reason]);
+      await cl.query('delete from stock_move where stock_doc_id = $1', [d.id]);
+      await checkNegative(cl, c, ins, d.date);
+      await audit(cl, req, 'stock_doc', d.id, 'cancel', { status: 'posted' }, { status: 'cancelled', reason });
+      await cl.query('commit');
+    } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
+    return { ok: true };
   }));
 }

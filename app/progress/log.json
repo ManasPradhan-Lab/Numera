@@ -168,5 +168,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Quotation (QT01), Sales Order (SO01), Delivery Challan (DC01), Purchase Order with owner approval above a limit (PO01), Goods Receipt Note (GR02) and a document view/print (OV01). Each document pulls pending lines from the one before (quotation → order → challan → invoice; order → GRN → bill) with pending quantity tracked per line; challans and GRNs move stock and the invoice/bill does not move it again; GRN stock is revalued to the bill rate. Customer credit limit checked on challans and invoices (block, warn or off; owner can override). Rule notes SAL-01, SAL-02, SAL-08, PUR-01, PUR-02 for the CA panel. 3 new tests: 79 of 79 pass; all 52 screens open; books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Stock Transfer between godowns (ST02): no accounting entry, total stock and value unchanged, refused if the source godown would go below nil. Negative stock check on invoices, challans, purchase returns, transfers and cancellations (setting 'Allow negative stock', off by default), looking at every later date too. Changing a saved invoice or bill ('Change' on the print): same number, books, bill and stock redone; refused after a return or when receipts exceed the new total. Cancelling an invoice that has a return is refused. 3 new tests: 82 of 82 pass."
  }
 ]

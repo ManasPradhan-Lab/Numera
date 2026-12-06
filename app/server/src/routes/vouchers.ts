@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, num, h } from './common.ts';
 import { revalueReceipt } from './orders.ts';
+import { checkNegative } from './stock.ts';
 
 type Bill = { ref_type: string; bill_name: string; due_date?: string | null; amount: number; fx_amount?: number | null };
 type Fx = { currency: string; amount: number; rate: number };
@@ -290,10 +291,17 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req); const old = await own(c, req.params.id);
     if (old.status === 'cancelled') throw new Bad('Already cancelled', 409);
     const reason = str(req.body?.reason, 300); if (!reason) throw new Bad('Give a reason for cancelling');
-    await db.query(`update voucher set status = 'cancelled', narration = trim(coalesce(narration,'') || ' [Cancelled: ' || $2 || ']'), updated_at = now() where id = $1`, [old.id, reason]);
-    await audit(db, req, 'voucher', old.id, 'cancel', { status: old.status }, { status: 'cancelled', reason });
-    // A cancelled bill made from a GRN: the received goods go back to the order rate.
-    for (const g of (await db.query(`select distinct vi.from_doc_id id from voucher_item vi join trade_doc d on d.id = vi.from_doc_id where vi.voucher_id = $1 and d.kind = 'goods_receipt'`, [old.id])).rows) await revalueReceipt(db, g.id);
+    const ret = (await db.query(`select number from voucher where company_id = $1 and doc->'against'->>'id' = $2 and status = 'posted' limit 1`, [c, String(old.id)])).rows[0];
+    if (ret) throw new Bad(`${old.number} has a return (${ret.number}); cancel the return first`, 409);
+    await tx(async cl => {
+      await cl.query(`update voucher set status = 'cancelled', narration = trim(coalesce(narration,'') || ' [Cancelled: ' || $2 || ']'), updated_at = now() where id = $1`, [old.id, reason]);
+      await audit(cl, req, 'voucher', old.id, 'cancel', { status: old.status }, { status: 'cancelled', reason });
+      // A cancelled bill made from a GRN: the received goods go back to the order rate.
+      for (const g of (await cl.query(`select distinct vi.from_doc_id id from voucher_item vi join trade_doc d on d.id = vi.from_doc_id where vi.voucher_id = $1 and d.kind = 'goods_receipt'`, [old.id])).rows) await revalueReceipt(cl, g.id);
+      // Cancelling a purchase or a sales return takes goods out again: stock may not go below nil.
+      const ins = (await cl.query(`select distinct item_id, godown_id, to_char(min(date) over (),'YYYY-MM-DD') d from stock_move where voucher_id = $1 and qty > 0`, [old.id])).rows;
+      if (ins.length) await checkNegative(cl, c, ins, ins[0].d);
+    });
     return full(c, old.id);
   }));
 

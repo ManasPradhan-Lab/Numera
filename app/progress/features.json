@@ -564,13 +564,16 @@
      "voucher_item"
     ],
     "api": [
+     "GET /api/invoices/:id",
      "POST /api/invoices",
-     "GET /api/invoices/:id"
+     "PUT /api/invoices/:id"
     ],
     "screen": [
      "invoice"
     ],
     "tests": [
+     "inv.edit",
+     "inv.negative",
      "inv.sales"
     ]
    }
@@ -881,6 +884,9 @@
     ],
     "screen": [
      "items"
+    ],
+    "tests": [
+     "inv.transfer"
     ]
    }
   },
@@ -922,7 +928,22 @@
    "name": "Stock transfer",
    "desc": "Move stock between godowns and branches, with e-way bill",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "stock_doc",
+     "stock_move"
+    ],
+    "api": [
+     "POST /api/stock/transfers",
+     "POST /api/stock/transfers/:id/cancel"
+    ],
+    "screen": [
+     "stocktransfer"
+    ],
+    "tests": [
+     "inv.transfer"
+    ]
+   }
   },
   {
    "id": "INV-09",

@@ -76,7 +76,7 @@ tbody tr:hover td{background:var(--row-hover)}tbody tr.sel td{background:var(--b
 .pill.ok{background:var(--ok-s);color:var(--ok)}.pill.warn{background:var(--warn-s);color:var(--warn)}.pill.bad{background:var(--bad-s);color:var(--bad)}.pill.info{background:var(--brand-soft);color:var(--brand-t)}
 ul.ls{list-style:none;margin:0;padding:0}
 ul.ls li{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}ul.ls li:last-child{border:0}
-ul.ls li>button{border:0;background:none;padding:0;text-align:start;cursor:pointer;color:var(--ink)}ul.ls li>button:hover{color:var(--brand-t);text-decoration:underline}
+ul.ls li>button{border:0;background:none;padding:0;text-align:start;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:10px;width:100%}ul.ls li>button small{display:block;color:var(--muted)}ul.ls li>button:hover{color:var(--brand-t);text-decoration:underline}
 ul.ls .r{margin-inline-start:auto}
 .dt{width:42px;flex:none;text-align:center;border:1px solid var(--line);border-radius:var(--r-sm);line-height:1.1;padding:3px 0;font-weight:700;font-size:var(--fs-md)}.dt small{display:block;font-weight:500;font-size:var(--fs-xs);color:var(--muted)}
 .bars{padding:12px 14px;display:grid;gap:7px}
@@ -117,7 +117,7 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 .lines .in:hover{border-color:var(--line)}.lines .in:focus{background:var(--card);border-color:var(--brand)}
 .lines .in.req{border-color:var(--bad)}
 .lines small{display:block;font-size:var(--fs-xs);color:var(--muted);padding:1px 9px 0;white-space:nowrap}
-.lines td.amt{width:140px}.lines td.cc{width:150px}.lines td.x{width:34px;text-align:center}
+.lines td.amt{width:140px}.lines td.amt .in{min-width:72px}.lines td.cc{width:150px}.lines td.x{width:34px;text-align:center}
 .lines tbody tr:hover td{background:var(--card)}
 .del{border:0;background:none;color:var(--muted);cursor:pointer;width:26px;height:26px;border-radius:var(--r-sm);margin-top:2px}
 .del:hover{background:var(--bad-s);color:var(--bad)}
