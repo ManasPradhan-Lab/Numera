@@ -493,5 +493,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Festival-aware reorder (AI-17): forecasts each item's demand from its recent sales, last year's month pattern and the lift it showed around the same festival or wedding season, then suggests what to buy and drafts purchase orders per supplier, with the reason on every line. Editable festival calendar with Indian festivals 2025 to 2027. New screens FR01, FCL1. 2 new tests: 225 of 225 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "e-Payments from the books (ACC-21): NEFT, RTGS and IMPS payment vouchers go into a batch with checks (account, IFSC, RTGS and IMPS limits), a bulk-upload file for net banking, then are tracked to paid (UTR) or returned, also from the bank statement. New screens EP01, EPB1. 1 new test: 226 of 226 pass; all screens open; demo books tie."
  }
 ]

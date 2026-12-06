@@ -516,7 +516,25 @@
    "name": "e-Payments from books",
    "desc": "Send payments to the bank from the voucher and track status",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "epay_batch",
+     "epay_item"
+    ],
+    "api": [
+     "GET /api/epay/pending",
+     "POST /api/epay/batches",
+     "GET /api/epay/batches/:id/file",
+     "POST /api/epay/items/:id/status",
+     "POST /api/epay/follow"
+    ],
+    "screen": [
+     "epay"
+    ],
+    "tests": [
+     "epay"
+    ]
+   }
   },
   {
    "id": "ACC-22",

@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T15:10:00Z",
+ "updatedAt": "2026-12-06T15:50:00Z",
  "steps": [
   {
-   "text": "Festival-aware reorder and festival calendar (AI-17)",
+   "text": "e-Payments: bank upload file and tracking (ACC-21)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: e-payments bank file (ACC-21), visitor register (DSK-01), split company by year (PLT-20)",
+   "text": "Next: visitor register and gate kiosk (DSK-01), split company by year (PLT-20)",
    "state": "todo"
   }
  ]
