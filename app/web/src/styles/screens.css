@@ -262,3 +262,4 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 .pos-scan{padding:10px 14px}.pos-scan .in{width:100%;font-size:var(--fs-body)}
 .pos-total{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:1px solid var(--line)}
 .pos-total span{color:var(--muted);font-size:var(--fs-sm)}.pos-total b{font-size:var(--fs-total);font-variant-numeric:tabular-nums}
+.rp tr.neg td{color:var(--bad)} .cd.note.bad{color:var(--bad);border-color:var(--bad)}

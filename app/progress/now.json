@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T13:20:41Z",
+ "updatedAt": "2026-12-06T14:30:00Z",
  "steps": [
   {
-   "text": "Stock-only mode and godown access (INV-14)",
+   "text": "Late-payer insights, collection coach, cash forecast, unusual entries, fraud guard (AI-06, AI-16, AI-07, AI-18)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: late-payer insights (AI-06), anomaly flags and cash forecast (AI-07), fraud and error guard (AI-18)",
+   "text": "Next: festival-aware reorder (AI-17), e-payments bank file (ACC-21), visitor register (DSK-01)",
    "state": "todo"
   }
  ]

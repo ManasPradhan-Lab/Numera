@@ -483,5 +483,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Inventory-only mode (INV-14): company switch to keep stock without accounts (vouchers and invoices refused; GRN, challans, transfers, stock journals, counts work) and godown access per user (they see and move stock only in their godowns). New screen IVM1. 2 new tests: 220 of 220 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Smart helpers (AI-06, AI-16, AI-07, AI-18): late-payer insights learned from each customer's receipts with expected payment dates; collection coach with reminder day, channel and message in 8 Indian languages; 13-week cash forecast; unusual entries (outliers, cash limits, negative cash); fraud and mistake guard (duplicate bills, money going round, edits after GSTR-1, odd hours, back-dating, shared details). New screens LP01, CCH1, CFC1, ANM1, FG01. 3 new tests: 223 of 223 pass; all screens open; demo books tie."
  }
 ]
