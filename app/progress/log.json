@@ -593,5 +593,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "PLT-11 Group Accounts (CON1): Balance Sheet and Profit and Loss of several companies combined as on a date, each company's column beside the group total; sales, purchases and balances between group companies (found by GSTIN or name) taken out where both books agree, differences listed. Only companies whose accounts the user may read. 2 new tests: 277 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "PLT-13 CA multi-client access: My Clients (CA01) lists every company a login can open, across businesses, with returns overdue or due this week, held entries, last entry and lock date, and opens one with a click; Company Users (US02) lets the owner add staff with a first password or give an existing CA login access by e-mail, change roles, unlock and remove (last owner kept; open sign-ins lose the company at once). 2 new tests."
  }
 ]

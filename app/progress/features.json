@@ -3069,7 +3069,27 @@
    "name": "CA multi-client access",
    "desc": "CAs manage many clients from one login",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "user_company",
+     "app_user"
+    ],
+    "api": [
+     "GET /api/users/me/clients",
+     "GET /api/users",
+     "POST /api/users",
+     "PUT /api/users/:id",
+     "DELETE /api/users/:id"
+    ],
+    "screen": [
+     "myclients",
+     "companyusers"
+    ],
+    "tests": [
+     "ca.users",
+     "ca.clients"
+    ]
+   }
   },
   {
    "id": "PLT-14",

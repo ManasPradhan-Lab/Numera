@@ -2,7 +2,7 @@
  "task": "Phase 3: platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T18:55:00Z",
+ "updatedAt": "2026-12-06T19:05:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06",
@@ -25,7 +25,7 @@
    "state": "done"
   },
   {
-   "text": "Regional languages (PLT-10), group accounts (PLT-11) done; CA access, add-ons (PLT-13/19) next",
+   "text": "Regional languages (PLT-10), group accounts (PLT-11), CA multi-client access (PLT-13) done; add-ons (PLT-19) next",
    "state": "doing"
   },
   {
