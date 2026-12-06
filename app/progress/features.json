@@ -1429,7 +1429,23 @@
    "name": "Return JSON and Excel export",
    "desc": "Export returns for offline tool or CA filing",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher"
+    ],
+    "api": [
+     "GET /api/gst/gstr1/json",
+     "GET /api/gst/gstr1/xlsx",
+     "GET /api/gst/gstr3b/json"
+    ],
+    "screen": [
+     "gstr1",
+     "gstr3b"
+    ],
+    "tests": [
+     "gst.export"
+    ]
+   }
   },
   {
    "id": "GST-13",

@@ -263,5 +263,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "Reverse charge (GST-06): items marked RCM are taxed on the buyer even from unregistered suppliers; supplier paid the value only; RCM payable ledgers; GSTR-3B 3.1(d) and 4(A)(3), RCM paid in cash only and cleared by the set-off journal; returns reverse it; 2B reverse-charge flag matched. 3 new tests: 127 of 127 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "Return files (GST-12): GSTR-1 and GSTR-3B JSON in the portal's upload layout, and a GSTR-1 workbook with the GST offline tool's sheets and headings (exceljs). Download buttons on G101 and G3B1. 3 new tests: 130 of 130 pass; all screens open; demo books tie."
  }
 ]

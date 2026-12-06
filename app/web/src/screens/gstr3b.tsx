@@ -1,7 +1,7 @@
 // G3B1 GSTR-3B: summary return of the month. Outward supplies come from GSTR-1, input tax from purchase bills; tax is paid from credit in the Rule 88A order and the set-off can be posted as a journal.
 import { useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
-import { csv, plain } from '../lib/report';
+import { csv, plain, download } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -26,7 +26,8 @@ export function Gstr3b({ toast }: Ctx) {
       <div className="tools rp-bar">
         {regs && regs.length > 1 && <label className="rp-d"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{regs.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
         <label className="rp-d"><span>Month</span><input className="in" type="month" value={period} onChange={e => setPeriod(e.target.value)} /></label>
-        <button className="btn" onClick={exportCsv} disabled={!r}>Excel (CSV)</button></div></div>
+        <button className="btn" onClick={exportCsv} disabled={!r}>Excel (CSV)</button>
+        <button className="btn" disabled={!r} onClick={() => download(`/api/gst/gstr3b/json?period=${period}${gstin ? '&gstin=' + gstin : ''}`, toast)}>Portal JSON</button></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
       <div className="cd"><h2>3.1 Outward and Reverse Charge Inward Supplies</h2><div className="tw"><table className="rp"><thead><tr><th>Nature of Supplies</th><th className="num">Taxable ₹</th><HeadTh /></tr></thead>

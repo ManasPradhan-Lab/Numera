@@ -14,7 +14,8 @@ export async function signedIn(role = 'accountant', constitution = 'pvt_ltd', bo
   await db.query(`insert into app_session (token_hash, user_id, company_id, expires_at) values ($1,$2,$3, now() + interval '1 hour')`, [createHash('sha256').update(tok).digest('hex'), user, company]);
   const call = async (method: string, url: string, payload?: unknown) => {
     const r = await app.inject({ method: method as any, url, payload: payload as any, headers: { cookie: 'nm_sid=' + tok } });
-    return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : null };
+    let body: any; try { body = r.body ? JSON.parse(r.body) : null; } catch { body = r.rawPayload; }
+    return { status: r.statusCode, body, headers: r.headers };
   };
   const ledger = async (sc: string) => (await db.query('select id from ledger where company_id = $1 and system_code = $2', [company, sc])).rows[0].id;
   const group = async (code: string) => (await db.query('select id from account_group where company_id = $1 and code = $2', [company, code])).rows[0].id;

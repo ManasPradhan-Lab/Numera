@@ -2,14 +2,14 @@
  "task": "Stage 3: GST returns",
  "stage": "S3",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T08:03:10Z",
+ "updatedAt": "2026-12-06T08:07:55Z",
  "steps": [
   {
-   "text": "GSTR-1, GSTR-3B, 2B match, ITC register",
+   "text": "GSTR-1, GSTR-3B, 2B match, ITC, reverse charge",
    "state": "done"
   },
   {
-   "text": "Reverse charge (GST-06)",
+   "text": "Return JSON and Excel export (GST-12)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: return JSON and Excel export (GST-12)",
+   "text": "Next: GSTIN check and GST data-quality check (GST-09, GST-13)",
    "state": "todo"
   }
  ]

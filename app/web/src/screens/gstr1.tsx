@@ -1,7 +1,7 @@
 // G101 GSTR-1: outward supplies of a month by return table, built from invoices, credit notes and challans; checks and the tie to output tax in the books.
 import { useState } from 'react';
 import { useLoad, ddmmyyyy } from '../lib/ui';
-import { csv, plain } from '../lib/report';
+import { csv, plain, download } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -10,7 +10,7 @@ const TABS = [['summary', 'Summary'], ['b2b', 'B2B'], ['b2cl', 'B2C Large'], ['e
 const Tax = ({ r }: { r: any }) => <><td className="num">{f2(r.txval)}</td><td className="num">{plain(r.iamt)}</td><td className="num">{plain(r.camt)}</td><td className="num">{plain(r.samt)}</td><td className="num">{plain(r.csamt)}</td></>;
 const TaxHead = () => <><th className="num">Taxable ₹</th><th className="num">IGST</th><th className="num">CGST</th><th className="num">SGST</th><th className="num">Cess</th></>;
 
-export function Gstr1(_: Ctx) {
+export function Gstr1({ toast }: Ctx) {
   const { data: regs } = useLoad<any[]>('/api/gst-registrations');
   const [period, setPeriod] = useState(lastMonth()); const [gstin, setGstin] = useState(''); const [tab, setTab] = useState<string>('summary');
   const { data: r, err } = useLoad<any>(period ? `/api/gst/gstr1?period=${period}${gstin ? '&gstin=' + gstin : ''}` : null);
@@ -29,7 +29,9 @@ export function Gstr1(_: Ctx) {
       <div className="tools rp-bar">
         {regs && regs.length > 1 && <label className="rp-d"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{regs.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
         <label className="rp-d"><span>Month</span><input className="in" type="month" value={period} onChange={e => setPeriod(e.target.value)} /></label>
-        <button className="btn" onClick={exportCsv} disabled={!r}>Excel (CSV)</button></div></div>
+        <button className="btn" onClick={exportCsv} disabled={!r}>Summary (CSV)</button>
+        <button className="btn" disabled={!r} onClick={() => download(`/api/gst/gstr1/xlsx?period=${period}${gstin ? '&gstin=' + gstin : ''}`, toast)}>Excel (Offline Tool)</button>
+        <button className="btn" disabled={!r} onClick={() => download(`/api/gst/gstr1/json?period=${period}${gstin ? '&gstin=' + gstin : ''}`, toast)}>Portal JSON</button></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd"><div className="tabs">{TABS.map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}{k === 'checks' && r.issues.length ? ` (${r.issues.length})` : ''}</button>)}</div>
       <div className="tw">

@@ -31,3 +31,10 @@ export function csv(name: string, rows: (string | number | null | undefined)[][]
   const blob = new Blob(['﻿' + rows.map(r => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+/** Download a file the server makes (return JSON, workbook): the name comes from the server. */
+export async function download(url: string, toast?: (m: string) => void) {
+  const r = await fetch(url); if (!r.ok) { const j = await r.json().catch(() => ({})); toast?.(j.error || 'Could not make the file'); return; }
+  const name = /filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '')?.[1] || 'download';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
