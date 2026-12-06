@@ -598,5 +598,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "PLT-13 CA multi-client access: My Clients (CA01) lists every company a login can open, across businesses, with returns overdue or due this week, held entries, last entry and lock date, and opens one with a click; Company Users (US02) lets the owner add staff with a first password or give an existing CA login access by e-mail, change roles, unlock and remove (last owner kept; open sign-ins lose the company at once). 2 new tests."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "PLT-19 Add-ons (AD01): 8 ready-made add-ons for trades (transport, pharmacy, contractors, textiles, workshops, exporters, jewellers, lead sources) adding custom fields (printed where marked) and shared reports; install from a file, export a company's set-up, remove cleanly keeping filled-in values. Add-ons hold no program code. Also PLT-13 follow-up: an existing login must accept an invitation in My Clients, and the screen no longer reveals which e-mails have logins (UX-26). Phase 3 platform features done."
  }
 ]

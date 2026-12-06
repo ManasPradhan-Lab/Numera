@@ -74,6 +74,7 @@ import { AssetScreens } from './screens/assets';
 import { ReportBuilder } from './screens/reportbuilder';
 import { Consolidation } from './screens/consolidation';
 import { MyClients, CompanyUsers } from './screens/practice';
+import { Addons } from './screens/addons';
 import { Integrations } from './screens/integrations';
 import { SplitCompany } from './screens/split';
 import { CustomerPortal, PortalAdmin } from './screens/portal';
@@ -103,6 +104,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   consolidation: c => <Consolidation {...c} />,
   myclients: c => <MyClients {...c} />,
   companyusers: c => <CompanyUsers {...c} />,
+  addons: c => <Addons {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 

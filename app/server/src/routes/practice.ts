@@ -2,7 +2,7 @@
 // Paths sit under /api/users so API keys cannot reach them (auth.ts refuses /api/users* for keys).
 // doing in each (returns overdue or due this week, held entries, last entry, lock date), one click to open it.
 // "Company Users" (US02): the owner gives people access to this company: a new user with a first password, or an existing login
-// (a CA who already uses Numera for other clients) found by e-mail. Roles can be changed and access removed; the last owner stays.
+// (a CA who already uses Numera for other clients) found by e-mail, who must accept the invitation in My Clients. Roles can be changed and access removed; the last owner stays.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { audit, Bad, companyOf, h, str } from './common.ts';
@@ -30,7 +30,20 @@ export function registerPractice(app: FastifyInstance, db: pg.Pool) {
       x.next = open[0] ? { date: open[0].date, title: open[0].title, detail: open[0].detail, status: open[0].status } : null;
     }
     const n = (f: (x: any) => boolean) => rows.filter(f).length;
-    return { clients: rows, totals: { clients: rows.length, overdue: n(x => x.overdue > 0), due_soon: n(x => x.due_soon > 0), held: n(x => x.held > 0) } };
+    const invites = (await db.query(`select i.id, c.name company, r.name role, u.name invited_by, to_char(i.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD') on_date
+      from company_invite i join company c on c.id = i.company_id join role r on r.id = i.role_id left join app_user u on u.id = i.invited_by where i.user_id = $1 order by i.created_at`, [req.user!.id])).rows;
+    return { invites, clients: rows, totals: { clients: rows.length, overdue: n(x => x.overdue > 0), due_soon: n(x => x.due_soon > 0), held: n(x => x.held > 0) } };
+  }));
+
+  // UX-26: an existing login joins a company only when it accepts the invitation.
+  app.post('/api/users/me/invites/:id/:act', h(async (req) => {
+    const act = String(req.params.act); if (!['accept', 'decline'].includes(act)) throw new Bad('Unknown action', 404);
+    const i = (await db.query('delete from company_invite where id = $1 and user_id = $2 returning company_id, role_id', [req.params.id, req.user!.id])).rows[0];
+    if (!i) throw new Bad('No such invitation', 404);
+    if (act === 'accept') await db.query('insert into user_company (user_id, company_id, role_id) values ($1,$2,$3) on conflict do nothing', [req.user!.id, i.company_id, i.role_id]);
+    await db.query(`insert into audit_log (tenant_id, company_id, user_id, entity, entity_id, action, after) values ($1,$2,$3::uuid,'company_invite',$4,'update',$5)`,
+      [req.user!.tenant_id, i.company_id, req.user!.id, String(req.params.id), JSON.stringify({ [act]: true })]);
+    return { ok: true, company_id: act === 'accept' ? i.company_id : null };
   }));
 
   // ---------- Company users ----------
@@ -46,17 +59,28 @@ export function registerPractice(app: FastifyInstance, db: pg.Pool) {
 
   app.get('/api/users', h(async (req) => {
     const c = companyOf(req); if (!['owner', 'accountant'].includes(req.user.role)) throw new Bad('Your role cannot see the users of this company', 403);
-    return { users: await list(c), roles: (await db.query(`select code, name, description from role where tenant_id is null and code = any($1) order by array_position($1, code)`, [ROLES])).rows, me: req.user.id };
+    const invites = (await db.query(`select i.id, u.email, r.code role, r.name role_name, to_char(i.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD') on_date
+      from company_invite i join app_user u on u.id = i.user_id join role r on r.id = i.role_id where i.company_id = $1 order by i.created_at`, [c])).rows;
+    return { users: await list(c), invites, roles: (await db.query(`select code, name, description from role where tenant_id is null and code = any($1) order by array_position($1, code)`, [ROLES])).rows, me: req.user.id };
   }));
 
   app.post('/api/users', h(async (req) => {
     owner(req); const c = companyOf(req); const b = req.body || {};
     const email = str(b.email, 120).toLowerCase(); if (!EMAIL.test(email)) throw new Bad('Enter a valid e-mail');
     const rid = await roleId(str(b.role, 20));
-    let u = (await db.query('select id, name from app_user where email = $1', [email])).rows[0]; let created = false;
-    if (u && (await db.query('select 1 from user_company where user_id = $1 and company_id = $2', [u.id, c])).rowCount) throw new Bad(`${email} already has access to this company`);
-    if (!u) {
-      const name = str(b.name, 80); if (!name) throw new Bad('Enter the person\'s name (this e-mail has no Numera login yet)');
+    const u0 = (await db.query('select id from app_user where email = $1', [email])).rows[0];
+    const name = str(b.name, 80), wantsNew = !!(name || b.password);
+    // An existing login is invited, never added outright; without a name and password the answer is the same for every e-mail,
+    // so this screen cannot be used to find out who has a Numera login.
+    if (!wantsNew || u0) {
+      if (u0 && !(await db.query('select 1 from user_company where user_id = $1 and company_id = $2', [u0.id, c])).rowCount)
+        await db.query(`insert into company_invite (company_id, user_id, role_id, invited_by) values ($1,$2,$3,$4) on conflict (company_id, user_id) do update set role_id = excluded.role_id, invited_by = excluded.invited_by, created_at = now()`, [c, u0.id, rid, req.user.id]);
+      if (u0) await audit(db, req, 'company_invite', u0.id, 'insert', null, { email, role: b.role });
+      return { ok: true, invited: true, created: false, users: await list(c) };
+    }
+    let u: any = null; let created = false;
+    {
+      if (!name) throw new Bad('Enter the person\'s name for the new login');
       const min = +((await db.query(`select value from setting_default where key = 'sec.password_min_length'`)).rows[0]?.value ?? 10);
       const bad = passwordProblem(String(b.password || ''), min); if (bad) throw new Bad(bad + ' (first password for the new user)');
       const t = (await db.query('select tenant_id from company where id = $1', [c])).rows[0].tenant_id;
@@ -66,6 +90,12 @@ export function registerPractice(app: FastifyInstance, db: pg.Pool) {
     await db.query('insert into user_company (user_id, company_id, role_id) values ($1,$2,$3)', [u.id, c, rid]);
     await audit(db, req, 'user_company', u.id, 'insert', null, { email, role: b.role, new_login: created });
     return { ok: true, id: u.id, created, users: await list(c) };
+  }));
+
+  app.delete('/api/users/invites/:id', h(async (req) => {
+    owner(req); const c = companyOf(req);
+    const r = await db.query('delete from company_invite where id = $1 and company_id = $2 returning user_id', [req.params.id, c]); if (!r.rowCount) throw new Bad('No such invitation', 404);
+    await audit(db, req, 'company_invite', r.rows[0].user_id, 'delete', null, null); return { ok: true };
   }));
 
   app.put('/api/users/:id', h(async (req) => {
