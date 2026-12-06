@@ -1456,7 +1456,24 @@
    "name": "QRMP and IFF support",
    "desc": "Quarterly returns with monthly payment and invoice furnishing",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "gst_pmt06",
+     "gst_setoff",
+     "gst_registration"
+    ],
+    "api": [
+     "GET /api/gst/qrmp",
+     "POST /api/gst/qrmp/pmt06",
+     "POST /api/gst/gstr3b/setoff"
+    ],
+    "screen": [
+     "qrmp"
+    ],
+    "tests": [
+     "gst.qrmp"
+    ]
+   }
   },
   {
    "id": "GST-12",

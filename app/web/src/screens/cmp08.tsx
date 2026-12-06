@@ -24,7 +24,7 @@ export function Cmp08({ toast, go }: Ctx) {
       {r?.posted && <> <span className="pill info">Posted: {r.posted.number}</span></>}</p></div>
       <div className="tools rp-bar">
         {comp.length > 1 && <label className="rp-d"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{comp.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
-        <label className="rp-d"><span>Quarter</span><select className="in" value={m} onChange={e => setQuarter(`${y}-${e.target.value}`)}>{Q.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+        <label className="rp-d"><span>Quarter</span><select className="in" style={{ minWidth: 190 }} value={m} onChange={e => setQuarter(`${y}-${e.target.value}`)}>{Q.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="rp-d"><span>Year</span><input className="in" type="number" value={y} onChange={e => setQuarter(`${e.target.value}-${m}`)} style={{ width: 90 }} /></label>
         <button className="btn" onClick={exp} disabled={!r}>Excel (CSV)</button></div></div>
     {regs && !comp.length && <div className="cd empty">None of this company’s GSTINs is under the composition scheme, so it files GSTR-1 and GSTR-3B (G101, G3B1). A GSTIN that opts in is marked Composition on GS01.</div>}

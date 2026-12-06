@@ -18,17 +18,25 @@ const add = (a: Amt, b: Amt, sign = 1) => { for (const k of TAX) a[k] = r2(a[k] 
 const amt = (l: any): Amt => ({ txval: +l.taxable || 0, iamt: +l.igst || 0, camt: +l.cgst || 0, samt: +l.sgst || 0, csamt: +l.cess || 0 });
 
 /** The months of a period: 'YYYY-MM' gives the whole month. */
-export function periodOf(q: any) {
+export function periodOf(q: any): { from: string; to: string; label: string; months: string[]; quarter?: string } {
+  // A quarter (QRMP returns) is named by its first month; it is reported under its last month, as the portal does.
+  if (typeof q?.quarter === 'string' && /^\d{4}-(04|07|10|01)$/.test(q.quarter)) {
+    const [y, m] = q.quarter.split('-').map(Number);
+    const months = [0, 1, 2].map(i => new Date(Date.UTC(y, m - 1 + i, 1)).toISOString().slice(0, 7));
+    const to = new Date(Date.UTC(y, m + 2, 0)).toISOString().slice(0, 10);
+    return { from: `${q.quarter}-01`, to, label: months[2], months, quarter: `${months[0]} to ${months[2]}` };
+  }
+  if (q?.quarter) throw new Bad('A quarter starts in April, July, October or January');
   if (typeof q?.period === 'string' && /^\d{4}-\d{2}$/.test(q.period)) {
     const [y, m] = q.period.split('-').map(Number); const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    return { from: `${q.period}-01`, to: `${q.period}-${String(last).padStart(2, '0')}`, label: q.period };
+    return { from: `${q.period}-01`, to: `${q.period}-${String(last).padStart(2, '0')}`, label: q.period, months: [q.period] };
   }
-  if (isDate(q?.from) && isDate(q?.to) && q.from <= q.to) return { from: q.from, to: q.to, label: `${q.from} to ${q.to}` };
+  if (isDate(q?.from) && isDate(q?.to) && q.from <= q.to) return { from: q.from, to: q.to, label: `${q.from} to ${q.to}`, months: [] };
   throw new Bad('Choose the return period (month)');
 }
 
 export async function gstinOf(db: Db, c: string, gstin: unknown) {
-  const regs = (await db.query(`select gstin, state_code, reg_type from gst_registration where company_id = $1 order by valid_from`, [c])).rows;
+  const regs = (await db.query(`select gstin, state_code, reg_type, return_freq from gst_registration where company_id = $1 order by valid_from`, [c])).rows;
   if (!regs.length) throw new Bad('Add the company’s GSTIN first (GS01 GSTINs and Branches)');
   const r = gstin ? regs.find((x: any) => x.gstin === gstin) : regs[0]; if (!r) throw new Bad('That GSTIN is not one of this company’s');
   return { ...r, all: regs.map((x: any) => x.gstin) };
@@ -136,7 +144,7 @@ export async function gstr1(db: Db, c: string, q: any) {
     tie = { books, gstr1: { iamt: net.iamt, camt: net.camt, samt: net.samt, csamt: net.csamt }, diff: r2(['iamt', 'camt', 'samt', 'csamt'].reduce((a, k) => a + Math.abs(books[k] - (net as any)[k]), 0)) };
   }
   const hsnRows = (m: Map<string, any>) => [...m.values()].filter(r => TAX.some(k => r[k]) || r.qty).sort((a, b) => a.hsn_sc.localeCompare(b.hsn_sc) || a.rt - b.rt);
-  return { gstin: reg.gstin, gstins: reg.all, period: p.label, from: p.from, to: p.to, limit, digits, tables, summary, net,
+  return { gstin: reg.gstin, gstins: reg.all, return_freq: reg.return_freq, period: p.label, months: p.months, quarter: p.quarter ?? null, from: p.from, to: p.to, limit, digits, tables, summary, net,
     hsn: { b2b: hsnRows(hsn.b2b), b2c: hsnRows(hsn.b2c) }, docs: docIssue, issues, tie };
 }
 
@@ -230,8 +238,10 @@ export async function gstr3b(db: Db, c: string, q: any) {
   const rcmDiff = r2(HEADS.reduce((a, [k]) => a + Math.abs(rcmBooks[k] - rcmLiab[k]), 0));
   const posted = (await db.query(`select so.voucher_id, v.number from gst_setoff so join voucher v on v.id = so.voucher_id where so.company_id = $1 and so.gstin = $2 and so.period = $3 and v.status = 'posted'`, [c, r1.gstin, r1.period])).rows[0] || null;
   const blockers = [...(r1.tie && r1.tie.diff >= 0.01 ? ['Output tax in the books differs from GSTR-1'] : []), ...(itcDiff >= 0.01 ? ['Input tax in the books differs from the purchase bills'] : []), ...(rcmDiff >= 0.01 ? ['Reverse charge payable in the books differs from the bills'] : []),
-    ...(!/^\d{4}-\d{2}$/.test(r1.period) ? ['Choose a month'] : [])];
-  return { gstin: r1.gstin, period: r1.period, from: p.from, to: p.to, t31, t32, t4, t5, bills, liab, rcmLiab, opening, credit, setoff: so, books: { itc: booksItc, itcDiff, rcm: rcmBooks, rcmDiff, outputTie: r1.tie },
+    ...(!/^\d{4}-\d{2}$/.test(r1.period) ? ['Choose a month'] : []),
+    ...(r1.return_freq === 'qrmp' && !r1.quarter ? ['Under QRMP, GSTR-3B is filed for the quarter: choose the quarter (QR01)'] : []),
+    ...(r1.return_freq !== 'qrmp' && r1.quarter ? ['This GSTIN files monthly: choose a month'] : [])];
+  return { gstin: r1.gstin, return_freq: r1.return_freq, period: r1.period, months: r1.months, quarter: r1.quarter, from: p.from, to: p.to, t31, t32, t4, t5, bills, liab, rcmLiab, opening, credit, setoff: so, books: { itc: booksItc, itcDiff, rcm: rcmBooks, rcmDiff, outputTie: r1.tie },
     issues: r1.issues, posted, blockers };
 }
 
@@ -330,9 +340,17 @@ export async function itcRegister(db: Db, c: string, q: any) {
     counts: { bills: rows.length, notIn2b: rows.filter(r => r.in2b === false).length, rule37: rows.filter(r => r.rule37).length, blocked: rows.filter(r => HEADS.some(([h2]) => r.blocked[h2])).length } };
 }
 
-export async function sysLedger(db: Db, c: string, code: string, name: string) {
+export async function sysLedger(db: Db, c: string, code: string, name: string, group = 'dt') {
   return (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = 'dt' returning id`, [c, code, name])).rows[0].id;
+    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+}
+
+/** PMT-06 deposits made for the given months (QRMP), by head. */
+export async function deposits(db: Db, c: string, gstin: string, months: string[]) {
+  const o: any = four();
+  for (const r of (await db.query(`select d.igst::float iamt, d.cgst::float camt, d.sgst::float samt, d.cess::float csamt from gst_pmt06 d join voucher v on v.id = d.voucher_id and v.status = 'posted'
+    where d.company_id = $1 and d.gstin = $2 and d.period = any($3)`, [c, gstin, months])).rows) for (const [k] of HEADS) o[k] = r2(o[k] + r[k]);
+  return o;
 }
 
 export function registerGst(app: FastifyInstance, db: pg.Pool) {
@@ -366,13 +384,17 @@ export function registerGst(app: FastifyInstance, db: pg.Pool) {
       for (const [k, h2, n] of HEADS) if (R[k] > 0) lines.push({ ledger_id: await sysLedger(cl, c, h2 + '_rcm', n + ' Payable (RCM)'), dr: R[k] });
       for (const [k, h2, n] of HEADS) { const used = r2(r.setoff.use.filter((u: any) => u.from === k).reduce((s: number, u: any) => s + u.amt, 0)); if (used > 0) lines.push({ ledger_id: await sysLedger(cl, c, h2 + '_in', 'Input ' + n), cr: used }); }
       const cash = r2(HEADS.reduce((s, [k]) => s + r.setoff.cash[k], 0));
-      if (cash > 0) lines.push({ ledger_id: await sysLedger(cl, c, 'gst_payable', 'GST Payable'), cr: cash });
+      // QRMP: monthly deposits (PMT-06) in the electronic cash ledger pay the quarter's cash part first, head by head.
+      const dep = r.quarter ? await deposits(cl, c, r.gstin, r.months.slice(0, 2)) : null;
+      const used = dep ? r2(HEADS.reduce((s, [k]) => s + Math.min(dep[k], r.setoff.cash[k]), 0)) : 0;
+      if (used > 0) lines.push({ ledger_id: await sysLedger(cl, c, 'gst_cash', 'Electronic Cash Ledger', 'ca'), cr: used });
+      if (cash - used > 0.004) lines.push({ ledger_id: await sysLedger(cl, c, 'gst_payable', 'GST Payable'), cr: r2(cash - used) });
       const v = await saveVoucher(cl, req, c, await voucherType(cl, c, 'journal'), { date: r.to, status: 'posted', lines,
         narration: `GST set-off for ${r.period} (GSTIN ${r.gstin}) from GSTR-3B: ` + HEADS.filter(([k]) => L[k] > 0).map(([k, , n]) => `${n} ${L[k]}`).join(', ') + (cash ? `; cash ${cash}` : '') }, null);
-      await cl.query('insert into gst_setoff (company_id, gstin, period, voucher_id, created_by) values ($1,$2,$3,$4,$5)', [c, r.gstin, r.period, v.id, req.user.id]);
+      for (const m of r.months) await cl.query('insert into gst_setoff (company_id, gstin, period, voucher_id, created_by) values ($1,$2,$3,$4,$5)', [c, r.gstin, m, v.id, req.user.id]);
       await audit(cl, req, 'gst_setoff', v.id, 'insert', null, { period: r.period, gstin: r.gstin, cash });
       await cl.query('commit');
-      return { id: v.id, number: v.number, cash };
+      return { id: v.id, number: v.number, cash, from_deposits: used, to_pay: r2(cash - used) };
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
   }));
 }

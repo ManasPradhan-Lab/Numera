@@ -278,5 +278,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "Composition dealer (GST-07): a composition GSTIN sells on bills of supply without tax (with the required declaration) and only within its state; GST on its purchases goes into cost; CMP-08 screen CMP1 works out tax on turnover at the rule 7 rate for its category (trader, manufacturer, restaurant, services) plus reverse-charge tax, and posts it (Composition Tax expense, GST Payable). GSTR-1/3B refused for such a GSTIN. 2 new tests: 136 of 136 pass; all 77 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "QRMP (GST-11): screen QR01 for quarterly filers: IFF figures and JSON for months 1 and 2, PMT-06 deposits by fixed sum (35% of last quarter's cash) or self-assessment, posted as payments into an Electronic Cash Ledger; GSTR-1 and GSTR-3B for the quarter (portal period = last month, due dates by state), with the quarter's set-off using the deposits first. 2 new tests: 138 of 138 pass; all 78 screens open; demo books tie."
  }
 ]

@@ -28,6 +28,7 @@ import { registerGst } from './routes/gst.ts';
 import { registerGstExport } from './routes/gstexport.ts';
 import { registerGstChecks } from './routes/gstchecks.ts';
 import { registerComposition } from './routes/composition.ts';
+import { registerQrmp } from './routes/qrmp.ts';
 import { registerPrices } from './routes/prices.ts';
 import pg from 'pg';
 import { join } from 'node:path';
@@ -43,7 +44,7 @@ export function buildApp(opts: { logger?: boolean; scheduler?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); registerSettings(app, db); registerCollections(app, db); registerManufacturing(app, db); registerGst(app, db); registerGstExport(app, db); registerGstChecks(app, db); registerComposition(app, db); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); registerSettings(app, db); registerCollections(app, db); registerManufacturing(app, db); registerGst(app, db); registerGstExport(app, db); registerGstChecks(app, db); registerComposition(app, db); registerQrmp(app, db); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

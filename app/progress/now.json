@@ -2,14 +2,14 @@
  "task": "Stage 3: GST returns",
  "stage": "S3",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T08:28:31Z",
+ "updatedAt": "2026-12-06T08:34:58Z",
  "steps": [
   {
-   "text": "GSTR-1, GSTR-3B, 2B match, ITC, reverse charge, return files, GST checks",
+   "text": "GSTR-1, 3B, 2B match, ITC, RCM, return files, GST checks, composition (CMP-08)",
    "state": "done"
   },
   {
-   "text": "Composition dealer: bill of supply and CMP-08 (GST-07)",
+   "text": "QRMP: IFF, PMT-06 deposits, quarterly set-off (GST-11)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: QRMP quarterly returns and IFF (GST-11)",
+   "text": "Next: IMS actions on supplier invoices (GST-03)",
    "state": "todo"
   }
  ]
