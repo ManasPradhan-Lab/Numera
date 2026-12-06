@@ -305,6 +305,43 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
   }));
   app.post('/api/stock/journals/:id/cancel', h(cancelDoc));
 
+  // INV-15 Stock ageing: closing quantity taken from the latest receipts first, aged by receipt date. Movement: what went out in a period, days since the last sale, fast/slow/non-moving.
+  const AGE = [[30, '0-30'], [60, '31-60'], [90, '61-90'], [180, '91-180'], [Infinity, 'Over 180']] as const;
+  app.get('/api/stock/ageing', h(async (req) => {
+    const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : today();
+    const st = (await stockValuation(db, c, d)).filter(r => r.qty > 0);
+    const ins = (await db.query(`select m.item_id, to_char(m.date,'YYYY-MM-DD') date, m.qty::float qty from stock_move m
+      where m.company_id = $1 and m.date <= $2 and m.qty > 0 and m.kind <> 'transfer' and ${LIVE} order by m.date desc, m.created_at desc`, [c, d])).rows;
+    const by = new Map<string, any[]>(); for (const m of ins) { if (!by.has(m.item_id)) by.set(m.item_id, []); by.get(m.item_id)!.push(m); }
+    const days = (a: string) => Math.round((Date.parse(d) - Date.parse(a)) / 864e5);
+    const rows = st.map(r => {
+      const b = AGE.map(() => 0); let left = r.qty, oldest = 0;
+      for (const m of by.get(r.item_id) || []) { if (left <= 0) break; const t = Math.min(left, m.qty); const age = days(m.date); b[AGE.findIndex(([n]) => age <= n)] += t; left -= t; oldest = Math.max(oldest, age); }
+      if (left > 0) b[AGE.length - 1] += left;
+      return { item_id: r.item_id, name: r.name, uqc: r.uqc, qty: r.qty, value: r.value, rate: r.rate, oldest, buckets: b.map(q => ({ qty: r3(q), value: r2(q * r.rate) })) };
+    }).sort((a, b) => b.buckets[AGE.length - 1].value + b.buckets[AGE.length - 2].value - (a.buckets[AGE.length - 1].value + a.buckets[AGE.length - 2].value) || b.value - a.value);
+    return { date: d, labels: AGE.map(a => a[1]), rows, totals: AGE.map((_, k) => r2(rows.reduce((a, r) => a + r.buckets[k].value, 0))), value: r2(rows.reduce((a, r) => a + r.value, 0)) };
+  }));
+  app.get('/api/stock/movement', h(async (req) => {
+    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : today();
+    const from = isDate(req.query?.from) ? req.query.from : new Date(Date.parse(to) - 89 * 864e5).toISOString().slice(0, 10);
+    const open = new Map((await stockValuation(db, c, new Date(Date.parse(from) - 864e5).toISOString().slice(0, 10))).map(r => [r.item_id, r]));
+    const close = await stockValuation(db, c, to);
+    const out = new Map((await db.query(`select m.item_id, sum(-m.qty)::float q from stock_move m where m.company_id = $1 and m.date between $2 and $3 and m.qty < 0
+      and m.kind in ('sale','challan_out','consume','purchase_return') and ${LIVE} group by m.item_id`, [c, from, to])).rows.map((r: any) => [r.item_id, r.q]));
+    const last = new Map((await db.query(`select m.item_id, to_char(max(m.date),'YYYY-MM-DD') d from stock_move m where m.company_id = $1 and m.date <= $2 and m.kind in ('sale','challan_out') and ${LIVE} group by m.item_id`, [c, to])).rows.map((r: any) => [r.item_id, r.d]));
+    const span = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
+    const rows = close.filter(r => r.qty || out.get(r.item_id) || open.get(r.item_id)?.qty).map(r => {
+      const o = open.get(r.item_id); const avg = ((o?.qty || 0) + r.qty) / 2; const q = r3(out.get(r.item_id) || 0);
+      const turns = avg > 0 ? Math.round(q / avg * 100) / 100 : q > 0 ? null : 0; const cover = q > 0 ? Math.round(r.qty / (q / span)) : null;
+      const ls = last.get(r.item_id) || null; const since = ls ? Math.round((Date.parse(to) - Date.parse(ls)) / 864e5) : null;
+      const cls = q === 0 ? 'Non-moving' : (turns == null || turns >= 2) ? 'Fast' : turns >= 0.5 ? 'Medium' : 'Slow';
+      return { item_id: r.item_id, name: r.name, uqc: r.uqc, opening: o?.qty || 0, out: q, closing: r.qty, value: r.value, turns, cover_days: cover, last_sale: ls, days_since_sale: since, class: cls };
+    }).sort((a, b) => ['Non-moving', 'Slow', 'Medium', 'Fast'].indexOf(a.class) - ['Non-moving', 'Slow', 'Medium', 'Fast'].indexOf(b.class) || b.value - a.value);
+    const sum = (k: string) => r2(rows.filter(r => r.class === k).reduce((a, r) => a + r.value, 0));
+    return { from, to, days: span, rows, value: { fast: sum('Fast'), medium: sum('Medium'), slow: sum('Slow'), non: sum('Non-moving') } };
+  }));
+
   // RO01 Reorder: items at or below their reorder level, less what is already on order, with a suggested quantity and the usual supplier.
   app.get('/api/stock/reorder', h(async (req) => {
     const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : today();

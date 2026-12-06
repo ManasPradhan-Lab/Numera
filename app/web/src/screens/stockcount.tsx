@@ -99,3 +99,38 @@ export function Expiry(_: Ctx) {
         {data && !data.rows.length && <tr><td colSpan={7} className="empty">Nothing expires in this period.</td></tr>}</tbody></table></div></div>
   </div>;
 }
+
+/** SA02 Stock Ageing: closing stock by age of receipt. MV01 Stock Movement: fast, slow and non-moving items over a period. */
+export function StockAgeing(_: Ctx) {
+  const [date, setDate] = useState(today());
+  const { data } = useLoad<any>(`/api/stock/ageing?date=${date}`);
+  return <div>
+    <div className="path">Inventory › Stock › <b>Stock Ageing</b></div>
+    <div className="ph"><div><h1>Stock Ageing</h1><p>{data ? <>Closing stock ₹{f2(data.value)} on {ddmmyyyy(data.date)}, aged by when it came in (latest receipts are taken to be in stock). Over 90 days: ₹{f2(data.totals[3] + data.totals[4])}</> : 'Loading…'}</p></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+        {data && <button className="btn" onClick={() => csv(`stock-ageing-${date}.csv`, [['Item', 'Qty', 'Value', ...data.labels.map((l: string) => l + ' days'), 'Oldest (days)'], ...data.rows.map((r: any) => [r.name, r.qty, r.value, ...r.buckets.map((b: any) => b.value), r.oldest])])}>Excel</button>}</div></div>
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Value ₹</th>{data?.labels.map((l: string) => <th key={l} className="num">{l} days</th>)}<th className="num">Oldest</th></tr></thead>
+      <tbody>{data?.rows.map((r: any) => <tr key={r.item_id}><td>{r.name}</td><td className="num">{r.qty} {r.uqc}</td><td className="num">{f2(r.value)}</td>
+        {r.buckets.map((b: any, k: number) => <td key={k} className={'num' + (k >= 3 && b.value ? ' neg' : '')}>{b.value ? f2(b.value) : ''}{b.qty ? <small>{b.qty} {r.uqc}</small> : null}</td>)}<td className="num">{r.oldest} d</td></tr>)}
+        {data && !data.rows.length && <tr><td colSpan={9} className="empty">No stock on this date.</td></tr>}</tbody>
+      {data && <tfoot><tr className="tot"><td>Total</td><td></td><td className="num">{f2(data.value)}</td>{data.totals.map((t: number, k: number) => <td key={k} className="num">{f2(t)}</td>)}<td></td></tr></tfoot>}</table></div></div>
+  </div>;
+}
+
+export function StockMovement(_: Ctx) {
+  const [to, setTo] = useState(today()); const [from, setFrom] = useState('');
+  const { data } = useLoad<any>(`/api/stock/movement?to=${to}${from ? '&from=' + from : ''}`);
+  const pill = (c: string) => <span className={'pill ' + (c === 'Fast' ? 'ok' : c === 'Medium' ? 'info' : c === 'Slow' ? 'warn' : 'bad')}>{c}</span>;
+  return <div>
+    <div className="path">Inventory › Stock › <b>Stock Movement</b></div>
+    <div className="ph"><div><h1>Stock Movement</h1><p>{data ? <>Goods out (sales, challans, consumption, returns to suppliers) over {data.days} days. Turns = quantity out ÷ average stock. Non-moving stock ₹{f2(data.value.non)}, slow ₹{f2(data.value.slow)}.</> : 'Loading…'}</p></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>From</span><input className="in" type="date" value={from || data?.from || ''} onChange={e => setFrom(e.target.value)} /></label>
+        <label className="rp-d"><span>To</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+        {data && <button className="btn" onClick={() => csv(`stock-movement-${data.from}-${data.to}.csv`, [['Item', 'Class', 'Opening', 'Out', 'Closing', 'Value', 'Turns', 'Cover days', 'Last sale', 'Days since sale'], ...data.rows.map((r: any) => [r.name, r.class, r.opening, r.out, r.closing, r.value, r.turns ?? '', r.cover_days ?? '', r.last_sale ?? '', r.days_since_sale ?? ''])])}>Excel</button>}</div></div>
+    {data && <div className="rp-cards"><div className="cd"><span>Fast</span><b>₹{f2(data.value.fast)}</b></div><div className="cd"><span>Medium</span><b>₹{f2(data.value.medium)}</b></div><div className="cd"><span>Slow</span><b>₹{f2(data.value.slow)}</b></div><div className="cd"><span>Non-moving</span><b>₹{f2(data.value.non)}</b></div></div>}
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th>Class</th><th className="num">Opening</th><th className="num">Out</th><th className="num">Closing</th><th className="num">Value ₹</th><th className="num">Turns</th><th className="num">Cover (days)</th><th>Last Sale</th></tr></thead>
+      <tbody>{data?.rows.map((r: any) => <tr key={r.item_id}><td>{r.name}</td><td>{pill(r.class)}</td><td className="num">{r.opening}</td><td className="num">{r.out}</td><td className="num">{r.closing} {r.uqc}</td><td className="num">{f2(r.value)}</td>
+        <td className="num">{r.turns ?? '—'}</td><td className="num">{r.cover_days ?? '—'}</td><td>{r.last_sale ? <>{ddmmyyyy(r.last_sale)}<small>{r.days_since_sale} days ago</small></> : 'Never'}</td></tr>)}
+        {data && !data.rows.length && <tr><td colSpan={9} className="empty">No stock or movement in this period.</td></tr>}</tbody></table></div></div>
+  </div>;
+}
