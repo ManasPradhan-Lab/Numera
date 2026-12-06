@@ -3854,7 +3854,26 @@
    "name": "GST notice assistant",
    "desc": "Reads a GST notice, pulls related invoices and reconciliations, drafts a reply for the CA",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "gst_notice_paper",
+     "gst_notice_draft"
+    ],
+    "api": [
+     "POST /api/gst/notice-ai/read",
+     "POST /api/gst/notice-ai/papers/:id/log",
+     "GET /api/gst/notice-ai/:id",
+     "POST /api/gst/notice-ai/:id/draft",
+     "PUT /api/gst/notice-ai/drafts/:id",
+     "POST /api/gst/notice-ai/drafts/:id/filed"
+    ],
+    "screen": [
+     "noticeai"
+    ],
+    "tests": [
+     "notice.ai"
+    ]
+   }
   },
   {
    "id": "AI-21",
