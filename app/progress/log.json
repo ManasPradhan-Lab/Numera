@@ -93,5 +93,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Banking built: Bank Reconciliation (BR01) with balance as per books, cheques issued but not presented, deposits not credited, balance as per bank, and a check against the statement's own closing balance; Import Statement (BS01) reads a bank CSV (column names detected, dates like 02/06/26 or 02-Jun-2026), never imports a line twice; Auto-match by amount, side, date (within 10 days) and cheque/UTR number, leaving look-alikes for a person; manual match, and 'not in books' lines go straight to a receipt or payment; Cheque Register (CH01). Bank dates can be marked in a locked period (they do not change the accounts). Live bank feeds (Account Aggregator) are still to come, so ACC-06 is only partly counted. 4 new tests: 50 of 50 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Receivables (AR01) and Payables (AP01) ageing built: buckets not due, 0-30, 31-60, 61-90, 91-180, over 180 days, by due date or bill date. Bill-wise parties aged by bill; others first in, first out; payments not set against a bill reduce the oldest bills first. Suppliers now carry MSME status and Udyam number (checked format); micro and small suppliers unpaid beyond agreed days (max 45, 15 if none) are flagged with the 43B(h) amount. Reminders (ACC-07) and a full 43B(h) report (PUR-06) still to come, so both are partly counted. 2 new tests: 52 of 52 pass."
  }
 ]

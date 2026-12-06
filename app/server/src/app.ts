@@ -9,6 +9,7 @@ import { registerVouchers } from './routes/vouchers.ts';
 import { registerReports } from './routes/reports.ts';
 import { registerPeriod } from './routes/period.ts';
 import { registerBank } from './routes/bank.ts';
+import { registerOutstanding } from './routes/outstanding.ts';
 import pg from 'pg';
 import { join } from 'node:path';
 import { buildProgress, ROOT } from './progress.ts';
@@ -23,7 +24,7 @@ export function buildApp(opts: { logger?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

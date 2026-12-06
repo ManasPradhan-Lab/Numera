@@ -5,7 +5,7 @@ import { useLoad, send, drcr, Field } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
-const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', acno: '', ifsc: '' };
+const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', phone: '', email: '', acno: '', ifsc: '', msme_type: '', udyam_no: '' };
 
 export function Ledgers({ toast }: Ctx) {
   const [q, setQ] = useState('');
@@ -20,7 +20,7 @@ export function Ledgers({ toast }: Ctx) {
     if (!id) { setEdit({ ...BLANK }); return; }
     const l = await send('GET', '/api/ledgers/' + id);
     setEdit({ ...BLANK, ...l, opening: l.opening ? Math.abs(l.opening) : '', opening_dc: l.opening < 0 ? 'Cr' : 'Dr', alias: l.alias || '', party_type: l.party_type || '', gstin: l.gstin || '', state_code: l.state_code || '', pan: l.pan || '',
-      gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '' });
+      gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '', msme_type: l.msme_type || '', udyam_no: l.udyam_no || '' });
   };
   const save = async () => {
     try {
@@ -76,6 +76,8 @@ export function Ledgers({ toast }: Ctx) {
             <Field label="Credit limit"><input inputMode="decimal" value={edit.credit_limit} onChange={set('credit_limit')} /></Field>
             <Field label="Phone"><input value={edit.phone} onChange={set('phone')} /></Field>
             <Field label="Email"><input value={edit.email} onChange={set('email')} /></Field>
+            <Field label="MSME (Udyam) status" hint="Micro and small suppliers must be paid within 45 days"><select value={edit.msme_type} onChange={set('msme_type')}><option value="">Not MSME / not known</option><option value="micro">Micro</option><option value="small">Small</option><option value="medium">Medium</option></select></Field>
+            {edit.msme_type && <Field label="Udyam registration no."><input value={edit.udyam_no} onChange={e => setEdit({ ...edit, udyam_no: e.target.value.toUpperCase() })} placeholder="UDYAM-MH-26-0012345" maxLength={19} /></Field>}
             <label className="chkl fl w"><input type="checkbox" checked={edit.is_bill_wise} onChange={set('is_bill_wise')} />Keep bill-by-bill details (for ageing and pending bills)</label>
           </>}
           {isBank && <><Field label="Account number"><input value={edit.acno} onChange={set('acno')} /></Field><Field label="IFSC"><input value={edit.ifsc} onChange={e => setEdit({ ...edit, ifsc: e.target.value.toUpperCase() })} maxLength={11} /></Field></>}

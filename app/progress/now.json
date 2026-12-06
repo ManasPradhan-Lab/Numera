@@ -1,27 +1,27 @@
 {
- "task": "Stage 1: Bank reconciliation and cheque register",
+ "task": "Stage 1: Receivables and payables ageing",
  "stage": "S1",
- "startedAt": "2026-12-06T05:06:00Z",
- "updatedAt": "2026-12-06T05:40:00Z",
+ "startedAt": "2026-12-06T05:12:00Z",
+ "updatedAt": "2026-12-06T05:50:00Z",
  "steps": [
   {
-   "text": "Bank reconciliation with statement check (BR01)",
+   "text": "Outstanding API with ageing buckets, FIFO and bill-wise",
    "state": "done"
   },
   {
-   "text": "Import bank statement CSV and auto-match (BS01)",
+   "text": "MSME status on suppliers; 45-day flag",
    "state": "done"
   },
   {
-   "text": "Cheque register (CH01)",
+   "text": "Screens AR01 and AP01",
    "state": "done"
   },
   {
-   "text": "Tests 50 of 50; progress page, GitHub, your folder",
+   "text": "Tests 52 of 52; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: receivables and payables ageing (AR01, AP01)",
+   "text": "Next: Stage 1 review pass, then GST masters for Stage 2",
    "state": "todo"
   }
  ]

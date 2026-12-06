@@ -25,7 +25,7 @@ export const MODULES: Module[] = [
   { name: 'Reports', groups: [
     { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport')] },
     { name: 'Financial', items: [i('TB01', 'Trial Balance', 'trialbalance'), i('PL01', 'Profit and Loss', 'profitloss'), i('BS02', 'Balance Sheet', 'balancesheet')] },
-    { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing'), i('AP01', 'Payables Ageing')] }] },
+    { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables')] }] },
   { name: 'Settings', groups: [
     { name: 'Setup', items: [i('CO01', 'Company Settings', 'settings', 'settings'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('NS01', 'Number Series')] },
     { name: 'Build', items: [i('BP01', 'Build Progress', 'progress')] }] },

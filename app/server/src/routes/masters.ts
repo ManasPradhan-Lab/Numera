@@ -79,7 +79,10 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const gt = ['regular', 'composition', 'unregistered', 'consumer', 'sez', 'overseas', 'deemed_export'].includes(b?.gst_treatment) ? b.gst_treatment : (gstin ? 'regular' : null);
     const credit_days = b?.credit_days === '' || b?.credit_days == null ? null : Math.max(0, Math.round(+b.credit_days));
     const credit_limit = b?.credit_limit === '' || b?.credit_limit == null ? null : num(b.credit_limit);
-    return { name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
+    const msme_type = ['micro', 'small', 'medium'].includes(b?.msme_type) ? b.msme_type : null;
+    const udyam_no = str(b?.udyam_no, 19).toUpperCase() || null;
+    if (udyam_no && !/^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/.test(udyam_no)) throw new Bad('Udyam number looks like UDYAM-MH-26-0012345');
+    return { msme_type, udyam_no, name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
       gstin, state_code: state, pan, gst_treatment: gt, credit_days, credit_limit, cost_centres_on: !!b?.cost_centres_on,
       contact: b?.contact && typeof b.contact === 'object' ? b.contact : {}, bank: b?.bank && typeof b.bank === 'object' ? b.bank : null };
   };

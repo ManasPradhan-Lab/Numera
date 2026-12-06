@@ -168,7 +168,20 @@
    "name": "Receivables and payables ageing",
    "desc": "Outstanding by party and age bucket, with reminders",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "bill_ref"
+    ],
+    "api": [
+     "GET /api/reports/outstanding"
+    ],
+    "screen": [
+     "ageing"
+    ],
+    "tests": [
+     "acc.ageing"
+    ]
+   }
   },
   {
    "id": "ACC-08",
@@ -579,7 +592,17 @@
    "name": "MSME 45-day payment tracking",
    "desc": "Udyam flag on suppliers, due dates, 43B(h) report",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ledger"
+    ],
+    "api": [
+     "GET /api/reports/outstanding"
+    ],
+    "tests": [
+     "acc.ageing"
+    ]
+   }
   },
   {
    "id": "PUR-07",
