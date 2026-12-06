@@ -6,10 +6,11 @@ import { companyOf, h } from './common.ts';
 import { setting } from './settings.ts';
 import { periodOf, normNo } from './gst.ts';
 import { gstinProblem } from '../../../shared/gstin.ts';
+import { notices } from './notices.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 type Row = { ref: string; name: string; detail: string; go?: string; id?: string; inv?: boolean; bt?: string };
-type Check = { code: string; area: 'Masters' | 'Entries'; level: 'error' | 'warn'; title: string; fix: string; rows: Row[] };
+type Check = { code: string; area: 'Masters' | 'Entries' | 'Notices'; level: 'error' | 'warn'; title: string; fix: string; rows: Row[] };
 const TAXLEDGER = `l.system_code ~ '^(cgst|sgst|igst|cess)_(out|in|rcm)$'`;
 const POSTED = `v.status = 'posted' and not v.is_optional`;
 
@@ -100,6 +101,10 @@ export async function gstChecks(db: Db, c: string, q: any) {
     join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.date between $2 and $3 and ${POSTED} and vt.base_type = 'purchase' and v.doc is not null order by v.date, v.number`, [p.from, p.to]) : [];
   add({ code: 'ims_rejected', area: 'Entries', level: 'error', title: 'Bills in the books that you rejected in IMS', fix: 'A rejected bill gives no credit in GSTR-2B. Cancel the bill if it is not yours, or change the IMS action on IM01 to accept it.' },
     inBooks.filter((x: any) => rej.has(`bill|${x.ctin}|${normNo(x.ref_no)}`)).map((x: any) => ({ ref: x.number, name: x.party, detail: `Bill ${x.ref_no} of ${x.d}: rejected (${rej.get(`bill|${x.ctin}|${normNo(x.ref_no)}`)})`, id: x.id, inv: true })));
+
+  const nt = (await notices(db, c)).notices.filter((n: any) => n.urgent);
+  add({ code: 'notice_due', area: 'Notices', level: 'error', title: 'GST notices due within 7 days or overdue', fix: 'A notice not answered in time can lead to an order without hearing you, or cancellation of registration. Reply on the portal, or ask for more time, and record it on NT01.' },
+    nt.map((n: any) => ({ ref: `${n.form} ${n.ref_no}`, name: n.subject, detail: `${n.state} (${n.due_on.split('-').reverse().join('-')})${n.owner_name ? ' · with ' + n.owner_name : ''}`, go: 'NT01' })));
 
   const errors = out.filter(k => k.level === 'error').reduce((s, k) => s + k.rows.length, 0), warnings = out.filter(k => k.level === 'warn').reduce((s, k) => s + k.rows.length, 0);
   return { from: p.from, to: p.to, period: p.label, hsn_digits: digits, checks: out, errors, warnings, clean: !errors && !warnings };

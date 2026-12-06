@@ -1480,7 +1480,25 @@
    "name": "GST notice tracking",
    "desc": "Log notices, due dates and replies",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "gst_notice",
+     "gst_notice_step"
+    ],
+    "api": [
+     "GET /api/gst/notices",
+     "POST /api/gst/notices",
+     "PUT /api/gst/notices/:id",
+     "POST /api/gst/notices/:id/steps",
+     "GET /api/gst/checks"
+    ],
+    "screen": [
+     "notices"
+    ],
+    "tests": [
+     "gst.notices"
+    ]
+   }
   },
   {
    "id": "GST-11",
@@ -1591,7 +1609,20 @@
    "name": "e-invoice cancellation",
    "desc": "Cancel within 24 hours with reason",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "einvoice"
+    ],
+    "api": [
+     "POST /api/einvoice/:id/cancel"
+    ],
+    "screen": [
+     "einvoice"
+    ],
+    "tests": [
+     "gst.einvoice"
+    ]
+   }
   },
   {
    "id": "GST-17",

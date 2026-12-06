@@ -20,7 +20,7 @@ export function GstChecks({ go }: Ctx) {
       <PeriodBar p={p} setP={setP} onCsv={exp} /></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
-      <div className="cd"><div className="tabs">{[['', `All (${r.errors + r.warnings})`], ['error', `Fix before filing (${r.errors})`], ['warn', `Review (${r.warnings})`], ['Masters', 'Masters'], ['Entries', 'Entries']].map(([k, n]) =>
+      <div className="cd"><div className="tabs">{[['', `All (${r.errors + r.warnings})`], ['error', `Fix before filing (${r.errors})`], ['warn', `Review (${r.warnings})`], ['Masters', 'Masters'], ['Entries', 'Entries'], ['Notices', 'Notices']].map(([k, n]) =>
         <button key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
         <div className="tw"><table className="rp"><thead><tr><th>Check</th><th>Area</th><th>Result</th></tr></thead>
           <tbody>{r.checks.map((k: any) => <tr key={k.code}><td>{k.title}</td><td>{k.area}</td>
