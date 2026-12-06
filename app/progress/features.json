@@ -2637,7 +2637,24 @@
    "name": "Compliance radar",
    "desc": "Warns before crossing thresholds: e-invoice turnover, 30-day IRP, TDS per party, MSME 45 days, e-way bill expiry, composition limit",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "company_setting",
+     "einvoice",
+     "ewaybill",
+     "tds_entry"
+    ],
+    "api": [
+     "GET /api/radar"
+    ],
+    "screen": [
+     "radar",
+     "shell"
+    ],
+    "tests": [
+     "radar"
+    ]
+   }
   },
   {
    "id": "AI-13",

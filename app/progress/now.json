@@ -2,18 +2,14 @@
  "task": "Stage 4: Platform and launch",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T10:38:31Z",
+ "updatedAt": "2026-12-06T10:45:51Z",
  "steps": [
   {
-   "text": "Stage 4 Phase 1 platform",
+   "text": "HSN finder (AI-10), blocked-credit checker (AI-11)",
    "state": "done"
   },
   {
-   "text": "HSN and GST rate finder (AI-10)",
-   "state": "done"
-  },
-  {
-   "text": "Blocked-credit checker (AI-11)",
+   "text": "Compliance radar (AI-12)",
    "state": "done"
   },
   {
@@ -21,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: compliance radar (AI-12), margin guard (AI-13)",
+   "text": "Next: margin guard (AI-13), bank suggestions (AI-05)",
    "state": "todo"
   }
  ]

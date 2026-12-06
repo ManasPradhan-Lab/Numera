@@ -368,5 +368,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Blocked-credit checker (AI-11): GST Checks now flags purchases still claiming credit that section 17(5) usually blocks (cars, food, club, gifts, construction, personal use...), with the clause and what to do; Items warns while typing and can mark the item as Blocked Credit in one click. 2 new tests: 176 of 176 pass; all 88 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Compliance radar (AI-12): new screen RD01 warns before limits are crossed: e-invoicing ₹5 crore, 30-day IRP rule, invoices waiting for an IRN, TDS on goods, tax audit, composition ceiling, each supplier's TDS limit, MSME bills nearing 45 days and e-way bills about to expire; warnings also in the bell. New settings for last year's turnover. 1 new test: 177 of 177 pass; all 89 screens open; demo books tie."
  }
 ]

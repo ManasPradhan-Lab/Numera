@@ -134,6 +134,8 @@ insert into setting_default (key, value, section, label, help) values
 ('tds.on','true','TDS','Deduct TDS on bills','Work out TDS on purchase bills from the supplier''s TDS nature'),
 ('tds.goods_purchase','false','TDS','TDS on purchase of goods (0.1%)','On if last year''s turnover was above ₹10 crore: TDS on purchases from a seller above ₹50 lakh in the year'),
 ('it.tax_audit','false','Income Tax','Tax audit applies','On if the books need a tax audit (turnover above the limit): return due 31 October and the audit report by 30 September. Companies always file by 31 October'),
+('gst.aato_prev','0','GST','Turnover of last year ₹','Aggregate turnover of the last financial year for all GSTINs on the PAN, if these books do not have that year. Used for e-invoicing, the 30-day IRP rule, HSN digits and TDS on goods'),
+('gst.aato_peak','0','GST','Highest yearly turnover since 2017-18 ₹','e-invoicing applies for good once any year from 2017-18 crossed ₹5 crore (all GSTINs on the PAN)'),
 ('sys.backup_keep','7','System','Automatic backups to keep','Numera makes one backup of the company each day and keeps this many (1 to 60). Backups you make yourself are kept until you remove them')
 on conflict (key) do update set section = excluded.section, label = excluded.label, help = excluded.help;
 

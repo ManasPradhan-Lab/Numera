@@ -238,3 +238,14 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 .hsn-b{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:var(--r-sm);padding:4px 8px;cursor:pointer;font-size:var(--fs-sm);color:var(--ink);max-width:100%}
 .hsn-b:hover{border-color:var(--brand)}.hsn-b.on{background:var(--brand-soft);border-color:var(--brand)}
 .hsn-b code{font:500 var(--fs-xs) var(--font-mono);color:var(--muted)}.hsn-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}.hsn-b em{font-style:normal}
+/* RD01 Compliance Radar */
+.rd-list{display:flex;flex-direction:column}
+.rd-i{padding:10px 14px;border-top:1px solid var(--line);border-inline-start:3px solid transparent}
+.rd-i.error{border-inline-start-color:var(--bad)}.rd-i.warn{border-inline-start-color:var(--warn)}
+.rd-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rd-h small{color:var(--muted);font-size:var(--fs-sm)}.rd-h .r{flex:1}
+.rd-i p{margin:4px 0 0;color:var(--ink);font-size:var(--fs-sm)}
+.rd-m{position:relative;height:8px;border-radius:var(--r-pill);background:var(--soft);margin:8px 0 18px;max-width:520px}
+.rd-m i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:var(--r-pill);background:var(--ok)}
+.rd-m i.warn{background:var(--warn)}.rd-m i.bad{background:var(--bad)}
+.rd-m em{position:absolute;inset-block:-2px;inset-inline-start:80%;width:2px;background:var(--muted)}
+.rd-m span{position:absolute;top:10px;inset-inline-start:0;font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums}

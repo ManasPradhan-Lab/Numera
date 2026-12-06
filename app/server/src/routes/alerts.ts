@@ -15,9 +15,9 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     const c = companyOf(req); const on = today();
     // Each source is read through its own route, so a user only sees what their role may see; a source that fails is skipped.
     const get = async (url: string) => { const r = await app.inject({ method: 'GET', url, headers: { cookie: req.headers.cookie || '' } }); return r.statusCode === 200 ? JSON.parse(r.body) : null; };
-    const [cal, recv, pay, tds, tcs, reorder, expiry, pdc, rec, prom] = await Promise.all([
+    const [cal, recv, pay, tds, tcs, reorder, expiry, pdc, rec, prom, radar] = await Promise.all([
       get(`/api/compliance/calendar?from=${plus(on, -90)}&to=${plus(on, 7)}`), get(`/api/reports/outstanding?side=receivable&basis=due`), get(`/api/reports/outstanding?side=payable&basis=due`),
-      get('/api/tds/deposits?kind=tds'), get('/api/tds/deposits?kind=tcs'), get('/api/stock/reorder'), get('/api/stock/expiry?days=30'), get('/api/bank/pdc'), get('/api/recurring'), get(`/api/collections/promises?to=${on}`)]);
+      get('/api/tds/deposits?kind=tds'), get('/api/tds/deposits?kind=tcs'), get('/api/stock/reorder'), get('/api/stock/expiry?days=30'), get('/api/bank/pdc'), get('/api/recurring'), get(`/api/collections/promises?to=${on}`), get('/api/radar')]);
     const out: Alert[] = [];
     const add = (a: Alert) => { if (a.count > 0) out.push(a); };
     if (cal) {
@@ -44,6 +44,10 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
       add({ code: 'pdc_week', level: 'info', area: 'Banking', title: `${wk.length} post-dated cheque${wk.length > 1 ? 's' : ''} this week`, detail: `Issued ${inr(pdc.totals.dueWeekIssued)}, received ${inr(pdc.totals.dueWeekReceived)}`, count: wk.length, go: 'PD01' }); }
     if (rec) { const f = rec.filter((r: any) => r.status === 'active' && r.runs?.[0]?.error);
       add({ code: 'recurring_failed', level: 'warn', area: 'Sales', title: `${f.length} recurring invoice${f.length > 1 ? 's' : ''} could not be raised`, detail: f.slice(0, 2).map((r: any) => `${r.name}: ${r.runs[0].error}`).join('; '), count: f.length, go: 'RI01' }); }
+
+    // AI-12: limits about to be crossed (MSME bills already past 45 days are the msme_45 alert above).
+    if (radar) for (const g of radar.signals) if (g.level !== 'ok' && !(g.code === 'msme_due' && !g.rows.length))
+      add({ code: 'radar_' + g.code, level: g.level, area: g.area, title: g.title, detail: g.detail, count: 1, go: 'RD01' });
 
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };

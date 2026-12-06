@@ -17,7 +17,7 @@ const fyOf = (d: string) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); cons
 const DOCNO = /^[A-Za-z1-9][A-Za-z0-9/-]{0,15}$/;
 const PIN = /^[1-9][0-9]{5}$/;
 export const CANCEL_REASONS: Record<string, string> = { '1': 'Duplicate', '2': 'Data entry mistake', '3': 'Order cancelled', '4': 'Others' };
-const ELIGIBLE = `v.doc is not null and v.doc->>'kind' in ('tax_invoice','export_invoice','credit_note') and (vt.base_type = 'sales' or vt.base_type = 'creditnote')
+export const ELIGIBLE = `v.doc is not null and v.doc->>'kind' in ('tax_invoice','export_invoice','credit_note') and (vt.base_type = 'sales' or vt.base_type = 'creditnote')
   and (coalesce(v.doc->'party'->>'gstin','') <> '' or v.doc->'party'->>'treatment' in ('overseas','sez','deemed_export'))`;
 
 /** The IRP request for an invoice or credit note, and what the IRP would refuse. */
