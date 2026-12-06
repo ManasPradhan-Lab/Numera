@@ -1,32 +1,28 @@
 {
- "task": "Sign-in and users (last foundation step)",
- "stage": "S0",
- "startedAt": "2026-12-06T04:41:30Z",
- "updatedAt": "2026-12-06T04:44:25Z",
+ "task": "Stage 1: Voucher entry (all voucher types)",
+ "stage": "S1",
+ "startedAt": "2026-12-06T04:50:00Z",
+ "updatedAt": "2026-12-06T05:10:00Z",
  "steps": [
   {
-   "text": "Plan sign-in: password hashing (scrypt), sessions, lockout after 5 wrong tries, roles",
+   "text": "API: save, post, cancel vouchers; numbering per series; draft, optional, post-dated, reversing",
    "state": "done"
   },
   {
-   "text": "Database: sessions table and login history (migration 006 applied)",
+   "text": "Rules: debit = credit, contra/payment/receipt/sales/purchase checks, lock date, bill-wise and cost centre splits",
    "state": "done"
   },
   {
-   "text": "API: sign in, sign out, who am I, change password; other routes need sign-in",
+   "text": "Voucher entry screen in the approved design, keyboard-first (F4 to F9)",
    "state": "done"
   },
   {
-   "text": "Login screen in the approved look",
-   "state": "done"
-  },
-  {
-   "text": "Tests (16 of 16 pass) and progress page update",
-   "state": "done"
-  },
-  {
-   "text": "Push to GitHub and refresh your Smart Accounting folder",
+   "text": "Tests (35 of 35 pass), progress page, GitHub, your folder",
    "state": "doing"
+  },
+  {
+   "text": "Next: day book, ledger report, trial balance, P&L, balance sheet",
+   "state": "todo"
   }
  ]
 }

@@ -80,6 +80,15 @@
      "voucher",
      "voucher_line"
     ],
+    "api": [
+     "POST /api/vouchers",
+     "GET /api/vouchers",
+     "PUT /api/vouchers/:id",
+     "POST /api/vouchers/:id/cancel"
+    ],
+    "screen": [
+     "voucher"
+    ],
     "tests": [
      "acc.voucher"
     ]
@@ -91,7 +100,11 @@
    "name": "Keyboard-first fast entry",
    "desc": "Tally-style keyboard entry and quick navigation, no mouse needed",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "screen": [
+     "voucher"
+    ]
+   }
   },
   {
    "id": "ACC-04",
@@ -222,6 +235,15 @@
    "evidence": {
     "db": [
      "bill_ref"
+    ],
+    "api": [
+     "GET /api/ledgers/:id/pending-bills"
+    ],
+    "screen": [
+     "voucher"
+    ],
+    "tests": [
+     "acc.bills"
     ]
    }
   },
@@ -233,6 +255,13 @@
    "phase": 1,
    "evidence": {
     "db": [
+     "voucher"
+    ],
+    "api": [
+     "POST /api/vouchers/:id/regular",
+     "POST /api/vouchers/:id/post"
+    ],
+    "screen": [
      "voucher"
     ],
     "tests": [
@@ -257,6 +286,9 @@
    "evidence": {
     "db": [
      "number_series"
+    ],
+    "api": [
+     "GET /api/voucher-types"
     ],
     "tests": [
      "acc.series"

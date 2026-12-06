@@ -6,7 +6,7 @@ const i = (code: string, title: string, screen?: string, tab?: string): Item => 
 export const MODULES: Module[] = [
   { name: 'Home', groups: [] },
   { name: 'Accounting', groups: [
-    { name: 'Vouchers', items: [i('JV01', 'Journal Voucher'), i('PV01', 'Payment Voucher'), i('RV01', 'Receipt Voucher'), i('CV01', 'Contra Voucher'), i('DN01', 'Debit Note'), i('CN01', 'Credit Note')] },
+    { name: 'Vouchers', items: [i('JV01', 'Journal Voucher', 'voucher', 'JV01'), i('PV01', 'Payment Voucher', 'voucher', 'PV01'), i('RV01', 'Receipt Voucher', 'voucher', 'RV01'), i('CV01', 'Contra Voucher', 'voucher', 'CV01'), i('DN01', 'Debit Note', 'voucher', 'DN01'), i('CN01', 'Credit Note', 'voucher', 'CN01'), i('SA01', 'Sales Voucher', 'voucher', 'SA01'), i('PA01', 'Purchase Voucher', 'voucher', 'PA01'), i('RJ01', 'Reversing Journal', 'voucher', 'RJ01')] },
     { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres')] },
     { name: 'Period', items: [i('PC01', 'Year-End Close'), i('PC02', 'Lock Period')] }] },
   { name: 'Sales', groups: [

@@ -12,11 +12,12 @@ import { Settings } from './screens/settings';
 import { Ledgers } from './screens/ledgers';
 import { Groups } from './screens/groups';
 import { CostCentres } from './screens/costcentres';
+import { Voucher } from './screens/voucher';
 import { snapshot, startLive } from './lib/api';
 
 const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   home: c => <Home {...c} />, progress: c => <Progress {...c} />, settings: c => <Settings {...c} />,
-  ledgers: c => <Ledgers {...c} />, groups: c => <Groups {...c} />, costcentres: c => <CostCentres {...c} />,
+  ledgers: c => <Ledgers {...c} />, groups: c => <Groups {...c} />, costcentres: c => <CostCentres {...c} />, voucher: c => <Voucher {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 

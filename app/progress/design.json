@@ -14,9 +14,9 @@
  },
  {
   "screen": "Voucher entry",
-  "status": "in_design",
+  "status": "built",
   "date": "2026-12-06",
-  "note": "Being designed in the screen design thread"
+  "note": "Approved Voucher Entry design (design thread) built in React on the real API, with bill-wise, bank and cost-centre details per line."
  },
  {
   "screen": "Lists (ledgers, parties, items)",

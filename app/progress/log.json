@@ -73,5 +73,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Accounting masters built: Ledgers (LD01) with parties, GSTIN checks (state and PAN taken from it), bank details, opening balances with Dr/Cr and an opening-difference warning; Account Groups (GR01) with your own sub-groups; Cost Centres (CC01). Roles respected: viewers cannot change masters. 7 new tests (23 of 23 pass)."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Voucher entry built: Contra, Payment, Receipt, Journal, Sales and Purchase (as vouchers), Credit and Debit Notes, Reversing Journal (JV01, PV01, RV01, CV01, SA01, PA01, CN01, DN01, RJ01). Numbers come from each type's series when saved (PY/0001...); drafts, optional and post-dated vouchers; posted vouchers are cancelled with a reason, never deleted. Rules: debit = credit, contra only cash/bank, payment credits and receipt debits cash/bank, sales credits Sales Accounts, purchase debits Purchase/Fixed Assets, lock date, date inside an open financial year, bill-wise and cost-centre splits must add up, 'against' bills cannot exceed what is pending. Screen follows the approved Voucher Entry design, keyboard-first (F4-F9, Enter, Ctrl+S, Alt+N, Alt+D). 12 new tests (35 of 35 pass)."
  }
 ]

@@ -105,3 +105,9 @@ table.pg th.c,table.pg td.c{padding:5px 4px}
 tr.click{cursor:pointer}
 kbd.k{font:500 var(--fs-xs) var(--font-mono);border:1px solid var(--line-strong);border-radius:4px;padding:0 4px;color:var(--muted);background:var(--card)}
 @media(max-width:1060px){.split{grid-template-columns:minmax(0,1fr)}.split>.cd:last-child{position:static}.frm{grid-template-columns:minmax(0,1fr)}}
+/* voucher entry: bill-wise and bank detail rows under a ledger line */
+.lines .row.bw{display:flex;gap:6px;padding:4px 0 0}
+.lines .row.bw .in{height:calc(var(--h-ctl) - 4px);font-size:var(--fs-sm);border-color:var(--line);background:var(--card)}
+.lines .row.bw select.in{width:auto}
+.lines .in:disabled{color:var(--ink);opacity:1}
+.fld .row{display:flex;gap:14px;align-items:center;min-height:var(--h-ctl)}
