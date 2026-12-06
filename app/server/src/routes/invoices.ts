@@ -47,7 +47,8 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const intra = kind === 'sales' ? pos === us.state : theirState === us.state;
   const exportLut = kind === 'sales' && ['sez', 'overseas'].includes(party.gst_treatment) && !!b?.lut;
   // Suppliers under composition or not registered charge no GST on their bills.
-  const noTax = us.regType === 'composition' || exportLut || us.regType === 'unregistered' || (kind === 'purchase' && ['composition', 'unregistered', 'consumer'].includes(party.gst_treatment));
+  const partyNoTax = kind === 'purchase' && ['composition', 'unregistered', 'consumer'].includes(party.gst_treatment);
+  const noTax = us.regType === 'composition' || exportLut || us.regType === 'unregistered' || partyNoTax;
   const docKind = us.regType === 'composition' ? 'bill_of_supply' : ['sez', 'overseas'].includes(party.gst_treatment) && kind === 'sales' ? 'export_invoice' : 'tax_invoice';
   if (kind === 'purchase' && !str(b?.ref_no, 40)) throw new Bad("Enter the supplier's bill number");
 
@@ -56,7 +57,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const godownDefault = (await db.query(`select id from godown where company_id = $1 order by parent_id nulls first, name limit 1`, [c])).rows[0]?.id;
   const lines: any[] = [];
   for (const [i, l] of raw.entries()) {
-    const it = (await db.query(`select i.id, i.name, i.hsn, i.uqc, i.is_service, i.itc_type from item i where i.id = $1 and i.company_id = $2 and i.is_active`, [l.item_id, c])).rows[0];
+    const it = (await db.query(`select i.id, i.name, i.hsn, i.uqc, i.is_service, i.itc_type, i.rcm from item i where i.id = $1 and i.company_id = $2 and i.is_active`, [l.item_id, c])).rows[0];
     if (!it) throw new Bad(`Line ${i + 1}: choose an item`);
     const qty = Number(l.qty), rate = Number(l.rate), disc = Number(l.discount_pct || 0);
     if (!(qty > 0)) throw new Bad(`Line ${i + 1}: enter the quantity of ${it.name}`);
@@ -67,7 +68,9 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     const factor = uqc === it.uqc ? 1 : u?.f; if (!factor) throw new Bad(`Line ${i + 1}: ${it.name} has no unit ${uqc}`);
     const tax = await itemRate(db, it.id, b.date);
     if (!tax) throw new Bad(`Line ${i + 1}: set the GST rate of ${it.name} (Items, IT01)`);
-    const gst = noTax ? 0 : tax.gst, cessR = noTax ? 0 : tax.cess || 0;
+    // Reverse charge: the buyer pays the tax whoever the supplier is (registered or not); a registered buyer only.
+    const rcm = kind === 'purchase' && !!it.rcm && us.regType !== 'unregistered';
+    const gst = noTax && !rcm ? 0 : tax.gst, cessR = noTax && !rcm ? 0 : tax.cess || 0;
     const taxable = r2(qty * rate * (1 - disc / 100));
     const half = r2(taxable * gst / 200);
     const godown = it.is_service ? null : (l.godown_id || godownDefault);
@@ -76,7 +79,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: exportLut ? tax.gst : gst,
       cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * gst / 100), cess: r2(taxable * cessR / 100),
       // Section 17(5): no credit; the tax becomes part of the cost.
-      itc: kind === 'purchase' && it.itc_type === 'blocked' ? 'blocked' : 'eligible' });
+      itc: kind === 'purchase' && it.itc_type === 'blocked' ? 'blocked' : 'eligible', rcm });
   }
   // Freight, packing, insurance and similar charges on the same invoice: part of the value of supply (CGST Act s.15(2)(c)), taxed at the rate of the main goods unless given.
   const principal = lines.reduce((p: any, l: any) => !p || l.gst_rate > p.gst_rate ? l : p, null);
@@ -96,7 +99,10 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const t = { taxable: sum('taxable'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst'), cess: sum('cess') };
   const bl = (k: string) => r2(lines.filter((l: any) => l.itc === 'blocked').reduce((a: number, l: any) => a + l[k], 0));
   const blocked = { cgst: bl('cgst'), sgst: bl('sgst'), igst: bl('igst'), cess: bl('cess') }; const blockedTax = r2(blocked.cgst + blocked.sgst + blocked.igst + blocked.cess);
-  const exact = r2(t.taxable + t.cgst + t.sgst + t.igst + t.cess);
+  const rc = (k: string) => r2(lines.filter((l: any) => l.rcm).reduce((a: number, l: any) => a + l[k], 0));
+  const rcm = { cgst: rc('cgst'), sgst: rc('sgst'), igst: rc('igst'), cess: rc('cess') }; const rcmTax = r2(rcm.cgst + rcm.sgst + rcm.igst + rcm.cess);
+  // The supplier's bill leaves out reverse-charge tax: the buyer pays it to the government.
+  const exact = r2(t.taxable + t.cgst + t.sgst + t.igst + t.cess - rcmTax);
   const total = b?.no_round ? exact : Math.round(exact), round = r2(total - exact);
 
   // Accounting lines. Sales: party Dr, income and output tax Cr. Purchase: purchase and input tax Dr, party Cr.
@@ -115,10 +121,11 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   if (cr.sgst) acc.push({ ledger_id: await tl(S ? 'sgst_out' : 'sgst_in', S ? 'Output SGST' : 'Input SGST'), ...side(cr.sgst, !S) });
   if (cr.igst) acc.push({ ledger_id: await tl(S ? 'igst_out' : 'igst_in', S ? 'Output IGST' : 'Input IGST'), ...side(cr.igst, !S) });
   if (cr.cess) acc.push({ ledger_id: await tl(S ? 'cess_out' : 'cess_in', S ? 'Output Cess' : 'Input Cess'), ...side(cr.cess, !S) });
+  for (const [k, n] of [['cgst', 'CGST'], ['sgst', 'SGST'], ['igst', 'IGST'], ['cess', 'Cess']] as const) if ((rcm as any)[k]) acc.push({ ledger_id: await tl(k + '_rcm', n + ' Payable (RCM)'), cr: (rcm as any)[k] });
   if (round) acc.push({ ledger_id: (await db.query(`select id from ledger where company_id = $1 and system_code = 'round_off'`, [c])).rows[0].id, ...side(Math.abs(round), S ? round < 0 : round > 0) });
   const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
     party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, phone: party.contact?.phone || null },
-    totals: { ...t, exact, round, total }, ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
+    totals: { ...t, exact, round, total }, ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), ...(rcmTax ? { rcm: { ...rcm, total: rcmTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
   return { party, lines, charges, acc, doc, totals: doc.totals };
 }
 
@@ -187,8 +194,8 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       }
       for (const l of r.lines) {
         const ln = links[l.line_no - 1];
-        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no, charge_share, itc)
-          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess, ln?.doc.id ?? null, ln?.line.line_no ?? null, share.get(l.line_no) || 0, l.itc || 'eligible']);
+        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no, charge_share, itc, rcm)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess, ln?.doc.id ?? null, ln?.line.line_no ?? null, share.get(l.line_no) || 0, l.itc || 'eligible', !!l.rcm]);
         // Goods already went out on a challan or came in on a GRN: no second stock movement.
         const src = b.lines[l.line_no - 1] || {};
         if (l.godown && !['delivery_challan', 'goods_receipt'].includes(ln?.doc.kind)) await moveStock(cl, { company_id: c, voucher_id: v.id, line_no: l.line_no, item_id: l.item.id, godown_id: l.godown, date: b.date,

@@ -81,6 +81,7 @@ export function Items({ toast }: Ctx) {
               <button className="btn t" onClick={() => setEdit({ ...edit, units: edit.units.filter((_: any, j: number) => j !== i) })}>Remove</button></div>)}
             <button className="btn t" onClick={() => setEdit({ ...edit, units: [...edit.units, { uqc: 'BOX', factor: '' }] })}>+ Add unit</button></div></Field>}
           <Field label="Input tax credit"><select value={edit.itc_type} onChange={set('itc_type')}><option value="inputs">Inputs (credit allowed)</option><option value="capital_goods">Capital goods (credit allowed)</option><option value="input_services">Input services (credit allowed)</option><option value="blocked">Blocked: section 17(5), tax added to cost</option></select></Field>
+          <label className="chkl fl"><input type="checkbox" checked={!!edit.rcm} onChange={set('rcm')} />Reverse charge on purchases (notified goods or services)</label>
           <Field label="Sale rate ₹"><input inputMode="decimal" value={edit.sale_rate} onChange={set('sale_rate')} /></Field>
           <Field label="Purchase rate ₹"><input inputMode="decimal" value={edit.purchase_rate} onChange={set('purchase_rate')} /></Field>
           {!edit.is_service && <>

@@ -1364,7 +1364,24 @@
    "name": "Reverse charge",
    "desc": "RCM on purchases with self-invoice",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "item",
+     "voucher_item"
+    ],
+    "api": [
+     "POST /api/invoices",
+     "GET /api/gst/gstr3b",
+     "POST /api/gst/gstr3b/setoff"
+    ],
+    "screen": [
+     "items",
+     "gstr3b"
+    ],
+    "tests": [
+     "gst.rcm"
+    ]
+   }
   },
   {
    "id": "GST-07",

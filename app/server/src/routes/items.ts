@@ -40,7 +40,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/items', h(async (req) => {
     const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : new Date().toLocaleDateString('en-CA');
     return (await db.query(`select i.id, i.code, i.name, i.is_service, i.uqc, i.hsn, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty, i.supplier_id, i.warranty_months,
-        i.valuation_method, i.batches_on, i.serials_on, i.itc_type, i.is_active, i.group_id, g.name group_name,
+        i.valuation_method, i.batches_on, i.serials_on, i.itc_type, i.rcm, i.is_active, i.group_id, g.name group_name,
         (select gst_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) gst_rate,
         (select cess_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) cess_rate,
         coalesce((select json_agg(json_build_object('uqc', u.uqc, 'factor', u.factor::float, 'barcode', u.barcode) order by u.factor) from item_unit u where u.item_id = i.id), '[]') units
@@ -86,6 +86,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
       sale_rate: numOrNull(b?.sale_rate, 'Sale rate'), purchase_rate: numOrNull(b?.purchase_rate, 'Purchase rate'), reorder_level: numOrNull(b?.reorder_level, 'Reorder level'), reorder_qty: numOrNull(b?.reorder_qty, 'Reorder quantity'), warranty_months: b?.warranty_months === '' || b?.warranty_months == null ? null : Math.max(0, Math.min(240, Math.round(+b.warranty_months) || 0)),
       supplier_id: b?.supplier_id ? await supplierOf(c, b.supplier_id) : null,
       batches_on: !is_service && !!b?.batches_on, serials_on: !is_service && !!b?.serials_on, is_active: b?.is_active !== false,
+      rcm: !!b?.rcm,
       itc_type: ['inputs', 'capital_goods', 'input_services', 'blocked'].includes(b?.itc_type) ? b.itc_type : is_service ? 'input_services' : 'inputs' };
   };
   /** Alternate units: 1 BOX = 12 NOS etc. The item's own unit is always factor 1. */
