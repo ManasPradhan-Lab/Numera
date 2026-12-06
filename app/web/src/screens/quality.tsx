@@ -91,9 +91,9 @@ export function Quality({ tab, go, toast }: Ctx) {
       </div>
         <div className="tw"><table className="rp"><thead><tr><th>Parameter</th><th>Pass / Fail</th><th className="num">Min</th><th className="num">Max</th><th>Unit</th></tr></thead>
           <tbody>{plan.parameters.map((p: any, k: number) => { const upd = (x: any) => setPlan({ ...plan, parameters: plan.parameters.map((q: any, j: number) => j === k ? { ...q, ...x } : q) });
-            return <tr key={k}><td><input className="in" value={p.name || ''} onChange={e => upd({ name: e.target.value })} /></td><td><input type="checkbox" checked={!!p.check} onChange={e => upd({ check: e.target.checked })} /></td>
-              <td><input className="in num" disabled={p.check} value={p.min ?? ''} onChange={e => upd({ min: e.target.value })} /></td><td><input className="in num" disabled={p.check} value={p.max ?? ''} onChange={e => upd({ max: e.target.value })} /></td>
-              <td><input className="in" disabled={p.check} value={p.unit || ''} onChange={e => upd({ unit: e.target.value })} /></td></tr>; })}</tbody></table></div>
+            return <tr key={k}><td><input className="in" aria-label={`Parameter name, row ${k + 1}`} placeholder="e.g. Thickness" value={p.name || ''} onChange={e => upd({ name: e.target.value })} /></td><td><input type="checkbox" aria-label={`Pass or fail only, row ${k + 1}`} checked={!!p.check} onChange={e => upd({ check: e.target.checked })} /></td>
+              <td><input className="in num" aria-label={`Minimum, row ${k + 1}`} placeholder="Min" disabled={p.check} value={p.min ?? ''} onChange={e => upd({ min: e.target.value })} /></td><td><input className="in num" aria-label={`Maximum, row ${k + 1}`} placeholder="Max" disabled={p.check} value={p.max ?? ''} onChange={e => upd({ max: e.target.value })} /></td>
+              <td><input className="in" aria-label={`Unit, row ${k + 1}`} placeholder="mm, kg…" disabled={p.check} value={p.unit || ''} onChange={e => upd({ unit: e.target.value })} /></td></tr>; })}</tbody></table></div>
         {err && <ul className="errs"><li>{err}</li></ul>}
         <div className="foot"><button className="btn" onClick={() => setPlan({ ...plan, parameters: [...plan.parameters, {}] })}>Add Parameter</button><span className="r"></span>
           <button className="btn" onClick={() => setPlan(null)}>Back</button><button className="btn p" disabled={!plan.item_id} onClick={savePlan}>Save Plan</button></div></div></div>}

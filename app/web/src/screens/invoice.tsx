@@ -74,7 +74,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     <div className="ph"><div><h1>{editing ? `Change ${title} ${editing.number}` : title}</h1><p>{S ? 'Items with GST: CGST and SGST within the state, IGST to other states. Saving posts to the books, opens the bill and reduces stock.' : 'Supplier bill with items and input GST. Saving posts to the books, opens the bill and adds stock at cost.'}</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.kind === 'bill_of_supply' ? 'Bill of supply' : pv.doc.kind === 'export_invoice' ? 'Export invoice' : 'Tax invoice'} · {pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
+        <div className="cd"><h2>{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.kind === 'bill_of_supply' ? 'Bill of supply' : pv.doc.kind === 'export_invoice' ? 'Export invoice' : 'Tax invoice'} · {pv.doc.kind === 'export_invoice' || exportParty ? (P?.gst_treatment === 'sez' ? 'SEZ supply' : 'Export (outside India)') : pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
           <div className="fg">
             <label className="fld"><span>{S ? 'Customer' : 'Supplier'} <i>*</i></span><input className="in" list="nm-parties" value={h.party} onChange={e => setH({ ...h, party: e.target.value })} autoFocus autoComplete="off" />
               {P && <small>{P.gstin || 'Unregistered'}{P.state_code ? ' · state ' + P.state_code : ''}</small>}</label>

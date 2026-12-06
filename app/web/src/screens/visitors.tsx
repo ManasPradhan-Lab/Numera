@@ -21,10 +21,10 @@ export function Visitors({ tab, go, toast }: Ctx) {
   const lookup = async () => { if (f.phone.replace(/\D/g, '').length < 10 || f.name) return; try { const x = await send('GET', `/api/visitors/find?phone=${encodeURIComponent(f.phone)}`); if (x) setF({ ...f, ...x, host_user_id: x.host_user_id ?? '', id_no: '' }); } catch { /* new visitor */ } };
   const save = async (expect = false) => {
     setMsg(''); try { const g = await send('POST', '/api/visitors', { ...f, host_user_id: f.host_user_id || null, expect, expected_on: expect ? f.expected_on : null });
-      setF(blank()); setForm(false); if (g.status === 'in') setPass(g); else toast(`${g.name} expected on ${ddmmyyyy(g.expected_on)}`); reload(); } catch (e: any) { setMsg(e.message); }
+      setF(blank()); setForm(false); if (g.status === 'in') { setPass(g); toast(`${g.name} checked in · pass ${g.pass_no}`); } else toast(`${g.name} expected on ${ddmmyyyy(g.expected_on)}`); reload(); } catch (e: any) { setMsg(e.message); }
   };
   const out = async (key: string) => { try { const g = await send('POST', '/api/visitors/out', { pass_no: key }); toast(`${g.name} checked out at ${tm(g.out_at)}`); setOutNo(''); reload(); } catch (e: any) { toast(e.message); } };
-  const arrive = async (id: string) => { try { const g = await send('POST', `/api/visitors/${id}/in`, {}); setPass(g); reload(); } catch (e: any) { toast(e.message); } };
+  const arrive = async (id: string) => { try { const g = await send('POST', `/api/visitors/${id}/in`, {}); setPass(g); toast(`${g.name} checked in · pass ${g.pass_no}`); reload(); } catch (e: any) { toast(e.message); } };
   const exp = () => { if (r) csv('Visitor register', [['Pass', 'Kind', 'Name', 'Phone', 'From', 'Purpose', 'To meet', 'People', 'ID', 'Vehicle', 'Carrying', 'In', 'Out', 'Status'],
     ...r.rows.map((x: any) => [x.pass_no, KIND[x.kind], x.name, x.phone ?? '', x.from_company ?? '', x.purpose ?? '', x.host ?? '', x.people, x.id_type ? `${IDT[x.id_type]} …${x.id_last4 ?? ''}` : '', x.vehicle_no ?? '', x.carrying ?? '', x.in_at ?? '', x.out_at ?? '', ST[x.status][0]])]); };
 

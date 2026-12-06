@@ -40,7 +40,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
   const { data: groups } = useLoad<any[]>('/api/groups');
   const { data: ccs } = useLoad<any[]>('/api/cost-centres');
   const { data: types, reload: reTypes } = useLoad<any[]>('/api/voucher-types');
-  const { data: last, reload: reLast } = useLoad<any[]>('/api/vouchers?type=' + T.base);
+  const { data: last, reload: reLast } = useLoad<any[]>('/api/vouchers?recent=1&type=' + T.base);
   const { data: tpls, reload: reTpl } = useLoad<any[]>('/api/voucher-templates?type=' + T.base);
   const [tpl, setTpl] = useState({ id: '', amount: '', name: '', fixed: false });
   const { data: branches } = useLoad<any[]>('/api/branches'); const [branch, setBranch] = useState('');
@@ -256,7 +256,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
           <span className="row"><label className="chkl"><input type="checkbox" checked={tpl.fixed} onChange={e => setTpl({ ...tpl, fixed: e.target.checked })} />Fixed amounts</label>
             <button className="btn" disabled={!tpl.name.trim() || tot.df !== 0 || !tot.d} onClick={saveTpl}>Save as Template</button></span>
         </div></div>}
-        <div className="cd"><h2>Last {T.name} Vouchers</h2><ul className="ls">{last?.length ? last.slice(0, 6).map(x =>
+        <div className="cd"><h2>Last Entered {T.name} Vouchers</h2><ul className="ls">{last?.length ? last.slice(0, 6).map(x =>
           <li key={x.id}><button onClick={() => load(x.id)}><span className="code">{x.number || 'Draft'}</span><span>{x.party || x.ledgers?.split(', ')[0]}</span><span className="r num">{x.status === 'cancelled' ? 'Cancelled' : f2(x.amount || 0)}</span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
         <div className="cd"><h2>Keys</h2><ul className="keys"><li><kbd>F4–F9</kbd>Contra, Payment, Receipt, Journal, Sales, Purchase</li><li><kbd>Enter</kbd>Next box</li><li><kbd>Ctrl S</kbd>Save</li><li><kbd>Alt D</kbd>Save as draft</li><li><kbd>Alt N</kbd>Add line</li><li><kbd>Ctrl Del</kbd>Remove line</li><li><kbd>Esc</kbd>Back</li></ul></div>

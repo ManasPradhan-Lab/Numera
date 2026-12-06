@@ -9,7 +9,9 @@ import { gstinProblem } from '../../../shared/gstin';
 type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
 const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', interest_rate: '', interest_grace: '', phone: '', email: '', address: '', city: '', pin: '', acno: '', ifsc: '', msme_type: '', udyam_no: '', currency: '', opening_fx: '', tds_section: '', tcs_code: '' };
 
-export function Ledgers({ toast }: Ctx) {
+export function Ledgers({ toast, tab }: Ctx) {
+  // UX-08: Customers (CU01) and Vendors (VE01) open this screen filtered to Sundry Debtors / Sundry Creditors.
+  const party = tab === 'CU01' ? { code: 'sd', group: 'Sundry Debtors', title: 'Customers', one: 'Customer' } : tab === 'VE01' ? { code: 'sc', group: 'Sundry Creditors', title: 'Vendors', one: 'Vendor' } : null;
   const [q, setQ] = useState('');
   const { data: rows, reload } = useLoad<L[]>('/api/ledgers');
   const { data: groups } = useLoad<any[]>('/api/groups');
@@ -21,7 +23,7 @@ export function Ledgers({ toast }: Ctx) {
 
   const open = async (id?: string) => {
     setErr('');
-    if (!id) { setEdit({ ...BLANK }); return; }
+    if (!id) { const g = party && groups?.find(g => g.code === party.code); setEdit({ ...BLANK, ...(g ? { group_id: g.id, party_type: party!.code === 'sd' ? 'customer' : 'supplier', opening_dc: party!.code === 'sd' ? 'Dr' : 'Cr', is_bill_wise: true } : {}) }); return; }
     const l = await send('GET', '/api/ledgers/' + id);
     setEdit({ ...BLANK, ...l, opening: l.opening ? Math.abs(l.opening) : '', opening_dc: l.opening < 0 ? 'Cr' : 'Dr', alias: l.alias || '', party_type: l.party_type || '', gstin: l.gstin || '', state_code: l.state_code || '', pan: l.pan || '', tds_section: l.tds_section || '', tcs_code: l.tcs_code || '',
       gst_treatment: l.gst_treatment || '', credit_days: l.credit_days ?? '', credit_limit: l.credit_limit ?? '', interest_rate: l.interest_rate ?? '', interest_grace: l.interest_grace ?? '', phone: l.contact?.phone || '', email: l.contact?.email || '', address: l.contact?.address || '', city: l.contact?.city || '', pin: l.contact?.pin || '', acno: l.bank?.acno || '', ifsc: l.bank?.ifsc || '', msme_type: l.msme_type || '', udyam_no: l.udyam_no || '', currency: l.currency || '', opening_fx: l.opening_fx ? Math.abs(l.opening_fx) : '' });
@@ -43,17 +45,18 @@ export function Ledgers({ toast }: Ctx) {
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   });
 
-  const shown = useMemo(() => (rows || []).filter(r => !q || (r.name + ' ' + (r.alias || '') + ' ' + r.group_name + ' ' + (r.gstin || '')).toLowerCase().includes(q.toLowerCase())), [rows, q]);
+  const inParty = (r: L) => !party || r.group_name === party.group || groups?.some(g => g.name === r.group_name && (g.code === party.code || g.parent === party.group));
+  const shown = useMemo(() => (rows || []).filter(r => inParty(r)).filter(r => !q || (r.name + ' ' + (r.alias || '') + ' ' + r.group_name + ' ' + (r.gstin || '')).toLowerCase().includes(q.toLowerCase())), [rows, q, groups, tab]);
   const grp = groups?.find(g => g.id === edit?.group_id);
   const isParty = grp && ['sd', 'sc'].includes(grp.code) || ['Sundry Debtors', 'Sundry Creditors'].includes(grp?.parent);
   const isBank = grp && (grp.code === 'bank' || grp.code === 'bod');
   const set = (k: string) => (e: any) => setEdit({ ...edit, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   return <>
-    <div className="path">Accounting › Masters › <b>Ledgers</b></div>
-    <div className="ph"><div><h1>Ledgers</h1><p>{rows ? `${rows.length} ledgers` : 'Loading…'}{chk && chk.difference !== 0 && <> · <span className="pill warn">Opening difference {drcr(chk.difference)}</span></>}</p></div>
+    <div className="path">{party ? (party.code === 'sd' ? 'Sales' : 'Purchase') : 'Accounting'} › Masters › <b>{party ? party.title : 'Ledgers'}</b></div>
+    <div className="ph"><div><h1>{party ? party.title : 'Ledgers'}</h1><p>{rows ? (party ? `${shown.length} ${party.title.toLowerCase()} · ledgers under ${party.group}` : `${rows.length} ledgers`) : 'Loading…'}{chk && chk.difference !== 0 && <> · <span className="pill warn">Opening difference {drcr(chk.difference)}</span></>}</p></div>
       <div className="tools"><div className="tbar"><input placeholder="Search name, group or GSTIN" value={q} onChange={e => setQ(e.target.value)} /></div>
-        <button className="btn p" onClick={() => open()} title="Alt+N"><Icon k="plus" />New Ledger</button></div></div>
+        <button className="btn p" onClick={() => open()} title="Alt+N"><Icon k="plus" />{party ? 'New ' + party.one : 'New Ledger'}</button></div></div>
     <div className={edit ? 'split' : ''}>
       <div className="cd"><div className="tw"><table><thead><tr><th>Ledger</th><th>Under</th><th>GSTIN</th><th className="num">Opening</th><th className="num">Closing</th><th className="num">Entries</th></tr></thead>
         <tbody>{shown.map(r => <tr key={r.id} className={'click' + (edit?.id === r.id ? ' sel' : '')} onClick={() => open(r.id)}>
@@ -80,7 +83,7 @@ export function Ledgers({ toast }: Ctx) {
             <Field label="GSTIN" hint={(edit.gstin.length === 15 && gstinProblem(edit.gstin)) || 'State and PAN are filled from it'}><input value={edit.gstin} onChange={e => setEdit({ ...edit, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>
             {edit.gstin.length === 15 && gstinProblem(edit.gstin) && <Field label="Save with this GSTIN" hint="Only if it is exactly as printed on the party's bill"><input type="checkbox" checked={!!edit.accept_gstin} onChange={e => setEdit({ ...edit, accept_gstin: e.target.checked })} /></Field>}
             <Field label="GST registration type"><select value={edit.gst_treatment} onChange={set('gst_treatment')}><option value="">—</option><option value="regular">Regular</option><option value="composition">Composition</option><option value="unregistered">Unregistered</option><option value="consumer">Consumer</option><option value="sez">SEZ</option><option value="overseas">Overseas</option><option value="deemed_export">Deemed export</option></select></Field>
-            <Field label="State"><select value={edit.state_code} onChange={set('state_code')}><option value="">—</option>{states?.map(s => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></Field>
+            <Field label="State"><select value={edit.state_code} onChange={e => { const v = e.target.value; setEdit({ ...edit, state_code: v, ...(v === '96' && ['', 'unregistered', 'consumer', 'regular'].includes(edit.gst_treatment) ? { gst_treatment: 'overseas', gstin: '' } : {}) }); }}><option value="">—</option>{states?.map(s => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></Field>
             <Field label="PAN"><input value={edit.pan} onChange={e => setEdit({ ...edit, pan: e.target.value.toUpperCase() })} maxLength={10} /></Field>
             <Field label="TDS on bills from this party" hint={edit.tds_section && !edit.pan ? 'No PAN: TDS at the higher rate (20%)' : 'Nature of payment under section 393'}><select value={edit.tds_section} onChange={set('tds_section')}><option value="">No TDS</option>
               {natures?.filter(n => n.kind === 'tds').map(n => <option key={n.key} value={n.key}>{n.name} ({n.old}) · {n.rateInd != null ? n.rateInd + '%/' : ''}{n.rate}%</option>)}</select></Field>

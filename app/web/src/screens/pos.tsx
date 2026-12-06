@@ -55,6 +55,10 @@ function OpenShift({ counter, toast, done }: any) {
     {err && <ul className="errs"><li>{err}</li></ul>}<div className="foot"><span className="r"></span><button className="btn p" onClick={open}>Open Shift</button></div></div>;
 }
 
+/** UX-14: a pay-out goes to an expense or a supplier, a pay-in comes from income or a customer; never P&L A/c, tax, bank or capital. Common petty heads first. */
+const moveLedgers = (all: any[], kind: string) => all.filter(l => l.system_code !== 'pl' && (kind === 'pay_out' ? (l.nature === 'E' || l.group_code === 'sc') : (l.nature === 'I' || l.group_code === 'sd')))
+  .sort((a, b) => { const top = (l: any) => /staff welfare|misc|general|office|tea|conveyance|courier|repairs/i.test(l.name) ? 0 : l.nature === (kind === 'pay_out' ? 'E' : 'I') ? 1 : 2; return top(a) - top(b) || a.name.localeCompare(b.name); });
+
 function Counter({ setup, counter, shift, toast, online, setOnline, queue, setQueue }: any) {
   const [q, setQ] = useState(''); const [lines, setLines] = useState<Line[]>([]); const [hint, setHint] = useState('');
   const [pay, setPay] = useState({ cash: '', upi: '', card: '', ref: '' }); const [cust, setCust] = useState(''); const [err, setErr] = useState('');
@@ -147,7 +151,7 @@ function Shifts({ setup, counter, shift, toast, done }: any) {
             <label className="fld"><span>Kind</span><select className="in" value={mv.kind} onChange={e => setMv({ ...mv, kind: e.target.value })}><option value="pay_out">Paid out</option><option value="pay_in">Paid in</option></select></label>
             <label className="fld"><span>Amount ₹</span><input className="in num" inputMode="decimal" value={mv.amount} onChange={e => setMv({ ...mv, amount: e.target.value })} /></label>
             <label className="fld"><span>For</span><input className="in" value={mv.note} onChange={e => setMv({ ...mv, note: e.target.value })} /></label>
-            <label className="fld"><span>Ledger</span><select className="in" value={mv.ledger_id} onChange={e => setMv({ ...mv, ledger_id: e.target.value })}><option value="">Choose…</option>{(ledgers || []).map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
+            <label className="fld"><span>Ledger</span><select className="in" value={mv.ledger_id} onChange={e => setMv({ ...mv, ledger_id: e.target.value })}><option value="">Choose…</option>{moveLedgers(ledgers || [], mv.kind).map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
           <div className="foot"><span className="r"></span><button className="btn" onClick={move}>Save</button></div>
           <h2>Close the Shift: Count the Drawer</h2><div className="fg">{setup.notes.map((n: number) => <label key={n} className="fld"><span>₹{n} ×</span><input className="in num" inputMode="numeric" value={den[n] || ''} onChange={e => setDen({ ...den, [n]: e.target.value })} /></label>)}
             <label className="fld"><span>Note (needed if short or over by more than ₹100)</span><input className="in" value={notes} onChange={e => setNotes(e.target.value)} /></label></div>
@@ -158,7 +162,7 @@ function Shifts({ setup, counter, shift, toast, done }: any) {
       {!r && <div className="cd empty">No shift open on {counter?.name}. Open one on Counter Billing.</div>}
     </div>
     <div className="col view"><div className="cd"><h2>Shifts</h2><ul className="ls">{list?.length ? list.map(s => <li key={s.id}><button onClick={() => setSel(s.id)}><span className="code">{s.number}</span>
-      <span>{s.counter} · ₹{f2(s.sales)}<small>{ddmmyyyy(s.date)} · {s.bills} bills · <span className={'pill ' + (s.status === 'open' ? 'info' : s.difference ? 'warn' : 'ok')}>{s.status === 'open' ? 'Open' : s.difference ? `Closed, ${s.difference < 0 ? 'short' : 'over'} ₹${f2(Math.abs(s.difference))}` : 'Closed'}</span></small></span></button></li>)
+      <span>{s.counter} · ₹{f2(s.sales)}<small>{ddmmyyyy(s.date)} · {s.bills} {s.bills === 1 ? 'bill' : 'bills'} · <span className={'pill ' + (s.status === 'open' ? 'info' : s.difference ? 'warn' : 'ok')}>{s.status === 'open' ? 'Open' : s.difference ? `Closed, ${s.difference < 0 ? 'short' : 'over'} ₹${f2(Math.abs(s.difference))}` : 'Closed'}</span></small></span></button></li>)
       : <li className="note">None yet.</li>}</ul></div></div>
   </div>;
 }

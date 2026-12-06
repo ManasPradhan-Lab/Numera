@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Icon } from '../lib/icons';
 import { useLoad, send, Field, ddmmyyyy } from '../lib/ui';
 import { inr } from '../lib/report';
+import { rupee } from '../lib/api';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number | null) => n == null ? '' : n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -66,7 +67,7 @@ export function Projects({ toast, go }: Ctx) {
         <div className="rp-cards"><div className="cd"><span>Hours</span><b>{F.hours}</b>{F.budget_hours && <small className="note">of {F.budget_hours} budgeted</small>}</div>
           <div className="cd"><span>Billed</span><b>₹{f2(F.billed)}</b><small className="note">₹{f2(F.unbilled_value)} not billed yet</small></div>
           <div className="cd"><span>Cost</span><b>₹{f2(F.time_cost + F.other_cost)}</b><small className="note">time ₹{f2(F.time_cost)}, booked ₹{f2(F.other_cost)}</small></div>
-          <div className="cd"><span>Profit</span><b>₹{inr(F.profit)}</b>{F.margin != null && <small className="note">{F.margin}% of billing</small>}</div></div>
+          <div className="cd"><span>Profit</span><b>{rupee(F.profit)}</b>{F.margin != null && <small className="note">{F.margin}% of billing</small>}</div></div>
         <div className="fbar"><button className="btn" onClick={() => setEd({ ...blankP, ...P, customer: P.customer || '', item: P.item || '', hourly_rate: P.hourly_rate ?? '', retainer_amount: P.retainer_amount ?? '', budget_hours: P.budget_hours ?? '', ends_on: P.ends_on || '' })}>Change</button>
           <button className="btn" onClick={() => setTask({ name: '', owner_id: '', status: 'todo', due_on: '', est_hours: '', is_milestone: P.billing === 'milestone', milestone_amount: '' })}>+ Task</button>
           {P.billing !== 'none' && <button className="btn p" onClick={preview}>Bill Now</button>}</div>

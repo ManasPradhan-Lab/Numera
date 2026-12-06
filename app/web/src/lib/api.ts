@@ -51,3 +51,5 @@ export async function startLive() {
 }
 
 export const inr = (n: number, d = 0) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+/** UX-06: money with the minus before the rupee sign: -₹3,54,509, never ₹-3,54,509. */
+export const rupee = (n: number, d = 0) => (Number(n) < 0 ? '-₹' : '₹') + inr(Math.abs(Number(n) || 0), d);

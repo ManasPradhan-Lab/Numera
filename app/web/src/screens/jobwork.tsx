@@ -22,7 +22,9 @@ export function JobWork({ tab, go, toast }: Ctx) {
   const [form, setForm] = useState<any>(null); const [rec, setRec] = useState<any>(null); const [err, setErr] = useState('');
   const [cx, setCx] = useState<any>(null); const [why, setWhy] = useState('');
   const goods = (items || []).filter((i: any) => !i.is_service && i.is_active !== false);
-  const parties = ledgers || [];
+  // UX-11: only parties (suppliers first for a job worker, customers first for a principal), not P&L, tax or bank ledgers.
+  const isParty = (l: any) => ['sd', 'sc'].includes(l.group_code) || /debtor|creditor/i.test(l.group_name || '');
+  const parties = (ledgers || []).filter(isParty).sort((a: any, b: any) => { const first = t === 'JW01' ? 'sc' : 'sd'; return (a.group_code === first ? 0 : 1) - (b.group_code === first ? 0 : 1) || a.name.localeCompare(b.name); });
 
   const newForm = () => { setErr(''); setRec(null); setForm({ date: today(), party_id: '', nature: '', their_no: '', lines: [{}, {}] }); };
   const saveForm = async () => {
