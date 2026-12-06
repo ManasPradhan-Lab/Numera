@@ -26,8 +26,9 @@
  },
  {
   "screen": "Reports (day book, trial balance, P&L, balance sheet)",
-  "status": "not_started",
-  "note": ""
+  "status": "built",
+  "note": "Day book, ledger, trial balance, P&L and balance sheet (Schedule III with comparatives), cash flow, funds flow, ratios, ageing, reminders, exceptions: built in the approved look (report bar, totals, Excel/print).",
+  "date": "2026-12-06"
  },
  {
   "screen": "Sales invoice and print layout",
@@ -38,5 +39,11 @@
   "screen": "GST returns (GSTR-1, 3B, 2B match)",
   "status": "not_started",
   "note": ""
+ },
+ {
+  "screen": "Banking (reconciliation, statement import, cheques, PDC, cheque printing)",
+  "status": "built",
+  "date": "2026-12-06",
+  "note": "Built in the approved look; cheque print preview at real size in millimetres."
  }
 ]

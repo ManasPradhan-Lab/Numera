@@ -704,9 +704,17 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "item",
-     "item_tax",
-     "hsn_code"
+     "item_tax"
+    ],
+    "api": [
+     "POST /api/items",
+     "GET /api/items-rate/:id"
+    ],
+    "screen": [
+     "items"
+    ],
+    "tests": [
+     "inv.gstrate"
     ]
    }
   },
@@ -718,8 +726,16 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "uqc",
      "item_unit"
+    ],
+    "api": [
+     "POST /api/items"
+    ],
+    "screen": [
+     "items"
+    ],
+    "tests": [
+     "inv.items"
     ]
    }
   },
@@ -731,8 +747,13 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "godown",
-     "stock_entry"
+     "godown"
+    ],
+    "api": [
+     "POST /api/godowns"
+    ],
+    "screen": [
+     "items"
     ]
    }
   },

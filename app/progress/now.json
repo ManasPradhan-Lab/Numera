@@ -1,23 +1,23 @@
 {
- "task": "Stage 1: Payment reminders",
- "stage": "S1",
- "startedAt": "2026-12-06T05:56:00Z",
- "updatedAt": "2026-12-06T06:08:00Z",
+ "task": "Stage 2: Items, then sales invoice",
+ "stage": "S2",
+ "startedAt": "2026-12-06T06:12:00Z",
+ "updatedAt": "2026-12-06T06:25:00Z",
  "steps": [
   {
-   "text": "Overdue customers and reminder letter in three levels (RM01)",
+   "text": "Items with HSN/SAC, GST rate history, units and conversions (IT01)",
    "state": "done"
   },
   {
-   "text": "Reminder log and follow-up dates",
+   "text": "Godowns, racks and bins (GD01)",
    "state": "done"
   },
   {
-   "text": "Tests 68 of 68; progress page, GitHub, your folder",
+   "text": "Tests 70 of 70; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: Stage 1 check-through, then Stage 2 (items, sales invoices, stock)",
+   "text": "Next: stock movements and sales invoice with GST split",
    "state": "todo"
   }
  ]

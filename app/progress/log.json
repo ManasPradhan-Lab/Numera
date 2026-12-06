@@ -138,5 +138,15 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Payment Reminders built (RM01): customers with overdue bills, oldest bill in days, last reminder and next follow-up. Reminder letter in three levels (friendly, second, final) listing each overdue bill; foreign-currency customers are reminded in their own currency. Copy the text, open it in email or WhatsApp, or print; log how it was sent and when to follow up. 2 new tests: 68 of 68 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Stage 1 check-through: all 38 built screens opened one by one in a browser with no errors. Demo books tie: trial balance 20,66,500 Dr = Cr, P&L profit 11,26,000 equals balance sheet profit, balance sheet, cash flow and funds flow differences all nil."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Stage 2 started. Items master built (IT01): goods and services, HSN/SAC checked (services start with 99), GST rate with history by date so old invoices keep their rate; rates not in force are refused (12% and most 28% after GST 2.0 from 22-09-2025). Units with conversions (1 BOX = 4 NOS), item groups, valuation method, barcode, batch and serial switches. Godowns with racks and bins (GD01). 2 new tests: 70 of 70 pass."
  }
 ]
