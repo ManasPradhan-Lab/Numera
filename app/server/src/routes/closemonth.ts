@@ -57,7 +57,17 @@ export function registerCloseMonth(app: FastifyInstance, db: pg.Pool) {
       (select name from app_user where id = closed_by) closed_by from month_close where company_id = $1 and month = $2`, [c, m])).rows[0] || { id: null, status: 'open', actions: [], memo: null, closed_at: null, closed_by: null };
   const log = (id: string, entry: any) => db.query(`update month_close set actions = actions || $2::jsonb, updated_at = now() where id = $1`, [id, JSON.stringify([{ at: new Date().toISOString(), ...entry }])]);
 
+  /** BUG-26: a closed month whose lock the owner has since moved back is open again (logged), so its steps can be done. */
+  async function syncStatus(req: any, c: string, m: string) {
+    const rec = await peek(c, m); if (rec.status !== 'closed') return;
+    const lock = (await call(req, 'GET', '/api/period')).lockDate; const to = monthEnds(m).to;
+    if (lock && lock >= to) return;
+    await db.query(`update month_close set status = 'open', updated_at = now() where id = $1`, [rec.id]);
+    await log(rec.id, { kind: 'reopen', why: lock ? `entries unlocked: lock moved back to ${lock}` : 'entries unlocked: lock removed' });
+  }
+
   async function tasks(req: any, c: string, m: string) {
+    await syncStatus(req, c, m);
     const e = monthEnds(m); const out: Task[] = []; const rec = await peek(c, m);
     const one = async (sql: string, a: unknown[] = []) => (await db.query(sql, [c, ...a])).rows;
 
@@ -146,9 +156,23 @@ export function registerCloseMonth(app: FastifyInstance, db: pg.Pool) {
       const lid = key.slice(8); if ((rec.actions || []).some((a: any) => a.kind === 'accrual' && a.ledger_id === lid && !a.error)) throw new Bad('Already accrued for this month', 409);
       const p = (await accrualProposals(db, c, m)).find(x => x.ledger_id === lid); if (!p) throw new Bad('No accrual is due for that ledger', 404);
       const amount = req.body?.amount != null ? r2(Number(req.body.amount)) : p.amount; if (!(amount > 0)) throw new Bad('Enter the amount to accrue');
+      // BUG-25: the reversal on the 1st must be possible before the accrual is posted. At the year end (March) the next financial
+      // year is opened for it, as Year-End Close would; a closed year refuses the accrual before anything is posted.
+      let fy = (await db.query(`select status from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, e.next])).rows[0];
+      if (!fy) {
+        const cur = (await db.query(`select to_char(ends_on,'YYYY-MM-DD') ends_on from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, e.to])).rows[0];
+        if (cur?.ends_on === e.to) {
+          await db.query(`insert into fiscal_year (company_id, label, starts_on, ends_on) values ($1, fy_label(($2::date + 1)), $2::date + 1, ($2::date + interval '1 year')::date) on conflict (company_id, starts_on) do nothing`, [c, e.to]);
+          await audit(db, req, 'fiscal_year', c, 'insert', null, { opened_from: 'month close accrual', starts_on: e.next });
+          fy = { status: 'open' };
+        }
+      }
+      if (!fy || fy.status === 'closed') throw new Bad(`The accrual is reversed on ${dmy(e.next)}, which is ${fy ? 'in a closed financial year' : 'outside every financial year'}; nothing was posted.`);
       const pay = await sysLedger(db, c, 'exp_payable', 'Expenses Payable', 'prov');
       const a = await call(req, 'POST', '/api/vouchers', { type: 'journal', date: e.to, narration: `Accrual: ${p.name} for ${m} (bill not yet booked); reversed on ${dmy(e.next)}`, lines: [{ ledger_id: lid, dr: amount }, { ledger_id: pay, cr: amount }] });
-      const b = await call(req, 'POST', '/api/vouchers', { type: 'journal', date: e.next, narration: `Reversal of accrual ${a.number}: ${p.name} for ${m}`, lines: [{ ledger_id: pay, dr: amount }, { ledger_id: lid, cr: amount }] });
+      let b: any;
+      try { b = await call(req, 'POST', '/api/vouchers', { type: 'journal', date: e.next, narration: `Reversal of accrual ${a.number}: ${p.name} for ${m}`, lines: [{ ledger_id: pay, dr: amount }, { ledger_id: lid, cr: amount }] }); }
+      catch (x: any) { await call(req, 'POST', `/api/vouchers/${a.id}/cancel`, { reason: 'Reversal could not be posted' }).catch(() => null); throw new Bad(`The reversal could not be posted, so the accrual was cancelled: ${x.message}`); }
       return { kind: 'accrual', ledger_id: lid, name: p.name, amount, voucher: a.number, reversal: b.number };
     }
     throw new Bad('This step is done on its own screen', 400);
@@ -177,7 +201,7 @@ export function registerCloseMonth(app: FastifyInstance, db: pg.Pool) {
   // One step, approved by a person (accruals with an amount they may change).
   app.post('/api/close/:month/do', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const m = req.params.month; if (!isMonth(m)) throw new Bad('Month as YYYY-MM');
-    const rec = await record(c, m); if (rec.status === 'closed') throw new Bad('This month is closed');
+    await syncStatus(req, c, m); const rec = await record(c, m); if (rec.status === 'closed') throw new Bad('This month is closed');
     const key = str(req.body?.key, 80); const r = await doOne(req, c, m, key, rec);
     await log(rec.id, { key, by: req.user.id, ...r }); await audit(db, req, 'month_close', rec.id, 'update', null, { key, ...r });
     return { result: r, ...(await tasks(req, c, m)) };

@@ -60,7 +60,7 @@ export function CloseMonth({ toast, go }: Ctx) {
             : <p className="note cd-pad">{r.ai.ready ? 'A short note for the owner on what is done, what is open and who should act.' : r.ai.reason}</p>}
           <div className="foot"><span className="r"></span><button className="btn" disabled={!!busy || !r.ai.ready} onClick={writeMemo}>{busy === 'memo' ? 'Writing…' : memoNow ? 'Write Again' : 'Write Close Note'}</button></div>
           {r.actions?.length > 0 && <><h3 className="cd-pad">Done This Month</h3><ul className="na-points">{r.actions.slice().reverse().slice(0, 15).map((a: any, i: number) => <li key={i}>
-            {new Date(a.at).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}: {a.kind === 'close' ? 'Month closed' : a.kind === 'accrual' ? `Accrued ${a.name} ₹${plain(a.amount)} (${a.voucher})`
+            {new Date(a.at).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}: {a.kind === 'close' ? 'Month closed' : a.kind === 'reopen' ? `Month reopened (${a.why})` : a.kind === 'accrual' ? `Accrued ${a.name} ₹${plain(a.amount)} (${a.voucher})`
               : a.error ? `${a.key}: ${a.error}` : a.voucher ? `${a.key === 'depreciation' ? 'Depreciation' : a.key} ${a.voucher}` : a.matched != null ? `Bank auto-match: ${a.matched} matched` : a.made != null ? `Recurring journals: ${a.made} posted` : a.key}</li>)}</ul></>}
         </div>
       </div></div>}
