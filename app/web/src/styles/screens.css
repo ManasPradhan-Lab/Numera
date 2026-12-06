@@ -253,3 +253,4 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 /* BR01 bank suggestions (AI-05) */
 .bs-s{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.bs-s select.in{width:180px}
 .bs-x{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;flex-basis:100%}.bs-x small{color:var(--muted);font-size:var(--fs-sm)}
+.bu-g td .in{width:84px;padding-inline:6px}.bu-g td small{display:block;color:var(--muted);font-size:var(--fs-sm)}

@@ -398,5 +398,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Interest on overdue amounts (ACC-09): new screen IN01 works out interest on customers' overdue bills (party rate or company rate, grace days) and interest owed to micro and small suppliers paid late (3 × RBI bank rate, compounded monthly, MSMED s.16), bill by bill, and posts it as a journal in one click. 3 new tests: 187 of 187 pass; all 93 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Budgets (ACC-10): new screen BU01: a budget per year with monthly amounts for each income and expense ledger or group (filled by hand or from last year plus a percentage) and Budget vs Actual with over-budget and below-target flags. 1 new test: 188 of 188 pass; all 94 screens open; demo books tie."
  }
 ]

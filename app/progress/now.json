@@ -2,14 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T11:16:09Z",
+ "updatedAt": "2026-12-06T11:22:15Z",
  "steps": [
   {
-   "text": "Phase 1 done (GSP and bill scanning wait for approval)",
-   "state": "done"
-  },
-  {
-   "text": "Interest on overdue amounts (ACC-09)",
+   "text": "Interest on overdue (ACC-09), budgets (ACC-10)",
    "state": "done"
   },
   {
@@ -17,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: budgets (ACC-10)",
+   "text": "Next: recurring journals and deferrals (ACC-12)",
    "state": "todo"
   }
  ]

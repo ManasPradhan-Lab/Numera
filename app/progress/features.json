@@ -249,7 +249,24 @@
    "name": "Budgets",
    "desc": "Budgets by ledger, cost centre and period, with variance",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "budget",
+     "budget_line"
+    ],
+    "api": [
+     "GET /api/budgets",
+     "PUT /api/budgets/:id/lines",
+     "POST /api/budgets/:id/fill",
+     "GET /api/budgets/:id/variance"
+    ],
+    "screen": [
+     "budgets"
+    ],
+    "tests": [
+     "budgets"
+    ]
+   }
   },
   {
    "id": "ACC-11",

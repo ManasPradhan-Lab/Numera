@@ -8,6 +8,7 @@ export const MODULES: Module[] = [
   { name: 'Accounting', groups: [
     { name: 'Vouchers', items: [i('JV01', 'Journal Voucher', 'voucher', 'JV01'), i('PV01', 'Payment Voucher', 'voucher', 'PV01'), i('RV01', 'Receipt Voucher', 'voucher', 'RV01'), i('CV01', 'Contra Voucher', 'voucher', 'CV01'), i('DN01', 'Debit Note', 'voucher', 'DN01'), i('CN01', 'Credit Note', 'voucher', 'CN01'), i('SA01', 'Sales Voucher', 'voucher', 'SA01'), i('PA01', 'Purchase Voucher', 'voucher', 'PA01'), i('RJ01', 'Reversing Journal', 'voucher', 'RJ01')] },
     { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres'), i('FX01', 'Currencies and Rates', 'currencies')] },
+    { name: 'Planning', items: [i('BU01', 'Budgets', 'budgets')] },
     { name: 'Period', items: [i('PC01', 'Year-End Close', 'yearend'), i('PC02', 'Lock Period', 'lockperiod')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('RI01', 'Recurring Invoices', 'recurring'), i('SR01', 'Sales Return', 'salesreturn'), i('RIN1', 'Rejection In', 'rejectionin'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },
