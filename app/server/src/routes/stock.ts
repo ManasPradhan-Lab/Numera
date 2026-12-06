@@ -1,7 +1,7 @@
 // Stock: opening stock by godown, stock summary, item stock ledger, and valuation (weighted average or FIFO) used by the P&L and balance sheet.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { moveStock, ensureBatch, batchStock, serialsInStock } from '../lib/stockmove.ts';
+import { moveStock, ensureBatch, batchStock, serialsInStock, expandKits } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, h } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -55,6 +55,7 @@ export async function stockValuation(db: pg.Pool | pg.PoolClient, c: string, asO
 /** Refuse an entry that takes an item below nil in a godown on any date from `from` onwards, unless the company allows negative stock. */
 export async function checkNegative(db: pg.Pool | pg.PoolClient, c: string, pairs: { item_id: string; godown_id: string }[], from: string) {
   if (!pairs.length) return;
+  pairs = await expandKits(db, pairs);
   const allow = (await db.query(`select coalesce((select value from company_setting where company_id = $1 and key = 'inv.allow_negative_stock'), (select value from setting_default where key = 'inv.allow_negative_stock'), 'false'::jsonb) v`, [c])).rows[0].v;
   if (allow === true || allow === 'true') return;
   const seen = new Set<string>();

@@ -25,7 +25,11 @@ export async function marginOf(db: Db, c: string, date: string, lines: { item_id
   if (!by.size) return [];
   const items = (await db.query(`select id, name, uqc, is_service, purchase_rate::float prate, min_margin::float min_margin from item where company_id = $1 and id = any($2)`, [c, [...by.keys()]])).rows;
   const goods = items.filter((i: any) => !i.is_service); if (!goods.length) return [];
-  const cost = await costOn(db, c, date, cache);
+  const cost = new Map(await costOn(db, c, date, cache));
+  // INV-11: a kit costs what its components cost.
+  for (const k of (await db.query(`select k.kit_id, sum(k.qty * coalesce(i.purchase_rate, 0))::float pr, json_agg(json_build_object('id', k.component_id, 'q', k.qty::float, 'pr', i.purchase_rate::float)) parts
+      from item_kit k join item i on i.id = k.component_id where k.kit_id = any($1) group by k.kit_id`, [[...by.keys()]])).rows)
+    cost.set(k.kit_id, r2(k.parts.reduce((a: number, p: any) => a + (cost.get(p.id) ?? p.pr ?? 0) * p.q, 0)));
   const dflt = Number(await setting(db, c, 'sales.min_margin')) || 0;
   const out: MarginRow[] = [];
   for (const it of goods) {

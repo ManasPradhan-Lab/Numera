@@ -21,7 +21,7 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
       where v.id = $1 and v.company_id = $2 and v.doc is not null and vt.base_type in ('sales','purchase')`, [id, c])).rows[0];
     if (!o) throw new Bad('Choose the invoice or bill being returned', 404);
     if (o.status !== 'posted') throw new Bad(`${o.number} is ${o.status}; only a posted invoice can have a return`);
-    const lines = (await cl.query(`select vi.*, vi.qty::float qty, vi.rate::float rate, vi.discount_pct::float disc, vi.gst_rate::float gst, vi.factor::float factor, vi.taxable::float taxable, vi.cess::float cess_amt, i.name item, i.is_service, i.serials_on,
+    const lines = (await cl.query(`select vi.*, vi.qty::float qty, vi.rate::float rate, vi.discount_pct::float disc, vi.gst_rate::float gst, vi.factor::float factor, vi.taxable::float taxable, vi.cess::float cess_amt, i.name item, i.is_service, i.is_kit, i.serials_on,
         coalesce((select sum(r.qty) from voucher_item r join voucher rv on rv.id = r.voucher_id where rv.doc->'against'->>'id' = $2 and rv.status = 'posted' and r.line_no = vi.line_no), 0)::float returned
       from voucher_item vi join item i on i.id = vi.item_id where vi.voucher_id = $1 order by vi.line_no`, [o.id, String(o.id)])).rows;
     return { o, lines };
@@ -98,7 +98,7 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
         }
         if (s.godown_id && !s.is_service) {
           // Batch items go back to (or out of) the batches the original line moved, in that order.
-          const orig = (await cl.query(`select m.batch_id, abs(sum(m.qty))::float q from stock_move m join batch bt on bt.id = m.batch_id where ((m.voucher_id = $1 and m.line_no = $2) or (m.trade_doc_id = $3 and m.line_no = $4)) group by m.batch_id, bt.expiry_date, bt.batch_no order by bt.expiry_date nulls last, bt.batch_no`,
+          const orig = s.is_kit ? [] : (await cl.query(`select m.batch_id, abs(sum(m.qty))::float q from stock_move m join batch bt on bt.id = m.batch_id where ((m.voucher_id = $1 and m.line_no = $2) or (m.trade_doc_id = $3 and m.line_no = $4)) group by m.batch_id, bt.expiry_date, bt.batch_no order by bt.expiry_date nulls last, bt.batch_no`,
             [o.id, s.line_no, s.from_doc_id, s.from_line_no])).rows;
           let left = r3(l.qty * s.factor);
           const parts = orig.length ? orig.map((x: any) => { const t = Math.min(left, x.q); left = r3(left - t); return { batch_id: x.batch_id, qty: t }; }).filter((x: any) => x.qty > 0) : [{ batch_id: null, qty: left }];

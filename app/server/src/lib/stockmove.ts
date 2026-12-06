@@ -75,8 +75,27 @@ export async function batchStock(db: Db, itemId: string, godownId: string | null
 }
 
 /** Write a movement (splitting an outward one across batches when needed). Returns the batches used. */
-export async function moveStock(db: Db, m: Move) {
-  const it = (await db.query('select id, name, batches_on, serials_on from item where id = $1', [m.item_id])).rows[0];
+/** INV-11: a kit's components and quantity per kit (empty for an ordinary item). */
+export async function kitParts(db: Db, itemId: string): Promise<{ item_id: string; qty: number }[]> {
+  return (await db.query(`select k.component_id item_id, k.qty::float qty from item_kit k join item i on i.id = k.kit_id where k.kit_id = $1 and i.is_kit order by k.component_id`, [itemId])).rows;
+}
+
+/** Replace kits by their components, for stock checks. */
+export async function expandKits<T extends { item_id: string }>(db: Db, pairs: T[]): Promise<T[]> {
+  const out: T[] = [];
+  for (const p of pairs) { const parts = await kitParts(db, p.item_id); if (parts.length) for (const k of parts) out.push({ ...p, item_id: k.item_id }); else out.push(p); }
+  return out;
+}
+
+export async function moveStock(db: Db, m: Move): Promise<{ batch_id: string; qty: number }[]> {
+  const it = (await db.query('select id, name, batches_on, serials_on, is_kit from item where id = $1', [m.item_id])).rows[0];
+  if (it?.is_kit) {
+    // A kit holds no stock: its components go out (sale, challan) or come back (sales return). Kits are not bought as such.
+    if (m.qty > 0 && m.value != null) throw new Bad(`${it.name} is a kit: buy or make its components instead`);
+    const parts = await kitParts(db, it.id); if (!parts.length) throw new Bad(`${it.name} is a kit with no components; add them in Kits (KT01)`);
+    for (const k of parts) await moveStock(db, { ...m, item_id: k.item_id, qty: r3(m.qty * k.qty), batch_no: undefined, batch_id: undefined, mfg_date: undefined, expiry_date: undefined, serials: undefined });
+    return [];
+  }
   const ids: string[] = [];
   const ins = async (x: Move, batch: string | null, qty: number, value: number | null) => { ids.push((await db.query(
     `insert into stock_move (company_id, voucher_id, trade_doc_id, stock_doc_id, line_no, item_id, godown_id, date, qty, value, kind, batch_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id`,

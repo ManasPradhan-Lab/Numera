@@ -428,5 +428,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Import bill of entry (PUR-05): new screen BE01: basic customs duty, social welfare surcharge and IGST worked out line by line; the journal is posted, the duty is added to the stock value of the overseas supplier's bill, and the IGST shows in GSTR-3B 4(A)(1) Import of goods. 2 new tests: 198 of 198 pass; all 99 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Kits and composite items (INV-11): new screen KT01. A kit is sold as one item with its own price and GST rate; billing, delivering or taking it back moves its components. Shows how many kits stock allows and what one costs; the margin guard uses the kit cost. 2 new tests: 200 of 200 pass; all 100 screens open; demo books tie."
  }
 ]

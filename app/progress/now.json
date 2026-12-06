@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T11:59:57Z",
+ "updatedAt": "2026-12-06T12:06:16Z",
  "steps": [
   {
-   "text": "Job costing (ACC-19), salesmen and commission (SAL-12), import bill of entry (PUR-05)",
+   "text": "Salesmen (SAL-12), import bill of entry (PUR-05), kits (INV-11)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: kits and composite items (INV-11)",
+   "text": "Next: CRM leads and pipeline (CRM-01, CRM-02)",
    "state": "todo"
   }
  ]

@@ -1301,7 +1301,22 @@
    "name": "Kits and composite items",
    "desc": "Sell a set made of several items",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "item_kit"
+    ],
+    "api": [
+     "GET /api/kits",
+     "PUT /api/kits/:id",
+     "DELETE /api/kits/:id"
+    ],
+    "screen": [
+     "kits"
+    ],
+    "tests": [
+     "kits"
+    ]
+   }
   },
   {
    "id": "INV-12",
