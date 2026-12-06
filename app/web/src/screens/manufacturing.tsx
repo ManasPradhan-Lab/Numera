@@ -99,6 +99,7 @@ export function ProductionOrders({ toast, go }: Ctx) {
             {o.unit_cost != null && <><dt>Actual cost per unit</dt><dd>₹{f2(o.unit_cost)}</dd></>}{o.due_date && <><dt>Due by</dt><dd>{ddmmyyyy(o.due_date)}</dd></>}{o.close_reason && <><dt>Reason</dt><dd>{o.close_reason}</dd></>}</dl>
           <div className="tw"><table className="rp"><thead><tr><th>Material</th><th className="num">Planned</th><th className="num">Issued</th><th className="num">Still to Issue</th></tr></thead>
             <tbody>{o.materials.map((m: any) => <tr key={m.item_id}><td>{m.item}</td><td className="num">{m.planned} {m.uqc}</td><td className="num">{m.used}</td><td className="num">{m.to_issue || ''}</td></tr>)}</tbody></table></div>
+          <WipCard o={o} toast={toast} done={() => { reload(); reloadO(); }} />
           {o.entries.length > 0 && <p className="note">Production entries: {o.entries.map((e: any) => `${e.number} (${ddmmyyyy(e.date)})`).join(', ')}</p>}
           {o.status === 'open' && <div className="foot"><span className="r"></span>{o.entries.length ? <button className="btn" onClick={() => setAsk('close')}>Close Order</button> : <button className="btn" onClick={() => setAsk('cancel')}>Cancel Order</button>}
             {o.pending > 0 && <button className="btn p" onClick={record}>Record Production</button>}</div>}
@@ -111,5 +112,36 @@ export function ProductionOrders({ toast, go }: Ctx) {
           <span>{x.item}<small>{x.produced} of {x.qty} {x.uqc} · <span className={'pill ' + stateCls(x.state)}>{x.state}</span></small></span></button></li>) : <li className="note">None yet.</li>}</ul></div>
       </div>
     </div>
+  </div>;
+}
+
+/** MFG-03: materials issued to the order sit in the Work in Progress godown until production uses them. */
+function WipCard({ o, toast, done }: { o: any; toast: (m: string) => void; done: () => void }) {
+  const { data: w, reload } = useLoad<any>(`/api/production-orders/${o.id}/wip?v=${o.produced}`);
+  const [f, setF] = useState({ date: today(), qty: '', extra: '' }); const [err, setErr] = useState('');
+  if (!w) return null;
+  const run = async (what: 'issue' | 'produce' | 'return') => {
+    try {
+      const body: any = { date: f.date }; if (what === 'produce') { body.qty = Number(f.qty || o.pending); body.extra_cost = Number(f.extra || 0); }
+      const r = await send('POST', `/api/production-orders/${o.id}/${what}`, body);
+      toast(`${r.number} saved`); setErr(''); setF({ ...f, qty: '', extra: '' }); reload(); done();
+    } catch (e: any) { setErr(e.message); }
+  };
+  const open = o.status === 'open'; const inWip = w.rows.some((x: any) => x.in_wip > 0); const toIssue = w.rows.some((x: any) => x.to_issue > 0);
+  return <div className="wip">
+    <h3>Work in Progress <small>{w.godown.name} · ₹{f2(w.value)}</small></h3>
+    <div className="tw"><table className="rp"><thead><tr><th>Material</th><th className="num">Issued</th><th className="num">Returned</th><th className="num">Used</th><th className="num">In WIP</th><th className="num">To Issue</th></tr></thead>
+      <tbody>{w.rows.map((m: any) => <tr key={m.item_id}><td>{m.item}</td><td className="num">{m.issued || ''}</td><td className="num">{m.returned || ''}</td><td className="num">{m.used || ''}</td>
+        <td className="num"><b>{m.in_wip || ''}</b></td><td className="num">{m.to_issue || ''}</td></tr>)}</tbody></table></div>
+    {(open || inWip) && <div className="fg">
+      <label className="fld"><span>Date</span><input className="in" type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
+      {open && inWip && <><label className="fld"><span>Quantity Made</span><input className="in num" inputMode="decimal" placeholder={String(o.pending)} value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>
+        <label className="fld"><span>Labour, Overheads ₹</span><input className="in num" inputMode="decimal" value={f.extra} onChange={e => setF({ ...f, extra: e.target.value })} /></label></>}
+    </div>}
+    {err && <ul className="errs"><li>{err}</li></ul>}
+    <div className="foot"><span className="r"></span>
+      {inWip && <button className="btn" onClick={() => run('return')}>Return to Store</button>}
+      {open && toIssue && <button className="btn" onClick={() => run('issue')}>Issue to WIP</button>}
+      {open && inWip && <button className="btn p" onClick={() => run('produce')}>Make from WIP</button>}</div>
   </div>;
 }

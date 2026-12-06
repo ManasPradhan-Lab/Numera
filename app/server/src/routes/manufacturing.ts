@@ -41,7 +41,7 @@ export async function loadOrder(db: Db, c: string, id: string) {
   const o = (await db.query(`select o.id, o.number, to_char(o.date,'YYYY-MM-DD') date, to_char(o.due_date,'YYYY-MM-DD') due_date, o.bom_id, b.name bom, o.item_id, i.name item, i.uqc,
       o.qty::float qty, o.status, o.narration, o.close_reason from production_order o join bom b on b.id = o.bom_id join item i on i.id = o.item_id where o.id = $1 and o.company_id = $2`, [id, c])).rows[0];
   if (!o) throw new Bad('No such production order', 404);
-  o.entries = (await db.query(`select id, number, to_char(date,'YYYY-MM-DD') date, lines from stock_doc where production_order_id = $1 and status = 'posted' order by date, number`, [o.id])).rows;
+  o.entries = (await db.query(`select id, number, to_char(date,'YYYY-MM-DD') date, lines from stock_doc where production_order_id = $1 and status = 'posted' and kind = 'journal' order by date, number`, [o.id])).rows;
   const used = new Map<string, number>(); let made = 0, value = 0;
   for (const e of o.entries) for (const l of e.lines) {
     const base = r3(l.qty * (l.factor || 1));

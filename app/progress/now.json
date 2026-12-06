@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T12:26:45Z",
+ "updatedAt": "2026-12-06T12:34:02Z",
  "steps": [
   {
-   "text": "Projects (PRJ-01 to 04), MRP, product costing, scrap register (MFG-05, 06, 08)",
+   "text": "Work in progress (MFG-03): issue to WIP, make from WIP, return, WIP register",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: work in progress (MFG-03), quality checks (MFG-07), job work ITC-04 (MFG-04)",
+   "text": "Next: quality checks (MFG-07), job work ITC-04 (MFG-04)",
    "state": "todo"
   }
  ]

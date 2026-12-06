@@ -2266,7 +2266,26 @@
    "name": "Work in progress",
    "desc": "Track materials and cost in production",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "godown",
+     "stock_doc",
+     "production_order"
+    ],
+    "api": [
+     "POST /api/production-orders/:id/issue",
+     "POST /api/production-orders/:id/produce",
+     "POST /api/production-orders/:id/return",
+     "GET /api/mfg/wip"
+    ],
+    "screen": [
+     "mfgplan",
+     "manufacturing"
+    ],
+    "tests": [
+     "wip"
+    ]
+   }
   },
   {
    "id": "MFG-04",

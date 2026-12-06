@@ -86,7 +86,7 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req); const b = req.body || {};
     const it = (await db.query('select id, is_service from item where id = $1 and company_id = $2', [b.item_id, c])).rows[0];
     if (!it) throw new Bad('Choose an item'); if (it.is_service) throw new Bad('A service has no stock');
-    const g = (await db.query('select id from godown where id = $1 and company_id = $2', [b.godown_id, c])).rows[0] ?? (await db.query(`select id from godown where company_id = $1 order by parent_id nulls first, name limit 1`, [c])).rows[0];
+    const g = (await db.query('select id from godown where id = $1 and company_id = $2', [b.godown_id, c])).rows[0] ?? (await db.query(`select id from godown where company_id = $1 and not is_wip order by parent_id nulls first, name limit 1`, [c])).rows[0];
     const qty = Number(b.qty), rate = Number(b.rate);
     if (!Number.isFinite(qty) || qty < 0) throw new Bad('Opening quantity cannot be negative');
     if (qty && !(rate >= 0)) throw new Bad('Give the cost rate of the opening stock');
@@ -264,7 +264,7 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
       if (!fy) throw new Bad('The date is outside every financial year of this company');
       const lock = (await cl.query(`select value #>> '{}' v from company_setting where company_id = $1 and key = 'acc.lock_date'`, [c])).rows[0]?.v;
       if (isDate(lock) && b.date <= lock) throw new Bad(`Books are locked up to ${lock.split('-').reverse().join('-')}`, 409);
-      const defG = (await cl.query('select id from godown where company_id = $1 order by parent_id nulls first, name limit 1', [c])).rows[0]?.id;
+      const defG = (await cl.query('select id from godown where company_id = $1 and not is_wip order by parent_id nulls first, name limit 1', [c])).rows[0]?.id;
       const gd = async (id: unknown) => { if (!id) return defG; const r = (await cl.query('select id from godown where id = $1 and company_id = $2', [id, c])).rows[0]; if (!r) throw new Bad('Choose a godown'); return r.id; };
       const val = new Map((await stockValuation(cl, c, b.date)).map(r => [r.item_id, r.rate]));
       // Production from a bill of materials, optionally against a production order (MFG-01, MFG-02).

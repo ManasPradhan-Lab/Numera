@@ -448,5 +448,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Manufacturing reports (MFG-05, MFG-06, MFG-08): new screens Material Planning (MRP1: what to make for open sales orders and what to buy, net of stock, production and purchase orders), Product Costing (CS01: actual cost per unit from materials, labour and overheads less scrap, against standard) and Scrap and By-products (SCR1: made, sold, in stock). 2 new tests: 206 of 206 pass; all 107 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Work in progress (MFG-03): production orders now issue materials to a Work in Progress godown, make goods from it (BOM share, or all on completion) and return unused material; new WIP1 register by order, valued and tied to the WIP godown stock. 2 new tests: 208 of 208 pass; all 108 screens open; demo books tie."
  }
 ]
