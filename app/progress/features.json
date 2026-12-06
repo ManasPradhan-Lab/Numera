@@ -2260,7 +2260,22 @@
    "name": "Tally and Excel import",
    "desc": "Bring masters and opening data from Tally or Excel",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "import_run"
+    ],
+    "api": [
+     "POST /api/import/preview",
+     "POST /api/import/run",
+     "GET /api/import/runs"
+    ],
+    "screen": [
+     "imports"
+    ],
+    "tests": [
+     "imports"
+    ]
+   }
   },
   {
    "id": "PLT-10",

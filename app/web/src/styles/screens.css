@@ -217,3 +217,10 @@ i.s1{background:var(--chart-1)}i.s2{background:var(--chart-2)}
 .dash-tip span.m{padding-inline-start:16px}
 .dash-br{grid-template-columns:70px minmax(0,1fr) 56px}.dash-br div span{background:var(--chart-past)}.dash-br.late div span{background:var(--warn)}
 @media(max-width:1060px){.dash-kp>button:nth-child(3){border-inline-start:0}.dash-kp>button:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* ---------- Import Data (PLT-09) ---------- */
+.imp-f{padding:12px 14px;display:grid;gap:10px}.imp-f .note{margin:0}
+.imp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.imp-f .err{margin:0;padding:6px 10px;border-radius:var(--r-sm);background:var(--bad-s);color:var(--bad);font-size:var(--fs-sm)}
+.cd>h2 .btn.t.on{background:var(--brand-soft)}.cd>h2 .btn.t+.btn.t{margin-inline-start:0}
+.pill.mute{background:var(--soft);color:var(--muted)}

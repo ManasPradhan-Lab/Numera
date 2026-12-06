@@ -343,5 +343,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Dashboard (PLT-05): Home now shows sales this month against last month to the same day, sales, purchases and profit for the year, cash and bank, customers owe and suppliers owed with ageing bars, stock value, money in and out, a sales and purchases chart by month (with table view), top customers and top items. Each figure opens its report. 1 new test: 164 of 164 pass; all 85 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Tally and Excel import (PLT-09): new screen Import Data (IMP1). Ledgers and items from Excel or CSV (template, common column names, units to UQC), and Tally masters XML (groups, ledgers with GSTIN, address and opening balance, stock items with HSN, GST rate and opening stock; UTF-16 read). Preview first; each row goes through the normal checks; earlier imports listed. 3 new tests: 167 of 167 pass; all 86 screens open; demo books tie."
  }
 ]
