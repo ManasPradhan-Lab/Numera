@@ -75,3 +75,13 @@ table.pg td.wr{min-width:150px}
 table.pg td.desc{min-width:200px;font-size:var(--fs-xs)}
 table.pg th.c,table.pg td.c{padding:5px 4px}
 .pc{display:inline-flex;align-items:center;gap:6px}.pc .meter{min-width:50px;width:50px;height:6px}.pc b{font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.login{display:grid;place-items:center;overflow:auto;padding:24px}
+.login form{width:min(380px,100%)}
+.lf{display:grid;gap:12px;padding:16px 14px}
+.lf label{display:grid;gap:4px;font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+.lf input{height:var(--h-ctl);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 10px;font-size:var(--fs-md);color:var(--ink);background:var(--card)}
+.lf input:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+.lf .btn.p{justify-content:center}
+.lf .err{margin:0;padding:6px 10px;border-radius:var(--r-sm);background:var(--bad-s);color:var(--bad);font-size:var(--fs-sm)}
+.lf .note{margin:0}
+.av{border:0;cursor:pointer}

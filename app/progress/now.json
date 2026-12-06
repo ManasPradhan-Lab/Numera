@@ -1,31 +1,31 @@
 {
- "task": "Move screens to React + Vite",
+ "task": "Sign-in and users (last foundation step)",
  "stage": "S0",
- "startedAt": "2026-12-06T04:10:00Z",
- "updatedAt": "2026-12-06T04:16:24.839116Z",
+ "startedAt": "2026-12-06T04:41:30Z",
+ "updatedAt": "2026-12-06T04:44:25Z",
  "steps": [
   {
-   "text": "Install React 19 and Vite 8",
+   "text": "Plan sign-in: password hashing (scrypt), sessions, lockout after 5 wrong tries, roles",
    "state": "done"
   },
   {
-   "text": "Move theme.css, app.css, screens.css into the React app (still the only style files)",
+   "text": "Database: sessions table and login history (migration 006 applied)",
    "state": "done"
   },
   {
-   "text": "Shell: top menu, side panel, code search, status bar",
+   "text": "API: sign in, sign out, who am I, change password; other routes need sign-in",
    "state": "done"
   },
   {
-   "text": "Screens: Home, Build Progress (simple grid like your Excel, total % on top, % per module, working-now banner), Settings",
+   "text": "Login screen in the approved look",
    "state": "done"
   },
   {
-   "text": "One-file published copy and live updates",
+   "text": "Tests (16 of 16 pass) and progress page update",
    "state": "done"
   },
   {
-   "text": "Tests, push to GitHub, refresh your Smart Accounting folder",
+   "text": "Push to GitHub and refresh your Smart Accounting folder",
    "state": "doing"
   }
  ]

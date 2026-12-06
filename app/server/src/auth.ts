@@ -1,0 +1,119 @@
+// Sign-in: scrypt password hashes, server-side sessions in an httpOnly cookie,
+// lockout after repeated failures, login history. Settings come from setting_default (sec.*).
+import { scrypt as _scrypt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type pg from 'pg';
+
+const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
+const N = 16384, R = 8, P = 1, LEN = 64;
+export const COOKIE = 'nm_sid';
+
+export async function hashPassword(pw: string): Promise<string> {
+  const salt = randomBytes(16);
+  const key = await scrypt(pw, salt, LEN, { N, r: R, p: P, maxmem: 64 * 1024 * 1024 });
+  return `scrypt$${N}$${R}$${P}$${salt.toString('base64')}$${key.toString('base64')}`;
+}
+export async function verifyPassword(pw: string, stored: string | null): Promise<boolean> {
+  if (!stored?.startsWith('scrypt$')) return false;
+  const [, n, r, p, s, k] = stored.split('$');
+  const want = Buffer.from(k, 'base64');
+  const got = await scrypt(pw, Buffer.from(s, 'base64'), want.length, { N: +n, r: +r, p: +p, maxmem: 64 * 1024 * 1024 });
+  return timingSafeEqual(want, got);
+}
+const sha = (t: string) => createHash('sha256').update(t).digest('hex');
+
+async function policy(db: pg.Pool) {
+  const r = await db.query(`select key, value from setting_default where key like 'sec.%'`);
+  const v = Object.fromEntries(r.rows.map(x => [x.key, x.value]));
+  return { minLen: +(v['sec.password_min_length'] ?? 10), lockAfter: +(v['sec.lockout_after'] ?? 5), idleMin: +(v['sec.session_timeout_min'] ?? 30) };
+}
+export function passwordProblem(pw: string, minLen: number): string | null {
+  if (typeof pw !== 'string' || pw.length < minLen) return `Password must be at least ${minLen} characters`;
+  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return 'Password must have letters and numbers';
+  return null;
+}
+
+export type SessionUser = { id: string; email: string; name: string; tenant_id: string; company_id: string | null; role: string | null; session_id: string };
+declare module 'fastify' { interface FastifyRequest { user?: SessionUser } }
+
+export async function currentUser(db: pg.Pool, req: FastifyRequest): Promise<SessionUser | undefined> {
+  const tok = req.cookies?.[COOKIE]; if (!tok) return;
+  const { idleMin } = await policy(db);
+  const r = await db.query(`
+    update app_session s set last_seen_at = now()
+    from app_user u
+    where s.token_hash = $1 and s.revoked_at is null and s.expires_at > now()
+      and s.last_seen_at > now() - make_interval(mins => $2) and u.id = s.user_id and u.status = 'active'
+    returning u.id, u.email, u.name, u.tenant_id, s.company_id, s.id session_id,
+      (select r.code from user_company uc join role r on r.id = uc.role_id where uc.user_id = u.id and uc.company_id = s.company_id) role`, [sha(tok), idleMin]);
+  return r.rows[0];
+}
+
+export function registerAuth(app: FastifyInstance, db: pg.Pool) {
+  const cookieOpts = { path: '/', httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production' };
+
+  app.post<{ Body: { email?: string; password?: string } }>('/api/auth/login', async (req, reply) => {
+    const email = String(req.body?.email || '').trim().toLowerCase(), pw = String(req.body?.password || '');
+    const { lockAfter } = await policy(db);
+    const u = (await db.query('select * from app_user where email = $1', [email])).rows[0];
+    const log = (ok: boolean, reason: string | null) => db.query('insert into login_event (email, user_id, ok, reason, ip) values ($1,$2,$3,$4,$5)', [email || '-', u?.id ?? null, ok, reason, req.ip]);
+    const fail = async (reason: string, msg: string) => { await log(false, reason); return reply.code(401).send({ error: msg }); };
+    if (!u) return fail('unknown_user', 'Email or password is wrong');
+    if (u.status === 'locked') return fail('locked', 'This user is locked after too many wrong passwords. Ask the owner to unlock it.');
+    if (u.status !== 'active') return fail('disabled', 'This user cannot sign in');
+    if (!(await verifyPassword(pw, u.password_hash))) {
+      const n = (await db.query(`update app_user set failed_logins = failed_logins + 1,
+        status = case when failed_logins + 1 >= $2 then 'locked' else status end where id = $1 returning failed_logins, status`, [u.id, lockAfter])).rows[0];
+      if (n.status === 'locked') {
+        await db.query(`insert into audit_log (tenant_id, user_id, entity, entity_id, action, after) values ($1,$2::uuid,'app_user',$2::text,'update','{"status":"locked","reason":"failed sign-ins"}')`, [u.tenant_id, u.id]);
+        return fail('locked', 'Too many wrong passwords. This user is now locked.');
+      }
+      return fail('bad_password', `Email or password is wrong (${lockAfter - n.failed_logins} tries left)`);
+    }
+    const company = (await db.query('select company_id from user_company where user_id = $1 order by company_id limit 1', [u.id])).rows[0]?.company_id ?? null;
+    const token = randomBytes(32).toString('base64url');
+    await db.query(`insert into app_session (token_hash, user_id, company_id, expires_at, ip, user_agent) values ($1,$2,$3, now() + interval '12 hours', $4, $5)`,
+      [sha(token), u.id, company, req.ip, String(req.headers['user-agent'] || '').slice(0, 300)]);
+    await db.query('update app_user set failed_logins = 0, last_login_at = now() where id = $1', [u.id]);
+    await db.query(`insert into audit_log (tenant_id, company_id, user_id, entity, entity_id, action) values ($1,$2,$3::uuid,'app_user',$3::text,'login')`, [u.tenant_id, company, u.id]);
+    await log(true, null);
+    reply.setCookie(COOKIE, token, { ...cookieOpts, maxAge: 12 * 3600 });
+    return { ok: true, user: { email: u.email, name: u.name } };
+  });
+
+  app.post('/api/auth/logout', async (req, reply) => {
+    const tok = req.cookies?.[COOKIE];
+    if (tok) await db.query('update app_session set revoked_at = now() where token_hash = $1', [sha(tok)]);
+    reply.clearCookie(COOKIE, cookieOpts);
+    return { ok: true };
+  });
+
+  app.get('/api/auth/me', async (req, reply) => {
+    const u = await currentUser(db, req);
+    if (!u) return reply.code(401).send({ error: 'Not signed in' });
+    return { user: u };
+  });
+
+  app.post<{ Body: { current?: string; next?: string } }>('/api/auth/password', async (req, reply) => {
+    const u = await currentUser(db, req); if (!u) return reply.code(401).send({ error: 'Not signed in' });
+    const row = (await db.query('select password_hash from app_user where id = $1', [u.id])).rows[0];
+    if (!(await verifyPassword(String(req.body?.current || ''), row.password_hash))) return reply.code(400).send({ error: 'Current password is wrong' });
+    const { minLen } = await policy(db);
+    const bad = passwordProblem(String(req.body?.next || ''), minLen); if (bad) return reply.code(400).send({ error: bad });
+    await db.query('update app_user set password_hash = $2, password_changed_at = now() where id = $1', [u.id, await hashPassword(String(req.body!.next))]);
+    await db.query('update app_session set revoked_at = now() where user_id = $1 and id <> $2 and revoked_at is null', [u.id, u.session_id]);
+    await db.query(`insert into audit_log (tenant_id, user_id, entity, entity_id, action, after) values ($1,$2::uuid,'app_user',$2::text,'update','{"password":"changed"}')`, [u.tenant_id, u.id]);
+    return { ok: true };
+  });
+
+  // Every /api route except these needs a signed-in user
+  const open = new Set(['/api/health', '/api/progress', '/api/auth/login', '/api/auth/logout', '/api/auth/me']);
+  app.addHook('preHandler', async (req, reply) => {
+    const path = req.routeOptions.url || '';
+    if (!path.startsWith('/api') || open.has(path)) return;
+    const u = await currentUser(db, req);
+    if (!u) return reply.code(401).send({ error: 'Not signed in' });
+    req.user = u;
+  });
+}

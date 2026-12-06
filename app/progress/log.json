@@ -58,5 +58,15 @@
   "date": "2026-12-06",
   "stage": "S0",
   "text": "Checked the figures: 'Cloud web app' now needs sign-in and a login screen before it counts, so it no longer shows 45%."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S0",
+  "text": "Sign-in built: passwords stored only as scrypt hashes, 12-hour sessions in a secure cookie (only a hash of the token is kept), 30-minute idle timeout, lock after 5 wrong passwords, every attempt logged, change password ends other sessions. All company data now needs sign-in."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S0",
+  "text": "Login screen added in the approved look. 5 sign-in tests added: 16 of 16 tests pass."
  }
 ]

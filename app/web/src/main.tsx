@@ -4,7 +4,8 @@ import './styles/app.css';
 import './styles/screens.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Shell, type Ctx } from './shell/Shell';
+import { Shell, type Ctx, type Me } from './shell/Shell';
+import { Login } from './screens/login';
 import { Home } from './screens/home';
 import { Progress } from './screens/progress';
 import { Settings } from './screens/settings';
@@ -17,7 +18,13 @@ const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapsh
 
 function App() {
   const [route, setRoute] = useState(parse);
-  useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); return () => removeEventListener('hashchange', f); }, []);
-  return <Shell route={route} screens={screens} />;
+  // The published copy has no server: it shows embedded data without sign-in.
+  const [me, setMe] = useState<Me | undefined>(snapshot() ? null : undefined);
+  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe(false as any));
+  useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check(); return () => removeEventListener('hashchange', f); }, []);
+  if (me === undefined) return null;
+  if ((me as any) === false) return <Login onDone={check} />;
+  const signOut = () => fetch('/api/auth/logout', { method: 'POST' }).then(() => setMe(false as any));
+  return <Shell key={me ? me.email : 'view'} route={route} screens={screens} me={me} onSignOut={signOut} />;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

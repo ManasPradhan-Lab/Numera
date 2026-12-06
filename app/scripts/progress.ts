@@ -5,10 +5,18 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildApp } from '../server/src/app.ts';
 import { ROOT } from '../server/src/progress.ts';
+import { randomBytes, createHash } from 'node:crypto';
+import pg from 'pg';
 
 const { app } = buildApp();
 await app.ready();
-const get = async (url: string) => JSON.parse((await app.inject({ method: 'GET', url })).body);
+// Signed-in reads for the snapshot: a short-lived session for the first owner, revoked at the end
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const tok = randomBytes(32).toString('base64url');
+const sid = (await pool.query(`insert into app_session (token_hash, user_id, company_id, expires_at)
+  select $1, uc.user_id, uc.company_id, now() + interval '5 minutes' from user_company uc join role r on r.id = uc.role_id
+  where r.code = 'owner' order by uc.company_id limit 1 returning id`, [createHash('sha256').update(tok).digest('hex')])).rows[0]?.id;
+const get = async (url: string) => JSON.parse((await app.inject({ method: 'GET', url, headers: { cookie: 'nm_sid=' + tok } })).body);
 const p = await get('/api/progress');
 const s = p.summary;
 console.log(`Numera build progress (${new Date(p.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST)`);
@@ -41,4 +49,6 @@ if (process.argv.includes('--snapshot')) {
   writeFileSync(join(ROOT, 'progress/out/progress-snapshot.html'), html);
   console.log('snapshot: progress/out/progress-snapshot.html');
 }
+if (sid) await pool.query('update app_session set revoked_at = now() where id = $1', [sid]);
+await pool.end();
 await app.close();

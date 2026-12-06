@@ -1,8 +1,41 @@
 [
-  { "screen": "Home page (title bar, menu, sidebar, dashboard)", "status": "approved", "date": "2026-12-06", "note": "Approved by Manas; its theme.css and app.css are the app's global style files", "link": "https://claude.ai/artifact/UN57BD2JUfwPM84MFrYGX9" },
-  { "screen": "Voucher entry", "status": "in_design", "date": "2026-12-06", "note": "Being designed in the screen design thread" },
-  { "screen": "Lists (ledgers, parties, items)", "status": "not_started", "note": "" },
-  { "screen": "Reports (day book, trial balance, P&L, balance sheet)", "status": "not_started", "note": "" },
-  { "screen": "Sales invoice and print layout", "status": "not_started", "note": "" },
-  { "screen": "GST returns (GSTR-1, 3B, 2B match)", "status": "not_started", "note": "" }
+ {
+  "screen": "Home page (title bar, menu, sidebar, dashboard)",
+  "status": "approved",
+  "date": "2026-12-06",
+  "note": "Approved by Manas; its theme.css and app.css are the app's global style files",
+  "link": "https://claude.ai/artifact/UN57BD2JUfwPM84MFrYGX9"
+ },
+ {
+  "screen": "Sign-in screen",
+  "status": "built",
+  "date": "2026-12-06",
+  "note": "Built in the approved ink bar + white panel look"
+ },
+ {
+  "screen": "Voucher entry",
+  "status": "in_design",
+  "date": "2026-12-06",
+  "note": "Being designed in the screen design thread"
+ },
+ {
+  "screen": "Lists (ledgers, parties, items)",
+  "status": "not_started",
+  "note": ""
+ },
+ {
+  "screen": "Reports (day book, trial balance, P&L, balance sheet)",
+  "status": "not_started",
+  "note": ""
+ },
+ {
+  "screen": "Sales invoice and print layout",
+  "status": "not_started",
+  "note": ""
+ },
+ {
+  "screen": "GST returns (GSTR-1, 3B, 2B match)",
+  "status": "not_started",
+  "note": ""
+ }
 ]

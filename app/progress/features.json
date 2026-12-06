@@ -1057,10 +1057,19 @@
     "db": [
      "role",
      "user_company",
-     "app_user"
+     "app_user",
+     "app_session"
     ],
     "api": [
-     "POST /api/auth/login"
+     "POST /api/auth/login",
+     "GET /api/auth/me",
+     "POST /api/auth/logout"
+    ],
+    "screen": [
+     "login"
+    ],
+    "tests": [
+     "plat.auth"
     ]
    }
   },
@@ -1173,7 +1182,18 @@
    "name": "Data encryption and password policy",
    "desc": "Encrypted data, password rules, user lockout",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "app_user",
+     "login_event"
+    ],
+    "api": [
+     "POST /api/auth/password"
+    ],
+    "tests": [
+     "plat.password"
+    ]
+   }
   },
   {
    "id": "PLT-15",

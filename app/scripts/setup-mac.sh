@@ -23,10 +23,16 @@ psql -d postgres -tc "select 1 from pg_roles where rolname='numera'" | grep -q 1
 psql -d postgres -tc "select 1 from pg_database where datname='numera'" | grep -q 1 || psql -d postgres -c "create database numera owner numera"
 
 [ -f .env ] || cp .env.example .env
+# Make a demo sign-in password once (stays only in your .env)
+if grep -q '^DEMO_PASSWORD=$' .env; then
+  PW="Numera$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 10)1"
+  sed -i '' "s/^DEMO_PASSWORD=$/DEMO_PASSWORD=$PW/" .env
+fi
 npm install
 npm run db:migrate
 npm test
 npm run progress
 echo
 echo "Numera is starting at http://localhost:4310  (Build Progress: http://localhost:4310/#/progress)"
+echo "Sign in as demo@numera.local with the DEMO_PASSWORD in your .env file"
 npm start

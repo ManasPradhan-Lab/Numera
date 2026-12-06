@@ -2,6 +2,8 @@
 import 'dotenv/config';
 import Fastify from 'fastify';
 import fstatic from '@fastify/static';
+import cookie from '@fastify/cookie';
+import { registerAuth } from './auth.ts';
 import pg from 'pg';
 import { join } from 'node:path';
 import { buildProgress, ROOT } from './progress.ts';
@@ -15,6 +17,8 @@ export function buildApp(opts: { logger?: boolean } = {}) {
     for (const m of [r.method].flat()) if (m !== 'HEAD') routes.push(`${m} ${r.url}`);
   });
   app.addHook('onClose', async () => { await db?.end(); });
+  app.register(cookie);
+  if (db) registerAuth(app, db);
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });
@@ -38,22 +42,28 @@ export function buildApp(opts: { logger?: boolean } = {}) {
     };
   });
 
-  app.get('/api/companies', async () => {
+  app.get('/api/companies', async (req) => {
     if (!db) throw new Error('no database');
     return (await db.query(`select c.id, c.name, c.constitution, c.state_code, s.name state, c.books_from,
         (select label from fiscal_year f where f.company_id=c.id order by starts_on desc limit 1) fy
-      from company c left join state s on s.code=c.state_code order by c.created_at`)).rows;
+      from company c left join state s on s.code=c.state_code
+      where c.id in (select company_id from user_company where user_id = $1) order by c.created_at`, [req.user!.id])).rows;
   });
 
-  app.get<{ Params: { id: string } }>('/api/companies/:id/settings', async (req) => {
+  const mine = async (userId: string, companyId: string) =>
+    !!(await db!.query('select 1 from user_company where user_id = $1 and company_id = $2', [userId, companyId])).rowCount;
+
+  app.get<{ Params: { id: string } }>('/api/companies/:id/settings', async (req, reply) => {
     if (!db) throw new Error('no database');
+    if (!(await mine(req.user!.id, req.params.id))) return reply.code(404).send({ error: 'No such company' });
     return (await db.query(`select d.section, d.key, d.label, d.help, coalesce(s.value, d.value) value
       from setting_default d left join company_setting s on s.key=d.key and s.company_id=$1
       order by d.section, d.key`, [req.params.id])).rows;
   });
 
-  app.get<{ Params: { id: string } }>('/api/companies/:id/groups', async (req) => {
+  app.get<{ Params: { id: string } }>('/api/companies/:id/groups', async (req, reply) => {
     if (!db) throw new Error('no database');
+    if (!(await mine(req.user!.id, req.params.id))) return reply.code(404).send({ error: 'No such company' });
     return (await db.query(`select g.id, g.code, g.name, p.name parent, g.nature, g.affects_gross, g.schedule3
       from account_group g left join account_group p on p.id=g.parent_id where g.company_id=$1 order by g.sort`, [req.params.id])).rows;
   });

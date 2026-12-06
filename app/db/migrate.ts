@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import pg from 'pg';
+import { hashPassword, passwordProblem } from '../server/src/auth.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = process.env.DATABASE_URL;
@@ -42,5 +43,15 @@ try {
   for (const f of readdirSync(sdir).filter(f => f.endsWith('.sql')).sort()) {
     await client.query(readFileSync(join(sdir, f), 'utf8'));
     console.log(`seeded ${f}`);
+  }
+  // Local demo sign-in: DEMO_PASSWORD in .env sets the demo owner's password (only while it has none)
+  const demoPw = process.env.DEMO_PASSWORD;
+  if (demoPw) {
+    const bad = passwordProblem(demoPw, 10);
+    if (bad) console.warn('DEMO_PASSWORD not used: ' + bad);
+    else {
+      const r = await client.query(`update app_user set password_hash = $1, password_changed_at = now() where email = 'demo@numera.local' and password_hash is null`, [await hashPassword(demoPw)]);
+      if (r.rowCount) console.log('demo sign-in ready: demo@numera.local (password from .env DEMO_PASSWORD)');
+    }
   }
 } finally { await client.end(); }
