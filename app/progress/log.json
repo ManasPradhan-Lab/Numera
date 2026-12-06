@@ -433,5 +433,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Kits and composite items (INV-11): new screen KT01. A kit is sold as one item with its own price and GST rate; billing, delivering or taking it back moves its components. Shows how many kits stock allows and what one costs; the margin guard uses the kit cost. 2 new tests: 200 of 200 pass; all 100 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "CRM (CRM-01, CRM-02, CRM-03): new screens Leads (LE01) and Sales Pipeline (PP01). Leads with calls, visits and notes, next follow-up (missed ones in the bell), stages to won or lost with reasons; a lead becomes a customer and gets a quotation, and is won when that quotation becomes an order or invoice. Pipeline shows value by stage, win rate, sources that win and why deals are lost. 2 new tests: 202 of 202 pass; all 102 screens open; demo books tie."
  }
 ]

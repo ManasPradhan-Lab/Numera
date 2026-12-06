@@ -1901,7 +1901,25 @@
    "name": "Leads and follow-ups",
    "desc": "Track enquiries and reminders",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "lead",
+     "lead_activity"
+    ],
+    "api": [
+     "GET /api/leads",
+     "POST /api/leads",
+     "GET /api/leads/:id",
+     "POST /api/leads/:id/activity",
+     "POST /api/leads/:id/customer"
+    ],
+    "screen": [
+     "leads"
+    ],
+    "tests": [
+     "crm"
+    ]
+   }
   },
   {
    "id": "CRM-02",
@@ -1909,7 +1927,21 @@
    "name": "Sales pipeline",
    "desc": "Stages from lead to won or lost",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "lead"
+    ],
+    "api": [
+     "POST /api/leads/:id/stage",
+     "GET /api/crm/pipeline"
+    ],
+    "screen": [
+     "pipeline"
+    ],
+    "tests": [
+     "crm"
+    ]
+   }
   },
   {
    "id": "CRM-03",
@@ -1917,7 +1949,20 @@
    "name": "Quote-to-order conversion",
    "desc": "Turn a won quote into an order and invoice",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "lead"
+    ],
+    "api": [
+     "POST /api/leads/:id/quote"
+    ],
+    "screen": [
+     "leads"
+    ],
+    "tests": [
+     "crm"
+    ]
+   }
   },
   {
    "id": "PRJ-01",
