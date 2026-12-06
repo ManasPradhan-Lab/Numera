@@ -141,13 +141,26 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
   }));
 
   // ---------- Profit & Loss ----------
+  // Previous-period figures (Schedule III comparatives): only when the books cover that period.
+  const yearBack = (d: string) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(Date.UTC(y - 1, m - 1, dd)); if (t.getUTCMonth() !== m - 1) t.setUTCDate(0); return t.toISOString().slice(0, 10); };
+  const covered = async (c: string, d: string) => !!(await db.query('select 1 from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on', [c, d])).rowCount;
+  const pack = (x: any) => ({ heads: Object.fromEntries(x.heads.map((h: any) => [h.key, h.amount])),
+    ledgers: Object.fromEntries(x.heads.flatMap((h: any) => h.ledgers.map((l: any) => [h.key + '|' + l.name, l.amount]))) });
   app.get('/api/reports/profit-loss', h(async (req) => {
     const c = companyOf(req); const { from, to } = await period(c, req.query);
-    return profitAndLoss(c, from, to);
+    const cur: any = await profitAndLoss(c, from, to);
+    const pf = yearBack(from), pt = yearBack(to);
+    if (await covered(c, pf)) { const pr: any = await profitAndLoss(c, pf, pt); cur.previous = { from: pf, to: pt, ...pack(pr), stockChange: pr.stock.change, expense: pr.expense, profit: pr.profit, grossProfit: pr.grossProfit }; }
+    return cur;
   }));
 
   // ---------- Balance Sheet ----------
-  app.get('/api/reports/balance-sheet', h(async (req) => balanceSheet(companyOf(req), isDate(req.query?.to) ? req.query.to : new Date().toLocaleDateString('en-CA'))));
+  app.get('/api/reports/balance-sheet', h(async (req) => {
+    const c = companyOf(req); const cur: any = await balanceSheet(c, isDate(req.query?.to) ? req.query.to : new Date().toLocaleDateString('en-CA'));
+    const pfy = (await db.query(`select to_char(ends_on,'YYYY-MM-DD') e from fiscal_year where company_id = $1 and ends_on < $2::date order by ends_on desc limit 1`, [c, cur.fy.starts_on])).rows[0];
+    if (pfy) { const pr: any = await balanceSheet(c, pfy.e); cur.previous = { asOn: pfy.e, ...pack(pr), liabilities: pr.liabilities, assets: pr.assets }; }
+    return cur;
+  }));
 
   async function balanceSheet(c: string, asOn: string) {
     const fy = await fyOf(c, asOn);

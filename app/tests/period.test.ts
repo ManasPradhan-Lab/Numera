@@ -75,3 +75,17 @@ test('acc.yearend: a year that has not ended yet cannot be closed', async () => 
   assert.equal(chk.find((c: any) => c.key === 'ended').ok, false);
   assert.equal((await S.call('POST', `/api/period/year-end/${fy.id}/close`)).status, 409);
 });
+
+test('acc.comparatives: balance sheet and P&L show the previous year beside this one (Schedule III)', async () => {
+  const bs = (await S.call('GET', '/api/reports/balance-sheet?to=2026-06-30')).body;
+  assert.equal(bs.previous.asOn, '2026-03-31');
+  assert.equal(bs.previous.assets, 30000 + 25000 - 10000 + 26000 - 20000 + 20000);   // cash 45,000 + stock 26,000
+  assert.equal(bs.previous.heads.invt, 26000); assert.equal(bs.previous.heads.reserves, 21000);
+  const pl = (await S.call('GET', '/api/reports/profit-loss?from=2026-04-01&to=2027-03-31')).body;
+  assert.equal(pl.previous.from, '2025-04-01'); assert.equal(pl.previous.to, '2026-03-31'); assert.equal(pl.previous.profit, 21000);
+  assert.equal(pl.previous.ledgers['rev|Sales'], 25000);
+  // books that start this year have no comparatives
+  const A2 = await signedIn('accountant');
+  assert.equal((await A2.call('GET', '/api/reports/balance-sheet?to=2026-06-30')).body.previous, undefined);
+  await A2.done();
+});

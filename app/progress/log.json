@@ -123,5 +123,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Multi-currency built (FX01 Currencies and Rates). A ledger can be kept in a foreign currency (export customers, import suppliers, foreign bank accounts); its currency cannot change once it has entries. Daily rates in rupees per unit; a voucher line takes the latest rate on or before its date, and rupees are always amount x rate. Bills of a foreign party are tracked in that currency, so a receipt of the full dollars settles the bill even at a different rate. The ledger report shows the currency amount, rate and running currency balance. Post Exchange Difference restates every foreign balance at the rate of a date (AS 11): realised gain or loss on settled bills and unrealised on open ones, to an Exchange Gain or Loss ledger. 3 new tests: 64 of 64 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Written rules (docs/specs) for the 18 Stage 1 accounting features, so the CA panel can check each rule; they also list what is not built yet. Balance sheet and P&L now show previous-year comparatives beside this year (Schedule III): balance sheet against the previous year-end, P&L against the same period a year earlier. 1 new test: 65 of 65 pass."
  }
 ]

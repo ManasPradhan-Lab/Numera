@@ -305,7 +305,8 @@
     ],
     "tests": [
      "rep.pl",
-     "rep.bs"
+     "rep.bs",
+     "acc.comparatives"
     ]
    }
   },
