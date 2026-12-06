@@ -293,5 +293,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "e-Invoice practice mode (GST-20) and 30-day alert (GST-19): EI01 lists invoices and credit notes that need an IRN, builds the IRP request (schema 1.1) and checks it like the IRP; practice IRN (same SHA-256 formula as the IRP), acknowledgement and QR shown on the invoice print marked PRACTICE; invoice locked while the IRN is active; cancel within 24 hours with reason code; 30-day rule setting with alerts and refusal. New CP01 Company Profile (address, PIN) and address/city/PIN on party ledgers. 3 new tests: 143 of 143 pass; all 81 screens open; demo books tie. Live IRN waits for a GST Suvidha Provider (paid, needs your approval)."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "e-Way bill practice mode (GST-17, GST-18): EW01 lists invoices and delivery challans above the limit (CO01, default ₹50,000), builds Part A and B in the portal layout and checks them (addresses, PIN, HSN, distance, vehicle format, transporter ID); practice EWB number with validity of a day per 200 km (20 km over-dimensional) to midnight IST; vehicle changes with reason keep validity; extension only within 8 hours of expiry; cancel within 24 hours; invoice and challan locked while active. 4 new tests: 147 of 147 pass; all 82 screens open; demo books tie."
  }
 ]

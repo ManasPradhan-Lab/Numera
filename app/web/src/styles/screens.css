@@ -180,3 +180,4 @@ button.lnk{background:none;border:0;padding:0;color:var(--brand-t);cursor:pointe
 .cd>p.note{margin:0;padding:8px 14px}
 .frm>.fbar{grid-column:1/-1;margin:0 -14px -12px}
 .inv-irn{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:var(--fs-sm);overflow-wrap:anywhere}
+.cd>div.note{padding:8px 14px}.cd>div.note ul{margin:4px 0 0;padding-inline-start:18px}

@@ -7,6 +7,7 @@ import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
 import { checkNegative } from './stock.ts';
 import { belowListCheck } from './prices.ts';
 import { irnGuard } from './einvoice.ts';
+import { ewbGuard } from './ewaybill.ts';
 import { itemRate } from './items.ts';
 import { inWords } from '../lib/words.ts';
 import { checkLinks, creditCheck, revalueReceipt } from './orders.ts';
@@ -156,7 +157,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
         if (!old || !['sales', 'purchase'].includes(old.base_type)) throw new Bad('No such invoice or bill', 404);
         if (old.base_type !== kind) throw new Bad('An invoice cannot be changed into a bill or the other way round', 409);
         if (old.status !== 'posted') throw new Bad(`${old.number} is ${old.status} and cannot be changed`, 409);
-        await irnGuard(cl, old.id, old.number);
+        await irnGuard(cl, old.id, old.number); await ewbGuard(cl, 'voucher_id', old.id, old.number);
         const ret = (await cl.query(`select number from voucher where company_id = $1 and doc->'against'->>'id' = $2 and status = 'posted' limit 1`, [c, String(old.id)])).rows[0];
         if (ret) throw new Bad(`${old.number} has a return (${ret.number}); cancel the return first or issue a credit/debit note`, 409);
         const lc = await landedUsing(cl, old.id); if (lc) throw new Bad(`${old.number} has landed cost added (${lc}); cancel that entry first`, 409);

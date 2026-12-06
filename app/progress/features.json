@@ -1570,7 +1570,24 @@
    "name": "e-way bill Part A and B",
    "desc": "Generate from invoice or challan",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ewaybill",
+     "setting_default"
+    ],
+    "api": [
+     "GET /api/ewaybill",
+     "POST /api/ewaybill/check",
+     "POST /api/ewaybill",
+     "POST /api/ewaybill/:id/cancel"
+    ],
+    "screen": [
+     "ewaybill"
+    ],
+    "tests": [
+     "gst.ewaybill"
+    ]
+   }
   },
   {
    "id": "GST-18",
@@ -1578,7 +1595,21 @@
    "name": "Vehicle update and validity extension",
    "desc": "Change vehicle, extend e-way bill validity",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ewaybill"
+    ],
+    "api": [
+     "POST /api/ewaybill/:id/vehicle",
+     "POST /api/ewaybill/:id/extend"
+    ],
+    "screen": [
+     "ewaybill"
+    ],
+    "tests": [
+     "gst.ewaybill"
+    ]
+   }
   },
   {
    "id": "GST-19",

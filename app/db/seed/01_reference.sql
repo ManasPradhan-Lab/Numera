@@ -127,6 +127,7 @@ insert into setting_default (key, value, section, label, help) values
 ('print.upi_qr','true','Printing','UPI QR on sales invoices','Shown only when a UPI ID is set'),
 ('gst.hsn_digits','"4"','GST','HSN digits to report','4 if last year''s turnover was up to ₹5 crore, 6 above (Notification 78/2020-CT)'),
 ('gst.einv_30day','false','GST','e-invoice within 30 days','On if turnover is ₹10 crore or more: the IRP refuses invoices more than 30 days old (from 1 April 2025)'),
+('gst.eway_limit','50000','GST','e-way bill from value ₹','Consignment value (with tax) above which an e-way bill is needed: ₹50,000 inter-state; some states set a higher limit within the state'),
 ('gst.composition_category','"trader"','GST','Composition category','Only for a composition dealer. Trader 1% of taxable turnover; manufacturer 1% of turnover; restaurant 5%; services under section 10(2A) 6%'),
 ('gst.b2cl_limit','100000','GST','B2C large invoice limit ₹','Inter-state invoices to unregistered buyers above this go to GSTR-1 table 5 (₹1,00,000 from 1 Aug 2024)')
 on conflict (key) do update set section = excluded.section, label = excluded.label, help = excluded.help;

@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { moveStock } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
+import { ewbGuard } from './ewaybill.ts';
 import { computeInvoice } from './invoices.ts';
 import { checkNegative } from './stock.ts';
 import { belowListCheck } from './prices.ts';
@@ -233,6 +234,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
     const c = companyOf(req); const d = await load(db, c, req.params.id); mustEdit(req, KINDS[d.kind as DocKind].area as any);
     if (d.status === 'cancelled') throw new Bad('Already cancelled', 409);
     if (d.made.length) throw new Bad(`${d.number} is already used in ${d.made.map((m: any) => m.number).join(', ')}; cancel those first`, 409);
+    await ewbGuard(db, 'trade_doc_id', d.id, d.number);
     const reason = str(req.body?.reason, 300); if (!reason) throw new Bad('Give a reason for cancelling');
     const cl = await db.connect();
     try {
