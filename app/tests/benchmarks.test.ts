@@ -63,7 +63,9 @@ test('bench: nothing shared without consent; owner consents; compare with peers;
   // UX-33: the daily refresh puts the row back without anyone opening the screen, and leaves no session behind.
   await S.db.query('delete from benchmark_pool where key = $1', [poolKey(S.company, 'FY 2026-27')]);
   const before = (await S.db.query('select count(*)::int n from app_session')).rows[0].n;
+  await S.db.query(`insert into benchmark_pool (key, industry, band, fy, metrics) values ('orphan-of-deleted-company','trade','Up to ₹1 crore','FY 2026-27','{}')`);
   assert.ok(await refreshPool() >= 1);
+  assert.equal((await S.db.query(`select count(*)::int n from benchmark_pool where key = 'orphan-of-deleted-company'`)).rows[0].n, 0);   // UX-34
   assert.equal((await S.db.query(`select count(*)::int n from benchmark_pool where key = $1`, [poolKey(S.company, 'FY 2026-27')])).rows[0].n, 1);
   assert.equal((await S.db.query('select count(*)::int n from app_session')).rows[0].n, before);
 
