@@ -413,5 +413,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Voucher templates (ACC-17): every voucher screen now has a Templates card: choose a saved template, enter the amount and the lines fill in (fixed amounts, percentages, and a balancing line), or save the current lines as a template. 2 new tests: 192 of 192 pass; all 95 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Cost categories and job costing (ACC-19): categories decide what may be allocated; a line can be split over several categories; jobs with contract value, cost budget, customer and closing date. New screens: Cost Centre Report (CR01) and Job Costing (JB01); invoices and bills take a cost centre or job. 2 new tests: 194 of 194 pass; all 97 screens open; demo books tie."
  }
 ]

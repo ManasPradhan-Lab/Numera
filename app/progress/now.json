@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T11:35:28Z",
+ "updatedAt": "2026-12-06T11:45:42Z",
  "steps": [
   {
-   "text": "Interest (ACC-09), budgets (ACC-10), recurring entries (ACC-12), voucher templates (ACC-17)",
+   "text": "Voucher templates (ACC-17), cost categories and job costing (ACC-19)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: cost categories and job costing (ACC-19)",
+   "text": "Next: salesman, beat and commission (SAL-12)",
    "state": "todo"
   }
  ]

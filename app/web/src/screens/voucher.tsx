@@ -20,7 +20,7 @@ const HINT: Record<string, string> = {
   debitnote: 'Debit a party for a return or a claim.',
   revjournal: 'A provisional entry that reverses itself on the date you give (for example, month-end accruals).',
 };
-type Line = { ledger: string; dr: string; cr: string; cc: string; note: string; ref_type: string; bill: string; due: string; mode: string; instr: string; fxa: string; rate: string };
+type Line = { ledger: string; dr: string; cr: string; cc: string; note: string; ref_type: string; bill: string; due: string; mode: string; instr: string; fxa: string; rate: string; cost0?: { text: string; amt: number; cost: any[] } };
 type Led = { id: string; name: string; group_id: string; group_name: string; closing: number; is_bill_wise: boolean; is_active: boolean; currency?: string | null };
 const blankLine = (): Line => ({ ledger: '', dr: '', cr: '', cc: '', note: '', ref_type: 'new', bill: '', due: '', mode: '', instr: '', fxa: '', rate: '' });
 const n = (v: string | number) => { const x = parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(x) ? Math.round(x * 100) / 100 : 0; };
@@ -69,7 +69,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
 
   // open an existing voucher (from the list on the right, the day book or the ledger report)
   const load = (id: string) => send('GET', '/api/vouchers/' + id).then(x => { setErrs([]); setBranch(x.branch_id || ''); setCancelling(null); dirty.current = false; setV({ id: x.id, number: x.number || '', status: x.status, date: x.date, ref: x.ref_no || '', narr: x.narration || '', optional: x.is_optional, postdated: x.is_postdated, reverse_on: x.reverse_on || '',
-      lines: x.lines.map((l: any) => ({ ...blankLine(), ledger: l.ledger, dr: l.dr ? String(l.dr) : '', cr: l.cr ? String(l.cr) : '', note: l.narration || '', cc: l.cost[0]?.cost_centre || '',
+      lines: x.lines.map((l: any) => ({ ...blankLine(), ledger: l.ledger, dr: l.dr ? String(l.dr) : '', cr: l.cr ? String(l.cr) : '', note: l.narration || '', cc: l.cost.map((c: any) => c.cost_centre).join(', '), cost0: { text: l.cost.map((c: any) => c.cost_centre).join(', '), amt: l.dr || l.cr, cost: l.cost },
         ref_type: l.bills[0]?.ref_type || 'new', bill: l.bills[0]?.bill_name || '', due: l.bills[0]?.due_date || '', mode: l.bank?.mode || '', instr: l.bank?.instrument_no || '', fxa: l.fx ? String(l.fx.amount) : '', rate: l.fx ? String(l.fx.rate) : '' })) }); })
       .catch(e => toast(e.message));
   useEffect(() => { const id = sessionStorage.getItem(OPEN_KEY); if (id) { sessionStorage.removeItem(OPEN_KEY); load(id); } }, []);
@@ -107,13 +107,15 @@ export function Voucher({ tab, toast, go }: Ctx) {
     const lines = used.map((l, i) => {
       const L = led(l.ledger); if (!L) E.push(`Line ${i + 1}: pick a ledger from the list`);
       const amt = n(l.dr) || n(l.cr); if (!amt) E.push(`Line ${i + 1}: enter a debit or credit amount`);
-      const cc = l.cc.trim() ? ccByName.get(l.cc.trim().toLowerCase()) : null; if (l.cc.trim() && !cc) E.push(`Line ${i + 1}: no cost centre called ${l.cc}`);
+      // ACC-19: one centre per category, comma separated ("Civil, Mehta Tower"); each takes the whole line. A split loaded from a saved voucher is kept as it was.
+      const ccNames = l.cc.split(',').map(x => x.trim()).filter(Boolean); const ccs2 = ccNames.map(x => ccByName.get(x.toLowerCase()));
+      ccNames.forEach((x, k) => { if (!ccs2[k]) E.push(`Line ${i + 1}: no cost centre called ${x}`); });
       const k = kind(L);
       const fx = L?.currency ? { currency: L.currency, amount: n(l.fxa), rate: Number(l.rate) || 0 } : null;
       if (fx && (!fx.amount || !fx.rate)) E.push(`Line ${i + 1}: ${L!.name} is kept in ${fx.currency}; give the ${fx.currency} amount and the rate`);
       return { ledger_id: L?.id, dr: n(l.dr), cr: n(l.cr), narration: l.note, fx,
         bills: L?.is_bill_wise && amt ? [{ ref_type: l.ref_type, bill_name: l.bill.trim(), due_date: l.due || null, amount: fx ? fx.amount : amt }] : [],
-        cost: cc ? [{ cost_centre_id: cc.id, amount: amt }] : [], bank: k.bank && l.mode ? { mode: l.mode, instrument_no: l.instr } : null };
+        cost: l.cost0 && l.cost0.text === l.cc && l.cost0.amt === amt ? l.cost0.cost.map((c: any) => ({ cost_centre_id: c.cost_centre_id, amount: c.amount })) : ccs2.filter(Boolean).map(c => ({ cost_centre_id: c!.id, amount: amt })), bank: k.bank && l.mode ? { mode: l.mode, instrument_no: l.instr } : null };
     });
     if (status === 'posted' && tot.df) E.push(`Debit and credit differ by ${f2(Math.abs(tot.df))}`);
     if (T.base === 'revjournal' && !v.reverse_on) E.push('Give the date this entry reverses on');

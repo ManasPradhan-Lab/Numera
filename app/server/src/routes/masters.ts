@@ -150,7 +150,8 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
 
   // ---------- cost centres ----------
   app.get('/api/cost-centres', h(async (req) => (await db.query(`
-    select cc.id, cc.name, cc.parent_id, p.name parent, cat.name category
+    select cc.id, cc.name, cc.parent_id, p.name parent, cat.name category, cc.category_id, cc.is_job, cc.job_status, cc.job_budget::float, cc.job_value::float, cc.customer_ledger_id,
+      to_char(cc.starts_on,'YYYY-MM-DD') starts_on, to_char(cc.closed_on,'YYYY-MM-DD') closed_on, cc.notes
     from cost_centre cc left join cost_centre p on p.id = cc.parent_id left join cost_category cat on cat.id = cc.category_id
     where cc.company_id = $1 order by cc.name`, [companyOf(req)])).rows));
 
@@ -158,9 +159,14 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req);
     const name = str(req.body?.name, 80); if (!name) throw new Bad('Cost centre name is needed');
     const catName = str(req.body?.category, 60) || 'Primary Cost Category';
-    const cat = (await db.query(`insert into cost_category (company_id, name) values ($1,$2) on conflict (company_id, name) do update set name = excluded.name returning id`, [c, catName])).rows[0].id;
+    const cat = req.body?.category_id ? (await db.query('select id from cost_category where id = $1 and company_id = $2', [req.body.category_id, c])).rows[0]?.id : (await db.query(`insert into cost_category (company_id, name) values ($1,$2) on conflict (company_id, name) do update set name = excluded.name returning id`, [c, catName])).rows[0].id;
+    if (!cat) throw new Bad('Choose a category of this company');
     const parent = req.body?.parent_id ? (await db.query('select id from cost_centre where id = $1 and company_id = $2', [req.body.parent_id, c])).rows[0]?.id : null;
-    const r = (await db.query('insert into cost_centre (company_id, category_id, parent_id, name) values ($1,$2,$3,$4) returning *', [c, cat, parent, name])).rows[0];
+    if ((await db.query('select 1 from cost_centre where company_id = $1 and lower(name) = lower($2)', [c, name])).rowCount) throw new Bad(`There is already a cost centre called ${name}`, 409);
+    const b = req.body || {}; const nn = (v: unknown) => v === '' || v == null ? null : Math.round(Number(v) * 100) / 100;
+    const r = (await db.query(`insert into cost_centre (company_id, category_id, parent_id, name, is_job, job_budget, job_value, customer_ledger_id, starts_on, notes)
+      values ($1,$2,$3,$4,$5,$6,$7,(select id from ledger where id::text = $8 and company_id = $1),$9,$10) returning *`,
+      [c, cat, parent, name, !!b.is_job, nn(b.job_budget), nn(b.job_value), b.customer_ledger_id || null, /^\d{4}-\d{2}-\d{2}$/.test(b.starts_on || '') ? b.starts_on : null, str(b.notes, 500) || null])).rows[0];
     await audit(db, req, 'cost_centre', r.id, 'insert', null, r);
     return r;
   }));
@@ -169,6 +175,8 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req);
     const old = (await db.query('select * from cost_centre where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
     if (!old) throw new Bad('No such cost centre', 404);
+    if ((await db.query('select 1 from cost_allocation where cost_centre_id = $1 limit 1', [old.id])).rowCount) throw new Bad(`${old.name} is used in entries; it cannot be deleted`, 409);
+    if ((await db.query('select 1 from cost_centre where parent_id = $1 limit 1', [old.id])).rowCount) throw new Bad(`Move the cost centres under ${old.name} first`, 409);
     await db.query('delete from cost_centre where id = $1', [old.id]);
     await audit(db, req, 'cost_centre', old.id, 'delete', old, null);
     return { ok: true };

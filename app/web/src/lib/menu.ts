@@ -8,7 +8,7 @@ export const MODULES: Module[] = [
   { name: 'Accounting', groups: [
     { name: 'Vouchers', items: [i('JV01', 'Journal Voucher', 'voucher', 'JV01'), i('PV01', 'Payment Voucher', 'voucher', 'PV01'), i('RV01', 'Receipt Voucher', 'voucher', 'RV01'), i('CV01', 'Contra Voucher', 'voucher', 'CV01'), i('DN01', 'Debit Note', 'voucher', 'DN01'), i('CN01', 'Credit Note', 'voucher', 'CN01'), i('SA01', 'Sales Voucher', 'voucher', 'SA01'), i('PA01', 'Purchase Voucher', 'voucher', 'PA01'), i('RJ01', 'Reversing Journal', 'voucher', 'RJ01')] },
     { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres'), i('FX01', 'Currencies and Rates', 'currencies')] },
-    { name: 'Planning', items: [i('BU01', 'Budgets', 'budgets'), i('RE01', 'Recurring and Deferred Entries', 'recurjournals')] },
+    { name: 'Planning', items: [i('BU01', 'Budgets', 'budgets'), i('RE01', 'Recurring and Deferred Entries', 'recurjournals'), i('JB01', 'Job Costing', 'jobcosting')] },
     { name: 'Period', items: [i('PC01', 'Year-End Close', 'yearend'), i('PC02', 'Lock Period', 'lockperiod')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('RI01', 'Recurring Invoices', 'recurring'), i('SR01', 'Sales Return', 'salesreturn'), i('RIN1', 'Rejection In', 'rejectionin'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },
@@ -29,7 +29,7 @@ export const MODULES: Module[] = [
   { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees'), i('AT01', 'Attendance'), i('PY01', 'Run Payroll')] }] },
   { name: 'Reports', groups: [
     { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport'), i('EX01', 'Exceptions', 'exceptions')] },
-    { name: 'Financial', items: [i('TB01', 'Trial Balance', 'trialbalance'), i('PL01', 'Profit and Loss', 'profitloss'), i('BS02', 'Balance Sheet', 'balancesheet'), i('CF01', 'Cash Flow', 'cashflow'), i('FF01', 'Funds Flow', 'fundsflow'), i('RA01', 'Ratio Analysis', 'ratios')] },
+    { name: 'Financial', items: [i('TB01', 'Trial Balance', 'trialbalance'), i('PL01', 'Profit and Loss', 'profitloss'), i('BS02', 'Balance Sheet', 'balancesheet'), i('CF01', 'Cash Flow', 'cashflow'), i('FF01', 'Funds Flow', 'fundsflow'), i('RA01', 'Ratio Analysis', 'ratios'), i('CR01', 'Cost Centre Report', 'costreport')] },
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables'), i('RM01', 'Payment Reminders', 'reminders'), i('CD01', 'Collections', 'collections'), i('IN01', 'Interest on Overdue', 'interest')] }] },
   { name: 'Settings', groups: [
     { name: 'Setup', items: [i('CP01', 'Company Profile', 'companyprofile'), i('CO01', 'Company Settings', 'settings', 'settings'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches'), i('IMP1', 'Import Data', 'importdata'), i('EXP1', 'Export Data', 'exportdata'), i('BK01', 'Backup and Restore', 'backups')] },

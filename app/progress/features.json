@@ -460,7 +460,30 @@
    "name": "Cost categories and job costing",
    "desc": "Allocate income and cost to jobs and categories",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "cost_category",
+     "cost_centre",
+     "cost_allocation"
+    ],
+    "api": [
+     "GET /api/cost-categories",
+     "POST /api/cost-categories",
+     "PUT /api/cost-centres/:id",
+     "POST /api/jobs/:id/status",
+     "GET /api/cost-report",
+     "GET /api/cost-centres/:id/entries",
+     "GET /api/jobs"
+    ],
+    "screen": [
+     "costcentres",
+     "costreport",
+     "jobcosting"
+    ],
+    "tests": [
+     "jobcosting"
+    ]
+   }
   },
   {
    "id": "ACC-20",

@@ -13,7 +13,7 @@ type Bill = { ref_type: string; bill_name: string; due_date?: string | null; amo
 type Fx = { currency: string; amount: number; rate: number };
 type Line = { ledger_id: string; dr: number; cr: number; narration?: string; fx?: Fx | null; bills?: Bill[]; cost?: { cost_centre_id: string; amount: number }[];
   bank?: { mode: string; instrument_no?: string; instrument_date?: string | null; favouring?: string } | null };
-type LedgerInfo = { id: string; name: string; is_bill_wise: boolean; is_active: boolean; codes: string[]; currency: string | null };
+type LedgerInfo = { id: string; name: string; is_bill_wise: boolean; is_active: boolean; codes: string[]; currency: string | null; nature: string };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 const CASH_BANK = ['cash', 'bank', 'bod'];
@@ -31,7 +31,7 @@ async function ledgerInfo(db: pg.Pool | pg.PoolClient, company: string, ids: str
       where l.company_id = $1 and l.id = any($2::uuid[])
       union all
       select c.ledger_id, p.id, p.code, p.parent_id from chain c join account_group p on p.id = c.parent_id)
-    select l.id, l.name, l.is_bill_wise, l.is_active, nullif(l.currency, 'INR') currency, coalesce(array_agg(c.code) filter (where c.code is not null), '{}') codes
+    select l.id, l.name, l.is_bill_wise, l.is_active, nullif(l.currency, 'INR') currency, (select nature from account_group where id = l.group_id) nature, coalesce(array_agg(c.code) filter (where c.code is not null), '{}') codes
     from ledger l left join chain c on c.ledger_id = l.id
     where l.company_id = $1 and l.id = any($2::uuid[]) group by l.id`, [company, ids]);
   return new Map<string, LedgerInfo>(r.rows.map((x: LedgerInfo) => [x.id, x]));
@@ -55,6 +55,10 @@ export async function checkVoucher(db: pg.Pool | pg.PoolClient, company: string,
   });
   if (posting && lines.length < 2) throw new Bad('A voucher needs at least two lines (one debit and one credit)');
   const info = await ledgerInfo(db, company, [...new Set(lines.map(l => l.ledger_id))]);
+  const ccIds = [...new Set(lines.flatMap(l => l.cost!.map(c => c.cost_centre_id)))];
+  const ccInfo = new Map<string, any>(ccIds.length ? (await db.query(`select cc.id, cc.name, cc.is_job, cc.job_status, to_char(cc.closed_on, 'YYYY-MM-DD') closed_on, coalesce(cat.name, 'Primary Cost Category') category,
+    coalesce(cat.for_revenue, true) for_revenue, coalesce(cat.for_other, true) for_other from cost_centre cc left join cost_category cat on cat.id = cc.category_id
+    where cc.company_id = $1 and cc.id::text = any($2)`, [company, ccIds])).rows.map((x: any) => [x.id, x]) : []);
   lines.forEach((l, i) => {
     const L = info.get(l.ledger_id);
     if (!L) throw new Bad(`${where(i)}: choose a ledger`);
@@ -86,8 +90,15 @@ export async function checkVoucher(db: pg.Pool | pg.PoolClient, company: string,
       if (s !== amt) throw new Bad(`${where(i)}: bill-wise amounts (${s}) must add up to the line amount (${amt})`);
     }
     if (l.cost!.length) {
-      const s = Math.round(l.cost!.reduce((a, b) => a + b.amount, 0) * 100) / 100;
-      if (s !== amt) throw new Bad(`${where(i)}: cost centre amounts (${s}) must add up to the line amount (${amt})`);
+      // ACC-19: within each cost category the split must add up to the line; a line can be split in several categories.
+      const byCat = new Map<string, number>();
+      for (const cc of l.cost!) { const C = ccInfo.get(cc.cost_centre_id); if (!C) throw new Bad(`${where(i)}: choose a cost centre of this company`);
+        byCat.set(C.category, r2((byCat.get(C.category) || 0) + cc.amount)); }
+      for (const [cat, s] of byCat) if (s !== amt) throw new Bad(`${where(i)}: cost centre amounts${byCat.size > 1 ? ` in ${cat}` : ''} (${s}) must add up to the line amount (${amt})`);
+      if (new Set(l.cost!.map(c => c.cost_centre_id)).size !== l.cost!.length) throw new Bad(`${where(i)}: a cost centre is given twice`);
+      for (const cc of l.cost!) { const C = ccInfo.get(cc.cost_centre_id)!;
+        if (C.is_job && C.job_status === 'closed' && (!C.closed_on || !isDate(body?.date) || body.date > C.closed_on)) throw new Bad(`${where(i)}: job ${C.name} is closed${C.closed_on ? ' from ' + C.closed_on : ''}; reopen it to book more to it`);
+        const rev = 'IE'.includes(L.nature); if (rev ? !C.for_revenue : !C.for_other) throw new Bad(`${where(i)}: ${L.name} cannot be allocated to ${C.category} (${rev ? 'income and expense' : 'asset and liability'} lines are not allowed in that category)`); }
     }
     if (l.bank) {
       if (!is(L, CASH_BANK) || L.codes.includes('cash')) throw new Bad(`${where(i)}: cheque or transfer details go on a bank ledger line`);

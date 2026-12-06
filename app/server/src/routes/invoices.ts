@@ -149,6 +149,14 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
     party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, city: party.contact?.city || null, pin: party.contact?.pin || null, phone: party.contact?.phone || null, email: party.contact?.email || null },
     totals: { ...t, exact, round, total, ...(tds?.tax || tcs?.tax ? { net } : {}) }, ...(tds ? { tds } : {}), ...(tcs ? { tcs } : {}), ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), ...(rcmTax ? { rcm: { ...rcm, total: rcmTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
+  // ACC-19: a cost centre or job on the invoice takes its income or expense lines (goods, services, charges, cost of blocked tax).
+  if (b.cost_centre_id) {
+    const cc = (await db.query(`select cc.id, cc.name from cost_centre cc where cc.id::text = $1 and cc.company_id = $2`, [String(b.cost_centre_id), c])).rows[0];
+    if (!cc) throw new Bad('Choose a cost centre of this company');
+    const ie = new Set((await db.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.company_id = $1 and l.id = any($2::uuid[]) and g.nature in ('I','E')`, [c, acc.map((l: any) => l.ledger_id)])).rows.map((x: any) => x.id));
+    for (const l of acc as any[]) if (ie.has(l.ledger_id) && (l.dr || l.cr)) l.cost = [{ cost_centre_id: cc.id, amount: l.dr || l.cr }];
+    (doc as any).cost_centre = { id: cc.id, name: cc.name };
+  }
   return { party, lines, charges, acc, doc, totals: doc.totals };
 }
 
