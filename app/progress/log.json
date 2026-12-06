@@ -503,5 +503,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Visitor register and gate kiosk (DSK-01): visitors, vehicles and goods in or out with day-wise pass numbers, repeat visitors filled from the mobile number, expected visitors, check out by pass, overstay alert; only the last 4 characters of an ID are kept. New screens VR01, GK01. 2 new tests: 228 of 228 pass; all screens open; demo books tie. Also toolbar drop-downs no longer stretch."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Split company by year (PLT-20): from a closed year, a new company starts the next day with masters, later entries, closing balances, pending bills (bill by bill) and stock by godown and batch; the old company stays as the archive. Test checks balance sheet, profit, receivables, payables and stock agree. New screen SPL1. 1 new test: 229 of 229 pass; all screens open; demo books tie."
  }
 ]

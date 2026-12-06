@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T16:30:00Z",
+ "updatedAt": "2026-12-06T17:20:00Z",
  "steps": [
   {
-   "text": "Visitor register and gate kiosk (DSK-01)",
+   "text": "Split company by year (PLT-20)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: split company data by year (PLT-20)",
+   "text": "Next: desktop editions planning (EDN-03 to 05)",
    "state": "todo"
   }
  ]

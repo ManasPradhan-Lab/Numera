@@ -2940,7 +2940,22 @@
    "name": "Split company data by year",
    "desc": "Split a large company file into financial years",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "fiscal_year",
+     "company"
+    ],
+    "api": [
+     "GET /api/company/split",
+     "POST /api/company/split"
+    ],
+    "screen": [
+     "split"
+    ],
+    "tests": [
+     "split"
+    ]
+   }
   },
   {
    "id": "EDN-01",
