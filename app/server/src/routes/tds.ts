@@ -92,11 +92,16 @@ export async function tdsFor(db: Db, c: string, o: { kind: 'tds' | 'tcs'; party_
 
 /** Keep the entry with its voucher (one TDS or TCS entry per voucher). */
 export async function recordTds(db: Db, c: string, voucherId: string, partyId: string, date: string, calc: TdsCalc | null, kind: 'tds' | 'tcs') {
+  // Tax already paid to the government stays linked to its challan; the amount on the bill can then no longer change.
+  const was = (await db.query(`select e.tax::float tax, e.challan_id, ch.bsr_code, ch.challan_no from tds_entry e
+    left join tds_challan ch on ch.id = e.challan_id left join voucher cv on cv.id = ch.voucher_id
+    where e.voucher_id = $1 and e.kind = $2 and cv.status = 'posted'`, [voucherId, kind])).rows[0];
+  if (was && (calc?.tax ?? 0) !== was.tax) throw new Bad(`The ${kind.toUpperCase()} of ₹${was.tax} on this bill is already paid (challan ${was.bsr_code}/${was.challan_no}); it cannot change. Enter a separate adjustment instead`, 409);
   await db.query(`delete from tds_entry where voucher_id = $1 and kind = $2`, [voucherId, kind]);
   if (!calc) return;
-  await db.query(`insert into tds_entry (company_id, voucher_id, kind, party_ledger_id, nature, pay_code, date, amount_paid, base, rate, tax, pan, reason, cert_id, cert_base, note)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
-    [c, voucherId, kind, partyId, calc.nature, calc.pay_code, date, calc.amount_paid, calc.base, calc.rate, calc.tax, calc.pan, calc.reason, calc.cert_id, calc.cert_base, calc.note || null]);
+  await db.query(`insert into tds_entry (company_id, voucher_id, kind, party_ledger_id, nature, pay_code, date, amount_paid, base, rate, tax, pan, reason, cert_id, cert_base, note, challan_id)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+    [c, voucherId, kind, partyId, calc.nature, calc.pay_code, date, calc.amount_paid, calc.base, calc.rate, calc.tax, calc.pan, calc.reason, calc.cert_id, calc.cert_base, calc.note || null, was?.challan_id ?? null]);
 }
 
 const iso = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);

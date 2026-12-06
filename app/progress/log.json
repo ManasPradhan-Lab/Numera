@@ -313,5 +313,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "TDS and TCS under the Income-tax Act 2025 (TDS-01, 02, 04, 05, 06): TDS nature on supplier ledgers, worked out on purchase bills on the value before GST with 2026-27 rates and payment codes; per-bill and yearly limits per party with catch-up; 0.1% on goods above ₹50 lakh when switched on; 20% without PAN; lower deduction certificates with their amount; TCS on scrap, timber, minerals, liquor, tendu and motor vehicles on sales invoices, printed on the invoice. TD01 register, party limits and certificates. 5 new tests: 157 of 157 pass; all 84 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "TDS deposits, quarterly statements and certificates (TDS-03): TD01 lists months with tax to pay, due dates (7th, March by 30 April) and late interest; recording the BSR code and challan serial posts the bank payment and links the month's entries. Form 140 / 143 data per quarter with challans, deductee rows, flags A/C and checks; certificate figures per party (Form 131 / 133). 2 new tests: 159 of 159 pass; all 84 screens open; demo books tie."
  }
 ]

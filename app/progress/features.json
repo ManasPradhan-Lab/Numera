@@ -1868,7 +1868,25 @@
    "name": "Form 140 and 131 data, FVU file",
    "desc": "Quarterly return data and certificates",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "tds_challan",
+     "tds_entry"
+    ],
+    "api": [
+     "GET /api/tds/deposits",
+     "POST /api/tds/challans",
+     "GET /api/tds/statement",
+     "GET /api/tds/certificates"
+    ],
+    "screen": [
+     "tds"
+    ],
+    "tests": [
+     "tds.challan",
+     "tds.deposit"
+    ]
+   }
   },
   {
    "id": "TDS-04",

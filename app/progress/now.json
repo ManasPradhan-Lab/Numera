@@ -2,14 +2,14 @@
  "task": "Stage 3: GST and TDS",
  "stage": "S3",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T09:30:00Z",
+ "updatedAt": "2026-12-06T09:45:00Z",
  "steps": [
   {
-   "text": "GST returns, notices, e-invoice and e-way practice (Stage 3)",
+   "text": "GST returns, notices, e-invoice and e-way practice",
    "state": "done"
   },
   {
-   "text": "TDS on bills, TCS on sales, limits, PAN, lower certificates (TDS-01, 02, 04, 05, 06)",
+   "text": "TDS and TCS: bills, limits, PAN, certificates, deposits, quarterly statements (TDS-01 to TDS-06)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: TDS challans, quarterly statements 140/143 and certificates 131/133 (TDS-03)",
+   "text": "Next: remaining Stage 3 items, then Stage 4 platform (compliance calendar, dashboards, imports, backups)",
    "state": "todo"
   }
  ]
