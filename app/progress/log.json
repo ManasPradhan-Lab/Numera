@@ -298,5 +298,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "e-Way bill practice mode (GST-17, GST-18): EW01 lists invoices and delivery challans above the limit (CO01, default ₹50,000), builds Part A and B in the portal layout and checks them (addresses, PIN, HSN, distance, vehicle format, transporter ID); practice EWB number with validity of a day per 200 km (20 km over-dimensional) to midnight IST; vehicle changes with reason keep validity; extension only within 8 hours of expiry; cancel within 24 hours; invoice and challan locked while active. 4 new tests: 147 of 147 pass; all 82 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "Bulk e-invoice (GST-15): tick pending documents on EI01 and issue IRNs together (practice), each checked on its own with reasons for refusals. GSTR-9 annual return data (GST-08): G901 builds tables 4, 5, 6, 7, 8, 9, 17 and 18 for a financial year from the same rules as GSTR-1/3B, the ITC register (blocked, Rule 37), uploaded 2B files and posted set-offs, plus turnover. 3 new tests: 150 of 150 pass; all 83 screens open; demo books tie."
  }
 ]

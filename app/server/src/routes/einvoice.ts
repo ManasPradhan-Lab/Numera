@@ -111,9 +111,8 @@ export function registerEinvoice(app: FastifyInstance, db: pg.Pool) {
   }));
 
   /** Practice mode: issue the IRN, acknowledgement and QR as the IRP would; nothing is sent anywhere. */
-  app.post('/api/einvoice/:id/generate', h(async (req) => {
-    mustEdit(req); const c = companyOf(req); const v = await loadDoc(db, c, (req.params as any).id);
-    if ((req.body as any)?.mode === 'live') throw new Bad('Live e-invoicing needs a GST Suvidha Provider, which is not connected yet. Use practice mode', 409);
+  const generate = async (req: any, c: string, docId: string) => {
+    const v = await loadDoc(db, c, docId);
     if (v.status !== 'posted') throw new Bad(`${v.number} is ${v.status}`, 409);
     if (!(await isOn(db, c, v.doc.supplier?.gstin))) throw new Bad(`e-Invoicing is not switched on for ${v.doc.supplier?.gstin} (GS01)`, 409);
     const days = Math.round((Date.now() - Date.parse(v.date)) / 864e5);
@@ -129,7 +128,22 @@ export function registerEinvoice(app: FastifyInstance, db: pg.Pool) {
     const r = (await db.query(`insert into einvoice (company_id, voucher_id, mode, irn, ack_no, ack_dt, signed_qr, payload, created_by) values ($1,$2,'practice',$3,$4,$5,$6,$7,$8) returning id, irn, ack_no`,
       [c, v.id, b.irn, ack, ackDt, qr, b.json, req.user.id])).rows[0];
     await audit(db, req, 'einvoice', v.id, 'insert', null, { irn: r.irn, mode: 'practice' });
-    return { ...r, mode: 'practice' };
+    return { ...r, number: v.number, mode: 'practice' };
+  };
+  app.post('/api/einvoice/:id/generate', h(async (req) => {
+    mustEdit(req); const c = companyOf(req);
+    if ((req.body as any)?.mode === 'live') throw new Bad('Live e-invoicing needs a GST Suvidha Provider, which is not connected yet. Use practice mode', 409);
+    return generate(req, c, (req.params as any).id);
+  }));
+  /** GST-15 bulk: many documents at once; each one succeeds or fails on its own, with the IRP-style reason. */
+  app.post('/api/einvoice/bulk', h(async (req) => {
+    mustEdit(req); const c = companyOf(req); const ids: string[] = Array.isArray((req.body as any)?.ids) ? (req.body as any).ids.slice(0, 500) : [];
+    if (!ids.length) throw new Bad('Choose the documents to e-invoice');
+    if ((req.body as any)?.mode === 'live') throw new Bad('Live e-invoicing needs a GST Suvidha Provider, which is not connected yet. Use practice mode', 409);
+    const results: any[] = [];
+    for (const id of ids) { try { const r = await generate(req, c, id); results.push({ id, number: r.number, ok: true, irn: r.irn, ack_no: r.ack_no }); }
+      catch (e: any) { results.push({ id, ok: false, error: e.message }); } }
+    return { done: results.filter(r => r.ok).length, failed: results.filter(r => !r.ok).length, results };
   }));
 
   /** Cancel an IRN within 24 hours of its acknowledgement, with the IRP's reason code and a remark. */

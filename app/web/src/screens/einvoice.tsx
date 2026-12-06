@@ -15,7 +15,8 @@ export function Einvoice({ toast, go }: Ctx) {
   const { data: r, err, reload } = useLoad<any>(ready ? `/api/einvoice?${qs}` : null);
   const [sel, setSel] = useState<string | null>(null);
   const { data: d, reload: reDoc } = useLoad<any>(sel ? `/api/einvoice/${sel}` : null);
-  const [cx, setCx] = useState<any>(null);
+  const [cx, setCx] = useState<any>(null); const [pick, setPick] = useState<string[]>([]);
+  const bulk = async () => { try { const x = await send('POST', '/api/einvoice/bulk', { ids: pick }); toast(`${x.done} IRN${x.done === 1 ? '' : 's'} issued (practice)` + (x.failed ? `; ${x.failed} refused: ` + x.results.filter((y: any) => !y.ok).map((y: any) => y.error).join(' · ') : '')); setPick([]); reload(); } catch (e: any) { toast(e.message); } };
   const rows = (r?.rows || []).filter((x: any) => !only || x.state === only || (only === 'alert' && x.alert));
   const act = async (f: () => Promise<any>, msg: string) => { try { await f(); toast(msg); setCx(null); reload(); reDoc(); } catch (e: any) { toast(e.message); } };
   const exp = () => r && csv(`e-Invoices ${r.from} to ${r.to}`, [['Document', 'Date', 'Buyer', 'GSTIN', 'Value', 'Status', 'IRN', 'Ack No.', 'Days'], ...r.rows.map((x: any) => [x.number, x.date, x.party, x.gstin, x.total, x.state, x.irn, x.ack_no, x.days])]);
@@ -29,12 +30,13 @@ export function Einvoice({ toast, go }: Ctx) {
       {r.limit30 && r.counts.late + r.counts.soon > 0 && <div className="cd empty"><span className="pill bad">30-day rule</span> {r.counts.late} pending document{r.counts.late === 1 ? ' is' : 's are'} past 30 days and {r.counts.soon} will be within 5 days: the IRP does not accept invoices more than 30 days old for turnover of ₹10 crore or more.</div>}
       <div className="cd"><div className="tabs">{[['Pending', `Pending (${r.counts.pending})`], ['alert', `30-day alert (${r.counts.late + r.counts.soon})`], ['Generated', `Generated (${r.counts.generated})`], ['', `All (${r.counts.all})`]].map(([k, n]) =>
         <button key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
-        <div className="tw"><table className="rp"><thead><tr><th>Document</th><th>Buyer</th><th className="num">Value ₹</th><th>Status</th><th>IRN</th><th className="num">Days</th></tr></thead>
-          <tbody>{rows.map((x: any) => <tr key={x.id} className="click" onClick={() => setSel(x.id)}><td className="code">{x.number}<small>{x.kind === 'credit_note' ? 'Credit note' : 'Invoice'} · {ddmmyyyy(x.date)}</small></td>
+        <div className="tw"><table className="rp"><thead><tr><th></th><th>Document</th><th>Buyer</th><th className="num">Value ₹</th><th>Status</th><th>IRN</th><th className="num">Days</th></tr></thead>
+          <tbody>{rows.map((x: any) => <tr key={x.id} className="click" onClick={() => setSel(x.id)}><td onClick={e => e.stopPropagation()}>{x.state === 'Pending' && <input type="checkbox" checked={pick.includes(x.id)} onChange={e => setPick(e.target.checked ? [...pick, x.id] : pick.filter(y => y !== x.id))} />}</td><td className="code">{x.number}<small>{x.kind === 'credit_note' ? 'Credit note' : 'Invoice'} · {ddmmyyyy(x.date)}</small></td>
             <td>{x.party}<small className="code">{x.gstin || 'Export'}</small></td><td className="num">{plain(x.total)}</td><td><span className={'pill ' + CLS[x.state]}>{x.state}</span></td>
             <td className="code">{x.irn ? x.irn.slice(0, 16) + '…' : ''}{x.ack_no && <small>Ack {x.ack_no}</small>}</td>
             <td className="num">{x.days}{x.alert && <> <span className={'pill ' + (x.alert === 'late' ? 'bad' : 'warn')}>{x.alert === 'late' ? 'Over 30' : 'Soon'}</span></>}</td></tr>)}
-            {!rows.length && <tr><td colSpan={6} className="empty">Nothing here for this period.</td></tr>}</tbody></table></div></div>
+            {!rows.length && <tr><td colSpan={7} className="empty">Nothing here for this period.</td></tr>}</tbody></table></div>
+        {rows.some((x: any) => x.state === 'Pending') && <div className="foot"><button className="btn" onClick={() => setPick(rows.filter((x: any) => x.state === 'Pending').map((x: any) => x.id))}>Select All Pending</button><span className="r">{pick.length} selected</span><button className="btn p" disabled={!pick.length} onClick={bulk}>Generate Selected (Practice)</button></div>}</div>
       {d && <div className="cd"><h2>{d.number} · {ddmmyyyy(d.date)}{d.active && <span className="pill ok">IRN active</span>}<button className="btn" onClick={() => openInvoicePrint(d.id, go)}>Open Invoice</button></h2>
         {d.errors.length > 0 && <div className="note"><b>The IRP would refuse this document:</b><ul>{d.errors.map((e: string) => <li key={e}>{e}</li>)}</ul></div>}
         {d.active ? <p className="note">IRN <span className="code">{d.active.irn}</span><br />Ack No. {d.active.ack_no} · {d.active.ack_dt} · {d.active.mode === 'practice' ? 'Practice (not a valid e-invoice)' : 'Live'}</p>

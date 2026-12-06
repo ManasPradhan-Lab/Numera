@@ -1431,7 +1431,23 @@
    "name": "GSTR-9 annual return data",
    "desc": "Year summary for the annual return",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher",
+     "voucher_item",
+     "gstr2b",
+     "gst_setoff"
+    ],
+    "api": [
+     "GET /api/gst/gstr9"
+    ],
+    "screen": [
+     "gstr9"
+    ],
+    "tests": [
+     "gst.gstr9"
+    ]
+   }
   },
   {
    "id": "GST-09",
@@ -1554,7 +1570,20 @@
    "name": "Bulk e-invoice",
    "desc": "Generate many e-invoices at once",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "einvoice"
+    ],
+    "api": [
+     "POST /api/einvoice/bulk"
+    ],
+    "screen": [
+     "einvoice"
+    ],
+    "tests": [
+     "gst.einvoice"
+    ]
+   }
   },
   {
    "id": "GST-16",

@@ -2,14 +2,14 @@
  "task": "Stage 3: GST returns",
  "stage": "S3",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T08:54:32Z",
+ "updatedAt": "2026-12-06T09:01:18Z",
  "steps": [
   {
-   "text": "GST returns, checks, composition, QRMP, IMS, e-invoice practice",
+   "text": "GST returns, checks, composition, QRMP, IMS, e-invoice and e-way practice",
    "state": "done"
   },
   {
-   "text": "e-Way bill practice: Part A/B, vehicle update, extension (GST-17, GST-18)",
+   "text": "Bulk e-invoice and GSTR-9 annual data (GST-15, GST-08)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: bulk e-invoice and GST annual return data (GST-15, GST-08)",
+   "text": "Next: GST notice tracking (GST-10), then TDS/TCS",
    "state": "todo"
   }
  ]

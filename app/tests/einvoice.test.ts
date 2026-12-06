@@ -68,3 +68,11 @@ test('gst.einvoice: exports go as EXPWOP to URP; with the 30-day rule on, old in
   const ref = await S.call('POST', `/api/einvoice/${late.id}/generate`); assert.equal(ref.status, 409); assert.match(ref.body.error, /30 days/);
   ok(await S.call('POST', `/api/einvoice/${soon.id}/generate`));
 });
+
+test('gst.einvoice: bulk generation issues each IRN on its own and reports the ones refused', async () => {
+  const a = await sell('cus', ago(1)), b = await sell('cus', ago(2));
+  const r = ok(await S.call('POST', '/api/einvoice/bulk', { ids: [a.id, b.id, v.b2c.id, a.id] }));
+  assert.deepEqual([r.done, r.failed], [2, 2]);
+  assert.match(r.results[2].error, /registered buyers/); assert.match(r.results[3].error, /already has an IRN/);
+  assert.equal((await S.call('POST', '/api/einvoice/bulk', { ids: [] })).status, 400);
+});
