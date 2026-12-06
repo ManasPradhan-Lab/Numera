@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MODULES, CODES, hashFor, moduleFeatures, type Item } from '../lib/menu';
 import { Icon } from '../lib/icons';
 import { api, onLive, snapshot } from '../lib/api';
+import { send } from '../lib/ui';
 
 export type Company = { id: string; name: string; fy: string; state: string; constitution: string; books_from: string };
 export type Ctx = { tab?: string; company?: Company; toast: (t: string) => void; go: (code: string) => void };
@@ -25,6 +26,11 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const [clock, setClock] = useState(new Date());
   const [pct, setPct] = useState<Record<string, { p1: number; all: number; n: number }>>({});
   const timer = useRef<number>(0), hov = useRef<number>(0), qRef = useRef<HTMLInputElement>(null);
+  // PLT-17 alerts: what needs attention, refreshed on each screen change and every 5 minutes.
+  const [al, setAl] = useState<{ alerts: any[]; count: number } | null>(null); const [alOpen, setAlOpen] = useState(false);
+  const loadAlerts = () => { if (!me) return; api('/api/alerts').then(setAl).catch(() => setAl(null)); };
+  useEffect(() => { loadAlerts(); const t = window.setInterval(loadAlerts, 300000); return () => clearInterval(t); }, [me, route.screen]);
+  const snooze = (code: string, days: number) => send('POST', '/api/alerts/snooze', { code, days }).then(loadAlerts).catch(() => {});
 
   const toast = (t: string) => { setMsg(t); clearTimeout(timer.current); timer.current = window.setTimeout(() => setMsg(''), 2600); };
   const go = (code: string) => {
@@ -79,7 +85,12 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
           }} /><kbd>Ctrl K</kbd>
         <div className={'res' + (q.trim() ? ' o' : '')}>{hits.length ? hits.map((h, n) => <button key={h.code} className={n === k ? 'k' : ''} onClick={() => go(h.code)}><code>{h.code}</code>{h.title}</button>) : <button disabled>No matching screen</button>}</div>
       </div>
-      <div className="ic"><button className="ib h" title="Help (F1)"><Icon k="help" /></button><button className="ib" title="Notifications"><Icon k="bell" /></button><button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
+      <div className="ic"><button className="ib h" title="Help (F1)"><Icon k="help" /></button><button className="ib" title="Alerts" aria-expanded={alOpen} onClick={() => setAlOpen(!alOpen)}><Icon k="bell" />{al?.count ? <b className="ib-n">{al.count > 99 ? '99+' : al.count}</b> : null}</button>
+        {alOpen && <div className="al" role="dialog" aria-label="Alerts"><div className="al-h"><b>Alerts</b><span>{al?.count ? `${al.count} need${al.count === 1 ? 's' : ''} attention` : 'Nothing needs attention'}</span></div>
+          {(al?.alerts || []).map(a => <div key={a.code} className={'al-i ' + a.level + (a.snoozed_until ? ' off' : '')}><div><b>{a.title}</b><small>{a.area} · {a.detail}</small></div>
+            <div className="al-a"><button className="btn t" onClick={() => { setAlOpen(false); go(a.go); }}>Open</button>
+              {a.level !== 'info' && (a.snoozed_until ? <button className="btn t" onClick={() => snooze(a.code, 0)}>Show again</button> : <button className="btn t" onClick={() => snooze(a.code, 1)}>Later today</button>)}</div></div>)}
+          {!al && <p className="note">Alerts are not available.</p>}</div>}<button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
     </div>
     <div className={'dd' + (dd ? ' o' : '')} style={dd ? { left: dd.left, top: dd.top } : undefined}
       onMouseEnter={() => clearTimeout(hov.current)} onMouseLeave={() => { hov.current = window.setTimeout(() => setDd(null), 250); }}>

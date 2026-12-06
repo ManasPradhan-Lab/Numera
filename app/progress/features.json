@@ -2320,7 +2320,21 @@
    "name": "Notifications and alerts",
    "desc": "Due dates, approvals, renewals and GST activity alerts",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "alert_snooze"
+    ],
+    "api": [
+     "GET /api/alerts",
+     "POST /api/alerts/snooze"
+    ],
+    "screen": [
+     "shell"
+    ],
+    "tests": [
+     "alerts"
+    ]
+   }
   },
   {
    "id": "PLT-18",

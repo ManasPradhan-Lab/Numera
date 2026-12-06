@@ -323,5 +323,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Compliance calendar (PLT-04): CAL1 lists GST returns by registration type (monthly, QRMP with 22nd/24th by state, composition), TDS/TCS deposits (done from the books), statements and certificates, advance tax, income tax return and tax audit, and open GST notices, with overdue / due soon / done; filings marked done with date and ARN. TCS statement due dates corrected to the 15th. 1 new test: 160 of 160 pass; all 85 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Alerts on the bell (PLT-17): count and list of what needs attention, from the compliance calendar, unpaid TDS/TCS, overdue customers, MSME suppliers past 45 days, broken payment promises, reorder, expired and expiring batches, post-dated cheques this week and failed recurring invoices; each opens its screen; \"Later today\" per user. 1 new test: 161 of 161 pass; all 85 screens open; demo books tie."
  }
 ]
