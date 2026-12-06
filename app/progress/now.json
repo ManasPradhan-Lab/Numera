@@ -2,14 +2,14 @@
  "task": "Stage 4: Smart helpers",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T10:58:08Z",
+ "updatedAt": "2026-12-06T11:04:29Z",
  "steps": [
   {
-   "text": "HSN finder, blocked credit, compliance radar, margin guard (AI-10 to 13)",
+   "text": "HSN finder, blocked credit, radar, margin guard, bank suggestions",
    "state": "done"
   },
   {
-   "text": "Bank suggestions (AI-05)",
+   "text": "Pre-filing auditor (AI-09)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: pre-filing auditor (AI-09), supplier score (AI-08)",
+   "text": "Next: supplier score (AI-08)",
    "state": "todo"
   }
  ]

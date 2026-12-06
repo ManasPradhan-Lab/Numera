@@ -2597,7 +2597,24 @@
    "name": "Pre-filing auditor",
    "desc": "Before GSTR-1 or 3B, checks every invoice against HSN rates, e-invoice status, 2B, IMS and last month; explains issues with one-click fixes",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "voucher_item",
+     "einvoice",
+     "gstr2b",
+     "compliance_done"
+    ],
+    "api": [
+     "GET /api/gst/audit",
+     "POST /api/hsn/apply"
+    ],
+    "screen": [
+     "prefiling"
+    ],
+    "tests": [
+     "prefiling"
+    ]
+   }
   },
   {
    "id": "AI-10",
