@@ -1,11 +1,11 @@
 {
- "task": "Stage 2: sales and inventory extras",
- "stage": "S2",
- "startedAt": "2026-12-06T07:20:14Z",
- "updatedAt": "2026-12-06T07:29:07Z",
+ "task": "Stage 3: GST returns",
+ "stage": "S3",
+ "startedAt": "2026-12-06T07:36:11Z",
+ "updatedAt": "2026-12-06T07:36:11Z",
  "steps": [
   {
-   "text": "Rejections in and out (INV-13)",
+   "text": "Bill of materials and production orders (MFG-01, MFG-02)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: bill of materials and production (MFG-01, MFG-02)",
+   "text": "Next: GSTR-1 from invoices, notes and charges (GST-01)",
    "state": "todo"
   }
  ]

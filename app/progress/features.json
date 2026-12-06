@@ -1557,7 +1557,24 @@
    "name": "Bill of materials",
    "desc": "Raw materials and quantities per finished item",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "bom",
+     "bom_line"
+    ],
+    "api": [
+     "GET /api/boms",
+     "POST /api/boms",
+     "PUT /api/boms/:id",
+     "GET /api/boms/:id/explode"
+    ],
+    "screen": [
+     "boms"
+    ],
+    "tests": [
+     "mfg.bom"
+    ]
+   }
   },
   {
    "id": "MFG-02",
@@ -1565,7 +1582,27 @@
    "name": "Production entry and orders",
    "desc": "Record production, consume materials, add finished goods",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "production_order",
+     "stock_doc"
+    ],
+    "api": [
+     "GET /api/production-orders",
+     "POST /api/production-orders",
+     "GET /api/production-orders/:id",
+     "POST /api/production-orders/:id/close",
+     "POST /api/production-orders/:id/cancel",
+     "POST /api/stock/journals"
+    ],
+    "screen": [
+     "productionorders",
+     "stockjournal"
+    ],
+    "tests": [
+     "mfg.production"
+    ]
+   }
   },
   {
    "id": "MFG-03",
