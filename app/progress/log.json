@@ -613,5 +613,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "PUR-07 Vendor portal and PUR-08 Vendor management: a supplier's private page shows dues bill by bill, purchase orders, bills booked and payments, and takes invoices and onboarding documents (PDF/photo, type checked); Bills from Vendors (VUP1) opens them, reads one into a draft bill with AI, marks booked or returns with a reason. Vendors (VE01) keeps onboarding status, documents, GST score and 12-month performance (returns, late deliveries); approval needs GST/PAN/cheque documents, a blocked vendor gets no new purchase orders. 3 new tests."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "AI-20 GST notice assistant: Notice Assistant (NTA1) reads a photo or PDF of a GST notice into the NT01 fields and its points, lays out the figures from the books for the notice period month by month (GSTR-1 tax, 3B tax, ITC claimed, in books and in 2B, cash paid, bills not in 2B, invoices the notice names), and drafts a reply for the CA with a position on each point; the CA edits, marks it checked and records it filed with the ARN. 3 new tests."
  }
 ]
