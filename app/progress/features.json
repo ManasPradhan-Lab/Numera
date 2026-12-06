@@ -299,7 +299,23 @@
    "name": "Recurring journals and deferred revenue/expense",
    "desc": "Automatic recurring entries and spreading of income or cost",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "recurring_journal",
+     "recurring_journal_run"
+    ],
+    "api": [
+     "GET /api/recurring-journals",
+     "POST /api/recurring-journals",
+     "POST /api/recurring-journals/run"
+    ],
+    "screen": [
+     "recurjournals"
+    ],
+    "tests": [
+     "recurjournal"
+    ]
+   }
   },
   {
    "id": "ACC-13",

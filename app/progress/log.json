@@ -403,5 +403,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Budgets (ACC-10): new screen BU01: a budget per year with monthly amounts for each income and expense ledger or group (filled by hand or from last year plus a percentage) and Budget vs Actual with over-budget and below-target flags. 1 new test: 188 of 188 pass; all 94 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Recurring journals and deferrals (ACC-12): new screen RE01: journals that repeat on a schedule (depreciation, provisions) and prepaid expenses or income received in advance spread over months, posted on their own every hour through the normal voucher rules. 2 new tests: 190 of 190 pass; all 95 screens open; demo books tie."
  }
 ]

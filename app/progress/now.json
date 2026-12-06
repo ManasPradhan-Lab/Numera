@@ -2,10 +2,10 @@
  "task": "Phase 2",
  "stage": "S4",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T11:22:15Z",
+ "updatedAt": "2026-12-06T11:28:25Z",
  "steps": [
   {
-   "text": "Interest on overdue (ACC-09), budgets (ACC-10)",
+   "text": "Interest (ACC-09), budgets (ACC-10), recurring and deferred entries (ACC-12)",
    "state": "done"
   },
   {
@@ -13,7 +13,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: recurring journals and deferrals (ACC-12)",
+   "text": "Next: voucher templates (ACC-17)",
    "state": "todo"
   }
  ]
