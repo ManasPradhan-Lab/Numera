@@ -23,8 +23,8 @@ export const MODULES: Module[] = [
     { name: 'Other Tax', items: [i('TD01', 'TDS')] }] },
   { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees'), i('AT01', 'Attendance'), i('PY01', 'Run Payroll')] }] },
   { name: 'Reports', groups: [
-    { name: 'Books', items: [i('DB01', 'Day Book'), i('LR01', 'Ledger')] },
-    { name: 'Financial', items: [i('TB01', 'Trial Balance'), i('PL01', 'Profit and Loss'), i('BS02', 'Balance Sheet')] },
+    { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport')] },
+    { name: 'Financial', items: [i('TB01', 'Trial Balance', 'trialbalance'), i('PL01', 'Profit and Loss', 'profitloss'), i('BS02', 'Balance Sheet', 'balancesheet')] },
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing'), i('AP01', 'Payables Ageing')] }] },
   { name: 'Settings', groups: [
     { name: 'Setup', items: [i('CO01', 'Company Settings', 'settings', 'settings'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('NS01', 'Number Series')] },
@@ -37,7 +37,7 @@ export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab :
 
 // Which planned features (progress/features.json) belong to each top-menu module, for the % shown beside it.
 const BANK = ['ACC-06', 'ACC-08', 'ACC-20', 'ACC-21'];
-const REPORTS = ['ACC-14', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PLT-07', 'PLT-16', 'PLT-18'];
+const REPORTS = ['ACC-14', 'ACC-25', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PLT-07', 'PLT-16', 'PLT-18'];
 const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Accounting: { mods: ['Accounting', 'Fixed assets'] },
   Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services'] },

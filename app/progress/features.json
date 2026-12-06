@@ -224,7 +224,19 @@
    "name": "Schedule III financial statements",
    "desc": "Balance sheet and P&L; in Schedule III and LLP/proprietor formats",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "GET /api/reports/profit-loss",
+     "GET /api/reports/balance-sheet"
+    ],
+    "screen": [
+     "statements"
+    ],
+    "tests": [
+     "rep.pl",
+     "rep.bs"
+    ]
+   }
   },
   {
    "id": "ACC-15",
@@ -347,6 +359,30 @@
    "desc": "Negative stock or cash, missing details, analyse and verify books",
    "phase": 1,
    "evidence": {}
+  },
+  {
+   "id": "ACC-25",
+   "module": "Accounting",
+   "name": "Books and trial balance",
+   "desc": "Day book, ledger account with running balance, trial balance with drill-down to vouchers",
+   "phase": 1,
+   "evidence": {
+    "api": [
+     "GET /api/reports/daybook",
+     "GET /api/reports/ledger/:id",
+     "GET /api/reports/trial-balance"
+    ],
+    "screen": [
+     "daybook",
+     "ledgerreport",
+     "trialbalance"
+    ],
+    "tests": [
+     "rep.daybook",
+     "rep.ledger",
+     "rep.tb"
+    ]
+   }
   },
   {
    "id": "SAL-01",

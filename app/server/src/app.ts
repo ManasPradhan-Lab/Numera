@@ -6,6 +6,7 @@ import cookie from '@fastify/cookie';
 import { registerAuth } from './auth.ts';
 import { registerMasters } from './routes/masters.ts';
 import { registerVouchers } from './routes/vouchers.ts';
+import { registerReports } from './routes/reports.ts';
 import pg from 'pg';
 import { join } from 'node:path';
 import { buildProgress, ROOT } from './progress.ts';
@@ -20,7 +21,7 @@ export function buildApp(opts: { logger?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

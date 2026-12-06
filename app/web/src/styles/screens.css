@@ -111,3 +111,17 @@ kbd.k{font:500 var(--fs-xs) var(--font-mono);border:1px solid var(--line-strong)
 .lines .row.bw select.in{width:auto}
 .lines .in:disabled{color:var(--ink);opacity:1}
 .fld .row{display:flex;gap:14px;align-items:center;min-height:var(--h-ctl)}
+/* reports: period bar, statement tables */
+.rp-bar{align-items:end}
+.rp-d{display:grid;gap:2px;font-size:var(--fs-sm);color:var(--muted)}.rp-d .in{width:150px}
+table.rp td.num,table.rp th.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+table.rp tr.grp td{font-weight:600;background:var(--soft)}
+table.rp tr.sec td{font-weight:700;padding-top:12px;text-transform:uppercase;font-size:var(--fs-sm);color:var(--muted);letter-spacing:.03em}
+table.rp tr.rl td:first-child{padding-inline-start:28px;color:var(--muted)}
+table.rp tr.tot td{font-weight:700;border-top:1px solid var(--line-strong)}
+table.rp tr.big td{font-weight:700;background:var(--brand-soft);color:var(--brand-t)}
+table.rp td.sub{padding-inline-start:28px}
+table.rp small{display:block;color:var(--muted);font-size:var(--fs-xs)}
+.rp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.rp-cards .cd{padding:10px 14px}.rp-cards b{display:block;font-size:var(--fs-kpi);font-variant-numeric:tabular-nums}.rp-cards span{font-size:var(--fs-sm);color:var(--muted)}
+@media print{.top,aside,footer,.tools,.path{display:none!important}body{display:block;overflow:visible}main{padding:0!important;overflow:visible!important}.cd{border:0}}

@@ -1,0 +1,167 @@
+// Books and statements: day book, ledger account, trial balance, Profit & Loss and Balance Sheet (Schedule III, Division I).
+// Every figure comes from posted, regular vouchers (book_line) plus ledger opening balances: the same source as trial_balance().
+import type { FastifyInstance } from 'fastify';
+import type pg from 'pg';
+import { Bad, companyOf, h, str } from './common.ts';
+
+const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Schedule III heads, in order. A group's schedule3 code picks its head; unknown codes fall to "other". */
+export const BS_HEADS = [
+  { side: 'L', sec: "Shareholders' funds", key: 'equity', label: 'Share capital', codes: ['equity'] },
+  { side: 'L', sec: "Shareholders' funds", key: 'reserves', label: 'Reserves and surplus', codes: ['equity.reserves'] },
+  { side: 'L', sec: 'Non-current liabilities', key: 'ltb', label: 'Long-term borrowings', codes: ['ncl.borrowings', 'ncl'] },
+  { side: 'L', sec: 'Current liabilities', key: 'stb', label: 'Short-term borrowings', codes: ['cl.borrowings'] },
+  { side: 'L', sec: 'Current liabilities', key: 'tp', label: 'Trade payables', codes: ['cl.payables'] },
+  { side: 'L', sec: 'Current liabilities', key: 'ocl', label: 'Other current liabilities', codes: ['cl', 'cl.other'] },
+  { side: 'L', sec: 'Current liabilities', key: 'stp', label: 'Short-term provisions', codes: ['cl.provisions'] },
+  { side: 'A', sec: 'Non-current assets', key: 'ppe', label: 'Property, plant and equipment', codes: ['nca.ppe'] },
+  { side: 'A', sec: 'Non-current assets', key: 'nci', label: 'Non-current investments', codes: ['nca.investments'] },
+  { side: 'A', sec: 'Non-current assets', key: 'onca', label: 'Other non-current assets', codes: ['nca.other', 'nca'] },
+  { side: 'A', sec: 'Current assets', key: 'invt', label: 'Inventories', codes: ['ca.inventories'] },
+  { side: 'A', sec: 'Current assets', key: 'tr', label: 'Trade receivables', codes: ['ca.receivables'] },
+  { side: 'A', sec: 'Current assets', key: 'cash', label: 'Cash and cash equivalents', codes: ['ca.cash'] },
+  { side: 'A', sec: 'Current assets', key: 'stla', label: 'Short-term loans and advances', codes: ['ca.loans'] },
+  { side: 'A', sec: 'Current assets', key: 'oca', label: 'Other current assets', codes: ['ca', 'ca.other'] },
+] as const;
+const PL_HEADS = [
+  { key: 'rev', label: 'Revenue from operations', codes: ['pl.revenue'], inc: true },
+  { key: 'oi', label: 'Other income', codes: ['pl.other_income'], inc: true },
+  { key: 'pur', label: 'Purchases of stock-in-trade', codes: ['pl.purchases'], inc: false },
+  { key: 'dir', label: 'Direct expenses', codes: ['pl.direct'], inc: false },
+  { key: 'oe', label: 'Other expenses', codes: ['pl.other_exp'], inc: false },
+] as const;
+
+type TB = { ledger_id: string; ledger: string; group_id: string | null; group_name: string; nature: string; schedule3: string | null; system_code: string | null; opening: number; debit: number; credit: number; closing: number };
+
+export function registerReports(app: FastifyInstance, db: pg.Pool) {
+  const fyOf = async (c: string, d: string) => (await db.query(`select to_char(starts_on,'YYYY-MM-DD') starts_on, to_char(ends_on,'YYYY-MM-DD') ends_on, label
+    from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, d])).rows[0]
+    ?? (await db.query(`select to_char(starts_on,'YYYY-MM-DD') starts_on, to_char(ends_on,'YYYY-MM-DD') ends_on, label from fiscal_year where company_id = $1 order by starts_on desc limit 1`, [c])).rows[0];
+  /** from/to from the query, defaulting to the current financial year up to today. */
+  const period = async (c: string, q: any) => {
+    const today = new Date().toLocaleDateString('en-CA');
+    const to = isDate(q?.to) ? q.to : today; const fy = await fyOf(c, to);
+    const from = isDate(q?.from) ? q.from : fy.starts_on;
+    if (from > to) throw new Bad('The From date is after the To date');
+    return { from, to, fy };
+  };
+  const tb = async (c: string, from: string, to: string): Promise<TB[]> => (await db.query(`
+    select t.ledger_id, t.ledger, l.group_id, coalesce(t.group_name, 'Primary') group_name, coalesce(t.nature, 'L') nature, g.schedule3, l.system_code,
+      t.opening::float, t.debit::float, t.credit::float, t.closing::float
+    from trial_balance($1, $2, $3) t join ledger l on l.id = t.ledger_id left join account_group g on g.id = l.group_id`, [c, from, to])).rows;
+
+  /** Closing stock: the value entered for the latest date on or before `to` (setting acc.closing_stock), else the stock ledgers' book balance. */
+  const closingStock = async (c: string, to: string, book: number) => {
+    const v = (await db.query(`select value from company_setting where company_id = $1 and key = 'acc.closing_stock'`, [c])).rows[0]?.value;
+    if (v && typeof v === 'object') {
+      const k = Object.keys(v).filter(d => isDate(d) && d <= to).sort().pop();
+      if (k) return { value: r2(Number(v[k]) || 0), asOn: k, entered: true };
+    }
+    return { value: r2(book), asOn: null, entered: false };
+  };
+
+  /** Profit & Loss for a period, Schedule III style. Income positive. */
+  async function profitAndLoss(c: string, from: string, to: string) {
+    const rows = await tb(c, from, to);
+    const heads = PL_HEADS.map(hd => {
+      const ls = rows.filter(r => r.schedule3 && (hd.codes as readonly string[]).includes(r.schedule3)).map(r => ({ id: r.ledger_id, name: r.ledger, group: r.group_name, amount: r2(hd.inc ? r.credit - r.debit : r.debit - r.credit) })).filter(x => x.amount);
+      return { key: hd.key, label: hd.label, income: hd.inc, amount: r2(ls.reduce((a, x) => a + x.amount, 0)), ledgers: ls.sort((a, b) => b.amount - a.amount) };
+    });
+    const stockRows = rows.filter(r => r.schedule3 === 'ca.inventories');
+    const openStock = r2(stockRows.reduce((a, r) => a + r.opening, 0));
+    const bookClose = r2(stockRows.reduce((a, r) => a + r.closing, 0));
+    const cs = await closingStock(c, to, bookClose);
+    const change = r2(bookClose - cs.value);   // opening stock (+ any stock ledger entries) less closing stock
+    const income = r2(heads.filter(x => x.income).reduce((a, x) => a + x.amount, 0));
+    const expense = r2(heads.filter(x => !x.income).reduce((a, x) => a + x.amount, 0) + change);
+    const other = rows.filter(r => (r.nature === 'I' || r.nature === 'E') && !PL_HEADS.some(hd => r.schedule3 && (hd.codes as readonly string[]).includes(r.schedule3)) && r2(r.debit - r.credit));
+    const otherAmt = r2(other.reduce((a, r) => a + (r.credit - r.debit), 0));
+    const grossProfit = r2(heads[0].amount - heads[2].amount - heads[3].amount - change);
+    return { from, to, heads, stock: { opening: openStock, bookClosing: bookClose, closing: cs.value, closingAsOn: cs.asOn, closingEntered: cs.entered, change },
+      income: r2(income + otherAmt), expense, grossProfit, profit: r2(income + otherAmt - expense), unmapped: other.map(r => ({ id: r.ledger_id, name: r.ledger, amount: r2(r.credit - r.debit) })) };
+  }
+
+  // ---------- Day book ----------
+  app.get('/api/reports/daybook', h(async (req) => {
+    const c = companyOf(req); const { from, to } = await period(c, { from: req.query?.from ?? req.query?.to ?? new Date().toLocaleDateString('en-CA'), to: req.query?.to });
+    const type = str(req.query?.type, 20);
+    const vs = (await db.query(`
+      select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, vt.name type, vt.base_type, v.status, v.is_optional, v.narration, p.name party,
+        coalesce((select json_agg(json_build_object('ledger', l.name, 'ledger_id', l.id, 'dr', vl.dr::float, 'cr', vl.cr::float) order by vl.line_no)
+          from voucher_line vl join ledger l on l.id = vl.ledger_id where vl.voucher_id = v.id), '[]') lines
+      from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join ledger p on p.id = v.party_ledger_id
+      where v.company_id = $1 and v.date between $2 and $3 and v.status <> 'draft' and ($4 = '' or vt.base_type = $4)
+      order by v.date, v.created_at`, [c, from, to, type])).rows;
+    const live = vs.filter(v => v.status === 'posted' && !v.is_optional);
+    const sum = (k: 'dr' | 'cr') => r2(live.reduce((a, v) => a + v.lines.reduce((b: number, l: any) => b + l[k], 0), 0));
+    return { from, to, vouchers: vs, totals: { count: live.length, debit: sum('dr'), credit: sum('cr') } };
+  }));
+
+  // ---------- Ledger account ----------
+  app.get('/api/reports/ledger/:id', h(async (req) => {
+    const c = companyOf(req); const { from, to } = await period(c, req.query);
+    const L = (await db.query(`select l.id, l.name, g.name group_name, l.opening_balance::float ob from ledger l left join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2`, [req.params.id, c])).rows[0];
+    if (!L) throw new Bad('No such ledger', 404);
+    const opening = (await db.query(`select $3::numeric + coalesce(sum(dr - cr), 0) o from book_line where company_id = $1 and ledger_id = $2 and date < $4 and (reverse_on is null or reverse_on > $5)`,
+      [c, L.id, L.ob, from, to])).rows[0].o;
+    const rows = (await db.query(`
+      select v.id voucher_id, to_char(v.date,'YYYY-MM-DD') date, v.number, vt.name type, vt.base_type, bl.dr::float dr, bl.cr::float cr, v.narration,
+        (select string_agg(distinct l2.name, ', ') from voucher_line x join ledger l2 on l2.id = x.ledger_id
+          where x.voucher_id = v.id and x.ledger_id <> $2 and (case when bl.dr > 0 then x.cr > 0 else x.dr > 0 end)) particulars
+      from book_line bl join voucher v on v.id = bl.voucher_id join voucher_type vt on vt.id = v.voucher_type_id
+      where bl.company_id = $1 and bl.ledger_id = $2 and bl.date between $3 and $4 and (bl.reverse_on is null or bl.reverse_on > $4)
+      order by bl.date, v.created_at`, [c, L.id, from, to])).rows;
+    let bal = +opening;
+    for (const r of rows) { bal = r2(bal + r.dr - r.cr); r.balance = bal; }
+    const debit = r2(rows.reduce((a, r) => a + r.dr, 0)), credit = r2(rows.reduce((a, r) => a + r.cr, 0));
+    return { from, to, ledger: { id: L.id, name: L.name, group: L.group_name }, opening: r2(+opening), entries: rows, debit, credit, closing: r2(+opening + debit - credit) };
+  }));
+
+  // ---------- Trial balance ----------
+  app.get('/api/reports/trial-balance', h(async (req) => {
+    const c = companyOf(req); const { from, to } = await period(c, req.query);
+    const rows = (await tb(c, from, to)).filter(r => r.opening || r.debit || r.credit || r.closing);
+    const groups = (await db.query(`select id, name, parent_id, nature, sort from account_group where company_id = $1 order by sort, name`, [c])).rows;
+    const t = (f: (r: TB) => number) => r2(rows.reduce((a, r) => a + f(r), 0));
+    return { from, to, ledgers: rows, groups,
+      totals: { openingDr: t(r => Math.max(r.opening, 0)), openingCr: t(r => Math.max(-r.opening, 0)), debit: t(r => r.debit), credit: t(r => r.credit),
+        closingDr: t(r => Math.max(r.closing, 0)), closingCr: t(r => Math.max(-r.closing, 0)), openingDifference: t(r => r.opening) } };
+  }));
+
+  // ---------- Profit & Loss ----------
+  app.get('/api/reports/profit-loss', h(async (req) => {
+    const c = companyOf(req); const { from, to } = await period(c, req.query);
+    return profitAndLoss(c, from, to);
+  }));
+
+  // ---------- Balance Sheet ----------
+  app.get('/api/reports/balance-sheet', h(async (req) => {
+    const c = companyOf(req);
+    const asOn = isDate(req.query?.to) ? req.query.to : new Date().toLocaleDateString('en-CA');
+    const fy = await fyOf(c, asOn);
+    const rows = await tb(c, fy.starts_on, asOn);
+    const pl = await profitAndLoss(c, fy.starts_on, asOn);
+    const co = (await db.query('select constitution from company where id = $1', [c])).rows[0];
+    // Profit of earlier years: income and expense balances brought into this year, plus the Profit & Loss A/c ledger.
+    const prior = r2(-rows.filter(r => r.nature === 'I' || r.nature === 'E' || r.system_code === 'pl').reduce((a, r) => a + (r.system_code === 'pl' ? r.closing : r.opening), 0));
+    const heads = BS_HEADS.map(hd => {
+      const L = hd.side === 'L';
+      let ls = rows.filter(r => r.system_code !== 'pl' && (r.nature === 'A' || r.nature === 'L') && (hd.codes as readonly string[]).includes(r.schedule3 || (r.nature === 'A' ? 'ca' : 'cl')))
+        .map(r => ({ id: r.ledger_id, name: r.ledger, group: r.group_name, amount: r2(L ? -r.closing : r.closing) })).filter(x => x.amount);
+      if (hd.key === 'invt') ls = pl.stock.closing ? [{ id: '', name: pl.stock.closingEntered ? `Closing stock (value entered for ${pl.stock.closingAsOn})` : 'Closing stock (book value)', group: 'Stock-in-Hand', amount: pl.stock.closing }] : [];
+      if (hd.key === 'reserves') {
+        if (prior) ls.push({ id: '', name: 'Surplus: profit of earlier years', group: 'Profit & Loss A/c', amount: prior });
+        if (pl.profit) ls.push({ id: '', name: `Surplus: profit for the period ${fy.starts_on} to ${asOn}`, group: 'Profit & Loss A/c', amount: pl.profit });
+      }
+      const label = hd.key === 'equity' && !['pvt_ltd', 'public_ltd', 'opc'].includes(co?.constitution) ? "Capital account" : hd.label;
+      return { side: hd.side, section: hd.sec, key: hd.key, label, amount: r2(ls.reduce((a, x) => a + x.amount, 0)), ledgers: ls.sort((a, b) => b.amount - a.amount) };
+    });
+    const liabilities = r2(heads.filter(x => x.side === 'L').reduce((a, x) => a + x.amount, 0));
+    const assets = r2(heads.filter(x => x.side === 'A').reduce((a, x) => a + x.amount, 0));
+    const openingDifference = r2(+(await db.query('select coalesce(sum(opening_balance), 0) d from ledger where company_id = $1', [c])).rows[0].d);
+    const difference = r2(assets - liabilities);
+    return { asOn, fy, heads, liabilities, assets, difference, openingDifference, profit: pl.profit, stock: pl.stock };
+  }));
+}

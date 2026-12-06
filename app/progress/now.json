@@ -1,27 +1,27 @@
 {
- "task": "Stage 1: Voucher entry (all voucher types)",
+ "task": "Stage 1: Books and statements",
  "stage": "S1",
- "startedAt": "2026-12-06T04:50:00Z",
- "updatedAt": "2026-12-06T05:10:00Z",
+ "startedAt": "2026-12-06T04:56:00Z",
+ "updatedAt": "2026-12-06T05:20:00Z",
  "steps": [
   {
-   "text": "API: save, post, cancel vouchers; numbering per series; draft, optional, post-dated, reversing",
+   "text": "Day book, ledger account, trial balance (API and screens)",
    "state": "done"
   },
   {
-   "text": "Rules: debit = credit, contra/payment/receipt/sales/purchase checks, lock date, bill-wise and cost centre splits",
+   "text": "Profit & Loss and Balance Sheet, Schedule III, with closing stock",
    "state": "done"
   },
   {
-   "text": "Voucher entry screen in the approved design, keyboard-first (F4 to F9)",
+   "text": "Tests: figures tie out (41 of 41 pass)",
    "state": "done"
   },
   {
-   "text": "Tests (35 of 35 pass), progress page, GitHub, your folder",
+   "text": "Progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: day book, ledger report, trial balance, P&L, balance sheet",
+   "text": "Next: lock period and year-end close screens",
    "state": "todo"
   }
  ]

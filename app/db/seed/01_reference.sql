@@ -97,6 +97,7 @@ insert into setting_default (key, value, section, label, help) values
 ('gen.number_format','"indian"','General','Number format','Indian = 12,34,567.00 (lakh and crore)'),
 ('gen.decimals','2','General','Decimals for amounts',null),
 ('acc.lock_date','""','Accounting','Lock books up to','Vouchers on or before this date cannot be added, changed or deleted'),
+('acc.closing_stock','{}','Accounting','Closing stock values by date','Used in Profit & Loss and Balance Sheet until item-wise inventory is in use, for example {"2027-03-31": 450000}'),
 ('acc.bill_wise_default','true','Accounting','Bill-wise details for parties by default',null),
 ('acc.cost_centres_on','false','Accounting','Use cost centres',null),
 ('acc.optional_vouchers_on','true','Accounting','Allow optional and memo vouchers',null),
