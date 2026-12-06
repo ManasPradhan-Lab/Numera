@@ -121,3 +121,36 @@ export function Ratios({}: Ctx) {
           <td className="note">{x.formula}</td><td className="num">{inr(x.parts[0])}</td><td className="num">{inr(x.parts[1])}</td></tr>)])}</tbody></table></div></div>}
   </>;
 }
+
+export function FundsFlow({}: Ctx) {
+  const { p, setP, qs, ready } = usePeriod(); const [open, setOpen] = useState<Record<string, boolean>>({});
+  const { data: r, err } = useLoad<any>(ready ? `/api/reports/funds-flow?${qs}` : null);
+  const Rows = ({ ls, k }: { ls: any[]; k: string }) => <>{ls.map((l, i) => { const id = k + i; return <Fragment key={id}>
+    <tr className={l.ledgers.length ? 'click' : ''} onClick={() => l.ledgers.length && setOpen({ ...open, [id]: !open[id] })}><td className="sub">{l.ledgers.length ? (open[id] ? '▾ ' : '▸ ') : ''}{l.label}</td><td className="num">{inr(l.amount)}</td></tr>
+    {open[id] && l.ledgers.map((x: any, j: number) => <tr key={id + 'l' + j} className="rl"><td style={{ paddingInlineStart: 44 }}>{x.name}</td><td className="num">{inr(x.amount)}</td></tr>)}</Fragment>; })}</>;
+  const W = r?.workingCapital;
+  const exp = () => r && csv(`Funds flow ${p.from} to ${p.to}`, [['Particulars', 'Amount'], ['Sources of funds', ''], ...r.sources.map((l: any) => [l.label, l.amount]), ['Total sources', r.totalSources],
+    ['Uses of funds', ''], ...r.uses.map((l: any) => [l.label, l.amount]), ['Total uses', r.totalUses], ['Net increase / (decrease) in working capital', r.net], [],
+    ['Working capital', 'Opening', 'Closing'], ...W.currentAssets.map((x: any) => [x.label, x.opening, x.closing]), ...W.currentLiabilities.map((x: any) => ['Less: ' + x.label, x.opening, x.closing]), ['Working capital', W.opening, W.closing]]);
+  return <>
+    <div className="path">Reports › Financial › <b>Funds Flow</b></div>
+    <div className="ph"><div><h1>Funds Flow Statement</h1><p>{r ? <>For the period {ddmmyyyy(r.from)} to {ddmmyyyy(r.to)} · amounts in ₹ · {Math.abs(r.difference) < 0.005 ? <span className="pill ok">Ties to working capital</span> : <span className="pill bad">Difference {inr(r.difference)}</span>}</> : 'Loading…'}</p></div><PeriodBar p={p} setP={setP} onCsv={exp} /></div>
+    {err && <p className="msg bad">{err}</p>}
+    {r && <>
+      <div className="rp-cards"><div className="cd"><span>Sources of funds</span><b>{inr(r.totalSources)}</b></div><div className="cd"><span>Uses of funds</span><b>{inr(r.totalUses)}</b></div>
+        <div className="cd"><span>Change in working capital</span><b>{inr(W.change)}</b></div></div>
+      <div className="cd"><h2>Sources and uses of funds</h2><div className="tw"><table className="rp"><thead><tr><th>Particulars</th><th className="num">Amount ₹</th></tr></thead><tbody>
+        <tr className="sec"><td colSpan={2}>Sources of funds</td></tr><Rows ls={r.sources} k="s" />
+        <tr className="tot"><td>Total sources</td><td className="num">{inr(r.totalSources)}</td></tr>
+        <tr className="sec"><td colSpan={2}>Uses of funds</td></tr><Rows ls={r.uses} k="u" />
+        <tr className="tot"><td>Total uses</td><td className="num">{inr(r.totalUses)}</td></tr>
+        <tr className="big"><td>Net {r.net >= 0 ? 'increase' : 'decrease'} in working capital</td><td className="num">{inr(r.net)}</td></tr></tbody></table></div></div>
+      <div className="cd"><h2>Schedule of changes in working capital</h2><div className="tw"><table className="rp"><thead><tr><th>Particulars</th><th className="num">Opening ₹</th><th className="num">Closing ₹</th><th className="num">Increase / (decrease) ₹</th></tr></thead><tbody>
+        <tr className="sec"><td colSpan={4}>Current assets</td></tr>
+        {W.currentAssets.map((x: any) => <tr key={x.label}><td className="sub">{x.label}</td><td className="num">{inr(x.opening)}</td><td className="num">{inr(x.closing)}</td><td className="num">{inr(x.closing - x.opening)}</td></tr>)}
+        <tr className="sec"><td colSpan={4}>Less: current liabilities</td></tr>
+        {W.currentLiabilities.map((x: any) => <tr key={x.label}><td className="sub">{x.label}</td><td className="num">{inr(x.opening)}</td><td className="num">{inr(x.closing)}</td><td className="num">{inr(-(x.closing - x.opening))}</td></tr>)}
+        <tr className="big"><td>Working capital</td><td className="num">{inr(W.opening)}</td><td className="num">{inr(W.closing)}</td><td className="num">{inr(W.change)}</td></tr></tbody></table></div></div>
+      <p className="note">Funds from operations = profit plus depreciation and other items that use no funds. Fixed assets bought are shown before depreciation. Bank overdraft is treated as part of working capital.</p></>}
+  </>;
+}

@@ -226,6 +226,47 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
       net, cashOpen, cashClose, difference: r2(cashOpen + net - cashClose) };
   }));
 
+  // ---------- Funds flow statement (sources and uses of funds; schedule of changes in working capital) ----------
+  app.get('/api/reports/funds-flow', h(async (req) => {
+    const c = companyOf(req); const { from, to } = await period(c, req.query);
+    const rows = await tb(c, from, to); const pl = await profitAndLoss(c, from, to);
+    const sc = (r: TB) => r.schedule3 || (r.nature === 'A' ? 'ca' : 'cl');
+    const isAL = (r: TB) => (r.nature === 'A' || r.nature === 'L') && r.system_code !== 'pl';
+    const sumIf = (f: (r: TB) => boolean, v: (r: TB) => number) => r2(rows.filter(f).reduce((a, r) => a + v(r), 0));
+    const dep = sumIf(r => r.nature === 'E' && /depreciation|amorti[sz]ation/i.test(r.ledger), r => r.debit - r.credit);
+    const plLedger = sumIf(r => r.system_code === 'pl', r => -(r.closing - r.opening));
+    // Working capital: current assets less current liabilities (bank overdraft and other short-term borrowings included).
+    const CA: [string, string[]][] = [['Cash and bank balances', ['ca.cash']], ['Trade receivables', ['ca.receivables']], ['Inventories', ['ca.inventories']], ['Loans, advances and other current assets', ['ca.loans', 'ca.other', 'ca']]];
+    const CL: [string, string[]][] = [['Trade payables', ['cl.payables']], ['Short-term borrowings (incl. bank overdraft)', ['cl.borrowings']], ['Other current liabilities and provisions', ['cl', 'cl.other', 'cl.provisions']]];
+    const stockOpen = sumIf(r => r.schedule3 === 'ca.inventories', r => r.opening);
+    const item = (label: string, codes: string[], sign: 1 | -1) => {
+      if (codes.includes('ca.inventories')) return { label, opening: stockOpen, closing: r2(pl.stock.closing) };
+      return { label, opening: sumIf(r => isAL(r) && codes.includes(sc(r)), r => sign * r.opening), closing: sumIf(r => isAL(r) && codes.includes(sc(r)), r => sign * r.closing) };
+    };
+    const ca = CA.map(([l, k]) => item(l, k, 1)), cl = CL.map(([l, k]) => item(l, k, -1));
+    const tot = (xs: { opening: number; closing: number }[], k: 'opening' | 'closing') => r2(xs.reduce((a, x) => a + x[k], 0));
+    const wcOpen = r2(tot(ca, 'opening') - tot(cl, 'opening')), wcClose = r2(tot(ca, 'closing') - tot(cl, 'closing'));
+    // Long-term items: each movement is a source or a use of funds.
+    const mv = (codes: string[], sign: 1 | -1) => rows.filter(r => isAL(r) && codes.includes(sc(r)) && r.closing !== r.opening).map(r => ({ name: r.ledger, amount: r2(sign * (r.closing - r.opening)) }));
+    const sum = (ls: { amount: number }[]) => r2(ls.reduce((a, x) => a + x.amount, 0));
+    const ffo = r2(pl.profit + dep + plLedger);
+    const eq = mv(['equity', 'equity.reserves'], -1), ltb = mv(['ncl.borrowings', 'ncl'], -1);
+    const ppe = mv(['nca.ppe'], 1), invs = mv(['nca.investments'], 1), onca = mv(['nca.other', 'nca'], 1);
+    const ppeNet = r2(sum(ppe) + dep);   // additions before depreciation, net of sales
+    const flows = [
+      { label: ffo >= 0 ? 'Funds from operations' : 'Funds lost in operations', amount: ffo, ledgers: [{ name: 'Profit for the period', amount: pl.profit }, { name: 'Add: depreciation and amortisation', amount: dep }, ...(plLedger ? [{ name: 'Add: stock carried forward and other non-fund transfers', amount: plLedger }] : [])].filter(x => x.amount) },
+      { label: sum(eq) >= 0 ? 'Capital introduced' : 'Capital withdrawn / drawings', amount: sum(eq), ledgers: eq },
+      { label: sum(ltb) >= 0 ? 'Long-term borrowings raised' : 'Long-term borrowings repaid', amount: sum(ltb), ledgers: ltb },
+      { label: ppeNet >= 0 ? 'Fixed assets bought' : 'Fixed assets sold', amount: -ppeNet, ledgers: ppe.map(x => ({ ...x, amount: -x.amount })) },
+      { label: sum(invs) >= 0 ? 'Investments bought' : 'Investments sold', amount: -sum(invs), ledgers: invs.map(x => ({ ...x, amount: -x.amount })) },
+      { label: 'Other non-current assets', amount: -sum(onca), ledgers: onca.map(x => ({ ...x, amount: -x.amount })) },
+    ].filter(f => f.amount);
+    const sources = flows.filter(f => f.amount > 0), uses = flows.filter(f => f.amount < 0).map(f => ({ ...f, amount: -f.amount, ledgers: f.ledgers.map(x => ({ ...x, amount: -x.amount })) }));
+    const net = r2(sum(sources) - sum(uses));
+    return { from, to, workingCapital: { currentAssets: ca, currentLiabilities: cl, opening: wcOpen, closing: wcClose, change: r2(wcClose - wcOpen) },
+      sources, uses, totalSources: sum(sources), totalUses: sum(uses), net, difference: r2(net - (wcClose - wcOpen)) };
+  }));
+
   // ---------- Ratios ----------
   app.get('/api/reports/ratios', h(async (req) => {
     const c = companyOf(req); const { from, to } = await period(c, req.query);

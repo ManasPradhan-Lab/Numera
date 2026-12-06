@@ -8,5 +8,7 @@ AS 3 indirect method: profit, adjusted for non-cash items and working capital ch
 ## Ratios (RA01)
 Current ratio, quick ratio, debt-equity, interest coverage, gross and net profit margin, return on capital employed, debtor days, creditor days, inventory days.
 
-## Not yet
-Funds flow statement.
+## Funds flow (FF01)
+- Sources and uses of funds for a period: funds from operations (profit plus depreciation and other items that use no funds), capital introduced or withdrawn, long-term borrowings raised or repaid, fixed assets and investments bought or sold (fixed assets before depreciation).
+- Schedule of changes in working capital: current assets less current liabilities, opening and closing; bank overdraft counts as working capital.
+- Sources less uses must equal the change in working capital (shown as a check; tested).

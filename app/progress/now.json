@@ -1,23 +1,19 @@
 {
- "task": "Stage 1: written rules and comparatives",
+ "task": "Stage 1: Funds flow and payment reminders",
  "stage": "S1",
- "startedAt": "2026-12-06T05:36:00Z",
- "updatedAt": "2026-12-06T05:45:00Z",
+ "startedAt": "2026-12-06T05:46:00Z",
+ "updatedAt": "2026-12-06T05:55:00Z",
  "steps": [
   {
-   "text": "Written rules for 18 accounting features (docs/specs), for the CA review",
+   "text": "Funds flow statement (FF01), ties to working capital",
    "state": "done"
   },
   {
-   "text": "Previous-year comparatives on balance sheet and P&L",
-   "state": "done"
-  },
-  {
-   "text": "Tests 65 of 65; progress page, GitHub, your folder",
+   "text": "Tests 66 of 66; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: funds flow statement, then payment reminders",
+   "text": "Next: payment reminders with ageing for overdue customers",
    "state": "todo"
   }
  ]

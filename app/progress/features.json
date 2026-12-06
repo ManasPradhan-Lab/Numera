@@ -435,14 +435,16 @@
    "evidence": {
     "api": [
      "GET /api/reports/cash-flow",
-     "GET /api/reports/ratios"
+     "GET /api/reports/ratios",
+     "GET /api/reports/funds-flow"
     ],
     "screen": [
      "statements"
     ],
     "tests": [
      "rep.cashflow",
-     "rep.ratios"
+     "rep.ratios",
+     "acc.fundsflow"
     ]
    }
   },

@@ -128,5 +128,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Written rules (docs/specs) for the 18 Stage 1 accounting features, so the CA panel can check each rule; they also list what is not built yet. Balance sheet and P&L now show previous-year comparatives beside this year (Schedule III): balance sheet against the previous year-end, P&L against the same period a year earlier. 1 new test: 65 of 65 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Funds Flow Statement built (FF01): sources and uses of funds (funds from operations with depreciation added back, capital, long-term loans, fixed assets and investments) and the schedule of changes in working capital. Sources less uses tie to the working capital change, checked on screen and in a test; also ties on the demo books. 66 of 66 tests pass."
  }
 ]
