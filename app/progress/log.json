@@ -393,5 +393,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Supplier compliance score (AI-08): new screen SS01 scores each supplier from the imported GSTR-2B (GSTIN valid, bills reported, late, different, rejected in IMS) with the GST credit at risk and the bills behind it; a Payment voucher to a risky supplier now warns and suggests holding back the GST at risk. 1 new test: 184 of 184 pass; all 92 screens open; demo books tie. Phase 1 smart helpers done except bill scanning (AI-01), which needs a paid AI service."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Interest on overdue amounts (ACC-09): new screen IN01 works out interest on customers' overdue bills (party rate or company rate, grace days) and interest owed to micro and small suppliers paid late (3 × RBI bank rate, compounded monthly, MSMED s.16), bill by bill, and posts it as a journal in one click. 3 new tests: 187 of 187 pass; all 93 screens open; demo books tie."
  }
 ]

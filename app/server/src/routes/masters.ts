@@ -51,7 +51,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const fy = (await db.query('select starts_on, ends_on from fiscal_year where company_id = $1 order by starts_on desc limit 1', [c])).rows[0];
     return (await db.query(`
       select l.id, l.name, l.alias, l.system_code, l.group_id, g.name group_name, g.nature, l.opening_balance::float opening,
-        l.party_type, l.gstin, l.pan, l.tds_section, l.tcs_code, l.state_code, l.gst_treatment, l.is_bill_wise, l.credit_days, l.is_active, nullif(l.currency,'INR') currency, l.opening_fx::float opening_fx, l.msme_type, l.udyam_no, l.price_list_id, l.credit_limit::float credit_limit, coalesce(tb.closing, l.opening_balance)::float closing,
+        l.party_type, l.gstin, l.pan, l.tds_section, l.tcs_code, l.state_code, l.gst_treatment, l.is_bill_wise, l.credit_days, l.is_active, nullif(l.currency,'INR') currency, l.opening_fx::float opening_fx, l.msme_type, l.udyam_no, l.price_list_id, l.credit_limit::float credit_limit, l.interest_rate::float interest_rate, l.interest_grace, coalesce(tb.closing, l.opening_balance)::float closing,
         (select count(*)::int from voucher_line vl where vl.ledger_id = l.id) entries
       from ledger l left join account_group g on g.id = l.group_id
       left join trial_balance($1, $2, $3) tb on tb.ledger_id = l.id
@@ -83,6 +83,9 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const pt = ['customer', 'supplier', 'both'].includes(b?.party_type) ? b.party_type : null;
     const gt = ['regular', 'composition', 'unregistered', 'consumer', 'sez', 'overseas', 'deemed_export'].includes(b?.gst_treatment) ? b.gst_treatment : (gstin ? 'regular' : null);
     const credit_days = b?.credit_days === '' || b?.credit_days == null ? null : Math.max(0, Math.round(+b.credit_days));
+    const interest_rate = b?.interest_rate === '' || b?.interest_rate == null ? null : +b.interest_rate;
+    if (interest_rate != null && !(interest_rate >= 0 && interest_rate <= 60)) throw new Bad('Interest rate must be from 0 to 60% a year');
+    const interest_grace = b?.interest_grace === '' || b?.interest_grace == null ? null : Math.max(0, Math.min(365, Math.round(+b.interest_grace) || 0));
     const credit_limit = b?.credit_limit === '' || b?.credit_limit == null ? null : num(b.credit_limit);
     const msme_type = ['micro', 'small', 'medium'].includes(b?.msme_type) ? b.msme_type : null;
     const udyam_no = str(b?.udyam_no, 19).toUpperCase() || null;
@@ -101,7 +104,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const plist = b && 'price_list_id' in b ? { price_list_id: b.price_list_id || null } : {};
     if (plist.price_list_id && !(await db.query('select 1 from price_list where id = $1 and company_id = $2', [plist.price_list_id, c])).rowCount) throw new Bad('Choose a price list of this company');
     return { ...plist, ...tax, currency: currency === 'INR' ? null : currency, opening_fx, msme_type, udyam_no, name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
-      gstin, state_code: state, pan, gst_treatment: gt, credit_days, credit_limit, cost_centres_on: !!b?.cost_centres_on,
+      gstin, state_code: state, pan, gst_treatment: gt, credit_days, credit_limit, interest_rate, interest_grace, cost_centres_on: !!b?.cost_centres_on,
       contact, bank: b?.bank && typeof b.bank === 'object' ? b.bank : null };
   };
 

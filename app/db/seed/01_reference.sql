@@ -121,6 +121,8 @@ insert into setting_default (key, value, section, label, help) values
 ('backup.retention_days','30','Backup','Keep backups for days',null),
 ('pur.po_approval_limit','0','Purchase','Purchase orders needing approval above','Orders above this total wait for the owner to approve before goods can be received. 0 = no approval'),
 ('sales.credit_limit_check','"block"','Sales','When a customer is over the credit limit','block = refuse (owner can override), warn = allow with a warning, off = no check'),
+('acc.overdue_interest','0','Accounting','Interest on overdue bills % a year','Charged to customers on bills past their due date (a customer can have its own rate). 0 = none'),
+('acc.rbi_bank_rate','6.25','Accounting','RBI bank rate %','Interest to micro and small suppliers paid late is three times this, compounded monthly (MSMED Act section 16). 6.25% from 5 Dec 2026: change it when RBI does'),
 ('sales.min_margin','0','Sales','Minimum margin %','Margin on the selling price (before GST) below which a sale is flagged. 0 = flag only sales below cost. An item can have its own'),
 ('sales.below_margin','"warn"','Sales','Selling below cost or minimum margin','warn = save with a warning, block = refuse (owner can allow), allow = no check'),
 ('sales.below_price_list','"warn"','Sales','Selling below the price list','warn = save with a warning, block = refuse (owner can allow), allow = no check'),

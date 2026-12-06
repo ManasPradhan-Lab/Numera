@@ -4,7 +4,7 @@ import type pg from 'pg';
 import { Bad, companyOf, audit, h } from './common.ts';
 
 const UPI = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/;
-const RANGE: Record<string, [number, number]> = { 'sec.password_min_length': [8, 64], 'sec.lockout_after': [3, 20], 'sec.session_timeout_min': [5, 720], 'pur.po_approval_limit': [0, 1e12], 'sales.min_margin': [0, 99] };
+const RANGE: Record<string, [number, number]> = { 'sec.password_min_length': [8, 64], 'sec.lockout_after': [3, 20], 'sec.session_timeout_min': [5, 720], 'pur.po_approval_limit': [0, 1e12], 'sales.min_margin': [0, 99], 'acc.overdue_interest': [0, 60], 'acc.rbi_bank_rate': [0, 20] };
 
 /** A company's value of a setting, else its default. */
 export async function setting(db: pg.Pool | pg.PoolClient, c: string, key: string) {

@@ -225,7 +225,23 @@
    "name": "Interest on overdue amounts",
    "desc": "Calculate interest on late payments by party",
    "phase": 2,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ledger.interest_rate",
+     "bill_ref"
+    ],
+    "api": [
+     "GET /api/interest",
+     "POST /api/interest/post"
+    ],
+    "screen": [
+     "interest",
+     "ledgers"
+    ],
+    "tests": [
+     "interest"
+    ]
+   }
   },
   {
    "id": "ACC-10",
