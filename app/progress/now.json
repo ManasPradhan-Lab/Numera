@@ -1,20 +1,20 @@
 {
  "task": "Stage 2: Stock journal and landed cost",
  "stage": "S2",
- "startedAt": "2026-12-06T06:40:57Z",
- "updatedAt": "2026-12-06T06:40:57Z",
+ "startedAt": "2026-12-06T06:47:25Z",
+ "updatedAt": "2026-12-06T06:47:25Z",
  "steps": [
   {
-   "text": "Serial numbers with warranty lookup (INV-05), barcode scan and labels (INV-06)",
+   "text": "Serial numbers (INV-05), barcode scan and labels (INV-06)",
+   "state": "done"
+  },
+  {
+   "text": "Stock journal for conversion and consumption (INV-12)",
    "state": "done"
   },
   {
    "text": "Progress page, GitHub, your folder",
    "state": "doing"
-  },
-  {
-   "text": "Next: stock journal for conversion and consumption (INV-12)",
-   "state": "todo"
   },
   {
    "text": "Next: landed cost on purchases (PUR-04)",

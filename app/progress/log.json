@@ -193,5 +193,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Serial numbers (INV-05) and barcodes (INV-06): one serial per unit coming in, only serials in stock can go out, returns only for serials on the original bill; Serial Numbers lookup (SN01) shows every movement, who bought it and the warranty end date. Scanning a barcode, item code or serial adds the line on bills, orders and challans; Barcode Labels (BL01) prints Code 128 labels. 2 new tests: 93 of 93 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Stock journal (INV-12, SJ01): materials consumed and goods produced in one entry, or consumption alone with a reason. Produced goods carry the cost consumed plus extra cost (labour, power), split by share %, purchase rate or quantity. No accounting entry; lock date and negative stock rules apply; cancel refused once products are used. 3 new tests: 96 of 96 pass; demo books still tie."
  }
 ]

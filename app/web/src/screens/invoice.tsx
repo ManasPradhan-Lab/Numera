@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, ddmmyyyy } from '../lib/ui';
 import { inr, plain, csv } from '../lib/report';
 import { openVoucher } from './voucher';
+import { MOVE_KIND } from '../lib/stockkinds';
 import type { Ctx } from '../shell/Shell';
 import { PullPanel, PriceNote, BatchFields, SerialFields, ScanBox, addScanned, usePricing, type PL } from './orders';
 
@@ -166,7 +167,7 @@ export function StockSummary({ toast }: Ctx) {
         <td className="num">{f2(r.rate)}</td><td className="num">{plain(r.value)}</td></tr>,
         open === r.item_id && led && <tr key={r.item_id + 'l'}><td colSpan={6}><table className="rp"><thead><tr><th>Date</th><th>Entry</th><th>Party</th><th>Godown</th><th className="num">In</th><th className="num">Out</th><th className="num">Balance</th></tr></thead><tbody>
           <tr className="grp"><td>{ddmmyyyy(led.from)}</td><td>Opening</td><td></td><td></td><td></td><td></td><td className="num">{led.opening}</td></tr>
-          {led.rows.map((m: any, i: number) => <tr key={i}><td>{ddmmyyyy(m.date)}</td><td>{m.number}<small>{m.kind}</small></td><td>{m.party}</td><td>{m.godown}</td><td className="num">{m.qty > 0 ? m.qty : ''}</td><td className="num">{m.qty < 0 ? -m.qty : ''}</td><td className="num">{m.balance}</td></tr>)}</tbody></table></td></tr>])}
+          {led.rows.map((m: any, i: number) => <tr key={i}><td>{ddmmyyyy(m.date)}</td><td>{m.number}<small>{MOVE_KIND[m.kind] || m.kind}</small></td><td>{m.party}</td><td>{m.godown}</td><td className="num">{m.qty > 0 ? m.qty : ''}</td><td className="num">{m.qty < 0 ? -m.qty : ''}</td><td className="num">{m.balance}</td></tr>)}</tbody></table></td></tr>])}
       {data && !data.rows.length && <tr><td colSpan={6} className="empty">No stock yet. Enter opening stock below, or a purchase bill (PI01).</td></tr>}</tbody>
       {data?.rows.length > 0 && <tfoot><tr className="tot"><td colSpan={5}>Total closing stock</td><td className="num">{inr(data.total)}</td></tr></tfoot>}</table></div></div>
     <div className="cd"><h2>Opening Stock</h2>{err && <p className="msg bad">{err}</p>}

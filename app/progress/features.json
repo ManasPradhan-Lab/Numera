@@ -1106,7 +1106,23 @@
    "name": "Stock journal (conversion and consumption)",
    "desc": "Convert, consume or transfer stock with value",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "stock_doc",
+     "stock_move"
+    ],
+    "api": [
+     "GET /api/stock/journals",
+     "POST /api/stock/journals",
+     "POST /api/stock/journals/:id/cancel"
+    ],
+    "screen": [
+     "stockjournal"
+    ],
+    "tests": [
+     "inv.journal"
+    ]
+   }
   },
   {
    "id": "INV-13",

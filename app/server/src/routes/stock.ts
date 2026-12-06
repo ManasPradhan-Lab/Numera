@@ -234,6 +234,77 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
   }));
   app.post('/api/stock/counts/:id/cancel', h(cancelDoc));
 
+  // SJ01 Stock journal: raw material consumed and goods produced (conversion), or consumption alone (own use, samples, damage written off).
+  // Produced goods take the cost of what was consumed plus any extra cost (labour, power), split by share %, else by quantity × purchase rate, else by quantity.
+  app.get('/api/stock/journals', h(async (req) => (await db.query(`select d.id, d.number, to_char(d.date,'YYYY-MM-DD') date, d.status, d.purpose, d.extra_cost::float extra_cost, d.narration, d.lines, d.cancel_reason
+    from stock_doc d where d.company_id = $1 and d.kind = 'journal' order by d.date desc, d.number desc limit 300`, [companyOf(req)])).rows));
+  app.post('/api/stock/journals', h(async (req) => {
+    mustEdit(req, 'inv'); const c = companyOf(req); const b = req.body || {};
+    if (!isDate(b.date)) throw new Bad('Enter the date');
+    const take = (a: unknown) => (Array.isArray(a) ? a : []).filter((l: any) => l && l.item_id);
+    const rawOut = take(b.consume), rawIn = take(b.produce);
+    if (!rawOut.length) throw new Bad('Add at least one item consumed');
+    const purpose = rawIn.length ? 'conversion' : 'consumption';
+    const extra = Number(b.extra_cost || 0); if (!(extra >= 0) || !Number.isFinite(extra)) throw new Bad('Extra cost cannot be below nil');
+    if (extra && !rawIn.length) throw new Bad('Extra cost can only be added to goods produced');
+    if (purpose === 'consumption' && !String(b.narration || '').trim()) throw new Bad('Say why the goods were consumed (own use, samples, damage…)');
+    const cl = await db.connect();
+    try {
+      await cl.query('begin');
+      const fy = (await cl.query(`select to_char(starts_on,'YY') || '-' || to_char(ends_on,'YY') tag from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, b.date])).rows[0];
+      if (!fy) throw new Bad('The date is outside every financial year of this company');
+      const lock = (await cl.query(`select value #>> '{}' v from company_setting where company_id = $1 and key = 'acc.lock_date'`, [c])).rows[0]?.v;
+      if (isDate(lock) && b.date <= lock) throw new Bad(`Books are locked up to ${lock.split('-').reverse().join('-')}`, 409);
+      const defG = (await cl.query('select id from godown where company_id = $1 order by parent_id nulls first, name limit 1', [c])).rows[0]?.id;
+      const gd = async (id: unknown) => { if (!id) return defG; const r = (await cl.query('select id from godown where id = $1 and company_id = $2', [id, c])).rows[0]; if (!r) throw new Bad('Choose a godown'); return r.id; };
+      const val = new Map((await stockValuation(cl, c, b.date)).map(r => [r.item_id, r.rate]));
+      const line = async (l: any, i: number, side: string) => {
+        const it = (await cl.query('select id, name, uqc, is_service, purchase_rate::float prate from item where id = $1 and company_id = $2', [l.item_id, c])).rows[0];
+        if (!it || it.is_service) throw new Bad(`${side} line ${i + 1}: choose a stock item`);
+        const qty = Number(l.qty); if (!(qty > 0)) throw new Bad(`${side} line ${i + 1}: enter the quantity of ${it.name}`);
+        const uqc = String(l.uqc || it.uqc).toUpperCase();
+        const factor = uqc === it.uqc ? 1 : (await cl.query('select factor::float f from item_unit where item_id = $1 and uqc = $2', [it.id, uqc])).rows[0]?.f;
+        if (!factor) throw new Bad(`${side} line ${i + 1}: ${it.name} has no unit ${uqc}`);
+        return { item_id: it.id, item: it.name, qty: r3(qty), uqc, factor, base: r3(qty * factor), godown_id: await gd(l.godown_id), prate: it.prate || 0, share: l.share === '' || l.share == null ? null : Number(l.share) };
+      };
+      const outs: any[] = []; for (const [i, l] of rawOut.entries()) outs.push(await line(l, i, 'Consumed'));
+      const ins: any[] = []; for (const [i, l] of rawIn.entries()) ins.push(await line(l, i, 'Produced'));
+      if (ins.some(x => outs.some(o => o.item_id === x.item_id))) throw new Bad('An item cannot be both consumed and produced in one journal');
+      for (const o of outs) { o.rate = val.get(o.item_id) ?? 0; o.value = r2(o.base * o.rate); }
+      const cost = r2(outs.reduce((a, o) => a + o.value, 0) + extra);
+      if (ins.length) {
+        const shares = ins.filter(x => x.share != null);
+        let w: number[];
+        if (shares.length) {
+          if (shares.length !== ins.length || ins.some(x => !(x.share >= 0))) throw new Bad('Give a cost share % for every item produced, or for none');
+          if (Math.abs(ins.reduce((a, x) => a + x.share, 0) - 100) > 0.001) throw new Bad('Cost shares of the goods produced must add up to 100%');
+          w = ins.map(x => x.share);
+        } else w = ins.every(x => x.prate > 0) ? ins.map(x => x.base * x.prate) : ins.map(x => x.base);
+        const tw = w.reduce((a, x) => a + x, 0); let left = cost;
+        ins.forEach((x, k) => { x.value = k === ins.length - 1 ? r2(left) : r2(cost * w[k] / tw); left = r2(left - x.value); x.rate = x.base ? Math.round(x.value / x.base * 10000) / 10000 : 0; });
+      }
+      const pre = `SJ/${fy.tag}/`;
+      await cl.query('select pg_advisory_xact_lock(hashtext($1))', [c + 'journal']);
+      const n = +(await cl.query(`select coalesce(max(substring(number from '([0-9]+)$')::int), 0) n from stock_doc where company_id = $1 and number like $2`, [c, pre + '%'])).rows[0].n;
+      const number = pre + String(n + 1).padStart(4, '0');
+      const lines = [...outs.map((o, i) => ({ side: 'consume', line_no: i + 1, item_id: o.item_id, item: o.item, qty: o.qty, uqc: o.uqc, factor: o.factor, godown_id: o.godown_id, rate: o.rate, value: o.value })),
+        ...ins.map((x, i) => ({ side: 'produce', line_no: outs.length + i + 1, item_id: x.item_id, item: x.item, qty: x.qty, uqc: x.uqc, factor: x.factor, godown_id: x.godown_id, rate: x.rate, value: x.value, share: x.share }))];
+      const d = (await cl.query(`insert into stock_doc (company_id, kind, number, date, from_godown_id, lines, narration, purpose, extra_cost, created_by) values ($1,'journal',$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+        [c, number, b.date, outs[0].godown_id, JSON.stringify(lines), String(b.narration || '').slice(0, 300) || null, purpose, extra || null, req.user.id])).rows[0];
+      for (const l of lines) {
+        const src = l.side === 'consume' ? rawOut[l.line_no - 1] : rawIn[l.line_no - outs.length - 1];
+        await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: l.godown_id, date: b.date,
+          qty: l.side === 'consume' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: l.side === 'produce' ? l.value : null, kind: l.side,
+          batch_no: src?.batch_no, expiry_date: src?.expiry_date, mfg_date: l.side === 'produce' ? b.date : undefined, serials: src?.serials });
+      }
+      await checkNegative(cl, c, outs.map(o => ({ item_id: o.item_id, godown_id: o.godown_id })), b.date);
+      await audit(cl, req, 'stock_doc', d.id, 'insert', null, { number, purpose, consumed: r2(cost - extra), extra, produced: ins.length ? cost : 0 });
+      await cl.query('commit');
+      return { id: d.id, number, purpose, consumed: r2(cost - extra), produced: ins.length ? cost : 0, lines };
+    } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
+  }));
+  app.post('/api/stock/journals/:id/cancel', h(cancelDoc));
+
   // RO01 Reorder: items at or below their reorder level, less what is already on order, with a suggested quantity and the usual supplier.
   app.get('/api/stock/reorder', h(async (req) => {
     const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : today();

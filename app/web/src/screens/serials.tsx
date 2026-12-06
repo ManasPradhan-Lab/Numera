@@ -2,11 +2,10 @@
 import { useState } from 'react';
 import { useLoad, ddmmyyyy } from '../lib/ui';
 import { code128 } from '../lib/code128';
+import { MOVE_KIND as KIND } from '../lib/stockkinds';
 import type { Ctx } from '../shell/Shell';
 import { openInvoicePrint } from './invoice';
 
-const KIND: Record<string, string> = { opening: 'Opening stock', purchase: 'Purchase', sale: 'Sale', challan_out: 'Delivery challan', goods_receipt: 'Goods receipt',
-  sales_return: 'Sales return', purchase_return: 'Purchase return', transfer: 'Transfer', adjust: 'Stock count' };
 
 export function Serials({ go }: Ctx) {
   const [q, setQ] = useState(''); const [ask, setAsk] = useState('');
