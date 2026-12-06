@@ -108,5 +108,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Exceptions and Data Checks (EX01) built: cash going negative on any day, cash payments above ₹10,000 to one person in a day (40A(3)), cash received ₹2 lakh or more (269ST), registered parties without GSTIN or state, customers in credit and suppliers in debit, gaps in numbering, possible duplicates, journals without narration, drafts, opening difference. Each finding opens the ledger or voucher to fix. 1 new test: 55 of 55 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Number Series (NS01) and GSTINs and Branches (GS01) built. Numbers restart every financial year; {FY} in a prefix gives the year (SI/26-27/0001); the GST 16-character limit and allowed characters are checked; the next number can only move forward; a format cannot change mid-year once numbers are used. A company can hold several GSTINs (same PAN enforced); a branch takes its GSTIN's state and can have its own invoice series, which its vouchers use automatically. Voucher numbers are now unique per type within a financial year. 4 new tests: 59 of 59 pass."
  }
 ]

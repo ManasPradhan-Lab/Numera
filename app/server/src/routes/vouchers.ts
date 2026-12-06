@@ -134,18 +134,27 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
       }
     }
 
+    // Branch and GSTIN: the voucher's branch decides its GST registration and, if it has one, its own number series.
+    let branch: any = null;
+    if (body?.branch_id) {
+      branch = (await client.query('select id, gst_registration_id from branch where id = $1 and company_id = $2', [body.branch_id, c])).rows[0];
+      if (!branch) throw new Bad('Choose a branch of this company');
+    } else if (existing?.branch_id) branch = { id: existing.branch_id, gst_registration_id: existing.gst_registration_id };
+    const series = (existing?.number ? existing.series_id : null) ?? (await client.query(`select id from number_series where voucher_type_id = $1
+        order by (branch_id is not distinct from $2) and $2 is not null desc, (gst_registration_id is not distinct from $3) and $3 is not null desc, is_default desc limit 1`,
+      [t.id, branch?.id ?? null, branch?.gst_registration_id ?? null])).rows[0]?.id ?? t.series_id;
     let number = existing?.number ?? null;
-    if (!number && status === 'posted' && t.series_id) number = (await client.query('select next_voucher_number($1) n', [t.series_id])).rows[0].n;
-    const vals = [c, t.id, number, t.series_id, body.date, party, str(body.ref_no, 40) || null, isDate(body.ref_date) ? body.ref_date : null,
-      str(body.narration, 1000) || null, status, !!body.is_optional || t.base_type === 'memo', !!body.is_postdated, reverse_on, req.user.id];
+    if (!number && status === 'posted' && series) number = (await client.query('select next_voucher_number($1, $2) n', [series, body.date])).rows[0].n;
+    const vals = [c, t.id, number, series, body.date, party, str(body.ref_no, 40) || null, isDate(body.ref_date) ? body.ref_date : null,
+      str(body.narration, 1000) || null, status, !!body.is_optional || t.base_type === 'memo', !!body.is_postdated, reverse_on, branch?.id ?? null, branch?.gst_registration_id ?? null, req.user.id];
     let v: any;
     if (existing) {
       v = (await client.query(`update voucher set voucher_type_id=$2, number=$3, series_id=$4, date=$5, party_ledger_id=$6, ref_no=$7, ref_date=$8,
-        narration=$9, status=$10, is_optional=$11, is_postdated=$12, reverse_on=$13, updated_at=now() where id=$14 and company_id=$1 returning *`, [...vals.slice(0, 13), existing.id])).rows[0];
+        narration=$9, status=$10, is_optional=$11, is_postdated=$12, reverse_on=$13, branch_id=$14, gst_registration_id=$15, updated_at=now() where id=$16 and company_id=$1 returning *`, [...vals.slice(0, 15), existing.id])).rows[0];
       await client.query('delete from voucher_line where voucher_id = $1', [v.id]);
     } else {
       v = (await client.query(`insert into voucher (company_id, voucher_type_id, number, series_id, date, party_ledger_id, ref_no, ref_date, narration, status,
-        is_optional, is_postdated, reverse_on, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *`, vals)).rows[0];
+        is_optional, is_postdated, reverse_on, branch_id, gst_registration_id, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning *`, vals)).rows[0];
     }
     let n = 0;
     for (const l of lines) {

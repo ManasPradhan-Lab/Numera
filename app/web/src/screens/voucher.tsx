@@ -40,6 +40,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
   const { data: ccs } = useLoad<any[]>('/api/cost-centres');
   const { data: types, reload: reTypes } = useLoad<any[]>('/api/voucher-types');
   const { data: last, reload: reLast } = useLoad<any[]>('/api/vouchers?type=' + T.base);
+  const { data: branches } = useLoad<any[]>('/api/branches'); const [branch, setBranch] = useState('');
   const [v, setV] = useState({ id: '', number: '', status: '', date: today(), ref: '', narr: '', optional: false, postdated: false, reverse_on: '', lines: [blankLine(), blankLine()] });
   const [errs, setErrs] = useState<string[]>([]); const [focusL, setFocusL] = useState(-1);
   const [pending, setPending] = useState<Record<string, any[]>>({}); const [cancelling, setCancelling] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
   const nextNo = v.number || (vt ? vt.prefix + String(vt.next_no).padStart(vt.pad, '0') : '');
 
   // open an existing voucher (from the list on the right, the day book or the ledger report)
-  const load = (id: string) => send('GET', '/api/vouchers/' + id).then(x => { setErrs([]); setCancelling(null); dirty.current = false; setV({ id: x.id, number: x.number || '', status: x.status, date: x.date, ref: x.ref_no || '', narr: x.narration || '', optional: x.is_optional, postdated: x.is_postdated, reverse_on: x.reverse_on || '',
+  const load = (id: string) => send('GET', '/api/vouchers/' + id).then(x => { setErrs([]); setBranch(x.branch_id || ''); setCancelling(null); dirty.current = false; setV({ id: x.id, number: x.number || '', status: x.status, date: x.date, ref: x.ref_no || '', narr: x.narration || '', optional: x.is_optional, postdated: x.is_postdated, reverse_on: x.reverse_on || '',
       lines: x.lines.map((l: any) => ({ ...blankLine(), ledger: l.ledger, dr: l.dr ? String(l.dr) : '', cr: l.cr ? String(l.cr) : '', note: l.narration || '', cc: l.cost[0]?.cost_centre || '',
         ref_type: l.bills[0]?.ref_type || 'new', bill: l.bills[0]?.bill_name || '', due: l.bills[0]?.due_date || '', mode: l.bank?.mode || '', instr: l.bank?.instrument_no || '' })) }); })
       .catch(e => toast(e.message));
@@ -98,7 +99,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
     });
     if (status === 'posted' && tot.df) E.push(`Debit and credit differ by ${f2(Math.abs(tot.df))}`);
     if (T.base === 'revjournal' && !v.reverse_on) E.push('Give the date this entry reverses on');
-    return { E, b: { type: T.base, date: v.date, ref_no: v.ref, narration: v.narr, status, is_optional: v.optional, is_postdated: v.postdated, reverse_on: v.reverse_on || null, lines } };
+    return { E, b: { type: T.base, branch_id: branch || null, date: v.date, ref_no: v.ref, narration: v.narr, status, is_optional: v.optional, is_postdated: v.postdated, reverse_on: v.reverse_on || null, lines } };
   };
   const reset = (keepDate: string) => { setV({ id: '', number: '', status: '', date: keepDate, ref: '', narr: '', optional: false, postdated: false, reverse_on: '', lines: [blankLine(), blankLine()] }); setErrs([]); setPending({}); dirty.current = false; };
   const save = async (again: boolean, status: 'posted' | 'draft' = 'posted') => {
@@ -153,6 +154,8 @@ export function Voucher({ tab, toast, go }: Ctx) {
             <label className="fld"><span>Voucher No.</span><input className="in" readOnly value={nextNo} title="Given when saved, from the number series" /></label>
             <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={v.date} disabled={ro} onChange={e => { dirty.current = true; setV({ ...v, date: e.target.value }); }} /></label>
             <label className="fld"><span>Reference / Cheque No.</span><input className="in" maxLength={40} value={v.ref} disabled={ro} onChange={e => setV({ ...v, ref: e.target.value })} /></label>
+            {branches && branches.length > 1 && <label className="fld"><span>Branch</span><select className="in" value={branch} disabled={!!v.number} onChange={e => setBranch(e.target.value)}>
+              <option value="">{branches.find(b => b.is_head_office)?.name || 'Head office'}</option>{branches.filter(b => !b.is_head_office).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
             {T.base === 'revjournal' && <label className="fld"><span>Reverses On <i>*</i></span><input className="in" type="date" value={v.reverse_on} onChange={e => setV({ ...v, reverse_on: e.target.value })} /></label>}
             <label className="fld"><span>Options</span><span className="row"><label className="chkl"><input type="checkbox" checked={v.optional} onChange={e => setV({ ...v, optional: e.target.checked })} />Optional</label>
               <label className="chkl"><input type="checkbox" checked={v.postdated} onChange={e => setV({ ...v, postdated: e.target.checked })} />Post-dated</label></span></label>

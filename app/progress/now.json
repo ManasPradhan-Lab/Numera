@@ -1,19 +1,23 @@
 {
- "task": "Stage 1: Exception reports and data checks",
+ "task": "Stage 1: Number series, branches and GSTINs",
  "stage": "S1",
- "startedAt": "2026-12-06T05:16:00Z",
- "updatedAt": "2026-12-06T06:10:00Z",
+ "startedAt": "2026-12-06T05:18:00Z",
+ "updatedAt": "2026-12-06T06:20:00Z",
  "steps": [
   {
-   "text": "Ten data checks with links to fix (EX01)",
+   "text": "Number series per year with {FY} (NS01)",
    "state": "done"
   },
   {
-   "text": "Tests 55 of 55; progress page, GitHub, your folder",
+   "text": "GSTINs and branches, branch series (GS01)",
+   "state": "done"
+  },
+  {
+   "text": "Tests 59 of 59; progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: post-dated cheques and cheque printing, number series (NS01), branches and GSTINs",
+   "text": "Next: post-dated cheques register and cheque printing",
    "state": "todo"
   }
  ]

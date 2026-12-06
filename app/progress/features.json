@@ -117,6 +117,15 @@
      "branch",
      "gst_registration"
     ],
+    "api": [
+     "GET /api/branches",
+     "POST /api/branches",
+     "GET /api/gst-registrations",
+     "POST /api/gst-registrations"
+    ],
+    "screen": [
+     "setup"
+    ],
     "tests": [
      "plat.multigstin"
     ]
@@ -327,10 +336,16 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "number_series"
+     "number_series",
+     "number_counter"
     ],
     "api": [
-     "GET /api/voucher-types"
+     "GET /api/voucher-types",
+     "GET /api/number-series",
+     "PUT /api/number-series/:id"
+    ],
+    "screen": [
+     "setup"
     ],
     "tests": [
      "acc.series"

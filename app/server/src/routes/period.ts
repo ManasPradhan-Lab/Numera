@@ -99,7 +99,7 @@ export function registerPeriod(app: FastifyInstance, db: pg.Pool) {
         carried = r2(Number(stock) - book);
         if (carried) {
           const vt = (await cl.query(`select vt.id, (select id from number_series s where s.voucher_type_id = vt.id and s.is_default limit 1) sid from voucher_type vt where company_id = $1 and base_type = 'journal' order by code limit 1`, [c])).rows[0];
-          const no = (await cl.query('select next_voucher_number($1) n', [vt.sid])).rows[0].n;
+          const no = (await cl.query('select next_voucher_number($1, $2) n', [vt.sid, next.starts_on])).rows[0].n;
           const pl = (await cl.query(`select id from ledger where company_id = $1 and system_code = 'pl'`, [c])).rows[0].id;
           const v = (await cl.query(`insert into voucher (company_id, voucher_type_id, number, series_id, date, narration, source, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
             [c, vt.id, no, vt.sid, next.starts_on, `Closing stock of ${fy.label} carried forward (year-end close)`, JSON.stringify({ kind: 'year_end', fy: fy.id }), req.user.id])).rows[0].id;
