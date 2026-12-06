@@ -206,7 +206,9 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
     const comps = new Map((await components(db, c)).map((x: any) => [x.code, x]));
     const cr = new Map<string, number>(); const dr = new Map<string, number>([[exp, 0]]); let gross = 0, net = 0;
     const add = (m: Map<string, number>, k: string, a: number) => m.set(k, (m.get(k) ?? 0) + a);
-    for (const s of r.slips) { gross += s.gross; net += s.net; add(dr, exp, s.gross);
+    const reimb = r.slips.some((s: any) => s.lines.some((l: any) => l.code === 'REIMB')) ? await ledgerFor(c, 'emp_reimb', 'Employee Reimbursements Payable', 'cl') : null;
+    for (const s of r.slips) { gross += s.gross; net += s.net;
+      for (const l of s.lines.filter((l: any) => l.kind === 'earning')) add(dr, l.code === 'REIMB' && reimb ? reimb : exp, l.amount);
       for (const l of s.lines.filter((l: any) => l.kind !== 'earning')) { const sk = statKind(l.code); const x: any = comps.get(l.code);
         const led = sk ? await ledgerFor(c, sk[1].ledger, sk[1].label, sk[1].group ?? 'cl') : x?.ledger_id || await ledgerFor(c, 'pay_' + l.code.toLowerCase(), `${x?.name ?? l.name} Payable`, 'cl');
         add(cr, led, l.amount);
@@ -214,6 +216,8 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
     const lines = [...[...dr].filter(([, a]) => a).map(([ledger_id, a]) => ({ ledger_id, dr: a })), ...[...cr].filter(([, a]) => a).map(([ledger_id, a]) => ({ ledger_id, cr: a })), ...(net ? [{ ledger_id: pay, cr: net }] : [])];
     const v = await call(req, 'POST', '/api/vouchers', { type: 'journal', date: monthEnd(r.month), narration: `Salary for ${monthName(r.month)}: ${r.slips.length} employees, gross ₹${gross.toLocaleString('en-IN')}, net ₹${net.toLocaleString('en-IN')}`, lines });
     await db.query(`update payroll_run set status = 'posted', voucher_id = $2, posted_at = now() where id = $1`, [r.id, v.id]);
+    const claims = r.slips.flatMap((s: any) => s.lines.filter((l: any) => l.code === 'REIMB' && l.ref).map((l: any) => l.ref));
+    if (claims.length) await db.query(`update expense_claim set status = 'paid', pay_run_id = $2 where id = any($1) and status = 'posted'`, [claims, r.id]);
     await audit(db, req, 'payroll_run', r.id, 'post', { status: 'draft' }, { status: 'posted', voucher: v.number }); return runOut(c, r.id);
   }));
   // Pay: one payment from the bank clearing Salary Payable (bank transfers can go out through e-payments).
@@ -234,6 +238,7 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
     const reason = str(req.body?.reason, 200); if (r.status === 'posted' && !reason) throw new Bad('Give a reason for cancelling');
     if (r.pay_voucher_id) await call(req, 'POST', `/api/vouchers/${r.pay_voucher_id}/cancel`, { reason: `Salary ${monthName(r.month)} cancelled: ${reason}` });
     if (r.voucher_id) await call(req, 'POST', `/api/vouchers/${r.voucher_id}/cancel`, { reason: `Salary ${monthName(r.month)} cancelled: ${reason}` });
+    await db.query(`update expense_claim set status = 'posted', pay_run_id = null where pay_run_id = $1`, [r.id]);
     if (r.status === 'draft') await db.query('delete from payroll_run where id = $1', [r.id]); else await db.query(`update payroll_run set status = 'cancelled' where id = $1`, [r.id]);
     await audit(db, req, 'payroll_run', r.id, 'cancel', { status: r.status }, { status: 'cancelled', reason }); return { ok: true };
   }));

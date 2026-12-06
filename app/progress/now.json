@@ -1,40 +1,24 @@
 {
- "task": "Phase 3: payroll",
+ "task": "Phase 3: fixed assets",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T17:00:00Z",
+ "updatedAt": "2026-12-06T17:20:00Z",
  "steps": [
   {
-   "text": "Numera running on Manas's Mac (localhost:4310)",
+   "text": "Payroll HR-01 to HR-06 (employees to expense claims)",
    "state": "done"
   },
   {
-   "text": "Unbuilt menu items greyed out",
+   "text": "Keyboard use on every screen",
    "state": "done"
   },
   {
-   "text": "Employees, attendance and leave (HR-01)",
-   "state": "done"
-  },
-  {
-   "text": "Salary structures, payroll run and payslips (HR-02)",
-   "state": "done"
-  },
-  {
-   "text": "PF, ESI, professional tax and LWF (HR-03)",
-   "state": "done"
-  },
-  {
-   "text": "Salary TDS, Form 130 and Form 138 (HR-04)",
-   "state": "done"
-  },
-  {
-   "text": "Loans, advances, gratuity and NPS (HR-05)",
-   "state": "done"
-  },
-  {
-   "text": "Expense claims (HR-06)",
+   "text": "Asset register (FA-01)",
    "state": "doing"
+  },
+  {
+   "text": "Depreciation, Companies Act and Income Tax (FA-02)",
+   "state": "todo"
   }
  ]
 }

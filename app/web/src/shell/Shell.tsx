@@ -6,6 +6,7 @@ import { Icon } from '../lib/icons';
 import { api, onLive, snapshot } from '../lib/api';
 import { send } from '../lib/ui';
 import { openLedger } from '../screens/ledgerreport';
+import { installKeys } from '../lib/keys';
 import { openVoucher } from '../screens/voucher';
 import { openInvoicePrint } from '../screens/invoice';
 import { openDoc } from '../screens/orders';
@@ -60,8 +61,8 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     loadPct(); const pt = snapshot() ? 0 : window.setInterval(loadPct, 30000);
     stamp(); const offLive = onLive(() => { stamp(); loadPct(); }); const off = () => { offLive(); clearInterval(pt); };
     const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); qRef.current?.focus(); } else if (e.key === 'Escape') { setDd(null); setMenuOpen(false); } };
-    addEventListener('keydown', key);
-    return () => { clearInterval(t); off(); removeEventListener('keydown', key); };
+    addEventListener('keydown', key); const offKeys = installKeys();
+    return () => { clearInterval(t); off(); removeEventListener('keydown', key); offKeys(); };
   }, []);
 
   const menuHits = q.trim() ? Object.values(CODES).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || c.title.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];

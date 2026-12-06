@@ -162,3 +162,6 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 .si:disabled,.dd button:disabled{color:var(--muted);cursor:not-allowed;opacity:.55}
 .si:disabled:hover,.dd button:disabled:hover{background:none}
 .dd .soon{margin-inline-start:auto;font:500 var(--fs-xs) var(--font);font-style:normal;color:var(--muted)}
+/* keyboard: a focused list row shows like the selected row */
+tr.click:focus{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
+.hr-att td.c button:focus{outline:2px solid var(--brand)}

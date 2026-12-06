@@ -2667,7 +2667,26 @@
    "name": "Expense claims",
    "desc": "Employees submit claims; approved claims post to the books",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "expense_claim",
+     "expense_claim_line",
+     "expense_receipt"
+    ],
+    "api": [
+     "GET /api/claims",
+     "POST /api/claims",
+     "PUT /api/claims/:id",
+     "POST /api/claims/:id/receipts",
+     "POST /api/claims/:id/:action"
+    ],
+    "screen": [
+     "claims"
+    ],
+    "tests": [
+     "claims"
+    ]
+   }
   },
   {
    "id": "DSK-01",

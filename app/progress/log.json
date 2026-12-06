@@ -553,5 +553,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "HR-05 Loans, advances, NPS and gratuity: loans and salary advances paid from the bank and recovered month by month through payroll (skip a month, direct repayment, close); NPS employer (up to 14%) and employee contributions; gratuity at 15/26 of last wages per year (5 years, 1 year for fixed-term, Rs 20 lakh limit) with provision entry and payment on leaving. New screens LN01 and GRT1. 3 new tests: 258 of 258 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "HR-06 Expense claims: employees list expenses with bills attached, manager approves (never their own), accounts books them to expense heads and repays from the bank or with the next salary as a non-taxable line. New screen EC01. Keyboard use added to every screen: Enter to the next field, Ctrl+Enter / Ctrl+S to save, arrows through lists and grids, Alt+arrows for tabs, Esc to close. Payroll module (HR-01 to HR-06) complete. 2 new tests: 260 of 260 pass; all screens open; demo books tie."
  }
 ]
