@@ -328,3 +328,6 @@ tr.mute td{color:var(--muted)}
 .na-points{margin:4px 0 8px;padding:0 14px 0 32px}.na-points li+li{margin-top:4px}
 .na-letter{min-height:320px;line-height:1.5}
 .mc-act{display:inline-flex;gap:6px;align-items:center}.mc-act .in{width:110px}
+.lp{max-width:none}.lp-sec{margin-top:18px;break-inside:avoid}.lp-sec h2{font-size:var(--fs-md);margin:0 0 6px}.lp-sec h3{font-size:var(--fs-sm);margin:10px 0 4px}
+.lp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.lp-note{white-space:pre-wrap;line-height:1.5}
+@media print{.lp{page:doc}}

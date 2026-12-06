@@ -36,7 +36,7 @@ export const MODULES: Module[] = [
   { name: 'Reports', groups: [
     { name: 'Ask', items: [i('ASK1', 'Ask Your Books', 'aitools', 'ASK1')] },
     { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport'), i('EX01', 'Exceptions', 'exceptions'), i('ANM1', 'Unusual Entries', 'insights', 'ANM1'), i('FG01', 'Fraud and Mistake Guard', 'insights', 'FG01')] },
-    { name: 'Financial', items: [i('TB01', 'Trial Balance', 'trialbalance'), i('PL01', 'Profit and Loss', 'profitloss'), i('BS02', 'Balance Sheet', 'balancesheet'), i('CF01', 'Cash Flow', 'cashflow'), i('CFC1', 'Cash Forecast', 'insights', 'CFC1'), i('FF01', 'Funds Flow', 'fundsflow'), i('RA01', 'Ratio Analysis', 'ratios'), i('CR01', 'Cost Centre Report', 'costreport'), i('CON1', 'Group Accounts', 'consolidation')] },
+    { name: 'Financial', items: [i('TB01', 'Trial Balance', 'trialbalance'), i('PL01', 'Profit and Loss', 'profitloss'), i('BS02', 'Balance Sheet', 'balancesheet'), i('CF01', 'Cash Flow', 'cashflow'), i('CFC1', 'Cash Forecast', 'insights', 'CFC1'), i('FF01', 'Funds Flow', 'fundsflow'), i('RA01', 'Ratio Analysis', 'ratios'), i('CR01', 'Cost Centre Report', 'costreport'), i('CON1', 'Group Accounts', 'consolidation'), i('LRP1', 'Loan-Ready Pack', 'loanpack')] },
     { name: 'Custom', items: [i('RB01', 'Report Builder', 'reportbuilder')] },
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables'), i('RM01', 'Payment Reminders', 'reminders'), i('CD01', 'Collections', 'collections'), i('IN01', 'Interest on Overdue', 'interest'), i('LP01', 'Late-payer Insights', 'payinsights', 'LP01'), i('CCH1', 'Collection Coach', 'payinsights', 'CCH1')] }] },
   { name: 'Settings', groups: [

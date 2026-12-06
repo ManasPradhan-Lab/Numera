@@ -24,7 +24,7 @@ const HI: Record<string, string> = {
   'Cheque Register': 'चेक रजिस्टर', 'Post-dated Cheques': 'आगे की तारीख के चेक', 'Cheque Printing': 'चेक प्रिंटिंग', 'e-Payments': 'ई-भुगतान', 'Payment Batches': 'भुगतान बैच',
   'GST': 'जीएसटी', 'Returns': 'रिटर्न', 'GSTR-2B Match': 'GSTR-2B मिलान', 'IMS Actions': 'IMS कार्रवाई', 'ITC Register': 'ITC रजिस्टर', 'GSTR-9 Annual': 'GSTR-9 वार्षिक',
   'ITC-04 Job Work': 'ITC-04 जॉब वर्क', 'QRMP (Quarterly)': 'QRMP (तिमाही)', 'CMP-08 (Composition)': 'CMP-08 (कंपोजिशन)', 'GST Checks': 'जीएसटी जाँच', 'Pre-filing Audit': 'फाइलिंग पूर्व ऑडिट',
-  'e-Invoice': 'ई-इनवॉइस', 'e-Way Bill': 'ई-वे बिल', 'Compliance': 'अनुपालन', 'Compliance Calendar': 'अनुपालन कैलेंडर', 'Compliance Radar': 'अनुपालन रडार', 'GST Notices': 'जीएसटी नोटिस', 'Notice Assistant': 'नोटिस सहायक', 'Close the Month': 'माह समापन',
+  'e-Invoice': 'ई-इनवॉइस', 'e-Way Bill': 'ई-वे बिल', 'Compliance': 'अनुपालन', 'Compliance Calendar': 'अनुपालन कैलेंडर', 'Compliance Radar': 'अनुपालन रडार', 'GST Notices': 'जीएसटी नोटिस', 'Notice Assistant': 'नोटिस सहायक', 'Close the Month': 'माह समापन', 'Loan-Ready Pack': 'ऋण आवेदन पैक',
   'Other Tax': 'अन्य कर', 'TDS and TCS': 'TDS और TCS', 'Payroll': 'वेतन', 'People': 'कर्मचारी', 'Employees': 'कर्मचारी सूची', 'Attendance': 'उपस्थिति', 'Leave': 'छुट्टी',
   'Expense Claims': 'खर्च दावे', 'Salary': 'वेतन', 'Run Payroll': 'वेतन चलाएँ', 'Salary Structures': 'वेतन संरचना', 'Pay Heads': 'वेतन मद', 'Payslips': 'वेतन पर्ची',
   'Loans and Advances': 'ऋण और अग्रिम', 'Gratuity': 'ग्रेच्युटी', 'Statutory': 'वैधानिक', 'PF, ESI and PT': 'PF, ESI और PT', 'Income Tax on Salary': 'वेतन पर आयकर',
