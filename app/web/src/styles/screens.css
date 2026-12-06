@@ -198,3 +198,22 @@ td.row-act .btn+.btn{margin-inline-start:6px}
 .rp-bar{flex-wrap:wrap}
 .rp-save{flex-basis:100%;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 .rp-save>.in{width:auto;min-width:180px}
+
+/* ---------- Dashboard (PLT-05) ---------- */
+.dash-kp>button{all:unset;box-sizing:border-box;display:block;padding:12px 16px;border-inline-start:1px solid var(--line);cursor:pointer;min-width:0}
+.dash-kp>button:first-child{border:0}.dash-kp>button:hover{background:var(--row-hover)}.dash-kp>button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.dash-kp .note{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dash-kp .note.late{color:var(--bad)}
+.dash-ch{padding:8px 14px 12px}
+.dash-lg{display:flex;align-items:center;gap:16px;font-size:var(--fs-sm);color:var(--muted)}.dash-lg .btn{margin-inline-start:auto}
+.dash-lg i,.dash-tip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+i.s1{background:var(--chart-1)}i.s2{background:var(--chart-2)}
+.dash-plot{position:relative}.dash-plot svg{display:block;width:100%;height:auto}
+.dash-plot path.s1{fill:var(--chart-1)}.dash-plot path.s2{fill:var(--chart-2)}
+.dash-plot .gl{stroke:var(--chart-grid);stroke-width:1}.dash-plot .ax{fill:var(--muted);font-size:var(--fs-xs);font-family:var(--font)}
+.dash-plot .hl{fill:var(--soft)}.dash-plot .hit{fill:transparent;cursor:default}
+.dash-tip{position:absolute;top:4px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--shadow-pop);padding:6px 10px;font-size:var(--fs-sm);pointer-events:none;min-width:170px;display:grid;gap:2px}
+.dash-tip span{display:flex;align-items:center;color:var(--muted)}.dash-tip em{font-style:normal;margin-inline-start:auto;padding-inline-start:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.dash-tip.l{transform:translateX(calc(-100% - 4px))}.dash-tip.r{transform:translateX(4px)}
+.dash-tip span.m{padding-inline-start:16px}
+.dash-br{grid-template-columns:70px minmax(0,1fr) 56px}.dash-br div span{background:var(--chart-past)}.dash-br.late div span{background:var(--warn)}
+@media(max-width:1060px){.dash-kp>button:nth-child(3){border-inline-start:0}.dash-kp>button:nth-child(n+3){border-top:1px solid var(--line)}}

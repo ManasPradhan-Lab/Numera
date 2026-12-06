@@ -2213,7 +2213,22 @@
    "name": "Dashboards",
    "desc": "Sales, cash, stock and dues at a glance",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "book_line",
+     "trial_balance()",
+     "voucher_item"
+    ],
+    "api": [
+     "GET /api/dashboard"
+    ],
+    "screen": [
+     "home"
+    ],
+    "tests": [
+     "dashboard"
+    ]
+   }
   },
   {
    "id": "PLT-06",

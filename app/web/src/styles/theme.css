@@ -52,6 +52,9 @@
   --ink:#0B1220;          /* text */
   --muted:#5A6578;        /* labels, hints */
   --chart-past:#9DB4D6;
+  --chart-1:#1F63E0;     /* chart series 1 (sales); checked with the palette validator */
+  --chart-2:#F47230;     /* chart series 2 (purchases) */
+  --chart-grid:#EEF1F5;  /* chart grid lines */
 
   /* ---- Status: always with a word ---- */
   --ok:#15803D;  --ok-s:#DCFCE7;

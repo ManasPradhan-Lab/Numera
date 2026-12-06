@@ -338,5 +338,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Saved report views (PLT-16): every report with a period bar has a View list with quick periods (today, this/last month, quarter, financial year) and named views that keep the period and filters, moving or fixed dates, own or shared with the company by owners and accountants. 1 new test: 163 of 163 pass; all 85 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Dashboard (PLT-05): Home now shows sales this month against last month to the same day, sales, purchases and profit for the year, cash and bank, customers owe and suppliers owed with ageing bars, stock value, money in and out, a sales and purchases chart by month (with table view), top customers and top items. Each figure opens its report. 1 new test: 164 of 164 pass; all 85 screens open; demo books tie."
  }
 ]
