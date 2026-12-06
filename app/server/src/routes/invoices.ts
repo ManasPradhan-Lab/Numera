@@ -10,6 +10,7 @@ import { itemRate } from './items.ts';
 import { inWords } from '../lib/words.ts';
 import { checkLinks, creditCheck, revalueReceipt } from './orders.ts';
 import { landedUsing } from './landed.ts';
+import { setting } from './settings.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -237,6 +238,19 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
     for (const ch of v.doc?.charges || []) { const k = (ch.hsn || '') + '|' + ch.gst_rate; const x = hs.get(k) || { hsn: ch.hsn, gst_rate: ch.gst_rate, taxable: 0, cgst: 0, sgst: 0, igst: 0, cess: 0 };
       for (const f of ['taxable', 'cgst', 'sgst', 'igst']) x[f] = r2(x[f] + (ch[f] || 0)); hs.set(k, x); }
     v.hsnSummary = [...hs.values()];
+    // SAL-09 UPI QR and SAL-10 sharing: amount still due on a posted sales invoice, and the customer's contact.
+    if (v.kind === 'sales' && v.status === 'posted') {
+      const upi = String(await setting(db, c, 'sales.upi_id') || ''), on = (await setting(db, c, 'print.upi_qr')) !== false;
+      const p = (await db.query(`select l.id, l.contact from voucher x join ledger l on l.id = x.party_ledger_id where x.id = $1`, [v.id])).rows[0];
+      const due = p ? (await pendingBills(db, p.id)).find((b: any) => b.bill_name === v.number) : null;
+      const amount = due ? r2(due.pending) : Number(v.doc?.totals?.total || 0);
+      v.contact = { phone: p?.contact?.phone || null, email: p?.contact?.email || null };
+      v.due_amount = amount;
+      if (upi && on && amount > 0) {
+        const name = String(await setting(db, c, 'sales.upi_name') || '') || v.doc?.supplier?.trade || v.doc?.supplier?.name || '';
+        v.upi = { id: upi, name, amount, link: `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Invoice ' + v.number)}` };
+      }
+    }
     return v;
   }));
 }

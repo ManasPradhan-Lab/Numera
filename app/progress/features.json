@@ -701,7 +701,23 @@
    "name": "UPI QR and payment links",
    "desc": "Print UPI QR on invoice and send payment links",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "setting_default"
+    ],
+    "api": [
+     "PUT /api/settings/:key",
+     "GET /api/invoices/:id"
+    ],
+    "screen": [
+     "invoiceprint",
+     "settings"
+    ],
+    "tests": [
+     "sal.upi",
+     "set.edit"
+    ]
+   }
   },
   {
    "id": "SAL-10",
@@ -709,7 +725,14 @@
    "name": "WhatsApp and email sharing",
    "desc": "Send invoices and statements on WhatsApp and email",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "GET /api/invoices/:id"
+    ],
+    "screen": [
+     "invoiceprint"
+    ]
+   }
   },
   {
    "id": "SAL-11",

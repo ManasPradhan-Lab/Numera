@@ -21,6 +21,7 @@ import { registerReturns } from './routes/returns.ts';
 import { registerOrders } from './routes/orders.ts';
 import { registerLanded } from './routes/landed.ts';
 import { registerRecurring } from './routes/recurring.ts';
+import { registerSettings } from './routes/settings.ts';
 import { registerPrices } from './routes/prices.ts';
 import pg from 'pg';
 import { join } from 'node:path';
@@ -36,7 +37,7 @@ export function buildApp(opts: { logger?: boolean; scheduler?: boolean } = {}) {
   });
   app.addHook('onClose', async () => { await db?.end(); });
   app.register(cookie);
-  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); }
+  if (db) { registerAuth(app, db); registerMasters(app, db); registerVouchers(app, db); registerReports(app, db); registerPeriod(app, db); registerBank(app, db); registerOutstanding(app, db); registerExceptions(app, db); registerSetup(app, db); registerFx(app, db); registerReminders(app, db); registerItems(app, db); registerStock(app, db); registerInvoices(app, db); registerReturns(app, db); registerOrders(app, db); registerPrices(app, db); registerLanded(app, db); registerRecurring(app, db, { scheduler: opts.scheduler }); registerSettings(app, db); }
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });
@@ -74,7 +75,7 @@ export function buildApp(opts: { logger?: boolean; scheduler?: boolean } = {}) {
   app.get<{ Params: { id: string } }>('/api/companies/:id/settings', async (req, reply) => {
     if (!db) throw new Error('no database');
     if (!(await mine(req.user!.id, req.params.id))) return reply.code(404).send({ error: 'No such company' });
-    return (await db.query(`select d.section, d.key, d.label, d.help, coalesce(s.value, d.value) value
+    return (await db.query(`select d.section, d.key, d.label, d.help, d.options, d.editable, d.value default_value, coalesce(s.value, d.value) value
       from setting_default d left join company_setting s on s.key=d.key and s.company_id=$1
       order by d.section, d.key`, [req.params.id])).rows;
   });

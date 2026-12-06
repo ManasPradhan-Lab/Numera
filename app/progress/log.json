@@ -218,5 +218,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Recurring invoices (SAL-05, RI01): template plus schedule (monthly, quarterly, half-yearly, yearly, day 1-28, start and end); server raises due invoices every hour, or at once with Raise Due Now; each period once; failures logged and retried; pause, resume, end. 3 new tests: 106 of 106 pass; 66 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "UPI QR on sales invoices for the amount still due (SAL-09); WhatsApp and email buttons that open the message to the customer from their ledger contact (SAL-10, nothing sent by Numera itself); Company Settings (CO01) now editable by the owner for settings in use, checked by type and choice. 2 new tests: 108 of 108 pass; all screens open; demo books tie."
  }
 ]

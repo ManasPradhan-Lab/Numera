@@ -4,6 +4,7 @@ import { useLoad, send, ddmmyyyy } from '../lib/ui';
 import { inr, plain, csv } from '../lib/report';
 import { openVoucher } from './voucher';
 import { MOVE_KIND } from '../lib/stockkinds';
+import QRCode from 'qrcode';
 import type { Ctx } from '../shell/Shell';
 import { PullPanel, PriceNote, BatchFields, SerialFields, ScanBox, addScanned, usePricing, type PL } from './orders';
 
@@ -132,6 +133,21 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   </div>;
 }
 
+/** SAL-09: UPI QR for the amount still due; any UPI app can scan it. */
+function UpiQr({ upi }: { upi: any }) {
+  const [svg, setSvg] = useState('');
+  useEffect(() => { QRCode.toString(upi.link, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(setSvg).catch(() => setSvg('')); }, [upi.link]);
+  return <div className="upi"><div className="upi-qr" dangerouslySetInnerHTML={{ __html: svg }} /><div><b>Scan to pay ₹{f2(upi.amount)}</b><div>UPI {upi.id}</div><small>{upi.name}</small></div></div>;
+}
+/** SAL-10: send the invoice details on WhatsApp or email from this device (the customer's number and email come from their ledger). */
+function ShareButtons({ v }: { v: any }) {
+  const t = v.doc.totals; const from = v.doc.supplier;
+  const msg = `Dear ${v.doc.party.name},\nInvoice ${v.number} dated ${ddmmyyyy(v.date)} for ₹${f2(t.total)} from ${from.trade || from.name}.` + (v.due_amount > 0 ? `\nAmount due: ₹${f2(v.due_amount)}${v.doc.due_date ? ' by ' + ddmmyyyy(v.doc.due_date) : ''}.` : '') + (v.upi ? `\nPay by UPI to ${v.upi.id}.` : '') + '\nThank you.';
+  const phone = String(v.contact?.phone || '').replace(/\D/g, ''); const wa = phone ? (phone.length === 10 ? '91' + phone : phone) : '';
+  return <><a className="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" title={wa ? 'Opens WhatsApp with the message to ' + phone : 'No phone on the customer ledger; choose the chat in WhatsApp'}>WhatsApp</a>
+    <a className="btn" href={`mailto:${v.contact?.email || ''}?subject=${encodeURIComponent(`Invoice ${v.number} from ${from.trade || from.name}`)}&body=${encodeURIComponent(msg)}`} title={v.contact?.email ? 'Opens your email app' : 'No email on the customer ledger'}>Email</a></>;
+}
+
 export function InvoicePrint({ go }: Ctx) {
   const id = sessionStorage.getItem(PRINT_KEY);
   const { data: v, err } = useLoad<any>(id ? '/api/invoices/' + id : null);
@@ -144,7 +160,7 @@ export function InvoicePrint({ go }: Ctx) {
   return <>
     <div className="path no-print">{S ? 'Sales' : 'Purchase'} › <b>{v.number}</b></div>
     <div className="ph no-print"><div><h1>{head} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
-      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
+      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
     <div className="inv">
       <div className="inv-h"><div><b className="inv-co">{from.trade || from.name}</b>{from.gstin && <div>GSTIN {from.gstin}</div>}<div>State code {from.state}</div></div>
         <div className="inv-t"><b>{head}</b><div>No. <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>Date {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
@@ -158,7 +174,7 @@ export function InvoicePrint({ go }: Ctx) {
       <div className="inv-f">
         <div><table className="rp inv-hsn"><thead><tr><th>HSN/SAC</th><th className="num">Taxable</th><th className="num">Rate</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
           <tbody>{v.hsnSummary.map((x: any, i: number) => <tr key={i}><td className="code">{x.hsn}</td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}%</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody></table>
-          <p><b>Amount in words:</b> {d.words}</p>{d.reason && <p><b>Reason:</b> {d.reason}</p>}{d.terms && <p>{d.terms}</p>}</div>
+          <p><b>Amount in words:</b> {d.words}</p>{v.upi && <UpiQr upi={v.upi} />}{d.reason && <p><b>Reason:</b> {d.reason}</p>}{d.terms && <p>{d.terms}</p>}</div>
         <dl className="kv inv-tot"><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}{t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}
           {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : 'Invoice total'} ₹</b></dt><dd><b>{f2(t.total)}</b></dd></dl></div>
       {S && <div className="inv-s"><div>Certified that the particulars given above are true and correct.</div><div>For {from.trade || from.name}<br /><br /><br />Authorised Signatory</div></div>}

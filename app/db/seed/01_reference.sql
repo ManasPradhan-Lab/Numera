@@ -121,7 +121,10 @@ insert into setting_default (key, value, section, label, help) values
 ('backup.retention_days','30','Backup','Keep backups for days',null),
 ('pur.po_approval_limit','0','Purchase','Purchase orders needing approval above','Orders above this total wait for the owner to approve before goods can be received. 0 = no approval'),
 ('sales.credit_limit_check','"block"','Sales','When a customer is over the credit limit','block = refuse (owner can override), warn = allow with a warning, off = no check'),
-('sales.below_price_list','"warn"','Sales','Selling below the price list','warn = save with a warning, block = refuse (owner can allow), allow = no check')
+('sales.below_price_list','"warn"','Sales','Selling below the price list','warn = save with a warning, block = refuse (owner can allow), allow = no check'),
+('sales.upi_id','""','Sales','UPI ID for payments','Printed as a UPI QR on sales invoices, with the amount filled in. Example: sharmatraders@okhdfcbank'),
+('sales.upi_name','""','Sales','Name shown for UPI payments','Blank: the company name'),
+('print.upi_qr','true','Printing','UPI QR on sales invoices','Shown only when a UPI ID is set')
 on conflict (key) do update set section = excluded.section, label = excluded.label, help = excluded.help;
 
 insert into role (tenant_id, code, name, description, permissions) values
