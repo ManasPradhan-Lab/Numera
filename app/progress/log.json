@@ -378,5 +378,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Margin guard (AI-13): the Sales Invoice now warns while it is made when an item, after discount and free goods, sells below its cost on that day or below the minimum margin (per item or company default); the company can choose warn, block (owner can allow) or allow. New report MG01 lists such sales with the amount sold under cost. 2 new tests: 179 of 179 pass; all 90 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Bank suggestions (AI-05): Bank Reconciliation now suggests the ledger for each statement line not in the books (learned from earlier lines, the party named in it with the bill it settles, or bank words like interest, charges, GST/TDS challans, ATM), says why and how sure, and posts the receipt, payment or contra in one click, matched to the line; \"Post All Sure Suggestions\" for the rest. 2 new tests: 181 of 181 pass; all 90 screens open; demo books tie."
  }
 ]

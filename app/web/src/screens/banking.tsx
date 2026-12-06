@@ -20,6 +20,16 @@ export function BankReco({ toast, go }: Ctx) {
   const { bank, banks, pick } = useBank(); const [to, setTo] = useState(today()); const [all, setAll] = useState(false);
   const { data: r, reload, err } = useLoad<any>(bank ? `/api/bank/${bank}/reco?to=${to}${all ? '&all=1' : ''}` : null);
   const [dates, setDates] = useState<Record<string, string>>({}); const [msg, setMsg] = useState('');
+  // AI-05: suggested ledgers for statement lines not in the books.
+  const { data: sg, reload: reSg } = useLoad<any>(bank && r ? `/api/bank/${bank}/suggest?v=${r.unmatchedStatement.length}` : null);
+  const { data: allLed } = useLoad<any[]>('/api/ledgers');
+  const [pick2, setPick2] = useState<Record<string, string>>({});
+  const sgBy = useMemo(() => new Map<string, any>((sg?.rows || []).map((x: any) => [x.sid, x])), [sg]);
+  const post = (s: any, x: any) => { const other = pick2[s.id]; const body = other ? { ledger_id: other } : { ledger_id: x?.ledger_id, create: x?.create, bill: x?.bill };
+    return run(() => send('POST', `/api/bank/statement/${s.id}/post`, body), y => `${y.number} saved: ${y.type} with ${y.ledger}`).then(() => reSg()); };
+  const postHigh = async () => { const hs = (sg?.rows || []).filter((x: any) => x.confidence === 'high'); let n = 0;
+    for (const x of hs) { try { await send('POST', `/api/bank/statement/${x.sid}/post`, { ledger_id: x.ledger_id, create: x.create, bill: x.bill }); n++; } catch (e: any) { setMsg(e.message); break; } }
+    toast(`${n} line${n === 1 ? '' : 's'} posted`); reload(); reSg(); };
   useEffect(() => setDates({}), [r]);
   const changed = Object.keys(dates).length;
   const run = async (f: () => Promise<any>, ok: (x: any) => string) => { try { setMsg(''); const x = await f(); toast(ok(x)); reload(); } catch (e: any) { setMsg(e.message); } };
@@ -51,13 +61,19 @@ export function BankReco({ toast, go }: Ctx) {
         <div className="foot"><span className="note">Enter the date each entry appears in the bank statement. Bank dates can be marked even in a locked period; they do not change the accounts.</span><span className="r"></span>
           <button className="btn p" disabled={!changed} onClick={save}>Save {changed || ''} Bank Date{changed === 1 ? '' : 's'}</button></div></div>
       <div className="cd"><h2>Statement lines not matched yet ({r.unmatchedStatement.length})
-        <button className="btn t" disabled={!r.unmatchedStatement.length} onClick={() => run(() => send('POST', `/api/bank/${bank}/auto-match`), x => `${x.matched} matched, ${x.left} left`)}>Auto-match</button></h2>
+        <button className="btn t" disabled={!r.unmatchedStatement.length} onClick={() => run(() => send('POST', `/api/bank/${bank}/auto-match`), x => `${x.matched} matched, ${x.left} left`)}>Auto-match</button>
+        {(sg?.rows || []).some((x: any) => x.confidence === 'high') && <button className="btn t" onClick={postHigh}>Post All Sure Suggestions</button>}</h2>
         <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Description</th><th>Ref</th><th className="num">Deposit ₹</th><th className="num">Withdrawal ₹</th><th>Match to entry</th><th></th></tr></thead><tbody>
           {r.unmatchedStatement.map((s: any) => { const cands = r.lines.filter((l: any) => !l.bank_date && (s.deposit ? l.dr === s.deposit : l.cr === s.withdrawal) && l.date <= s.date);
             return <tr key={s.id}><td>{ddmmyyyy(s.date)}</td><td>{s.description}</td><td className="code">{s.ref}</td><td className="num">{plain(s.deposit)}</td><td className="num">{plain(s.withdrawal)}</td>
               <td>{cands.length ? <select className="in" defaultValue="" onChange={e => e.target.value && run(() => send('POST', `/api/bank/statement/${s.id}/match`, { line_id: e.target.value }), () => 'Matched')}>
                 <option value="">Choose…</option>{cands.map((l: any) => <option key={l.id} value={l.id}>{ddmmyyyy(l.date)} · {l.number} · {l.particulars}</option>)}</select>
-                : <button className="btn t" onClick={() => go(s.deposit ? 'RV01' : 'PV01')}>Not in books: enter {s.deposit ? 'receipt' : 'payment'}</button>}</td>
+                : (() => { const x = sgBy.get(s.id); return <div className="bs-s">
+                  {x && <span className="bs-x"><span className={'pill ' + (x.confidence === 'high' ? 'ok' : x.confidence === 'medium' ? 'info' : 'mute')} title={`Suggested, ${x.confidence} confidence`}>{x.confidence === 'high' ? 'Sure' : x.confidence === 'medium' ? 'Likely' : 'Guess'}</span><b>{x.ledger}</b>{x.bill && <small> against {x.bill}</small>}<small>{x.reason}</small></span>}
+                  <select className="in" value={pick2[s.id] || ''} onChange={e => setPick2({ ...pick2, [s.id]: e.target.value })} aria-label="Post to ledger">
+                    <option value="">{x ? 'Use the suggestion' : 'Choose ledger…'}</option>{allLed?.filter((l: any) => l.id !== bank).map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
+                  <button className="btn t" disabled={!x && !pick2[s.id]} onClick={() => post(s, x)}>Post {s.deposit ? 'Receipt' : 'Payment'}</button>
+                  <button className="btn t" onClick={() => go(s.deposit ? 'RV01' : 'PV01')}>Enter by Hand</button></div>; })()}</td>
               <td><button className="del" title="Remove this statement line" onClick={() => run(() => send('DELETE', `/api/bank/statement/${s.id}`), () => 'Removed')}>✕</button></td></tr>; })}
           {!r.unmatchedStatement.length && <tr><td colSpan={7} className="empty">No unmatched statement lines. Import a statement (BS01) to match automatically.</td></tr>}</tbody></table></div></div>
     </>}

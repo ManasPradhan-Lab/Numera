@@ -2550,7 +2550,22 @@
    "name": "Bank transaction suggestions",
    "desc": "Suggests the ledger for each bank line",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "bank_statement_line",
+     "voucher_line"
+    ],
+    "api": [
+     "GET /api/bank/:id/suggest",
+     "POST /api/bank/statement/:sid/post"
+    ],
+    "screen": [
+     "banking"
+    ],
+    "tests": [
+     "banksuggest"
+    ]
+   }
   },
   {
    "id": "AI-06",
