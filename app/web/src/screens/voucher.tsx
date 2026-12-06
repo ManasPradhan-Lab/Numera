@@ -40,6 +40,8 @@ export function Voucher({ tab, toast, go }: Ctx) {
   const { data: ccs } = useLoad<any[]>('/api/cost-centres');
   const { data: types, reload: reTypes } = useLoad<any[]>('/api/voucher-types');
   const { data: last, reload: reLast } = useLoad<any[]>('/api/vouchers?type=' + T.base);
+  const { data: tpls, reload: reTpl } = useLoad<any[]>('/api/voucher-templates?type=' + T.base);
+  const [tpl, setTpl] = useState({ id: '', amount: '', name: '', fixed: false });
   const { data: branches } = useLoad<any[]>('/api/branches'); const [branch, setBranch] = useState('');
   const [v, setV] = useState({ id: '', number: '', status: '', date: today(), ref: '', narr: '', optional: false, postdated: false, reverse_on: '', lines: [blankLine(), blankLine()] });
   const [errs, setErrs] = useState<string[]>([]); const [focusL, setFocusL] = useState(-1);
@@ -157,6 +159,23 @@ export function Voucher({ tab, toast, go }: Ctx) {
   });
   useEffect(() => { if (innerWidth > 820 && !sessionStorage.getItem(OPEN_KEY)) setTimeout(() => root.current?.querySelector<HTMLInputElement>('[data-f="ledger"]')?.focus(), 60); }, [code]);
 
+  // ACC-17: fill the lines from a saved template, or save the current lines as one.
+  const applyTpl = async () => { try {
+    const r = await send('POST', `/api/voucher-templates/${tpl.id}/apply`, { amount: n(tpl.amount) });
+    dirty.current = true;
+    setV(s => ({ ...s, narr: s.narr || r.narration || '', lines: [...r.lines.map((l: any) => ({ ...blankLine(), ledger: l.ledger, dr: l.dr ? String(l.dr) : '', cr: l.cr ? String(l.cr) : '' })), blankLine()] }));
+    toast('Lines filled from the template: check them and save');
+  } catch (e: any) { toast(e.message); } };
+  const saveTpl = async () => {
+    const ls = v.lines.filter(l => led(l.ledger) && (n(l.dr) || n(l.cr))).map(l => ({ id: led(l.ledger)!.id, side: n(l.dr) ? 'dr' : 'cr', v: n(l.dr) || n(l.cr) }));
+    const total = ls.filter(l => l.side === 'dr').reduce((a, l) => a + l.v, 0);
+    const lastOf = (s: string) => ls.map(l => l.side).lastIndexOf(s);
+    // Fixed: amounts as entered. Otherwise each line is a share of the total, and the last line on each side balances.
+    const lines = ls.map((l, i) => ({ ledger_id: l.id, side: l.side, amount: tpl.fixed ? l.v : null, pct: tpl.fixed || i === lastOf(l.side) ? null : Math.round(l.v / total * 1e6) / 1e4 }));
+    try { await send('POST', '/api/voucher-templates', { name: tpl.name, base_type: T.base, narration: v.narr, lines }); toast(`Template "${tpl.name}" saved`); setTpl({ ...tpl, name: '' }); reTpl(); }
+    catch (e: any) { toast(e.message); }
+  };
+  const delTpl = async () => { try { await send('DELETE', '/api/voucher-templates/' + tpl.id); setTpl({ ...tpl, id: '' }); reTpl(); toast('Template removed'); } catch (e: any) { toast(e.message); } };
   const fl = v.lines[focusL]; const FL = fl ? led(fl.ledger) : undefined;
   const ro = v.status === 'cancelled';
   return <div ref={root}>
@@ -223,6 +242,16 @@ export function Voucher({ tab, toast, go }: Ctx) {
       <div className="col view">
         <div className="cd"><h2>Ledger Balance</h2><dl className="kv">{FL ? <><dt>Ledger</dt><dd>{FL.name}</dd><dt>Group</dt><dd>{FL.group_name}</dd><dt>Current</dt><dd>{drcr(FL.closing)}</dd>
           {FL.is_bill_wise && pending[FL.id] && <><dt>Pending bills</dt><dd>{pending[FL.id].length}</dd></>}</> : <><dt>Click a ledger line to see its balance</dt><dd></dd></>}</dl></div>
+        {!ro && <div className="cd"><h2>Templates</h2><div className="fg one">
+          <label className="fld"><span>Template</span><select className="in" value={tpl.id} onChange={e => setTpl({ ...tpl, id: e.target.value })} aria-label="Voucher template">
+            <option value="">{tpls?.length ? 'Choose…' : 'None saved yet'}</option>{tpls?.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+          {tpl.id && <small className="note">{tpls?.find(t => t.id === tpl.id)?.lines.map((l: any) => `${l.side === 'dr' ? 'Dr' : 'Cr'} ${l.ledger} ${l.amount != null ? '₹' + f2(l.amount) : l.pct != null ? l.pct + '%' : '(balance)'}`).join(' · ')}</small>}
+          <label className="fld"><span>Amount ₹</span><input className="in num" inputMode="decimal" value={tpl.amount} onChange={e => setTpl({ ...tpl, amount: e.target.value })} aria-label="Template amount" /></label>
+          <span className="row"><button className="btn" disabled={!tpl.id} onClick={applyTpl}>Apply</button>{tpl.id && <button className="btn t" onClick={delTpl}>Remove</button>}</span>
+          <label className="fld"><span>Save these lines as</span><input className="in" maxLength={80} placeholder="Template name" value={tpl.name} onChange={e => setTpl({ ...tpl, name: e.target.value })} /></label>
+          <span className="row"><label className="chkl"><input type="checkbox" checked={tpl.fixed} onChange={e => setTpl({ ...tpl, fixed: e.target.checked })} />Fixed amounts</label>
+            <button className="btn" disabled={!tpl.name.trim() || tot.df !== 0 || !tot.d} onClick={saveTpl}>Save as Template</button></span>
+        </div></div>}
         <div className="cd"><h2>Last {T.name} Vouchers</h2><ul className="ls">{last?.length ? last.slice(0, 6).map(x =>
           <li key={x.id}><button onClick={() => load(x.id)}><span className="code">{x.number || 'Draft'}</span><span>{x.party || x.ledgers?.split(', ')[0]}</span><span className="r num">{x.status === 'cancelled' ? 'Cancelled' : f2(x.amount || 0)}</span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
