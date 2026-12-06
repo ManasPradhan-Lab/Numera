@@ -9,7 +9,7 @@ import { audit, Bad, companyOf, h, str } from './common.ts';
 import { calendar } from './compliance.ts';
 import { hashPassword, passwordProblem } from '../auth.ts';
 
-const ROLES = ['owner', 'accountant', 'ca_reviewer', 'sales', 'purchase', 'store', 'viewer', 'guard'];
+const ROLES = ['owner', 'accountant', 'ca_reviewer', 'sales', 'purchase', 'store', 'viewer', 'guard', 'employee'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function registerPractice(app: FastifyInstance, db: pg.Pool) {

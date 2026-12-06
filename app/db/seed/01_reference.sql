@@ -151,7 +151,8 @@ insert into role (tenant_id, code, name, description, permissions) values
 (null,'purchase','Purchase','Vendors, orders and purchase bills','{"pur.*":"edit","inv.stock":"view"}'),
 (null,'store','Store','Stock, transfers and goods receipts','{"inv.*":"edit"}'),
 (null,'viewer','Viewer','Dashboards and reports only','{"rep.*":"view"}'),
-(null,'guard','Front desk / Guard','Visitor register and gate log only','{"desk.*":"edit"}')
+(null,'guard','Front desk / Guard','Visitor register and gate log only','{"desk.*":"edit"}'),
+(null,'employee','Employee','Own payslips, leave and expense claims (phone app)','{"self.*":"edit"}')
 on conflict (tenant_id, code) do update set name = excluded.name, description = excluded.description, permissions = excluded.permissions;
 
 -- Settings that CO01 can change. Kept here as well as in the migrations because on a new database the

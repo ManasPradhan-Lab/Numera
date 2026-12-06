@@ -9,6 +9,8 @@ import { setting } from './settings.ts';
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const today = () => todayIst();
 const KINDS = ['visitor', 'vehicle', 'material_in', 'material_out'];
+/** The gate register is kept by the front desk (guard role) as well as the office and store. */
+const desk = (req: any) => { if (!['owner', 'accountant', 'store', 'guard'].includes(req.user?.role)) throw new Bad('Your role can view but not change this', 403); };
 const IDS = ['aadhaar', 'pan', 'driving', 'voter', 'passport', 'company', 'other'];
 const COLS = `g.id, g.pass_no, g.kind, g.name, g.phone, g.from_company, g.purpose, g.host_user_id, coalesce(u.name, g.host_name) host, g.people, g.id_type, g.id_last4, g.vehicle_no, g.carrying, g.doc_ref,
   g.status, to_char(g.expected_on,'YYYY-MM-DD') expected_on, to_char(g.in_at at time zone 'Asia/Kolkata','YYYY-MM-DD"T"HH24:MI') in_at, to_char(g.out_at at time zone 'Asia/Kolkata','YYYY-MM-DD"T"HH24:MI') out_at, g.gate,
@@ -67,7 +69,7 @@ export function registerVisitors(app: FastifyInstance, db: pg.Pool) {
 
   // Check in now, or note an expected visitor (expected_on, later today or another day).
   app.post('/api/visitors', h(async (req) => {
-    mustEdit(req, 'inv'); const c = companyOf(req); const b: any = req.body || {}; const x = await clean(c, b);
+    desk(req); const c = companyOf(req); const b: any = req.body || {}; const x = await clean(c, b);
     const expected = b.expect === true || (isDate(b.expected_on) && b.expected_on > today());
     if (expected && !isDate(b.expected_on)) throw new Bad('Give the date the visitor is expected');
     const cl = await db.connect();
@@ -84,7 +86,7 @@ export function registerVisitors(app: FastifyInstance, db: pg.Pool) {
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
   }));
   app.put('/api/visitors/:id', h(async (req) => {
-    mustEdit(req, 'inv'); const c = companyOf(req); const g = await one(c, req.params.id); if (g.status === 'out' || g.status === 'cancelled') throw new Bad('This entry is closed', 409);
+    desk(req); const c = companyOf(req); const g = await one(c, req.params.id); if (g.status === 'out' || g.status === 'cancelled') throw new Bad('This entry is closed', 409);
     const x = await clean(c, { ...g, ...(req.body as any) });
     await db.query(`update gate_entry set kind=$3, name=$4, phone=$5, from_company=$6, purpose=$7, host_user_id=$8, host_name=$9, people=$10, id_type=$11, id_last4=$12, vehicle_no=$13, carrying=$14, doc_ref=$15, gate=$16 where id=$1 and company_id=$2`,
       [g.id, c, x.kind, x.name, x.phone, x.from_company, x.purpose, x.host, x.host_name, x.people, x.id_type, x.id_last4, x.vehicle, x.carrying, x.doc_ref, x.gate]);
@@ -92,21 +94,21 @@ export function registerVisitors(app: FastifyInstance, db: pg.Pool) {
   }));
   // Arrival of an expected visitor; leaving (by id or pass number); cancel an expected visit.
   app.post('/api/visitors/:id/in', h(async (req) => {
-    mustEdit(req, 'inv'); const c = companyOf(req); const g = await one(c, req.params.id); if (g.status !== 'expected') throw new Bad('Only an expected visitor can be checked in', 409);
+    desk(req); const c = companyOf(req); const g = await one(c, req.params.id); if (g.status !== 'expected') throw new Bad('Only an expected visitor can be checked in', 409);
     const b: any = req.body || {}; const raw = str(b.id_no, 30).toUpperCase().replace(/[^A-Z0-9]/g, '');
     await db.query(`update gate_entry set status = 'in', in_at = now(), id_type = coalesce($3, id_type), id_last4 = coalesce($4, id_last4), vehicle_no = coalesce($5, vehicle_no) where id = $1 and company_id = $2`,
       [g.id, c, IDS.includes(b.id_type) ? b.id_type : null, raw ? raw.slice(-4) : null, str(b.vehicle_no, 20).toUpperCase().replace(/\s+/g, '') || null]);
     await audit(db, req, 'gate_entry', g.id, 'update', { status: 'expected' }, { status: 'in' }); return one(c, g.id);
   }));
   app.post('/api/visitors/out', h(async (req) => {
-    mustEdit(req, 'inv'); const c = companyOf(req); const b: any = req.body || {};
+    desk(req); const c = companyOf(req); const b: any = req.body || {};
     const g = (await db.query(`select id, status from gate_entry where company_id = $1 and (id::text = $2 or upper(pass_no) = upper($2))`, [c, str(b.id ?? b.pass_no, 60)])).rows[0];
     if (!g) throw new Bad('No pass with that number', 404); if (g.status !== 'in') throw new Bad(g.status === 'out' ? 'Already checked out' : 'Not inside', 409);
     await db.query(`update gate_entry set status = 'out', out_at = now(), carrying = coalesce(nullif($3,''), carrying) where id = $1 and company_id = $2`, [g.id, c, str(b.carrying_out, 300)]);
     await audit(db, req, 'gate_entry', g.id, 'update', { status: 'in' }, { status: 'out' }); return one(c, g.id);
   }));
   app.post('/api/visitors/:id/cancel', h(async (req) => {
-    mustEdit(req, 'inv'); const c = companyOf(req); const g = await one(c, req.params.id); if (g.status !== 'expected') throw new Bad('Only an expected visit can be cancelled', 409);
+    desk(req); const c = companyOf(req); const g = await one(c, req.params.id); if (g.status !== 'expected') throw new Bad('Only an expected visit can be cancelled', 409);
     await db.query(`update gate_entry set status = 'cancelled' where id = $1`, [g.id]); await audit(db, req, 'gate_entry', g.id, 'cancel', { status: 'expected' }, { status: 'cancelled' }); return { ok: true };
   }));
 }

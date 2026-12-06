@@ -2,6 +2,8 @@
 import './styles/theme.css';
 import './styles/app.css';
 import './styles/screens.css';
+import './styles/mobile.css';
+import { MobileApp } from './screens/mobile';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Shell, type Ctx, type Me } from './shell/Shell';
@@ -130,6 +132,11 @@ function App() {
   if (me === undefined) return null;
   if ((me as any) === false) return <Login onDone={check} />;
   const signOut = () => fetch('/api/auth/logout', { method: 'POST' }).then(() => setMe(false as any));
+  // The phone app: at #/m, for staff and guard logins always, and on a phone's first screen.
+  const phone = me && (route.screen === 'm' || ['employee', 'guard'].includes(me.role || '') || (route.screen === 'home' && !location.hash && matchMedia('(max-width: 640px)').matches));
+  if (phone && me) return <MobileApp me={me} tab={route.tab} onSignOut={signOut} />;
   return <Shell key={me ? me.email : 'view'} route={route} screens={screens} me={me} onSignOut={signOut} />;
 }
+// Phone app: install as a home-screen app (needs https or localhost).
+if (!snapshot() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

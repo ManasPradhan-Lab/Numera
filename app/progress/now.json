@@ -2,7 +2,7 @@
  "task": "Phase 3: platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T20:10:00Z",
+ "updatedAt": "2026-12-06T20:50:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06",
@@ -33,7 +33,11 @@
    "state": "done"
   },
   {
-   "text": "Mobile app (EDN-02): phone screens for each role inside the web app",
+   "text": "Mobile app (EDN-02): phone screens for each role, installable",
+   "state": "done"
+  },
+  {
+   "text": "Suggestions from the test runs (UX items)",
    "state": "doing"
   }
  ]
