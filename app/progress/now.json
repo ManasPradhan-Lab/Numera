@@ -2,7 +2,7 @@
  "task": "Phase 3: platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T20:05:00Z",
+ "updatedAt": "2026-12-06T20:10:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06",
@@ -29,7 +29,11 @@
    "state": "done"
   },
   {
-   "text": "What-if reports (ACC-23), vendor portal (PUR-07/08), notice assistant (AI-20), close the month (AI-21), loan-ready pack (AI-22) done; AI-23 next",
+   "text": "What-if reports (ACC-23), vendor portal (PUR-07/08), AI-20 to AI-23 (notice assistant, close the month, loan-ready pack, peer benchmarks)",
+   "state": "done"
+  },
+  {
+   "text": "Mobile app (EDN-02): phone screens for each role inside the web app",
    "state": "doing"
   }
  ]

@@ -79,6 +79,7 @@ import { SupplierPortal, VendorScreens } from './screens/vendors';
 import { NoticeAssistant } from './screens/noticeai';
 import { CloseMonth } from './screens/closemonth';
 import { LoanPack } from './screens/loanpack';
+import { Benchmarks } from './screens/benchmarks';
 import { Integrations } from './screens/integrations';
 import { SplitCompany } from './screens/split';
 import { NewCompany } from './screens/newcompany';
@@ -114,6 +115,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   noticeai: c => <NoticeAssistant {...c} />,
   closemonth: c => <CloseMonth {...c} />,
   loanpack: c => <LoanPack {...c} />,
+  benchmarks: c => <Benchmarks {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 
