@@ -148,3 +148,6 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 .al-a{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 .al .note{padding:10px 14px;margin:0}
 .al-i>div:first-child{flex:1;min-width:0}.al-a{flex:none}
+/* PLT-15 global search: results grouped by kind */
+.res-g>small{display:block;padding:6px 10px 2px;color:var(--muted);font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.res button span{display:flex;flex-direction:column;min-width:0}.res button em{font-style:normal;color:var(--muted);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

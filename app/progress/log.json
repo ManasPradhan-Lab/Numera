@@ -328,5 +328,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "Alerts on the bell (PLT-17): count and list of what needs attention, from the compliance calendar, unpaid TDS/TCS, overdue customers, MSME suppliers past 45 days, broken payment promises, reorder, expired and expiring batches, post-dated cheques this week and failed recurring invoices; each opens its screen; \"Later today\" per user. 1 new test: 161 of 161 pass; all 85 screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "Global search (PLT-15): the top-bar search finds screens plus ledgers (name, GSTIN, PAN), items (name, code, HSN), vouchers and invoices (number, bill number, exact amount), orders and challans, and GST notices; grouped results, arrow keys and Enter open the record. 1 new test: 162 of 162 pass; all 85 screens open; demo books tie."
  }
 ]

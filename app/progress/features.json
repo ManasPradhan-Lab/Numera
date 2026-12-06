@@ -2304,7 +2304,24 @@
    "name": "Global search",
    "desc": "Find any master, voucher or report from one search box",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ledger",
+     "item",
+     "voucher",
+     "trade_doc",
+     "gst_notice"
+    ],
+    "api": [
+     "GET /api/search"
+    ],
+    "screen": [
+     "shell"
+    ],
+    "tests": [
+     "search"
+    ]
+   }
   },
   {
    "id": "PLT-16",

@@ -5,6 +5,10 @@ import { MODULES, CODES, hashFor, moduleFeatures, type Item } from '../lib/menu'
 import { Icon } from '../lib/icons';
 import { api, onLive, snapshot } from '../lib/api';
 import { send } from '../lib/ui';
+import { openLedger } from '../screens/ledgerreport';
+import { openVoucher } from '../screens/voucher';
+import { openInvoicePrint } from '../screens/invoice';
+import { openDoc } from '../screens/orders';
 
 export type Company = { id: string; name: string; fy: string; state: string; constitution: string; books_from: string };
 export type Ctx = { tab?: string; company?: Company; toast: (t: string) => void; go: (code: string) => void };
@@ -59,7 +63,24 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     return () => { clearInterval(t); off(); removeEventListener('keydown', key); };
   }, []);
 
-  const hits = q.trim() ? Object.values(CODES).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || c.title.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
+  const menuHits = q.trim() ? Object.values(CODES).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || c.title.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
+  // PLT-15: records from the books as well as screens, after a short pause in typing.
+  const [found, setFound] = useState<any>(null); const sTimer = useRef<number>(0);
+  useEffect(() => { clearTimeout(sTimer.current); const t = q.trim(); if (!me || t.length < 2 || CODES[t.toUpperCase()]) { setFound(null); return; }
+    sTimer.current = window.setTimeout(() => api('/api/search?q=' + encodeURIComponent(t)).then(r => setFound(r.q === t ? r : null)).catch(() => setFound(null)), 220); }, [q, me]);
+  const f2 = (n: number) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const KIND: Record<string, string> = { quotation: 'Quotation', sales_order: 'Sales order', delivery_challan: 'Delivery challan', purchase_order: 'Purchase order', goods_receipt: 'Goods receipt', rejection_in: 'Rejection in', rejection_out: 'Rejection out' };
+  type Hit = { key: string; code: string; title: string; sub?: string; group: string; run: () => void };
+  const hits: Hit[] = [
+    ...menuHits.map(c => ({ key: 'm' + c.code, code: c.code, title: c.title, group: 'Screens', run: () => go(c.code) })),
+    ...(found?.ledgers || []).map((l: any) => ({ key: 'l' + l.id, code: 'LR01', title: l.name, sub: [l.grp, l.gstin || l.pan].filter(Boolean).join(' · '), group: 'Ledgers', run: () => openLedger(l.id, go) })),
+    ...(found?.items || []).map((i: any) => ({ key: 'i' + i.id, code: 'IT01', title: i.name, sub: [i.code, i.hsn ? (i.is_service ? 'SAC ' : 'HSN ') + i.hsn : ''].filter(Boolean).join(' · '), group: 'Items', run: () => go('IT01') })),
+    ...(found?.vouchers || []).map((v: any) => ({ key: 'v' + v.id, code: v.number, title: v.party || v.vtype, sub: `${v.vtype} · ${v.date.split('-').reverse().join('-')} · ₹${f2(v.total)}${v.ref_no ? ' · ' + v.ref_no : ''}${v.status === 'cancelled' ? ' · cancelled' : ''}`, group: 'Vouchers and invoices',
+      run: () => v.has_doc ? openInvoicePrint(v.id, go) : openVoucher(v.id, v.base_type, go) })),
+    ...(found?.docs || []).map((d: any) => ({ key: 'd' + d.id, code: d.number, title: d.party || '', sub: `${KIND[d.kind] || d.kind} · ${d.date.split('-').reverse().join('-')} · ${d.status}`, group: 'Orders and challans', run: () => openDoc(d.id, go) })),
+    ...(found?.notices || []).map((n: any) => ({ key: 'n' + n.id, code: n.form, title: n.subject, sub: n.ref_no, group: 'GST notices', run: () => go('NT01') })),
+  ];
+  const pick = (x?: Hit) => { if (!x) return; setQ(''); setFound(null); qRef.current?.blur(); x.run(); };
   const openDd = (m: string, el: HTMLElement) => { const g = MODULES.find(x => x.name === m)!; if (!g.groups.length) { setDd(null); return; } const r = el.getBoundingClientRect(); setDd({ m, left: Math.min(r.left, innerWidth - 250), top: r.bottom }); };
   const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{it.title}<code>{it.code}</code></button>;
   const y = company ? +company.fy.slice(3, 7) : 0;
@@ -80,10 +101,12 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
           onChange={e => { setQ(e.target.value); setK(0); }}
           onKeyDown={e => {
             if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) { e.preventDefault(); setK((k + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length); }
-            else if (e.key === 'Enter' && q.trim()) { const v = q.trim().toUpperCase(); go(CODES[v] ? v : (hits[k]?.code || v)); }
+            else if (e.key === 'Enter' && q.trim()) { const v = q.trim().toUpperCase(); if (CODES[v]) { setQ(''); go(v); } else if (hits[k]) pick(hits[k]); else go(v); }
             else if (e.key === 'Escape') { setQ(''); (e.target as HTMLInputElement).blur(); }
           }} /><kbd>Ctrl K</kbd>
-        <div className={'res' + (q.trim() ? ' o' : '')}>{hits.length ? hits.map((h, n) => <button key={h.code} className={n === k ? 'k' : ''} onClick={() => go(h.code)}><code>{h.code}</code>{h.title}</button>) : <button disabled>No matching screen</button>}</div>
+        <div className={'res' + (q.trim() ? ' o' : '')}>{hits.length ? hits.map((h, n) => <div key={h.key} className="res-g">{(n === 0 || hits[n - 1].group !== h.group) && <small>{h.group}</small>}
+          <button className={n === k ? 'k' : ''} onMouseDown={e => e.preventDefault()} onClick={() => pick(h)}><code>{h.code}</code><span>{h.title}{h.sub && <em>{h.sub}</em>}</span></button></div>)
+          : <button disabled>{q.trim().length < 2 ? 'Type a little more' : 'Nothing found'}</button>}</div>
       </div>
       <div className="ic"><button className="ib h" title="Help (F1)"><Icon k="help" /></button><button className="ib" title="Alerts" aria-expanded={alOpen} onClick={() => setAlOpen(!alOpen)}><Icon k="bell" />{al?.count ? <b className="ib-n">{al.count > 99 ? '99+' : al.count}</b> : null}</button>
         {alOpen && <div className="al" role="dialog" aria-label="Alerts"><div className="al-h"><b>Alerts</b><span>{al?.count ? `${al.count} need${al.count === 1 ? 's' : ''} attention` : 'Nothing needs attention'}</span></div>
