@@ -6,7 +6,7 @@ import { plain } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
-const BLANK = { name: '', code: '', is_service: false, hsn: '', uqc: 'NOS', group_id: '', sale_rate: '', purchase_rate: '', reorder_level: '', reorder_qty: '', supplier_id: '', valuation_method: 'weighted_average',
+const BLANK = { name: '', code: '', is_service: false, hsn: '', uqc: 'NOS', group_id: '', sale_rate: '', purchase_rate: '', reorder_level: '', reorder_qty: '', supplier_id: '', warranty_months: '', valuation_method: 'weighted_average',
   batches_on: false, serials_on: false, gst_rate: '', cess_rate: '', gst_from: '', barcode: '', units: [] as { uqc: string; factor: string }[], taxes: [] as any[] };
 
 export function Items({ toast }: Ctx) {
@@ -23,7 +23,7 @@ export function Items({ toast }: Ctx) {
     if (!id) { setEdit({ ...BLANK, units: [] }); return; }
     const it = await send('GET', '/api/items/' + id);
     const cur = it.taxes.filter((t: any) => t.valid_from <= today()).pop();
-    setEdit({ ...BLANK, ...it, code: it.code || '', hsn: it.hsn || '', group_id: it.group_id || '', sale_rate: it.sale_rate ?? '', purchase_rate: it.purchase_rate ?? '', reorder_level: it.reorder_level ?? '', reorder_qty: it.reorder_qty ?? '', supplier_id: it.supplier_id || '',
+    setEdit({ ...BLANK, ...it, code: it.code || '', hsn: it.hsn || '', group_id: it.group_id || '', sale_rate: it.sale_rate ?? '', purchase_rate: it.purchase_rate ?? '', reorder_level: it.reorder_level ?? '', reorder_qty: it.reorder_qty ?? '', supplier_id: it.supplier_id || '', warranty_months: it.warranty_months ?? '',
       gst_rate: cur ? String(cur.gst_rate) : '', cess_rate: cur?.cess_rate ? String(cur.cess_rate) : '', gst_from: '', barcode: it.units.find((u: any) => u.factor === 1)?.barcode || '',
       units: it.units.filter((u: any) => u.uqc !== it.uqc).map((u: any) => ({ uqc: u.uqc, factor: String(u.factor) })), _gst: cur ? String(cur.gst_rate) : '' });
   };
@@ -90,6 +90,7 @@ export function Items({ toast }: Ctx) {
             <Field label="Barcode"><input value={edit.barcode} onChange={set('barcode')} maxLength={40} /></Field>
             <label className="chkl fl"><input type="checkbox" checked={edit.batches_on} onChange={set('batches_on')} />Batches and expiry</label>
             <label className="chkl fl"><input type="checkbox" checked={edit.serials_on} onChange={set('serials_on')} />Serial numbers</label>
+            {edit.serials_on && <Field label="Warranty (months)"><input inputMode="numeric" value={edit.warranty_months} onChange={set('warranty_months')} /></Field>}
           </>}
         </div>
         <div className="fbar"><button className="btn p" onClick={save}>Save</button><button className="btn" onClick={() => setEdit(null)}>Close</button></div>

@@ -15,7 +15,7 @@ export const MODULES: Module[] = [
   { name: 'Purchase', groups: [
     { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn')] },
     { name: 'Masters', items: [i('VE01', 'Vendors')] }] },
-  { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('EX02', 'Expiry', 'expiry'), i('BOM1', 'Bill of Materials')] }] },
+  { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('EX02', 'Expiry', 'expiry'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels'), i('BOM1', 'Bill of Materials')] }] },
   { name: 'Banking', groups: [{ name: 'Bank', items: [i('BR01', 'Bank Reconciliation', 'bankreco'), i('BS01', 'Import Statement', 'bankimport'), i('CH01', 'Cheque Register', 'cheques'), i('PD01', 'Post-dated Cheques', 'postdated'), i('CQ01', 'Cheque Printing', 'chequeprint')] }] },
   { name: 'GST', groups: [
     { name: 'Returns', items: [i('G101', 'GSTR-1'), i('G3B1', 'GSTR-3B'), i('G2B1', 'GSTR-2B Match')] },

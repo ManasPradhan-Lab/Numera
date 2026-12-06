@@ -157,7 +157,7 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
         // Goods already went out on a challan or came in on a GRN: no second stock movement.
         const src = b.lines[l.line_no - 1] || {};
         if (l.godown && !['delivery_challan', 'goods_receipt'].includes(ln?.doc.kind)) await moveStock(cl, { company_id: c, voucher_id: v.id, line_no: l.line_no, item_id: l.item.id, godown_id: l.godown, date: b.date,
-          qty: kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'sales' ? null : l.taxable, kind: kind === 'sales' ? 'sale' : 'purchase', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date });
+          qty: kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'sales' ? null : l.taxable, kind: kind === 'sales' ? 'sale' : 'purchase', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date, serials: src.serials });
       }
       for (const g of new Set([...oldGrn, ...links.filter((k: any) => k?.doc.kind === 'goods_receipt').map((k: any) => k.doc.id as string)])) await revalueReceipt(cl, g);
       // Stock may not go below nil (unless the company allows it), from the earlier of the old and new dates.

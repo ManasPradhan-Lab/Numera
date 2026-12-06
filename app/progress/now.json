@@ -1,11 +1,11 @@
 {
- "task": "Stage 2: Batches, serial numbers, barcode",
+ "task": "Stage 2: Stock journal and landed cost",
  "stage": "S2",
- "startedAt": "2026-12-06T10:00:00Z",
- "updatedAt": "2026-12-06T10:40:00Z",
+ "startedAt": "2026-12-06T06:40:57Z",
+ "updatedAt": "2026-12-06T06:40:57Z",
  "steps": [
   {
-   "text": "Batches and expiry, FEFO, expiry report (INV-04)",
+   "text": "Serial numbers with warranty lookup (INV-05), barcode scan and labels (INV-06)",
    "state": "done"
   },
   {
@@ -13,7 +13,11 @@
    "state": "doing"
   },
   {
-   "text": "Next: serial numbers (INV-05), barcode scanning (INV-06)",
+   "text": "Next: stock journal for conversion and consumption (INV-12)",
+   "state": "todo"
+  },
+  {
+   "text": "Next: landed cost on purchases (PUR-04)",
    "state": "todo"
   }
  ]

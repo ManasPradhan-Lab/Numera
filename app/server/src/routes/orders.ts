@@ -186,7 +186,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
         if (l.godown && (kind === 'delivery_challan' || kind === 'goods_receipt'))
           { const src = raw[i] || {}; await moveStock(cl, { company_id: c, trade_doc_id: d.id, line_no: l.line_no, item_id: l.item.id, godown_id: l.godown, date: b.date,
             qty: kind === 'delivery_challan' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'goods_receipt' ? l.taxable : null,
-            kind: kind === 'delivery_challan' ? 'challan_out' : 'goods_receipt', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date }); }
+            kind: kind === 'delivery_challan' ? 'challan_out' : 'goods_receipt', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date, serials: src.serials }); }
       }
       if (kind === 'delivery_challan') await checkNegative(cl, c, r.lines.filter((l: any) => l.godown).map((l: any) => ({ item_id: l.item.id, godown_id: l.godown })), b.date);
       await audit(cl, req, 'trade_doc', d.id, 'insert', null, { kind, number, total: r.totals.total, approval });

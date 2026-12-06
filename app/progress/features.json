@@ -956,7 +956,26 @@
    "name": "Serial numbers",
    "desc": "Track each unit by serial or IMEI",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "serial",
+     "serial_move"
+    ],
+    "api": [
+     "GET /api/serials",
+     "GET /api/serials/in-stock",
+     "POST /api/invoices"
+    ],
+    "screen": [
+     "serials",
+     "salesinvoice",
+     "purchasebill",
+     "salesreturn"
+    ],
+    "tests": [
+     "inv.serial"
+    ]
+   }
   },
   {
    "id": "INV-06",
@@ -964,7 +983,22 @@
    "name": "Barcode",
    "desc": "Print and scan barcodes",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "item_unit"
+    ],
+    "api": [
+     "GET /api/scan/:code"
+    ],
+    "screen": [
+     "barcodelabels",
+     "salesinvoice",
+     "purchasebill"
+    ],
+    "tests": [
+     "inv.barcode"
+    ]
+   }
   },
   {
    "id": "INV-07",

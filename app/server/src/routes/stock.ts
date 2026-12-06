@@ -1,7 +1,7 @@
 // Stock: opening stock by godown, stock summary, item stock ledger, and valuation (weighted average or FIFO) used by the P&L and balance sheet.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { moveStock, ensureBatch, batchStock } from '../lib/stockmove.ts';
+import { moveStock, ensureBatch, batchStock, serialsInStock } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, h } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -89,7 +89,7 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     const full = (await db.query('select id, name, batches_on from item where id = $1', [it.id])).rows[0];
     const bid = full.batches_on ? await ensureBatch(db, c, full, b.batch_no, b.mfg_date, b.expiry_date) : null;
     await db.query(`delete from stock_move where item_id = $1 and godown_id = $2 and kind = 'opening' and batch_id is not distinct from $3`, [it.id, g.id, bid]);
-    if (qty) await moveStock(db, { company_id: c, item_id: it.id, godown_id: g.id, date: co.d, qty: r3(qty), value: r2(qty * rate), kind: 'opening', batch_id: bid });
+    if (qty) await moveStock(db, { company_id: c, item_id: it.id, godown_id: g.id, date: co.d, qty: r3(qty), value: r2(qty * rate), kind: 'opening', batch_id: bid, serials: b.serials });
     // As in the books: the Stock-in-Hand opening balance follows the items' opening stock.
     const tot = +(await db.query(`select coalesce(sum(value),0) v from stock_move where company_id = $1 and kind = 'opening'`, [c])).rows[0].v;
     const sl = (await db.query(`select id from ledger where company_id = $1 and system_code = 'stock'`, [c])).rows[0]?.id;
@@ -150,8 +150,8 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
         [c, number, b.date, from.id, to.id, JSON.stringify(lines), String(b.narration || '').slice(0, 300) || null, req.user.id])).rows[0];
       for (const l of lines) {
         // Out of one godown (by batch for batch items), into the other in the same batches.
-        const used = await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: from.id, date: b.date, qty: -r3(l.qty * l.factor), value: null, kind: 'transfer', batch_no: raw[l.line_no - 1]?.batch_no });
-        for (const u of used.length ? used : [{ batch_id: null, qty: r3(l.qty * l.factor) }]) await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: to.id, date: b.date, qty: u.qty, value: null, kind: 'transfer', batch_id: u.batch_id });
+        const used = await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: from.id, date: b.date, qty: -r3(l.qty * l.factor), value: null, kind: 'transfer', batch_no: raw[l.line_no - 1]?.batch_no, serials: raw[l.line_no - 1]?.serials });
+        for (const u of used.length ? used : [{ batch_id: null, qty: r3(l.qty * l.factor) }]) await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: to.id, date: b.date, qty: u.qty, value: null, kind: 'transfer', batch_id: u.batch_id, serials: used.length <= 1 ? raw[l.line_no - 1]?.serials : undefined });
       }
       await checkNegative(cl, c, lines.map(l => ({ item_id: l.item_id, godown_id: from.id })), b.date);
       await audit(cl, req, 'stock_doc', d.id, 'insert', null, { number, from: from.name, to: to.name, lines: lines.length });
@@ -225,7 +225,7 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
       // Shortages go out; excess comes in at the item's current rate so the valuation is not disturbed.
       for (const l of lines.filter(x => x.diff !== 0))
         await moveStock(cl, { company_id: c, stock_doc_id: d.id, line_no: l.line_no, item_id: l.item_id, godown_id: g.id, date: b.date, qty: l.diff, value: l.diff > 0 && l.rate ? l.value : null, kind: 'adjust',
-          batch_no: raw[l.line_no - 1]?.batch_no, expiry_date: raw[l.line_no - 1]?.expiry_date });
+          batch_no: raw[l.line_no - 1]?.batch_no, expiry_date: raw[l.line_no - 1]?.expiry_date, serials: raw[l.line_no - 1]?.serials });
       await checkNegative(cl, c, lines.filter(x => x.diff < 0).map(x => ({ item_id: x.item_id, godown_id: g.id })), b.date);
       await audit(cl, req, 'stock_doc', d.id, 'insert', null, { number, godown: g.name, shortage: r2(lines.filter(x => x.diff < 0).reduce((a, x) => a + x.value, 0)), excess: r2(lines.filter(x => x.diff > 0).reduce((a, x) => a + x.value, 0)) });
       await cl.query('commit');
@@ -269,5 +269,27 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     const itemOf = new Map(ids.map((x: any) => [x.id, x.item_id]));
     for (const r of rows) r.value = r2(r.qty * (val.get(itemOf.get(r.id)) ?? 0));
     return { date: d, days, rows, expired: rows.filter((r: any) => r.days_left < 0).length, value: r2(rows.reduce((a: number, r: any) => a + r.value, 0)) };
+  }));
+
+  // INV-05 Serial numbers: what is in stock (for picking on a sale), and the history of a serial with its warranty.
+  app.get('/api/serials/in-stock', h(async (req) => {
+    const c = companyOf(req); const it = (await db.query('select id from item where id = $1 and company_id = $2', [req.query?.item_id, c])).rows[0]; if (!it) throw new Bad('Choose an item');
+    return (await serialsInStock(db, it.id, req.query?.godown || null)).map((x: any) => x.serial_no).sort();
+  }));
+  app.get('/api/serials', h(async (req) => {
+    const c = companyOf(req); const q = String(req.query?.q || '').trim().toUpperCase(); if (q.length < 2) throw new Bad('Type at least 2 characters of the serial number');
+    const ss = (await db.query(`select s.id, s.serial_no, i.name item, i.warranty_months from serial s join item i on i.id = s.item_id where s.company_id = $1 and s.serial_no like $2 order by s.serial_no limit 50`, [c, '%' + q + '%'])).rows;
+    for (const s of ss) {
+      s.moves = (await db.query(`select to_char(m.date,'YYYY-MM-DD') date, m.kind, m.qty::float qty, g.name godown, coalesce(v.number, td.number, sd.number) number, coalesce(p.name, tp.name) party, v.id voucher_id,
+          (m.voucher_id is null or v.status = 'posted') live
+        from serial_move sm join stock_move m on m.id = sm.stock_move_id join godown g on g.id = m.godown_id left join voucher v on v.id = m.voucher_id left join ledger p on p.id = v.party_ledger_id
+          left join trade_doc td on td.id = m.trade_doc_id left join ledger tp on tp.id = td.party_ledger_id left join stock_doc sd on sd.id = m.stock_doc_id
+        where sm.serial_id = $1 order by m.date, m.created_at`, [s.id])).rows.filter((m: any) => m.live);
+      const net = s.moves.reduce((a: number, m: any) => a + Math.sign(m.qty), 0);
+      const lastOut = [...s.moves].reverse().find((m: any) => ['sale', 'challan_out'].includes(m.kind));
+      s.status = net > 0 ? 'In stock at ' + s.moves[s.moves.length - 1].godown : lastOut ? 'Sold to ' + (lastOut.party || '') : 'Not in stock';
+      if (lastOut && net <= 0 && s.warranty_months) { const d = new Date(lastOut.date); d.setMonth(d.getMonth() + s.warranty_months); d.setDate(d.getDate() - 1); s.warranty_to = d.toISOString().slice(0, 10); }
+    }
+    return ss;
   }));
 }

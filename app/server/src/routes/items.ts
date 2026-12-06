@@ -39,12 +39,23 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
   // ---------- items ----------
   app.get('/api/items', h(async (req) => {
     const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : new Date().toLocaleDateString('en-CA');
-    return (await db.query(`select i.id, i.code, i.name, i.is_service, i.uqc, i.hsn, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty, i.supplier_id,
+    return (await db.query(`select i.id, i.code, i.name, i.is_service, i.uqc, i.hsn, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty, i.supplier_id, i.warranty_months,
         i.valuation_method, i.batches_on, i.serials_on, i.is_active, i.group_id, g.name group_name,
         (select gst_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) gst_rate,
         (select cess_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) cess_rate,
         coalesce((select json_agg(json_build_object('uqc', u.uqc, 'factor', u.factor::float, 'barcode', u.barcode) order by u.factor) from item_unit u where u.item_id = i.id), '[]') units
       from item i left join item_group g on g.id = i.group_id where i.company_id = $1 order by i.name`, [c, d])).rows;
+  }));
+  /** INV-06: a scanned code: an item's barcode (any unit), its code, or a serial number in stock. */
+  app.get('/api/scan/:code', h(async (req) => {
+    const c = companyOf(req); const code = String(req.params.code || '').trim(); if (!code) throw new Bad('Nothing scanned');
+    const u = (await db.query(`select i.id item_id, i.name, u.uqc from item_unit u join item i on i.id = u.item_id where i.company_id = $1 and u.barcode = $2 and i.is_active limit 1`, [c, code])).rows[0];
+    if (u) return { ...u, by: 'barcode' };
+    const byCode = (await db.query(`select id item_id, name, uqc from item where company_id = $1 and lower(code) = lower($2) and is_active limit 1`, [c, code])).rows[0];
+    if (byCode) return { ...byCode, by: 'code' };
+    const s = (await db.query(`select i.id item_id, i.name, i.uqc, s.serial_no from serial s join item i on i.id = s.item_id where s.company_id = $1 and s.serial_no = upper($2) limit 1`, [c, code])).rows[0];
+    if (s) return { ...s, by: 'serial' };
+    throw new Bad(`No item or serial number matches ${code}`, 404);
   }));
   app.get('/api/items/:id', h(async (req) => {
     const c = companyOf(req);
@@ -72,7 +83,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
     if (group_id && !(await db.query('select 1 from item_group where id = $1 and company_id = $2', [group_id, c])).rowCount) throw new Bad('Choose an item group of this company');
     const vm = ['fifo', 'weighted_average', 'last_purchase', 'standard'].includes(b?.valuation_method) ? b.valuation_method : 'weighted_average';
     return { name, code: str(b?.code, 40) || null, is_service, hsn, uqc, group_id, valuation_method: vm,
-      sale_rate: numOrNull(b?.sale_rate, 'Sale rate'), purchase_rate: numOrNull(b?.purchase_rate, 'Purchase rate'), reorder_level: numOrNull(b?.reorder_level, 'Reorder level'), reorder_qty: numOrNull(b?.reorder_qty, 'Reorder quantity'),
+      sale_rate: numOrNull(b?.sale_rate, 'Sale rate'), purchase_rate: numOrNull(b?.purchase_rate, 'Purchase rate'), reorder_level: numOrNull(b?.reorder_level, 'Reorder level'), reorder_qty: numOrNull(b?.reorder_qty, 'Reorder quantity'), warranty_months: b?.warranty_months === '' || b?.warranty_months == null ? null : Math.max(0, Math.min(240, Math.round(+b.warranty_months) || 0)),
       supplier_id: b?.supplier_id ? await supplierOf(c, b.supplier_id) : null,
       batches_on: !is_service && !!b?.batches_on, serials_on: !is_service && !!b?.serials_on, is_active: b?.is_active !== false };
   };

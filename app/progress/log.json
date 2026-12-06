@@ -188,5 +188,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Batches and expiry (INV-04): batch number (and expiry) required when a batch item comes in; going out takes the chosen batch or earliest expiry first, never an expired batch; returns go back to the original batches, transfers keep them; batch printed on the invoice; Expiry report (EX02). All stock movements now go through one routine. 2 new tests: 89 of 89 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Serial numbers (INV-05) and barcodes (INV-06): one serial per unit coming in, only serials in stock can go out, returns only for serials on the original bill; Serial Numbers lookup (SN01) shows every movement, who bought it and the warranty end date. Scanning a barcode, item code or serial adds the line on bills, orders and challans; Barcode Labels (BL01) prints Code 128 labels. 2 new tests: 93 of 93 pass."
  }
 ]

@@ -19,7 +19,7 @@ export const openDoc = (id: string, go: Ctx['go']) => { sessionStorage.setItem(V
 const stateCls = (s: string) => s === 'Completed' ? 'ok' : s === 'Cancelled' ? 'bad' : s === 'Awaiting approval' || s === 'Short closed' ? 'warn' : 'info';
 
 export type PL = { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string; from_doc_id?: string; from_line_no?: number; from?: string; left?: number;
-  manual?: boolean; source?: string; batch_no?: string; expiry_date?: string; mfg_date?: string; scheme_id?: string; description?: string; offer?: { qty: number; uqc: string; scheme: string; scheme_id: string } };
+  manual?: boolean; source?: string; batch_no?: string; expiry_date?: string; mfg_date?: string; serials?: string; scheme_id?: string; description?: string; offer?: { qty: number; uqc: string; scheme: string; scheme_id: string } };
 export const blankLine = (): PL => ({ item: '', qty: '', uqc: '', rate: '', disc: '', godown: '' });
 
 /** Fill rates from the party's price list (unless typed by hand) and show scheme offers under each line. */
@@ -53,6 +53,31 @@ export function BatchFields({ l, it, inward, godown, set }: { l: PL; it: any; in
   return <div className="row bw"><select className="in" value={l.batch_no || ''} onChange={e => set({ batch_no: e.target.value })} aria-label="Batch">
     <option value="">Earliest expiry first</option>{bs?.map(b => <option key={b.id} value={b.batch_no}>{b.batch_no} · {b.qty} left{b.expiry_date ? ' · exp ' + ddmmyyyy(b.expiry_date) : ''}</option>)}</select></div>;
 }
+/** Serial numbers of a serial-kept item: typed or scanned coming in; ticked from what is in stock going out. */
+export function SerialFields({ l, it, inward, godown, set }: { l: PL; it: any; inward: boolean; godown?: string; set: (p: Partial<PL>) => void }) {
+  const { data: have } = useLoad<string[]>(it?.serials_on && !inward ? `/api/serials/in-stock?item_id=${it.id}${godown ? '&godown=' + godown : ''}` : null);
+  if (!it?.serials_on) return null;
+  const list = (l.serials || '').split(/[\n,;]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+  const need = Math.round(Number(l.qty) || 0);
+  const tag = <small className={list.length === need ? 'ok-t' : ''}>{list.length} of {need} serial numbers</small>;
+  if (inward) return <div><textarea className="in" rows={2} placeholder="Serial numbers, one per line or comma-separated" value={l.serials || ''} onChange={e => set({ serials: e.target.value })} aria-label="Serial numbers" />{tag}</div>;
+  const toggle = (s: string) => { const n = list.includes(s) ? list.filter(x => x !== s) : [...list, s]; set({ serials: n.join(', '), qty: String(n.length) }); };
+  return <div className="chips">{have?.map(s => <label key={s} className="chkl"><input type="checkbox" checked={list.includes(s)} onChange={() => toggle(s)} />{s}</label>)}{!have?.length && <small>None in stock</small>}{tag}</div>;
+}
+
+/** Scan a barcode, item code or serial number: adds the item (or one more of it). */
+export function ScanBox({ onItem }: { onItem: (r: { name: string; uqc: string; serial_no?: string }) => void }) {
+  const [v, setV] = useState(''); const [msg, setMsg] = useState('');
+  const go = async () => { const code = v.trim(); if (!code) return; try { const r = await send('GET', '/api/scan/' + encodeURIComponent(code)); onItem(r); setMsg(r.name + (r.serial_no ? ' · ' + r.serial_no : '')); } catch (e: any) { setMsg(e.message); } setV(''); };
+  return <label className="fld scan"><span>Scan</span><input className="in" value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} placeholder="Barcode, item code or serial" aria-label="Scan barcode" />{msg && <small>{msg}</small>}</label>;
+}
+/** Add a scanned item to the lines: one more on its line, or a new line; a serial goes with it. */
+export const addScanned = (setLines: (f: (ls: PL[]) => PL[]) => void) => (r: { name: string; uqc: string; serial_no?: string }) => setLines(ls => {
+  const i = ls.findIndex(l => l.item === r.name && !l.from_doc_id && !l.scheme_id);
+  const add = (l: PL): PL => r.serial_no ? { ...l, serials: [l.serials, r.serial_no].filter(Boolean).join(', '), qty: String((Number(l.qty) || 0) + 1) } : { ...l, qty: String((Number(l.qty) || 0) + 1) };
+  if (i >= 0) return ls.map((l, k) => k === i ? add(l) : l);
+  const n = ls.filter(l => l.item); return [...n, add({ ...blankLine(), item: r.name, uqc: r.uqc, qty: '0' }), blankLine()];
+});
 /** The free-goods line a scheme gives. */
 export const freeLine = (l: PL): PL => ({ ...blankLine(), item: l.item, qty: String(l.offer!.qty), uqc: l.offer!.uqc, rate: '0', manual: true, scheme_id: l.offer!.scheme_id, description: 'Free: ' + l.offer!.scheme });
 
@@ -92,7 +117,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
   const pullFor = kind === 'quotation' || kind === 'purchase_order' ? null : kind;
   usePricing(K.side, P?.id, h.date, lines, setLines, itemBy);
   const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no || undefined, due_date: h.due || undefined, narration: h.narration, terms: h.terms, allow_over_limit: h.over, allow_below_list: h.below,
-    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined,
+    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined, serials: l.serials || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })) });
   const tm = useRef<number>(0);
   useEffect(() => { clearTimeout(tm.current); const b = body();
@@ -127,12 +152,14 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
           </div></div>
         {pullFor && <PullPanel target={pullFor} partyId={P?.id} lines={lines} setLines={setLines} />}
         <div className="cd"><h2>Items</h2>
+          {(kind === 'delivery_challan' || kind === 'goods_receipt') && <div className="fg"><ScanBox onItem={addScanned(setLines)} /></div>}
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length && x.item.id === it?.id);
               return <tr key={i}><td>{i + 1}</td>
                 <td className="lg"><input className="in" list="nm-doc-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id} aria-label={`Item, line ${i + 1}`} />
                   <PriceNote l={l} lines={lines} setLines={setLines} />
-                  {(kind === 'delivery_challan' || kind === 'goods_receipt') && <BatchFields l={l} it={it} inward={kind === 'goods_receipt'} godown={l.godown || undefined} set={p => setLine(i, p)} />}
+                  {(kind === 'delivery_challan' || kind === 'goods_receipt') && <><BatchFields l={l} it={it} inward={kind === 'goods_receipt'} godown={l.godown || undefined} set={p => setLine(i, p)} />
+                    <SerialFields l={l} it={it} inward={kind === 'goods_receipt'} godown={l.godown || undefined} set={p => setLine(i, p)} /></>}
                   <small>{l.from ? `From ${l.from}${l.left != null ? ' · ' + l.left + ' pending' : ''}` : it ? `${it.hsn ? 'HSN ' + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
                   {it && !it.is_service && godowns && godowns.length > 1 && (kind === 'delivery_challan' || kind === 'goods_receipt') && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label={`Quantity, line ${i + 1}`} /></td>

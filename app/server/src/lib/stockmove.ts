@@ -13,7 +13,43 @@ export type Move = {
   company_id: string; voucher_id?: string | null; trade_doc_id?: string | null; stock_doc_id?: string | null; line_no?: number | null;
   item_id: string; godown_id: string; date: string; qty: number; value?: number | null; kind: string;
   batch_id?: string | null; batch_no?: string | null; mfg_date?: string | null; expiry_date?: string | null;
+  serials?: string[] | string | null;
 };
+
+/** Serial numbers as typed: one per line or comma-separated, trimmed, upper-case, no repeats. */
+export const serialList = (v: unknown): string[] => {
+  const raw = Array.isArray(v) ? v : String(v ?? '').split(/[\n,;]+/);
+  return [...new Set(raw.map(x => String(x).trim().toUpperCase().slice(0, 60)).filter(Boolean))];
+};
+
+/** Where a serial is now: the godown it last came into, if its live movements add up to one unit in stock. */
+export async function serialsInStock(db: Db, itemId: string, godownId: string | null) {
+  return (await db.query(`select s.id, s.serial_no, (array_agg(m.godown_id order by m.date desc, m.created_at desc))[1] godown_id
+    from serial s join serial_move sm on sm.serial_id = s.id join stock_move m on m.id = sm.stock_move_id
+    where s.item_id = $1 and ${LIVE} group by s.id having sum(sign(m.qty)) > 0`, [itemId])).rows.filter((r: any) => !godownId || r.godown_id === godownId);
+}
+
+/** Check and attach serials to a movement of a serial-kept item: count must match; coming in must not already be in stock, going out must be here. */
+async function attachSerials(db: Db, it: any, m: Move, moveIds: string[]) {
+  const list = serialList(m.serials);
+  const units = Math.abs(m.qty);
+  if (Math.abs(units - Math.round(units)) > 0.0005) throw new Bad(`${it.name} has serial numbers: the quantity must be whole units`);
+  if (list.length !== Math.round(units)) throw new Bad(`${it.name}: give ${Math.round(units)} serial number${Math.round(units) === 1 ? '' : 's'} (${list.length} given)`);
+  const here = await serialsInStock(db, it.id, null);
+  const ids: string[] = [];
+  for (const no of list) {
+    const cur = here.find((x: any) => x.serial_no === no);
+    if (m.qty > 0) {
+      if (cur) throw new Bad(`${it.name} serial ${no} is already in stock`);
+      ids.push((await db.query(`insert into serial (company_id, item_id, serial_no) values ($1,$2,$3) on conflict (item_id, serial_no) do update set serial_no = excluded.serial_no returning id`, [m.company_id, it.id, no])).rows[0].id);
+    } else {
+      if (!cur || cur.godown_id !== m.godown_id) throw new Bad(`${it.name} serial ${no} is not in stock ${cur ? 'in this godown' : ''}`.trim());
+      ids.push(cur.id);
+    }
+  }
+  for (const sid of ids) await db.query('insert into serial_move (stock_move_id, serial_id) values ($1,$2)', [moveIds[0], sid]);
+  return list;
+}
 
 /** Find or create a batch of an item. The same number keeps its dates; different dates for it are refused. */
 export async function ensureBatch(db: Db, c: string, item: { id: string; name: string }, no: string, mfg?: string | null, exp?: string | null) {
@@ -40,14 +76,15 @@ export async function batchStock(db: Db, itemId: string, godownId: string | null
 
 /** Write a movement (splitting an outward one across batches when needed). Returns the batches used. */
 export async function moveStock(db: Db, m: Move) {
-  const it = (await db.query('select id, name, batches_on from item where id = $1', [m.item_id])).rows[0];
-  const ins = (x: Move, batch: string | null, qty: number, value: number | null) => db.query(
-    `insert into stock_move (company_id, voucher_id, trade_doc_id, stock_doc_id, line_no, item_id, godown_id, date, qty, value, kind, batch_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-    [x.company_id, x.voucher_id ?? null, x.trade_doc_id ?? null, x.stock_doc_id ?? null, x.line_no ?? null, x.item_id, x.godown_id, x.date, qty, value, x.kind, batch]);
-  if (!it?.batches_on) { await ins(m, null, m.qty, m.value ?? null); return []; }
+  const it = (await db.query('select id, name, batches_on, serials_on from item where id = $1', [m.item_id])).rows[0];
+  const ids: string[] = [];
+  const ins = async (x: Move, batch: string | null, qty: number, value: number | null) => { ids.push((await db.query(
+    `insert into stock_move (company_id, voucher_id, trade_doc_id, stock_doc_id, line_no, item_id, godown_id, date, qty, value, kind, batch_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id`,
+    [x.company_id, x.voucher_id ?? null, x.trade_doc_id ?? null, x.stock_doc_id ?? null, x.line_no ?? null, x.item_id, x.godown_id, x.date, qty, value, x.kind, batch])).rows[0].id); };
+  if (!it?.batches_on) { await ins(m, null, m.qty, m.value ?? null); if (it?.serials_on) await attachSerials(db, it, m, ids); return []; }
   if (m.qty > 0) {
     const bid = m.batch_id || await ensureBatch(db, m.company_id, it, m.batch_no || '', m.mfg_date, m.expiry_date);
-    await ins(m, bid, m.qty, m.value ?? null); return [{ batch_id: bid, qty: m.qty }];
+    await ins(m, bid, m.qty, m.value ?? null); if (it.serials_on) await attachSerials(db, it, m, ids); return [{ batch_id: bid, qty: m.qty }];
   }
   // Going out.
   let need = r3(-m.qty); const used: { batch_id: string; qty: number }[] = [];
@@ -65,5 +102,6 @@ export async function moveStock(db: Db, m: Move) {
     throw new Bad(`${it.name}: only ${r3(-m.qty - need)} in unexpired batches in this godown`, 409);
   }
   for (const u of used) await ins(m, u.batch_id, -u.qty, null);
+  if (it.serials_on) await attachSerials(db, it, m, ids);
   return used;
 }
