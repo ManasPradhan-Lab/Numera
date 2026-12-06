@@ -40,7 +40,7 @@ export function Gstr3b({ toast }: Ctx) {
       </div>
       <div className="cd"><h2>4 Eligible ITC</h2><div className="tw"><table className="rp"><thead><tr><th>Details</th><HeadTh /></tr></thead>
         <tbody><tr><td colSpan={5}><b>(A) ITC available</b></td></tr>{r.t4.a.map((x: any) => <tr key={x.key}><td>{x.name}</td><Heads r={x} /></tr>)}
-          <tr><td><b>(B) ITC reversed</b></td><Heads r={r.t4.reversed} /></tr><tr><td><b>(C) Net ITC available</b></td>{H.map(([k]) => <td key={k} className="num"><b>{plain(r.t4.net[k])}</b></td>)}</tr>
+          <tr><td colSpan={5}><b>(B) ITC reversed</b></td></tr>{r.t4.reversed.map((x: any) => <tr key={x.key}><td>{x.name}</td><Heads r={x} /></tr>)}<tr><td><b>(C) Net ITC available</b></td>{H.map(([k]) => <td key={k} className="num"><b>{plain(r.t4.net[k])}</b></td>)}</tr>
           <tr><td>Input tax in the books this month</td><Heads r={r.books.itc} /></tr></tbody></table></div>
         <p className="note">From {r.bills.length} purchase bill{r.bills.length === 1 ? '' : 's'} and debit note{r.bills.length === 1 ? '' : 's'}. Matching with GSTR-2B and ITC reversals come next.</p></div>
       <div className="cd"><h2>6.1 Payment of Tax</h2><div className="tw"><table className="rp"><thead><tr><th>Description</th><HeadTh /></tr></thead>

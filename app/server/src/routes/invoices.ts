@@ -56,7 +56,7 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const godownDefault = (await db.query(`select id from godown where company_id = $1 order by parent_id nulls first, name limit 1`, [c])).rows[0]?.id;
   const lines: any[] = [];
   for (const [i, l] of raw.entries()) {
-    const it = (await db.query(`select i.id, i.name, i.hsn, i.uqc, i.is_service from item i where i.id = $1 and i.company_id = $2 and i.is_active`, [l.item_id, c])).rows[0];
+    const it = (await db.query(`select i.id, i.name, i.hsn, i.uqc, i.is_service, i.itc_type from item i where i.id = $1 and i.company_id = $2 and i.is_active`, [l.item_id, c])).rows[0];
     if (!it) throw new Bad(`Line ${i + 1}: choose an item`);
     const qty = Number(l.qty), rate = Number(l.rate), disc = Number(l.discount_pct || 0);
     if (!(qty > 0)) throw new Bad(`Line ${i + 1}: enter the quantity of ${it.name}`);
@@ -74,7 +74,9 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     if (godown && l.godown_id && !(await db.query('select 1 from godown where id = $1 and company_id = $2', [godown, c])).rowCount) throw new Bad(`Line ${i + 1}: choose a godown of this company`);
     // Zero-rated under LUT: no tax charged, but the rate that would apply is kept (GSTR-1 reports exports and SEZ supplies by rate).
     lines.push({ line_no: i + 1, item: it, description: str(l.description, 200) || null, hsn: it.hsn, godown, qty: r3(qty), uqc, factor, rate, disc, taxable, gst_rate: exportLut ? tax.gst : gst,
-      cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * gst / 100), cess: r2(taxable * cessR / 100) });
+      cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * gst / 100), cess: r2(taxable * cessR / 100),
+      // Section 17(5): no credit; the tax becomes part of the cost.
+      itc: kind === 'purchase' && it.itc_type === 'blocked' ? 'blocked' : 'eligible' });
   }
   // Freight, packing, insurance and similar charges on the same invoice: part of the value of supply (CGST Act s.15(2)(c)), taxed at the rate of the main goods unless given.
   const principal = lines.reduce((p: any, l: any) => !p || l.gst_rate > p.gst_rate ? l : p, null);
@@ -92,6 +94,8 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   }
   const sum = (k: string) => r2([...lines, ...charges].reduce((a: number, l: any) => a + l[k], 0));
   const t = { taxable: sum('taxable'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst'), cess: sum('cess') };
+  const bl = (k: string) => r2(lines.filter((l: any) => l.itc === 'blocked').reduce((a: number, l: any) => a + l[k], 0));
+  const blocked = { cgst: bl('cgst'), sgst: bl('sgst'), igst: bl('igst'), cess: bl('cess') }; const blockedTax = r2(blocked.cgst + blocked.sgst + blocked.igst + blocked.cess);
   const exact = r2(t.taxable + t.cgst + t.sgst + t.igst + t.cess);
   const total = b?.no_round ? exact : Math.round(exact), round = r2(total - exact);
 
@@ -103,17 +107,18 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   const due = isDate(b?.due_date) ? b.due_date : (party.credit_days ? addDays(b.date, party.credit_days) : null);
   const acc: any[] = [
     { ledger_id: party.id, ...side(total, S), bills: party.is_bill_wise ? [{ ref_type: 'new', bill_name: S ? '' : str(b.ref_no, 40), due_date: due, amount: total }] : [] },
-    { ledger_id: main, ...side(r2(t.taxable - charges.reduce((a, x) => a + x.taxable, 0)), !S) },
+    { ledger_id: main, ...side(r2(t.taxable - charges.reduce((a, x) => a + x.taxable, 0) + blockedTax), !S) },
     ...charges.map(x => ({ ledger_id: x.ledger_id, ...side(x.taxable, !S) })),
   ];
-  if (t.cgst) acc.push({ ledger_id: await tl(S ? 'cgst_out' : 'cgst_in', S ? 'Output CGST' : 'Input CGST'), ...side(t.cgst, !S) });
-  if (t.sgst) acc.push({ ledger_id: await tl(S ? 'sgst_out' : 'sgst_in', S ? 'Output SGST' : 'Input SGST'), ...side(t.sgst, !S) });
-  if (t.igst) acc.push({ ledger_id: await tl(S ? 'igst_out' : 'igst_in', S ? 'Output IGST' : 'Input IGST'), ...side(t.igst, !S) });
-  if (t.cess) acc.push({ ledger_id: await tl(S ? 'cess_out' : 'cess_in', S ? 'Output Cess' : 'Input Cess'), ...side(t.cess, !S) });
+  const cr = { cgst: r2(t.cgst - blocked.cgst), sgst: r2(t.sgst - blocked.sgst), igst: r2(t.igst - blocked.igst), cess: r2(t.cess - blocked.cess) };
+  if (cr.cgst) acc.push({ ledger_id: await tl(S ? 'cgst_out' : 'cgst_in', S ? 'Output CGST' : 'Input CGST'), ...side(cr.cgst, !S) });
+  if (cr.sgst) acc.push({ ledger_id: await tl(S ? 'sgst_out' : 'sgst_in', S ? 'Output SGST' : 'Input SGST'), ...side(cr.sgst, !S) });
+  if (cr.igst) acc.push({ ledger_id: await tl(S ? 'igst_out' : 'igst_in', S ? 'Output IGST' : 'Input IGST'), ...side(cr.igst, !S) });
+  if (cr.cess) acc.push({ ledger_id: await tl(S ? 'cess_out' : 'cess_in', S ? 'Output Cess' : 'Input Cess'), ...side(cr.cess, !S) });
   if (round) acc.push({ ledger_id: (await db.query(`select id from ledger where company_id = $1 and system_code = 'round_off'`, [c])).rows[0].id, ...side(Math.abs(round), S ? round < 0 : round > 0) });
   const doc = { kind: docKind, intra, pos, lut: exportLut, due_date: due, supplier: us,
     party: { name: party.name, gstin: party.gstin, state: party.state_code, treatment: party.gst_treatment, address: party.contact?.address || null, phone: party.contact?.phone || null },
-    totals: { ...t, exact, round, total }, words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
+    totals: { ...t, exact, round, total }, ...(blockedTax ? { blocked_itc: { ...blocked, total: blockedTax } } : {}), words: inWords(total), terms: str(b?.terms, 500) || null, ...(charges.length ? { charges } : {}) };
   return { party, lines, charges, acc, doc, totals: doc.totals };
 }
 
@@ -182,12 +187,12 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       }
       for (const l of r.lines) {
         const ln = links[l.line_no - 1];
-        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no, charge_share)
-          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess, ln?.doc.id ?? null, ln?.line.line_no ?? null, share.get(l.line_no) || 0]);
+        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no, charge_share, itc)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess, ln?.doc.id ?? null, ln?.line.line_no ?? null, share.get(l.line_no) || 0, l.itc || 'eligible']);
         // Goods already went out on a challan or came in on a GRN: no second stock movement.
         const src = b.lines[l.line_no - 1] || {};
         if (l.godown && !['delivery_challan', 'goods_receipt'].includes(ln?.doc.kind)) await moveStock(cl, { company_id: c, voucher_id: v.id, line_no: l.line_no, item_id: l.item.id, godown_id: l.godown, date: b.date,
-          qty: kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'sales' ? null : r2(l.taxable + (share.get(l.line_no) || 0)), kind: kind === 'sales' ? 'sale' : 'purchase', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date, serials: src.serials });
+          qty: kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), value: kind === 'sales' ? null : r2(l.taxable + (share.get(l.line_no) || 0) + (l.itc === 'blocked' ? l.cgst + l.sgst + l.igst + l.cess : 0)), kind: kind === 'sales' ? 'sale' : 'purchase', batch_no: src.batch_no, batch_id: src.batch_id, mfg_date: src.mfg_date, expiry_date: src.expiry_date, serials: src.serials });
       }
       for (const g of new Set([...oldGrn, ...links.filter((k: any) => k?.doc.kind === 'goods_receipt').map((k: any) => k.doc.id as string)])) await revalueReceipt(cl, g);
       // Stock may not go below nil (unless the company allows it), from the earlier of the old and new dates.

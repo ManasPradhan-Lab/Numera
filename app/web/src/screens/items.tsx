@@ -6,7 +6,7 @@ import { plain } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
-const BLANK = { name: '', code: '', is_service: false, hsn: '', uqc: 'NOS', group_id: '', sale_rate: '', purchase_rate: '', reorder_level: '', reorder_qty: '', supplier_id: '', warranty_months: '', valuation_method: 'weighted_average',
+const BLANK = { name: '', code: '', is_service: false, hsn: '', uqc: 'NOS', group_id: '', sale_rate: '', purchase_rate: '', reorder_level: '', reorder_qty: '', supplier_id: '', warranty_months: '', valuation_method: 'weighted_average', itc_type: 'inputs',
   batches_on: false, serials_on: false, gst_rate: '', cess_rate: '', gst_from: '', barcode: '', units: [] as { uqc: string; factor: string }[], taxes: [] as any[] };
 
 export function Items({ toast }: Ctx) {
@@ -80,6 +80,7 @@ export function Items({ toast }: Ctx) {
               <span>=</span><input inputMode="decimal" value={u.factor} onChange={e => setUnit(i, 'factor', e.target.value)} style={{ width: 80 }} /><span>{edit.uqc}</span>
               <button className="btn t" onClick={() => setEdit({ ...edit, units: edit.units.filter((_: any, j: number) => j !== i) })}>Remove</button></div>)}
             <button className="btn t" onClick={() => setEdit({ ...edit, units: [...edit.units, { uqc: 'BOX', factor: '' }] })}>+ Add unit</button></div></Field>}
+          <Field label="Input tax credit"><select value={edit.itc_type} onChange={set('itc_type')}><option value="inputs">Inputs (credit allowed)</option><option value="capital_goods">Capital goods (credit allowed)</option><option value="input_services">Input services (credit allowed)</option><option value="blocked">Blocked: section 17(5), tax added to cost</option></select></Field>
           <Field label="Sale rate ₹"><input inputMode="decimal" value={edit.sale_rate} onChange={set('sale_rate')} /></Field>
           <Field label="Purchase rate ₹"><input inputMode="decimal" value={edit.purchase_rate} onChange={set('purchase_rate')} /></Field>
           {!edit.is_service && <>

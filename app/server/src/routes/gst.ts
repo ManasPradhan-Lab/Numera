@@ -4,7 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, h } from './common.ts';
 import { setting } from './settings.ts';
-import { saveVoucher, voucherType } from './vouchers.ts';
+import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -36,7 +36,7 @@ export async function gstinOf(db: Db, c: string, gstin: unknown) {
 
 /** Lines of an invoice or note, with its charges (freight, packing…) under the main goods' HSN. */
 async function linesOf(db: Db, v: any) {
-  const ls = (await db.query(`select vi.hsn, vi.uqc, vi.qty::float qty, vi.factor::float factor, vi.taxable::float taxable, vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, i.name item
+  const ls = (await db.query(`select vi.hsn, vi.uqc, vi.qty::float qty, vi.factor::float factor, vi.taxable::float taxable, vi.gst_rate::float gst_rate, vi.cgst::float cgst, vi.sgst::float sgst, vi.igst::float igst, vi.cess::float cess, vi.itc, i.name item
     from voucher_item vi join item i on i.id = vi.item_id where vi.voucher_id = $1 order by vi.line_no`, [v.id])).rows;
   for (const ch of v.doc?.charges || []) ls.push({ hsn: ch.hsn, uqc: ls.find((l: any) => l.hsn === ch.hsn)?.uqc || 'OTH', qty: 0, taxable: ch.taxable, gst_rate: ch.gst_rate, cgst: ch.cgst, sgst: ch.sgst, igst: ch.igst, cess: ch.cess || 0, item: ch.name, charge: true });
   return ls;
@@ -183,24 +183,25 @@ export async function gstr3b(db: Db, c: string, q: any) {
     where v.company_id = $1 and v.date between $2 and $3 and v.status = 'posted' and not v.is_optional and v.doc is not null and v.doc->'supplier'->>'gstin' = $4
       and (vt.base_type = 'purchase' or (vt.base_type = 'debitnote' and v.doc->>'kind' = 'debit_note')) order by v.date, v.number`, [c, p.from, p.to, r1.gstin])).rows;
   const itc = { impg: four(), imps: four(), rc: four(), isd: four(), other: four() } as Record<string, any>;
-  const t5 = { comp_nil: { inter: 0, intra: 0 }, ngsup: { inter: 0, intra: 0 } };
+  const t5 = { comp_nil: { inter: 0, intra: 0 }, ngsup: { inter: 0, intra: 0 } }; const blocked: any = four();
   const bills: any[] = [];
   for (const v of vs) {
     const ls = await linesOf(db, v); const sign = v.base_type === 'debitnote' ? -1 : 1; const party = v.doc.party || {};
     const svc = (await db.query('select bool_and(i.is_service) s from voucher_item vi join item i on i.id = vi.item_id where vi.voucher_id = $1', [v.id])).rows[0].s;
     const bucket = party.treatment === 'overseas' ? (svc ? 'imps' : 'impg') : 'other';
     const tax = four(); let free = 0;
-    for (const l of ls) { const x = amt(l); if (party.treatment === 'composition' || party.treatment === 'unregistered' || !(x.iamt + x.camt + x.samt + x.csamt)) free = r2(free + x.txval);
+    for (const l of ls) { const x = amt(l); if (l.itc === 'blocked') for (const [k] of HEADS) blocked[k] = r2(blocked[k] + sign * (x as any)[k]); if (party.treatment === 'composition' || party.treatment === 'unregistered' || !(x.iamt + x.camt + x.samt + x.csamt)) free = r2(free + x.txval);
       for (const [k] of HEADS) (tax as any)[k] = r2((tax as any)[k] + x[k]); }
     for (const [k] of HEADS) itc[bucket][k] = r2(itc[bucket][k] + sign * (tax as any)[k]);
     if (free) t5.comp_nil[v.doc.intra ? 'intra' : 'inter'] = r2(t5.comp_nil[v.doc.intra ? 'intra' : 'inter'] + sign * free);
     bills.push({ number: v.number, ref_no: v.ref_no, date: v.date, party: party.name, gstin: party.gstin, kind: sign < 0 ? 'Debit note' : 'Bill', ...Object.fromEntries(HEADS.map(([k]) => [k, r2(sign * (tax as any)[k])])) });
   }
   const availed = four(); for (const b of Object.values(itc)) for (const [k] of HEADS) (availed as any)[k] = r2((availed as any)[k] + b[k]);
+  const net: any = four(); for (const [k] of HEADS) net[k] = r2((availed as any)[k] - blocked[k]);
   const t4 = { a: [
     { key: 'impg', name: '(1) Import of goods', ...itc.impg }, { key: 'imps', name: '(2) Import of services', ...itc.imps },
     { key: 'rc', name: '(3) Inward supplies liable to reverse charge (other than 1 and 2)', ...itc.rc }, { key: 'isd', name: '(4) Inward supplies from ISD', ...itc.isd },
-    { key: 'other', name: '(5) All other ITC', ...itc.other }], reversed: four(), net: availed, ineligible: four() };
+    { key: 'other', name: '(5) All other ITC', ...itc.other }], availed, reversed: [{ key: 'r1', name: '(1) As per rules 38, 42 and 43 of CGST Rules and section 17(5)', ...blocked }, { key: 'r2', name: '(2) Others', ...four() }], net, ineligible: four() };
 
   // Credit available and set-off. Opening credit: input tax ledgers' balance before the month (after earlier set-offs).
   const bal = async (codes: string[], from: string | null, to: string, excl: boolean) => {
@@ -211,9 +212,9 @@ export async function gstr3b(db: Db, c: string, q: any) {
   const dayBefore = new Date(Date.parse(p.from) - 864e5).toISOString().slice(0, 10);
   const opening = await bal(IN, null, dayBefore, false); for (const [k] of HEADS) opening[k] = Math.max(0, opening[k]);
   const booksItc = await bal(IN, p.from, p.to, true);
-  const itcDiff = r2(HEADS.reduce((s, [k]) => s + Math.abs(booksItc[k] - (availed as any)[k]), 0));
+  const itcDiff = r2(HEADS.reduce((s, [k]) => s + Math.abs(booksItc[k] - net[k]), 0));
   const liab: any = four(); for (const [k] of HEADS) liab[k] = r2(Math.max(0, (r1.net as any)[k]));
-  const credit: any = four(); for (const [k] of HEADS) credit[k] = r2(opening[k] + (availed as any)[k]);
+  const credit: any = four(); for (const [k] of HEADS) credit[k] = r2(opening[k] + net[k]);
   const so = setOff(liab, credit);
   const posted = (await db.query(`select so.voucher_id, v.number from gst_setoff so join voucher v on v.id = so.voucher_id where so.company_id = $1 and so.gstin = $2 and so.period = $3 and v.status = 'posted'`, [c, r1.gstin, r1.period])).rows[0] || null;
   const blockers = [...(r1.tie && r1.tie.diff >= 0.01 ? ['Output tax in the books differs from GSTR-1'] : []), ...(itcDiff >= 0.01 ? ['Input tax in the books differs from the purchase bills'] : []),
@@ -281,6 +282,41 @@ export async function match2b(db: Db, c: string, q: any) {
 }
 const f = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+// GST-05 ITC register: each purchase bill's credit by type, blocked credit, whether the supplier has reported it in a 2B, and bills unpaid after 180 days (Rule 37).
+export async function itcRegister(db: Db, c: string, q: any) {
+  const reg = await gstinOf(db, c, q?.gstin); const p = periodOf(q); const asOn = isDate(q?.as_on) ? q.as_on : p.to;
+  const vs = (await db.query(`select v.id, v.number, v.ref_no, to_char(v.date,'YYYY-MM-DD') date, to_char(coalesce(v.ref_date, v.date),'YYYY-MM-DD') bill_date, v.doc, v.party_ledger_id, l.is_bill_wise, vt.base_type
+    from voucher v join voucher_type vt on vt.id = v.voucher_type_id join ledger l on l.id = v.party_ledger_id
+    where v.company_id = $1 and v.date between $2 and $3 and v.status = 'posted' and not v.is_optional and v.doc is not null and v.doc->'supplier'->>'gstin' = $4
+      and (vt.base_type = 'purchase' or (vt.base_type = 'debitnote' and v.doc->>'kind' = 'debit_note')) order by v.date, v.number`, [c, p.from, p.to, reg.gstin])).rows;
+  const reported = new Set((await db.query(`select docs from gstr2b where company_id = $1 and gstin = $2`, [c, reg.gstin])).rows.flatMap((r: any) => r.docs).filter((d: any) => d.kind === 'bill').map((d: any) => d.ctin + '|' + normNo(d.no)));
+  const pend = new Map<string, any[]>();
+  const rows: any[] = []; const tot: any = { inputs: four(), capital_goods: four(), input_services: four(), blocked: four(), rule37: four() };
+  for (const v of vs) {
+    const ls = (await db.query(`select vi.cgst::float camt, vi.sgst::float samt, vi.igst::float iamt, vi.cess::float csamt, vi.itc, i.itc_type from voucher_item vi join item i on i.id = vi.item_id where vi.voucher_id = $1`, [v.id])).rows;
+    for (const ch of v.doc?.charges || []) ls.push({ camt: ch.cgst, samt: ch.sgst, iamt: ch.igst, csamt: ch.cess || 0, itc: 'eligible', itc_type: 'inputs' });
+    const sign = v.base_type === 'debitnote' ? -1 : 1; const by: any = {};
+    for (const l of ls) { const k = l.itc === 'blocked' ? 'blocked' : l.itc_type === 'blocked' ? 'inputs' : l.itc_type; by[k] ??= four(); for (const [h2] of HEADS) by[k][h2] = r2(by[k][h2] + sign * (l[h2] || 0)); }
+    const all = four(); for (const x of Object.values(by) as any[]) for (const [h2] of HEADS) (all as any)[h2] = r2((all as any)[h2] + x[h2]);
+    if (!HEADS.some(([h2]) => (all as any)[h2])) continue;
+    for (const [k, x] of Object.entries(by) as any) for (const [h2] of HEADS) tot[k][h2] = r2(tot[k][h2] + x[h2]);
+    const party = v.doc.party || {}; let paid: string = 'Not tracked'; let days: number | null = null; let r37 = false;
+    if (v.base_type === 'purchase' && v.is_bill_wise) {
+      if (!pend.has(v.party_ledger_id)) pend.set(v.party_ledger_id, await pendingBills(db, v.party_ledger_id));
+      const pb = pend.get(v.party_ledger_id)!.find(b => b.bill_name === v.ref_no);
+      days = Math.round((Date.parse(asOn) - Date.parse(v.bill_date)) / 864e5);
+      paid = pb ? `₹${f(Math.abs(pb.pending))} unpaid` : 'Paid';
+      r37 = !!pb && days > 180;
+      if (r37) { const share = Math.abs(pb!.pending) / (v.doc.totals?.total || 1); for (const [h2] of HEADS) tot.rule37[h2] = r2(tot.rule37[h2] + r2(((all as any)[h2] - (by.blocked?.[h2] || 0)) * Math.min(1, share))); }
+    }
+    rows.push({ id: v.id, number: v.number, kind: sign < 0 ? 'Debit note' : 'Bill', no: v.ref_no, date: v.bill_date, party: party.name, gstin: party.gstin || null,
+      eligible: Object.fromEntries(HEADS.map(([h2]) => [h2, r2((all as any)[h2] - (by.blocked?.[h2] || 0))])), blocked: by.blocked || four(), types: Object.keys(by),
+      in2b: party.gstin ? (v.base_type === 'debitnote' ? null : reported.has(party.gstin + '|' + normNo(v.ref_no))) : null, paid, days, rule37: r37 });
+  }
+  return { gstin: reg.gstin, from: p.from, to: p.to, as_on: asOn, rows, totals: tot,
+    counts: { bills: rows.length, notIn2b: rows.filter(r => r.in2b === false).length, rule37: rows.filter(r => r.rule37).length, blocked: rows.filter(r => HEADS.some(([h2]) => r.blocked[h2])).length } };
+}
+
 async function sysLedger(db: Db, c: string, code: string, name: string) {
   return (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
     ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = 'dt' returning id`, [c, code, name])).rows[0].id;
@@ -288,6 +324,7 @@ async function sysLedger(db: Db, c: string, code: string, name: string) {
 
 export function registerGst(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/gst/gstr1', h(async (req) => gstr1(db, companyOf(req), req.query)));
+  app.get('/api/gst/itc-register', h(async (req) => itcRegister(db, companyOf(req), req.query)));
   app.get('/api/gst/gstr2b', h(async (req) => match2b(db, companyOf(req), req.query)));
   app.post('/api/gst/gstr2b', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const b = req.body || {};

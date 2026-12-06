@@ -2,14 +2,14 @@
  "task": "Stage 3: GST returns",
  "stage": "S3",
  "startedAt": "2026-12-06T07:40:00Z",
- "updatedAt": "2026-12-06T07:53:21Z",
+ "updatedAt": "2026-12-06T07:58:40Z",
  "steps": [
   {
-   "text": "GSTR-1 (GST-01) and GSTR-3B (GST-02)",
+   "text": "GSTR-1, GSTR-3B, GSTR-2B match",
    "state": "done"
   },
   {
-   "text": "GSTR-2B match (GST-04)",
+   "text": "ITC tracking and blocked credit (GST-05)",
    "state": "done"
   },
   {
@@ -17,7 +17,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: ITC tracking and blocked credit (GST-05)",
+   "text": "Next: reverse charge (GST-06)",
    "state": "todo"
   }
  ]

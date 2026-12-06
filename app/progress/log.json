@@ -253,5 +253,10 @@
   "date": "2026-12-06",
   "stage": "S3",
   "text": "GSTR-2B match (GST-04, G2B1): upload the portal's 2B JSON for a month; bills and supplier notes matched to purchase bills and debit notes by GSTIN and bill number (separators and leading zeros ignored); Matched, Mismatch, In 2B only, In books only, with ITC totals. 2 new tests: 121 of 121 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S3",
+  "text": "ITC tracking and blocked credit (GST-05): item credit type (inputs, capital goods, input services, blocked under 17(5)); blocked GST goes to cost and stock value, returns reverse it; GSTR-3B 4(A) with 4(B)(1) reversal; ITC1 ITC Register with 2B status and Rule 37 (unpaid over 180 days). 3 new tests: 124 of 124 pass; all screens open; demo books tie."
  }
 ]

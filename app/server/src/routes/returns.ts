@@ -54,10 +54,13 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
         const taxable = qty === s.qty && !s.returned ? s.taxable : r2(qty * s.rate * (1 - s.disc / 100));
         const g = o.doc.lut ? 0 : s.gst; // zero-rated under LUT: the rate is kept for reporting, no tax
         const half = r2(taxable * g / 200);
-        lines.push({ line_no: lines.length + 1, src: s, qty, serials: w.serials, taxable, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * g / 100), cess: s.cess_amt ? r2(s.cess_amt * qty / s.qty) : 0 });
+        lines.push({ line_no: lines.length + 1, src: s, qty, serials: w.serials, taxable, cgst: intra ? half : 0, sgst: intra ? half : 0, igst: intra ? 0 : r2(taxable * g / 100), cess: s.cess_amt ? r2(s.cess_amt * qty / s.qty) : 0, itc: s.itc || 'eligible' });
       }
       const sum = (k: string) => r2(lines.reduce((a, l) => a + l[k], 0));
       const t = { taxable: sum('taxable'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst'), cess: sum('cess') };
+      // Blocked credit (section 17(5)) went into cost on the bill; it comes back out of cost, not input tax.
+      const blk: any = Object.fromEntries(['cgst', 'sgst', 'igst', 'cess'].map(k => [k, r2(lines.filter(l => l.itc === 'blocked').reduce((a, l) => a + l[k], 0))]));
+      const blkTax = r2(blk.cgst + blk.sgst + blk.igst + blk.cess);
       const exact = r2(t.taxable + t.cgst + t.sgst + t.igst + t.cess), total = Math.round(exact), round = r2(total - exact);
       const sys = async (code: string) => (await cl.query('select id from ledger where company_id = $1 and system_code = $2', [c, code])).rows[0]?.id;
       // Reverse of the original: sales return debits sales and output tax, credits the customer.
@@ -70,9 +73,9 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
       const party = (await cl.query('select is_bill_wise from ledger where id = $1', [o.party_ledger_id])).rows[0];
       const bills = !party.is_bill_wise ? [] : [...(Math.min(open, total) > 0 ? [{ ref_type: 'against', bill_name: billName, amount: r2(Math.min(open, total)) }] : []),
         ...(total - open > 0.004 ? [{ ref_type: 'on_account', bill_name: '', amount: r2(total - Math.min(open, total)) }] : [])];
-      const acc: any[] = [{ ledger_id: o.party_ledger_id, ...side(total, !S), bills }, { ledger_id: main, ...side(t.taxable, S) }];
+      const acc: any[] = [{ ledger_id: o.party_ledger_id, ...side(total, !S), bills }, { ledger_id: main, ...side(r2(t.taxable + blkTax), S) }];
       for (const [k, out, inn] of [['cgst', 'cgst_out', 'cgst_in'], ['sgst', 'sgst_out', 'sgst_in'], ['igst', 'igst_out', 'igst_in'], ['cess', 'cess_out', 'cess_in']] as const)
-        if ((t as any)[k]) acc.push({ ledger_id: await sys(S ? out : inn), ...side((t as any)[k], S) });
+        if (r2((t as any)[k] - blk[k])) acc.push({ ledger_id: await sys(S ? out : inn), ...side(r2((t as any)[k] - blk[k]), S) });
       if (round) acc.push({ ledger_id: await sys('round_off'), ...side(Math.abs(round), S ? round > 0 : round < 0) });
       const vt = await voucherType(cl, c, S ? 'creditnote' : 'debitnote');
       const v = await saveVoucher(cl, req, c, vt, { date: b.date, branch_id: o.branch_id, ref_no: S ? o.number : o.ref_no, narration: str(b.reason, 300) || `${S ? 'Sales' : 'Purchase'} return against ${o.number}`, status: 'posted', lines: acc }, null);
@@ -81,8 +84,8 @@ export function registerReturns(app: FastifyInstance, db: pg.Pool) {
       for (const l of lines) {
         const s = l.src;
         // keep the original line number so returned quantities can be tracked per line
-        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess)
-          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`, [v.id, s.line_no, s.item_id, s.description, s.hsn, s.godown_id, l.qty, s.uqc, s.factor, s.rate, s.disc, l.taxable, s.gst, l.cgst, l.sgst, l.igst, l.cess]);
+        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, itc)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`, [v.id, s.line_no, s.item_id, s.description, s.hsn, s.godown_id, l.qty, s.uqc, s.factor, s.rate, s.disc, l.taxable, s.gst, l.cgst, l.sgst, l.igst, l.cess, l.itc]);
         if (s.godown_id && !s.is_service && l.serials) {
           // Only serials that went out (or came in) on the original invoice or bill can come back against it.
           const onIt = new Set((await cl.query(`select se.serial_no from serial_move sm join serial se on se.id = sm.serial_id join stock_move m on m.id = sm.stock_move_id

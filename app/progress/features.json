@@ -1338,7 +1338,25 @@
    "name": "ITC tracking and blocked credit",
    "desc": "Track eligible, blocked and reversed input tax credit",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "item",
+     "voucher_item"
+    ],
+    "api": [
+     "GET /api/gst/itc-register",
+     "GET /api/gst/gstr3b",
+     "POST /api/invoices"
+    ],
+    "screen": [
+     "itcregister",
+     "gstr3b",
+     "items"
+    ],
+    "tests": [
+     "gst.itc"
+    ]
+   }
   },
   {
    "id": "GST-06",
