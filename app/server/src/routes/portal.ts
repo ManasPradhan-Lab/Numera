@@ -5,13 +5,13 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { randomBytes, createHash } from 'node:crypto';
-import { Bad, companyOf, mustEdit, audit, h, str, num } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, num, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { pendingBills } from './vouchers.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid'];
 

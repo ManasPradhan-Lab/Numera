@@ -5,7 +5,7 @@
 // the rate on additions put to use for less than 180 days in the year), with the opening WDV from the last return.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str, num } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, num, todayIst } from './common.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -94,7 +94,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
 
   // ---- register ----
   app.get('/api/assets', h(async (req) => {
-    const c = companyOf(req); await ensureClasses(db, c); const on = isDate(req.query?.on) ? req.query.on : new Date().toISOString().slice(0, 10);
+    const c = companyOf(req); await ensureClasses(db, c); const on = isDate(req.query?.on) ? req.query.on : todayIst();
     const rows = (await db.query(`select a.id, a.code, a.name, k.name class, k.code class_code, a.location, e.name custodian, a.serial_no, to_char(a.put_to_use,'YYYY-MM-DD') put_to_use, a.cost::float cost, a.status, v.number voucher
       from asset a join asset_class k on k.id = a.class_id left join employee e on e.id = a.custodian_id left join voucher v on v.id = a.voucher_id where a.company_id = $1 order by a.code`, [c])).rows;
     const acc = new Map((await loadAssets(db, c)).map(a => [a.id, accOf(a)]));
@@ -170,7 +170,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req); const b: any = req.body || {};
     const a = (await db.query(`select * from asset where id = $1 and company_id = $2`, [req.params.id, c])).rows[0]; if (!a) throw new Bad('No such asset', 404);
     if (a.status !== 'active') throw new Bad('This asset has been sold or scrapped', 409);
-    const date = isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10); const to = str(b.to_location, 80) || a.location; const tc = b.to_custodian === undefined ? a.custodian_id : (b.to_custodian || null);
+    const date = isDate(b.date) ? b.date : todayIst(); const to = str(b.to_location, 80) || a.location; const tc = b.to_custodian === undefined ? a.custodian_id : (b.to_custodian || null);
     if (to === a.location && tc === a.custodian_id) throw new Bad('Give the new location or person');
     await db.query(`insert into asset_move (asset_id, date, from_location, to_location, from_custodian, to_custodian, note, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8)`, [a.id, date, a.location, to, a.custodian_id, tc, str(b.note, 200) || null, req.user?.id]);
     await db.query('update asset set location = $2, custodian_id = $3 where id = $1', [a.id, to, tc]);
@@ -219,7 +219,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     return { from, to, rows, total: r2(rows.reduce((s, r) => s + r.amount, 0)) };
   };
   app.get('/api/assets/depreciation', h(async (req) => {
-    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : new Date().toISOString().slice(0, 10);
+    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : todayIst();
     const runs = (await db.query(`select r.id, to_char(r.date_from,'YYYY-MM-DD') date_from, to_char(r.date_to,'YYYY-MM-DD') date_to, r.amount::float amount, jsonb_array_length(r.lines) assets, r.status, v.number voucher
       from depreciation_run r left join voucher v on v.id = r.voucher_id where r.company_id = $1 order by r.date_to desc, r.created_at desc`, [c])).rows;
     let preview: any = null, error: string | null = null; try { preview = await plan(c, to); } catch (e: any) { error = e.message; }
@@ -249,7 +249,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
 
   // ---- fixed asset schedule (Schedule III note): gross block, depreciation, net block by class ----
   app.get('/api/assets/schedule', h(async (req) => {
-    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : new Date().toISOString().slice(0, 10); const from = isDate(req.query?.from) ? req.query.from : yearStartOf(to);
+    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : todayIst(); const from = isDate(req.query?.from) ? req.query.from : yearStartOf(to);
     await ensureClasses(db, c);
     const classes = (await db.query(`select id, code, name from asset_class where company_id = $1 order by sort, name`, [c])).rows;
     const assets = (await db.query(`select a.id, a.class_id, a.cost::float cost, to_char(a.put_to_use,'YYYY-MM-DD') put, to_char(a.bought_on,'YYYY-MM-DD') bought, to_char(a.disposed_on,'YYYY-MM-DD') disposed, a.opening_dep::float opening_dep, a.disposal_dep::float disposal_dep
@@ -298,7 +298,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     });
   };
   app.get('/api/assets/itblock', h(async (req) => {
-    const c = companyOf(req); const y = /^\d{4}$/.test(String(req.query?.year || '')) ? String(req.query.year) : yearStartOf(new Date().toISOString().slice(0, 10)).slice(0, 4);
+    const c = companyOf(req); const y = /^\d{4}$/.test(String(req.query?.year || '')) ? String(req.query.year) : yearStartOf(todayIst()).slice(0, 4);
     const ys = y + '-04-01'; const blocks = await blockYear(c, ys);
     const tot: any = { rate: null }; for (const k of ['opening', 'additions_full', 'additions_half', 'sales', 'depreciation', 'short_term_gain', 'short_term_loss', 'closing']) tot[k] = r2(blocks.reduce((s, b) => s + b[k], 0));
     return { year: `${y}-${String(+y.slice(2) + 1).padStart(2, '0')}`, year_start: ys, blocks, total: tot };

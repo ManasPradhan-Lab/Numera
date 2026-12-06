@@ -3,7 +3,7 @@
 // another is chosen. Reports: sales, returns, collections and commission per salesman; the beat plan for a day.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -101,7 +101,7 @@ export function registerSalesmen(app: FastifyInstance, db: pg.Pool) {
 
   /** Customers to visit on a day: beats for that weekday, with what each customer owes and when it last bought. */
   app.get('/api/beats/plan', h(async (req) => {
-    const c = companyOf(req); const on = isDate(req.query?.on) ? req.query.on : new Date().toLocaleDateString('en-CA');
+    const c = companyOf(req); const on = isDate(req.query?.on) ? req.query.on : todayIst();
     const day = DAYS[(new Date(on + 'T00:00:00Z').getUTCDay() + 6) % 7];
     const beats = (await db.query(`select b.id, b.name, s.name salesman from beat b left join salesman s on s.id = b.salesman_id where b.company_id = $1 and b.is_active and $2 = any(b.days) and ($3 = '' or b.salesman_id::text = $3) order by b.name`,
       [c, day, str(req.query?.salesman_id, 40)])).rows;

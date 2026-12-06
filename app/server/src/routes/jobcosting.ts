@@ -4,7 +4,7 @@
 // (with what is not allocated), the ledgers and entries behind one centre, and job profit against budget.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -85,7 +85,7 @@ export function registerJobCosting(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req); const close = req.body?.status === 'closed';
     const old = (await db.query('select * from cost_centre where id = $1 and company_id = $2 and is_job', [req.params.id, c])).rows[0];
     if (!old) throw new Bad('No such job', 404);
-    const on = close ? (isDate(req.body?.on) ? req.body.on : new Date().toLocaleDateString('en-CA')) : null;
+    const on = close ? (isDate(req.body?.on) ? req.body.on : todayIst()) : null;
     if (close) {
       const later = (await db.query(`select v.number, to_char(v.date,'DD-MM-YYYY') d from cost_allocation a join voucher_line vl on vl.id = a.voucher_line_id join voucher v on v.id = vl.voucher_id
         where a.cost_centre_id = $1 and v.status <> 'cancelled' and v.date > $2 order by v.date limit 1`, [old.id, on])).rows[0];

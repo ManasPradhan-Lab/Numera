@@ -2,7 +2,7 @@
 // GSTR-3B, the ITC register and the uploaded GSTR-2B files, with tax paid taken from the posted set-off journals.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, h } from './common.ts';
+import { Bad, companyOf, h, todayIst } from './common.ts';
 import { gstr1, gstr3b, gstinOf, itcRegister } from './gst.ts';
 
 type Db = pg.Pool | pg.PoolClient;
@@ -44,7 +44,7 @@ export async function gstr9(db: Db, c: string, q: any) {
   const turnover = r2(n4.txval - (rcm?.txval || 0) + n5);
 
   // Table 6 and 7: credit availed and reversed (blocked credit is availed and reversed under 17(5), as in GSTR-3B).
-  const asOn = [to, new Date().toISOString().slice(0, 10)].sort()[0]; const itc = await itcRegister(db, c, { gstin: reg.gstin, from, to, as_on: asOn }); const tt = itc.totals;
+  const asOn = [to, todayIst()].sort()[0]; const itc = await itcRegister(db, c, { gstin: reg.gstin, from, to, as_on: asOn }); const tt = itc.totals;
   const four = (x: any) => ({ iamt: x.iamt, camt: x.camt, samt: x.samt, csamt: x.csamt });
   const rc = r3.t4.a.find((x: any) => x.key === 'rc');
   const t6 = [

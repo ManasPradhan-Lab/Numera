@@ -4,13 +4,13 @@
 // so stock, GST returns and the books need nothing special.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, h, mustEdit, audit } from './common.ts';
+import { Bad, companyOf, h, mustEdit, audit, todayIst } from './common.ts';
 import { sysLedger } from './gst.ts';
 import { stockValuation } from './stock.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 type Db = pg.Pool | pg.PoolClient;
 export const MODES = ['cash', 'upi', 'card'] as const;
 const NOTES = [500, 200, 100, 50, 20, 10, 5, 2, 1];

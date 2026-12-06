@@ -3,7 +3,7 @@
 // Statutory deductions (PF, ESI, professional tax, TDS) come in HR-03 and HR-04 through statutoryLines().
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { monthAttendance } from './hr.ts';
 
 type Db = pg.Pool | pg.PoolClient;
@@ -122,7 +122,7 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
 
   // ---- structures ----
   app.get('/api/payroll/structures', h(async (req) => {
-    const c = companyOf(req); const on = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query?.on)) ? req.query.on : new Date().toISOString().slice(0, 10);
+    const c = companyOf(req); const on = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query?.on)) ? req.query.on : todayIst();
     const comps = await components(db, c);
     const rows = (await db.query(`select e.id, e.code, e.name, e.department, s.from_date, s.lines from employee e
       left join lateral (select to_char(from_date,'YYYY-MM-DD') from_date, lines from salary_structure x where x.employee_id = e.id and x.from_date <= $2 order by from_date desc limit 1) s on true
@@ -226,7 +226,7 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
     if (r.pay_voucher_id) throw new Bad(`Salary for ${monthName(r.month)} is already paid (${r.pay_voucher})`, 409);
     const bank = (await db.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('bank','cash','bod')`, [req.body?.bank_ledger_id, c])).rows[0];
     if (!bank) throw new Bad('Choose the bank or cash account salary is paid from');
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body?.date)) ? req.body.date : new Date().toISOString().slice(0, 10);
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body?.date)) ? req.body.date : todayIst();
     if (date < r.month + '-01') throw new Bad('Salary cannot be paid before the month starts');
     const net = r.slips.reduce((a: number, s: any) => a + s.net, 0); const pay = await ledgerFor(c, 'salary_pay', 'Salary Payable', 'cl');
     const v = await call(req, 'POST', '/api/vouchers', { type: 'payment', date, narration: `Salary paid for ${monthName(r.month)}: ${r.slips.length} employees`, lines: [{ ledger_id: pay, dr: net }, { ledger_id: bank.id, cr: net }] });

@@ -2,7 +2,7 @@
 // The cost itself is booked on its own voucher (a transporter's bill, a payment); this adds no accounting entry, only stock value.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, str, h, todayIst } from './common.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -28,7 +28,7 @@ async function spread(db: Db, voucherId: string, lineNo: number, amount: number,
 export function registerLanded(app: FastifyInstance, db: pg.Pool) {
   /** Purchase bill lines with stock items, to choose from. */
   app.get('/api/landed-costs/bills', h(async (req) => {
-    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : new Date().toLocaleDateString('en-CA');
+    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : todayIst();
     const from = isDate(req.query?.from) ? req.query.from : new Date(Date.parse(to) - 90 * 864e5).toISOString().slice(0, 10);
     const bills = (await db.query(`select v.id, v.number, v.ref_no, to_char(v.date,'YYYY-MM-DD') date, p.name party, (v.doc #>> '{totals,taxable}')::float taxable,
         coalesce((select sum(l.amount) from landed_cost_line l join landed_cost lc on lc.id = l.landed_cost_id where l.voucher_id = v.id and lc.status = 'posted'), 0)::float landed

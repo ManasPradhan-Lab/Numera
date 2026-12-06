@@ -1,7 +1,7 @@
 // Period controls: lock date, closing stock by date, year-end close (check, carry stock forward, open next year, lock).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, num, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, num, h, todayIst } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -59,10 +59,10 @@ export function registerPeriod(app: FastifyInstance, db: pg.Pool) {
     const tb = await one(`select coalesce(sum(debit),0)::float d, coalesce(sum(credit),0)::float cr, coalesce(sum(opening),0)::float o from trial_balance($1, $2, $3)`, [c, fy.starts_on, fy.ends_on]);
     const drafts = await one(`select count(*)::int n from voucher where company_id = $1 and status = 'draft' and date between $2 and $3`, [c, fy.starts_on, fy.ends_on]);
     const optional = await one(`select count(*)::int n from voucher where company_id = $1 and status = 'posted' and is_optional and date between $2 and $3`, [c, fy.starts_on, fy.ends_on]);
-    const pdc = await one(`select count(*)::int n from voucher where company_id = $1 and status = 'posted' and is_postdated and date > $2 and date between $3 and $4`, [c, new Date().toLocaleDateString('en-CA'), fy.starts_on, fy.ends_on]);
+    const pdc = await one(`select count(*)::int n from voucher where company_id = $1 and status = 'posted' and is_postdated and date > $2 and date between $3 and $4`, [c, todayIst(), fy.starts_on, fy.ends_on]);
     const stock = ((await setting(c, 'acc.closing_stock')) || {})[fy.ends_on];
     const stockLedgers = await one(`select count(*)::int n from ledger l join account_group g on g.id = l.group_id where l.company_id = $1 and g.schedule3 = 'ca.inventories'`, [c]);
-    const today = new Date().toLocaleDateString('en-CA');
+    const today = todayIst();
     return { fy, checks: [
       { key: 'ended', ok: today > fy.ends_on, block: true, label: 'The year has ended', detail: today > fy.ends_on ? `Ended on ${fy.ends_on}` : `It ends on ${fy.ends_on}` },
       { key: 'order', ok: !earlier.n, block: true, label: 'Earlier years are closed first', detail: earlier.n ? `${earlier.n} earlier year(s) still open` : 'Yes' },

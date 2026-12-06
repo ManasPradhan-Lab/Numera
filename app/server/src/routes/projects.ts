@@ -3,12 +3,12 @@
 // is costed at each person's hourly cost (Staff Rates); it is not an entry in the books, but counts in the project's profit.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { costByCentre } from './jobcosting.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const nn = (v: unknown) => v === '' || v == null ? null : r2(Number(v));
 // a billed line whose invoice was cancelled is unbilled again
 const UNBILLED = (col: string) => `(${col} is null or exists (select 1 from voucher bv where bv.id = ${col} and bv.status = 'cancelled'))`;

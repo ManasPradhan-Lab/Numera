@@ -1,7 +1,7 @@
 // Exception reports: checks a CA would run before signing off the books. Each finding links to the ledger or voucher to fix it.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { companyOf, h } from './common.ts';
+import { companyOf, h, todayIst } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 type Finding = { label: string; detail: string; amount?: number; ledger_id?: string; voucher_id?: string; base_type?: string; date?: string };
@@ -10,7 +10,7 @@ type Check = { key: string; title: string; why: string; severity: 'high' | 'medi
 export function registerExceptions(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/reports/exceptions', h(async (req) => {
     const c = companyOf(req); const q = req.query || {};
-    const to = isDate(q.to) ? q.to : new Date().toLocaleDateString('en-CA');
+    const to = isDate(q.to) ? q.to : todayIst();
     const from = isDate(q.from) ? q.from : (await db.query(`select to_char(starts_on,'YYYY-MM-DD') d from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, to])).rows[0]?.d ?? to;
     const rows = async (sql: string, p: unknown[] = [c, from, to]) => (await db.query(sql, p)).rows;
     const under = (codes: string) => `(with recursive g(id) as (select id from account_group where company_id = $1 and code in (${codes}) union all select a.id from account_group a join g on a.parent_id = g.id) select id from g)`;

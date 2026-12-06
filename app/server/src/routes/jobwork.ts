@@ -6,13 +6,13 @@
 // In: goods received from principals for job work are not our stock: a register of what is held and what went back.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, h, mustEdit, audit } from './common.ts';
+import { Bad, companyOf, h, mustEdit, audit, todayIst } from './common.ts';
 import { stockValuation } from './stock.ts';
 import { setting } from './settings.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const addYears = (d: string, y: number) => { const [a, b, c] = d.split('-').map(Number); const x = new Date(Date.UTC(a + y, b - 1, c)); return x.toISOString().slice(0, 10); };
 type Db = pg.Pool | pg.PoolClient;
 

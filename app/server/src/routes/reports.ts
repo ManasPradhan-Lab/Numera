@@ -3,7 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { stockValuation } from './stock.ts';
-import { Bad, companyOf, h, str } from './common.ts';
+import { Bad, companyOf, h, str, todayIst } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -42,7 +42,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     ?? (await db.query(`select to_char(starts_on,'YYYY-MM-DD') starts_on, to_char(ends_on,'YYYY-MM-DD') ends_on, label from fiscal_year where company_id = $1 order by starts_on desc limit 1`, [c])).rows[0];
   /** from/to from the query, defaulting to the current financial year up to today. */
   const period = async (c: string, q: any) => {
-    const today = new Date().toLocaleDateString('en-CA');
+    const today = todayIst();
     const to = isDate(q?.to) ? q.to : today; const fy = await fyOf(c, to);
     const from = isDate(q?.from) ? q.from : fy.starts_on;
     if (from > to) throw new Bad('The From date is after the To date');
@@ -92,7 +92,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
 
   // ---------- Day book ----------
   app.get('/api/reports/daybook', h(async (req) => {
-    const c = companyOf(req); const { from, to } = await period(c, { from: req.query?.from ?? req.query?.to ?? new Date().toLocaleDateString('en-CA'), to: req.query?.to });
+    const c = companyOf(req); const { from, to } = await period(c, { from: req.query?.from ?? req.query?.to ?? todayIst(), to: req.query?.to });
     const type = str(req.query?.type, 20);
     const vs = (await db.query(`
       select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, vt.name type, vt.base_type, v.status, v.is_optional, v.narration, p.name party,
@@ -163,7 +163,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
 
   // ---------- Balance Sheet ----------
   app.get('/api/reports/balance-sheet', h(async (req) => {
-    const c = companyOf(req); const cur: any = await balanceSheet(c, isDate(req.query?.to) ? req.query.to : new Date().toLocaleDateString('en-CA'));
+    const c = companyOf(req); const cur: any = await balanceSheet(c, isDate(req.query?.to) ? req.query.to : todayIst());
     const pfy = (await db.query(`select to_char(ends_on,'YYYY-MM-DD') e from fiscal_year where company_id = $1 and ends_on < $2::date order by ends_on desc limit 1`, [c, cur.fy.starts_on])).rows[0];
     if (pfy) { const pr: any = await balanceSheet(c, pfy.e); cur.previous = { asOn: pfy.e, ...pack(pr), liabilities: pr.liabilities, assets: pr.assets }; }
     return cur;

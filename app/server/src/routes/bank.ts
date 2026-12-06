@@ -1,12 +1,12 @@
 // Banking: bank reconciliation (BRS), statement import with auto-matching, cheque register.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, str, num, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, str, num, h, todayIst } from './common.ts';
 import { inWords } from '../lib/words.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100;
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 
 export function registerBank(app: FastifyInstance, db: pg.Pool) {
   /** The ledger must be a bank (or bank OD) ledger of this company. */

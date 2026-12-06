@@ -4,7 +4,7 @@
 // what one costs.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, todayIst } from './common.ts';
 import { stockValuation } from './stock.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -12,7 +12,7 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
 export function registerKits(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/kits', h(async (req) => {
-    const c = companyOf(req); const on = new Date().toLocaleDateString('en-CA');
+    const c = companyOf(req); const on = todayIst();
     const kits = (await db.query(`select i.id, i.name, i.uqc, i.hsn, i.sale_rate::float sale_rate from item i where i.company_id = $1 and i.is_kit order by i.name`, [c])).rows;
     if (!kits.length) return [];
     const parts = (await db.query(`select k.kit_id, k.component_id item_id, i.name, i.uqc, k.qty::float qty, i.purchase_rate::float prate from item_kit k join item i on i.id = k.component_id where k.kit_id = any($1) order by i.name`, [kits.map((k: any) => k.id)])).rows;

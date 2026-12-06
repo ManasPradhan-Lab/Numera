@@ -2,7 +2,7 @@
 // Bill-wise parties are aged by their bills; other parties by first-in-first-out (older debits are settled first).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { companyOf, h } from './common.ts';
+import { companyOf, h, todayIst } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -21,7 +21,7 @@ export function registerOutstanding(app: FastifyInstance, db: pg.Pool) {
 export async function outstanding(db: pg.Pool | pg.PoolClient, c: string, q: any) {
   {
     const side = q.side === 'payable' ? 'payable' : 'receivable'; const sign = side === 'receivable' ? 1 : -1;
-    const asOn = isDate(q.to) ? q.to : new Date().toLocaleDateString('en-CA');
+    const asOn = isDate(q.to) ? q.to : todayIst();
     const basis = q.basis === 'bill' ? 'bill' : 'due';
     const books = (await db.query(`select to_char(books_from,'YYYY-MM-DD') d from company where id = $1`, [c])).rows[0].d;
     const parties = (await db.query(`

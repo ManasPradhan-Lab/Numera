@@ -5,7 +5,7 @@
 // (1 year for fixed-term employees under the Code on Social Security; earlier on death or disablement); limit Rs 20 lakh.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { statutoryHooks, monthName, type SlipLine } from './payroll.ts';
 
 type Db = pg.Pool | pg.PoolClient;
@@ -99,7 +99,7 @@ export function registerBenefits(app: FastifyInstance, db: pg.Pool) {
       if (l.status !== 'active') throw new Bad('This loan is ' + l.status, 409); const bank = await bankOf(c, b.bank_ledger_id);
       const amt = Math.min(bal, Number(b.amount) || bal); if (!(amt > 0)) throw new Bad('Nothing left to repay', 409);
       const led = await ledgerFor(c, 'emp_loans', 'Loans and Advances to Employees', 'la');
-      const v = await call(req, '/api/vouchers', { type: 'receipt', date: isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10), narration: `${l.name} repaid ${l.kind} directly`, lines: [{ ledger_id: bank, dr: amt }, { ledger_id: led, cr: amt }] });
+      const v = await call(req, '/api/vouchers', { type: 'receipt', date: isDate(b.date) ? b.date : todayIst(), narration: `${l.name} repaid ${l.kind} directly`, lines: [{ ledger_id: bank, dr: amt }, { ledger_id: led, cr: amt }] });
       await db.query(`update employee_loan set amount = amount - $2, status = case when amount - $2 <= (select coalesce(sum((x->>'amount')::numeric),0) from payslip s join payroll_run p on p.id = s.run_id, jsonb_array_elements(s.lines) x where p.status = 'posted' and x->>'code' = 'LOAN' and x->>'ref' = $1::text) then 'closed' else status end where id = $1`, [l.id, amt]);
       await audit(db, req, 'employee_loan', l.id, 'update', { balance: bal }, { repaid: amt, voucher: v.number }); return { ok: true, voucher: v.number };
     }
@@ -109,7 +109,7 @@ export function registerBenefits(app: FastifyInstance, db: pg.Pool) {
 
   // ---- gratuity ----
   app.get('/api/payroll/gratuity', h(async (req) => {
-    const c = companyOf(req); const on = isDate(req.query?.on) ? req.query.on : new Date().toISOString().slice(0, 10);
+    const c = companyOf(req); const on = isDate(req.query?.on) ? req.query.on : todayIst();
     const ids = (await db.query(`select id from employee where company_id = $1 and doj <= $2 and (dol is null or dol >= $2 - interval '1 year') order by name`, [c, on])).rows;
     const rows = []; for (const r of ids) rows.push(await gratuityOf(db, r.id, on));
     const prov = await ledgerFor(c, 'grat_prov', 'Provision for Gratuity', 'prov');
@@ -120,7 +120,7 @@ export function registerBenefits(app: FastifyInstance, db: pg.Pool) {
   }));
   // Bring the provision in the books to the worked-out liability (journal for the difference).
   app.post('/api/payroll/gratuity/provision', h(async (req) => {
-    mustEdit(req); const c = companyOf(req); const on = isDate(req.body?.date) ? req.body.date : new Date().toISOString().slice(0, 10);
+    mustEdit(req); const c = companyOf(req); const on = isDate(req.body?.date) ? req.body.date : todayIst();
     const g = await (await app.inject({ method: 'GET', url: `/api/payroll/gratuity?on=${on}`, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } })).json();
     const diff = Math.round(g.difference); if (!diff) throw new Bad('The provision already matches the liability', 409);
     const exp = await ledgerFor(c, 'grat_exp', 'Gratuity', 'ie'), prov = await ledgerFor(c, 'grat_prov', 'Provision for Gratuity', 'prov');
@@ -132,7 +132,7 @@ export function registerBenefits(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/payroll/gratuity/pay/:employee', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const b: any = req.body || {};
     if (!(await db.query('select 1 from employee where id = $1 and company_id = $2', [req.params.employee, c])).rowCount) throw new Bad('No such employee', 404);
-    const date = isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10); const g = await gratuityOf(db, req.params.employee, date);
+    const date = isDate(b.date) ? b.date : todayIst(); const g = await gratuityOf(db, req.params.employee, date);
     if ((await db.query(`select 1 from voucher where company_id = $1 and status = 'posted' and doc->>'gratuity_for' = $2`, [c, g.employee_id])).rowCount) throw new Bad(`Gratuity is already paid to ${g.name}`, 409);
     if (!g.eligible && !b.death_or_disablement) throw new Bad(`${g.name} has ${g.years} years of service; gratuity is due after ${g.min_years} (or on death or disablement)`, 409);
     if (!g.amount) throw new Bad('No wages found from posted salary to work out gratuity', 409);

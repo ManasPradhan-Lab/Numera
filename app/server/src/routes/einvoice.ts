@@ -5,7 +5,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { createHash } from 'node:crypto';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { linesOf } from './gst.ts';
 import { gstinProblem } from '../../../shared/gstin.ts';
@@ -81,7 +81,7 @@ export function registerEinvoice(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/einvoice', h(async (req) => {
     const c = companyOf(req); const q: any = req.query || {};
     const from = /^\d{4}-\d{2}-\d{2}$/.test(q.from) ? q.from : '2000-01-01', to = /^\d{4}-\d{2}-\d{2}$/.test(q.to) ? q.to : '2999-12-31';
-    const asOn = /^\d{4}-\d{2}-\d{2}$/.test(q.as_on) ? q.as_on : new Date().toISOString().slice(0, 10);
+    const asOn = /^\d{4}-\d{2}-\d{2}$/.test(q.as_on) ? q.as_on : todayIst();
     const limit30 = (await setting(db, c, 'gst.einv_30day')) === true;
     const regs = (await db.query(`select gstin, einvoice_on from gst_registration where company_id = $1`, [c])).rows;
     const rows = (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, v.status, v.doc->>'kind' kind, v.doc->'party'->>'name' party, v.doc->'party'->>'gstin' gstin, v.doc->'supplier'->>'gstin' our_gstin,

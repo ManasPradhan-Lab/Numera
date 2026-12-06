@@ -25,6 +25,8 @@ export async function audit(db: pg.Pool | pg.PoolClient, req: FastifyRequest, en
       select id, $2, jsonb_build_object('event', $2::text, 'company_id', $1::text, 'id', $3::text, 'at', now(), 'data', $4::jsonb) from webhook where company_id = $1::uuid and active and $2 = any(events)`,
     [req.user.company_id, ev, id, after == null ? null : JSON.stringify(after)]);
 }
+/** Today's date in India (the server may run in UTC): YYYY-MM-DD. */
+export const todayIst = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 export const str = (v: unknown, max = 200) => (v == null ? '' : String(v)).trim().slice(0, max);
 export const num = (v: unknown) => { const n = Number(v ?? 0); if (!Number.isFinite(n)) throw new Bad('Amount is not a number'); return Math.round(n * 100) / 100; };
 export const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;

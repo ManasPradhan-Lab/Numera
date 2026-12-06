@@ -1,12 +1,12 @@
 // SAL-06 Price lists (default and customer-wise, quantity breaks, dated revisions) and SAL-07 schemes (buy X get Y free, extra discount).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, str, h, todayIst } from './common.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000, r4 = (n: number) => Math.round(n * 10000) / 10000;
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 
 /** Rate on a list for an item, unit and quantity on a date: the latest revision on or before the date, then the highest quantity break reached. */
 async function listRate(db: Db, listId: string, item: any, uqc: string, qty: number, d: string) {

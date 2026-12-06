@@ -3,7 +3,7 @@
 // lower or nil deduction certificate (section 395), and kept in tds_entry for the register and the quarterly statements.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str, num, PAN } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, num, PAN, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 
 type Db = pg.Pool | pg.PoolClient;
@@ -121,7 +121,7 @@ export async function register(db: Db, c: string, q: any) {
 
 /** TDS-05: each party's year so far for each nature, against the limits. */
 export async function partyLimits(db: Db, c: string, q: any) {
-  const on = iso(q.on) ? q.on : new Date().toLocaleDateString('en-CA');
+  const on = iso(q.on) ? q.on : todayIst();
   const fy = (await db.query(`select to_char(starts_on,'YYYY-MM-DD') f, to_char(ends_on,'YYYY-MM-DD') t from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, on])).rows[0];
   if (!fy) throw new Bad('No financial year for that date');
   const parties = (await db.query(`select id, name, pan, tds_section, tcs_code from ledger where company_id = $1 and (tds_section is not null or tcs_code is not null) and is_active order by name`, [c])).rows;

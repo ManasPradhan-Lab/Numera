@@ -5,7 +5,7 @@ import { signedIn } from './session.ts';
 
 let S: Awaited<ReturnType<typeof signedIn>>;
 const ok = (r: any) => { assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 before(async () => { S = await signedIn('owner'); });
 after(async () => { await S.done(); });
 
@@ -27,7 +27,7 @@ test('visitors: check in with pass, only last 4 of ID kept, repeat visitor found
 });
 
 test('visitors: expected visitor checked in on arrival; cancel; overstay shows in alerts', async () => {
-  const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-CA');
+  const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   const e = ok(await S.call('POST', '/api/visitors', { name: 'Auditor Mehta', phone: '9811100000', purpose: 'Stock audit', host_name: 'Accounts', expected_on: tomorrow }));
   assert.equal(e.status, 'expected'); assert.equal(e.in_at, null);
   const e2 = ok(await S.call('POST', '/api/visitors', { name: 'Courier', expect: true, expected_on: today() }));

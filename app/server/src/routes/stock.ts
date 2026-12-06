@@ -3,11 +3,11 @@ import { scope } from '../lib/scope.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { moveStock, ensureBatch, batchStock, serialsInStock, expandKits } from '../lib/stockmove.ts';
-import { Bad, companyOf, mustEdit, audit, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, todayIst } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 
 /** Movements that count: opening stock, and lines of posted, regular vouchers. */
 const LIVE = `(m.voucher_id is null or exists (select 1 from voucher v where v.id = m.voucher_id and v.status = 'posted' and not v.is_optional))`;

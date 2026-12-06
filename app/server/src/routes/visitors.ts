@@ -3,11 +3,11 @@
 // Only the last 4 characters of an identity document are kept (never a full Aadhaar number).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const KINDS = ['visitor', 'vehicle', 'material_in', 'material_out'];
 const IDS = ['aadhaar', 'pan', 'driving', 'voter', 'passport', 'company', 'other'];
 const COLS = `g.id, g.pass_no, g.kind, g.name, g.phone, g.from_company, g.purpose, g.host_user_id, coalesce(u.name, g.host_name) host, g.people, g.id_type, g.id_last4, g.vehicle_no, g.carrying, g.doc_ref,

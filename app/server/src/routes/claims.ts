@@ -3,7 +3,7 @@
 // with the next salary (a non-taxable "Reimbursement" line on the payslip).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { statutoryHooks, type SlipLine } from './payroll.ts';
 
@@ -40,7 +40,7 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
   const canSee = (req: any, x: any, self: string | null) => OFFICE.includes(req.user.role) || x.employee_id === self || x.created_by === req.user.id;
   const saveLines = async (cl: Db, c: string, id: string, list: any[], doj: string) => {
     if (!list.length || list.length > 50) throw new Bad('Add the expenses (up to 50 lines)');
-    const today = new Date().toISOString().slice(0, 10); let total = 0;
+    const today = todayIst(); let total = 0;
     await cl.query('delete from expense_claim_line where claim_id = $1', [id]);
     for (const [i, l] of list.entries()) {
       if (!isDate(l.date) || l.date > today) throw new Bad(`Line ${i + 1}: give a date, not in the future`);
@@ -129,7 +129,7 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
       mustEdit(req); if (x.status !== 'approved') throw new Bad('Approve the claim first', 409);
       const pay = await ledgerFor(c, 'emp_reimb', 'Employee Reimbursements Payable', 'cl');
       const by = new Map<string, number>(); for (const l of x.lines) by.set(l.ledger_id, (by.get(l.ledger_id) ?? 0) + l.amount);
-      const date = isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10);
+      const date = isDate(b.date) ? b.date : todayIst();
       const v = await call(req, '/api/vouchers', { type: 'journal', date, narration: `Expense claim ${x.number} of ${x.employee}: ${x.title}`, lines: [...[...by].map(([ledger_id, a]) => ({ ledger_id, dr: Math.round(a * 100) / 100 })), { ledger_id: pay, cr: x.total }] });
       await set('posted', ', voucher_id = $3', [v.id]);
     } else if (act === 'pay') {
@@ -138,7 +138,7 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
       const bank = (await db.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('bank','cash','bod')`, [b.bank_ledger_id, c])).rows[0];
       if (!bank) throw new Bad('Choose the bank or cash account');
       const pay = await ledgerFor(c, 'emp_reimb', 'Employee Reimbursements Payable', 'cl');
-      const v = await call(req, '/api/vouchers', { type: 'payment', date: isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10), narration: `Expense claim ${x.number} repaid to ${x.employee}`, lines: [{ ledger_id: pay, dr: x.total }, { ledger_id: bank.id, cr: x.total }] });
+      const v = await call(req, '/api/vouchers', { type: 'payment', date: isDate(b.date) ? b.date : todayIst(), narration: `Expense claim ${x.number} repaid to ${x.employee}`, lines: [{ ledger_id: pay, dr: x.total }, { ledger_id: bank.id, cr: x.total }] });
       await set('paid', ', pay_voucher_id = $3', [v.id]);
     } else if (act === 'cancel') {
       if (['paid', 'cancelled'].includes(x.status)) throw new Bad(`This claim is ${x.status}`, 409);
