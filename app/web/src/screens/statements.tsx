@@ -33,7 +33,7 @@ export function ProfitLoss({ go }: Ctx) {
         <tr className="tot"><td>I. Total income</td><td></td><td className="num">{inr(H('rev').amount + H('oi').amount)}</td></tr>
         <tr className="sec"><td colSpan={3}>Expenses</td></tr>
         {L('pur')}
-        <tr><td className="sub">Changes in inventories of stock-in-trade<small>Opening {inr(r.stock.bookClosing)} less closing {inr(r.stock.closing)}{r.stock.closingEntered ? ` (entered for ${ddmmyyyy(r.stock.closingAsOn)})` : ' (book value; enter closing stock in Company Settings)'}</small></td><td></td><td className="num">{inr(r.stock.change)}</td></tr>
+        <tr><td className="sub">Changes in inventories of stock-in-trade<small>Opening {inr(r.stock.bookClosing)} less closing {inr(r.stock.closing)}{r.stock.closingEntered ? ` (entered for ${ddmmyyyy(r.stock.closingAsOn)})` : ' (book value; enter closing stock in Lock Period, PC02)'}</small></td><td></td><td className="num">{inr(r.stock.change)}</td></tr>
         {L('dir')}{L('oe')}
         <tr className="tot"><td>II. Total expenses</td><td></td><td className="num">{inr(r.expense)}</td></tr>
         {r.unmapped.length > 0 && <tr><td className="sub">Other income and expense ledgers not under a standard head<small>{r.unmapped.map((u: any) => u.name).join(', ')}</small></td><td></td><td className="num">{inr(r.unmapped.reduce((a: number, u: any) => a + u.amount, 0))}</td></tr>}

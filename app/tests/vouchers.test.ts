@@ -93,7 +93,7 @@ test('acc.optional: optional vouchers stay out of the books until made regular; 
   const o = (await V('journal', '2026-04-15', [{ ledger_id: rent, dr: 50 }, { ledger_id: cust, cr: 50 }], { is_optional: true })).body;
   const d = async () => (await S.db.query(`select debit::float d from trial_balance($1,'2026-04-15','2026-04-15') where ledger_id = $2`, [S.company, rent])).rows[0].d;
   assert.equal(await d(), 0);
-  await S.call('POST', `/api/vouchers/${o.id}/regular`);
+  assert.equal((await S.call('POST', `/api/vouchers/${o.id}/regular`)).status, 200);
   assert.equal(await d(), 50);
   assert.match((await V('revjournal', '2026-04-30', [{ ledger_id: rent, dr: 10 }, { ledger_id: cust, cr: 10 }])).body.error, /reverses on/);
   assert.equal((await V('revjournal', '2026-04-30', [{ ledger_id: rent, dr: 10 }, { ledger_id: cust, cr: 10 }], { reverse_on: '2026-05-01' })).status, 200);

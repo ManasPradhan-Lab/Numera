@@ -213,8 +213,17 @@
      "fiscal_year",
      "company_setting"
     ],
+    "api": [
+     "PUT /api/period/lock",
+     "PUT /api/period/closing-stock",
+     "POST /api/period/year-end/:id/close"
+    ],
+    "screen": [
+     "period"
+    ],
     "tests": [
-     "acc.lock"
+     "acc.lock",
+     "acc.yearend"
     ]
    }
   },

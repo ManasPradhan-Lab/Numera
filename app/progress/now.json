@@ -1,19 +1,19 @@
 {
- "task": "Stage 1: Books and statements",
+ "task": "Stage 1: Lock period and year-end close",
  "stage": "S1",
- "startedAt": "2026-12-06T04:56:00Z",
- "updatedAt": "2026-12-06T05:20:00Z",
+ "startedAt": "2026-12-06T05:02:00Z",
+ "updatedAt": "2026-12-06T05:30:00Z",
  "steps": [
   {
-   "text": "Day book, ledger account, trial balance (API and screens)",
+   "text": "Lock date and closing stock by date (API and screen PC02)",
    "state": "done"
   },
   {
-   "text": "Profit & Loss and Balance Sheet, Schedule III, with closing stock",
+   "text": "Year-end close: checks, carry stock forward, open next year, lock (API and screen PC01)",
    "state": "done"
   },
   {
-   "text": "Tests: figures tie out (41 of 41 pass)",
+   "text": "Tests: 46 of 46 pass",
    "state": "done"
   },
   {
@@ -21,7 +21,7 @@
    "state": "doing"
   },
   {
-   "text": "Next: lock period and year-end close screens",
+   "text": "Next: bank reconciliation and cheque register, then receivables/payables ageing",
    "state": "todo"
   }
  ]

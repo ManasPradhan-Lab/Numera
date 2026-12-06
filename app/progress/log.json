@@ -83,5 +83,10 @@
   "date": "2026-12-06",
   "stage": "S1",
   "text": "Books and statements built: Day Book (DB01), Ledger account with running balance (LR01), Trial Balance by group with drill-down (TB01), Statement of Profit and Loss (PL01) and Balance Sheet (BS02) in Schedule III, Division I layout. Click through from statement to ledger to voucher. Closing stock by date (setting acc.closing_stock) drives 'changes in inventories'; earlier years' profit and this period's profit shown under Reserves and surplus; any opening-balance difference is shown, never hidden. Excel (CSV) export and print on every report. Added feature ACC-25 'Books and trial balance' (it was not a separate line in the feature grid): 165 features now. 6 new tests where the figures must tie (TB debit = credit, P&L profit = BS profit, BS balances): 41 of 41 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S1",
+  "text": "Period controls built: Lock Period (PC02) with closing stock by date, and Year-End Close (PC01). Owner or accountant can lock; only the owner can move a lock back or close a year. Year-end checks: year has ended, earlier years closed, debit = credit, opening balances agree, no drafts, closing stock entered; optional and post-dated vouchers flagged. Closing opens the next year, carries closing stock forward (journal into the new year), closes and locks the old year; the balance sheet still balances (tested). Every change is in the audit log. Fixes: audit actions widened (making an optional voucher regular was not being logged), deleting a user or a company no longer trips the lock date. 5 new tests: 46 of 46 pass."
  }
 ]
