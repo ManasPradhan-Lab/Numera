@@ -5,6 +5,7 @@ import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType } from './vouchers.ts';
 import { itemRate } from './items.ts';
 import { inWords } from '../lib/words.ts';
+import { checkLinks, creditCheck, revalueReceipt } from './orders.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -100,11 +101,20 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/invoices/preview', h(async (req) => { const r = await computeInvoice(db, companyOf(req), kindOf(req.body?.kind), req.body); return { lines: r.lines, doc: r.doc }; }));
 
   app.post('/api/invoices', h(async (req) => {
-    mustEdit(req); const c = companyOf(req); const kind = kindOf(req.body?.kind); const b = req.body || {};
+    mustEdit(req); const c = companyOf(req); const kind = kindOf(req.body?.kind);
+    const b = { ...(req.body || {}) }; b.lines = (Array.isArray(b.lines) ? b.lines : []).filter((l: any) => l && l.item_id);
     const cl = await db.connect();
     try {
       await cl.query('begin');
+      // Lines pulled from an order, challan or GRN keep its unit and godown.
+      for (const l of b.lines) if (l.from_doc_id) {
+        const s = (await cl.query('select uqc, godown_id from trade_doc_line where doc_id = $1 and line_no = $2', [l.from_doc_id, Number(l.from_line_no)])).rows[0];
+        if (s) { l.uqc = s.uqc; l.godown_id = s.godown_id || l.godown_id; }
+      }
       const r = await computeInvoice(cl, c, kind, b);
+      const links = await checkLinks(cl, c, kind, r.party.id, b.lines);
+      const warning = kind === 'sales' ? await creditCheck(cl, c, req, r.party.id,
+        r.totals.total - links.reduce((a: number, k: any, i: number) => a + (k?.doc.kind === 'delivery_challan' ? r.lines[i].taxable + r.lines[i].cgst + r.lines[i].sgst + r.lines[i].igst + r.lines[i].cess : 0), 0), !!b.allow_over_limit) : null;
       if (kind === 'purchase') {
         const dupe = (await cl.query(`select v.number from voucher v join voucher_type vt on vt.id = v.voucher_type_id where v.company_id = $1 and v.party_ledger_id = $2 and lower(v.ref_no) = lower($3)
           and vt.base_type = 'purchase' and v.status <> 'cancelled' and v.date between (select starts_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on) and (select ends_on from fiscal_year where company_id = $1 and $4::date between starts_on and ends_on)`, [c, r.party.id, str(b.ref_no, 40), b.date])).rows[0];
@@ -114,14 +124,17 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       const v = await saveVoucher(cl, req, c, t, { date: b.date, branch_id: b.branch_id || null, ref_no: kind === 'purchase' ? b.ref_no : (b.ref_no || null), ref_date: b.ref_date, narration: b.narration, status: 'posted', lines: r.acc }, null);
       await cl.query('update voucher set place_of_supply = $2, doc = $3, party_ledger_id = $4 where id = $1', [v.id, r.doc.pos, JSON.stringify(r.doc), r.party.id]);
       for (const l of r.lines) {
-        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess)
-          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess]);
-        if (l.godown) await cl.query(`insert into stock_move (company_id, voucher_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        const ln = links[l.line_no - 1];
+        await cl.query(`insert into voucher_item (voucher_id, line_no, item_id, description, hsn, godown_id, qty, uqc, factor, rate, discount_pct, taxable, gst_rate, cgst, sgst, igst, cess, from_doc_id, from_line_no)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`, [v.id, l.line_no, l.item.id, l.description, l.hsn, l.godown, l.qty, l.uqc, l.factor, l.rate, l.disc, l.taxable, l.gst_rate, l.cgst, l.sgst, l.igst, l.cess, ln?.doc.id ?? null, ln?.line.line_no ?? null]);
+        // Goods already went out on a challan or came in on a GRN: no second stock movement.
+        if (l.godown && !['delivery_challan', 'goods_receipt'].includes(ln?.doc.kind)) await cl.query(`insert into stock_move (company_id, voucher_id, line_no, item_id, godown_id, date, qty, value, kind) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
           [c, v.id, l.line_no, l.item.id, l.godown, b.date, kind === 'sales' ? -r3(l.qty * l.factor) : r3(l.qty * l.factor), kind === 'sales' ? null : l.taxable, kind === 'sales' ? 'sale' : 'purchase']);
       }
+      for (const g of new Set(links.filter((k: any) => k?.doc.kind === 'goods_receipt').map((k: any) => k.doc.id as string))) await revalueReceipt(cl, g);
       await audit(cl, req, 'voucher', v.id, 'insert', null, { invoice: kind, number: v.number, total: r.totals.total });
       await cl.query('commit');
-      return { id: v.id, number: v.number, total: r.totals.total };
+      return { id: v.id, number: v.number, total: r.totals.total, warning };
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
   }));
 

@@ -82,8 +82,9 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     const it = (await db.query('select id, name, uqc from item where id = $1 and company_id = $2', [req.params.id, c])).rows[0];
     if (!it) throw new Bad('No such item', 404);
     const opening = +(await db.query(`select coalesce(sum(m.qty),0) q from stock_move m where m.item_id = $1 and (m.date < $2 or (m.kind = 'opening' and m.date = $2)) and ${LIVE}`, [it.id, from])).rows[0].q;
-    const rows = (await db.query(`select to_char(m.date,'YYYY-MM-DD') date, m.kind, m.qty::float qty, m.value::float value, g.name godown, v.id voucher_id, v.number, vt.base_type, p.name party
+    const rows = (await db.query(`select to_char(m.date,'YYYY-MM-DD') date, m.kind, m.qty::float qty, m.value::float value, g.name godown, v.id voucher_id, coalesce(v.number, td.number) number, coalesce(vt.base_type, td.kind) base_type, coalesce(p.name, tp.name) party, td.id trade_doc_id
       from stock_move m join godown g on g.id = m.godown_id left join voucher v on v.id = m.voucher_id left join voucher_type vt on vt.id = v.voucher_type_id left join ledger p on p.id = v.party_ledger_id
+      left join trade_doc td on td.id = m.trade_doc_id left join ledger tp on tp.id = td.party_ledger_id
       where m.item_id = $1 and m.date between $2 and $3 and m.kind <> 'opening' and ${LIVE} order by m.date, m.created_at`, [it.id, from, to])).rows;
     let q = opening; for (const r of rows) { q = r3(q + r.qty); r.balance = q; }
     const val = (await stockValuation(db, c, to)).find(x => x.item_id === it.id);

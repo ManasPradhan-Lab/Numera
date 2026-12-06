@@ -508,7 +508,25 @@
    "name": "Quotations and sales orders",
    "desc": "Quote, convert to order, track pending orders",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "trade_doc",
+     "trade_doc_line"
+    ],
+    "api": [
+     "POST /api/orders",
+     "GET /api/orders/:id",
+     "GET /api/orders/pending"
+    ],
+    "screen": [
+     "quotation",
+     "salesorder",
+     "docview"
+    ],
+    "tests": [
+     "ord.sales"
+    ]
+   }
   },
   {
    "id": "SAL-02",
@@ -516,7 +534,24 @@
    "name": "Delivery challans",
    "desc": "Challans for goods sent, converted to invoice later",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "trade_doc",
+     "stock_move"
+    ],
+    "api": [
+     "POST /api/orders",
+     "POST /api/orders/:id/cancel"
+    ],
+    "screen": [
+     "challan",
+     "docview"
+    ],
+    "tests": [
+     "ord.sales",
+     "ord.credit"
+    ]
+   }
   },
   {
    "id": "SAL-03",
@@ -589,7 +624,22 @@
    "name": "Credit limit check",
    "desc": "Warn or block billing above a customer's credit limit",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "ledger"
+    ],
+    "api": [
+     "POST /api/invoices",
+     "POST /api/orders"
+    ],
+    "screen": [
+     "salesinvoice",
+     "challan"
+    ],
+    "tests": [
+     "ord.credit"
+    ]
+   }
   },
   {
    "id": "SAL-09",
@@ -660,7 +710,23 @@
    "name": "Purchase requests and orders with approvals",
    "desc": "Request, approve and raise purchase orders",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "trade_doc"
+    ],
+    "api": [
+     "POST /api/orders",
+     "POST /api/orders/:id/approve",
+     "POST /api/orders/:id/close"
+    ],
+    "screen": [
+     "purchaseorder",
+     "docview"
+    ],
+    "tests": [
+     "ord.purchase"
+    ]
+   }
   },
   {
    "id": "PUR-02",
@@ -668,7 +734,23 @@
    "name": "Goods receipt note (GRN)",
    "desc": "Record goods received against the order",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "trade_doc_line",
+     "stock_move"
+    ],
+    "api": [
+     "POST /api/orders",
+     "POST /api/invoices"
+    ],
+    "screen": [
+     "goodsreceipt",
+     "purchasebill"
+    ],
+    "tests": [
+     "ord.purchase"
+    ]
+   }
   },
   {
    "id": "PUR-03",

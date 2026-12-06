@@ -163,5 +163,10 @@
   "date": "2026-12-06",
   "stage": "S2",
   "text": "Sales Return / Credit Note (SR01) and Purchase Return / Debit Note (PR01) against an invoice or bill: same rate and GST as the original, quantity limited to what is not yet returned, 30 November GST time limit (s.34), party adjusted against the original bill, stock back in or out, printed as Credit/Debit Note. 2 new tests: 76 of 76 pass."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S2",
+  "text": "Quotation (QT01), Sales Order (SO01), Delivery Challan (DC01), Purchase Order with owner approval above a limit (PO01), Goods Receipt Note (GR02) and a document view/print (OV01). Each document pulls pending lines from the one before (quotation → order → challan → invoice; order → GRN → bill) with pending quantity tracked per line; challans and GRNs move stock and the invoice/bill does not move it again; GRN stock is revalued to the bill rate. Customer credit limit checked on challans and invoices (block, warn or off; owner can override). Rule notes SAL-01, SAL-02, SAL-08, PUR-01, PUR-02 for the CA panel. 3 new tests: 79 of 79 pass; all 52 screens open; books tie."
  }
 ]

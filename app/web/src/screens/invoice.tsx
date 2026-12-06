@@ -4,10 +4,11 @@ import { useLoad, send, ddmmyyyy } from '../lib/ui';
 import { inr, plain, csv } from '../lib/report';
 import { openVoucher } from './voucher';
 import type { Ctx } from '../shell/Shell';
+import { PullPanel, type PL } from './orders';
 
 const today = () => new Date().toLocaleDateString('en-CA');
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-type L = { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string };
+type L = PL;
 const blank = (): L => ({ item: '', qty: '', uqc: '', rate: '', disc: '', godown: '' });
 const PRINT_KEY = 'nm_invoice';
 export const openInvoicePrint = (id: string, go: Ctx['go']) => { sessionStorage.setItem(PRINT_KEY, id); go('IP01'); };
@@ -19,14 +20,15 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const { data: godowns } = useLoad<any[]>('/api/godowns');
   const { data: ref } = useLoad<any>('/api/reference');
   const { data: list, reload } = useLoad<any[]>('/api/invoices?kind=' + kind);
-  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '' });
+  const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', lut: false, narration: '', over: false });
   const [lines, setLines] = useState<L[]>([blank(), blank()]);
   const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
   const parties = useMemo(() => (ledgers || []).filter(l => l.is_active && ['Sundry Debtors', 'Sundry Creditors', 'Cash-in-Hand', 'Bank Accounts'].includes(l.group_name)), [ledgers]);
   const P = parties.find(p => p.name.toLowerCase() === h.party.trim().toLowerCase());
   const itemBy = (n: string) => items?.find(i => i.name.toLowerCase() === n.trim().toLowerCase());
-  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration,
-    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined })) });
+  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration, allow_over_limit: h.over,
+    lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined,
+      from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })) });
   // Live preview of tax and totals from the server, so the screen shows exactly what will be saved.
   const tm = useRef<number>(0);
   useEffect(() => { clearTimeout(tm.current); const b = body();
@@ -37,8 +39,8 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     if (p.item !== undefined) { const it = itemBy(p.item); if (it) { n[i].uqc = it.uqc; if (!n[i].rate) n[i].rate = String((S ? it.sale_rate : it.purchase_rate) ?? ''); if (!n[i].qty) n[i].qty = '1'; } }
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const save = async (print: boolean) => {
-    try { const r = await send('POST', '/api/invoices', body()); toast(`${r.number} saved · ₹${f2(r.total)}`); reload();
-      setLines([blank(), blank()]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '' }); setPv(null); setErr('');
+    try { const r = await send('POST', '/api/invoices', body()); toast(`${r.number} saved · ₹${f2(r.total)}${r.warning ? ' · ' + r.warning : ''}`); reload();
+      setLines([blank(), blank()]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false }); setPv(null); setErr('');
       if (print) openInvoicePrint(r.id, go); } catch (e: any) { setErr(e.message); }
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
@@ -59,12 +61,13 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <label className="fld"><span>Due Date</span><input className="in" type="date" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
           </div></div>
+        <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} />
         <div className="cd"><h2>Items</h2>
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.item.id === it?.id && x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length);
               return <tr key={i}><td>{i + 1}</td>
-                <td className="lg"><input className="in" list="nm-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" aria-label={`Item, line ${i + 1}`} />
-                  <small>{it ? `${it.hsn ? (it.is_service ? 'SAC ' : 'HSN ') + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
+                <td className="lg"><input className="in" list="nm-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id} aria-label={`Item, line ${i + 1}`} />
+                  <small>{l.from ? `From ${l.from} · ${l.left} pending · ` : ''}{it ? `${it.hsn ? (it.is_service ? 'SAC ' : 'HSN ') + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
                   {it && !it.is_service && godowns && godowns.length > 1 && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label={`Quantity, line ${i + 1}`} /></td>
                 <td><select className="in" style={{ minWidth: 76 }} value={l.uqc} onChange={e => setLine(i, { uqc: e.target.value })} disabled={!it}>{it?.units.map((u: any) => <option key={u.uqc} value={u.uqc}>{u.uqc}</option>)}</select></td>
@@ -73,6 +76,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
                 <td className="num">{pl ? f2(pl.taxable) : ''}</td><td className="num">{pl ? <>{pl.gst_rate}%<small>{f2(pl.cgst + pl.sgst + pl.igst)}</small></> : ''}</td>
                 <td className="x">{lines.length > 1 && <button className="del" onClick={() => setLines(lines.filter((_, k) => k !== i))} title="Remove line">✕</button>}</td></tr>; })}</tbody></table></div>
           {err && <ul className="errs"><li>{err}</li></ul>}
+          {/credit limit/.test(err) && <label className="chkl"><input type="checkbox" checked={h.over} onChange={e => setH({ ...h, over: e.target.checked })} />Allow over limit (owner only)</label>}
           <div className="foot">{t ? <span className="pill ok">Total ₹{f2(t.total)}</span> : <span className="pill info">Pick the {S ? 'customer' : 'supplier'} and items</span>}<span className="r"></span>
             <button className="btn" onClick={() => save(false)} disabled={!pv}>Save · Ctrl+S</button><button className="btn p" onClick={() => save(true)} disabled={!pv}>Save and Print</button></div>
         </div>

@@ -10,10 +10,10 @@ export const MODULES: Module[] = [
     { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres'), i('FX01', 'Currencies and Rates', 'currencies')] },
     { name: 'Period', items: [i('PC01', 'Year-End Close', 'yearend'), i('PC02', 'Lock Period', 'lockperiod')] }] },
   { name: 'Sales', groups: [
-    { name: 'Documents', items: [i('SI01', 'Sales Invoice', 'salesinvoice'), i('SO01', 'Sales Order'), i('DC01', 'Delivery Challan'), i('SR01', 'Sales Return', 'salesreturn'), i('IP01', 'Invoice Print', 'invoiceprint')] },
+    { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('SR01', 'Sales Return', 'salesreturn'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },
     { name: 'Masters', items: [i('CU01', 'Customers'), i('PL02', 'Price Lists')] }] },
   { name: 'Purchase', groups: [
-    { name: 'Documents', items: [i('PI01', 'Purchase Bill', 'purchasebill'), i('PO01', 'Purchase Order'), i('GR02', 'Goods Receipt'), i('PR01', 'Purchase Return', 'purchasereturn')] },
+    { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn')] },
     { name: 'Masters', items: [i('VE01', 'Vendors')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('ST02', 'Stock Transfer'), i('BOM1', 'Bill of Materials')] }] },
   { name: 'Banking', groups: [{ name: 'Bank', items: [i('BR01', 'Bank Reconciliation', 'bankreco'), i('BS01', 'Import Statement', 'bankimport'), i('CH01', 'Cheque Register', 'cheques'), i('PD01', 'Post-dated Cheques', 'postdated'), i('CQ01', 'Cheque Printing', 'chequeprint')] }] },

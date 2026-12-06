@@ -1,23 +1,23 @@
 {
- "task": "Stage 2: Returns, credit and debit notes, challans",
+ "task": "Stage 2: Orders, challans and goods receipts",
  "stage": "S2",
- "startedAt": "2026-12-06T06:56:00Z",
- "updatedAt": "2026-12-06T07:10:00Z",
+ "startedAt": "2026-12-06T07:20:00Z",
+ "updatedAt": "2026-12-06T08:10:00Z",
  "steps": [
   {
-   "text": "Sales return / credit note against an invoice (SR01)",
+   "text": "Quotation, sales order, delivery challan, purchase order with approval, goods receipt note",
    "state": "done"
   },
   {
-   "text": "Purchase return / debit note against a bill (PR01)",
+   "text": "Invoice and bill made from them; credit limit check; 79 of 79 tests",
    "state": "done"
   },
   {
-   "text": "Tests 76 of 76; progress page, GitHub, your folder",
+   "text": "Progress page, GitHub, your folder",
    "state": "doing"
   },
   {
-   "text": "Next: delivery challan and sales order, converted to invoice",
+   "text": "Next: stock transfer between godowns, negative stock check, editing invoices",
    "state": "todo"
   }
  ]

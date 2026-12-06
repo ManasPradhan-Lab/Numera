@@ -3,6 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, num, h } from './common.ts';
+import { revalueReceipt } from './orders.ts';
 
 type Bill = { ref_type: string; bill_name: string; due_date?: string | null; amount: number; fx_amount?: number | null };
 type Fx = { currency: string; amount: number; rate: number };
@@ -291,6 +292,8 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     const reason = str(req.body?.reason, 300); if (!reason) throw new Bad('Give a reason for cancelling');
     await db.query(`update voucher set status = 'cancelled', narration = trim(coalesce(narration,'') || ' [Cancelled: ' || $2 || ']'), updated_at = now() where id = $1`, [old.id, reason]);
     await audit(db, req, 'voucher', old.id, 'cancel', { status: old.status }, { status: 'cancelled', reason });
+    // A cancelled bill made from a GRN: the received goods go back to the order rate.
+    for (const g of (await db.query(`select distinct vi.from_doc_id id from voucher_item vi join trade_doc d on d.id = vi.from_doc_id where vi.voucher_id = $1 and d.kind = 'goods_receipt'`, [old.id])).rows) await revalueReceipt(db, g.id);
     return full(c, old.id);
   }));
 
