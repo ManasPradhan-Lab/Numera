@@ -3340,7 +3340,29 @@
    "name": "Mobile app (view and quick actions)",
    "desc": "Dashboards, approvals, quick invoice, receipt, stock check",
    "phase": 1,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "payslip",
+     "leave_request",
+     "expense_claim",
+     "gate_entry",
+     "role"
+    ],
+    "api": [
+     "GET /api/me/home",
+     "GET /api/me/employee",
+     "GET /api/me/payslips",
+     "GET /api/me/payslips/:id",
+     "GET /api/me/leaves",
+     "GET /api/me/expense-heads"
+    ],
+    "screen": [
+     "mobile"
+    ],
+    "tests": [
+     "me:"
+    ]
+   }
   },
   {
    "id": "EDN-03",
