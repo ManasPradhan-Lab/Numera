@@ -91,6 +91,7 @@ export async function statutoryLines(db: Db, c: string, emp: any, month: string,
 statutoryHooks.push(statutoryLines);
 
 export const dueDate = (kind: string, month: string) => { const [y, m] = month.split('-').map(Number); const ny = m === 12 ? y + 1 : y, nm = m % 12;
+  if (kind === 'tds') return m === 3 ? `${y}-04-30` : new Date(Date.UTC(ny, nm, 7)).toISOString().slice(0, 10);
   return kind === 'pt' ? new Date(Date.UTC(ny, nm + 1, 0)).toISOString().slice(0, 10) : new Date(Date.UTC(ny, nm, 15)).toISOString().slice(0, 10); };
 
 /** The month's statements from posted payroll: PF (ECR), ESI, PT, LWF. */
@@ -114,10 +115,11 @@ export async function statements(db: Db, c: string, month: string) {
     where sp.company_id = $1 and sp.month = $2 and (v.id is null or v.status = 'posted') group by kind`, [c, month])).rows;
   const paidOf = (k: string) => paid.find((p: any) => p.kind === k) ?? { amount: 0, vouchers: null };
   const sum = (rows: any[], ...ks: string[]) => rows.reduce((a, r) => a + ks.reduce((b, k) => b + (r[k] || 0), 0), 0);
-  const due = { pf: sum(pf, 'ee', 'eps', 'er', 'edli', 'admin') + adminMin, esi: sum(esi, 'ee', 'er'), pt: sum(pt, 'pt'), lwf: sum(lwf, 'ee', 'er') };
+  const tds = slips.filter(s => amt(s, 'TDS')).map(s => ({ employee_id: s.employee_id, name: s.name, tds: amt(s, 'TDS') }));
+  const due = { pf: sum(pf, 'ee', 'eps', 'er', 'edli', 'admin') + adminMin, esi: sum(esi, 'ee', 'er'), pt: sum(pt, 'pt'), lwf: sum(lwf, 'ee', 'er'), tds: sum(tds, 'tds') };
   const ecr = pf.map(r => [r.uan ?? '', r.name, r.gross, r.epf_wage, r.eps_wage, r.edli_wage, r.ee, r.eps, r.er, r.ncp_days, r.refund].join('#~#')).join('\n');
   return { month, ceiling: ceil, pf: { rows: pf, totals: { ...pfTot, admin_min_topup: adminMin }, ecr, missing_uan: pf.filter(r => !r.uan).map(r => r.name) },
-    esi: { rows: esi, missing_ip: esi.filter(r => !r.ip_no).map(r => r.name) }, pt: { rows: pt }, lwf: { rows: lwf },
+    esi: { rows: esi, missing_ip: esi.filter(r => !r.ip_no).map(r => r.name) }, pt: { rows: pt }, lwf: { rows: lwf }, tds: { rows: tds },
     dues: Object.fromEntries(Object.entries(due).map(([k, v]) => [k, { amount: v, paid: paidOf(k).amount, vouchers: paidOf(k).vouchers, due_date: dueDate(k, month) }])) };
 }
 
@@ -136,7 +138,7 @@ export function registerStatutory(app: FastifyInstance, db: pg.Pool) {
   }));
   // Pay a month's dues from the bank: Dr the payable (and the admin top-up to employer PF), Cr bank.
   app.post('/api/payroll/statutory/pay', h(async (req) => {
-    mustEdit(req); const c = companyOf(req); const b: any = req.body || {}; const k = String(b.kind); if (!KIND[k]) throw new Bad('PF, ESI, PT or LWF');
+    mustEdit(req); const c = companyOf(req); const b: any = req.body || {}; const k = String(b.kind); if (!KIND[k]) throw new Bad('PF, ESI, PT, LWF or TDS');
     if (!isMonth(b.month)) throw new Bad('Month as YYYY-MM'); const st = await statements(db, c, b.month); const d = (st.dues as any)[k];
     const left = Math.round((d.amount - d.paid) * 100) / 100; if (left <= 0) throw new Bad(`Nothing left to pay for ${KIND[k].name}, ${monthName(b.month)}`, 409);
     const bank = (await db.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('bank','cash','bod')`, [b.bank_ledger_id, c])).rows[0];

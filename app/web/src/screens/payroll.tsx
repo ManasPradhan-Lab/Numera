@@ -4,7 +4,7 @@ import { useLoad, send, ddmmyyyy } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, string> = { PY01: 'Run Payroll', SST1: 'Salary Structures', PHD1: 'Pay Heads', PSL1: 'Payslips', STA1: 'PF, ESI and PT' };
+const TABS: Record<string, string> = { PY01: 'Run Payroll', SST1: 'Salary Structures', PHD1: 'Pay Heads', PSL1: 'Payslips', STA1: 'PF, ESI and PT', TAX1: 'Income Tax', F130: 'Form 130', F138: 'Form 138' };
 const CALC: Record<string, string> = { fixed: 'Fixed ₹ a month', pct_basic: '% of Basic + DA', pct_gross: '% of fixed earnings', ot: 'Overtime (× hourly rate)' };
 const ST: Record<string, [string, string]> = { draft: ['Draft', 'warn'], posted: ['Posted', 'ok'], cancelled: ['Cancelled', 'mute'] };
 const rs = (n: number) => (n ?? 0).toLocaleString('en-IN');
@@ -19,7 +19,7 @@ export function PayrollScreens(c: Ctx) {
   return <div>
     <div className="path no-print">Payroll › Salary › <b>{slip ? 'Payslip' : TABS[t]}</b></div>
     {slip ? <Payslip id={slip} close={() => setSlip(null)} /> : <>
-      {t === 'PY01' && <Run {...c} open={setSlip} />}{t === 'SST1' && <Structures {...c} />}{t === 'PHD1' && <PayHeads {...c} />}{t === 'PSL1' && <Payslips {...c} open={setSlip} />}{t === 'STA1' && <Statutory {...c} />}</>}
+      {t === 'PY01' && <Run {...c} open={setSlip} />}{t === 'SST1' && <Structures {...c} />}{t === 'PHD1' && <PayHeads {...c} />}{t === 'PSL1' && <Payslips {...c} open={setSlip} />}{t === 'STA1' && <Statutory {...c} />}{t === 'TAX1' && <IncomeTax {...c} />}{t === 'F130' && <Form130 {...c} />}{t === 'F138' && <Form138 {...c} />}</>}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => <div className="cd no-print"><div className="tabs">{Object.entries(TABS).map(([k, n]) => <button key={k} className={k === t ? 'on' : ''} onClick={() => k !== t && go(k)}>{n}</button>)}</div></div>;
@@ -153,7 +153,7 @@ function Payslip({ id, close }: { id: string; close: () => void }) {
   </>;
 }
 
-const KN: Record<string, string> = { pf: 'Provident Fund', esi: 'ESI', pt: 'Professional Tax', lwf: 'Labour Welfare Fund' };
+const KN: Record<string, string> = { pf: 'Provident Fund', esi: 'ESI', pt: 'Professional Tax', lwf: 'Labour Welfare Fund', tds: 'TDS on Salary' };
 function Statutory({ go, toast }: Ctx) {
   const [month, setMonth] = useState(lastMonth()); const { data: d, err, reload } = useLoad<any>(`/api/payroll/statutory?month=${month}`);
   const { data: leds } = useLoad<any[]>('/api/ledgers'); const banks = (leds ?? []).filter(l => ['bank', 'cash', 'bod'].includes(l.group_code));
@@ -187,5 +187,88 @@ function Statutory({ go, toast }: Ctx) {
           <tbody>{d.pt.rows.length || d.lwf.rows.length ? [...new Set([...d.pt.rows, ...d.lwf.rows].map((r: any) => r.employee_id))].map(id => { const a = d.pt.rows.find((r: any) => r.employee_id === id), b = d.lwf.rows.find((r: any) => r.employee_id === id);
             return <tr key={id as string}><td>{(a ?? b).name}</td><td className="num">{a ? rs(a.gross) : ''}</td><td className="num">{a ? rs(a.pt) : ''}</td><td className="num">{b ? `${rs(b.ee)} + ${rs(b.er)}` : ''}</td></tr>; }) : <tr><td colSpan={4} className="empty">No professional tax or LWF this month.</td></tr>}</tbody></table></div></div></div></div>
     </>}
+  </>;
+}
+
+const fyNow = () => { const d = new Date(); return String(d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1); };
+const DECL: [string, string][] = [['rent_month', 'Rent paid a month'], ['sec80c', '80C (LIC, PPF, ELSS, tuition…; PF is added)'], ['sec80d', '80D health insurance'], ['sec80ccd1b', '80CCD(1B) own NPS'], ['home_loan_interest', 'Home loan interest (own house)'],
+  ['other_income', 'Other income (interest etc.)'], ['prev_income', 'Salary from earlier employer this year'], ['prev_tds', 'TDS by earlier employer'], ['prev_pt', 'Professional tax at earlier employer']];
+function IncomeTax({ go, toast }: Ctx) {
+  const [month, setMonth] = useState(lastMonth()); const { data: d, err, reload } = useLoad<any>(`/api/payroll/tax?month=${month}`);
+  const [f, setF] = useState<any>(null); const [msg, setMsg] = useState('');
+  const save = async () => { setMsg(''); try { await send('PUT', '/api/payroll/tax/' + f.id, { month, regime: f.regime, items: f.items }); toast(`Declaration saved for ${f.name}`); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  return <>
+    <div className="ph"><div><h1>Income Tax on Salary</h1><p>Each employee's tax regime and investment declaration for the year. TDS on each payslip is the year's estimated tax, less tax already deducted, spread over the months left. The new regime is the default; the old regime needs the employee's choice and proofs.</p></div>
+      <div className="tools rp-bar"><input className="in" type="month" value={month} onChange={e => setMonth(e.target.value)} /></div></div>
+    <Tabs t="TAX1" go={go} />
+    {err && <div className="cd empty">{err}</div>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>PAN</th><th>Regime</th><th className="num">Salary for Year (est.)</th><th className="num">Tax: New</th><th className="num">Tax: Old</th><th className="num">TDS So Far</th></tr></thead>
+      <tbody>{d?.rows.length ? d.rows.map((r: any) => <tr key={r.id} className="click" onClick={() => { setMsg(''); setF({ id: r.id, name: r.name, regime: r.regime, items: { ...r.declaration } }); }}><td><b>{r.name}</b><small>{r.code}</small></td><td>{r.pan ?? <span className="pill warn">No PAN</span>}</td>
+        <td>{r.regime === 'new' ? 'New' : 'Old'}{r.better !== r.regime && r.months_paid > 0 && <small>{r.better === 'new' ? 'New' : 'Old'} costs less</small>}</td><td className="num">{rs(r.projected_salary)}</td><td className="num">{rs(r.tax_new)}</td><td className="num">{rs(r.tax_old)}</td><td className="num">{rs(r.tds_so_far)}</td></tr>)
+        : <tr><td colSpan={7} className="empty">{d ? 'No employees in service.' : 'Loading…'}</td></tr>}</tbody></table></div><p className="note">Salary for the year is worked out from posted payslips and the last payslip for the months still to come.</p></div></div>
+      {f && <div className="col view"><div className="cd"><h2>{f.name}</h2><div className="fg">
+        <label className="fld"><span>Tax Regime</span><select className="in" value={f.regime} onChange={e => setF({ ...f, regime: e.target.value })}><option value="new">New (default)</option><option value="old">Old (with deductions)</option></select></label>
+        {DECL.map(([k, n]) => <label key={k} className="fld"><span>{n}</span><input className="in num" inputMode="numeric" value={f.items[k] ?? ''} onChange={e => setF({ ...f, items: { ...f.items, [k]: e.target.value } })} /></label>)}
+        <label className="fld"><span>Metro city (Delhi, Mumbai, Kolkata, Chennai)</span><div className="hr-dow"><label><input type="checkbox" checked={!!f.items.metro} onChange={e => setF({ ...f, items: { ...f.items, metro: e.target.checked } })} />Yes</label></div></label>
+        <label className="fld"><span>Landlord PAN (rent above ₹1 lakh a year)</span><input className="in" value={f.items.landlord_pan ?? ''} onChange={e => setF({ ...f, items: { ...f.items, landlord_pan: e.target.value.toUpperCase() } })} /></label>
+      </div><p className="note">Under the new regime only the standard deduction applies; the rest is used under the old regime.</p>{msg && <ul className="errs"><li>{msg}</li></ul>}
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}</div>
+  </>;
+}
+
+function Form130({ go }: Ctx) {
+  const [year, setYear] = useState(fyNow()); const [emp, setEmp] = useState(''); const { data: emps } = useLoad<any[]>('/api/hr/employees');
+  const { data: f, err } = useLoad<any>(emp ? `/api/payroll/form130/${emp}?year=${year}` : null);
+  const c = f?.computation;
+  return <>
+    <div className="ph no-print"><div><h1>Form 130: Salary TDS Certificate</h1><p>The yearly certificate of tax deducted from salary (it replaces Form 16): Part A shows salary paid and tax deducted and deposited by quarter; Part B shows how the tax was worked out. Print or save as PDF for the employee.</p></div>
+      <div className="tools rp-bar"><select className="in" value={year} onChange={e => setYear(e.target.value)}>{[0, 1, 2].map(i => { const y = String(+fyNow() - i); return <option key={y} value={y}>{y}-{String(+y.slice(2) + 1).padStart(2, '0')}</option>; })}</select>
+        <select className="in" value={emp} onChange={e => setEmp(e.target.value)}><option value="">Choose employee…</option>{(emps ?? []).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select><button className="btn p" onClick={() => window.print()} disabled={!f}>Print / Save PDF</button></div></div>
+    <Tabs t="F130" go={go} />
+    {emp && err && <div className="cd empty">{err}</div>}
+    {!emp && <div className="cd empty">Choose an employee to see the certificate.</div>}
+    {f && <div className="cd inv ps"><div className="ps-h"><b>Form 130</b><span>Certificate of tax deducted at source on salary · tax year {f.year}</span></div>
+      {f.missing.length > 0 && <p className="note no-print">Missing before issuing: {f.missing.join(', ')}.</p>}
+      <dl className="kv ps-kv"><dt>Employer</dt><dd>{f.employer.name}</dd><dt>Employer PAN</dt><dd>{f.employer.pan || '—'}</dd><dt>TAN</dt><dd>{f.employer.tan || '—'}</dd>
+        <dt>Employee</dt><dd>{f.employee.name}</dd><dt>Employee PAN</dt><dd>{f.employee.pan || '—'}</dd><dt>Period</dt><dd>{ddmmyyyy(f.employee.from)} to {ddmmyyyy(f.employee.to)}</dd></dl>
+      <h3>Part A: tax deducted and deposited</h3>
+      <table className="rp"><thead><tr><th>Quarter</th><th className="num">Salary Paid</th><th className="num">Tax Deducted</th><th>Deposited (challan)</th></tr></thead>
+        <tbody>{f.quarters.map((q: any) => <tr key={q.q}><td>{q.q} · {q.name}</td><td className="num">{rs(q.paid)}</td><td className="num">{rs(q.tds)}</td><td>{q.deposited}</td></tr>)}</tbody>
+        <tfoot><tr><td>Total</td><td className="num">{rs(f.quarters.reduce((a: number, q: any) => a + q.paid, 0))}</td><td className="num">{rs(f.tds_deducted)}</td><td /></tr></tfoot></table>
+      <h3>Part B: how the tax was worked out ({c.regime === 'new' ? 'new' : 'old'} regime)</h3>
+      <table className="rp"><tbody>
+        {Object.entries(f.heads).map(([n, v]) => <tr key={n}><td>{n}</td><td className="num">{rs(v as number)}</td></tr>)}
+        {c.exempt.map(([n, v]: any) => <tr key={n}><td>Less exempt: {n}</td><td className="num">−{rs(v)}</td></tr>)}
+        {c.deductions.map(([n, v]: any) => <tr key={n}><td>Less: {n}</td><td className="num">−{rs(v)}</td></tr>)}
+        <tr><td><b>Income from salary</b></td><td className="num"><b>{rs(c.income_from_salary)}</b></td></tr>
+        {c.house_property ? <tr><td>Loss from house property (interest)</td><td className="num">{rs(c.house_property)}</td></tr> : null}
+        {c.other_income ? <tr><td>Other income declared</td><td className="num">{rs(c.other_income)}</td></tr> : null}
+        {c.chapter_via.map(([n, v]: any) => <tr key={n}><td>Less deduction: {n}</td><td className="num">−{rs(v)}</td></tr>)}
+        <tr><td><b>Total income</b></td><td className="num"><b>{rs(c.total_income)}</b></td></tr>
+        <tr><td>Tax on total income</td><td className="num">{rs(c.tax_on_income)}</td></tr>{c.rebate ? <tr><td>Less rebate</td><td className="num">−{rs(c.rebate)}</td></tr> : null}
+        {c.surcharge ? <tr><td>Surcharge</td><td className="num">{rs(c.surcharge)}</td></tr> : null}<tr><td>Health and education cess 4%</td><td className="num">{rs(c.cess)}</td></tr>
+        <tr><td><b>Tax for the year</b></td><td className="num"><b>{rs(c.tax)}</b></td></tr>
+        {f.prev_tds ? <tr><td>Less tax deducted by earlier employer</td><td className="num">−{rs(f.prev_tds)}</td></tr> : null}
+        <tr><td>Less tax deducted by this employer</td><td className="num">−{rs(f.tds_deducted)}</td></tr>
+        <tr><td><b>{f.payable >= 0 ? 'Tax still payable' : 'Tax deducted in excess'}</b></td><td className="num"><b>{rs(Math.abs(f.payable))}</b></td></tr></tbody></table>
+      <p className="note">Figures from the posted salary in Numera. The employer verifies and signs (digital signature) before issue.</p></div>}
+  </>;
+}
+
+function Form138({ go }: Ctx) {
+  const [year, setYear] = useState(fyNow()); const [q, setQ] = useState('3'); const { data: d, err } = useLoad<any>(`/api/payroll/form138?year=${year}&q=${q}`);
+  const exp = () => d && csv(`Form 138 ${year} Q${q}`, [['Month', 'Employee', 'PAN', 'Paid on', 'Amount paid', 'TDS', 'Remark'], ...d.rows.map((r: any) => [r.month, r.name, r.pan ?? '', r.paid_on, r.paid, r.tds, r.flag])]);
+  return <>
+    <div className="ph"><div><h1>Form 138: Quarterly Salary TDS Statement</h1><p>The quarter's salary paid and tax deducted for each employee, with the deposits made, ready for the quarterly statement (it replaces Form 24Q). Due {d ? d.due : '…'}.</p></div>
+      <div className="tools rp-bar"><select className="in" value={year} onChange={e => setYear(e.target.value)}>{[0, 1, 2].map(i => { const y = String(+fyNow() - i); return <option key={y} value={y}>{y}-{String(+y.slice(2) + 1).padStart(2, '0')}</option>; })}</select>
+        <select className="in" value={q} onChange={e => setQ(e.target.value)}>{['1', '2', '3', '4'].map(x => <option key={x} value={x}>Q{x}</option>)}</select><button className="btn" onClick={exp} disabled={!d?.rows.length}>Export</button></div></div>
+    <Tabs t="F138" go={go} />
+    {err && <div className="cd empty">{err}</div>}
+    {d && <><div className="rp-cards"><div className="cd"><span>Salary paid</span><b>₹{rs(d.totals.paid)}</b></div><div className="cd"><span>TDS deducted</span><b>₹{rs(d.totals.tds)}</b></div><div className="cd"><span>TDS deposited</span><b>₹{rs(d.totals.deposited)}</b></div></div>
+      <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Month</th><th>Employee</th><th>PAN</th><th>Paid On</th><th className="num">Amount Paid</th><th className="num">TDS</th><th>Remark</th></tr></thead>
+        <tbody>{d.rows.length ? d.rows.map((r: any, i: number) => <tr key={i}><td>{mname(r.month)}</td><td>{r.name}</td><td>{r.pan ?? ''}</td><td>{ddmmyyyy(r.paid_on)}</td><td className="num">{rs(r.paid)}</td><td className="num">{rs(r.tds)}</td><td>{r.flag}</td></tr>)
+          : <tr><td colSpan={7} className="empty">No posted salary in this quarter.</td></tr>}</tbody></table></div></div>
+      {d.deposits.length > 0 && <div className="cd"><h2>Deposits</h2><div className="tw"><table className="rp"><thead><tr><th>Month</th><th>Challan</th><th>Date</th><th className="num">Amount</th></tr></thead>
+        <tbody>{d.deposits.map((x: any, i: number) => <tr key={i}><td>{mname(x.month)}</td><td>{x.ref_no ?? ''}</td><td>{ddmmyyyy(x.date)}</td><td className="num">{rs(x.amount)}</td></tr>)}</tbody></table></div></div>}</>}
   </>;
 }

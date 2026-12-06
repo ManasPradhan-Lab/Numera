@@ -2617,7 +2617,23 @@
    "name": "Salary TDS and Form 130",
    "desc": "TDS on salary and annual certificate",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "tax_declaration"
+    ],
+    "api": [
+     "GET /api/payroll/tax",
+     "PUT /api/payroll/tax/:employee",
+     "GET /api/payroll/form130/:employee",
+     "GET /api/payroll/form138"
+    ],
+    "screen": [
+     "payroll"
+    ],
+    "tests": [
+     "salary tax"
+    ]
+   }
   },
   {
    "id": "HR-05",

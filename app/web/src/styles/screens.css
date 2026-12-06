@@ -304,3 +304,4 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 .ps-net b{font-size:var(--fs-kpi)}
 tr.mute td{color:var(--muted)}
 .ps-kv dd{text-align:start}
+.ps h3{font-size:var(--fs-body);margin:14px 0 6px}

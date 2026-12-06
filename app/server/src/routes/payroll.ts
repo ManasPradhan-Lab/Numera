@@ -44,6 +44,7 @@ export const STAT_KIND: Record<string, { name: string; codes: string[]; ledger: 
   esi: { name: 'ESI', codes: ['ESI', 'ESI_ER'], ledger: 'pay_esi', label: 'ESI Payable' },
   pt: { name: 'Professional Tax', codes: ['PT'], ledger: 'pay_pt', label: 'Professional Tax Payable' },
   lwf: { name: 'Labour Welfare Fund', codes: ['LWF', 'LWF_ER'], ledger: 'pay_lwf', label: 'Labour Welfare Fund Payable' },
+  tds: { name: 'TDS on Salary', codes: ['TDS'], ledger: 'tds_pay', label: 'TDS Payable' },
 };
 const statKind = (code: string) => Object.entries(STAT_KIND).find(([, v]) => v.codes.includes(code));
 const EMPLOYER_EXP: Record<string, [string, string]> = { pf: ['er_pf', 'Employer PF and EDLI'], esi: ['er_esi', 'Employer ESI'], lwf: ['er_lwf', 'Employer Labour Welfare Fund'] };
