@@ -608,5 +608,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "ACC-23 What-if reports: Trial Balance, Profit and Loss and Balance Sheet list the held (optional or awaiting approval) entries they leave out, and a switch shows the report as if they were posted, with profit in the books against profit with them. Nothing is posted. 2 new tests."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "PUR-07 Vendor portal and PUR-08 Vendor management: a supplier's private page shows dues bill by bill, purchase orders, bills booked and payments, and takes invoices and onboarding documents (PDF/photo, type checked); Bills from Vendors (VUP1) opens them, reads one into a draft bill with AI, marks booked or returns with a reason. Vendors (VE01) keeps onboarding status, documents, GST score and 12-month performance (returns, late deliveries); approval needs GST/PAN/cheque documents, a blocked vendor gets no new purchase orders. 3 new tests."
  }
 ]

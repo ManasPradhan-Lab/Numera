@@ -13,7 +13,8 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const today = () => new Date().toLocaleDateString('en-CA');
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
-export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid'];
+import { VENDOR_OPEN } from './vendors.ts';
+export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid', ...VENDOR_OPEN];
 
 export function registerPortal(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, method: string, url: string, payload?: any) => {

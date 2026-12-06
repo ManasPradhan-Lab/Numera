@@ -1122,7 +1122,27 @@
    "name": "Vendor portal",
    "desc": "Suppliers see orders and payments, upload invoices",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "vendor_upload",
+     "portal_link"
+    ],
+    "api": [
+     "GET /api/portal/s/:token",
+     "POST /api/portal/s/:token/bill",
+     "POST /api/portal/s/:token/doc",
+     "GET /api/vendors/uploads",
+     "POST /api/vendors/uploads/:id/:act"
+    ],
+    "screen": [
+     "vendors",
+     "supplierportal"
+    ],
+    "tests": [
+     "vendor.portal",
+     "vendor.bill"
+    ]
+   }
   },
   {
    "id": "PUR-08",
@@ -1130,7 +1150,24 @@
    "name": "Vendor management",
    "desc": "Vendor onboarding, documents and performance",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "vendor_profile",
+     "vendor_doc"
+    ],
+    "api": [
+     "GET /api/vendors",
+     "GET /api/vendors/:id",
+     "PUT /api/vendors/:id",
+     "POST /api/vendors/:id/docs"
+    ],
+    "screen": [
+     "vendors"
+    ],
+    "tests": [
+     "vendor.manage"
+    ]
+   }
   },
   {
    "id": "INV-01",

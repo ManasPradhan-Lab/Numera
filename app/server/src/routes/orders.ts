@@ -1,5 +1,6 @@
 // QT01 Quotation, SO01 Sales order, DC01 Delivery challan, PO01 Purchase order (with approval), GN01 Goods receipt note.
 // None of these post to the books. A challan takes stock out and a GRN brings it in; the invoice or bill made from them posts later.
+import { vendorBlocked } from './vendors.ts';
 import { approvalRule, requestApproval } from './approvals.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
@@ -183,6 +184,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
         await belowListCheck(cl, c, req, r.party.id, b.date, raw, !!b.allow_below_list)].filter(Boolean).join('. ') || null : null;
       let approval = 'approved';
       if (kind === 'purchase_order') {
+        const blk = await vendorBlocked(cl, c, r.party.id); if (blk) throw new Bad(`This vendor is blocked (${blk.blocked_reason}). Unblock it in Vendors (VE01) first.`);
         const lim = Number((await cl.query(`select coalesce((select value #>> '{}' from company_setting where company_id = $1 and key = 'pur.po_approval_limit'), '0') v`, [c])).rows[0].v) || 0;
         if (lim > 0 && r.totals.total > lim) approval = 'pending';
       }

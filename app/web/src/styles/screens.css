@@ -324,3 +324,4 @@ tr.mute td{color:var(--muted)}
 .ent.rb h3{font-size:var(--fs-md);margin-block:10px 6px}
 .con-cos{padding:4px 0 0}
 .cd.whatif{border-color:var(--warn)}
+.ent.solo{grid-template-columns:minmax(0,1fr)}.ent.ve{grid-template-columns:minmax(0,1fr) 380px}
