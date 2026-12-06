@@ -9,7 +9,7 @@ const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const NEXT: Record<string, string> = { '': 'P', P: 'A', A: 'H', H: 'L', L: '', WO: 'P', HO: 'P' };
 const LST: Record<string, [string, string]> = { pending: ['Waiting', 'warn'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'], cancelled: ['Cancelled', 'mute'] };
 const today = () => new Date().toLocaleDateString('en-CA');
-const blank = () => ({ name: '', code: '', doj: today(), department: '', designation: '', gender: '', dob: '', phone: '', email: '', pan: '', uan: '', esic_no: '', aadhaar_last4: '', pf_on: true, esi_on: true, pt_state: '', manager_id: '', weekly_off: [0], bank: { acno: '', ifsc: '', name: '' }, dol: '' });
+const blank = () => ({ nps_pran: '', nps_er_pct: 0, nps_ee_pct: 0, fixed_term: false, name: '', code: '', doj: today(), department: '', designation: '', gender: '', dob: '', phone: '', email: '', pan: '', uan: '', esic_no: '', aadhaar_last4: '', pf_on: true, esi_on: true, pt_state: '', manager_id: '', weekly_off: [0], bank: { acno: '', ifsc: '', name: '' }, dol: '' });
 
 export function HrScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'EM01';
@@ -48,6 +48,8 @@ function Employees({ go, toast }: Ctx) {
         {fld('pan', 'PAN')}{fld('aadhaar_last4', 'Aadhaar (last 4 digits)', { inputMode: 'numeric', maxLength: 4 })}{fld('uan', 'UAN (PF)', { inputMode: 'numeric' })}{fld('esic_no', 'ESIC Number', { inputMode: 'numeric' })}
         <label className="fld"><span>PF / ESI</span><div className="hr-dow"><label><input type="checkbox" checked={f.pf_on} onChange={e => set('pf_on', e.target.checked)} />PF</label><label><input type="checkbox" checked={f.esi_on} onChange={e => set('esi_on', e.target.checked)} />ESI</label></div></label>
         {fld('pt_state', 'Professional Tax State Code (e.g. 27)', { inputMode: 'numeric', maxLength: 2 })}
+        {fld('nps_pran', 'NPS PRAN', { inputMode: 'numeric', maxLength: 12 })}{fld('nps_er_pct', 'Employer NPS % of Basic + DA (up to 14)', { inputMode: 'decimal' })}{fld('nps_ee_pct', 'Employee NPS %', { inputMode: 'decimal' })}
+        <label className="fld"><span>Employment</span><div className="hr-dow"><label><input type="checkbox" checked={!!f.fixed_term} onChange={e => set('fixed_term', e.target.checked)} />Fixed-term (gratuity after 1 year)</label></div></label>
         <label className="fld"><span>Bank Account No</span><input className="in" value={f.bank.acno ?? ''} onChange={e => set('bank', { ...f.bank, acno: e.target.value })} /></label>
         <label className="fld"><span>IFSC</span><input className="in" value={f.bank.ifsc ?? ''} onChange={e => set('bank', { ...f.bank, ifsc: e.target.value.toUpperCase() })} /></label>
       </div>{msg && <ul className="errs"><li>{msg}</li></ul>}

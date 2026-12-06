@@ -2,7 +2,7 @@
  "task": "Phase 3: payroll",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T16:45:00Z",
+ "updatedAt": "2026-12-06T17:00:00Z",
  "steps": [
   {
    "text": "Numera running on Manas's Mac (localhost:4310)",
@@ -30,6 +30,10 @@
   },
   {
    "text": "Loans, advances, gratuity and NPS (HR-05)",
+   "state": "done"
+  },
+  {
+   "text": "Expense claims (HR-06)",
    "state": "doing"
   }
  ]

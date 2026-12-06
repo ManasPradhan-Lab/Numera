@@ -37,17 +37,19 @@ export async function structureOn(db: Db, empId: string, on: string) {
 }
 
 /** Hook for HR-03/HR-04: statutory deductions on a worked-out payslip. Empty until those are built. */
-export type SlipLine = { code: string; name: string; kind: 'earning' | 'deduction' | 'employer'; full: number; amount: number; pf_wage?: boolean; esi_wage?: boolean; taxable?: boolean; auto?: boolean; base?: number };
+export type SlipLine = { code: string; name: string; kind: 'earning' | 'deduction' | 'employer'; full: number; amount: number; pf_wage?: boolean; esi_wage?: boolean; taxable?: boolean; auto?: boolean; base?: number; ref?: string };
 /** Statutory dues: the payable ledger each code is credited to (employee and employer shares together). */
-export const STAT_KIND: Record<string, { name: string; codes: string[]; ledger: string; label: string }> = {
+export const STAT_KIND: Record<string, { name: string; codes: string[]; ledger: string; label: string; group?: string }> = {
   pf: { name: 'Provident Fund', codes: ['PF', 'EPS', 'PF_ER', 'EDLI', 'PF_ADM'], ledger: 'pay_pf', label: 'PF Payable' },
   esi: { name: 'ESI', codes: ['ESI', 'ESI_ER'], ledger: 'pay_esi', label: 'ESI Payable' },
   pt: { name: 'Professional Tax', codes: ['PT'], ledger: 'pay_pt', label: 'Professional Tax Payable' },
   lwf: { name: 'Labour Welfare Fund', codes: ['LWF', 'LWF_ER'], ledger: 'pay_lwf', label: 'Labour Welfare Fund Payable' },
   tds: { name: 'TDS on Salary', codes: ['TDS'], ledger: 'tds_pay', label: 'TDS Payable' },
+  nps: { name: 'NPS', codes: ['NPS', 'NPS_ER'], ledger: 'pay_nps', label: 'NPS Payable' },
+  loan: { name: 'Employee Loans', codes: ['LOAN'], ledger: 'emp_loans', label: 'Loans and Advances to Employees', group: 'la' },
 };
 const statKind = (code: string) => Object.entries(STAT_KIND).find(([, v]) => v.codes.includes(code));
-const EMPLOYER_EXP: Record<string, [string, string]> = { pf: ['er_pf', 'Employer PF and EDLI'], esi: ['er_esi', 'Employer ESI'], lwf: ['er_lwf', 'Employer Labour Welfare Fund'] };
+const EMPLOYER_EXP: Record<string, [string, string]> = { pf: ['er_pf', 'Employer PF and EDLI'], esi: ['er_esi', 'Employer ESI'], lwf: ['er_lwf', 'Employer Labour Welfare Fund'], nps: ['er_nps', 'Employer NPS Contribution'] };
 export const statutoryHooks: ((db: Db, c: string, emp: any, month: string, lines: SlipLine[]) => Promise<SlipLine[]>)[] = [];
 
 /** Work out one payslip: full monthly amounts from the structure, cut for loss of pay, overtime from hours, one-off lines. */
@@ -109,7 +111,7 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
     const code = str(req.params.code, 10).toUpperCase(); if (!/^[A-Z][A-Z0-9_]{0,9}$/.test(code)) throw new Bad('Code: letters and digits, up to 10');
     const kind = b.kind === 'deduction' ? 'deduction' : 'earning'; const calc = ['fixed', 'pct_basic', 'pct_gross', 'ot'].includes(b.calc) ? b.calc : 'fixed';
     if (kind === 'deduction' && calc !== 'fixed') throw new Bad('A deduction is a fixed amount a month');
-    if (['PF', 'ESI', 'PT', 'TDS', 'LWF'].includes(code)) throw new Bad(`${code} is worked out by the statutory rules, not as a pay head`);
+    if (['PF', 'ESI', 'PT', 'TDS', 'LWF', 'NPS', 'LOAN'].includes(code)) throw new Bad(`${code} is worked out by the statutory rules, not as a pay head`);
     const name = str(b.name, 60); if (!name) throw new Bad('Give the name');
     await db.query(`insert into salary_component (company_id, code, name, kind, calc, prorate, taxable, pf_wage, esi_wage, ledger_id, sort, is_active) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
       on conflict (company_id, code) do update set name = excluded.name, kind = excluded.kind, calc = excluded.calc, prorate = excluded.prorate, taxable = excluded.taxable, pf_wage = excluded.pf_wage,
@@ -206,7 +208,7 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
     const add = (m: Map<string, number>, k: string, a: number) => m.set(k, (m.get(k) ?? 0) + a);
     for (const s of r.slips) { gross += s.gross; net += s.net; add(dr, exp, s.gross);
       for (const l of s.lines.filter((l: any) => l.kind !== 'earning')) { const sk = statKind(l.code); const x: any = comps.get(l.code);
-        const led = sk ? await ledgerFor(c, sk[1].ledger, sk[1].label, 'cl') : x?.ledger_id || await ledgerFor(c, 'pay_' + l.code.toLowerCase(), `${x?.name ?? l.name} Payable`, 'cl');
+        const led = sk ? await ledgerFor(c, sk[1].ledger, sk[1].label, sk[1].group ?? 'cl') : x?.ledger_id || await ledgerFor(c, 'pay_' + l.code.toLowerCase(), `${x?.name ?? l.name} Payable`, 'cl');
         add(cr, led, l.amount);
         if (l.kind === 'employer') { const [code, name] = EMPLOYER_EXP[sk?.[0] ?? 'pf'] ?? EMPLOYER_EXP.pf; add(dr, await ledgerFor(c, code, name, 'ie'), l.amount); } } }
     const lines = [...[...dr].filter(([, a]) => a).map(([ledger_id, a]) => ({ ledger_id, dr: a })), ...[...cr].filter(([, a]) => a).map(([ledger_id, a]) => ({ ledger_id, cr: a })), ...(net ? [{ ledger_id: pay, cr: net }] : [])];

@@ -92,7 +92,8 @@ export function registerHr(app: FastifyInstance, db: pg.Pool) {
       pan: str(b.pan, 10).toUpperCase() || null, aadhaar_last4: String(b.aadhaar_last4 ?? '').replace(/\s/g, '') || null, uan: str(b.uan, 12) || null, esic_no: str(b.esic_no, 17) || null,
       pf_on: b.pf_on !== false, esi_on: b.esi_on !== false, pt_state: /^\d{2}$/.test(String(b.pt_state)) ? b.pt_state : null,
       bank: { acno: str(b.bank?.acno, 20) || null, ifsc: str(b.bank?.ifsc, 11).toUpperCase() || null, name: str(b.bank?.name, 80) || null },
-      weekly_off: Array.isArray(b.weekly_off) ? [...new Set(b.weekly_off.map(Number).filter((n: number) => n >= 0 && n <= 6))] : [0], cost_centre_id: b.cost_centre_id || null, note: str(b.note, 300) || null };
+      weekly_off: Array.isArray(b.weekly_off) ? [...new Set(b.weekly_off.map(Number).filter((n: number) => n >= 0 && n <= 6))] : [0], cost_centre_id: b.cost_centre_id || null, note: str(b.note, 300) || null,
+      nps_pran: str(b.nps_pran, 12) || null, nps_er_pct: Number(b.nps_er_pct) || 0, nps_ee_pct: Number(b.nps_ee_pct) || 0, fixed_term: !!b.fixed_term };
     if (!x.name) throw new Bad('Enter the employee name'); if (!x.doj) throw new Bad('Enter the date of joining');
     if (x.dol && x.dol < x.doj) throw new Bad('Date of leaving is before date of joining');
     if (x.pan && !PAN.test(x.pan)) throw new Bad('PAN is not in the right format (e.g. ABCPK1234F)');
@@ -100,6 +101,10 @@ export function registerHr(app: FastifyInstance, db: pg.Pool) {
     if (x.esic_no && !/^\d{10,17}$/.test(x.esic_no)) throw new Bad('ESIC number has 10 to 17 digits');
     if (x.aadhaar_last4 && !/^\d{4}$/.test(x.aadhaar_last4)) throw new Bad('Keep only the last 4 digits of Aadhaar');
     if (x.bank.ifsc && !IFSC.test(x.bank.ifsc)) throw new Bad('IFSC looks wrong (11 characters like HDFC0001234)');
+    if (x.nps_pran && !/^\d{12}$/.test(x.nps_pran)) throw new Bad('PRAN has 12 digits');
+    if (!(x.nps_er_pct >= 0 && x.nps_er_pct <= 14)) throw new Bad('Employer NPS is 0 to 14% of basic + DA');
+    if (!(x.nps_ee_pct >= 0 && x.nps_ee_pct <= 20)) throw new Bad('Employee NPS is 0 to 20% of basic + DA');
+    if ((x.nps_er_pct || x.nps_ee_pct) && !x.nps_pran) throw new Bad('Give the PRAN for NPS');
     if (x.weekly_off.length > 2) throw new Bad('At most 2 weekly offs');
     if (x.manager_id && x.manager_id === id) throw new Bad('An employee cannot be their own manager');
     if (!x.code) x.code = 'E' + String(Number((await db.query(`select count(*) n from employee where company_id = $1`, [c])).rows[0].n) + 1).padStart(4, '0');

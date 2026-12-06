@@ -548,5 +548,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "HR-04 TDS on salary under the Income-tax Act 2025: new regime (Rs 12 lakh rebate, marginal relief, Rs 75,000 standard deduction) and old regime (HRA, 80C with PF, 80D, home loan) with the employee's choice and declaration; monthly TDS on each payslip spread over the months left; TDS deposit; Form 130 certificate (replaces Form 16) and Form 138 quarterly statement (replaces 24Q). New screens TAX1, F130, F138. 3 new tests: 255 of 255 pass; all screens open; demo books tie."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "HR-05 Loans, advances, NPS and gratuity: loans and salary advances paid from the bank and recovered month by month through payroll (skip a month, direct repayment, close); NPS employer (up to 14%) and employee contributions; gratuity at 15/26 of last wages per year (5 years, 1 year for fixed-term, Rs 20 lakh limit) with provision entry and payment on leaving. New screens LN01 and GRT1. 3 new tests: 258 of 258 pass; all screens open; demo books tie."
  }
 ]

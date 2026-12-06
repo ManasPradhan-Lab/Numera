@@ -2641,7 +2641,25 @@
    "name": "Gratuity, NPS, loans and advances",
    "desc": "Employee loans, advances, gratuity and NPS",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "db": [
+     "employee_loan"
+    ],
+    "api": [
+     "GET /api/payroll/loans",
+     "POST /api/payroll/loans",
+     "POST /api/payroll/loans/:id/:action",
+     "GET /api/payroll/gratuity",
+     "POST /api/payroll/gratuity/provision",
+     "POST /api/payroll/gratuity/pay/:employee"
+    ],
+    "screen": [
+     "payroll"
+    ],
+    "tests": [
+     "benefits"
+    ]
+   }
   },
   {
    "id": "HR-06",

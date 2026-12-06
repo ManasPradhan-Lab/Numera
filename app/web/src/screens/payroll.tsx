@@ -4,7 +4,7 @@ import { useLoad, send, ddmmyyyy } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, string> = { PY01: 'Run Payroll', SST1: 'Salary Structures', PHD1: 'Pay Heads', PSL1: 'Payslips', STA1: 'PF, ESI and PT', TAX1: 'Income Tax', F130: 'Form 130', F138: 'Form 138' };
+const TABS: Record<string, string> = { PY01: 'Run Payroll', SST1: 'Salary Structures', PHD1: 'Pay Heads', PSL1: 'Payslips', STA1: 'PF, ESI and PT', TAX1: 'Income Tax', F130: 'Form 130', F138: 'Form 138', LN01: 'Loans and Advances', GRT1: 'Gratuity' };
 const CALC: Record<string, string> = { fixed: 'Fixed ₹ a month', pct_basic: '% of Basic + DA', pct_gross: '% of fixed earnings', ot: 'Overtime (× hourly rate)' };
 const ST: Record<string, [string, string]> = { draft: ['Draft', 'warn'], posted: ['Posted', 'ok'], cancelled: ['Cancelled', 'mute'] };
 const rs = (n: number) => (n ?? 0).toLocaleString('en-IN');
@@ -19,7 +19,7 @@ export function PayrollScreens(c: Ctx) {
   return <div>
     <div className="path no-print">Payroll › Salary › <b>{slip ? 'Payslip' : TABS[t]}</b></div>
     {slip ? <Payslip id={slip} close={() => setSlip(null)} /> : <>
-      {t === 'PY01' && <Run {...c} open={setSlip} />}{t === 'SST1' && <Structures {...c} />}{t === 'PHD1' && <PayHeads {...c} />}{t === 'PSL1' && <Payslips {...c} open={setSlip} />}{t === 'STA1' && <Statutory {...c} />}{t === 'TAX1' && <IncomeTax {...c} />}{t === 'F130' && <Form130 {...c} />}{t === 'F138' && <Form138 {...c} />}</>}
+      {t === 'PY01' && <Run {...c} open={setSlip} />}{t === 'SST1' && <Structures {...c} />}{t === 'PHD1' && <PayHeads {...c} />}{t === 'PSL1' && <Payslips {...c} open={setSlip} />}{t === 'STA1' && <Statutory {...c} />}{t === 'TAX1' && <IncomeTax {...c} />}{t === 'F130' && <Form130 {...c} />}{t === 'F138' && <Form138 {...c} />}{t === 'LN01' && <Loans {...c} />}{t === 'GRT1' && <Gratuity {...c} />}</>}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => <div className="cd no-print"><div className="tabs">{Object.entries(TABS).map(([k, n]) => <button key={k} className={k === t ? 'on' : ''} onClick={() => k !== t && go(k)}>{n}</button>)}</div></div>;
@@ -270,5 +270,55 @@ function Form138({ go }: Ctx) {
           : <tr><td colSpan={7} className="empty">No posted salary in this quarter.</td></tr>}</tbody></table></div></div>
       {d.deposits.length > 0 && <div className="cd"><h2>Deposits</h2><div className="tw"><table className="rp"><thead><tr><th>Month</th><th>Challan</th><th>Date</th><th className="num">Amount</th></tr></thead>
         <tbody>{d.deposits.map((x: any, i: number) => <tr key={i}><td>{mname(x.month)}</td><td>{x.ref_no ?? ''}</td><td>{ddmmyyyy(x.date)}</td><td className="num">{rs(x.amount)}</td></tr>)}</tbody></table></div></div>}</>}
+  </>;
+}
+
+function Loans({ go, toast }: Ctx) {
+  const { data: rows, reload } = useLoad<any[]>('/api/payroll/loans'); const { data: emps } = useLoad<any[]>('/api/hr/employees'); const { data: leds } = useLoad<any[]>('/api/ledgers');
+  const banks = (leds ?? []).filter(l => ['bank', 'cash', 'bod'].includes(l.group_code));
+  const [f, setF] = useState<any>(null); const [msg, setMsg] = useState('');
+  const save = async () => { setMsg(''); try { const r = await send('POST', '/api/payroll/loans', f); toast(`Paid out: ${r.voucher}`); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const act = async (id: string, a: string, body: any = {}) => { try { await send('POST', `/api/payroll/loans/${id}/${a}`, body); reload(); } catch (e: any) { toast(e.message); } };
+  return <>
+    <div className="ph"><div><h1>Loans and Advances</h1><p>Money lent to employees or paid in advance of salary. It is paid from the bank here and recovered from salary each month until cleared; skip a month when needed, or take a direct repayment.</p></div>
+      <div className="tools rp-bar"><button className="btn p" onClick={() => { setMsg(''); setF({ employee_id: '', kind: 'advance', amount: '', emi: '', given_on: today(), start_month: today().slice(0, 7), bank_ledger_id: '', note: '' }); }}>New Loan or Advance</button></div></div>
+    <Tabs t="LN01" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>Type</th><th>Given</th><th className="num">Amount</th><th className="num">Monthly</th><th className="num">Recovered</th><th className="num">Balance</th><th></th></tr></thead>
+      <tbody>{rows?.length ? rows.map(r => <tr key={r.id}><td><b>{r.name}</b><small>{r.code}{r.voucher ? ' · ' + r.voucher : ''}</small></td><td>{r.kind === 'loan' ? 'Loan' : 'Advance'}</td><td>{ddmmyyyy(r.given_on)}</td><td className="num">{rs(r.amount)}</td><td className="num">{rs(r.emi)}</td><td className="num">{rs(r.recovered)}</td>
+        <td className="num"><b>{rs(r.balance)}</b>{r.balance > 0 && <small>{r.months_left} months{r.skip_months.length ? ` · skip ${r.skip_months.map(mname).join(', ')}` : ''}</small>}</td>
+        <td className="row-act">{r.status === 'active' && r.balance > 0 && <button className="btn t" onClick={() => { const m = window.prompt('Skip recovery in which month? (YYYY-MM)', lastMonth()); if (m) act(r.id, 'skip', { month: m }); }}>Skip Month</button>}
+          {r.status === 'active' && r.balance <= 0 && <button className="btn t" onClick={() => act(r.id, 'close')}>Close</button>}{r.status === 'closed' && <span className="pill mute">Closed</span>}</td></tr>)
+        : <tr><td colSpan={8} className="empty">{rows ? 'No loans or advances.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2>New Loan or Advance</h2><div className="fg">
+        <label className="fld"><span>Employee</span><select className="in" value={f.employee_id} onChange={e => setF({ ...f, employee_id: e.target.value })}><option value="">Choose…</option>{(emps ?? []).filter(e => e.active).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
+        <label className="fld"><span>Type</span><select className="in" value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="advance">Salary advance</option><option value="loan">Loan</option></select></label>
+        <label className="fld"><span>Amount ₹</span><input className="in num" inputMode="numeric" value={f.amount} onChange={e => setF({ ...f, amount: e.target.value })} /></label>
+        <label className="fld"><span>Recover a Month ₹</span><input className="in num" inputMode="numeric" value={f.emi} onChange={e => setF({ ...f, emi: e.target.value })} /></label>
+        <label className="fld"><span>Given On</span><input className="in" type="date" value={f.given_on} onChange={e => setF({ ...f, given_on: e.target.value })} /></label>
+        <label className="fld"><span>Recovery Starts</span><input className="in" type="month" value={f.start_month} onChange={e => setF({ ...f, start_month: e.target.value })} /></label>
+        <label className="fld"><span>Paid From</span><select className="in" value={f.bank_ledger_id} onChange={e => setF({ ...f, bank_ledger_id: e.target.value })}><option value="">Choose…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+        <label className="fld"><span>Note</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div>
+        <p className="note">An interest-free or cheap loan above ₹2 lakh can be a taxable perquisite; the CA should look at it.</p>{msg && <ul className="errs"><li>{msg}</li></ul>}
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Pay Out</button></div></div></div>}</div>
+  </>;
+}
+
+function Gratuity({ go, toast }: Ctx) {
+  const [on, setOn] = useState(today()); const { data: d, err, reload } = useLoad<any>(`/api/payroll/gratuity?on=${on}`);
+  const { data: leds } = useLoad<any[]>('/api/ledgers'); const banks = (leds ?? []).filter(l => ['bank', 'cash', 'bod'].includes(l.group_code)); const [bank, setBank] = useState('');
+  const provide = async () => { try { const r = await send('POST', '/api/payroll/gratuity/provision', { date: on }); toast(`Provision entry ${r.voucher}: ₹${rs(r.amount)}`); reload(); } catch (e: any) { toast(e.message); } };
+  const pay = async (r: any) => { if (!bank) { toast('Choose the bank to pay from'); return; } try { const x = await send('POST', `/api/payroll/gratuity/pay/${r.employee_id}`, { bank_ledger_id: bank, date: on }); toast(`Gratuity ₹${rs(x.amount)} paid: ${x.voucher}`); reload(); } catch (e: any) { toast(e.message); } };
+  return <>
+    <div className="ph"><div><h1>Gratuity</h1><p>Gratuity earned by each employee: 15 days' wages (basic + DA, 26 working days a month) for each year of service, a part year over 6 months counting as a year, up to ₹20 lakh. Due after 5 years (1 year for fixed-term staff). Keep the provision in the books equal to the liability, and pay it when someone leaves.</p></div>
+      <div className="tools rp-bar"><input className="in" type="date" value={on} onChange={e => setOn(e.target.value)} /><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Pay from…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div></div>
+    <Tabs t="GRT1" go={go} />
+    {err && <div className="cd empty">{err}</div>}
+    {d && <><div className="rp-cards"><div className="cd"><span>Liability</span><b>₹{rs(d.liability)}</b></div><div className="cd"><span>Provision in books</span><b>₹{rs(d.provision)}</b></div>
+      <div className="cd"><span>Difference</span><b>₹{rs(d.difference)}</b><small>{Math.round(d.difference) !== 0 && <button className="btn t" onClick={provide}>Post Provision</button>}</small></div></div>
+      <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>Joined</th><th className="num">Service</th><th className="num">Wages</th><th className="num">Gratuity</th><th>Due</th><th></th></tr></thead>
+        <tbody>{d.rows.length ? d.rows.map((r: any) => <tr key={r.employee_id}><td><b>{r.name}</b><small>{r.code}{r.dol ? ' · left ' + ddmmyyyy(r.dol) : ''}</small></td><td>{ddmmyyyy(r.doj)}</td><td className="num">{Math.floor(r.months / 12)} y {r.months % 12} m</td><td className="num">{rs(r.wages)}</td><td className="num"><b>{rs(r.amount)}</b></td>
+          <td>{r.paid ? <span className="pill ok">Paid</span> : r.eligible ? <span className="pill warn">Due on leaving</span> : <span className="pill mute">After {r.min_years} years</span>}</td>
+          <td className="row-act">{!r.paid && r.eligible && <button className="btn t" onClick={() => pay(r)}>Pay</button>}</td></tr>)
+          : <tr><td colSpan={7} className="empty">No employees.</td></tr>}</tbody></table></div><p className="note">Wages are from the latest posted payslip, with the Code on Wages 50% rule. For accounts under Ind AS 19 / AS 15 an actuarial valuation is still needed.</p></div></>}
   </>;
 }
