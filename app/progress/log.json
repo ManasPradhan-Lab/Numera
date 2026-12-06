@@ -623,5 +623,10 @@
   "date": "2026-12-06",
   "stage": "S4",
   "text": "AI-21 Close the month: Close the Month (MC01) lists what each month needs before it is locked (banks reconciled, depreciation, recurring journals, accruals, GSTR-2B match, 3B set-off, payroll, held entries, suspense, lock). Run the Routine does bank auto-match, recurring journals and depreciation by itself; accruals (posted with next-month reversal) and Close and Lock wait for a person; AI writes a close note for the owner. 2 new tests."
+ },
+ {
+  "date": "2026-12-06",
+  "stage": "S4",
+  "text": "AI-22 Loan-ready pack: Loan-Ready Pack (LRP1) prints what a bank asks for: company details, balance sheet and P&L with last year, key ratios, 12 months of sales, purchases and GST with 3B set-off months, each bank month by month with cheque returns, receivables and payables ageing, largest customers, existing borrowings, and warnings before sending; AI writes the covering note from the same figures. 2 new tests."
  }
 ]

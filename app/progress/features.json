@@ -3906,7 +3906,18 @@
    "name": "Loan-ready pack",
    "desc": "One-click bank-ready pack: statements, ratios, GST and bank summaries",
    "phase": 3,
-   "evidence": {}
+   "evidence": {
+    "api": [
+     "GET /api/loan-pack",
+     "POST /api/loan-pack/note"
+    ],
+    "screen": [
+     "loanpack"
+    ],
+    "tests": [
+     "loan.pack"
+    ]
+   }
   },
   {
    "id": "AI-23",
