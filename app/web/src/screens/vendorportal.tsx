@@ -10,7 +10,7 @@ import type { Ctx } from '../shell/Shell';
 const TABS: Record<string, string> = { VPL1: 'Portal Logins', VPO1: 'Order Acceptance', ASN1: 'Dispatch Notices', VQ01: 'Vendor Queries', VCR1: 'Change Requests', BCF1: 'Balance Confirmations' };
 const STATE: Record<string, [string, string]> = { active: ['Active', 'ok'], disabled: ['Disabled', 'mute'], accepted: ['Accepted', 'ok'], declined: ['Declined', 'bad'], sent: ['On the way', 'warn'], awaiting: ['Waiting for reply', 'warn'], received: ['Received', 'ok'],
   cancelled: ['Cancelled', 'mute'], open: ['Open', 'warn'], answered: ['Answered', 'ok'], closed: ['Closed', 'mute'], pending: ['Waiting', 'warn'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'],
-  confirmed: ['Confirmed', 'ok'], disputed: ['Disputed', 'bad'], paid: ['Paid', 'ok'], part_paid: ['Part paid', 'warn'], due: ['Due', 'mute'], overdue: ['Overdue', 'bad'], booked: ['Booked', 'ok'], new: ['With us', 'warn'] };
+  confirmed: ['Confirmed', 'ok'], disputed: ['Disputed', 'bad'], paid: ['Paid', 'ok'], part_paid: ['Part paid', 'warn'], due: ['Due', 'mute'], overdue: ['Overdue', 'bad'], booked: ['Booked', 'ok'], new: ['With us', 'warn'], submitted: ['With us', 'warn'] };
 const KIND: Record<string, string> = { bank: 'Bank account', contact: 'Contact and address', msme: 'MSME registration' };
 const ABOUT: Record<string, string> = { payment: 'Payment', bill: 'Bill', order: 'Order', tds: 'TDS', other: 'Other' };
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -167,7 +167,7 @@ export function VendorInvite({ token }: { token: string }) {
         <div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Set Password</button></div></div>}</div>;
 }
 
-const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
+const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
 export function VendorApp() {
   const [me, setMe] = useState<any>(undefined); const [tab, setTab] = useState('home');
   const check = () => vget('/api/vp/me').then(setMe, () => setMe(null));
@@ -178,7 +178,7 @@ export function VendorApp() {
   return <div className="pt-wrap">
     <div className="pt-head"><div><span>Vendor portal of {me.company}</span><h1>{me.supplier}</h1><p>Signed in as {me.name} ({me.email})</p></div><div className="tools"><button className="btn" onClick={out}>Sign Out</button></div></div>
     <div className="cd"><div className="tabs">{Object.entries(VTABS).map(([k, n]) => <button key={k} className={k === tab ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div></div>
-    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
+    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
   </div>;
 }
 function VendorLogin({ onDone }: { onDone: () => void }) {
@@ -226,6 +226,42 @@ function VOrders() {
         : <tr><td colSpan={5} className="empty">No orders in the last year.</td></tr>}</tbody></table></div></div>
     {d.asns.length ? <div className="cd"><h2 data-sn="6">Dispatch Notices</h2><div className="tw"><table className="rp"><tbody>{d.asns.map((a: any) => <tr key={a.id}><td className="mono">{a.number}</td><td>{a.po}</td><td>{ddmmyyyy(a.ship_date)}</td><td>{a.lines.map((l: any) => `${l.item} ${l.qty}`).join(', ')}</td>
       <td><Pill s={a.status} />{a.grn ? <small>{a.grn}</small> : null}</td><td>{a.status === 'sent' && <button className="btn" onClick={() => run(() => vpost(`/api/vp/asn/${a.id}/cancel`, {}), () => `${a.number} cancelled`)}>Cancel</button>}</td></tr>)}</tbody></table></div></div> : null}</>;
+}
+// VMS-03: bill an open purchase order (PO flip) or send the e-invoice JSON / signed QR from the IRP.
+function VInvoices() {
+  const { d: pos, reload } = useV<any[]>('/api/vp/invoiceable'); const { d: sent, reload: re2 } = useV<any[]>('/api/vp/invoices');
+  const [f, setF] = useState<any>(null); const [file, setFile] = useState<File | null>(null); const [msg, setMsg] = useState(''); const [done, setDone] = useState<any>(null);
+  const po = f && pos?.find(p => p.id === f.po_id);
+  const lineAmt = (l: any) => { const q = +(f?.qty[l.line_no] || 0); const t = q * l.rate * (1 - l.discount_pct / 100); return t * (1 + l.gst_rate / 100); };
+  const total = po ? po.lines.reduce((a: number, l: any) => a + lineAmt(l), 0) : 0;
+  const readJson = async (x: File | null) => { if (!x) return; setF({ ...f, einvoice: await x.text() }); };
+  const save = async () => { setMsg(''); try {
+    const body: any = { invoice_no: f.invoice_no, invoice_date: f.invoice_date, einvoice: f.einvoice?.trim() || undefined };
+    if (f.po_id) { body.po_id = f.po_id; body.lines = Object.entries(f.qty).filter(([, q]) => +(q as any) > 0).map(([n, q]) => ({ line_no: +n, qty: +(q as any) })); }
+    if (file) { body.file = await asData(file); body.name = file.name; }
+    const r = await vpost('/api/vp/invoices', body); setDone(r); setF(null); setFile(null); reload(); re2(); } catch (e: any) { setMsg(e.message); } };
+  if (!pos || !sent) return null;
+  return <>{done && <div className="cd note ok">Invoice reached us as {done.number}, total {rs(done.total)}.{done.checks.some((x: any) => !x.ok) ? ' We will look at: ' + done.checks.filter((x: any) => !x.ok).map((x: any) => x.text).join('; ') : ''}</div>}
+    <div className="cd"><h2 data-sn="20">Orders You Can Bill</h2><p className="note">Choose a purchase order to raise your invoice from it: lines, rates and GST come from the order, so it matches our books. Or send the e-invoice (JSON from the IRP, or the signed QR text) with or without an order.</p>
+      <div className="tw"><table className="rp"><thead><tr><th>Order</th><th>Lines Left</th><th></th></tr></thead><tbody>{pos.length ? pos.map(p => <tr key={p.id}><td>{p.number}<small>{ddmmyyyy(p.date)}</small></td><td className="wr">{p.lines.map((l: any) => `${l.item}: ${l.left} ${l.uqc}`).join('; ')}</td>
+        <td><button className="btn p" onClick={() => { setMsg(''); setDone(null); setF({ po_id: p.id, invoice_no: '', invoice_date: today(), einvoice: '', qty: Object.fromEntries(p.lines.map((l: any) => [l.line_no, String(l.left)])) }); }}>Bill This Order</button></td></tr>)
+        : <tr><td colSpan={3} className="empty">No open order left to bill.</td></tr>}</tbody></table></div>
+      <div className="foot"><span className="r"></span><button className="btn" onClick={() => { setMsg(''); setDone(null); setF({ po_id: '', invoice_no: '', invoice_date: '', einvoice: '', qty: {} }); }}>Send an E-invoice</button></div></div>
+    {f && <div className="cd"><h2 data-sn="21">{po ? `Invoice on ${po.number}` : 'Send an E-invoice'}</h2>
+      <div className="fg"><label className="fld"><span>Your Invoice No</span><input className="in" maxLength={16} value={f.invoice_no} placeholder={po ? '' : 'read from the e-invoice'} onChange={e => setF({ ...f, invoice_no: e.target.value })} /></label>
+        <label className="fld"><span>Invoice Date</span><input className="in" type="date" value={f.invoice_date} onChange={e => setF({ ...f, invoice_date: e.target.value })} /></label>
+        <label className="fld"><span>E-invoice JSON File</span><input className="in" type="file" accept=".json,application/json" onChange={e => readJson(e.target.files?.[0] ?? null)} /></label>
+        <label className="fld"><span>Invoice PDF or Photo</span><input className="in" type="file" accept="application/pdf,image/*" onChange={e => setFile(e.target.files?.[0] ?? null)} /></label>
+        <label className="fld wide"><span>Or Paste the E-invoice JSON or Signed QR Text</span><textarea className="in" rows={3} value={f.einvoice} onChange={e => setF({ ...f, einvoice: e.target.value })} /></label></div>
+      {po && <div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th className="num">Left</th><th className="num">Billing Now</th><th className="num">Rate</th><th className="num">GST %</th><th className="num">Amount with GST</th></tr></thead>
+        <tbody>{po.lines.map((l: any) => <tr key={l.line_no}><td>{l.description}<small>{l.hsn}</small></td><td className="num">{l.left} {l.uqc}</td><td className="num"><input className="in num" inputMode="decimal" aria-label={'qty ' + l.item} value={f.qty[l.line_no] ?? ''} onChange={e => setF({ ...f, qty: { ...f.qty, [l.line_no]: e.target.value } })} /></td>
+          <td className="num">{amt(l.rate)}</td><td className="num">{l.gst_rate}</td><td className="num">{amt(Math.round(lineAmt(l) * 100) / 100)}</td></tr>)}
+          <tr><td colSpan={5}><b>Invoice Total</b></td><td className="num"><b>{rs(Math.round(total * 100) / 100)}</b></td></tr></tbody></table></div>}
+      <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Send Invoice</button></div></div>}
+    <div className="cd"><h2 data-sn="22">Invoices Raised Here</h2><div className="tw"><table className="rp"><thead><tr><th>Invoice</th><th>Order</th><th className="num">Total</th><th>Status</th></tr></thead>
+      <tbody>{sent.length ? sent.map((u: any) => <tr key={u.number}><td>{u.invoice_no}<small>{ddmmyyyy(u.invoice_date)} · our ref {u.number}{u.einvoice ? ' · e-invoice' : ''}</small></td><td>{u.po ?? ''}</td><td className="num">{amt(u.total)}</td>
+        <td><Pill s={u.status} />{u.bill ? <small>bill {u.bill}</small> : null}{u.reason ? <small className="neg-t">{u.reason}</small> : null}</td></tr>)
+        : <tr><td colSpan={4} className="empty">None yet.</td></tr>}</tbody></table></div></div></>;
 }
 function VBills() {
   const { d, reload } = useV<any>('/api/vp/bills'); const [f, setF] = useState<any>(null); const [file, setFile] = useState<File | null>(null); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
