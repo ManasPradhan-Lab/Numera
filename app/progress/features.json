@@ -47,8 +47,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "group_template",
      "account_group",
+     "group_template",
      "ledger"
     ],
     "api": [
@@ -75,10 +75,10 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "voucher_type_template",
-     "voucher_type",
      "voucher",
-     "voucher_line"
+     "voucher_line",
+     "voucher_type",
+     "voucher_type_template"
     ],
     "api": [
      "POST /api/vouchers",
@@ -149,9 +149,9 @@
    "phase": 1,
    "evidence": {
     "db": [
+     "cost_allocation",
      "cost_category",
-     "cost_centre",
-     "cost_allocation"
+     "cost_centre"
     ],
     "api": [
      "GET /api/cost-centres",
@@ -243,8 +243,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "ledger",
-     "bill_ref"
+     "bill_ref",
+     "ledger"
     ],
     "api": [
      "GET /api/interest",
@@ -341,8 +341,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "fiscal_year",
-     "company_setting"
+     "company_setting",
+     "fiscal_year"
     ],
     "api": [
      "PUT /api/period/lock",
@@ -378,10 +378,10 @@
      "acc.comparatives"
     ],
     "db": [
-     "voucher",
-     "voucher_line",
+     "account_group",
      "ledger",
-     "account_group"
+     "voucher",
+     "voucher_line"
     ]
    }
   },
@@ -460,8 +460,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "number_series",
-     "number_counter"
+     "number_counter",
+     "number_series"
     ],
     "api": [
      "GET /api/voucher-types",
@@ -484,9 +484,9 @@
    "phase": 2,
    "evidence": {
     "db": [
+     "cost_allocation",
      "cost_category",
-     "cost_centre",
-     "cost_allocation"
+     "cost_centre"
     ],
     "api": [
      "GET /api/cost-categories",
@@ -579,10 +579,10 @@
      "acc.fundsflow"
     ],
     "db": [
-     "voucher",
-     "voucher_line",
+     "account_group",
      "ledger",
-     "account_group"
+     "voucher",
+     "voucher_line"
     ]
    }
   },
@@ -627,10 +627,10 @@
      "acc.exceptions"
     ],
     "db": [
-     "voucher",
-     "voucher_line",
+     "account_group",
      "ledger",
-     "account_group"
+     "voucher",
+     "voucher_line"
     ]
    }
   },
@@ -657,10 +657,10 @@
      "rep.tb"
     ],
     "db": [
-     "voucher",
-     "voucher_line",
+     "account_group",
      "ledger",
-     "account_group"
+     "voucher",
+     "voucher_line"
     ]
    }
   },
@@ -696,8 +696,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "trade_doc",
-     "stock_move"
+     "stock_move",
+     "trade_doc"
     ],
     "api": [
      "POST /api/orders",
@@ -755,8 +755,8 @@
      "inv.returns"
     ],
     "db": [
-     "voucher",
-     "ledger"
+     "ledger",
+     "voucher"
     ]
    }
   },
@@ -896,8 +896,8 @@
      "invoice"
     ],
     "db": [
-     "voucher",
-     "ledger"
+     "ledger",
+     "voucher"
     ]
    }
   },
@@ -915,8 +915,8 @@
      "invoice"
     ],
     "db": [
-     "voucher",
-     "ledger"
+     "ledger",
+     "voucher"
     ]
    }
   },
@@ -928,9 +928,9 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "salesman",
      "beat",
-     "commission_run"
+     "commission_run",
+     "salesman"
     ],
     "api": [
      "GET /api/salesmen",
@@ -1037,8 +1037,7 @@
      "POST /api/orders/:id/close"
     ],
     "screen": [
-     "purchaseorder",
-     "docview"
+     "orders"
     ],
     "tests": [
      "ord.purchase"
@@ -1053,16 +1052,16 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "trade_doc_line",
-     "stock_move"
+     "stock_move",
+     "trade_doc_line"
     ],
     "api": [
      "POST /api/orders",
      "POST /api/invoices"
     ],
     "screen": [
-     "goodsreceipt",
-     "purchasebill"
+     "invoice",
+     "orders"
     ],
     "tests": [
      "ord.purchase"
@@ -1111,8 +1110,8 @@
      "POST /api/invoices"
     ],
     "screen": [
-     "landedcost",
-     "purchasebill"
+     "invoice",
+     "landed"
     ],
     "tests": [
      "pur.landed",
@@ -1159,7 +1158,13 @@
      "GET /api/reports/outstanding"
     ],
     "tests": [
-     "acc.ageing"
+     "acc.ageing",
+     "interest"
+    ],
+    "screen": [
+     "ageing",
+     "interest",
+     "ledgers"
     ]
    }
   },
@@ -1171,8 +1176,8 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "vendor_upload",
-     "portal_link"
+     "portal_link",
+     "vendor_upload"
     ],
     "api": [
      "GET /api/portal/s/:token",
@@ -1182,8 +1187,7 @@
      "POST /api/vendors/uploads/:id/:act"
     ],
     "screen": [
-     "vendors",
-     "supplierportal"
+     "vendors"
     ],
     "tests": [
      "vendor.portal",
@@ -1199,8 +1203,8 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "vendor_profile",
-     "vendor_doc"
+     "vendor_doc",
+     "vendor_profile"
     ],
     "api": [
      "GET /api/vendors",
@@ -1297,9 +1301,8 @@
      "POST /api/invoices"
     ],
     "screen": [
-     "expiry",
-     "salesinvoice",
-     "purchasebill"
+     "invoice",
+     "stockcount"
     ],
     "tests": [
      "inv.batch"
@@ -1323,10 +1326,8 @@
      "POST /api/invoices"
     ],
     "screen": [
-     "serials",
-     "salesinvoice",
-     "purchasebill",
-     "salesreturn"
+     "invoice",
+     "serials"
     ],
     "tests": [
      "inv.serial"
@@ -1347,9 +1348,8 @@
      "GET /api/scan/:code"
     ],
     "screen": [
-     "barcodelabels",
-     "salesinvoice",
-     "purchasebill"
+     "invoice",
+     "serials"
     ],
     "tests": [
      "inv.barcode"
@@ -1370,8 +1370,8 @@
      "GET /api/stock/reorder"
     ],
     "screen": [
-     "reorder",
-     "items"
+     "items",
+     "stockcount"
     ],
     "tests": [
      "inv.reorder"
@@ -1394,7 +1394,7 @@
      "POST /api/stock/transfers/:id/cancel"
     ],
     "screen": [
-     "stocktransfer"
+     "transfer"
     ],
     "tests": [
      "inv.transfer"
@@ -1441,7 +1441,7 @@
      "POST /api/stock/counts/:id/cancel"
     ],
     "screen": [
-     "physicalstock"
+     "stockcount"
     ],
     "tests": [
      "inv.count"
@@ -1503,18 +1503,16 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "trade_doc",
-     "stock_move"
+     "stock_move",
+     "trade_doc"
     ],
     "api": [
-     "POST /api/orders (rejection_in, rejection_out)",
+     "POST /api/orders",
      "GET /api/orders/pending",
      "POST /api/orders/:id/cancel"
     ],
     "screen": [
-     "rejectionin",
-     "rejectionout",
-     "docview"
+     "orders"
     ],
     "tests": [
      "inv.rejections"
@@ -1555,11 +1553,14 @@
      "GET /api/stock/movement"
     ],
     "screen": [
-     "stockageing",
-     "stockmovement"
+     "stockcount"
     ],
     "tests": [
      "inv.ageing"
+    ],
+    "db": [
+     "stock_move",
+     "item"
     ]
    }
   },
@@ -1571,9 +1572,9 @@
    "phase": 1,
    "evidence": {
     "db": [
+     "setting_default",
      "voucher",
-     "voucher_item",
-     "setting_default"
+     "voucher_item"
     ],
     "api": [
      "GET /api/gst/gstr1"
@@ -1618,8 +1619,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "ims_action",
-     "gstr2b"
+     "gstr2b",
+     "ims_action"
     ],
     "api": [
      "GET /api/gst/ims",
@@ -1673,8 +1674,8 @@
      "POST /api/invoices"
     ],
     "screen": [
-     "itcregister",
      "gstr3b",
+     "itc",
      "items"
     ],
     "tests": [
@@ -1699,8 +1700,8 @@
      "POST /api/gst/gstr3b/setoff"
     ],
     "screen": [
-     "items",
-     "gstr3b"
+     "gstr3b",
+     "items"
     ],
     "tests": [
      "gst.rcm"
@@ -1716,8 +1717,8 @@
    "evidence": {
     "db": [
      "gst_registration",
-     "setting_default",
-     "gst_setoff"
+     "gst_setoff",
+     "setting_default"
     ],
     "api": [
      "GET /api/gst/cmp08",
@@ -1726,7 +1727,7 @@
     ],
     "screen": [
      "cmp08",
-     "invoiceprint"
+     "invoice"
     ],
     "tests": [
      "gst.composition"
@@ -1741,10 +1742,10 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "voucher",
-     "voucher_item",
+     "gst_setoff",
      "gstr2b",
-     "gst_setoff"
+     "voucher",
+     "voucher_item"
     ],
     "api": [
      "GET /api/gst/gstr9"
@@ -1765,8 +1766,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "ledger",
-     "gst_registration"
+     "gst_registration",
+     "ledger"
     ],
     "api": [
      "POST /api/ledgers",
@@ -1774,8 +1775,8 @@
      "GET /api/gst/checks"
     ],
     "screen": [
-     "ledgers",
-     "gstchecks"
+     "gstchecks",
+     "ledgers"
     ],
     "tests": [
      "gst.gstin"
@@ -1817,8 +1818,8 @@
    "evidence": {
     "db": [
      "gst_pmt06",
-     "gst_setoff",
-     "gst_registration"
+     "gst_registration",
+     "gst_setoff"
     ],
     "api": [
      "GET /api/gst/qrmp",
@@ -1865,11 +1866,11 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "voucher",
-     "voucher_item",
+     "gst_setoff",
      "item",
      "ledger",
-     "gst_setoff"
+     "voucher",
+     "voucher_item"
     ],
     "api": [
      "GET /api/gst/checks"
@@ -1987,8 +1988,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "setting_default",
-     "einvoice"
+     "einvoice",
+     "setting_default"
     ],
     "api": [
      "GET /api/einvoice"
@@ -2009,8 +2010,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "einvoice",
      "company",
+     "einvoice",
      "ledger"
     ],
     "api": [
@@ -2022,8 +2023,8 @@
     ],
     "screen": [
      "einvoice",
-     "companyprofile",
-     "invoiceprint"
+     "invoice",
+     "setup"
     ],
     "tests": [
      "gst.einvoice"
@@ -2082,8 +2083,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "pos_shift",
-     "pos_cash_move"
+     "pos_cash_move",
+     "pos_shift"
     ],
     "api": [
      "POST /api/pos/shifts/:id/close",
@@ -2222,8 +2223,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "timesheet",
-     "staff_rate"
+     "staff_rate",
+     "timesheet"
     ],
     "api": [
      "GET /api/timesheets",
@@ -2291,8 +2292,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "tds_entry",
-     "ledger"
+     "ledger",
+     "tds_entry"
     ],
     "api": [
      "POST /api/invoices",
@@ -2300,9 +2301,9 @@
      "GET /api/tds/register"
     ],
     "screen": [
-     "tds",
-     "purchasebill",
-     "ledgers"
+     "invoice",
+     "ledgers",
+     "tds"
     ],
     "tests": [
      "tds.contract",
@@ -2318,17 +2319,16 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "tds_entry",
-     "ledger"
+     "ledger",
+     "tds_entry"
     ],
     "api": [
      "POST /api/invoices",
      "GET /api/tds/register"
     ],
     "screen": [
-     "tds",
-     "salesinvoice",
-     "invoiceprint"
+     "invoice",
+     "tds"
     ],
     "tests": [
      "tds.tcs"
@@ -2449,7 +2449,7 @@
      "GET /api/boms/:id/explode"
     ],
     "screen": [
-     "boms"
+     "manufacturing"
     ],
     "tests": [
      "mfg.bom"
@@ -2476,7 +2476,7 @@
      "POST /api/stock/journals"
     ],
     "screen": [
-     "productionorders",
+     "manufacturing",
      "stockjournal"
     ],
     "tests": [
@@ -2493,8 +2493,8 @@
    "evidence": {
     "db": [
      "godown",
-     "stock_doc",
-     "production_order"
+     "production_order",
+     "stock_doc"
     ],
     "api": [
      "POST /api/production-orders/:id/issue",
@@ -2503,8 +2503,8 @@
      "GET /api/mfg/wip"
     ],
     "screen": [
-     "mfgplan",
-     "manufacturing"
+     "manufacturing",
+     "mfgplan"
     ],
     "tests": [
      "wip"
@@ -2519,8 +2519,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "jobwork_doc",
-     "godown"
+     "godown",
+     "jobwork_doc"
     ],
     "api": [
      "POST /api/jobwork/out/challans",
@@ -2588,8 +2588,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "qc_plan",
-     "qc_inspection"
+     "qc_inspection",
+     "qc_plan"
     ],
     "api": [
      "PUT /api/qc/plans/:item_id",
@@ -2613,8 +2613,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "stock_doc",
-     "bom"
+     "bom",
+     "stock_doc"
     ],
     "api": [
      "GET /api/mfg/costing"
@@ -2635,12 +2635,12 @@
    "phase": 3,
    "evidence": {
     "db": [
+     "attendance",
      "employee",
      "holiday",
-     "leave_type",
      "leave_opening",
      "leave_request",
-     "attendance"
+     "leave_type"
     ],
     "api": [
      "GET /api/hr/employees",
@@ -2667,10 +2667,10 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "salary_component",
-     "salary_structure",
      "payroll_run",
-     "payslip"
+     "payslip",
+     "salary_component",
+     "salary_structure"
     ],
     "api": [
      "GET /api/payroll/components",
@@ -2822,8 +2822,8 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "asset_class",
      "asset",
+     "asset_class",
      "asset_move"
     ],
     "api": [
@@ -2881,10 +2881,10 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "role",
-     "user_company",
+     "app_session",
      "app_user",
-     "app_session"
+     "role",
+     "user_company"
     ],
     "api": [
      "POST /api/auth/login",
@@ -2911,7 +2911,15 @@
      "audit_log"
     ],
     "tests": [
-     "plat.audit"
+     "plat.audit",
+     "audit.log"
+    ],
+    "api": [
+     "GET /api/audit",
+     "GET /api/audit/choices"
+    ],
+    "screen": [
+     "audittrail"
     ]
    }
   },
@@ -2923,8 +2931,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "approval_rule",
-     "approval_request"
+     "approval_request",
+     "approval_rule"
     ],
     "api": [
      "POST /api/approval-rules",
@@ -2948,9 +2956,9 @@
    "evidence": {
     "db": [
      "compliance_done",
+     "gst_notice",
      "gst_registration",
-     "tds_entry",
-     "gst_notice"
+     "tds_entry"
     ],
     "api": [
      "GET /api/compliance/calendar",
@@ -2973,9 +2981,9 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "book_line",
-     "trial_balance()",
-     "voucher_item"
+     "voucher",
+     "voucher_item",
+     "voucher_line"
     ],
     "api": [
      "GET /api/dashboard"
@@ -3086,7 +3094,7 @@
      "imports"
     ],
     "tests": [
-     "imports"
+     "import:"
     ]
    }
   },
@@ -3098,15 +3106,15 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "ledger.contact.language"
+     "ledger"
     ],
     "api": [
      "PUT /api/ledgers/:id"
     ],
     "screen": [
-     "invoiceprint",
-     "ledgers",
-     "shell"
+     "Shell",
+     "invoice",
+     "ledgers"
     ],
     "tests": [
      "lang.print",
@@ -3123,8 +3131,8 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "user_company",
-     "company"
+     "company",
+     "user_company"
     ],
     "api": [
      "GET /api/reports/consolidated",
@@ -3157,11 +3165,11 @@
      "POST /api/session/company"
     ],
     "screen": [
-     "backups",
-     "shell"
+     "Shell",
+     "backups"
     ],
     "tests": [
-     "backups"
+     "backup:"
     ]
    }
   },
@@ -3173,9 +3181,9 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "user_company",
      "app_user",
-     "company_invite"
+     "company_invite",
+     "user_company"
     ],
     "api": [
      "GET /api/users/me/clients",
@@ -3186,8 +3194,7 @@
      "POST /api/users/me/invites/:id/:act"
     ],
     "screen": [
-     "myclients",
-     "companyusers"
+     "practice"
     ],
     "tests": [
      "ca.users",
@@ -3211,6 +3218,9 @@
     ],
     "tests": [
      "plat.password"
+    ],
+    "screen": [
+     "audittrail"
     ]
    }
   },
@@ -3222,17 +3232,17 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "ledger",
+     "gst_notice",
      "item",
-     "voucher",
+     "ledger",
      "trade_doc",
-     "gst_notice"
+     "voucher"
     ],
     "api": [
      "GET /api/search"
     ],
     "screen": [
-     "shell"
+     "Shell"
     ],
     "tests": [
      "search"
@@ -3255,10 +3265,10 @@
      "DELETE /api/views/:id"
     ],
     "screen": [
-     "trialbalance",
      "daybook",
+     "ledgerreport",
      "statements",
-     "ledgerreport"
+     "trialbalance"
     ],
     "tests": [
      "views"
@@ -3280,7 +3290,7 @@
      "POST /api/alerts/snooze"
     ],
     "screen": [
-     "shell"
+     "Shell"
     ],
     "tests": [
      "alerts"
@@ -3295,8 +3305,8 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "ledger",
      "item",
+     "ledger",
      "voucher"
     ],
     "api": [
@@ -3305,11 +3315,10 @@
     ],
     "screen": [
      "exports",
-     "trialbalance",
-     "report menus"
+     "trialbalance"
     ],
     "tests": [
-     "exports"
+     "export:"
     ]
    }
   },
@@ -3347,8 +3356,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "fiscal_year",
-     "company"
+     "company",
+     "fiscal_year"
     ],
     "api": [
      "GET /api/company/split",
@@ -3376,8 +3385,16 @@
     ],
     "screen": [
      "home",
-     "progress",
-     "login"
+     "login",
+     "progress"
+    ],
+    "db": [
+     "company",
+     "app_user",
+     "app_session"
+    ],
+    "tests": [
+     "plat.auth"
     ]
    }
   },
@@ -3389,10 +3406,10 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "payslip",
-     "leave_request",
      "expense_claim",
      "gate_entry",
+     "leave_request",
+     "payslip",
      "role"
     ],
     "api": [
@@ -3453,6 +3470,10 @@
     "tests": [
      "desktop: office-network",
      "desktop: this computer"
+    ],
+    "db": [
+     "app_session",
+     "user_company"
     ]
    }
   },
@@ -3627,7 +3648,8 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "book_line"
+     "voucher",
+     "voucher_line"
     ],
     "api": [
      "GET /api/insights/anomalies",
@@ -3674,10 +3696,10 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "voucher_item",
+     "compliance_done",
      "einvoice",
      "gstr2b",
-     "compliance_done"
+     "voucher_item"
     ],
     "api": [
      "GET /api/gst/audit",
@@ -3706,8 +3728,8 @@
      "GET /api/hsn/check"
     ],
     "screen": [
-     "items",
-     "gstchecks"
+     "gstchecks",
+     "items"
     ],
     "tests": [
      "hsn"
@@ -3730,8 +3752,8 @@
      "GET /api/itc/blocked-hint"
     ],
     "screen": [
-     "items",
-     "gstchecks"
+     "gstchecks",
+     "items"
     ],
     "tests": [
      "blocked"
@@ -3755,8 +3777,8 @@
      "GET /api/radar"
     ],
     "screen": [
-     "radar",
-     "shell"
+     "Shell",
+     "radar"
     ],
     "tests": [
      "radar"
@@ -3771,7 +3793,7 @@
    "phase": 1,
    "evidence": {
     "db": [
-     "item.min_margin",
+     "item",
      "stock_move"
     ],
     "api": [
@@ -3780,8 +3802,8 @@
     ],
     "screen": [
      "invoice",
-     "marginguard",
-     "items"
+     "items",
+     "marginguard"
     ],
     "tests": [
      "margin"
@@ -3925,8 +3947,8 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "gst_notice_paper",
-     "gst_notice_draft"
+     "gst_notice_draft",
+     "gst_notice_paper"
     ],
     "api": [
      "POST /api/gst/notice-ai/read",
@@ -3985,6 +4007,11 @@
     ],
     "tests": [
      "loan.pack"
+    ],
+    "db": [
+     "voucher",
+     "ledger",
+     "bank_statement_line"
     ]
    }
   },

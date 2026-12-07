@@ -4,6 +4,7 @@ import './styles/app.css';
 import './styles/screens.css';
 import './styles/mobile.css';
 import { MobileApp } from './screens/mobile';
+import { AuditTrail, ChangePassword } from './screens/audittrail';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Shell, type Ctx, type Me } from './shell/Shell';
@@ -118,6 +119,8 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   closemonth: c => <CloseMonth {...c} />,
   loanpack: c => <LoanPack {...c} />,
   benchmarks: c => <Benchmarks {...c} />,
+  audittrail: c => <AuditTrail {...c} />,
+  changepassword: c => <ChangePassword {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 

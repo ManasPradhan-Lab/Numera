@@ -11,7 +11,12 @@ export const MODULES: Module[] = [
     { name: 'Masters', items: [i('LD01', 'Ledgers', 'ledgers'), i('GR01', 'Account Groups', 'groups'), i('CC01', 'Cost Centres', 'costcentres'), i('FX01', 'Currencies and Rates', 'currencies')] },
     { name: 'Planning', items: [i('BU01', 'Budgets', 'budgets'), i('RE01', 'Recurring and Deferred Entries', 'recurjournals'), i('JB01', 'Job Costing', 'jobcosting')] },
     { name: 'Fixed Assets', items: [i('FA01', 'Asset Register', 'assets', 'FA01'), i('FAC1', 'Asset Classes', 'assets', 'FAC1'), i('DEP1', 'Depreciation Run', 'assets', 'DEP1'), i('FAS1', 'Fixed Asset Schedule', 'assets', 'FAS1'), i('ITB1', 'Income-tax Depreciation', 'assets', 'ITB1')] },
-    { name: 'Period', items: [i('MC01', 'Close the Month', 'closemonth'), i('PC01', 'Year-End Close', 'yearend'), i('SPL1', 'Split Company by Year', 'splitcompany'), i('PC02', 'Lock Period', 'lockperiod')] }] },
+    { name: 'Period', items: [i('MC01', 'Close the Month', 'closemonth'), i('PC01', 'Year-End Close', 'yearend'), i('SPL1', 'Split Company by Year', 'splitcompany'), i('PC02', 'Lock Period', 'lockperiod')] },
+    { name: 'Banking', items: [i('BR01', 'Bank Reconciliation', 'bankreco'), i('BS01', 'Import Statement', 'bankimport'), i('CH01', 'Cheque Register', 'cheques'), i('PD01', 'Post-dated Cheques', 'postdated'), i('CQ01', 'Cheque Printing', 'chequeprint'), i('EP01', 'e-Payments', 'epay', 'EP01'), i('EPB1', 'Payment Batches', 'epay', 'EPB1')] },
+    { name: 'GST Returns', items: [i('G101', 'GSTR-1', 'gstr1'), i('G3B1', 'GSTR-3B', 'gstr3b'), i('G2B1', 'GSTR-2B Match', 'gstr2b'), i('IM01', 'IMS Actions', 'ims'), i('ITC1', 'ITC Register', 'itcregister'), i('G901', 'GSTR-9 Annual', 'gstr9'), i('IT04', 'ITC-04 Job Work', 'jobwork', 'IT04'), i('QR01', 'QRMP (Quarterly)', 'qrmp'), i('CMP1', 'CMP-08 (Composition)', 'cmp08'), i('GQ01', 'GST Checks', 'gstchecks'), i('PF01', 'Pre-filing Audit', 'prefiling')] },
+    { name: 'GST Documents', items: [i('EI01', 'e-Invoice', 'einvoice'), i('EW01', 'e-Way Bill', 'ewaybill')] },
+    { name: 'Tax Compliance', items: [i('CAL1', 'Compliance Calendar', 'compliance'), i('RD01', 'Compliance Radar', 'radar'), i('NT01', 'GST Notices', 'notices'), i('NTA1', 'Notice Assistant', 'noticeai')] },
+    { name: 'TDS and TCS', items: [i('TD01', 'TDS and TCS', 'tds')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('AIV1', 'Invoice by Typing or Voice', 'aitools', 'AIV1'), i('RI01', 'Recurring Invoices', 'recurring'), i('SR01', 'Sales Return', 'salesreturn'), i('RIN1', 'Rejection In', 'rejectionin'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },
     { name: 'Masters', items: [i('CU01', 'Customers', 'ledgers', 'CU01'), i('PRT1', 'Customer Portal', 'portaladmin', 'PRT1'), i('PRT2', 'Payments Reported', 'portaladmin', 'PRT2'), i('SM01', 'Salesmen and Beats', 'salesmen'), i('PL02', 'Price Lists', 'pricelists'), i('SC01', 'Schemes', 'schemes')] },
@@ -26,13 +31,12 @@ export const MODULES: Module[] = [
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },
     { name: 'Manufacturing', items: [i('BOM1', 'Bill of Materials', 'boms'), i('PRD1', 'Production Orders', 'productionorders'), i('MRP1', 'Material Planning', 'mfgplan', 'MRP1'), i('WIP1', 'Work in Progress', 'mfgplan', 'WIP1'), i('JW01', 'Job Work Out', 'jobwork', 'JW01'), i('JW02', 'Job Work In', 'jobwork', 'JW02'), i('CS01', 'Product Costing', 'mfgplan', 'CS01'), i('SCR1', 'Scrap and By-products', 'mfgplan', 'SCR1')] }, { name: 'Gate', items: [i('VR01', 'Visitor Register', 'visitors', 'VR01'), i('GK01', 'Gate Kiosk', 'visitors', 'GK01')] },
     { name: 'Quality', items: [i('QC01', 'Inspections', 'quality', 'QC01'), i('QCP1', 'Inspection Plans', 'quality', 'QCP1'), i('QCR1', 'Rejection Analysis', 'quality', 'QCR1')] }] },
-  { name: 'Banking', groups: [{ name: 'Bank', items: [i('BR01', 'Bank Reconciliation', 'bankreco'), i('BS01', 'Import Statement', 'bankimport'), i('CH01', 'Cheque Register', 'cheques'), i('PD01', 'Post-dated Cheques', 'postdated'), i('CQ01', 'Cheque Printing', 'chequeprint'), i('EP01', 'e-Payments', 'epay', 'EP01'), i('EPB1', 'Payment Batches', 'epay', 'EPB1')] }] },
-  { name: 'GST', groups: [
-    { name: 'Returns', items: [i('G101', 'GSTR-1', 'gstr1'), i('G3B1', 'GSTR-3B', 'gstr3b'), i('G2B1', 'GSTR-2B Match', 'gstr2b'), i('IM01', 'IMS Actions', 'ims'), i('ITC1', 'ITC Register', 'itcregister'), i('G901', 'GSTR-9 Annual', 'gstr9'), i('IT04', 'ITC-04 Job Work', 'jobwork', 'IT04'), i('QR01', 'QRMP (Quarterly)', 'qrmp'), i('CMP1', 'CMP-08 (Composition)', 'cmp08'), i('GQ01', 'GST Checks', 'gstchecks'), i('PF01', 'Pre-filing Audit', 'prefiling')] },
-    { name: 'Documents', items: [i('EI01', 'e-Invoice', 'einvoice'), i('EW01', 'e-Way Bill', 'ewaybill')] },
-    { name: 'Compliance', items: [i('CAL1', 'Compliance Calendar', 'compliance'), i('RD01', 'Compliance Radar', 'radar'), i('NT01', 'GST Notices', 'notices'), i('NTA1', 'Notice Assistant', 'noticeai')] },
-    { name: 'Other Tax', items: [i('TD01', 'TDS and TCS', 'tds')] }] },
-  { name: 'Payroll', groups: [{ name: 'People', items: [i('EM01', 'Employees', 'hr', 'EM01'), i('AT01', 'Attendance', 'hr', 'AT01'), i('LV01', 'Leave', 'hr', 'LV01'), i('EC01', 'Expense Claims', 'claims')] }, { name: 'Salary', items: [i('PY01', 'Run Payroll', 'payroll', 'PY01'), i('SST1', 'Salary Structures', 'payroll', 'SST1'), i('PHD1', 'Pay Heads', 'payroll', 'PHD1'), i('PSL1', 'Payslips', 'payroll', 'PSL1'), i('LN01', 'Loans and Advances', 'payroll', 'LN01'), i('GRT1', 'Gratuity', 'payroll', 'GRT1')] }, { name: 'Statutory', items: [i('STA1', 'PF, ESI and PT', 'payroll', 'STA1'), i('TAX1', 'Income Tax on Salary', 'payroll', 'TAX1'), i('F130', 'Form 130 (TDS Certificate)', 'payroll', 'F130'), i('F138', 'Form 138 (Quarterly TDS)', 'payroll', 'F138')] }] },
+  { name: 'HRMS', groups: [
+    { name: 'People', items: [i('EM01', 'Employees', 'hr', 'EM01')] },
+    { name: 'Time and Leave', items: [i('AT01', 'Attendance', 'hr', 'AT01'), i('LV01', 'Leave', 'hr', 'LV01')] },
+    { name: 'Payroll', items: [i('PY01', 'Run Payroll', 'payroll', 'PY01'), i('SST1', 'Salary Structures', 'payroll', 'SST1'), i('PHD1', 'Pay Heads', 'payroll', 'PHD1'), i('PSL1', 'Payslips', 'payroll', 'PSL1'), i('LN01', 'Loans and Advances', 'payroll', 'LN01'), i('GRT1', 'Gratuity', 'payroll', 'GRT1')] },
+    { name: 'Statutory', items: [i('STA1', 'PF, ESI and PT', 'payroll', 'STA1'), i('TAX1', 'Income Tax on Salary', 'payroll', 'TAX1'), i('F130', 'Form 130 (TDS Certificate)', 'payroll', 'F130'), i('F138', 'Form 138 (Quarterly TDS)', 'payroll', 'F138')] },
+    { name: 'Claims', items: [i('EC01', 'Expense Claims', 'claims')] }] },
   { name: 'Reports', groups: [
     { name: 'Ask', items: [i('ASK1', 'Ask Your Books', 'aitools', 'ASK1')] },
     { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport'), i('EX01', 'Exceptions', 'exceptions'), i('ANM1', 'Unusual Entries', 'insights', 'ANM1'), i('FG01', 'Fraud and Mistake Guard', 'insights', 'FG01')] },
@@ -40,7 +44,7 @@ export const MODULES: Module[] = [
     { name: 'Custom', items: [i('RB01', 'Report Builder', 'reportbuilder')] },
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables'), i('RM01', 'Payment Reminders', 'reminders'), i('CD01', 'Collections', 'collections'), i('IN01', 'Interest on Overdue', 'interest'), i('LP01', 'Late-payer Insights', 'payinsights', 'LP01'), i('CCH1', 'Collection Coach', 'payinsights', 'CCH1')] }] },
   { name: 'Settings', groups: [
-    { name: 'Setup', items: [i('CP01', 'Company Profile', 'companyprofile'), i('NC01', 'New Company', 'newcompany'), i('DS01', 'Digital Signature', 'dsc'), i('AIS1', 'AI Helpers', 'aitools', 'AIS1'), i('DSK1', 'This Computer', 'desktop', 'DSK1'), i('SYN1', 'Desktop Sync Keys', 'desktop', 'SYN1'), i('CO01', 'Company Settings', 'settings', 'settings'), i('API1', 'API and Webhooks', 'integrations'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('US02', 'Company Users', 'companyusers'), i('AQ01', 'Approvals', 'approvals', 'AQ01'), i('AQR1', 'Approval Rules', 'approvals', 'AQR1'), i('FLD1', 'Custom Fields', 'customfields', 'FLD1'), i('FLD2', 'Find by Field', 'customfields', 'FLD2'), i('AD01', 'Add-ons', 'addons'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches'), i('IMP1', 'Import Data', 'importdata'), i('EXP1', 'Export Data', 'exportdata'), i('BK01', 'Backup and Restore', 'backups')] },
+    { name: 'Setup', items: [i('CP01', 'Company Profile', 'companyprofile'), i('NC01', 'New Company', 'newcompany'), i('DS01', 'Digital Signature', 'dsc'), i('AIS1', 'AI Helpers', 'aitools', 'AIS1'), i('DSK1', 'This Computer', 'desktop', 'DSK1'), i('SYN1', 'Desktop Sync Keys', 'desktop', 'SYN1'), i('CO01', 'Company Settings', 'settings', 'settings'), i('API1', 'API and Webhooks', 'integrations'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('US02', 'Company Users', 'companyusers'), i('AQ01', 'Approvals', 'approvals', 'AQ01'), i('AQR1', 'Approval Rules', 'approvals', 'AQR1'), i('FLD1', 'Custom Fields', 'customfields', 'FLD1'), i('FLD2', 'Find by Field', 'customfields', 'FLD2'), i('AD01', 'Add-ons', 'addons'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches'), i('IMP1', 'Import Data', 'importdata'), i('EXP1', 'Export Data', 'exportdata'), i('BK01', 'Backup and Restore', 'backups'), i('AU01', 'Edit Log', 'audittrail'), i('PW01', 'Change Password', 'changepassword')] },
     { name: 'Practice', items: [i('CA01', 'My Clients', 'myclients')] },
     { name: 'Build', items: [i('BP01', 'Build Progress', 'progress')] }] },
 ];
@@ -50,21 +54,18 @@ CODES.BP01.module = 'Home';
 export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab : '');
 
 // Which planned features (progress/features.json) belong to each top-menu module, for the % shown beside it.
-const BANK = ['ACC-06', 'ACC-08', 'ACC-20', 'ACC-21'];
 const REPORTS = ['ACC-14', 'ACC-25', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PLT-07', 'PLT-16', 'PLT-18'];
 const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
-  Accounting: { mods: ['Accounting', 'Fixed assets'] },
+  Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS'] },
   Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services'] },
   Purchase: { mods: ['Purchase'] },
   Inventory: { mods: ['Inventory and warehouse', 'Manufacturing'] },
-  Banking: { ids: BANK },
-  GST: { mods: ['GST compliance', 'TDS/TCS'] },
-  Payroll: { mods: ['Payroll and HR', 'Front desk'] },
+  HRMS: { mods: ['Payroll and HR'] },
   Reports: { ids: REPORTS },
   Settings: { mods: ['Platform services', 'Editions'] },
 };
 export function moduleFeatures<F extends { id: string; module: string }>(menu: string, all: F[]): F[] {
   const m = MAP[menu]; if (!m) return [];
   if (m.ids) return all.filter(f => m.ids!.includes(f.id));
-  return all.filter(f => m.mods!.includes(f.module) && !BANK.includes(f.id) && !REPORTS.includes(f.id));
+  return all.filter(f => m.mods!.includes(f.module) && !REPORTS.includes(f.id));
 }

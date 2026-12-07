@@ -61,7 +61,7 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
     st.spec = existsSync(join(ROOT, 'docs/specs', f.id + '.md')) ? { done: true, detail: [`docs/specs/${f.id}.md`], missing: [] } : { done: false, detail: [], missing: [] };
     chk('db', ev.db, t => tables.has(t));
     chk('api', ev.api, r => routeSet.has(r));
-    chk('screen', ev.screen, s => existsSync(join(ROOT, 'web/src/screens', s + '.tsx')));
+    chk('screen', ev.screen, s => existsSync(join(ROOT, 'web/src/screens', s + '.tsx')) || existsSync(join(ROOT, 'web/src/shell', s + '.tsx')));
     if (ev.tests?.length) {
       const found = ev.tests.flatMap(testMatch);
       const missing = ev.tests.filter(p => !testMatch(p).length).concat(found.filter(t => !t.ok).map(t => 'failing: ' + t.name));

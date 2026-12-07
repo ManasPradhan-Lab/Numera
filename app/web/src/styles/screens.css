@@ -337,3 +337,5 @@ tr.mute td{color:var(--muted)}
 .lp{max-width:none}.lp-sec{margin-top:18px;break-inside:avoid}.lp-sec h2{font-size:var(--fs-md);margin:0 0 6px}.lp-sec h3{font-size:var(--fs-sm);margin:10px 0 4px}
 .lp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.lp-note{white-space:pre-wrap;line-height:1.5}
 @media print{.lp{page:doc}}
+/* AU01 Edit Log: before/after values wrap */
+.au-v { font-family: var(--font-mono); font-size: var(--fs-sm); word-break: break-word; max-width: 420px; }
