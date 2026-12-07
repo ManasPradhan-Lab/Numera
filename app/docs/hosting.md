@@ -33,7 +33,7 @@ Point `DATABASE_URL` at Neon on any machine and run `npm run db:reset` in `app/`
 
 # Option 2: DigitalOcean, Bangalore (app and database in India)
 
-New accounts get trial credit (card needed at sign-up). `.do/app.yaml` describes the app (Bangalore, Node, auto-deploy from `main`) and a PostgreSQL 16 database.
+New accounts get trial credit (card needed at sign-up). `.do/app.yaml` describes the app (Bangalore, Node, auto-deploy from `main`) and a PostgreSQL 17 dev database.
 
 1. Sign up at digitalocean.com and add a card.
 2. Apps, Create App, GitHub: allow access to `ManasPradhan-Lab/Numera`, then choose to edit the spec and paste `.do/app.yaml` (or run `doctl apps create --spec .do/app.yaml`).
@@ -45,3 +45,5 @@ After the trial: about $5/month for the app and the database's monthly price, or
 ## Your own sign-in on a hosted demo
 
 Set `OWNER_EMAIL` (and optionally `OWNER_NAME`) and `OWNER_PASSWORD` (10+ characters, letters and numbers, entered as an encrypted secret on the host). On the next deploy, `db:migrate` adds that user with the same companies and owner role as the demo owner. It sets the password only while the user has none, so a password changed in the app is kept.
+
+Live since 7 Dec 2026: https://numera-demo-fq89r.ondigitalocean.app (app numera-demo, Bangalore, $5 app + $7 dev database).

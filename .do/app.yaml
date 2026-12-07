@@ -45,5 +45,7 @@ services:
 databases:
   - name: db
     engine: PG
-    version: "16"
+    version: "17"
     production: false
+# Note: if the very first deploy is cancelled or fails, the dev database user never gets rights on schema public
+# ("permission denied for schema public"). Fix: remove the database, deploy once without it, then add it back.
