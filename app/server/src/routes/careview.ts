@@ -11,7 +11,7 @@ const FIXERS = ['owner', 'accountant'];            // mark Fixed (ready to reche
 export const STATUSES = ['open', 'done', 'change', 'fixed'] as const;
 
 type Check = { key: string; area: string; screen: string; title: string; steps: string; expected: string; feature_id?: string };
-const c = (key: string, area: string, screen: string, title: string, steps: string, expected: string): Check => ({ key, area, screen, title, steps, expected });
+const c = (key: string, area: string, screen: string, title: string, steps: string, expected: string, feature_id?: string): Check => ({ key, area, screen, title, steps, expected, ...(feature_id ? { feature_id } : {}) });
 
 /** Built-in checks, in the order a CA would work. Keep keys stable: they tie a company's marks to the check. */
 export const CHECKS: Check[] = [
@@ -55,6 +55,34 @@ export const CHECKS: Check[] = [
   c('rep-cf', 'Reports', 'CF01', 'Cash Flow (AS 3 / Ind AS 7)', 'Open the Cash Flow. Check operating, investing and financing sections.', 'Indirect method; closing cash equals cash and bank balances in the Balance Sheet.'),
   c('rep-ageing', 'Reports', 'AR01', 'Receivables and payables ageing, MSME 45 days', 'Open Receivables and Payables ageing. Check bills to MSME suppliers older than 45 days.', 'Ageing buckets tie to party balances; MSME dues over 45 days are flagged (Section 43B(h)).'),
   c('rep-ratios', 'Reports', 'RA01', 'Ratio analysis', 'Open Ratio Analysis and recompute two ratios by hand.', 'Ratios match the Schedule III ratio definitions and the figures in the statements.'),
+  // Packs added 8 Dec 2026 (build thread): one check per module a CA signs off. Keys stay stable.
+  // HRMS and payroll
+  c('hr-pf-esi', 'Payroll', 'STA1', 'PF, ESI, PT and LWF returns', 'Open PF, ESI and PT for a posted month. Download the ECR and compare two employees by hand (PF wage ceiling, EPS at 8.33%, ESI on gross up to the limit).', 'ECR lines, ESI contributions and PT match the hand working; dues match the payroll journal.', 'HR-03'),
+  c('hr-salary-tds', 'Payroll', 'TAX1', 'TDS on salary and Form 130', 'Pick one employee in the new regime and one in the old. Check the projected tax, rebate and the monthly TDS; open Form 130.', 'Tax follows the slabs of the year, standard deduction and rebate with marginal relief; Form 130 totals match payslips.', 'HR-04'),
+  c('hr-gratuity', 'Payroll', 'GRT1', 'Gratuity provision and payment', 'Open Gratuity. Check one employee with 5+ years: 15/26 x last wages x years.', 'Provision matches the formula; payment caps at the statutory limit; the journal books expense and provision.', 'HR-05'),
+  c('hr-fnf', 'Payroll', 'FNF1', 'Full and final settlement', 'Make the F&F of a leaver: notice, leave encashment, gratuity, loans, assets to recover.', 'Each line is right; loans close; the employee drops out of the next payroll; the voucher balances.', 'HR-09'),
+  c('hr-exit', 'Payroll', 'EXT1', 'Exit clearance before F&F', 'Raise an exit, accept it with buy-out, clear the items (assets taken back), then Mark Cleared.', 'Last day = resignation + notice - buy-out; cannot be cleared while an item or asset is pending; leaving date set.', 'HR-16'),
+  c('hr-late-rule', 'Payroll', 'SH01', 'Late coming and attendance corrections', 'Set the late rule in Company Settings (Payroll), import punches with late days, approve one attendance correction (ATR1), run payroll.', 'Loss of pay = absent + unpaid leave + the late cut; an approved correction marks the day present.', 'HR-13'),
+  // Sales and purchase
+  c('sal-invoice', 'Sales', 'SI01', 'Sales invoice with GST, discounts and rounding', 'Make an invoice with two items at different GST rates, a discount and round-off; print it.', 'Taxable value, CGST/SGST or IGST by place of supply, round-off and the printed invoice all agree.'),
+  c('sal-credit', 'Sales', 'AR01', 'Credit limit and overdue hold', 'Set a credit limit on a customer and try an invoice over it.', 'The invoice is stopped or needs approval as set; the reason is shown.'),
+  c('pur-grn-bill', 'Purchase', 'PI01', 'PO, goods receipt and purchase bill (three-way match)', 'Raise a PO, receive part of it, then book the bill at a higher rate.', 'The bill is matched to PO rate and GRN quantity; the difference is held for approval.'),
+  c('pur-msme', 'Purchase', 'AP01', 'MSME 45-day payments and 43B(h)', 'Mark a supplier micro (manufacturer); leave a bill unpaid for more than 45 days at year end.', 'The bill shows as MSME overdue and is listed for disallowance under section 43B(h).'),
+  // Inventory and production
+  c('inv-valuation', 'Inventory', 'SS01', 'Stock valuation method', 'Open the stock summary at year end. Recompute one item by its method (FIFO or weighted average).', 'Closing stock value matches the hand working and the balance sheet.'),
+  c('mfg-bom', 'Production', 'PRD1', 'Production against a bill of materials', 'Produce one batch from a BOM with a scrap line.', 'Materials consumed at cost, scrap valued as set, finished goods at the total cost.'),
+  c('mfg-jobwork', 'Production', 'JW01', 'Job work and ITC-04', 'Send material to a job worker and receive it back; open ITC-04.', 'Goods with the job worker are tracked; ITC-04 lists challans sent and received; one-year limit flagged.'),
+  // Finance
+  c('try-cc', 'Finance', 'TL01', 'Cash credit interest and drawing power', 'Open a cash credit limit: run month interest, then Drawing Power on a month end.', 'Interest on daily balances; drawing power = (stock - creditors for goods) less margin + eligible debtors (net of advances) less margin.', 'TRY-02'),
+  c('try-fd', 'Finance', 'FD01', 'Deposits and investments accrual', 'Add a fixed deposit and accrue interest at the year end.', 'Interest accrued to the date; TDS receivable on interest; maturity value right.', 'TRY-04'),
+  c('cst-variance', 'Finance', 'STC1', 'Standard cost and variances', 'Set a standard cost, produce at actual, open the variance report.', 'Price and usage variances add up to the total difference.', 'CST-01'),
+  c('cpx-cwip', 'Finance', 'CPX1', 'Capital work-in-progress and capitalisation', 'Book spend to a capex project, capitalise it, close the project.', 'CWIP shows in the balance sheet until capitalised; assets start depreciation from the put-to-use date; a closed project takes no entries.', 'CPX-01'),
+  c('ia-caro', 'Finance', 'CRO1', 'CARO 2020 clauses with evidence', 'Open CARO and check clauses (i) fixed assets, (ii) inventory, (vii) statutory dues against the books.', 'Each clause shows the figures it rests on; open items are clear.', 'IA-02'),
+  c('cs-mca', 'Finance', 'MCA1', 'MCA filing calendar', 'Hold an AGM that appoints the auditor; open the MCA calendar; record AOC-4, MGT-7 and ADT-1.', 'Due dates follow the AGM; ADT-1 cannot be dated before the AGM; late filings are shown.', 'CS-02'),
+  // Exports, dealers, vendors
+  c('exm-sb', 'Sales', 'SB01', 'Export invoice, shipping bill and realisation', 'Make an export invoice under LUT, add the shipping bill, receive the money, mark BRC.', 'Zero-rated under LUT; foreign exchange gain or loss booked on realisation; RoDTEP and drawback accrued.', 'EXM-01'),
+  c('dms-claims', 'Sales', 'SCL1', 'Dealer schemes and claims', 'Run a scheme for a month, raise a dealer claim and settle it.', 'Settlement is a credit note or journal to the scheme expense; the dealer statement shows it.', 'DMS-04'),
+  c('vms-vendor', 'Purchase', 'VPL1', 'Supplier portal: bank change and balance confirmation', 'Have a supplier ask for a bank change and send a balance confirmation.', 'Bank change needs approval before it is used; the confirmed balance matches the books or the difference is listed.', 'VPT-04'),
 ];
 
 const LIST = `select i.id, i.key, i.area, i.screen, i.feature_id, i.title, i.steps, i.expected, i.status, i.comment, i.reviewer,
