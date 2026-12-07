@@ -24,8 +24,10 @@ export const EXTRA: Record<string, { title: string; module: string; group: strin
   SPT1: { title: 'Supplier Portal (supplier\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open a vendor\'s own page link from VE01' },
   SQT1: { title: 'Supplier\'s Quote Page (RFQ link)', module: 'Outside the menus', group: 'Portals', how: 'Open a supplier quote link from RFQ1' },
   DPT1: { title: 'Dealer Portal (dealer\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open a dealer\'s own page link from DLR1' },
+  VSP1: { title: 'Vendor Portal (supplier\'s sign-in and pages)', module: 'Outside the menus', group: 'Portals', how: 'Open #/vendor, or Open Vendor Sign-in in VPL1' },
+  VIN1: { title: 'Vendor Portal invitation (set password)', module: 'Outside the menus', group: 'Portals', how: 'Open the link made by Invite Supplier in VPL1' },
 };
-const ROOTS_EXTRA: Record<string, string> = { Login: 'LGN1', FirstRun: 'LGN1', CustomerPortal: 'CPT1', SupplierPortal: 'SPT1', RfqQuote: 'SQT1', DealerPortal: 'DPT1' };
+const ROOTS_EXTRA: Record<string, string> = { Login: 'LGN1', FirstRun: 'LGN1', CustomerPortal: 'CPT1', SupplierPortal: 'SPT1', RfqQuote: 'SQT1', DealerPortal: 'DPT1', VendorApp: 'VSP1', VendorInvite: 'VIN1' };
 const SKIP_FILES = new Set(['mobile.tsx']); // the phone app numbers its own tabs and forms (M-codes, see SHELL_AND_PHONE)
 // Fixed numbers outside screens/ (top bar pop-ups, phone app). Kept here so the list is complete.
 export const SHELL_AND_PHONE: [string, string, string][] = [

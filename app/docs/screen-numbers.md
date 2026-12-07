@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-251 screens, 87 tabs, 629 boxes, forms and pop-ups.
+259 screens, 87 tabs, 652 boxes, forms and pop-ups.
 
 
 ## Home
@@ -578,6 +578,17 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VUP1-2` | Box | Documents | always | vendors.tsx:109 |
 | `VUP1-3` | Box | Vendor's Own Page | always | vendors.tsx:116 |
 | `VUP1-4` | Form or pop-up | Return the Invoice | when opened | vendors.tsx:134 |
+| `VPL1` | Screen | **Portal Logins** (Vendor Portal) | menu or Ctrl K |  |
+| `VPL1-1` | Form or pop-up | Send This Link to ‹who› | when opened | vendorportal.tsx:52 |
+| `VPL1-2` | Form or pop-up | Invite Supplier | when opened | vendorportal.tsx:55 |
+| `VPO1` | Screen | **Order Acceptance** (Vendor Portal) | menu or Ctrl K |  |
+| `ASN1` | Screen | **Dispatch Notices** (Vendor Portal) | menu or Ctrl K |  |
+| `ASN1-1` | Form or pop-up | ‹number›· ‹supplier› | when opened | vendorportal.tsx:90 |
+| `VQ01` | Screen | **Vendor Queries** (Vendor Portal) | menu or Ctrl K |  |
+| `VQ01-1` | Form or pop-up | ‹number›· ‹subject› | when opened | vendorportal.tsx:111 |
+| `VCR1` | Screen | **Change Requests** (Vendor Portal) | menu or Ctrl K |  |
+| `VCR1-1` | Form or pop-up | …· ‹supplier› | when opened | vendorportal.tsx:129 |
+| `BCF1` | Screen | **Balance Confirmations** (Vendor Portal) | menu or Ctrl K |  |
 | `RFQ1` | Screen | **Requests for Quotation** (Sourcing) | menu or Ctrl K |  |
 | `RFQ1-1` | Form or pop-up | Send These Links | when opened | sourcing.tsx:50 |
 | `RFQ1-2` | Form or pop-up | New RFQ | when opened | sourcing.tsx:52 |
@@ -1014,6 +1025,26 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `DPT1-3` | Box | Your Schemes | only sometimes | dealers.tsx:264 |
 | `DPT1-4` | Form or pop-up | Report Your Sales | when opened | dealers.tsx:267 |
 | `DPT1-5` | Box | Your Recent Orders | always | dealers.tsx:271 |
+| `VSP1` | Screen | **Vendor Portal (supplier's sign-in and pages)** (Portals) | Open #/vendor, or Open Vendor Sign-in in VPL1 |  |
+| `VSP1-1` | Box | Sign In | always | vendorportal.tsx:188 |
+| `VSP1-2` | Box | To Do | always | vendorportal.tsx:197 |
+| `VSP1-3` | Form or pop-up | Order ‹number› | when opened | vendorportal.tsx:210 |
+| `VSP1-4` | Form or pop-up | Dispatch Against ‹number› | when opened | vendorportal.tsx:214 |
+| `VSP1-5` | Box | Purchase Orders | always | vendorportal.tsx:220 |
+| `VSP1-6` | Form or pop-up | Dispatch Notices | when opened | vendorportal.tsx:227 |
+| `VSP1-7` | Form or pop-up | Send an Invoice | when opened | vendorportal.tsx:236 |
+| `VSP1-8` | Box | Bills in Our Books | always | vendorportal.tsx:241 |
+| `VSP1-9` | Box | Invoices You Sent | always | vendorportal.tsx:245 |
+| `VSP1-10` | Box | Payments and Remittance Advice | always | vendorportal.tsx:250 |
+| `VSP1-11` | Box | Please Confirm Your Balance (one box for each: .1, .2 ...) | always | vendorportal.tsx:261 |
+| `VSP1-12` | Form or pop-up | Ask a Question | when opened | vendorportal.tsx:276 |
+| `VSP1-13` | Form or pop-up | ‹number›· ‹subject› | when opened | vendorportal.tsx:280 |
+| `VSP1-14` | Form or pop-up | Change … | when opened | vendorportal.tsx:291 |
+| `VSP1-15` | Box | Details With Us | always | vendorportal.tsx:299 |
+| `VSP1-16` | Box | Changes Asked | only sometimes | vendorportal.tsx:303 |
+| `VSP1-17` | Form or pop-up | Your Team's Logins | when opened | vendorportal.tsx:304 |
+| `VIN1` | Screen | **Vendor Portal invitation (set password)** (Portals) | Open the link made by Invite Supplier in VPL1 |  |
+| `VIN1-1` | Form or pop-up | Set Your Password | when opened | vendorportal.tsx:165 |
 
 ## Every screen
 

@@ -540,6 +540,17 @@ VUP1-1,Box,Purchase,Masters,VUP1,‹name›,always,vendors.tsx:95
 VUP1-2,Box,Purchase,Masters,VUP1,Documents,always,vendors.tsx:109
 VUP1-3,Box,Purchase,Masters,VUP1,Vendor's Own Page,always,vendors.tsx:116
 VUP1-4,Form or pop-up,Purchase,Masters,VUP1,Return the Invoice,when opened,vendors.tsx:134
+VPL1,Screen,Purchase,Vendor Portal,VPL1,Portal Logins,menu or Ctrl K,
+VPL1-1,Form or pop-up,Purchase,Vendor Portal,VPL1,Send This Link to ‹who›,when opened,vendorportal.tsx:52
+VPL1-2,Form or pop-up,Purchase,Vendor Portal,VPL1,Invite Supplier,when opened,vendorportal.tsx:55
+VPO1,Screen,Purchase,Vendor Portal,VPO1,Order Acceptance,menu or Ctrl K,
+ASN1,Screen,Purchase,Vendor Portal,ASN1,Dispatch Notices,menu or Ctrl K,
+ASN1-1,Form or pop-up,Purchase,Vendor Portal,ASN1,‹number›· ‹supplier›,when opened,vendorportal.tsx:90
+VQ01,Screen,Purchase,Vendor Portal,VQ01,Vendor Queries,menu or Ctrl K,
+VQ01-1,Form or pop-up,Purchase,Vendor Portal,VQ01,‹number›· ‹subject›,when opened,vendorportal.tsx:111
+VCR1,Screen,Purchase,Vendor Portal,VCR1,Change Requests,menu or Ctrl K,
+VCR1-1,Form or pop-up,Purchase,Vendor Portal,VCR1,…· ‹supplier›,when opened,vendorportal.tsx:129
+BCF1,Screen,Purchase,Vendor Portal,BCF1,Balance Confirmations,menu or Ctrl K,
 RFQ1,Screen,Purchase,Sourcing,RFQ1,Requests for Quotation,menu or Ctrl K,
 RFQ1-1,Form or pop-up,Purchase,Sourcing,RFQ1,Send These Links,when opened,sourcing.tsx:50
 RFQ1-2,Form or pop-up,Purchase,Sourcing,RFQ1,New RFQ,when opened,sourcing.tsx:52
@@ -946,6 +957,26 @@ DPT1-2,Box,Outside the menus,Portals,DPT1,Place an Order (rates before GST),alwa
 DPT1-3,Box,Outside the menus,Portals,DPT1,Your Schemes,only sometimes,dealers.tsx:264
 DPT1-4,Form or pop-up,Outside the menus,Portals,DPT1,Report Your Sales,when opened,dealers.tsx:267
 DPT1-5,Box,Outside the menus,Portals,DPT1,Your Recent Orders,always,dealers.tsx:271
+VSP1,Screen,Outside the menus,Portals,VSP1,Vendor Portal (supplier's sign-in and pages),"Open #/vendor, or Open Vendor Sign-in in VPL1",
+VSP1-1,Box,Outside the menus,Portals,VSP1,Sign In,always,vendorportal.tsx:188
+VSP1-2,Box,Outside the menus,Portals,VSP1,To Do,always,vendorportal.tsx:197
+VSP1-3,Form or pop-up,Outside the menus,Portals,VSP1,Order ‹number›,when opened,vendorportal.tsx:210
+VSP1-4,Form or pop-up,Outside the menus,Portals,VSP1,Dispatch Against ‹number›,when opened,vendorportal.tsx:214
+VSP1-5,Box,Outside the menus,Portals,VSP1,Purchase Orders,always,vendorportal.tsx:220
+VSP1-6,Form or pop-up,Outside the menus,Portals,VSP1,Dispatch Notices,when opened,vendorportal.tsx:227
+VSP1-7,Form or pop-up,Outside the menus,Portals,VSP1,Send an Invoice,when opened,vendorportal.tsx:236
+VSP1-8,Box,Outside the menus,Portals,VSP1,Bills in Our Books,always,vendorportal.tsx:241
+VSP1-9,Box,Outside the menus,Portals,VSP1,Invoices You Sent,always,vendorportal.tsx:245
+VSP1-10,Box,Outside the menus,Portals,VSP1,Payments and Remittance Advice,always,vendorportal.tsx:250
+VSP1-11,Box,Outside the menus,Portals,VSP1,"Please Confirm Your Balance (one box for each: .1, .2 ...)",always,vendorportal.tsx:261
+VSP1-12,Form or pop-up,Outside the menus,Portals,VSP1,Ask a Question,when opened,vendorportal.tsx:276
+VSP1-13,Form or pop-up,Outside the menus,Portals,VSP1,‹number›· ‹subject›,when opened,vendorportal.tsx:280
+VSP1-14,Form or pop-up,Outside the menus,Portals,VSP1,Change …,when opened,vendorportal.tsx:291
+VSP1-15,Box,Outside the menus,Portals,VSP1,Details With Us,always,vendorportal.tsx:299
+VSP1-16,Box,Outside the menus,Portals,VSP1,Changes Asked,only sometimes,vendorportal.tsx:303
+VSP1-17,Form or pop-up,Outside the menus,Portals,VSP1,Your Team's Logins,when opened,vendorportal.tsx:304
+VIN1,Screen,Outside the menus,Portals,VIN1,Vendor Portal invitation (set password),Open the link made by Invite Supplier in VPL1,
+VIN1-1,Form or pop-up,Outside the menus,Portals,VIN1,Set Your Password,when opened,vendorportal.tsx:165
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx
