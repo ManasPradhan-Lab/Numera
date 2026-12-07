@@ -1,13 +1,13 @@
 // Vendors menu (vendor management, VMS-xx). Onboarding: VON1 Supplier Applications (checks, step approvals), VRL1 Registration
-// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
+// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). VPR1 Payment Runs (VMS-07). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
-  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'] };
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'], VPR1: ['Payment Runs', 'Payables'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'], Payables: ['VPR1'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -23,7 +23,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}{t === 'VPR1' && <PayRuns {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -438,6 +438,53 @@ function Auctions({ go, toast }: Ctx) {
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
           {!['awarded', 'cancelled'].includes(S.status) && <button className="btn" onClick={() => act(() => A('/cancel', { note: why }), 'Auction cancelled')}>Cancel Auction</button>}
           {S.status === 'draft' && <button className="btn p" onClick={() => act(() => A('/publish'), (r: any) => `Published to ${r.bidders} bidders`)}>Publish</button>}</div>
+      </div></div>}
+    </div></>;
+}
+
+// ---------- VPR1 (VMS-07) ----------
+const PRI: Record<number, [string, string]> = { 1: ['MSME', 'bad'], 2: ['Overdue', 'warn'], 3: ['Due', 'mute'] };
+const RUNST: Record<string, [string, string]> = { draft: ['Waiting for approval', 'warn'], approved: ['Approved', 'ok'], cancelled: ['Cancelled', 'mute'] };
+function PayRuns({ go, toast }: Ctx) {
+  const today = new Date().toLocaleDateString('en-CA'); const { data: runs, reload } = useLoad<any[]>('/api/vms/pay-runs'); const { data: banks } = useLoad<any[]>('/api/bank/ledgers');
+  const [o, setO] = useState<any>({ date: today, due_by: new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-CA'), cash_limit: '', bank_ledger_id: '', mode: 'neft', note: '' });
+  const [plan, setPlan] = useState<any>(null); const [sel, setSel] = useState<any>(null); const [msg, setMsg] = useState(''); const [res, setRes] = useState<any>(null);
+  useEffect(() => { if (banks?.length && !o.bank_ledger_id) setO((x: any) => ({ ...x, bank_ledger_id: banks[0].id })); }, [banks]);
+  const propose = async () => { setMsg(''); setSel(null); try { setPlan(await send('POST', '/api/vms/pay-runs/propose', o)); } catch (e: any) { setMsg(e.message); } };
+  const open = async (id: string) => { setMsg(''); setPlan(null); setRes(null); try { setSel(await send('GET', `/api/vms/pay-runs/${id}`)); } catch (e: any) { toast(e.message); } };
+  const make = async () => { setMsg(''); try { const r = await send('POST', '/api/vms/pay-runs', o); toast(`${r.number} made: it now needs approval by another person`); reload(); await open(r.id); } catch (e: any) { setMsg(e.message); } };
+  const flip = async (l: any) => { try { setSel(await send('PUT', `/api/vms/pay-runs/${sel.id}/lines/${l.id}`, { include: !l.include })); } catch (e: any) { toast(e.message); } };
+  const approve = async () => { setMsg(''); try { const r = await send('POST', `/api/vms/pay-runs/${sel.id}/approve`, {}); setRes(r); toast(`Approved: ${r.vouchers.length} payments${r.batch ? `, e-payment batch ${r.batch}` : ''}`); reload(); await open(sel.id); setRes(r); } catch (e: any) { setMsg(e.message); } };
+  const L = plan?.lines ?? sel?.lines ?? []; const tot = plan?.totals ?? sel?.totals;
+  const exp = () => csv('Payment Run', [['Supplier', 'Bill', 'Bill date', 'Due', 'MSME', 'Priority', 'Amount', 'Advance set off', 'Pay now', 'Included', 'Reason', 'Voucher'], ...L.map((l: any) => [l.supplier, l.bill_name, l.bill_date, l.due, l.msme ? 'Yes' : '', PRI[l.priority][0], l.amount, l.advance, l.include ? l.amount - l.advance : 0, l.include ? 'Yes' : 'No', l.reason ?? '', l.voucher ?? ''])]);
+  return <>
+    <Head title="Payment Runs" text="Propose which supplier bills to pay: micro and small enterprises first (never later than 45 days from the bill), then overdue, then due. Bills on payment hold and blocked suppliers stay out, advances are set off, and a cash limit can be set. Another owner or accountant approves; that makes one payment per supplier and the e-payment batch for the bank."
+      tools={<><button className="btn" onClick={exp} disabled={!L.length}>Export</button><button className="btn" onClick={() => go('VPH1')}>Payment Holds</button></>} />
+    <Tabs t="VPR1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">New Run</h2><div className="fg">
+      <label className="fld"><span>Pay On</span><input className="in" type="date" value={o.date} onChange={e => setO({ ...o, date: e.target.value })} /></label>
+      <label className="fld"><span>Bills Due By</span><input className="in" type="date" value={o.due_by} onChange={e => setO({ ...o, due_by: e.target.value })} /></label>
+      <label className="fld"><span>Cash Limit ₹ (Optional)</span><input className="in num" inputMode="decimal" value={o.cash_limit} onChange={e => setO({ ...o, cash_limit: e.target.value })} /></label>
+      <label className="fld"><span>Pay From</span><select className="in" value={o.bank_ledger_id} onChange={e => setO({ ...o, bank_ledger_id: e.target.value })}>{(banks ?? []).map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+      <label className="fld"><span>Mode</span><select className="in" value={o.mode} onChange={e => setO({ ...o, mode: e.target.value })}><option value="neft">NEFT</option><option value="rtgs">RTGS</option><option value="imps">IMPS</option></select></label></div><Err msg={msg} />
+      <div className="foot"><span className="r"></span><button className="btn" onClick={propose}>Propose</button>{plan && <button className="btn p" onClick={make}>Make Run for Approval</button>}</div></div>
+      <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Run</th><th>Pay On</th><th className="num">To Pay ₹</th><th>Status</th></tr></thead>
+        <tbody>{runs?.length ? runs.map(r => <tr key={r.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(r.id)} onClick={() => open(r.id)}><td>{r.number}<small>{r.bills} bills · {r.bank}</small></td><td>{ddmmyyyy(r.date)}<small>due by {ddmmyyyy(r.due_by)}</small></td><td className="num">{amt(r.cash)}</td>
+          <td><span className={'pill ' + RUNST[r.status][1]}>{RUNST[r.status][0]}</span>{r.batch ? <small>batch {r.batch}</small> : null}</td></tr>) : <tr><td colSpan={4} className="empty">{runs ? 'No payment run yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {(plan || sel) && <div className="col view"><div className="cd"><h2 data-sn="2">{sel ? `${sel.number}: pay on ${ddmmyyyy(sel.date)} from ${sel.bank}` : 'Proposal'}</h2>
+        {sel && <p className="note"><span className={'pill ' + RUNST[sel.status][1]}>{RUNST[sel.status][0]}</span> made by {sel.created_by_name ?? ''}{sel.approved_by_name ? `, approved by ${sel.approved_by_name}` : ''}{sel.batch ? `, e-payment batch ${sel.batch}` : ''}</p>}
+        {tot && <section className="kp">{[['Bills', tot.bills], ['Suppliers', tot.suppliers], ['Bills Total ₹', amt(tot.gross) || '0'], ['Advances Set Off ₹', amt(tot.advance) || '0'], ['To Pay ₹', amt(tot.cash) || '0'], ['MSME ₹', amt(tot.msme) || '0'], ['Left Out', tot.left_out]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+        <div className="tw"><table className="rp grid"><thead><tr><th>Supplier / Bill</th><th>Due</th><th>Priority</th><th className="num">Bill ₹</th><th className="num">Advance ₹</th><th className="num">Pay ₹</th><th></th></tr></thead>
+          <tbody>{L.map((l: any) => <tr key={l.id ?? l.ledger_id + l.bill_name} className={l.include ? '' : 'mute'}><td>{l.supplier}<small>{l.bill_name} · {ddmmyyyy(l.bill_date)}</small></td><td>{ddmmyyyy(l.due)}</td>
+            <td><span className={'pill ' + PRI[l.priority][1]}>{PRI[l.priority][0]}</span></td><td className="num">{amt(l.amount)}</td><td className="num">{l.advance ? amt(l.advance) : ''}</td><td className="num">{l.include ? amt(l.amount - l.advance) : ''}</td>
+            <td>{l.include ? (l.voucher ? <small>{l.voucher}</small> : sel?.status === 'draft' ? <button className="btn" onClick={() => flip(l)}>Leave Out</button> : null) : <>{sel?.status === 'draft' && !/hold|blocked/i.test(l.reason ?? '') ? <button className="btn" onClick={() => flip(l)}>Put Back</button> : null}<small className="wr">{l.reason}</small></>}</td></tr>)}</tbody></table></div>
+        {(res || sel?.result) && (() => { const r = res ?? sel.result; return <div className="tw"><table className="rp"><tbody>{r.vouchers.map((v: any) => <tr key={v.voucher}><td>{v.supplier}</td><td>{v.voucher}</td><td className="num">₹{amt(v.amount)}</td></tr>)}
+          {r.failed.map((f: any) => <tr key={f.supplier}><td>{f.supplier}</td><td colSpan={2} className="neg-t wr">{f.error}</td></tr>)}
+          {r.waiting_approval?.length ? <tr><td colSpan={3} className="wr">Waiting for payment approval (Approvals): {r.waiting_approval.join(', ')}</td></tr> : null}{r.batch_error ? <tr><td colSpan={3} className="neg-t wr">E-payment batch: {r.batch_error}</td></tr> : null}</tbody></table></div>; })()}
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => { setPlan(null); setSel(null); }}>Close</button>
+          {sel?.status === 'draft' && <><button className="btn" onClick={async () => { try { await send('POST', `/api/vms/pay-runs/${sel.id}/cancel`, {}); toast('Run cancelled'); reload(); await open(sel.id); } catch (e: any) { toast(e.message); } }}>Cancel Run</button>
+            <button className="btn p" onClick={approve}>Approve and Make Payments</button></>}
+          {sel?.batch && <a className="btn" href="#/epay/EPB1">E-payment Batches</a>}</div>
       </div></div>}
     </div></>;
 }

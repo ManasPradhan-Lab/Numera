@@ -30,6 +30,17 @@ export function books(app: FastifyInstance, db: pg.Pool) {
     async createPurchaseOrder(req: FastifyRequest, o: { date: string; party_id: string; due_date?: string; narration?: string; lines: { item_id: string; qty: number; rate: number }[] }): Promise<{ id: string; number: string }> {
       const d = await call(req, 'POST', '/api/orders', { kind: 'purchase_order', ...o }); return { id: d.id, number: d.number };
     },
+    /** Pays a supplier's bills from a bank: settles each bill, sets off advances, credits the bank by NEFT/RTGS/IMPS.
+     *  Fully covered by advances: a journal instead (no money moves). Returns the voucher, the cash paid and whether it waits for approval. */
+    async createSupplierPayment(req: FastifyRequest, p: { date: string; bank_ledger_id: string; mode: string; party_id: string; bills: { bill_name: string; amount: number }[]; advances: { bill_name: string; amount: number }[]; narration: string }) {
+      const r2 = (n: number) => Math.round(n * 100) / 100;
+      const gross = r2(p.bills.reduce((s, b) => s + b.amount, 0)), adv = r2(p.advances.reduce((s, b) => s + b.amount, 0)), cash = r2(gross - adv);
+      const lines: any[] = [{ ledger_id: p.party_id, dr: gross, bills: p.bills.map(b => ({ ref_type: 'against', bill_name: b.bill_name, amount: b.amount })) }];
+      if (adv > 0) lines.push({ ledger_id: p.party_id, cr: adv, bills: p.advances.map(b => ({ ref_type: 'against', bill_name: b.bill_name, amount: b.amount })) });
+      if (cash > 0) lines.push({ ledger_id: p.bank_ledger_id, cr: cash, bank: { mode: p.mode, instrument_date: p.date } });
+      const v = await call(req, 'POST', '/api/vouchers', { type: cash > 0 ? 'payment' : 'journal', date: p.date, narration: p.narration, lines });
+      return { id: v.id as string, number: v.number as string, cash, approval: v.approval as string | undefined };
+    },
     /** Existing supplier holding this PAN, GSTIN or bank account, if any. */
     async findSupplier(c: string, k: { gstin?: string | null; pan?: string | null; acno?: string | null }) {
       return (await db.query(`select id, name, case when $2::text is not null and gstin = $2 then 'GSTIN' when $3::text is not null and (pan = $3 or substr(gstin,3,10) = $3) then 'PAN' else 'bank account' end by
