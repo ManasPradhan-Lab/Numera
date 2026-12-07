@@ -78,7 +78,9 @@ export function registerDealerMore(app: FastifyInstance, db: pg.Pool) {
   const dealerOf = async (c: string, id: string) => { const d = (await db.query(`select d.id, d.ledger_id, l.name, d.tier, d.status from dealer d join ledger l on l.id = d.ledger_id where d.id = $1 and d.company_id = $2`, [id, c]).catch(() => ({ rows: [] }))).rows[0]; if (!d) throw new Bad('Choose the dealer', 404); return d; };
   const linkDealer = async (token: string) => { if (!/^[A-Za-z0-9_-]{30,40}$/.test(token || '')) throw new Bad('This link is not valid', 404);
     const d = (await db.query(`select d.id, d.company_id c, d.ledger_id, l.name, d.tier, d.status, to_char(d.link_expires,'YYYY-MM-DD') exp from dealer d join ledger l on l.id = d.ledger_id where d.token_hash = $1`, [hash(token)])).rows[0];
-    if (!d) throw new Bad('This link is not valid or has been withdrawn. Ask for a new one.', 404); if (d.exp && d.exp < todayIst()) throw new Bad('This link has expired. Ask for a new one.', 410); return d; };
+    if (!d) throw new Bad('This link is not valid or has been withdrawn. Ask for a new one.', 404); if (d.exp && d.exp < todayIst()) throw new Bad('This link has expired. Ask for a new one.', 410);
+    if (d.status === 'closed') throw new Bad('This dealer account is closed. Call the office.', 410);   // BUG-85, as BUG-77 for dealers.ts
+    return d; };
   const items = async (c: string, ids: string[]) => new Map((await db.query(`select id, name, uqc from item where company_id = $1 and id = any($2::uuid[])`, [c, ids.filter(x => /^[0-9a-f-]{36}$/.test(String(x)))])).rows.map((r: any) => [r.id, r]));
 
   // ---------- DMS-05 onboarding ----------
@@ -94,7 +96,8 @@ export function registerDealerMore(app: FastifyInstance, db: pg.Pool) {
     if (!r) throw new Bad('This link is not valid or has been withdrawn.', 404); if (r.exp && r.exp < todayIst()) throw new Bad('This link has expired.', 410); return r; };
   app.get('/api/portal/dealer-apply/:token', h(async (req) => { const k = await applyLink(req.params.token);
     return { company: k.company, docs: DOC_KINDS, territories: (await db.query(`select id, name from dms_territory where company_id = $1 and level = 'area' order by name`, [k.c])).rows }; }));
-  app.post('/api/portal/dealer-apply/:token', h(async (req) => { const k = await applyLink(req.params.token); const b: any = req.body || {};
+  // BUG-84: up to 6 documents of 2 MB each, sent as base64 (about 4/3 bigger): the default 1 MB body limit refused one scan.
+  app.post('/api/portal/dealer-apply/:token', { bodyLimit: 17 * 1024 * 1024 }, h(async (req) => { const k = await applyLink(req.params.token); const b: any = req.body || {};
     const firm = str(b.firm, 120); if (!firm) throw new Bad('Give the name of your firm'); const phone = str(b.phone, 15).replace(/\D/g, '').slice(-10);
     if (!/^[6-9]\d{9}$/.test(phone)) throw new Bad('Give a 10-digit mobile number');
     const email = str(b.email, 120) || null; if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Bad('The e-mail does not look right');
@@ -137,7 +140,9 @@ export function registerDealerMore(app: FastifyInstance, db: pg.Pool) {
     const ledger = await call(req, 'POST', '/api/ledgers', { name: a.firm, group_id: sd, gstin: a.gstin, pan: a.pan, state_code: a.state_code, is_bill_wise: true, party_type: 'customer', credit_limit: limit, credit_days: b.credit_days ?? null,
       contact: { person: a.person, phone: a.phone, email: a.email, address: a.address, city: a.city, pin: a.pin }, bank: a.bank, accept_gstin: bad.some(x => x.key === 'gstin') ? true : undefined });
     const tier = ['distributor', 'dealer', 'retailer'].includes(b.tier) ? b.tier : a.tier;
-    const d = await call(req, 'POST', '/api/dealers', { ledger_id: ledger.id, tier, parent_id: b.parent_id || null, territory: tname, salesman_id: b.salesman_id || null, min_order: +b.min_order || 0 });
+    // BUG-86: if the dealer cannot be made (wrong distributor, salesman...), take the new ledger away again so a retry does not clash with it.
+    const d = await call(req, 'POST', '/api/dealers', { ledger_id: ledger.id, tier, parent_id: b.parent_id || null, territory: tname, salesman_id: b.salesman_id || null, min_order: +b.min_order || 0 })
+      .catch(async e => { await call(req, 'DELETE', `/api/ledgers/${ledger.id}`).catch(() => {}); throw e; });
     if (terr) await db.query(`insert into dms_dealer_area (dealer_id, territory_id) values ($1,$2)`, [d.id, terr]);
     await db.query(`update dealer_application set status = 'approved', dealer_id = $2, decided_by = $3, decided_at = now(), reason = $4 where id = $1`, [a.id, d.id, req.user?.id ?? null, bad.length ? 'Approved despite: ' + str(b.note, 200) : null]);
     await audit(db, req, 'dealer_application', a.id, 'update', { status: 'submitted' }, { status: 'approved', ledger: a.firm, dealer_id: d.id }); return { dealer_id: d.id, ledger_id: ledger.id }; }));

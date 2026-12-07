@@ -61,6 +61,8 @@ export async function makeBackup(db: Db, companyId: string) {
   const data: Record<string, any[]> = {}; let rows = 0;
   for (const t of await companyTables(db)) {
     const r = (await db.query(`select ${t.cols.map(c => `t.${c}`).join(', ')} from ${t.name} t where ${t.scope}`, [companyId])).rows;
+    // BUG-87: files (bytea) are kept as base64; JSON.stringify of a Buffer gave {type, data:[...]} which came back as text.
+    for (const row of r) for (const k of Object.keys(row)) if (Buffer.isBuffer(row[k])) row[k] = { $bytea: row[k].toString('base64') };
     if (r.length) { data[t.name] = r; rows += r.length; }
   }
   const mig = (await db.query('select max(name) m from schema_migrations').catch(() => ({ rows: [{ m: null }] }))).rows[0].m;
@@ -82,6 +84,8 @@ export function readBackup(buf: Buffer) {
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
 /** Puts a backup back as a new company in the same account. Every id is replaced, so it sits beside the original. */
+/** A file column in a backup: base64 (now) or the {type:'Buffer', data:[...]} of older backups. */
+const fileValue = (v: any) => v && typeof v === 'object' && !Array.isArray(v) ? (typeof v.$bytea === 'string' ? Buffer.from(v.$bytea, 'base64') : v.type === 'Buffer' && Array.isArray(v.data) ? Buffer.from(v.data) : v) : v;
 export async function restoreAsCopy(cl: pg.PoolClient, doc: any, tenantId: string, name: string, userId: string, o: { otherAccount?: boolean } = {}) {
   if (doc.tenant_id !== tenantId && !o.otherAccount) throw new Error('This backup is from another Numera account');
   if (doc.tenant_id !== tenantId && !Array.isArray(doc.users)) throw new Error('This backup is too old to be put back in another account');
@@ -119,7 +123,7 @@ export async function restoreAsCopy(cl: pg.PoolClient, doc: any, tenantId: strin
     const cols = t.cols.filter(c => c in rows[0]);
     for (let i = 0; i < rows.length; i += 200) {
       const part = rows.slice(i, i + 200); const vals: any[] = [];
-      const ph = part.map(r => '(' + cols.map(c => { const v = r[c]; vals.push(v != null && t.json.includes(c) ? JSON.stringify(v) : v); return '$' + vals.length; }).join(',') + ')').join(',');
+      const ph = part.map(r => '(' + cols.map(c => { const v = fileValue(r[c]); vals.push(v != null && t.json.includes(c) ? JSON.stringify(v) : v); return '$' + vals.length; }).join(',') + ')').join(',');
       await cl.query(`insert into ${t.name} (${cols.join(',')}) values ${ph}`, vals);
     }
     n += rows.length;
