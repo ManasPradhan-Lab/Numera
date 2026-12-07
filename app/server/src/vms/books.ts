@@ -22,6 +22,10 @@ export function books(app: FastifyInstance, db: pg.Pool) {
       const l = await call(req, 'POST', '/api/ledgers', { ...s, group_id: sc, is_bill_wise: true, party_type: 'supplier' });
       return l.id;
     },
+    /** A purchase bill (lines may come from GRN or PO lines). Returns its id and number. */
+    async createPurchaseBill(req: FastifyRequest, b: { date: string; party_id: string; ref_no: string; ref_date: string; lines: any[]; narration?: string }): Promise<{ id: string; number: string }> {
+      const v = await call(req, 'POST', '/api/invoices', { kind: 'purchase', ...b }); return { id: v.id, number: v.number };
+    },
     /** Existing supplier holding this PAN, GSTIN or bank account, if any. */
     async findSupplier(c: string, k: { gstin?: string | null; pan?: string | null; acno?: string | null }) {
       return (await db.query(`select id, name, case when $2::text is not null and gstin = $2 then 'GSTIN' when $3::text is not null and (pan = $3 or substr(gstin,3,10) = $3) then 'PAN' else 'bank account' end by

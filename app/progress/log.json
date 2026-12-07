@@ -768,5 +768,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Supplier compliance and risk (VMS-02): documents expired, expiring and missing; renewals asked of the supplier and uploaded from its portal login; yearly re-KYC; GSTIN status; risk rating with reasons; approved vendor list by category; a blocked supplier cannot be paid."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Supplier invoice integration (VMS-03): suppliers raise invoices from open POs or send e-invoices on the portal; e-mailed e-invoices imported by JSON or signed QR; checks on GSTINs, IRN, totals, tax split, PO lines and duplicates; one click books the purchase bill from the GRN first, then the PO."
  }
 ]
