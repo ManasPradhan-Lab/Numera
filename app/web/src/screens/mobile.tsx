@@ -32,6 +32,7 @@ const Row = ({ a, b, sub, onClick }: { a: ReactNode; b?: ReactNode; sub?: ReactN
     <div><div className="m-a">{a}</div>{sub && <div className="m-sub">{sub}</div>}</div>{b !== undefined && <div className="m-b">{b}</div>}
   </div>;
 const Chip = ({ s }: { s: string }) => <span className={'m-chip m-' + s}>{s.replace('_', ' ')}</span>;
+const ATT_KIND: Record<string, string> = { missed_punch: 'Missed punch', on_duty: 'On duty outside', wfh: 'Worked from home' };
 const L = ({ label, children }: { label: string; children: ReactNode }) => <label className="m-field"><span>{label}</span>{children}</label>;
 
 /* ---------- Home ---------- */
@@ -44,6 +45,7 @@ function Home({ me, go }: { me: Me; go: (t: string) => void }) {
     w.approvals ? { n: w.approvals, t: 'entries to approve', tab: 'approve' } : null,
     w.leaves ? { n: w.leaves, t: 'leave requests from your team', tab: 'approve' } : null,
     w.claims ? { n: w.claims, t: 'expense claims to approve', tab: 'approve' } : null,
+    w.attendance ? { n: w.attendance, t: 'attendance corrections from your team', tab: 'approve' } : null,
     w.visitors ? { n: w.visitors, t: 'visitors inside now', tab: 'gate' } : null,
   ].filter(Boolean) as { n: number; t: string; tab: string }[];
   return <>
@@ -67,6 +69,14 @@ function Home({ me, go }: { me: Me; go: (t: string) => void }) {
 }
 
 /* ---------- Approve ---------- */
+function TeamAttendance({ toast }: { toast: (t: string) => void }) {
+  const t = useLoad<any>('/api/me/att-requests'); const team: any[] = t.data?.team || []; const [no, setNo] = useState<any>(null);
+  const act = async (id: string, a: string, note?: string) => { try { await send('POST', `/api/me/att-requests/${id}/${a}`, { note }); toast(a === 'approve' ? 'Marked present' : 'Rejected'); setNo(null); t.reload(); } catch (e: any) { toast(e.message); } };
+  if (t.err || !team.length) return null;
+  return <Card title="Team attendance corrections">{team.map(r => <div key={r.id} className="m-item"><Row a={`${r.name} · ${ddmmyyyy(r.date)}`} b={ATT_KIND[r.kind]} sub={[r.in_time && 'in ' + r.in_time, r.out_time && 'out ' + r.out_time, r.reason].filter(Boolean).join(' · ')} />
+    {no?.id === r.id ? <><L label="Reason for rejecting"><input autoFocus value={no.note} onChange={x => setNo({ ...no, note: x.target.value })} /></L><div className="m-btns"><button className="m-btn" onClick={() => setNo(null)}>Back</button><button className="m-btn p" onClick={() => act(r.id, 'reject', no.note)}>Reject</button></div></>
+      : <div className="m-btns"><button className="m-btn" onClick={() => setNo({ id: r.id, note: '' })}>Reject</button><button className="m-btn p" onClick={() => act(r.id, 'approve')}>Approve</button></div>}</div>)}</Card>;
+}
 function Approve({ toast, office, entries = true }: { toast: (t: string) => void; office: boolean; entries?: boolean }) {
   const a = useLoad<any[]>(entries ? '/api/approvals/mine' : null);
   const l = useLoad<any>('/api/me/leaves');
@@ -94,6 +104,7 @@ function Approve({ toast, office, entries = true }: { toast: (t: string) => void
             {det.steps.map((s: any, i: number) => <p key={i} className="m-sub">{s.name}: {s.decision}{s.note ? ` (${s.note})` : ''}</p>)}</div>)}
           {btns(() => act(`/api/approvals/${q.id}/decide`, { decision: 'approve' }, a.reload, 'Approved'), () => act(`/api/approvals/${q.id}/decide`, { decision: 'reject', ask: 1 }, a.reload, 'Rejected'))}</div>)}
     </Card>}
+    <TeamAttendance toast={toast} />
     <Card title="Team leave">
       {!l.data ? null : !l.data.team.length ? <Empty>No leave requests waiting.</Empty> : l.data.team.map((r: any) =>
         <div key={r.id} className="m-item"><Row a={`${r.employee} · ${r.type_name}`} b={`${r.days} d`} sub={`${ddmmyyyy(r.from_date)}${r.to_date !== r.from_date ? ' to ' + ddmmyyyy(r.to_date) : ''}${r.reason ? ' · ' + r.reason : ''}`} />
@@ -285,7 +296,15 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
   const e = useLoad<any>('/api/me/employee'); const lv = useLoad<any>('/api/me/leaves'); const ps = useLoad<any[]>('/api/me/payslips');
   const cl = useLoad<any[]>(e.data?.employee ? '/api/claims' : null);
   const tv = useLoad<any>(e.data?.employee ? '/api/me/travel' : null); const [trip, setTrip] = useState<any>(null);
-  const [view, setView] = useState<'' | 'leave' | 'slip' | 'claim' | 'trip' | 'tripclaim'>(''); const [slip, setSlip] = useState<any>(null);
+  const [view, setView] = useState<'' | 'leave' | 'slip' | 'claim' | 'trip' | 'tripclaim' | 'att' | 'letter' | 'resign'>(''); const [slip, setSlip] = useState<any>(null);
+  // HR-13..16: attendance corrections, letters, items with me, training, resignation
+  const ar = useLoad<any>(e.data?.employee ? '/api/me/att-requests' : null); const lt = useLoad<any[]>(e.data?.employee ? '/api/me/letters' : null);
+  const as = useLoad<any[]>(e.data?.employee ? '/api/me/assets' : null); const tr = useLoad<any>(e.data?.employee ? '/api/me/trainings' : null); const ex = useLoad<any>(e.data?.employee ? '/api/me/exit' : null);
+  const [af, setAf] = useState({ date: today(), kind: 'missed_punch', in_time: '', out_time: '', reason: '' }); const [letter, setLetter] = useState<any>(null);
+  const [rf, setRf] = useState({ resign_on: today(), reason: '', sure: false });
+  const askAtt = async () => { try { await send('POST', '/api/me/att-requests', af); toast('Sent to your manager'); setView(''); ar.reload(); } catch (x: any) { toast(x.message); } };
+  const resign = async () => { try { const r = await send('POST', '/api/me/resign', rf); toast(`Resignation sent: last day ${ddmmyyyy(r.last_day)}`); setView(''); ex.reload(); } catch (x: any) { toast(x.message); } };
+  const withdraw = async () => { try { await send('POST', '/api/me/exit/withdraw', {}); toast('Resignation withdrawn'); ex.reload(); } catch (x: any) { toast(x.message); } };
   const [lf, setLf] = useState({ type: '', from_date: today(), to_date: today(), half_day: false, reason: '' });
   const emp = e.data?.employee; const bal: any[] = e.data?.leave || [];
   const mine = (cl.data || []).filter(x => x.code === emp?.code);
@@ -309,6 +328,25 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
     <div className="m-total"><span>Net Pay</span><span>₹ {inr(slip.net, 2)}</span></div>
     {slip.bank && <p className="m-sub">Paid to {slip.bank.name || 'bank'} account {slip.bank.acno}</p>}
   </Card>;
+  if (view === 'att') return <Card sn="MME1-6" push title="Correct Attendance" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+    <p className="m-sub">For a day in the last 30 days. Your manager approves it; then the day is marked present.</p>
+    <L label="Date"><input type="date" value={af.date} max={today()} onChange={x => setAf({ ...af, date: x.target.value })} /></L>
+    <L label="What Happened"><select value={af.kind} onChange={x => setAf({ ...af, kind: x.target.value })}><option value="missed_punch">Missed punch</option><option value="on_duty">On duty outside</option><option value="wfh">Worked from home</option></select></L>
+    <L label="In Time"><input type="time" value={af.in_time} onChange={x => setAf({ ...af, in_time: x.target.value })} /></L>
+    <L label="Out Time"><input type="time" value={af.out_time} onChange={x => setAf({ ...af, out_time: x.target.value })} /></L>
+    <L label="Reason"><input value={af.reason} onChange={x => setAf({ ...af, reason: x.target.value })} /></L>
+    <button className="m-btn p wide" onClick={askAtt}>Send to Manager</button>
+  </Card>;
+  if (view === 'letter' && letter) return <Card sn="MME1-7" push title={letter.title} right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+    <p className="m-sub">{letter.number} · {ddmmyyyy(letter.issued_on)}</p><div className="m-letter">{letter.body}</div>
+  </Card>;
+  if (view === 'resign') return <Card sn="MME1-8" push title="Resign" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+    <p className="m-sub">Your notice period comes from your grade. HR accepts the resignation and confirms your last day; until then you can withdraw it.</p>
+    <L label="Resignation Date"><input type="date" value={rf.resign_on} onChange={x => setRf({ ...rf, resign_on: x.target.value })} /></L>
+    <L label="Reason"><input value={rf.reason} onChange={x => setRf({ ...rf, reason: x.target.value })} /></L>
+    <label className="m-check"><input type="checkbox" checked={rf.sure} onChange={x => setRf({ ...rf, sure: x.target.checked })} /> I want to resign</label>
+    <button className="m-btn p wide" disabled={!rf.sure} onClick={resign}>Send Resignation</button>
+  </Card>;
   if (view === 'claim') return <ClaimForm toast={toast} close={() => { setView(''); cl.reload(); }} />;
   if (view === 'trip') return <TripForm toast={toast} modes={tv.data?.modes || {}} allowed={tv.data?.policy?.modes} close={() => { setView(''); tv.reload(); }} />;
   if (view === 'tripclaim' && trip) return <TripClaimForm toast={toast} trip={trip} policy={tv.data?.policy} close={() => { setView(''); setTrip(null); tv.reload(); cl.reload(); }} />;
@@ -321,6 +359,9 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
         {(lv.data?.mine || []).slice(0, 6).map((r: any) => <div key={r.id} className="m-item"><Row a={`${r.type_name} · ${r.days} d`} b={<Chip s={r.status} />} sub={ddmmyyyy(r.from_date) + (r.to_date !== r.from_date ? ' to ' + ddmmyyyy(r.to_date) : '')} />
           {r.status === 'pending' && <div className="m-btns"><button className="m-btn" onClick={() => cancel(r.id)}>Cancel Request</button></div>}</div>)}
       </Card>
+      <Card title="Attendance Corrections" right={<button className="m-link" onClick={() => setView('att')}>Ask</button>}>
+        {!ar.data ? null : !ar.data.mine.length ? <Empty>Missed a punch or worked outside? Ask here.</Empty> : ar.data.mine.slice(0, 5).map((r: any) => <Row key={r.id} a={`${ddmmyyyy(r.date)} · ${ATT_KIND[r.kind]}`} b={<Chip s={r.status} />} sub={r.note || r.reason} />)}
+      </Card>
       <Card title="Payslips">{!ps.data ? null : !ps.data.length ? <Empty>No payslips yet.</Empty> : ps.data.map(s => <Row key={s.id} a={s.month_name} b={'₹ ' + inr(s.net, 2)} onClick={() => openSlip(s.id)} />)}</Card>
       <Card title="Trips" right={<button className="m-link" onClick={() => setView('trip')}>New</button>}>
         {!tv.data ? null : !tv.data.trips.length ? <Empty>No trips yet. Ask for one before you travel.</Empty> : tv.data.trips.slice(0, 8).map((x: any) => <div key={x.id} className="m-item">
@@ -330,8 +371,20 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
       <Card title="Expense Claims" right={<button className="m-link" onClick={() => setView('claim')}>New</button>}>
         {!cl.data ? null : !mine.length ? <Empty>No claims yet.</Empty> : mine.slice(0, 10).map(x => <Row key={x.id} a={x.title} b={<Chip s={x.status} />} sub={`${x.number} · ₹ ${inr(x.total, 2)}`} />)}
       </Card>
+      {lt.data?.length ? <Card title="My Letters">{lt.data.map((l: any) => <Row key={l.id} a={l.title} b={ddmmyyyy(l.issued_on)} sub={l.number} onClick={() => { setLetter(l); setView('letter'); }} />)}</Card> : null}
+      {as.data?.length ? <Card title="Items with Me">{as.data.map((x: any, i: number) => <Row key={i} a={x.description} b={x.returned_on ? 'Returned' : ''} sub={[x.serial_no, 'since ' + ddmmyyyy(x.issued_on)].filter(Boolean).join(' · ')} />)}</Card> : null}
+      {tr.data && (tr.data.trainings.length || tr.data.skills.length) ? <Card title="Training and Skills">
+        {tr.data.skills.map((x: any) => <Row key={x.name} a={x.name} b={`Level ${x.level}`} sub={x.certified_till ? 'Certified till ' + ddmmyyyy(x.certified_till) : undefined} />)}
+        {tr.data.trainings.slice(0, 6).map((x: any) => <Row key={x.number} a={x.title} b={x.status === 'done' ? (x.attended ? 'Attended' : 'Missed') : ddmmyyyy(x.starts_on)} sub={`${x.number} · ${x.hours} h${x.score != null ? ' · score ' + x.score : ''}`} />)}
+      </Card> : null}
+      {ex.data && ex.data.status !== 'withdrawn' ? <Card sn="MME1-9" title="My Resignation">
+        <Row a={`Last day ${ddmmyyyy(ex.data.last_day)}`} b={<Chip s={ex.data.status === 'raised' ? 'pending' : ex.data.status === 'cleared' ? 'approved' : 'submitted'} />} sub={`${ex.data.number} · ${ex.data.notice_days} days notice`} />
+        {(ex.data.clearance || []).map((k: any, i: number) => <Row key={i} a={k.item} b={k.status} />)}
+        {ex.data.status === 'raised' && <div className="m-btns"><button className="m-btn" onClick={withdraw}>Withdraw Resignation</button></div>}
+      </Card> : null}
     </> : e.data && <Card><Empty>Your login is not linked to an employee record, so leave, payslips and claims are not shown. Ask the office to link it.</Empty></Card>}
     <PhoneCard toast={toast} />
+    {emp && ex.data !== undefined && !(ex.data && ['raised', 'accepted', 'cleared'].includes(ex.data.status)) && <button className="m-btn wide" onClick={() => setView('resign')}>Resign</button>}
     <button className="m-btn wide" onClick={() => { location.hash = '#/home'; }}>Open Full Screens</button>
     <button className="m-btn wide" onClick={onSignOut}>Sign Out</button>
   </>;
@@ -534,7 +587,7 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   const online = useOnline(); const jobs = useQueue(); const [showQ, setShowQ] = useState(false);
   const [gen, setGen] = useState(0);                       // bumping it draws the screen again: every list loads afresh
   // BUG-29: staff who manage a team (any role, the employee role included) get Approve for their team's leave and claims.
-  const teamWaiting = (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) + (home.data?.waiting?.approvals || 0) > 0;
+  const teamWaiting = (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) + (home.data?.waiting?.approvals || 0) + (home.data?.waiting?.attendance || 0) > 0;
   const entries = role !== 'guard';
   const signOut = async () => {
     if (jobs.length && !confirm(`${jobs.length} entr${jobs.length === 1 ? 'y has' : 'ies have'} not been sent yet. Signing out removes ${jobs.length === 1 ? 'it' : 'them'} from the phone. Sign out?`)) return;

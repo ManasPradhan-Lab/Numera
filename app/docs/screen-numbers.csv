@@ -1173,4 +1173,10 @@ MME1,Screen,Phone app (#/m),Phone app,MME1,Me tab,,mobile.tsx
 MME1-1,Form or pop-up,Phone app (#/m),Phone app,MME1,Apply for Leave,,mobile.tsx
 MME1-2,Form or pop-up,Phone app (#/m),Phone app,MME1,Payslip,,mobile.tsx
 MME1-3,Form or pop-up,Phone app (#/m),Phone app,MME1,New Expense Claim,,mobile.tsx
+MME1-4,Form or pop-up,Phone app (#/m),Phone app,MME1,New Trip,,mobile.tsx
+MME1-5,Form or pop-up,Phone app (#/m),Phone app,MME1,Claim for Trip,,mobile.tsx
+MME1-6,Form or pop-up,Phone app (#/m),Phone app,MME1,Correct Attendance,,mobile.tsx
+MME1-7,Form or pop-up,Phone app (#/m),Phone app,MME1,Letter,,mobile.tsx
+MME1-8,Form or pop-up,Phone app (#/m),Phone app,MME1,Resign,,mobile.tsx
+MME1-9,Form or pop-up,Phone app (#/m),Phone app,MME1,My Resignation,,mobile.tsx
 MCO1,Screen,Phone app (#/m),Phone app,MCO1,Choose Company,,mobile.tsx
