@@ -27,10 +27,11 @@ export const EXTRA: Record<string, { title: string; module: string; group: strin
   VSP1: { title: 'Vendor Portal (supplier\'s sign-in and pages)', module: 'Outside the menus', group: 'Portals', how: 'Open #/vendor, or Open Vendor Sign-in in VPL1' },
   DAA1: { title: 'Dealer Application (applicant\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open the application link made in DAP1' },
   VIN1: { title: 'Vendor Portal invitation (set password)', module: 'Outside the menus', group: 'Portals', how: 'Open the link made by Invite Supplier in VPL1' },
+  ENQ1: { title: 'Campaign enquiry form', module: 'Outside the menus', group: 'Portals', how: 'Open the link made by Form Link in CPN1' },
   SRG1: { title: 'Supplier Registration (supplier\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open the registration or invite link made in VRL1' },
   SRS1: { title: 'Supplier Application Status (supplier\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open the status link shown after registering' },
 };
-const ROOTS_EXTRA: Record<string, string> = { Login: 'LGN1', FirstRun: 'LGN1', CustomerPortal: 'CPT1', SupplierPortal: 'SPT1', RfqQuote: 'SQT1', DealerPortal: 'DPT1', VendorApp: 'VSP1', VendorInvite: 'VIN1', DealerApply: 'DAA1', SupplierRegister: 'SRG1', SupplierApplication: 'SRS1' };
+const ROOTS_EXTRA: Record<string, string> = { Login: 'LGN1', FirstRun: 'LGN1', CustomerPortal: 'CPT1', SupplierPortal: 'SPT1', RfqQuote: 'SQT1', DealerPortal: 'DPT1', VendorApp: 'VSP1', VendorInvite: 'VIN1', DealerApply: 'DAA1', EnquiryForm: 'ENQ1', SupplierRegister: 'SRG1', SupplierApplication: 'SRS1' };
 const SKIP_FILES = new Set(['mobile.tsx']); // the phone app numbers its own tabs and forms (M-codes, see SHELL_AND_PHONE)
 // Fixed numbers outside screens/ (top bar pop-ups, phone app). Kept here so the list is complete.
 export const SHELL_AND_PHONE: [string, string, string][] = [

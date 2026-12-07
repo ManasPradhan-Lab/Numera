@@ -214,7 +214,7 @@ export function DealerApply({ token }: { token: string }) {
   if (!d) return null;
   if (done) return <div className="pt-wrap"><div className="pt-head"><div><span>Dealer application</span><h1>{d.company}</h1></div></div><div className="cd"><p className="note">{done}</p></div></div>;
   const fld = (k: string, label: string, extra: any = {}) => <label className={'fld' + (extra.wide ? ' wide' : '')}><span>{label}</span><input className="in" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} {...(extra.attrs || {})} /></label>;
-  return <div className="pt-wrap">
+  return <div className="pt-wrap" style={{ '--sn': '"DAA1"' } as React.CSSProperties}>
     <div className="pt-head"><div><span>Dealer application</span><h1>{d.company}</h1><p>Apply to become a dealer or distributor. It takes five minutes.</p></div></div>
     <div className="cd"><h2 data-sn="1">Your Firm</h2><div className="fg">{fld('firm', 'Firm Name', { wide: true, attrs: { autoFocus: true } })}{fld('person', 'Owner / Contact Person')}{fld('phone', 'Mobile', { attrs: { inputMode: 'tel' } })}{fld('email', 'E-mail', { attrs: { type: 'email' } })}
       {fld('gstin', 'GSTIN (if registered)')}{fld('pan', 'PAN')}{fld('address', 'Shop Address', { wide: true })}{fld('city', 'City')}{fld('pin', 'PIN Code', { attrs: { inputMode: 'numeric' } })}
