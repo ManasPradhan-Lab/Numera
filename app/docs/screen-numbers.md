@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-278 screens, 87 tabs, 720 boxes, forms and pop-ups.
+280 screens, 87 tabs, 733 boxes, forms and pop-ups.
 
 
 ## Home
@@ -257,6 +257,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CAL1-T3` | Tab | TDS and TCS |  | compliance.tsx:31 |
 | `CAL1-T4` | Tab | Income Tax |  | compliance.tsx:31 |
 | `CAL1-T5` | Tab | Notices |  | compliance.tsx:31 |
+| `CAL1-1` | Form or pop-up | ‹name› | when opened | vms.tsx:144 |
+| `CAL1-2` | Form or pop-up | GSTIN Status | when opened | vms.tsx:150 |
+| `CAL1-3` | Form or pop-up | Documents | when opened | vms.tsx:152 |
+| `CAL1-4` | Form or pop-up | Categories | when opened | vms.tsx:159 |
+| `CAL1-5` | Form or pop-up | Re-KYC Review | when opened | vms.tsx:161 |
 | `RD01` | Screen | **Compliance Radar** (Tax Compliance) | menu or Ctrl K |  |
 | `NT01` | Screen | **GST Notices** (Tax Compliance) | menu or Ctrl K |  |
 | `NT01-T1` | Tab | Open (…) |  | notices.tsx:42 |
@@ -635,14 +640,22 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `VON1` | Screen | **Supplier Applications** (Supplier Onboarding) | menu or Ctrl K |  |
-| `VON1-1` | Form or pop-up | ‹number›· ‹firm› | when opened | vms.tsx:56 |
-| `VON1-2` | Form or pop-up | Checks | when opened | vms.tsx:66 |
-| `VON1-3` | Form or pop-up | Approval Steps | when opened | vms.tsx:67 |
+| `VON1-1` | Form or pop-up | ‹number›· ‹firm› | when opened | vms.tsx:57 |
+| `VON1-2` | Form or pop-up | Checks | when opened | vms.tsx:67 |
+| `VON1-3` | Form or pop-up | Approval Steps | when opened | vms.tsx:68 |
 | `VRL1` | Screen | **Registration Links and Settings** (Supplier Onboarding) | menu or Ctrl K |  |
-| `VRL1-1` | Box | Share This Registration Link / Send This Invite to … | only sometimes | vms.tsx:96 |
-| `VRL1-2` | Box | Invite a Supplier | always | vms.tsx:99 |
-| `VRL1-3` | Box | Links | always | vms.tsx:102 |
-| `VRL1-4` | Box | Onboarding Settings | always | vms.tsx:106 |
+| `VRL1-1` | Box | Share This Registration Link / Send This Invite to … | only sometimes | vms.tsx:97 |
+| `VRL1-2` | Box | Invite a Supplier | always | vms.tsx:100 |
+| `VRL1-3` | Box | Links | always | vms.tsx:103 |
+| `VRL1-4` | Box | Onboarding Settings | always | vms.tsx:107 |
+| `VCP1` | Screen | **Supplier Compliance** (Compliance and Risk) | menu or Ctrl K |  |
+| `VCP1-1` | Form or pop-up | ‹name› | when opened | vms.tsx:144 |
+| `VCP1-2` | Form or pop-up | GSTIN Status | when opened | vms.tsx:150 |
+| `VCP1-3` | Form or pop-up | Documents | when opened | vms.tsx:152 |
+| `VCP1-4` | Form or pop-up | Categories | when opened | vms.tsx:159 |
+| `VCP1-5` | Form or pop-up | Re-KYC Review | when opened | vms.tsx:161 |
+| `VAL1` | Screen | **Approved Vendor List** (Compliance and Risk) | menu or Ctrl K |  |
+| `VAL1-1` | Box | ‹category› (one box for each: .1, .2 ...) | always | vms.tsx:179 |
 | `VE01` | Screen | **Vendors** (Vendor Master) | menu or Ctrl K |  |
 | `VE01-1` | Box | ‹name› | always | vendors.tsx:95 |
 | `VE01-2` | Box | Documents | always | vendors.tsx:109 |
@@ -1109,10 +1122,12 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VSP1-11` | Box | Please Confirm Your Balance (one box for each: .1, .2 ...) | always | vendorportal.tsx:261 |
 | `VSP1-12` | Form or pop-up | Ask a Question | when opened | vendorportal.tsx:276 |
 | `VSP1-13` | Form or pop-up | ‹number›· ‹subject› | when opened | vendorportal.tsx:280 |
-| `VSP1-14` | Form or pop-up | Change … | when opened | vendorportal.tsx:291 |
-| `VSP1-15` | Box | Details With Us | always | vendorportal.tsx:299 |
-| `VSP1-16` | Box | Changes Asked | only sometimes | vendorportal.tsx:303 |
-| `VSP1-17` | Form or pop-up | Your Team's Logins | when opened | vendorportal.tsx:304 |
+| `VSP1-14` | Form or pop-up | Change … | when opened | vendorportal.tsx:304 |
+| `VSP1-15` | Box | Details With Us | always | vendorportal.tsx:312 |
+| `VSP1-16` | Box | Changes Asked | only sometimes | vendorportal.tsx:316 |
+| `VSP1-17` | Form or pop-up | Your Team's Logins | when opened | vendorportal.tsx:317 |
+| `VSP1-18` | Box | Documents Asked | always | vendorportal.tsx:292 |
+| `VSP1-19` | Box | Documents With Us | always | vendorportal.tsx:296 |
 | `DAA1` | Screen | **Dealer Application (applicant's page)** (Portals) | Open the application link made in DAP1 |  |
 | `DAA1-1` | Box | Your Firm | always | dealerplus.tsx:222 |
 | `DAA1-2` | Box | Bank Account for Refunds and Schemes | always | dealerplus.tsx:227 |
@@ -1122,21 +1137,21 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `ENQ1` | Screen | **Campaign enquiry form** (Portals) | Open the link made by Form Link in CPN1 |  |
 | `ENQ1-1` | Form or pop-up | Your Enquiry | when opened | crmplus.tsx:206 |
 | `SRG1` | Screen | **Supplier Registration (supplier's page)** (Portals) | Open the registration or invite link made in VRL1 |  |
-| `SRG1-1` | Box | Your Firm | always | vms.tsx:124 |
-| `SRG1-2` | Box | Tax and MSME | always | vms.tsx:128 |
-| `SRG1-3` | Box | What You Supply | always | vms.tsx:130 |
-| `SRG1-4` | Box | Bank Account for Payments | always | vms.tsx:133 |
-| `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:135 |
-| `SRG1-6` | Box | Declarations | always | vms.tsx:138 |
-| `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:151 |
+| `SRG1-1` | Box | Your Firm | always | vms.tsx:195 |
+| `SRG1-2` | Box | Tax and MSME | always | vms.tsx:199 |
+| `SRG1-3` | Box | What You Supply | always | vms.tsx:201 |
+| `SRG1-4` | Box | Bank Account for Payments | always | vms.tsx:204 |
+| `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:206 |
+| `SRG1-6` | Box | Declarations | always | vms.tsx:209 |
+| `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:222 |
 | `SRS1` | Screen | **Supplier Application Status (supplier's page)** (Portals) | Open the status link shown after registering |  |
-| `SRS1-1` | Box | Your Firm | always | vms.tsx:124 |
-| `SRS1-2` | Box | Tax and MSME | always | vms.tsx:128 |
-| `SRS1-3` | Box | What You Supply | always | vms.tsx:130 |
-| `SRS1-4` | Box | Bank Account for Payments | always | vms.tsx:133 |
-| `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:135 |
-| `SRS1-6` | Box | Declarations | always | vms.tsx:138 |
-| `SRS1-7` | Box | Status | always | vms.tsx:168 |
+| `SRS1-1` | Box | Your Firm | always | vms.tsx:195 |
+| `SRS1-2` | Box | Tax and MSME | always | vms.tsx:199 |
+| `SRS1-3` | Box | What You Supply | always | vms.tsx:201 |
+| `SRS1-4` | Box | Bank Account for Payments | always | vms.tsx:204 |
+| `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:206 |
+| `SRS1-6` | Box | Declarations | always | vms.tsx:209 |
+| `SRS1-7` | Box | Status | always | vms.tsx:239 |
 
 ## Every screen
 

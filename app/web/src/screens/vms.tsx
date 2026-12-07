@@ -5,8 +5,9 @@ import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'] };
+const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -22,7 +23,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -109,6 +110,76 @@ function Links({ go, toast }: Ctx) {
         <label className="fld wide"><span>Code of Conduct</span><textarea className="in" rows={5} value={st.coc_text} onChange={e => setSt({ ...st, coc_text: e.target.value })} /></label></div>
         <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Save Settings</button></div></>}</div></div>
     </div></>;
+}
+
+// ---------- VCP1 ----------
+const RISK: Record<string, [string, string]> = { low: ['Low', 'ok'], medium: ['Medium', 'warn'], high: ['High', 'bad'] };
+const Risk = ({ r }: { r: string }) => { const [n, k] = RISK[r] ?? [r, 'mute']; return <span className={'pill ' + k}>{n}</span>; };
+const OUT: Record<string, string> = { ok: 'All fine', issues: 'Issues to follow up', blocked: 'Block the supplier' };
+const VDOCS: Record<string, string> = { ...DOCS, agreement: 'Agreement / rate contract' };
+function Compliance({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any>('/api/vms/compliance'); const [sel, setSel] = useState<any>(null); const [q, setQ] = useState(''); const [show, setShow] = useState('attention'); const [msg, setMsg] = useState('');
+  const [rv, setRv] = useState<any>({ outcome: 'ok', note: '' }); const [ask, setAsk] = useState<any>({ kind: 'msme', note: '' }); const [cats, setCats] = useState<any[]>([]);
+  const open = async (id: string) => { setMsg(''); try { const d = await send('GET', `/api/vms/compliance/${id}`); setSel(d); setCats(d.categories); setRv({ outcome: 'ok', note: '' }); setAsk({ kind: d.expired[0] ?? d.missing[0] ?? 'msme', note: '' }); } catch (e: any) { toast(e.message); } };
+  const act = async (fn: () => Promise<any>, done: string) => { setMsg(''); try { await fn(); toast(done); reload(); await open(sel.id); } catch (e: any) { setMsg(e.message); } };
+  const T = new Date().toLocaleDateString('en-CA'); const soon = new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-CA');
+  const all: any[] = data?.suppliers ?? [];
+  const rows = all.filter(s => (show === 'all' || (show === 'attention' ? s.rating !== 'low' || s.expiring.length || s.kyc_due <= soon : show === 'kyc' ? s.kyc_due <= soon : s.rating === show)) && (!q || `${s.name} ${s.gstin ?? ''}`.toLowerCase().includes(q.toLowerCase())));
+  const exp = () => csv('Supplier Compliance', [['Supplier', 'GSTIN', 'Status', 'Risk', 'Points', 'Reasons', 'Expired', 'Expiring', 'Missing', 'Re-KYC due', 'GSTIN status', '12-month purchases', 'Share %'],
+    ...all.map(s => [s.name, s.gstin ?? '', s.status, s.rating, s.points, s.reasons.join('; '), s.expired.join(' '), s.expiring.map((x: any) => x.kind).join(' '), s.missing.join(' '), s.kyc_due, s.gstin_status ?? '', s.spend_12m, s.share_pct ?? ''])]);
+  const c = data?.counts;
+  return <>
+    <Head title="Supplier Compliance" text="Every supplier's documents (expired, expiring in 30 days, missing), yearly re-KYC, GSTIN status as last seen on the GST portal and a risk rating with its reasons. Ask a supplier for a renewed document: it uploads it from its portal login. A supplier blocked here cannot be paid."
+      tools={<><input className="in" placeholder="Find supplier, GSTIN" aria-label="find" value={q} onChange={e => setQ(e.target.value)} />
+        <select className="in" aria-label="show" value={show} onChange={e => setShow(e.target.value)}><option value="attention">Needs attention</option><option value="high">High risk</option><option value="medium">Medium risk</option><option value="kyc">Re-KYC due in 30 days</option><option value="all">All</option></select>
+        <button className="btn" onClick={exp} disabled={!data}>Export</button><button className="btn" onClick={() => go('VAL1')}>Approved Vendor List</button></>} />
+    <Tabs t="VCP1" go={go} />
+    {c && <section className="kp">{[['High Risk', c.high], ['Medium Risk', c.medium], ['Documents Expired', c.expired], ['Expiring in 30 Days', c.expiring], ['Re-KYC Due in 30 Days', c.kyc_due], ['Documents Asked', c.asked]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Supplier</th><th>Risk</th><th>Documents</th><th>Re-KYC Due</th><th className="num">Purchases 12 m ₹</th></tr></thead>
+      <tbody>{rows.length ? rows.map(s => <tr key={s.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(s.id)} onClick={() => open(s.id)}><td>{s.name}<small>{s.gstin ?? 'unregistered'}{s.status === 'blocked' ? ' · blocked' : ''}</small></td>
+        <td><Risk r={s.rating} />{s.rating_override ? <small>set by hand</small> : null}<small className="wr">{s.reasons.slice(0, 2).join('; ')}</small></td>
+        <td>{s.expired.length ? <span className="pill bad">{s.expired.length} expired</span> : null}{s.expiring.length ? <span className="pill warn">{s.expiring.length} expiring</span> : null}{s.missing.length ? <span className="pill mute">{s.missing.length} missing</span> : null}{!s.expired.length && !s.expiring.length && !s.missing.length ? <span className="pill ok">Complete</span> : null}{s.asked ? <small>{s.asked} asked</small> : null}</td>
+        <td className={s.kyc_due < T ? 'neg-t' : ''}>{ddmmyyyy(s.kyc_due)}</td><td className="num">{amt(s.spend_12m)}{s.share_pct ? <small>{s.share_pct}% of all</small> : null}</td></tr>)
+        : <tr><td colSpan={5} className="empty">{data ? 'Nothing needs attention. Choose All to see every supplier.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.name}</h2>
+        <p className="note"><Risk r={sel.rating} /> {sel.points} points{sel.rating_override ? ` · set by hand: ${sel.override_note}` : ''}{sel.grade !== 'none' ? ` · GST filing score ${sel.grade}` : ''}</p>
+        <div className="tw"><table className="rp"><tbody>{sel.reasons.length ? sel.reasons.map((r: string) => <tr key={r}><td className="wr">{r}</td></tr>) : <tr><td>Nothing found against this supplier.</td></tr>}</tbody></table></div>
+        <div className="fg"><label className="fld"><span>Rating by Hand</span><select className="in" value={sel.rating_override ?? ''} onChange={e => setSel({ ...sel, rating_override: e.target.value || null })}><option value="">As worked out</option>{Object.entries(RISK).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select></label>
+          <label className="fld"><span>Why</span><input className="in" value={sel.override_note ?? ''} onChange={e => setSel({ ...sel, override_note: e.target.value })} /></label></div>
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => act(() => send('POST', `/api/vms/compliance/${sel.id}/rating`, { rating: sel.rating_override, note: sel.override_note }), 'Rating saved')}>Save Rating</button></div>
+        <h2 data-sn="2">GSTIN Status</h2>{sel.gstin ? <><p className="note">{sel.gstin} · {sel.gstin_status ? `${sel.gstin_status} on ${ddmmyyyy(sel.gstin_checked_on)}` : 'not checked yet'}. Search the GSTIN on the GST portal and record what it shows.</p>
+          <div className="foot">{['active', 'suspended', 'cancelled'].map(x => <button key={x} className="btn" onClick={() => act(() => send('POST', `/api/vms/compliance/${sel.id}/gstin-status`, { status: x }), 'GSTIN status saved')}>{x[0].toUpperCase() + x.slice(1)}</button>)}</div></> : <p className="note">Not registered under GST.</p>}
+        <h2 data-sn="3">Documents</h2><div className="tw"><table className="rp"><tbody>{sel.docs.map((d: any) => <tr key={d.id}><td>{VDOCS[d.kind] ?? d.kind}<small>{d.file_name}</small></td><td className={d.expires_on && d.expires_on < T ? 'neg-t' : ''}>{d.expires_on ? ddmmyyyy(d.expires_on) : ''}</td>
+          <td>{d.verified ? <span className="pill ok">Verified</span> : <button className="btn" onClick={() => act(() => send('POST', `/api/vms/docs/${d.id}/verify`, {}), 'Marked verified')}>Verify</button>}</td><td><a className="btn" href={`/api/vendors/docs/${d.id}/file`} target="_blank" rel="noreferrer">Open</a></td></tr>)}
+          {sel.missing.map((k: string) => <tr key={'m' + k}><td>{VDOCS[k]}</td><td colSpan={3}><span className="pill mute">Missing</span></td></tr>)}</tbody></table></div>
+        <div className="fg"><label className="fld"><span>Ask Supplier For</span><select className="in" value={ask.kind} onChange={e => setAsk({ ...ask, kind: e.target.value })}>{Object.entries(VDOCS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+          <label className="fld"><span>Note</span><input className="in" value={ask.note} onChange={e => setAsk({ ...ask, note: e.target.value })} /></label></div>
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => act(async () => { const r = await send('POST', `/api/vms/compliance/${sel.id}/doc-request`, ask); if (!r.portal) toast('No portal login yet: make one in Portal Logins (VPL1) so the supplier can upload it'); }, 'Document asked')}>Ask for Document</button></div>
+        {sel.requests.length ? <div className="tw"><table className="rp"><tbody>{sel.requests.map((r: any) => <tr key={r.id}><td>{VDOCS[r.kind]}<small>{r.note ?? ''}</small></td><td>{ddmmyyyy(r.asked_on)}</td><td>{r.status === 'open' ? <><span className="pill warn">Asked</span> <button className="btn" onClick={() => act(() => send('POST', `/api/vms/doc-requests/${r.id}/cancel`, {}), 'Request withdrawn')}>Withdraw</button></> : r.status === 'received' ? <span className="pill ok">Received {ddmmyyyy(r.done_on)}</span> : <span className="pill mute">Withdrawn</span>}</td></tr>)}</tbody></table></div> : null}
+        <h2 data-sn="4">Categories</h2><div className="fg">{sel.categories_all.map((k: string) => { const x = cats.find(y => y.category === k); return <label key={k} className="fld chkl"><input type="checkbox" checked={!!x} onChange={e => setCats(e.target.checked ? [...cats, { category: k, approved: true }] : cats.filter(y => y.category !== k))} /> <span>{k}{x && !x.approved ? ' (not approved)' : ''}</span></label>; })}</div>
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => act(() => send('PUT', `/api/vms/compliance/${sel.id}/categories`, { categories: cats }), 'Categories saved')}>Save Categories</button></div>
+        <h2 data-sn="5">Re-KYC Review</h2><p className="note">Next due {ddmmyyyy(sel.kyc_due)}{sel.kyc_overdue ? `, ${sel.kyc_overdue} days overdue` : ''}.</p>
+        <div className="fg"><label className="fld"><span>Outcome</span><select className="in" value={rv.outcome} onChange={e => setRv({ ...rv, outcome: e.target.value })}>{Object.entries(OUT).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+          <label className="fld wide"><span>Note</span><input className="in" value={rv.note} onChange={e => setRv({ ...rv, note: e.target.value })} /></label></div><Err msg={msg} />
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button><button className="btn p" onClick={() => act(() => send('POST', `/api/vms/compliance/${sel.id}/review`, rv), 'Review saved')}>Save Review</button></div>
+        {sel.reviews.length ? <div className="tw"><table className="rp"><tbody>{sel.reviews.map((r: any, i: number) => <tr key={i}><td>{ddmmyyyy(r.reviewed_on)}</td><td>{OUT[r.outcome]}</td><td className="wr">{r.by ?? ''}{r.note ? `: ${r.note}` : ''}</td></tr>)}</tbody></table></div> : null}
+      </div></div>}
+    </div></>;
+}
+
+// ---------- VAL1 ----------
+function Avl({ go }: Ctx) {
+  const [cat, setCat] = useState(''); const { data } = useLoad<any>('/api/vms/avl' + (cat ? '?category=' + encodeURIComponent(cat) : ''));
+  const exp = () => data && csv('Approved Vendor List', [['Category', 'Supplier', 'GSTIN', 'MSME', 'Risk', 'GST score', 'Purchases 12 m', 'Re-KYC due'], ...data.list.flatMap((g: any) => g.suppliers.map((s: any) => [g.category, s.name, s.gstin ?? '', s.msme_type ?? '', s.rating, s.grade, s.spend_12m, s.kyc_due]))]);
+  return <>
+    <Head title="Approved Vendor List" text="Suppliers approved for each category, with their risk, GST filing score and purchases. Blocked suppliers drop off. Set a supplier's categories in Supplier Compliance."
+      tools={<><select className="in" aria-label="category" value={cat} onChange={e => setCat(e.target.value)}><option value="">All categories</option>{(data?.categories ?? []).map((k: string) => <option key={k} value={k}>{k}</option>)}</select>
+        <button className="btn" onClick={exp} disabled={!data}>Export</button><button className="btn" onClick={() => go('VCP1')}>Supplier Compliance</button></>} />
+    <Tabs t="VAL1" go={go} />
+    {data?.list.map((g: any) => <div className="cd" key={g.category}><h2 data-sn="1">{g.category}</h2><div className="tw"><table className="rp"><thead><tr><th>Supplier</th><th>GSTIN</th><th>MSME</th><th>Risk</th><th>GST Score</th><th className="num">Purchases 12 m ₹</th><th>Re-KYC Due</th></tr></thead>
+      <tbody>{g.suppliers.length ? g.suppliers.map((s: any) => <tr key={s.id}><td>{s.name}</td><td className="mono">{s.gstin ?? ''}</td><td>{s.msme_type ? MSME[s.msme_type] : ''}</td><td><Risk r={s.rating} /></td><td>{s.grade === 'none' ? '' : s.grade}</td><td className="num">{amt(s.spend_12m)}</td><td>{ddmmyyyy(s.kyc_due)}</td></tr>)
+        : <tr><td colSpan={7} className="empty">No approved supplier for {g.category} yet.</td></tr>}</tbody></table></div></div>)}
+  </>;
 }
 
 // ---------- public: registration and status ----------

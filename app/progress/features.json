@@ -5656,6 +5656,41 @@
 >>>>>>> origin/main
     ]
    }
+  },
+  {
+   "id": "VMS-02",
+   "module": "Vendor management",
+   "name": "Supplier compliance and risk",
+   "desc": "Categories and approved vendor list; documents expired, expiring and missing; documents asked of the supplier and uploaded from its portal login; yearly re-KYC review; GSTIN status as seen on the GST portal; risk rating with reasons and override; a blocked supplier cannot be paid",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "supplier_category",
+     "vms_kyc_review",
+     "vms_doc_request",
+     "vms_supplier_risk"
+    ],
+    "api": [
+     "GET /api/vms/compliance",
+     "GET /api/vms/compliance/:id",
+     "PUT /api/vms/compliance/:id/categories",
+     "POST /api/vms/compliance/:id/gstin-status",
+     "POST /api/vms/compliance/:id/rating",
+     "POST /api/vms/compliance/:id/review",
+     "POST /api/vms/compliance/:id/doc-request",
+     "POST /api/vms/doc-requests/:id/cancel",
+     "POST /api/vms/docs/:id/verify",
+     "GET /api/vms/avl",
+     "GET /api/vp/doc-requests",
+     "POST /api/vp/doc-requests/:id"
+    ],
+    "screen": [
+     "vms"
+    ],
+    "tests": [
+     "vms02"
+    ]
+   }
   }
  ]
 }
