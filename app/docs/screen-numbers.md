@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-292 screens, 87 tabs, 780 boxes, forms and pop-ups.
+292 screens, 87 tabs, 786 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1240,4 +1240,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MME1-1` | Form or pop-up | Apply for Leave |  | mobile.tsx |
 | `MME1-2` | Form or pop-up | Payslip |  | mobile.tsx |
 | `MME1-3` | Form or pop-up | New Expense Claim |  | mobile.tsx |
+| `MME1-4` | Form or pop-up | New Trip |  | mobile.tsx |
+| `MME1-5` | Form or pop-up | Claim for Trip |  | mobile.tsx |
+| `MME1-6` | Form or pop-up | Correct Attendance |  | mobile.tsx |
+| `MME1-7` | Form or pop-up | Letter |  | mobile.tsx |
+| `MME1-8` | Form or pop-up | Resign |  | mobile.tsx |
+| `MME1-9` | Form or pop-up | My Resignation |  | mobile.tsx |
 | `MCO1` | Screen | **Choose Company** (Phone app) |  | mobile.tsx |

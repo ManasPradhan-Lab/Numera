@@ -80,7 +80,8 @@ export function registerSelfService(app: FastifyInstance, db: pg.Pool) {
     const leaves = e ? (await db.query(`select count(*)::int n from leave_request r join employee x on x.id = r.employee_id where r.company_id = $1 and x.manager_id = $2 and r.status = 'pending'`, [c, e.id])).rows[0].n : 0;
     const claims = (await db.query(`select count(*)::int n from expense_claim x join employee e on e.id = x.employee_id left join employee m on m.id = e.manager_id
         where x.company_id = $1 and x.status = 'submitted' and (m.user_id = $2 or ($3 and e.manager_id is null))`, [c, u.id, ['owner', 'accountant'].includes(u.role)])).rows[0].n;
+    const attendance = e ? (await db.query(`select count(*)::int n from att_request r join employee x on x.id = r.employee_id where r.company_id = $1 and x.manager_id = $2 and r.status = 'pending'`, [c, e.id]).catch(() => ({ rows: [{ n: 0 }] }))).rows[0].n : 0;
     const visitors = ['guard', 'owner'].includes(u.role) ? (await db.query(`select count(*)::int n from gate_entry where company_id = $1 and status = 'in'`, [c]).catch(() => ({ rows: [{ n: 0 }] }))).rows[0].n : null;
-    return { company: co?.name, user: { name: u.name, role: u.role }, employee: e, waiting: { approvals, leaves, claims, visitors } };
+    return { company: co?.name, user: { name: u.name, role: u.role }, employee: e, waiting: { approvals, leaves, claims, attendance, visitors } };
   }));
 }
