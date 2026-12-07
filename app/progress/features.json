@@ -681,9 +681,7 @@
      "GET /api/orders/pending"
     ],
     "screen": [
-     "quotation",
-     "salesorder",
-     "docview"
+     "orders"
     ],
     "tests": [
      "ord.sales"
@@ -706,8 +704,7 @@
      "POST /api/orders/:id/cancel"
     ],
     "screen": [
-     "challan",
-     "docview"
+     "orders"
     ],
     "tests": [
      "ord.sales",
@@ -756,6 +753,10 @@
     ],
     "tests": [
      "inv.returns"
+    ],
+    "db": [
+     "voucher",
+     "ledger"
     ]
    }
   },
@@ -801,8 +802,8 @@
      "POST /api/prices/quote"
     ],
     "screen": [
-     "pricelists",
-     "salesinvoice"
+     "invoice",
+     "prices"
     ],
     "tests": [
      "price.lists",
@@ -825,8 +826,8 @@
      "POST /api/prices/quote"
     ],
     "screen": [
-     "schemes",
-     "salesinvoice"
+     "invoice",
+     "prices"
     ],
     "tests": [
      "price.schemes",
@@ -849,8 +850,8 @@
      "POST /api/orders"
     ],
     "screen": [
-     "salesinvoice",
-     "challan"
+     "invoice",
+     "orders"
     ],
     "tests": [
      "ord.credit"
@@ -872,7 +873,7 @@
      "GET /api/invoices/:id"
     ],
     "screen": [
-     "invoiceprint",
+     "invoice",
      "settings"
     ],
     "tests": [
@@ -892,7 +893,11 @@
      "GET /api/invoices/:id"
     ],
     "screen": [
-     "invoiceprint"
+     "invoice"
+    ],
+    "db": [
+     "voucher",
+     "ledger"
     ]
    }
   },
@@ -908,6 +913,10 @@
     ],
     "screen": [
      "invoice"
+    ],
+    "db": [
+     "voucher",
+     "ledger"
     ]
    }
   },
