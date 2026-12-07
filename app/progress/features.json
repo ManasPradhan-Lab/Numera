@@ -4284,10 +4284,22 @@
    "desc": "Shipping bill details, LUT, export packing list and certificate of origin",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "exim_lut",
+     "shipping_bill"
+    ],
+    "api": [
+     "GET /api/exim/lut",
+     "POST /api/exim/lut",
+     "GET /api/exim/exports",
+     "POST /api/exim/shipping-bills"
+    ],
+    "screen": [
+     "exim"
+    ],
+    "tests": [
+     "exim"
+    ]
    }
   },
   {
@@ -4297,10 +4309,20 @@
    "desc": "RoDTEP and duty drawback claimed, received and used",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "shipping_bill"
+    ],
+    "api": [
+     "GET /api/exim/incentives",
+     "POST /api/exim/shipping-bills/:id/accrue",
+     "POST /api/exim/shipping-bills/:id/receive"
+    ],
+    "screen": [
+     "exim"
+    ],
+    "tests": [
+     "exim"
+    ]
    }
   },
   {
@@ -4310,10 +4332,21 @@
    "desc": "Export proceeds (EDPMS) and import payments (IDPMS) tracked to closure within RBI time limits",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "import_payment",
+     "import_settlement"
+    ],
+    "api": [
+     "POST /api/exim/shipping-bills/:id/realise",
+     "GET /api/exim/imports",
+     "POST /api/exim/imports/:id/payments"
+    ],
+    "screen": [
+     "exim"
+    ],
+    "tests": [
+     "exim"
+    ]
    }
   },
   {
@@ -4323,10 +4356,20 @@
    "desc": "Licence import entitlements and export obligations tracked to redemption",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "exim_licence"
+    ],
+    "api": [
+     "GET /api/exim/licences",
+     "POST /api/exim/licences",
+     "POST /api/exim/licences/:id/close"
+    ],
+    "screen": [
+     "exim"
+    ],
+    "tests": [
+     "exim"
+    ]
    }
   },
   {
