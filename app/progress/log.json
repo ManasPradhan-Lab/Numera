@@ -738,5 +738,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Dealers and distributors built (DMS-01 to 04): dealer orders from a private link, salesmen and the office, checked against credit and approved into sales orders; secondary sales and stock at dealers; target schemes with claims settled by credit note; field visits with beat compliance. Also: an expired sign-in now goes back to the sign-in page."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Vendor portal with its own sign-in built (VPT-01 to 04): supplier logins, PO acceptance and dispatch notices received into goods receipts, bills with TDS and MSME due dates, remittance advice, statement and balance confirmation, queries, and bank changes approved by the buyer."
  }
 ]
