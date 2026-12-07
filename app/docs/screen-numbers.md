@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-274 screens, 87 tabs, 713 boxes, forms and pop-ups.
+275 screens, 87 tabs, 715 boxes, forms and pop-ups.
 
 
 ## Home
@@ -387,8 +387,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RI01-1` | Box | New Schedule | always | recurring.tsx:39 |
 | `RI01-2` | Box | Schedules | always | recurring.tsx:59 |
 | `SR01` | Screen | **Sales Return** (Documents) | menu or Ctrl K |  |
-| `SR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
-| `SR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
+| `SR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
+| `SR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `RIN1` | Screen | **Rejection In** (Documents) | menu or Ctrl K |  |
 | `RIN1-1` | Box | Customer / Supplier and Details | always | orders.tsx:148 |
 | `RIN1-2` | Box | Items | always | orders.tsx:159 |
@@ -505,19 +505,19 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `FV01-3` | Form or pop-up | Check In | when opened | dealers.tsx:232 |
 | `FV01-4` | Form or pop-up | Check Out· ‹dealer› | when opened | dealers.tsx:236 |
 | `DAP1` | Screen | **Dealer Applications** (Dealers) | menu or Ctrl K |  |
-| `DAP1-1` | Box | Share This Application Link | only sometimes | dealerplus.tsx:54 |
-| `DAP1-2` | Form or pop-up | ‹number›· ‹firm› | when opened | dealerplus.tsx:62 |
-| `DAP1-3` | Form or pop-up | KYC Checks | when opened | dealerplus.tsx:70 |
+| `DAP1-1` | Box | Share This Application Link | only sometimes | dealerplus.tsx:57 |
+| `DAP1-2` | Form or pop-up | ‹number›· ‹firm› | when opened | dealerplus.tsx:65 |
+| `DAP1-3` | Form or pop-up | KYC Checks | when opened | dealerplus.tsx:73 |
 | `TGT1` | Screen | **Territories and Targets** (Dealers) | menu or Ctrl K |  |
-| `TGT1-1` | Box | Territories | always | dealerplus.tsx:113 |
-| `TGT1-2` | Box | Dealers in … | always | dealerplus.tsx:118 |
-| `TGT1-3` | Form or pop-up | Territory ‹code› / Add Territory | when opened | dealerplus.tsx:125 |
+| `TGT1-1` | Box | Territories | always | dealerplus.tsx:116 |
+| `TGT1-2` | Box | Dealers in … | always | dealerplus.tsx:121 |
+| `TGT1-3` | Form or pop-up | Territory ‹code› / Add Territory | when opened | dealerplus.tsx:128 |
 | `DRT1` | Screen | **Dealer Returns** (Dealers) | menu or Ctrl K |  |
-| `DRT1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
-| `DRT1-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
+| `DRT1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
+| `DRT1-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `DPN1` | Screen | **Dealer Payments** (Dealers) | menu or Ctrl K |  |
-| `DPN1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:188 |
-| `DPN1-2` | Form or pop-up | Note a Dealer Payment | when opened | dealerplus.tsx:194 |
+| `DPN1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:191 |
+| `DPN1-2` | Form or pop-up | Note a Dealer Payment | when opened | dealerplus.tsx:197 |
 | `AMC1` | Screen | **AMC Contracts** (Service) | menu or Ctrl K |  |
 | `AMC1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:55 |
 | `AMC1-2` | Form or pop-up | New Contract | when opened | service.tsx:67 |
@@ -581,8 +581,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:149 |
 | `PI01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `PR01` | Screen | **Purchase Return** (Documents) | menu or Ctrl K |  |
-| `PR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
-| `PR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
+| `PR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
+| `PR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `ROU1` | Screen | **Rejection Out** (Documents) | menu or Ctrl K |  |
 | `ROU1-1` | Box | Customer / Supplier and Details | always | orders.tsx:148 |
 | `ROU1-2` | Box | Items | always | orders.tsx:159 |
@@ -1013,11 +1013,14 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `US02-1` | Form or pop-up | Waiting to Accept | when opened | practice.tsx:52 |
 | `US02-2` | Box | Give Access | always | practice.tsx:54 |
 | `AQ01` | Screen | **Approvals** (Setup) | menu or Ctrl K |  |
-| `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:39 |
+| `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:49 |
 | `AQ01-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `AQR1` | Screen | **Approval Rules** (Setup) | menu or Ctrl K |  |
-| `AQR1-1` | Form or pop-up | Change Rule / New Rule | when opened | approvals.tsx:51 |
+| `AQR1-1` | Form or pop-up | Change Rule / New Rule | when opened | approvals.tsx:63 |
 | `AQR1-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
+| `AQD1` | Screen | **Stand-in Approvers** (Setup) | menu or Ctrl K |  |
+| `AQD1-2` | Form or pop-up | New Stand-in | when opened | approvals.tsx:79 |
+| `AQD1-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `FLD1` | Screen | **Custom Fields** (Setup) | menu or Ctrl K |  |
 | `FLD1-1` | Form or pop-up | Change Field / New Field | when opened | customfields.tsx:35 |
 | `FLD2` | Screen | **Find by Field** (Setup) | menu or Ctrl K |  |
@@ -1080,10 +1083,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `DPT1-3` | Box | Your Schemes | only sometimes | dealers.tsx:265 |
 | `DPT1-4` | Form or pop-up | Report Your Sales | when opened | dealers.tsx:268 |
 | `DPT1-5` | Box | Your Recent Orders | always | dealers.tsx:273 |
-| `DPT1-6` | Box | Open Bills | always | dealerplus.tsx:240 |
-| `DPT1-7` | Box | Tell Us You Have Paid | always | dealerplus.tsx:242 |
-| `DPT1-8` | Box | Send Goods Back | always | dealerplus.tsx:249 |
-| `DPT1-9` | Box | Your Statement | always | dealerplus.tsx:256 |
+| `DPT1-6` | Box | Open Bills | always | dealerplus.tsx:243 |
+| `DPT1-7` | Box | Tell Us You Have Paid | always | dealerplus.tsx:245 |
+| `DPT1-8` | Box | Send Goods Back | always | dealerplus.tsx:252 |
+| `DPT1-9` | Box | Your Statement | always | dealerplus.tsx:259 |
 | `VSP1` | Screen | **Vendor Portal (supplier's sign-in and pages)** (Portals) | Open #/vendor, or Open Vendor Sign-in in VPL1 |  |
 | `VSP1-1` | Box | Sign In | always | vendorportal.tsx:188 |
 | `VSP1-2` | Box | To Do | always | vendorportal.tsx:197 |
@@ -1103,9 +1106,9 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VSP1-16` | Box | Changes Asked | only sometimes | vendorportal.tsx:303 |
 | `VSP1-17` | Form or pop-up | Your Team's Logins | when opened | vendorportal.tsx:304 |
 | `DAA1` | Screen | **Dealer Application (applicant's page)** (Portals) | Open the application link made in DAP1 |  |
-| `DAA1-1` | Box | Your Firm | always | dealerplus.tsx:219 |
-| `DAA1-2` | Box | Bank Account for Refunds and Schemes | always | dealerplus.tsx:224 |
-| `DAA1-3` | Box | Documents (PDF or photo, up to 2 MB each) | always | dealerplus.tsx:226 |
+| `DAA1-1` | Box | Your Firm | always | dealerplus.tsx:222 |
+| `DAA1-2` | Box | Bank Account for Refunds and Schemes | always | dealerplus.tsx:227 |
+| `DAA1-3` | Box | Documents (PDF or photo, up to 2 MB each) | always | dealerplus.tsx:229 |
 | `VIN1` | Screen | **Vendor Portal invitation (set password)** (Portals) | Open the link made by Invite Supplier in VPL1 |  |
 | `VIN1-1` | Form or pop-up | Set Your Password | when opened | vendorportal.tsx:165 |
 | `ENQ1` | Screen | **Campaign enquiry form** (Portals) | Open the link made by Form Link in CPN1 |  |

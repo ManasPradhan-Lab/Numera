@@ -5567,6 +5567,34 @@
    }
   },
   {
+   "id": "PLT-32",
+   "module": "Platform services",
+   "name": "Approval limits and phone approvals",
+   "desc": "Amount bands for POs, payments, bills and expense claims; manager approves claims; decide from the phone with lines and bills; stand-ins while away; escalation",
+   "phase": 2,
+   "evidence": {
+    "db": [
+     "approval_rule",
+     "approval_request",
+     "approval_delegate"
+    ],
+    "api": [
+     "GET /api/approvals/:id",
+     "GET /api/approval-delegates",
+     "POST /api/approval-delegates",
+     "DELETE /api/approval-delegates/:id",
+     "POST /api/approvals/escalate"
+    ],
+    "screen": [
+     "approvals",
+     "mobile"
+    ],
+    "tests": [
+     "approvals."
+    ]
+   }
+  },
+  {
    "id": "VMS-01",
    "module": "Vendor management",
    "name": "Supplier registration and onboarding",
