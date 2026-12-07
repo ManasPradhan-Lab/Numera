@@ -4,6 +4,8 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { Bad } from '../routes/common.ts';
+import { outstanding } from '../routes/outstanding.ts';
+import { msmeBills } from '../routes/msme.ts';
 
 export type BooksSupplier = { name: string; gstin?: string | null; pan?: string | null; state_code?: string | null; msme_type?: string | null; udyam_no?: string | null;
   contact?: Record<string, unknown>; bank?: Record<string, unknown> | null; credit_days?: number | null; accept_gstin?: boolean };
@@ -46,6 +48,19 @@ export function books(app: FastifyInstance, db: pg.Pool) {
       return (await db.query(`select id, name, case when $2::text is not null and gstin = $2 then 'GSTIN' when $3::text is not null and (pan = $3 or substr(gstin,3,10) = $3) then 'PAN' else 'bank account' end by
         from ledger where company_id = $1 and ((($2::text) is not null and gstin = $2) or (($3::text) is not null and (pan = $3 or substr(gstin,3,10) = $3)) or (($4::text) is not null and bank->>'acno' = $4)) limit 1`,
         [c, k.gstin || null, k.pan || null, k.acno || null])).rows[0] as { id: string; name: string; by: string } | undefined;
+    },
+    /** Supplier outstanding by party and bill as on a date, aged by due date. */
+    payables: (c: string, asOn: string) => outstanding(db, c, { side: 'payable', basis: 'due', to: asOn }),
+    /** Open bills of micro and small suppliers with their 45-day (or agreed) due dates. */
+    msmeBills: (c: string, asOn: string) => msmeBills(db, c, asOn),
+    /** Net purchases (bills less debit notes) and payments by supplier and by month, from the supplier's own ledger lines. */
+    async supplierFlows(c: string, from: string, to: string) {
+      return (await db.query(`select vl.ledger_id, l.name, l.msme_type, to_char(v.date,'YYYY-MM') "month",
+          sum(case when vt.base_type in ('purchase','debitnote') then vl.cr - vl.dr else 0 end)::float purchases, sum(case when vt.base_type = 'payment' then vl.dr - vl.cr else 0 end)::float paid
+        from voucher_line vl join voucher v on v.id = vl.voucher_id join voucher_type vt on vt.id = v.voucher_type_id join ledger l on l.id = vl.ledger_id
+        where v.company_id = $1 and v.status = 'posted' and not v.is_optional and vt.affects_books and v.date between $2 and $3 and vt.base_type in ('purchase','debitnote','payment')
+          and l.group_id in (with recursive g(id) as (select id from account_group where company_id = $1 and code = 'sc' union all select a.id from account_group a join g on a.parent_id = g.id) select id from g)
+        group by 1, 2, 3, 4`, [c, from, to])).rows as { ledger_id: string; name: string; msme_type: string | null; month: string; purchases: number; paid: number }[];
     },
   };
 }

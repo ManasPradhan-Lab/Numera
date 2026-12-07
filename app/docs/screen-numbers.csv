@@ -646,16 +646,26 @@ VEA1-1,Form or pop-up,Vendors,Tenders and Auctions,VEA1,New Auction,when opened,
 VEA1-2,Form or pop-up,Vendors,Tenders and Auctions,VEA1,‹number›: ‹title›,when opened,vms.tsx:426
 VEA1-3,Form or pop-up,Vendors,Tenders and Auctions,VEA1,Ranking,when opened,vms.tsx:430
 VEA1-4,Form or pop-up,Vendors,Tenders and Auctions,VEA1,Bid History,when opened,vms.tsx:433
+VPD1,Screen,Vendors,Payables,VPD1,Payables Dashboard,menu or Ctrl K,
+VPD1-1,Box,Vendors,Payables,VPD1,Ageing by Due Date,always,vms.tsx:545
+VPD1-2,Box,Vendors,Payables,VPD1,Cash Needed,always,vms.tsx:547
+VPD1-3,Box,Vendors,Payables,VPD1,Purchases and Payments by Month,always,vms.tsx:550
+VPD1-4,Box,Vendors,Payables,VPD1,Top Suppliers by Spend (12 Months),always,vms.tsx:553
+VPD1-5,Box,Vendors,Payables,VPD1,Waiting for You,always,vms.tsx:557
+VPD1-6,Box,Vendors,Payables,VPD1,MSME Bills (45-Day Rule),always,vms.tsx:559
+VPD1-7,Box,Vendors,Payables,VPD1,"Received, Not Yet Billed",always,vms.tsx:562
+VPD1-8,Box,Vendors,Payables,VPD1,Billed Before Receipt,always,vms.tsx:564
+VPD1-9,Box,Vendors,Payables,VPD1,Spend by Category,always,vms.tsx:566
 VPR1,Screen,Vendors,Payables,VPR1,Payment Runs,menu or Ctrl K,
 VPR1-1,Box,Vendors,Payables,VPR1,New Run,always,vms.tsx:465
 VPR1-2,Form or pop-up,Vendors,Payables,VPR1,…: pay on … from … / Proposal,when opened,vms.tsx:475
 VED1,Screen,Vendors,Payables,VED1,Early Payment,menu or Ctrl K,
 VED1-1,Form or pop-up,Vendors,Payables,VED1,Offer to Suppliers,when opened,vms.tsx:514
 VSS1,Screen,Vendors,Performance,VSS1,Supplier Scorecard,menu or Ctrl K,
-VSS1-1,Form or pop-up,Vendors,Performance,VSS1,‹name›,when opened,vms.tsx:550
+VSS1-1,Form or pop-up,Vendors,Performance,VSS1,‹name›,when opened,vms.tsx:594
 VSC1,Screen,Vendors,Performance,VSC1,Corrective Actions,menu or Ctrl K,
 VSN1,Screen,Vendors,Performance,VSN1,Announcements,menu or Ctrl K,
-VSN1-1,Box,Vendors,Performance,VSN1,New Announcement,always,vms.tsx:597
+VSN1-1,Box,Vendors,Performance,VSN1,New Announcement,always,vms.tsx:641
 VE01,Screen,Vendors,Vendor Master,VE01,Vendors,menu or Ctrl K,
 VE01-1,Box,Vendors,Vendor Master,VE01,‹name›,always,vendors.tsx:95
 VE01-2,Box,Vendors,Vendor Master,VE01,Documents,always,vendors.tsx:109
@@ -1184,21 +1194,21 @@ VIN1-1,Form or pop-up,Outside the menus,Portals,VIN1,Set Your Password,when open
 ENQ1,Screen,Outside the menus,Portals,ENQ1,Campaign enquiry form,Open the link made by Form Link in CPN1,
 ENQ1-1,Form or pop-up,Outside the menus,Portals,ENQ1,Your Enquiry,when opened,crmplus.tsx:206
 SRG1,Screen,Outside the menus,Portals,SRG1,Supplier Registration (supplier's page),Open the registration or invite link made in VRL1,
-SRG1-1,Box,Outside the menus,Portals,SRG1,Your Firm,always,vms.tsx:617
-SRG1-2,Box,Outside the menus,Portals,SRG1,Tax and MSME,always,vms.tsx:621
-SRG1-3,Box,Outside the menus,Portals,SRG1,What You Supply,always,vms.tsx:623
-SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.tsx:626
-SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:628
-SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:631
-SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:644
+SRG1-1,Box,Outside the menus,Portals,SRG1,Your Firm,always,vms.tsx:661
+SRG1-2,Box,Outside the menus,Portals,SRG1,Tax and MSME,always,vms.tsx:665
+SRG1-3,Box,Outside the menus,Portals,SRG1,What You Supply,always,vms.tsx:667
+SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.tsx:670
+SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:672
+SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:675
+SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:688
 SRS1,Screen,Outside the menus,Portals,SRS1,Supplier Application Status (supplier's page),Open the status link shown after registering,
-SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:617
-SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:621
-SRS1-3,Box,Outside the menus,Portals,SRS1,What You Supply,always,vms.tsx:623
-SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.tsx:626
-SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:628
-SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:631
-SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:661
+SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:661
+SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:665
+SRS1-3,Box,Outside the menus,Portals,SRS1,What You Supply,always,vms.tsx:667
+SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.tsx:670
+SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:672
+SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:675
+SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:705
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx

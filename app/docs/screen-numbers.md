@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-308 screens, 87 tabs, 831 boxes, forms and pop-ups.
+309 screens, 87 tabs, 840 boxes, forms and pop-ups.
 
 
 ## Home
@@ -689,16 +689,26 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VEA1-2` | Form or pop-up | ‹number›: ‹title› | when opened | vms.tsx:426 |
 | `VEA1-3` | Form or pop-up | Ranking | when opened | vms.tsx:430 |
 | `VEA1-4` | Form or pop-up | Bid History | when opened | vms.tsx:433 |
+| `VPD1` | Screen | **Payables Dashboard** (Payables) | menu or Ctrl K |  |
+| `VPD1-1` | Box | Ageing by Due Date | always | vms.tsx:545 |
+| `VPD1-2` | Box | Cash Needed | always | vms.tsx:547 |
+| `VPD1-3` | Box | Purchases and Payments by Month | always | vms.tsx:550 |
+| `VPD1-4` | Box | Top Suppliers by Spend (12 Months) | always | vms.tsx:553 |
+| `VPD1-5` | Box | Waiting for You | always | vms.tsx:557 |
+| `VPD1-6` | Box | MSME Bills (45-Day Rule) | always | vms.tsx:559 |
+| `VPD1-7` | Box | Received, Not Yet Billed | always | vms.tsx:562 |
+| `VPD1-8` | Box | Billed Before Receipt | always | vms.tsx:564 |
+| `VPD1-9` | Box | Spend by Category | always | vms.tsx:566 |
 | `VPR1` | Screen | **Payment Runs** (Payables) | menu or Ctrl K |  |
 | `VPR1-1` | Box | New Run | always | vms.tsx:465 |
 | `VPR1-2` | Form or pop-up | …: pay on … from … / Proposal | when opened | vms.tsx:475 |
 | `VED1` | Screen | **Early Payment** (Payables) | menu or Ctrl K |  |
 | `VED1-1` | Form or pop-up | Offer to Suppliers | when opened | vms.tsx:514 |
 | `VSS1` | Screen | **Supplier Scorecard** (Performance) | menu or Ctrl K |  |
-| `VSS1-1` | Form or pop-up | ‹name› | when opened | vms.tsx:550 |
+| `VSS1-1` | Form or pop-up | ‹name› | when opened | vms.tsx:594 |
 | `VSC1` | Screen | **Corrective Actions** (Performance) | menu or Ctrl K |  |
 | `VSN1` | Screen | **Announcements** (Performance) | menu or Ctrl K |  |
-| `VSN1-1` | Box | New Announcement | always | vms.tsx:597 |
+| `VSN1-1` | Box | New Announcement | always | vms.tsx:641 |
 | `VE01` | Screen | **Vendors** (Vendor Master) | menu or Ctrl K |  |
 | `VE01-1` | Box | ‹name› | always | vendors.tsx:95 |
 | `VE01-2` | Box | Documents | always | vendors.tsx:109 |
@@ -1257,21 +1267,21 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `ENQ1` | Screen | **Campaign enquiry form** (Portals) | Open the link made by Form Link in CPN1 |  |
 | `ENQ1-1` | Form or pop-up | Your Enquiry | when opened | crmplus.tsx:206 |
 | `SRG1` | Screen | **Supplier Registration (supplier's page)** (Portals) | Open the registration or invite link made in VRL1 |  |
-| `SRG1-1` | Box | Your Firm | always | vms.tsx:617 |
-| `SRG1-2` | Box | Tax and MSME | always | vms.tsx:621 |
-| `SRG1-3` | Box | What You Supply | always | vms.tsx:623 |
-| `SRG1-4` | Box | Bank Account for Payments | always | vms.tsx:626 |
-| `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:628 |
-| `SRG1-6` | Box | Declarations | always | vms.tsx:631 |
-| `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:644 |
+| `SRG1-1` | Box | Your Firm | always | vms.tsx:661 |
+| `SRG1-2` | Box | Tax and MSME | always | vms.tsx:665 |
+| `SRG1-3` | Box | What You Supply | always | vms.tsx:667 |
+| `SRG1-4` | Box | Bank Account for Payments | always | vms.tsx:670 |
+| `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:672 |
+| `SRG1-6` | Box | Declarations | always | vms.tsx:675 |
+| `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:688 |
 | `SRS1` | Screen | **Supplier Application Status (supplier's page)** (Portals) | Open the status link shown after registering |  |
-| `SRS1-1` | Box | Your Firm | always | vms.tsx:617 |
-| `SRS1-2` | Box | Tax and MSME | always | vms.tsx:621 |
-| `SRS1-3` | Box | What You Supply | always | vms.tsx:623 |
-| `SRS1-4` | Box | Bank Account for Payments | always | vms.tsx:626 |
-| `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:628 |
-| `SRS1-6` | Box | Declarations | always | vms.tsx:631 |
-| `SRS1-7` | Box | Status | always | vms.tsx:661 |
+| `SRS1-1` | Box | Your Firm | always | vms.tsx:661 |
+| `SRS1-2` | Box | Tax and MSME | always | vms.tsx:665 |
+| `SRS1-3` | Box | What You Supply | always | vms.tsx:667 |
+| `SRS1-4` | Box | Bank Account for Payments | always | vms.tsx:670 |
+| `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:672 |
+| `SRS1-6` | Box | Declarations | always | vms.tsx:675 |
+| `SRS1-7` | Box | Status | always | vms.tsx:705 |
 
 ## Every screen
 
