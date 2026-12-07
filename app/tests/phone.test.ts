@@ -103,12 +103,18 @@ test('phone.offline: an entry sent twice with the same key is saved once and bot
   assert.equal(a.statusCode, 200, a.body); assert.equal(b.statusCode, 200); assert.equal(b.headers['x-numera-replay'], '1');
   assert.equal(JSON.parse(a.body).id, JSON.parse(b.body).id);
   assert.equal((await S.db.query(`select count(*)::int n from voucher where company_id = $1 and narration = 'offline'`, [S.company])).rows[0].n, 1);
-  // The same key on another address is refused; a refused entry keeps its answer too (sending it again will not save it).
+  // The same key on another address is refused.
   assert.equal((await S.app.inject({ method: 'POST', url: '/api/leads', payload: { name: 'x' }, headers: { cookie: await cookieOf(), ...key } })).statusCode, 409);
-  const bad = { 'x-numera-key': 'k' + randomBytes(10).toString('hex') };
-  const c1 = await S.app.inject({ method: 'POST', url: '/api/vouchers', payload: { ...body, lines: [] }, headers: { cookie: await cookieOf(), ...bad } });
-  const c2 = await S.app.inject({ method: 'POST', url: '/api/vouchers', payload: { ...body, lines: [] }, headers: { cookie: await cookieOf(), ...bad } });
-  assert.ok(c1.statusCode >= 400 && c1.statusCode < 500); assert.equal(c2.statusCode, c1.statusCode); assert.equal(c2.body, c1.body);
+  // BUG-38: a refused entry saved nothing, so once the cause is put right the same key saves it (books locked, then unlocked).
+  const late = { ...body, narration: 'offline locked' }; const k2 = { 'x-numera-key': 'k' + randomBytes(10).toString('hex') };
+  ok(await S.call('PUT', '/api/period/lock', { lock_date: '2026-05-31' }));
+  const c1 = await S.app.inject({ method: 'POST', url: '/api/vouchers', payload: late, headers: { cookie: await cookieOf(), ...k2 } });
+  assert.ok(c1.statusCode >= 400 && c1.statusCode < 500, c1.body); assert.equal(c1.headers['x-numera-replay'], undefined);
+  ok(await S.call('PUT', '/api/period/lock', { lock_date: null }));
+  const c2 = await S.app.inject({ method: 'POST', url: '/api/vouchers', payload: late, headers: { cookie: await cookieOf(), ...k2 } });
+  assert.equal(c2.statusCode, 200, c2.body);
+  const c3 = await S.app.inject({ method: 'POST', url: '/api/vouchers', payload: late, headers: { cookie: await cookieOf(), ...k2 } });
+  assert.equal(c3.headers['x-numera-replay'], '1'); assert.equal(JSON.parse(c3.body).id, JSON.parse(c2.body).id);
   assert.equal((await S.app.inject({ method: 'POST', url: '/api/vouchers', payload: body, headers: { cookie: await cookieOf(), 'x-numera-key': 'bad key!' } })).statusCode, 400);
   // Without a key nothing changes.
   ok(await S.call('POST', '/api/vouchers', body));

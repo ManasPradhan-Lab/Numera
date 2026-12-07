@@ -157,7 +157,9 @@ export function registerPhone(app: FastifyInstance, db: pg.Pool) {
   app.addHook('onSend', async (req: any, reply, payload) => {
     if (!req.nmKey) return payload;
     const code = reply.statusCode;
-    if (code >= 500) await db.query('delete from client_request where user_id = $1 and key = $2', [req.user.id, req.nmKey]);   // a server fault may be tried again
+    // BUG-38: only a saved entry keeps its answer. A refusal (4xx) or a server fault (5xx) saved nothing, so the key is let go and the
+    // same entry can be sent again once the cause is put right (books unlocked, party added).
+    if (code >= 400) await db.query('delete from client_request where user_id = $1 and key = $2', [req.user.id, req.nmKey]);
     else await db.query('update client_request set status = $3, response = $4 where user_id = $1 and key = $2', [req.user.id, req.nmKey, code, typeof payload === 'string' ? payload : payload == null ? '' : String(payload)]);
     return payload;
   });

@@ -103,6 +103,7 @@ export function flushQueue(): Promise<{ sent: number; failed: number }> {
     let sent = 0, failed = 0;
     try {
       for (const j of await queued()) {
+        if (j.error) continue;   // BUG-38: a refused entry waits for the person (Send Now or Remove), not every minute
         try { await runJob(j); await removeJob(j.id); sent++; }
         catch (e: any) {
           if (!(e instanceof HttpError)) { await save(j); break; }
