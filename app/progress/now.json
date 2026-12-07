@@ -81,6 +81,10 @@
    "state": "done"
   },
   {
+   "text": "Vendor management in its own Vendors menu: onboarding (VMS-01) done; next compliance, invoices, three-way match, tenders, e-auctions, payment runs (VMS-02 to 10)",
+   "state": "doing"
+  },
+  {
    "text": "Next: deeper HRMS",
    "state": "todo"
   }

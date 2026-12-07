@@ -758,5 +758,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Full CRM (CRM-04 to 07): Customer 360 with people and history, tasks and a week calendar, campaigns with their own enquiry form and ROI, and a weighted forecast with salesman targets and win/loss."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Vendor management started: benchmark of 61 features against SAP Ariba, Coupa, Zycus, Procol, Kissflow, Zoho and Tally; new top-level Vendors menu; supplier registration and onboarding (VMS-01) with open and invite links, GSTIN/PAN/Udyam/bank checks, duplicates, code of conduct, step approvals by different people and approval into ledger, documents and portal login."
  }
 ]
