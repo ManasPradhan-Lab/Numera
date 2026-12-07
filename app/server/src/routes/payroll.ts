@@ -9,7 +9,7 @@ import { monthAttendance } from './hr.ts';
 type Db = pg.Pool | pg.PoolClient;
 const r0 = (n: number) => Math.round(n);
 const isMonth = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
-const monthEnd = (ym: string) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+export const monthEnd = (ym: string) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const monthName = (ym: string) => `${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
 
@@ -28,7 +28,7 @@ export async function ensureComponents(db: Db, c: string) {
   for (const d of DEFAULTS) await db.query(`insert into salary_component (company_id, code, name, kind, calc, prorate, pf_wage, esi_wage, sort) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict do nothing`,
     [c, d.code, d.name, d.kind, d.calc, d.prorate !== false, !!d.pf_wage, d.esi_wage !== false && d.kind === 'earning', d.sort]);
 }
-const components = async (db: Db, c: string) => { await ensureComponents(db, c);
+export const components = async (db: Db, c: string) => { await ensureComponents(db, c);
   return (await db.query(`select id, code, name, kind, calc, prorate, taxable, pf_wage, esi_wage, ledger_id, sort, is_active from salary_component where company_id = $1 order by kind desc, sort, code`, [c])).rows; };
 
 /** The structure in force for an employee on a date (latest from_date on or before it). */
@@ -48,8 +48,8 @@ export const STAT_KIND: Record<string, { name: string; codes: string[]; ledger: 
   nps: { name: 'NPS', codes: ['NPS', 'NPS_ER'], ledger: 'pay_nps', label: 'NPS Payable' },
   loan: { name: 'Employee Loans', codes: ['LOAN'], ledger: 'emp_loans', label: 'Loans and Advances to Employees', group: 'la' },
 };
-const statKind = (code: string) => Object.entries(STAT_KIND).find(([, v]) => v.codes.includes(code));
-const EMPLOYER_EXP: Record<string, [string, string]> = { pf: ['er_pf', 'Employer PF and EDLI'], esi: ['er_esi', 'Employer ESI'], lwf: ['er_lwf', 'Employer Labour Welfare Fund'], nps: ['er_nps', 'Employer NPS Contribution'] };
+export const statKind = (code: string) => Object.entries(STAT_KIND).find(([, v]) => v.codes.includes(code));
+export const EMPLOYER_EXP: Record<string, [string, string]> = { pf: ['er_pf', 'Employer PF and EDLI'], esi: ['er_esi', 'Employer ESI'], lwf: ['er_lwf', 'Employer Labour Welfare Fund'], nps: ['er_nps', 'Employer NPS Contribution'] };
 export const statutoryHooks: ((db: Db, c: string, emp: any, month: string, lines: SlipLine[]) => Promise<SlipLine[]>)[] = [];
 
 /** Work out one payslip: full monthly amounts from the structure, cut for loss of pay, overtime from hours, one-off lines. */
@@ -89,7 +89,10 @@ export async function calcSlip(db: Db, c: string, emp: any, att: any, month: str
 export async function workOut(db: Db, c: string, month: string, adjustments: Record<string, any[]> = {}) {
   const att = await monthAttendance(db, c, month);
   const slips = []; const missing = [];
+  // HR-09: a leaver whose last month was paid in a full and final settlement is not paid again.
+  const settled = new Set((await db.query(`select employee_id from exit_settlement where company_id = $1 and status in ('posted','paid') and to_char(last_day,'YYYY-MM') = $2`, [c, month])).rows.map((r: any) => r.employee_id));
   for (const row of att.rows) {
+    if (settled.has(row.id)) continue;
     if (!(await structureOn(db, row.id, monthEnd(month)))) { missing.push({ id: row.id, code: row.code, name: row.name }); continue; }
     slips.push(await calcSlip(db, c, row, row, month, adjustments[row.id] ?? []));
   }

@@ -2,7 +2,7 @@
  "task": "Phase 3: platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T02:05:00Z",
+ "updatedAt": "2026-12-07T02:50:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06",
@@ -39,6 +39,14 @@
   {
    "text": "Test-run suggestions (UX-24 to 34) and the testing thread's fixes merged",
    "state": "done"
+  },
+  {
+   "text": "HRMS: biometric import, shifts and roster, full and final, recruitment, appraisals (HR-07 to HR-11)",
+   "state": "done"
+  },
+  {
+   "text": "CA review packs for the review checklist",
+   "state": "doing"
   }
  ]
 }
