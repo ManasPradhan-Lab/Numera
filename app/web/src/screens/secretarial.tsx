@@ -56,23 +56,23 @@ function Meetings({ go, toast }: Ctx) {
           <td>{m.status === 'held' ? (m.members_present != null ? `${m.members_present} members` : `${m.attendance.filter((a: any) => a.present).length} of ${m.attendance.length}`) : ''}</td>
           <td>{m.minutes_signed_on ? ddmmyyyy(m.minutes_signed_on) : m.status === 'held' ? 'Not signed' : ''}{m.flags.length ? <small className="neg-t">{m.flags.join('; ')}</small> : null}</td><td><Pill s={m.minutes_signed_on ? 'signed' : m.status} /></td></tr>)
           : <tr><td colSpan={6} className="empty">{list ? 'No meetings yet. Add directors first, then plan one with New Meeting.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
-      <div className="cd"><h2>Directors and Key Managerial Personnel</h2><div className="tw"><table className="rp"><thead><tr><th>Name</th><th>Role</th><th>DIN</th><th>Appointed</th><th>Ceased</th><th>DIR-3 KYC</th></tr></thead>
+      <div className="cd"><h2 data-sn="1">Directors and Key Managerial Personnel</h2><div className="tw"><table className="rp"><thead><tr><th>Name</th><th>Role</th><th>DIN</th><th>Appointed</th><th>Ceased</th><th>DIR-3 KYC</th></tr></thead>
         <tbody>{dirs?.length ? dirs.map(z => <tr key={z.id} className="click" onClick={() => { setMsg(''); setSel(null); setF(null); setD({ ...z, din: z.din ?? '', pan: z.pan ?? '', email: z.email ?? '', ceased_on: z.ceased_on ?? '', kyc_fy: z.kyc_fy ?? '' }); }}>
           <td>{z.name}</td><td>{ROLE[z.role]}</td><td className="mono">{z.din ?? ''}</td><td>{ddmmyyyy(z.appointed_on)}</td><td>{z.ceased_on ? ddmmyyyy(z.ceased_on) : ''}</td><td>{z.kyc_fy ? `FY ${z.kyc_fy}` : z.din ? 'Not entered' : ''}</td></tr>)
           : <tr><td colSpan={6} className="empty">{dirs ? 'No directors entered.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
-      <div className="cd"><h2>Checks for FY <select className="in" aria-label="Year" value={fy} onChange={e => setFy(e.target.value)}>{[0, 1, 2].map(k => { const y = +fyOf(today()).slice(0, 4) - k; const v = `${y}-${String((y + 1) % 100).padStart(2, '0')}`; return <option key={v} value={v}>{v}</option>; })}</select></h2>
+      <div className="cd"><h2 data-sn="2">Checks for FY <select className="in" aria-label="Year" value={fy} onChange={e => setFy(e.target.value)}>{[0, 1, 2].map(k => { const y = +fyOf(today()).slice(0, 4) - k; const v = `${y}-${String((y + 1) % 100).padStart(2, '0')}`; return <option key={v} value={v}>{v}</option>; })}</select></h2>
         <div className="tw"><table className="rp"><tbody>{(ck?.checks ?? []).map((c: any, i: number) => <tr key={i}><td className="wr">{c.text}</td><td><span className={'pill ' + (c.ok ? 'ok' : 'bad')}>{c.ok ? 'In order' : 'Needs action'}</span></td></tr>)}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · {KIND[sel.kind]}</h2>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="3">{sel.number} · {KIND[sel.kind]}</h2>
         <p className="note">{ddmmyyyy(sel.date)}{sel.time ? ` at ${sel.time}` : ''}{sel.venue ? `, ${sel.venue}` : ''}{sel.mode !== 'physical' ? ` (${sel.mode})` : ''}. Notice {sel.notice_on ? ddmmyyyy(sel.notice_on) : 'not entered'}{sel.short_notice ? ', shorter notice agreed' : ''}.{sel.cancel_reason ? ` Cancelled: ${sel.cancel_reason}.` : ''}</p>
         <div className="tw"><table className="rp"><thead><tr><th>#</th><th>Agenda Item</th><th>Kind</th><th>Result</th></tr></thead><tbody>{sel.agenda.map((a: any, i: number) => <tr key={i}><td>{i + 1}</td><td className="wr">{a.item}{a.mgt14 ? <small>MGT-14 to file</small> : null}</td><td>{AKIND[a.kind]}</td>
           <td>{sel.status === 'planned' && a.kind !== 'noting' ? <select className="in" aria-label={'result ' + (i + 1)} value={x.results?.[i] ?? 'passed'} onChange={e => setX({ ...x, results: { ...x.results, [i]: e.target.value } })}>{Object.entries(RES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select> : a.result ? RES[a.result] : ''}</td></tr>)}</tbody></table></div>
-        {sel.status === 'planned' && <><h2>Attendance</h2>{['agm', 'egm'].includes(sel.kind)
+        {sel.status === 'planned' && <><h2 data-sn="4">Attendance</h2>{['agm', 'egm'].includes(sel.kind)
           ? <div className="fg"><label className="fld"><span>Members Present</span><input className="in" autoFocus value={x.members_present} onChange={e => setX({ ...x, members_present: e.target.value })} /></label></div>
           : <div className="fg">{inOffice(sel.date).map(z => <label key={z.id} className="fld"><span>{z.name}</span><select className="in" value={x.present.includes(z.id) ? 'y' : 'n'} onChange={e => setX({ ...x, present: e.target.value === 'y' ? [...x.present, z.id] : x.present.filter((p: string) => p !== z.id) })}><option value="y">Present</option><option value="n">Leave of absence</option></select></label>)}</div>}
           <div className="fg"><label className="fld"><span>Chairperson</span><input className="in" value={x.chair} list="cs-dirs" onChange={e => setX({ ...x, chair: e.target.value })} /></label>
             <label className="fld wide"><span>Reason (to cancel)</span><input className="in" value={x.reason} onChange={e => setX({ ...x, reason: e.target.value })} /></label></div>
           <datalist id="cs-dirs">{(dirs ?? []).map(z => <option key={z.id} value={z.name} />)}</datalist></>}
-        {sel.status === 'held' && <><h2>Minutes</h2>{sel.attendance?.length ? <p className="note">Present: {sel.attendance.filter((a: any) => a.present).map((a: any) => a.name).join(', ')}. Chair: {sel.chair}.</p> : <p className="note">{sel.members_present} members present. Chair: {sel.chair}.</p>}
+        {sel.status === 'held' && <><h2 data-sn="5">Minutes</h2>{sel.attendance?.length ? <p className="note">Present: {sel.attendance.filter((a: any) => a.present).map((a: any) => a.name).join(', ')}. Chair: {sel.chair}.</p> : <p className="note">{sel.members_present} members present. Chair: {sel.chair}.</p>}
           {sel.minutes_signed_on ? <p className="note" style={{ whiteSpace: 'pre-wrap' }}>{sel.minutes}</p>
             : <div className="fg"><label className="fld wide"><span>Minutes</span><textarea className="in" rows={6} autoFocus value={x.minutes} onChange={e => setX({ ...x, minutes: e.target.value })} /></label>
               <label className="fld"><span>Signed On</span><DateInput className="in" value={x.signed_on} onChange={e => setX({ ...x, signed_on: e.target.value })} /></label></div>}
@@ -84,7 +84,7 @@ function Meetings({ go, toast }: Ctx) {
           <button className="btn" onClick={() => window.print()}>Print</button><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
           {sel.status === 'planned' && <button className="btn p" onClick={() => run(() => send('POST', `/api/cs/meetings/${sel.id}/held`, { present: x.present, chair: x.chair, members_present: x.members_present, results: Object.fromEntries(Object.entries(x.results).filter(([, v]) => v)) }), r => `Held: ${r.present} present, quorum ${r.quorum}`)}>Mark Held</button>}
           {sel.status === 'held' && !sel.minutes_signed_on && <button className="btn p" onClick={() => run(() => send('POST', `/api/cs/meetings/${sel.id}/sign`, { minutes: x.minutes, signed_on: x.signed_on }), r => r.late ? `Signed ${r.days} days after the meeting (over 30)` : 'Minutes signed')}>Sign Minutes</button>}</div></div></div>}
-      {f && <div className="col view"><div className="cd"><h2>New Meeting</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="6">New Meeting</h2><div className="fg">
         <label className="fld"><span>Kind</span><select className="in" autoFocus value={f.kind} onChange={e => setF({ ...f, kind: e.target.value, agenda: ['agm', 'egm'].includes(e.target.value) ? f.agenda.map((a: any) => a.kind === 'board' ? { ...a, kind: 'ordinary' } : a) : f.agenda })}>{Object.entries(KIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
         <label className="fld"><span>Time</span><input className="in" value={f.time} onChange={e => setF({ ...f, time: e.target.value })} /></label>
@@ -93,7 +93,7 @@ function Meetings({ go, toast }: Ctx) {
         <label className="fld"><span>Notice Sent On</span><DateInput className="in" value={f.notice_on} onChange={e => setF({ ...f, notice_on: e.target.value })} /></label>
         <label className="fld"><span>Shorter Notice Agreed</span><select className="in" value={f.short_notice ? 'y' : 'n'} onChange={e => setF({ ...f, short_notice: e.target.value === 'y' })}><option value="n">No</option><option value="y">Yes</option></select></label></div>
         <p className="note">{['agm', 'egm'].includes(f.kind) ? 'General meetings need 21 clear days\' notice (the day of notice and the meeting day are not counted).' : 'Board and committee meetings need seven days\' notice.'}</p>
-        <h2>Agenda</h2><div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th>Kind</th><th>Files MGT-14</th><th>Appoints Auditor</th></tr></thead><tbody>{f.agenda.map((a: any, i: number) => <tr key={i}>
+        <h2 data-sn="7">Agenda</h2><div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th>Kind</th><th>Files MGT-14</th><th>Appoints Auditor</th></tr></thead><tbody>{f.agenda.map((a: any, i: number) => <tr key={i}>
           <td><input className="in" aria-label={'item ' + (i + 1)} value={a.item} onChange={e => A(i, 'item', e.target.value)} /></td>
           <td><select className="in" aria-label={'kind ' + (i + 1)} value={a.kind} onChange={e => A(i, 'kind', e.target.value)}>{Object.entries(AKIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></td>
           <td><select className="in" aria-label={'mgt14 ' + (i + 1)} value={a.kind === 'special' || a.mgt14 ? 'y' : 'n'} disabled={a.kind === 'special'} onChange={e => A(i, 'mgt14', e.target.value === 'y')}><option value="n">No</option><option value="y">Yes</option></select></td>
@@ -101,7 +101,7 @@ function Meetings({ go, toast }: Ctx) {
         <Err msg={msg} />
         <div className="foot"><button className="btn" onClick={() => setF({ ...f, agenda: [...f.agenda, { item: '', kind: ['agm', 'egm'].includes(f.kind) ? 'ordinary' : 'board' }] })}>Add Item</button><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button>
           <button className="btn p" onClick={() => run(() => send('POST', '/api/cs/meetings', f), r => `${r.number} planned${r.flags.length ? ': ' + r.flags.join('; ') : ''}`)}>Save Meeting</button></div></div></div>}
-      {d && <div className="col view"><div className="cd"><h2>{d.id ? d.name : 'New Director'}</h2><div className="fg">
+      {d && <div className="col view"><div className="cd"><h2 data-sn="8">{d.id ? d.name : 'New Director'}</h2><div className="fg">
         <label className="fld"><span>Name</span><input className="in" autoFocus value={d.name} onChange={e => setD({ ...d, name: e.target.value })} /></label>
         <label className="fld"><span>Role</span><select className="in" value={d.role} onChange={e => setD({ ...d, role: e.target.value })}>{Object.entries(ROLE).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>DIN</span><input className="in" value={d.din} placeholder="8 digits" onChange={e => setD({ ...d, din: e.target.value })} /></label>
@@ -138,12 +138,12 @@ function Registers({ go, toast }: Ctx) {
       <div className="tools rp-bar"><select className="in" aria-label="Register" value={kind} onChange={e => { setKind(e.target.value); setF(null); }}>{Object.entries(REG).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
         <button className="btn" onClick={exp} disabled={!r}>Export</button><button className="btn" onClick={() => window.print()}>Print</button><button className="btn p" onClick={() => { setMsg(''); setF(blank()); }}>New Entry</button></div></div>
     <Tabs t="REG1" go={go} />
-    <div className="ent"><div className="col view"><div className="cd"><h2>{r?.title ?? REG[kind]}</h2>
+    <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">{r?.title ?? REG[kind]}</h2>
       {r && <p className="note">{kind === 'members' ? `${r.totals.holders} members holding ${r.totals.shares} shares.` : kind === 'charges' ? `${r.totals.open} charges open, ₹${amt(r.totals.amount)} secured.` : `${r.totals.entries} entries.`}</p>}
       <div className="tw"><table className="rp"><thead><tr><th>Entry</th>{cols.map(c => <th key={c[0]} className={c[2] ? 'num' : ''}>{c[0]}</th>)}<th>Ended</th></tr></thead>
         <tbody>{r?.rows?.length ? r.rows.map((x: any) => <tr key={x.id} className="click" onClick={() => { setMsg(''); setF({ ...x, ended_on: x.ended_on ?? '', note: x.note ?? '' }); }}><td>{ddmmyyyy(x.entry_on)}</td>{cols.map(c => <td key={c[0]} className={c[2] ? 'num' : 'wr'}>{c[1](x)}</td>)}<td>{x.ended_on ? ddmmyyyy(x.ended_on) : ''}</td></tr>)
           : <tr><td colSpan={cols.length + 2} className="empty">{r ? 'Nothing entered in this register.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? f.party : 'New Entry'}</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="2">{f.id ? f.party : 'New Entry'}</h2><div className="fg">
         <label className="fld"><span>{kind === 'members' ? 'Member' : kind === 'charges' ? 'Charge Holder' : 'Party'}</span><input className="in" autoFocus value={f.party} onChange={e => setF({ ...f, party: e.target.value })} /></label>
         <label className="fld"><span>{kind === 'charges' ? 'Created On' : 'Entry Date'}</span><DateInput className="in" value={f.entry_on} onChange={e => setF({ ...f, entry_on: e.target.value })} /></label>
         {kind === 'loans' && <label className="fld"><span>Kind</span><select className="in" value={f.data.kind} onChange={e => setF({ ...f, data: { ...f.data, kind: e.target.value } })}>{['loan', 'guarantee', 'security', 'investment'].map(k => <option key={k} value={k}>{k[0].toUpperCase() + k.slice(1)}</option>)}</select></label>}
@@ -172,7 +172,7 @@ function Filings({ go, toast }: Ctx) {
       <tbody>{cal?.items?.length ? cal.items.map((i: any) => <tr key={i.key} className="click" onClick={() => { setMsg(''); setSel(i); setX({ filed_on: i.filed?.filed_on ?? today(), srn: i.filed?.srn ?? '', fee: i.filed?.fee ?? '', note: i.filed?.note ?? '' }); }}>
         <td className="mono">{i.form}</td><td className="wr">{i.what}<small>{i.basis}</small></td><td>{ddmmyyyy(i.due_on)}</td><td>{i.filed ? <>{ddmmyyyy(i.filed.filed_on)}<small className="mono">{i.filed.srn ?? ''}</small></> : ''}</td><td><Pill s={i.state} /></td></tr>)
         : <tr><td colSpan={5} className="empty">{cal ? 'Nothing due for this year.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.form} · {sel.what}</h2><p className="note">Due {ddmmyyyy(sel.due_on)}. {sel.basis}.</p>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.form} · {sel.what}</h2><p className="note">Due {ddmmyyyy(sel.due_on)}. {sel.basis}.</p>
         {sel.form === 'AGM' ? <p className="note">Mark the AGM held in Meetings and Minutes; it shows here as done.</p> : <div className="fg">
           <label className="fld"><span>Filed On</span><DateInput className="in" autoFocus value={x.filed_on} onChange={e => setX({ ...x, filed_on: e.target.value })} /></label>
           <label className="fld"><span>SRN</span><input className="in" value={x.srn} onChange={e => setX({ ...x, srn: e.target.value })} /></label>

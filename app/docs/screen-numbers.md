@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-247 screens, 87 tabs, 515 boxes, forms and pop-ups.
+251 screens, 87 tabs, 629 boxes, forms and pop-ups.
 
 
 ## Home
@@ -134,13 +134,13 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `JB01-T2` | Tab | Closed |  | jobcosting.tsx:23 |
 | `JB01-T3` | Tab | All |  | jobcosting.tsx:23 |
 | `FA01` | Screen | **Asset Register** (Fixed Assets) | menu or Ctrl K |  |
-| `FA01-1` | Form or pop-up | New Asset | when opened | assets.tsx:48 |
-| `FA01-2` | Form or pop-up | ‹code›· ‹name› | when opened | assets.tsx:69 |
+| `FA01-1` | Form or pop-up | New Asset | when opened | assets.tsx:50 |
+| `FA01-2` | Form or pop-up | ‹code›· ‹name› | when opened | assets.tsx:71 |
 | `FAC1` | Screen | **Asset Classes** (Fixed Assets) | menu or Ctrl K |  |
-| `FAC1-1` | Form or pop-up | ‹name› / New Class | when opened | assets.tsx:108 |
+| `FAC1-1` | Form or pop-up | ‹name› / New Class | when opened | assets.tsx:110 |
 | `DEP1` | Screen | **Depreciation Run** (Fixed Assets) | menu or Ctrl K |  |
-| `DEP1-1` | Box | This period | always | assets.tsx:130 |
-| `DEP1-2` | Box | Runs | always | assets.tsx:138 |
+| `DEP1-1` | Box | This period | always | assets.tsx:132 |
+| `DEP1-2` | Box | Runs | always | assets.tsx:140 |
 | `FAS1` | Screen | **Fixed Asset Schedule** (Fixed Assets) | menu or Ctrl K |  |
 | `ITB1` | Screen | **Income-tax Depreciation** (Fixed Assets) | menu or Ctrl K |  |
 | `MC01` | Screen | **Close the Month** (Period) | menu or Ctrl K |  |
@@ -286,8 +286,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `LG01-1` | Form or pop-up | New LC or Guarantee | when opened | treasury.tsx:137 |
 | `LG01-2` | Form or pop-up | LC / Guarantee ‹number› | when opened | treasury.tsx:148 |
 | `FD01` | Screen | **FDs and Investments** (Treasury) | menu or Ctrl K |  |
-| `FD01-1` | Form or pop-up | New Investment | when opened | treasury.tsx:176 |
-| `FD01-2` | Form or pop-up | ‹name› | when opened | treasury.tsx:187 |
+| `FD01-1` | Form or pop-up | New Investment | when opened | treasury.tsx:177 |
+| `FD01-2` | Form or pop-up | ‹name› | when opened | treasury.tsx:189 |
 | `STC1` | Screen | **Standard Costing** (Costing and MIS) | menu or Ctrl K |  |
 | `STC1-1` | Box | Production Against Standard | always | costing.tsx:46 |
 | `STC1-2` | Box | Standard Costs | always | costing.tsx:51 |
@@ -299,7 +299,13 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MIS1-1` | Form or pop-up | Management Information: … | when opened | costing.tsx:120 |
 | `MIS1-2` | Form or pop-up | Management Commentary | when opened | costing.tsx:143 |
 | `MIS1-3` | Box | Saved Packs | only sometimes | costing.tsx:147 |
-| `CPX1` | Screen | **Capex Projects** (Capex) | not built yet |  |
+| `CPX1` | Screen | **Capex Projects** (Capex) | menu or Ctrl K |  |
+| `CPX1-1` | Form or pop-up | ‹number›· ‹name› | when opened | capex.tsx:31 |
+| `CPX1-2` | Form or pop-up | Spend | when opened | capex.tsx:34 |
+| `CPX1-3` | Box | Capitalised | only sometimes | capex.tsx:37 |
+| `CPX1-4` | Form or pop-up | Capitalise | when opened | capex.tsx:38 |
+| `CPX1-5` | Form or pop-up | Edit … / New Project | when opened | capex.tsx:55 |
+| `CPX1-6` | Form or pop-up | Budget by Head | when opened | capex.tsx:62 |
 | `RCM1` | Screen | **Risks and Controls** (Internal Audit) | menu or Ctrl K |  |
 | `RCM1-1` | Form or pop-up | ‹code›· ‹process› | when opened | internalaudit.tsx:49 |
 | `RCM1-2` | Form or pop-up | Record a Test | when opened | internalaudit.tsx:51 |
@@ -313,11 +319,27 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `AUQ1-1` | Form or pop-up | New Query | when opened | internalaudit.tsx:141 |
 | `AUQ1-2` | Form or pop-up | ‹number›· ‹area› | when opened | internalaudit.tsx:151 |
 | `AUQ1-3` | Box | Answer | only sometimes | internalaudit.tsx:153 |
-| `MTG1` | Screen | **Meetings and Minutes** (Secretarial) | not built yet |  |
-| `REG1` | Screen | **Statutory Registers** (Secretarial) | not built yet |  |
-| `MCA1` | Screen | **MCA Filings** (Secretarial) | not built yet |  |
-| `DOC1` | Screen | **Document Vault** (Documents) | not built yet |  |
-| `DOC2` | Screen | **Document Approvals** (Documents) | not built yet |  |
+| `MTG1` | Screen | **Meetings and Minutes** (Secretarial) | menu or Ctrl K |  |
+| `MTG1-1` | Box | Directors and Key Managerial Personnel | always | secretarial.tsx:59 |
+| `MTG1-2` | Box | Checks for FY | always | secretarial.tsx:63 |
+| `MTG1-3` | Form or pop-up | ‹number›· … | when opened | secretarial.tsx:65 |
+| `MTG1-4` | Form or pop-up | Attendance | when opened | secretarial.tsx:69 |
+| `MTG1-5` | Form or pop-up | Minutes | when opened | secretarial.tsx:75 |
+| `MTG1-6` | Form or pop-up | New Meeting | when opened | secretarial.tsx:87 |
+| `MTG1-7` | Form or pop-up | Agenda | when opened | secretarial.tsx:96 |
+| `MTG1-8` | Form or pop-up | ‹name› / New Director | when opened | secretarial.tsx:104 |
+| `REG1` | Screen | **Statutory Registers** (Secretarial) | menu or Ctrl K |  |
+| `REG1-1` | Box | … | always | secretarial.tsx:141 |
+| `REG1-2` | Form or pop-up | ‹party› / New Entry | when opened | secretarial.tsx:146 |
+| `MCA1` | Screen | **MCA Filings** (Secretarial) | menu or Ctrl K |  |
+| `MCA1-1` | Form or pop-up | ‹form›· ‹what› | when opened | secretarial.tsx:175 |
+| `DOC1` | Screen | **Document Vault** (Documents) | menu or Ctrl K |  |
+| `DOC1-1` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:58 |
+| `DOC1-2` | Box | Approvals | only sometimes | documents.tsx:63 |
+| `DOC1-3` | Form or pop-up | Edit … / New Document | when opened | documents.tsx:85 |
+| `DOC1-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
+| `DOC2` | Screen | **Document Approvals** (Documents) | menu or Ctrl K |  |
+| `DOC2-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 
 ## Sales
 
@@ -348,11 +370,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `DC01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `DC01-7` | Box | ‹title›s | always | orders.tsx:189 |
 | `SI01` | Screen | **Sales Invoice** (Documents) | menu or Ctrl K |  |
-| `SI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:83 |
-| `SI01-2` | Box | Items | always | invoice.tsx:102 |
-| `SI01-3` | Box | Narration | always | invoice.tsx:138 |
-| `SI01-4` | Box | Totals | always | invoice.tsx:141 |
-| `SI01-5` | Box | Recent ‹title›s | always | invoice.tsx:148 |
+| `SI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:84 |
+| `SI01-2` | Box | Items | always | invoice.tsx:103 |
+| `SI01-3` | Box | Narration | always | invoice.tsx:139 |
+| `SI01-4` | Box | Totals | always | invoice.tsx:142 |
+| `SI01-5` | Box | Recent ‹title›s | always | invoice.tsx:149 |
 | `SI01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `AIV1` | Screen | **Invoice by Typing or Voice** (Documents) | menu or Ctrl K |  |
 | `AIV1-1` | Box | AI is not available yet | always | ai.tsx:36 |
@@ -374,10 +396,17 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RIN1-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `RIN1-7` | Box | ‹title›s | always | orders.tsx:189 |
 | `IP01` | Screen | **Invoice Print** (Documents) | menu or Ctrl K |  |
+| `IP01-1` | Box | Email Invoice ‹number› | always | invoice.tsx:197 |
 | `OV01` | Screen | **Order / Challan View** (Documents) | menu or Ctrl K |  |
 | `OV01-1` | Box | Made from this document | only sometimes | orders.tsx:238 |
 | `CU01` | Screen | **Customers** (Masters) | menu or Ctrl K |  |
 | `CU01-1` | Form or pop-up | Edit ledger / New ledger | when opened | ledgers.tsx:67 |
+| `PT01` | Screen | **Invoice Templates** (Masters) | menu or Ctrl K |  |
+| `PT01-1` | Form or pop-up | New Template | when opened | printtemplates.tsx:63 |
+| `PT01-2` | Form or pop-up | Show on the Invoice | when opened | printtemplates.tsx:76 |
+| `PT01-3` | Form or pop-up | Pictures | when opened | printtemplates.tsx:78 |
+| `PT01-4` | Form or pop-up | Customers Using This Template | when opened | printtemplates.tsx:83 |
+| `PT01-5` | Form or pop-up | Preview· … /· sample invoice | when opened | printtemplates.tsx:90 |
 | `PRT1` | Screen | **Customer Portal** (Masters) | menu or Ctrl K |  |
 | `PRT1-1` | Form or pop-up | New Link | when opened | portal.tsx:70 |
 | `PRT2` | Screen | **Payments Reported** (Masters) | menu or Ctrl K |  |
@@ -396,6 +425,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SC01` | Screen | **Schemes** (Masters) | menu or Ctrl K |  |
 | `SC01-1` | Box | Schemes | always | prices.tsx:101 |
 | `SC01-2` | Box | New Scheme | always | prices.tsx:108 |
+| `SC01-3` | Box | Claims | always | dealers.tsx:170 |
+| `SC01-4` | Box | Progress | always | dealers.tsx:174 |
+| `SC01-5` | Box | Schemes | only sometimes | dealers.tsx:179 |
+| `SC01-6` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:182 |
+| `SC01-7` | Form or pop-up | New Scheme | when opened | dealers.tsx:192 |
 | `POS1` | Screen | **Counter Billing** (POS) | menu or Ctrl K |  |
 | `POS1-1` | Box | Open a Shift on ‹name› | always | pos.tsx:53 |
 | `POS2` | Screen | **Shifts and Day-end** (POS) | menu or Ctrl K |  |
@@ -429,31 +463,57 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `TS01` | Screen | **Timesheets** (Projects) | menu or Ctrl K |  |
 | `TS01-1` | Box | Log time | always | timesheets.tsx:29 |
 | `TS01-2` | Box | This week· ‹total› hours | always | timesheets.tsx:38 |
-| `DLR1` | Screen | **Dealers** (Dealers) | not built yet |  |
-| `DLO1` | Screen | **Dealer Orders** (Dealers) | not built yet |  |
-| `SEC1` | Screen | **Secondary Sales** (Dealers) | not built yet |  |
-| `SCL1` | Screen | **Scheme Claims** (Dealers) | not built yet |  |
-| `FV01` | Screen | **Field Visits** (Dealers) | not built yet |  |
-| `AMC1` | Screen | **AMC Contracts** (Service) | not built yet |  |
-| `WAR1` | Screen | **Warranty** (Service) | not built yet |  |
-| `TKT1` | Screen | **Service Tickets** (Service) | not built yet |  |
-| `CPA1` | Screen | **Complaints and CAPA** (Service) | not built yet |  |
+| `DLR1` | Screen | **Dealers** (Dealers) | menu or Ctrl K |  |
+| `DLR1-1` | Form or pop-up | ‹name› | when opened | dealers.tsx:58 |
+| `DLR1-2` | Form or pop-up | Stock at the Dealer | when opened | dealers.tsx:61 |
+| `DLR1-3` | Form or pop-up | Stock Count | when opened | dealers.tsx:65 |
+| `DLR1-4` | Form or pop-up | Edit … / New Dealer | when opened | dealers.tsx:79 |
+| `DLO1` | Screen | **Dealer Orders** (Dealers) | menu or Ctrl K |  |
+| `DLO1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:108 |
+| `DLO1-2` | Form or pop-up | New Dealer Order | when opened | dealers.tsx:121 |
+| `SEC1` | Screen | **Secondary Sales** (Dealers) | menu or Ctrl K |  |
+| `SEC1-1` | Form or pop-up | Record Secondary Sale | when opened | dealers.tsx:146 |
+| `SCL1` | Screen | **Scheme Claims** (Dealers) | menu or Ctrl K |  |
+| `SCL1-3` | Box | Claims | always | dealers.tsx:170 |
+| `SCL1-4` | Box | Progress | always | dealers.tsx:174 |
+| `SCL1-5` | Box | Schemes | only sometimes | dealers.tsx:179 |
+| `SCL1-6` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:182 |
+| `SCL1-7` | Form or pop-up | New Scheme | when opened | dealers.tsx:192 |
+| `FV01` | Screen | **Field Visits** (Dealers) | menu or Ctrl K |  |
+| `FV01-1` | Box | Beat Plan· … | always | dealers.tsx:222 |
+| `FV01-2` | Box | Last 7 Days | always | dealers.tsx:227 |
+| `FV01-3` | Form or pop-up | Check In | when opened | dealers.tsx:231 |
+| `FV01-4` | Form or pop-up | Check Out· ‹dealer› | when opened | dealers.tsx:235 |
+| `AMC1` | Screen | **AMC Contracts** (Service) | menu or Ctrl K |  |
+| `AMC1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:55 |
+| `AMC1-2` | Form or pop-up | New Contract | when opened | service.tsx:67 |
+| `AMC1-3` | Form or pop-up | Equipment Covered | when opened | service.tsx:77 |
+| `WAR1` | Screen | **Warranty** (Service) | menu or Ctrl K |  |
+| `WAR1-1` | Form or pop-up | ‹item›· ‹serial no› | when opened | service.tsx:104 |
+| `WAR1-2` | Form or pop-up | Add Warranty by Hand | when opened | service.tsx:110 |
+| `TKT1` | Screen | **Service Tickets** (Service) | menu or Ctrl K |  |
+| `TKT1-1` | Box | Engineers, Last 90 Days | only sometimes | service.tsx:140 |
+| `TKT1-2` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:143 |
+| `TKT1-3` | Form or pop-up | New Ticket | when opened | service.tsx:168 |
+| `CPA1` | Screen | **Complaints and CAPA** (Service) | menu or Ctrl K |  |
+| `CPA1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:202 |
+| `CPA1-2` | Form or pop-up | New Complaint | when opened | service.tsx:216 |
 | `SB01` | Screen | **Shipping Bills and LUT** (Exports) | menu or Ctrl K |  |
-| `SB01-1` | Box | Letters of Undertaking | only sometimes | exim.tsx:57 |
-| `SB01-2` | Form or pop-up | Letter of Undertaking | when opened | exim.tsx:59 |
-| `SB01-3` | Form or pop-up | ‹number› | when opened | exim.tsx:65 |
-| `SB01-4` | Form or pop-up | Packing List | when opened | exim.tsx:73 |
-| `SB01-5` | Box | Packing List | always | exim.tsx:85 |
+| `SB01-1` | Box | Letters of Undertaking | only sometimes | exim.tsx:58 |
+| `SB01-2` | Form or pop-up | Letter of Undertaking | when opened | exim.tsx:60 |
+| `SB01-3` | Form or pop-up | ‹number› | when opened | exim.tsx:66 |
+| `SB01-4` | Form or pop-up | Packing List | when opened | exim.tsx:74 |
+| `SB01-5` | Box | Packing List | always | exim.tsx:86 |
 | `ICN1` | Screen | **Export Incentives** (Exports) | menu or Ctrl K |  |
-| `ICN1-1` | Form or pop-up | ‹sb no› | when opened | exim.tsx:112 |
+| `ICN1-1` | Form or pop-up | ‹sb no› | when opened | exim.tsx:113 |
 | `BRC1` | Screen | **Foreign Payments** (Exports) | menu or Ctrl K |  |
-| `BRC1-1` | Form or pop-up | ‹sb no› | when opened | exim.tsx:150 |
-| `BRC1-2` | Form or pop-up | ‹be no› | when opened | exim.tsx:160 |
+| `BRC1-1` | Form or pop-up | ‹sb no› | when opened | exim.tsx:151 |
+| `BRC1-2` | Form or pop-up | ‹be no› | when opened | exim.tsx:161 |
 | `ADV1` | Screen | **Advance and EPCG Licences** (Exports) | menu or Ctrl K |  |
-| `ADV1-1` | Form or pop-up | New Licence | when opened | exim.tsx:192 |
-| `ADV1-2` | Form or pop-up | ‹number› | when opened | exim.tsx:202 |
-| `ADV1-3` | Box | Exports Against It | only sometimes | exim.tsx:204 |
-| `ADV1-4` | Box | Duty-Free Imports | only sometimes | exim.tsx:205 |
+| `ADV1-1` | Form or pop-up | New Licence | when opened | exim.tsx:193 |
+| `ADV1-2` | Form or pop-up | ‹number› | when opened | exim.tsx:203 |
+| `ADV1-3` | Box | Exports Against It | only sometimes | exim.tsx:205 |
+| `ADV1-4` | Box | Duty-Free Imports | only sometimes | exim.tsx:206 |
 | `MG01` | Screen | **Margin Guard** (Checks) | menu or Ctrl K |  |
 | `MG01-T1` | Tab | All |  | marginguard.tsx:26 |
 | `MG01-T2` | Tab | Below Cost |  | marginguard.tsx:26 |
@@ -480,11 +540,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `GR02-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `GR02-7` | Box | ‹title›s | always | orders.tsx:189 |
 | `PI01` | Screen | **Purchase Bill** (Documents) | menu or Ctrl K |  |
-| `PI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:83 |
-| `PI01-2` | Box | Items | always | invoice.tsx:102 |
-| `PI01-3` | Box | Narration | always | invoice.tsx:138 |
-| `PI01-4` | Box | Totals | always | invoice.tsx:141 |
-| `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:148 |
+| `PI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:84 |
+| `PI01-2` | Box | Items | always | invoice.tsx:103 |
+| `PI01-3` | Box | Narration | always | invoice.tsx:139 |
+| `PI01-4` | Box | Totals | always | invoice.tsx:142 |
+| `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:149 |
 | `PI01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `PR01` | Screen | **Purchase Return** (Documents) | menu or Ctrl K |  |
 | `ROU1` | Screen | **Rejection Out** (Documents) | menu or Ctrl K |  |
@@ -543,7 +603,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `IT01-1` | Form or pop-up | Edit item / New item | when opened | items.tsx:78 |
 | `GD01` | Screen | **Godowns** (Stock) | menu or Ctrl K |  |
 | `ST01` | Screen | **Stock Summary** (Stock) | menu or Ctrl K |  |
-| `ST01-1` | Box | Opening Stock | always | invoice.tsx:259 |
+| `ST01-1` | Box | Opening Stock | always | invoice.tsx:314 |
 | `KT01` | Screen | **Kits** (Stock) | menu or Ctrl K |  |
 | `KT01-1` | Form or pop-up | ‹name› / New kit | when opened | kits.tsx:33 |
 | `IVM1` | Screen | **Stock-only Mode** (Stock) | menu or Ctrl K |  |
@@ -585,13 +645,38 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `GK01` | Screen | **Gate Kiosk** (Gate) | menu or Ctrl K |  |
 | `GK01-1` | Box | Check In / New Gate Entry | always | visitors.tsx:31 |
 | `GK01-2` | Form or pop-up | Check Out | when opened | visitors.tsx:78 |
-| `PUT1` | Screen | **Put-away** (Warehouse) | not built yet |  |
-| `PCK1` | Screen | **Pick Lists** (Warehouse) | not built yet |  |
-| `PKD1` | Screen | **Pack and Dispatch** (Warehouse) | not built yet |  |
-| `TRN1` | Screen | **Transporters and Freight Rates** (Logistics) | not built yet |  |
-| `FRT1` | Screen | **Freight Bills** (Logistics) | not built yet |  |
-| `DSP1` | Screen | **Dispatch Planning** (Logistics) | not built yet |  |
-| `POD1` | Screen | **Proof of Delivery** (Logistics) | not built yet |  |
+| `PUT1` | Screen | **Put-away** (Warehouse) | menu or Ctrl K |  |
+| `PUT1-1` | Box | Items | always | warehouse.tsx:44 |
+| `PUT1-2` | Box | Bins | always | warehouse.tsx:48 |
+| `PUT1-3` | Form or pop-up | ‹item› | when opened | warehouse.tsx:51 |
+| `PUT1-4` | Form or pop-up | Put Away | when opened | warehouse.tsx:52 |
+| `PUT1-5` | Form or pop-up | Move Between Bins | when opened | warehouse.tsx:55 |
+| `PUT1-6` | Form or pop-up | Take Off a Bin | when opened | warehouse.tsx:59 |
+| `PUT1-7` | Form or pop-up | New Bins | when opened | warehouse.tsx:65 |
+| `PCK1` | Screen | **Pick Lists** (Warehouse) | menu or Ctrl K |  |
+| `PCK1-1` | Form or pop-up | New Pick List | when opened | warehouse.tsx:92 |
+| `PCK1-2` | Form or pop-up | ‹number›· ‹doc› | when opened | warehouse.tsx:97 |
+| `PKD1` | Screen | **Pack and Dispatch** (Warehouse) | menu or Ctrl K |  |
+| `PKD1-1` | Form or pop-up | Packing List ‹number›· ‹doc› | when opened | warehouse.tsx:126 |
+| `PKD1-2` | Form or pop-up | Still to Pack | when opened | warehouse.tsx:130 |
+| `PKD1-3` | Form or pop-up | Scan / Dispatch | when opened | warehouse.tsx:132 |
+| `PKD1-4` | Form or pop-up | Close Package | when opened | warehouse.tsx:135 |
+| `TRN1` | Screen | **Transporters and Freight Rates** (Logistics) | menu or Ctrl K |  |
+| `TRN1-1` | Box | Transporters | always | logistics.tsx:43 |
+| `TRN1-2` | Box | Freight Rates | always | logistics.tsx:47 |
+| `TRN1-3` | Form or pop-up | ‹name› / New Transporter | when opened | logistics.tsx:51 |
+| `TRN1-4` | Form or pop-up | New Freight Rate | when opened | logistics.tsx:60 |
+| `TRN1-5` | Form or pop-up | Item Weights | when opened | logistics.tsx:72 |
+| `FRT1` | Screen | **Freight Bills** (Logistics) | menu or Ctrl K |  |
+| `FRT1-1` | Form or pop-up | Check a Freight Bill | when opened | logistics.tsx:171 |
+| `FRT1-2` | Form or pop-up | Trips on the Bill | when opened | logistics.tsx:176 |
+| `FRT1-3` | Form or pop-up | ‹transporter›· ‹bill no› | when opened | logistics.tsx:180 |
+| `DSP1` | Screen | **Dispatch Planning** (Logistics) | menu or Ctrl K |  |
+| `DSP1-1` | Box | Not Yet Sent | always | logistics.tsx:102 |
+| `DSP1-2` | Box | Trips | always | logistics.tsx:106 |
+| `DSP1-3` | Form or pop-up | ‹number›· ‹route› | when opened | logistics.tsx:110 |
+| `POD1` | Screen | **Proof of Delivery** (Logistics) | menu or Ctrl K |  |
+| `POD1-1` | Form or pop-up | ‹doc›· ‹party› | when opened | logistics.tsx:141 |
 
 ## Production
 
@@ -642,8 +727,20 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SPR1` | Screen | **Spares and Downtime** (Maintenance) | menu or Ctrl K |  |
 | `SPR1-1` | Box | Causes of Breakdown | only sometimes | maintenance.tsx:175 |
 | `SPR1-2` | Box | Spares Used | only sometimes | maintenance.tsx:177 |
-| `SFE1` | Screen | **Floor Entry** (Shop Floor) | not built yet |  |
-| `OEE1` | Screen | **Machine Efficiency (OEE)** (Shop Floor) | not built yet |  |
+| `SFE1` | Screen | **Floor Entry** (Shop Floor) | menu or Ctrl K |  |
+| `SFE1-1` | Box | Shift Entry | always | shopfloor.tsx:47 |
+| `SFE1-2` | Box | Stoppages | always | shopfloor.tsx:58 |
+| `SFE1-3` | Box | Rejections | always | shopfloor.tsx:62 |
+| `SFE1-4` | Box | Entries to | always | shopfloor.tsx:67 |
+| `SFE1-5` | Form or pop-up | ‹number›· ‹machine› ‹machine name› | when opened | shopfloor.tsx:72 |
+| `SFE1-6` | Form or pop-up | Ideal Rates | when opened | shopfloor.tsx:86 |
+| `SFE1-7` | Box | Stoppage Losses | only sometimes | shopfloor.tsx:115 |
+| `SFE1-8` | Box | Rejection Reasons | only sometimes | shopfloor.tsx:116 |
+| `SFE1-9` | Box | Breakdowns Logged in Maintenance | only sometimes | shopfloor.tsx:117 |
+| `OEE1` | Screen | **Machine Efficiency (OEE)** (Shop Floor) | menu or Ctrl K |  |
+| `OEE1-7` | Box | Stoppage Losses | only sometimes | shopfloor.tsx:115 |
+| `OEE1-8` | Box | Rejection Reasons | only sometimes | shopfloor.tsx:116 |
+| `OEE1-9` | Box | Breakdowns Logged in Maintenance | only sometimes | shopfloor.tsx:117 |
 
 ## HRMS
 
@@ -753,10 +850,13 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RB01` | Screen | **Report Builder** (Custom) | menu or Ctrl K |  |
 | `RB01-1` | Box | Saved Reports | always | reportbuilder.tsx:32 |
 | `RB01-2` | Box | 1 row / … rows (first 5,000: add a filter for the rest) | only sometimes | reportbuilder.tsx:56 |
+| `CAR1` | Screen | **CA Review Checklist** (Review) | menu or Ctrl K |  |
+| `CAR1-1` | Form or pop-up | ‹title› | when opened | careview.tsx:56 |
+| `CAR1-2` | Form or pop-up | Add Check | when opened | careview.tsx:75 |
 | `AR01` | Screen | **Receivables Ageing** (Outstanding) | menu or Ctrl K |  |
 | `AP01` | Screen | **Payables Ageing** (Outstanding) | menu or Ctrl K |  |
 | `RM01` | Screen | **Payment Reminders** (Outstanding) | menu or Ctrl K |  |
-| `RM01-1` | Form or pop-up | ‹levelName› to ‹name› | when opened | reminders.tsx:36 |
+| `RM01-1` | Form or pop-up | ‹levelName› to ‹name› | when opened | reminders.tsx:41 |
 | `CD01` | Screen | **Collections** (Outstanding) | menu or Ctrl K |  |
 | `CD01-1` | Form or pop-up | Promise from ‹name› | when opened | collections.tsx:32 |
 | `CD01-2` | Box | Customers | always | collections.tsx:38 |
@@ -783,6 +883,13 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `DS01-1` | Box | Certificate | always | dsc.tsx:30 |
 | `DS01-2` | Box | Check a PDF | always | dsc.tsx:38 |
 | `DS01-3` | Box | Signed PDFs | always | dsc.tsx:41 |
+| `ML01` | Screen | **Email Settings** (Setup) | menu or Ctrl K |  |
+| `ML01-4` | Box | Mail Server … | always | mail.tsx:37 |
+| `ML01-5` | Box | Automatic Sending | always | mail.tsx:49 |
+| `ML01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
+| `ML01-7` | Box | Send a Test | always | mail.tsx:62 |
+| `ML01-8` | Box | WhatsApp | always | mail.tsx:65 |
+| `ML02` | Screen | **Sent Mail** (Setup) | menu or Ctrl K |  |
 | `AIS1` | Screen | **AI Helpers** (Setup) | menu or Ctrl K |  |
 | `AIS1-1` | Box | AI is not available yet | always | ai.tsx:36 |
 | `AIS1-2` | Box | Drafts | always | ai.tsx:44 |
@@ -813,6 +920,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CO01-1` | Box | GST states (‹length›) | only sometimes | settings.tsx:43 |
 | `CO01-2` | Box | GST rates (‹length›) | only sometimes | settings.tsx:44 |
 | `CO01-3` | Box | Units, UQC (‹length›) | only sometimes | settings.tsx:45 |
+| `CO01-4` | Box | Mail Server … | always | mail.tsx:37 |
+| `CO01-5` | Box | Automatic Sending | always | mail.tsx:49 |
+| `CO01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
+| `CO01-7` | Box | Send a Test | always | mail.tsx:62 |
+| `CO01-8` | Box | WhatsApp | always | mail.tsx:65 |
 | `API1` | Screen | **API and Webhooks** (Setup) | menu or Ctrl K |  |
 | `API1-1` | Form or pop-up | ‹label› | when opened | integrations.tsx:21 |
 | `API1-2` | Box | API Keys | always | integrations.tsx:25 |
@@ -822,17 +934,29 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RF01-1` | Box | GST states (‹length›) | only sometimes | settings.tsx:43 |
 | `RF01-2` | Box | GST rates (‹length›) | only sometimes | settings.tsx:44 |
 | `RF01-3` | Box | Units, UQC (‹length›) | only sometimes | settings.tsx:45 |
+| `RF01-4` | Box | Mail Server … | always | mail.tsx:37 |
+| `RF01-5` | Box | Automatic Sending | always | mail.tsx:49 |
+| `RF01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
+| `RF01-7` | Box | Send a Test | always | mail.tsx:62 |
+| `RF01-8` | Box | WhatsApp | always | mail.tsx:65 |
 | `US01` | Screen | **Users and Roles** (Setup) | menu or Ctrl K |  |
 | `US01-1` | Box | GST states (‹length›) | only sometimes | settings.tsx:43 |
 | `US01-2` | Box | GST rates (‹length›) | only sometimes | settings.tsx:44 |
 | `US01-3` | Box | Units, UQC (‹length›) | only sometimes | settings.tsx:45 |
+| `US01-4` | Box | Mail Server … | always | mail.tsx:37 |
+| `US01-5` | Box | Automatic Sending | always | mail.tsx:49 |
+| `US01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
+| `US01-7` | Box | Send a Test | always | mail.tsx:62 |
+| `US01-8` | Box | WhatsApp | always | mail.tsx:65 |
 | `US02` | Screen | **Company Users** (Setup) | menu or Ctrl K |  |
 | `US02-1` | Form or pop-up | Waiting to Accept | when opened | practice.tsx:52 |
 | `US02-2` | Box | Give Access | always | practice.tsx:54 |
 | `AQ01` | Screen | **Approvals** (Setup) | menu or Ctrl K |  |
 | `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:39 |
+| `AQ01-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `AQR1` | Screen | **Approval Rules** (Setup) | menu or Ctrl K |  |
 | `AQR1-1` | Form or pop-up | Change Rule / New Rule | when opened | approvals.tsx:51 |
+| `AQR1-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `FLD1` | Screen | **Custom Fields** (Setup) | menu or Ctrl K |  |
 | `FLD1-1` | Form or pop-up | Change Field / New Field | when opened | customfields.tsx:35 |
 | `FLD2` | Screen | **Find by Field** (Setup) | menu or Ctrl K |  |
@@ -860,23 +984,6 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CA01` | Screen | **My Clients** (Practice) | menu or Ctrl K |  |
 | `CA01-1` | Box | Invitations | only sometimes | practice.tsx:18 |
 
-## Home
-
-| No. | Kind | Name | Shows | Source |
-|---|---|---|---|---|
-| `BP01` | Screen | **Build Progress** | menu or Ctrl K |  |
-| `BP01-1` | Box | Working on now: ‹task› | always | progress.tsx:29 |
-| `BP01-2` | Box | Progress by module | always | progress.tsx:91 |
-| `BP01-3` | Box | Feature progress grid | always | progress.tsx:96 |
-| `BP01-4` | Box | Details behind the numbers | always | progress.tsx:116 |
-| `BP01-5` | Box | Stages | always | progress.tsx:118 |
-| `BP01-6` | Box | Screen designs | always | progress.tsx:125 |
-| `BP01-7` | Box | Stage 0: Foundation checklist | always | progress.tsx:133 |
-| `BP01-8` | Box | Database (live) | always | progress.tsx:136 |
-| `BP01-9` | Box | Automated tests | always | progress.tsx:144 |
-| `BP01-10` | Box | Build log | always | progress.tsx:150 |
-| `BP01-11` | Box | Code written | always | progress.tsx:152 |
-
 ## Outside the menus
 
 | No. | Kind | Name | Shows | Source |
@@ -901,6 +1008,12 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SQT1` | Screen | **Supplier's Quote Page (RFQ link)** (Portals) | Open a supplier quote link from RFQ1 |  |
 | `SQT1-1` | Box | Terms | only sometimes | sourcing.tsx:192 |
 | `SQT1-2` | Box | Your Rates (before GST) | always | sourcing.tsx:193 |
+| `DPT1` | Screen | **Dealer Portal (dealer's page)** (Portals) | Open a dealer's own page link from DLR1 |  |
+| `DPT1-1` | Box | Your Account | always | dealers.tsx:258 |
+| `DPT1-2` | Box | Place an Order (rates before GST) | always | dealers.tsx:259 |
+| `DPT1-3` | Box | Your Schemes | only sometimes | dealers.tsx:264 |
+| `DPT1-4` | Form or pop-up | Report Your Sales | when opened | dealers.tsx:267 |
+| `DPT1-5` | Box | Your Recent Orders | always | dealers.tsx:271 |
 
 ## Every screen
 

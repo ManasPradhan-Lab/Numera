@@ -34,7 +34,7 @@ function Settings({ toast }: Ctx) {
   return <>
     <div className="ph"><div><h1>Email Settings</h1><p>Invoices and payment reminders are sent from your own email account through its mail server (SMTP). Nothing is paid to Numera for this. For Gmail, Outlook and Zoho, make an "app password" in the account's security settings and use it here.</p></div></div>
     <div className="ent"><div className="col view">
-      <div className="cd"><h2>Mail Server {s.set ? <span className="pill ok">Set up</span> : <span className="pill warn">Not set up</span>}</h2>
+      <div className="cd"><h2 data-sn="4">Mail Server {s.set ? <span className="pill ok">Set up</span> : <span className="pill warn">Not set up</span>}</h2>
         <div className="fg"><label className="fld"><span>Quick fill</span><select className="in" value="" onChange={e => preset(e.target.value)}><option value="">Choose your email service…</option>{PRESETS.map(p => <option key={p[0]}>{p[0]}</option>)}</select></label>
           <label className="fld"><span>Server *</span><input className="in" value={f.host} onChange={e => set('host', e.target.value)} placeholder="smtp.gmail.com" /></label>
           <label className="fld"><span>Port *</span><input className="in num" inputMode="numeric" value={f.port} onChange={e => set('port', e.target.value)} /></label>
@@ -46,23 +46,23 @@ function Settings({ toast }: Ctx) {
           <label className="fld"><span>Replies go to</span><input className="in" value={f.reply_to} onChange={e => set('reply_to', e.target.value)} /></label></div>
         <div className="fg"><label className="chkl"><input type="checkbox" checked={f.attach_pdf} onChange={e => set('attach_pdf', e.target.checked)} />Attach the invoice PDF</label>
           <label className="chkl"><input type="checkbox" checked={f.bcc_self} onChange={e => set('bcc_self', e.target.checked)} />Send me a copy of every email</label></div>
-      <h2>Automatic Sending</h2>
+      <h2 data-sn="5">Automatic Sending</h2>
         <div className="fg one"><label className="chkl"><input type="checkbox" checked={f.auto_invoice} onChange={e => set('auto_invoice', e.target.checked)} />Email each new sales invoice to the customer as soon as it is saved (only invoices made after this is turned on; customers with an email on their ledger)</label>
           <label className="chkl"><input type="checkbox" checked={f.auto_reminder} onChange={e => set('auto_reminder', e.target.checked)} />Email payment reminders every day to customers with overdue bills whose follow-up date has come (level rises from friendly to final, as on Payment Reminders RM01)</label></div>
         <div className="fg"><label className="fld"><span>Remind again after (days)</span><input className="in num" inputMode="numeric" value={f.reminder_every} onChange={e => set('reminder_every', e.target.value)} /></label>
           <label className="fld"><span>Send reminders after (hour, IST)</span><select className="in" value={f.reminder_hour} onChange={e => set('reminder_hour', +e.target.value)}>{Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, '0')}:00</option>)}</select></label></div>
         <p className="note cd-pad">Automatic sends use the rights of the person who turns them on. A send that fails is tried again after 5 minutes, 30 minutes and 2 hours; all of them are on Sent Mail (ML02).</p>
-      <h2>Invoice Email Wording</h2>
+      <h2 data-sn="6">Invoice Email Wording</h2>
         <div className="fg one"><label className="fld"><span>Subject</span><input className="in" maxLength={250} value={f.invoice_subject} onChange={e => set('invoice_subject', e.target.value)} placeholder={s.default_subject} /></label>
           <label className="fld"><span>Message</span><textarea className="in" rows={9} maxLength={5000} value={f.invoice_body} onChange={e => set('invoice_body', e.target.value)} placeholder={s.default_body} /></label></div>
         <p className="note cd-pad ph-list">Leave blank for the standard wording. Words in braces are filled in: {Object.entries(s.placeholders).map(([k, v]) => <span key={k}><code>{'{' + k + '}'}</code> {String(v).toLowerCase()}; </span>)}</p>
       {msg && <ul className="errs"><li>{msg}</li></ul>}
       <div className="foot"><span className="r"></span>{s.set && <button className="btn" onClick={remove}>Remove Server</button>}<button className="btn p" disabled={busy} onClick={save}>Save Settings</button></div></div>
     </div>
-    <div className="col"><div className="cd"><h2>Send a Test</h2><div className="fg one"><label className="fld"><span>Send to</span><input className="in" value={testTo} onChange={e => setTestTo(e.target.value)} placeholder={s.from_email || 'you@example.com'} /></label></div>
+    <div className="col"><div className="cd"><h2 data-sn="7">Send a Test</h2><div className="fg one"><label className="fld"><span>Send to</span><input className="in" value={testTo} onChange={e => setTestTo(e.target.value)} placeholder={s.from_email || 'you@example.com'} /></label></div>
       <div className="foot"><span className="r"></span><button className="btn" disabled={!s.set || busy} onClick={test}>Send Test Email</button></div>
       {!s.set && <p className="note cd-pad">Save the settings first.</p>}</div>
-      <div className="cd"><h2>WhatsApp</h2><p className="note cd-pad">Invoices and reminders go on WhatsApp through a share link: WhatsApp opens with the message ready and you press send. Automatic WhatsApp needs the paid WhatsApp Business API, which is not set up.</p></div></div></div>
+      <div className="cd"><h2 data-sn="8">WhatsApp</h2><p className="note cd-pad">Invoices and reminders go on WhatsApp through a share link: WhatsApp opens with the message ready and you press send. Automatic WhatsApp needs the paid WhatsApp Business API, which is not set up.</p></div></div></div>
   </>;
 }
 

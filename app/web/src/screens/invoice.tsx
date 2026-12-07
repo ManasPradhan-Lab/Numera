@@ -194,7 +194,7 @@ function MailPanel({ v, toast }: { v: any; toast: (m: string) => void }) {
   if (!on) return null;
   const close = () => { setOn(false); setF(null); setMsg(''); };
   const go = async () => { setBusy(true); setMsg(''); try { await send('POST', `/api/mail/invoice/${v.id}`, f); toast(`Invoice ${v.number} emailed to ${f.to}`); reload(); close(); } catch (e: any) { setMsg(e.message); reload(); } finally { setBusy(false); } };
-  return <div className="cd no-print mail-panel"><h2>Email Invoice {v.number}</h2>
+  return <div className="cd no-print mail-panel"><h2 data-sn="1">Email Invoice {v.number}</h2>
     {p && !p.configured ? <><p className="note cd-pad">The mail server is not set up yet. The owner sets it once in Settings › Setup › Email Settings (ML01); until then use Email App.</p><div className="foot esc"><span className="r"></span><button className="btn" onClick={close}>Close</button></div></>
     : !f ? <p className="note cd-pad">Loading…</p> : <>
       <div className="fg"><label className="fld"><span>To</span><input className="in" value={f.to} onChange={e => setF({ ...f, to: e.target.value })} placeholder="customer@example.com" autoFocus /></label>

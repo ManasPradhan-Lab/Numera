@@ -52,7 +52,7 @@ function Contracts({ go, toast }: Ctx) {
         <td>{ddmmyyyy(k.from_date)} to {ddmmyyyy(k.to_date)}</td><td className="num">{amt(k.value)}<small>billed {amt(k.billed)}</small></td><td>{BILL[k.billing]}{k.to_bill ? <small className="neg-t">{k.to_bill} to bill</small> : null}</td>
         <td>{k.visits_done} of {k.visits}{k.visits_behind ? <small className="neg-t">behind plan</small> : k.next_visit ? <small>next {ddmmyyyy(k.next_visit)}</small> : null}</td><td><Pill s={k.state} /></td></tr>)
         : <tr><td colSpan={7} className="empty">{list ? 'No contracts yet. Start one with New Contract.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · {sel.customer}</h2>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.number} · {sel.customer}</h2>
         <p className="note">{KIND[sel.kind]}, {ddmmyyyy(sel.from_date)} to {ddmmyyyy(sel.to_date)}{sel.response_hours ? `, response within ${sel.response_hours} hours` : ''}{sel.renewed_from ? `, renewal of ${sel.renewed_from}` : ''}. Calls so far {sel.calls}, spares used ₹{amt(sel.spares_cost)}.</p>
         <div className="tw"><table className="rp"><thead><tr><th>Bill Period</th><th className="num">Amount</th><th>Invoice</th></tr></thead><tbody>{sel.periods.map((p: any) => <tr key={p.from}><td>{ddmmyyyy(p.from)} to {ddmmyyyy(p.to)}</td><td className="num">{amt(p.amount)}</td><td className="mono">{p.bill?.number ?? ''}</td></tr>)}</tbody></table></div>
         {sel.visit_plan.length ? <p className="note">Visit plan: {sel.visit_plan.map((d: string, i: number) => `${ddmmyyyy(d)}${i < sel.visits_done ? ' (done)' : ''}`).join(', ')}</p> : null}
@@ -64,7 +64,7 @@ function Contracts({ go, toast }: Ctx) {
           <button className="btn" onClick={() => run(() => send('POST', `/api/service/contracts/${sel.id}/renew`, { value: x.value }), r => `Renewed as ${r.number}`)}>Renew</button></>}
           <button className="btn" onClick={() => go('TKT1')}>Calls</button><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
           {sel.status !== 'cancelled' && <button className="btn p" onClick={() => run(() => send('POST', `/api/service/contracts/${sel.id}/bill`, { date: x.date }), r => `Invoice ${r.number} for ${r.periods} period(s)`)}>Bill Due Periods</button>}</div></div></div>}
-      {f && <div className="col view"><div className="cd"><h2>New Contract</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="2">New Contract</h2><div className="fg">
         <label className="fld"><span>Customer</span><select className="in" autoFocus value={f.customer_id} onChange={e => set('customer_id', e.target.value)}><option value="">Choose…</option>{cus.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label className="fld"><span>Kind</span><select className="in" value={f.kind} onChange={e => set('kind', e.target.value)}>{Object.entries(KIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>From</span><DateInput className="in" value={f.from_date} onChange={e => setF({ ...f, from_date: e.target.value, to_date: plusMonths(e.target.value, 12) })} /></label>
@@ -74,7 +74,7 @@ function Contracts({ go, toast }: Ctx) {
         <label className="fld"><span>Service Item for Bills</span><select className="in" value={f.item_id} onChange={e => set('item_id', e.target.value)}><option value="">Choose…</option>{items.filter(i => i.is_service).map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
         <label className="fld"><span>Visits a Year</span><input className="in" value={f.visits} onChange={e => set('visits', e.target.value)} /></label>
         <label className="fld"><span>Response Within (Hours)</span><input className="in" value={f.response_hours} placeholder="By priority if blank" onChange={e => set('response_hours', e.target.value)} /></label></div>
-        <h2>Equipment Covered</h2><p className="note">Leave empty to cover all of the customer's equipment.</p>
+        <h2 data-sn="3">Equipment Covered</h2><p className="note">Leave empty to cover all of the customer's equipment.</p>
         <div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th>Serial No.</th><th>Location</th></tr></thead><tbody>{f.covers.map((l: any, i: number) => <tr key={i}>
           <td><select className="in" aria-label="item" value={l.item_id} onChange={e => set('covers', f.covers.map((x: any, j: number) => j === i ? { ...x, item_id: e.target.value } : x))}><option value="">Choose…</option>{items.filter(x => !x.is_service).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></td>
           <td><input className="in" aria-label="serial" value={l.serial_no} onChange={e => set('covers', f.covers.map((x: any, j: number) => j === i ? { ...x, serial_no: e.target.value } : x))} /></td>
@@ -101,13 +101,13 @@ function Warranty({ go, toast }: Ctx) {
       <tbody>{list?.length ? list.map(w => <tr key={w.id} className="click" onClick={() => { setMsg(''); setF(null); setWhy(''); setSel(w); }}><td>{w.item}</td><td className="mono">{w.serial_no}</td><td>{w.customer ?? ''}</td><td>{ddmmyyyy(w.sold_on)}<small>{w.invoice ?? 'by hand'}</small></td>
         <td>{ddmmyyyy(w.ends_on)}<small>{w.months} months</small></td><td className="num">{w.claims}{w.cost ? <small>₹{amt(w.cost)}</small> : null}</td><td><Pill s={w.state} /></td></tr>)
         : <tr><td colSpan={7} className="empty">{list ? 'No warranties registered. Use Register from Sales.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.item} · {sel.serial_no}</h2><p className="note">{sel.customer ?? 'No customer'}; sold {ddmmyyyy(sel.sold_on)}{sel.invoice ? ` on ${sel.invoice}` : ''}; warranty {sel.months} months till {ddmmyyyy(sel.ends_on)}. {sel.claims} claims, parts ₹{amt(sel.cost)}.</p>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.item} · {sel.serial_no}</h2><p className="note">{sel.customer ?? 'No customer'}; sold {ddmmyyyy(sel.sold_on)}{sel.invoice ? ` on ${sel.invoice}` : ''}; warranty {sel.months} months till {ddmmyyyy(sel.ends_on)}. {sel.claims} claims, parts ₹{amt(sel.cost)}.</p>
         {sel.note && <p className="note" style={{ whiteSpace: 'pre-wrap' }}>{sel.note}</p>}
         {sel.status === 'active' && <div className="fg"><label className="fld wide"><span>Reason (to void)</span><input className="in" autoFocus value={why} onChange={e => setWhy(e.target.value)} /></label></div>}
         <Err msg={msg} />
         <div className="foot">{sel.status === 'active' && <button className="btn" onClick={() => run(() => send('POST', `/api/service/warranties/${sel.id}/void`, { reason: why }), () => 'Warranty void')}>Void Warranty</button>}<span className="r"></span>
           <button className="btn" onClick={() => setSel(null)}>Close</button><button className="btn p" onClick={() => go('TKT1')}>Service Calls</button></div></div></div>}
-      {f && <div className="col view"><div className="cd"><h2>Add Warranty by Hand</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="2">Add Warranty by Hand</h2><div className="fg">
         <label className="fld"><span>Item</span><select className="in" autoFocus value={f.item_id} onChange={e => { const it = items.find(i => i.id === e.target.value); setF({ ...f, item_id: e.target.value, months: it?.warranty_months ?? f.months }); }}><option value="">Choose…</option>{items.filter(i => !i.is_service).map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
         <label className="fld"><span>Serial No.</span><input className="in" value={f.serial_no} onChange={e => setF({ ...f, serial_no: e.target.value })} /></label>
         <label className="fld"><span>Customer</span><select className="in" value={f.customer_id} onChange={e => setF({ ...f, customer_id: e.target.value })}><option value="">Choose…</option>{cus.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
@@ -137,10 +137,10 @@ function Tickets({ go, toast }: Ctx) {
         <td>{t.item ?? ''}{t.serial_no ? <small className="mono">{t.serial_no}</small> : null}</td><td className="wr">{t.problem}<small>{TKIND[t.kind]}{t.priority !== 'normal' ? ` · ${t.priority}` : ''}</small></td><td><Pill s={t.cover} />{t.contract ? <small>{t.contract}</small> : null}</td>
         <td>{t.engineer ?? ''}</td><td className={t.late ? 'neg-t' : ''}>{stampTxt(t.due_at)}</td><td><Pill s={t.status} />{t.invoice ? <small>{t.invoice}</small> : null}</td></tr>)
         : <tr><td colSpan={8} className="empty">{list ? 'No service calls yet. Log one with New Ticket.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
-      {an && an.engineers.length ? <div className="cd"><h2>Engineers, Last 90 Days</h2><div className="tw"><table className="rp"><thead><tr><th>Engineer</th><th className="num">Calls</th><th className="num">Resolved</th><th className="num">Avg Hours</th><th className="num">In Time</th><th className="num">Rating</th></tr></thead>
+      {an && an.engineers.length ? <div className="cd"><h2 data-sn="1">Engineers, Last 90 Days</h2><div className="tw"><table className="rp"><thead><tr><th>Engineer</th><th className="num">Calls</th><th className="num">Resolved</th><th className="num">Avg Hours</th><th className="num">In Time</th><th className="num">Rating</th></tr></thead>
         <tbody>{an.engineers.map((e: any) => <tr key={e.engineer}><td>{e.engineer}</td><td className="num">{e.calls}</td><td className="num">{e.resolved}</td><td className="num">{e.avg_hours ?? ''}</td><td className="num">{e.in_time_pct == null ? '' : e.in_time_pct + '%'}</td><td className="num">{e.rating ?? ''}</td></tr>)}</tbody></table></div>
         {an.repeats.length ? <p className="note">Repeat calls: {an.repeats.map((r: any) => `${r.item} ${r.serial_no} (${r.calls} calls: ${r.tickets.join(', ')})`).join('; ')}</p> : null}</div> : null}</div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · {sel.customer}</h2>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="2">{sel.number} · {sel.customer}</h2>
         <p className="note">{TKIND[sel.kind]}{sel.item ? ` on ${sel.item}` : ''}{sel.serial_no ? ` ${sel.serial_no}` : ''}. Logged {stampTxt(sel.opened_at)}, response due {stampTxt(sel.due_at)}{sel.contact ? `. Contact ${sel.contact}` : ''}.</p>
         <p style={{ whiteSpace: 'pre-wrap' }}>{sel.problem}</p><p><Pill s={sel.cover} /> <Pill s={sel.status} /></p>
         {sel.spares.length ? <div className="tw"><table className="rp"><thead><tr><th>Spare</th><th className="num">Qty</th><th className="num">{sel.cover === 'chargeable' ? 'Rate' : 'Cost'}</th><th>Entry</th></tr></thead>
@@ -165,7 +165,7 @@ function Tickets({ go, toast }: Ctx) {
           <span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
           {['open', 'assigned'].includes(sel.status) && <button className="btn p" onClick={() => run(() => send('POST', `/api/service/tickets/${sel.id}/resolve`, { engineer: x.engineer, finding: x.finding, action: x.action, resolved_at: x.resolved_at }), () => `${sel.number} resolved`, true)}>Resolve</button>}
           {sel.status === 'resolved' && <button className="btn p" onClick={() => run(() => send('POST', `/api/service/tickets/${sel.id}/close`, { signed_by: x.signed_by, rating: x.rating, feedback: x.feedback, charge: x.charge, item_id: x.item_id }), r => r.invoice ? `Closed and billed on ${r.invoice}` : `${sel.number} closed`)}>Sign Off and Close</button>}</div></div></div>}
-      {f && <div className="col view"><div className="cd"><h2>New Ticket</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="3">New Ticket</h2><div className="fg">
         <label className="fld"><span>Customer</span><select className="in" autoFocus value={f.customer_id} onChange={e => look({ ...f, customer_id: e.target.value })}><option value="">Choose…</option>{cus.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label className="fld"><span>Kind</span><select className="in" value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}>{Object.entries(TKIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>Equipment</span><select className="in" value={f.item_id} onChange={e => look({ ...f, item_id: e.target.value })}><option value="">Choose…</option>{items.filter(i => !i.is_service).map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
@@ -199,7 +199,7 @@ function Complaints({ go, toast }: Ctx) {
         <td className="mono">{p.number}<small>{ddmmyyyy(p.received_on)}</small></td><td>{p.customer}{p.item ? <small>{p.item}{p.batch_or_serial ? ` ${p.batch_or_serial}` : ''}</small> : null}</td><td className="wr">{p.description}<small>{p.category}</small></td>
         <td>{p.severity}</td><td>{p.owner ?? ''}</td><td className={p.overdue ? 'neg-t' : ''}>{p.target_on ? ddmmyyyy(p.target_on) : ''}</td><td><Pill s={p.status} />{p.status === 'closed' ? <small>{p.age} days</small> : null}</td></tr>)
         : <tr><td colSpan={7} className="empty">{list ? 'No complaints logged.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · {sel.customer}</h2><p style={{ whiteSpace: 'pre-wrap' }}>{sel.description}</p>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.number} · {sel.customer}</h2><p style={{ whiteSpace: 'pre-wrap' }}>{sel.description}</p>
         <div className="fg"><label className="fld wide"><span>Containment (Done Straight Away)</span><input className="in" autoFocus value={sel.containment ?? ''} disabled={sel.status === 'closed'} onChange={e => S('containment', e.target.value)} /></label>
           {sel.why.map((w: string, i: number) => <label key={i} className="fld wide"><span>Why {i + 1}</span><input className="in" value={w} disabled={sel.status === 'closed'} onChange={e => S('why', sel.why.map((y: string, j: number) => j === i ? e.target.value : y))} /></label>)}
           <label className="fld wide"><span>Root Cause</span><input className="in" value={sel.root_cause ?? ''} disabled={sel.status === 'closed'} onChange={e => S('root_cause', e.target.value)} /></label>
@@ -213,7 +213,7 @@ function Complaints({ go, toast }: Ctx) {
         <div className="foot">{sel.status !== 'closed' && <button className="btn" onClick={() => run(() => send('POST', `/api/service/complaints/${sel.id}/close`, { effective: sel.effective, closure_note: sel.closure_note }), `${sel.number} closed`)}>Close Complaint</button>}
           <span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
           {sel.status !== 'closed' && <button className="btn p" onClick={() => run(() => send('PUT', `/api/service/complaints/${sel.id}`, sel), 'Investigation saved')}>Save</button>}</div></div></div>}
-      {f && <div className="col view"><div className="cd"><h2>New Complaint</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="2">New Complaint</h2><div className="fg">
         <label className="fld"><span>Customer</span><select className="in" autoFocus value={f.customer_id} onChange={e => setF({ ...f, customer_id: e.target.value })}><option value="">Choose…</option>{cus.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label className="fld"><span>Received On</span><DateInput className="in" value={f.received_on} onChange={e => setF({ ...f, received_on: e.target.value })} /></label>
         <label className="fld"><span>Item</span><select className="in" value={f.item_id} onChange={e => setF({ ...f, item_id: e.target.value })}><option value="">Choose…</option>{items.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>

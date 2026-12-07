@@ -53,7 +53,7 @@ export function CaReview({ toast, go }: Ctx) {
         <td className="wr">{x.comment ?? ''}</td></tr>)
         : <tr><td colSpan={6} className="empty">{r ? 'No checks here.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
 
-      {open && <div className="col view"><div className="cd"><h2>{open.title}</h2>
+      {open && <div className="col view"><div className="cd"><h2 data-sn="1">{open.title}</h2>
         <dl className="kv"><dt>Area</dt><dd>{open.area}</dd><dt>Status</dt><dd><span className={'pill ' + ST[open.status][1]}>{ST[open.status][0]}</span></dd>
           {open.reviewer && <><dt>Reviewed By</dt><dd>{open.reviewer}, {when(open.reviewed_at)}</dd></>}</dl>
         <div className="cd-pad"><h3>What to Check</h3><p>{open.steps}</p><h3>Expected Result</h3><p>{open.expected}</p>
@@ -72,7 +72,7 @@ export function CaReview({ toast, go }: Ctx) {
             <td><span className={'pill ' + ST[e.status][1]}>{ST[e.status][0]}</span></td><td className="wr">{e.comment ?? ''}</td></tr>)}</tbody></table></div></>}
       </div></div>}
 
-      {add && <div className="col view"><div className="cd"><h2>Add Check</h2><div className="fg">
+      {add && <div className="col view"><div className="cd"><h2 data-sn="2">Add Check</h2><div className="fg">
         <label className="fld"><span>Area</span><select className="in" value={add.area} onChange={e => setAdd({ ...add, area: e.target.value })}>{AREAS.map(a => <option key={a}>{a}</option>)}</select></label>
         <label className="fld"><span>Screen Code</span><input className="in" placeholder="TB01" value={add.screen} onChange={e => setAdd({ ...add, screen: e.target.value.toUpperCase() })} /></label>
         <label className="fld"><span>Check</span><input className="in" value={add.title} onChange={e => setAdd({ ...add, title: e.target.value })} /></label></div>

@@ -60,7 +60,7 @@ export function PrintTemplates({ toast }: Ctx) {
         <td>{t.name}{t.is_default && <> <span className="pill info">Default</span></>}</td><td>{t.layout.paper.toUpperCase()}</td><td>{t.layout.accent}</td><td>{t.parties.length ? t.parties.map((p: any) => p.name).join(', ') : <span className="muted">—</span>}</td><td>{t.updated}</td></tr>)}
       {data && !data.templates.length && <tr><td colSpan={5} className="empty">No template yet: invoices print in the standard layout. Press New Template to design one.</td></tr>}</tbody></table></div></div>
     {f && <div className="pt-grid">
-      <div className="cd"><h2>{f.id ? f.name || 'Template' : 'New Template'}</h2>
+      <div className="cd"><h2 data-sn="1">{f.id ? f.name || 'Template' : 'New Template'}</h2>
         <div className="fg"><label className="fld"><span>Name *</span><input className="in" maxLength={60} value={f.name} onChange={e => setF({ ...f, name: e.target.value })} autoFocus /></label>
           <label className="fld"><span>Paper</span><select className="in" value={L.paper} onChange={e => set('paper', e.target.value)}>{opts([['a4', 'A4'], ['a5', 'A5'], ['letter', 'Letter']])}</select></label>
           <label className="fld"><span>Font</span><select className="in" value={L.font} onChange={e => set('font', e.target.value)}>{opts([['sans', 'Plain (sans serif)'], ['serif', 'Classic (serif)']])}</select></label>
@@ -73,21 +73,21 @@ export function PrintTemplates({ toast }: Ctx) {
           <label className="fld"><span>Footer</span><input className="in" maxLength={240} value={L.footer} onChange={e => set('footer', e.target.value)} placeholder="Thank you for your business" /></label></div>
         <div className="fg"><label className="fld"><span>Signatory name</span><input className="in" maxLength={80} value={L.signatory} onChange={e => set('signatory', e.target.value)} /></label>
           <label className="fld"><span>Designation</span><input className="in" maxLength={60} value={L.designation} onChange={e => set('designation', e.target.value)} placeholder="Partner" /></label></div>
-        <h2>Show on the Invoice</h2>
+        <h2 data-sn="2">Show on the Invoice</h2>
         <div className="pt-shows">{(Object.keys(SHOW) as ShowKey[]).map(k => <label key={k} className="chkl"><input type="checkbox" checked={L.show[k]} onChange={() => tog(k)} />{SHOW[k]}</label>)}</div>
-        <h2>Pictures</h2>
+        <h2 data-sn="3">Pictures</h2>
         {!f.id ? <p className="note cd-pad">Save the template first, then add the logo and the signature picture (PNG or JPEG, up to 300 KB).</p> : (['logo', 'signature'] as const).map(w =>
           <div key={w} className="pt-img">{(w === 'logo' ? f.has_logo : f.has_signature) ? <img src={`/api/print-templates/${f.id}/${w}?v=${ver}`} alt={w} /> : <span className="muted">No {w}</span>}
             <label className="fld"><span>{w === 'logo' ? 'Logo' : 'Signature picture'}</span><input className="in" type="file" accept="image/png,image/jpeg" onChange={e => upload(w, e.target.files?.[0])} /></label>
             {(w === 'logo' ? f.has_logo : f.has_signature) && <button className="btn" onClick={() => drop(w)}>Remove</button>}</div>)}
-        <h2>Customers Using This Template</h2>
+        <h2 data-sn="4">Customers Using This Template</h2>
         <div className="fg one"><label className="fld"><span>Add a customer (others get the default)</span><input className="in" list="pt-cust" value={pick} onChange={e => setPick(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); addParty(pick); } }} onBlur={() => pick && addParty(pick)} placeholder="Type a customer name" /></label>
           <datalist id="pt-cust">{customers.map(c => <option key={c.id} value={c.name} />)}</datalist>
           {f.parties.length > 0 && <div className="rp-bar">{f.parties.map(p => <button key={p.id} className="btn" title="Remove" onClick={() => setF({ ...f, parties: f.parties.filter(x => x.id !== p.id) })}>{p.name} ×</button>)}</div>}
           <label className="chkl"><input type="checkbox" checked={f.is_default} onChange={e => setF({ ...f, is_default: e.target.checked })} />Default template for all other customers</label></div>
         {msg && <ul className="errs"><li>{msg}</li></ul>}
         <div className="foot esc"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button>{f.id && <button className="btn" onClick={del}>Delete</button>}<button className="btn p" onClick={save}>Save Template</button></div></div>
-      <div className="cd"><h2>Preview{real ? ` · ${real.number}` : ' · sample invoice'}</h2><div className={`pt-prev pt-paper pt-p-${L.paper}`}><InvoiceSheet v={v} tpl={tpl} label={L.copies === 'three' ? 'Original for Recipient' : null} /></div></div>
+      <div className="cd"><h2 data-sn="5">Preview{real ? ` · ${real.number}` : ' · sample invoice'}</h2><div className={`pt-prev pt-paper pt-p-${L.paper}`}><InvoiceSheet v={v} tpl={tpl} label={L.copies === 'three' ? 'Original for Recipient' : null} /></div></div>
     </div>}
   </div>;
 }

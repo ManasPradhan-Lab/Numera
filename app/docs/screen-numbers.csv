@@ -111,13 +111,13 @@ JB01-T1,Tab,Accounting,Planning,JB01,Open,,jobcosting.tsx:23
 JB01-T2,Tab,Accounting,Planning,JB01,Closed,,jobcosting.tsx:23
 JB01-T3,Tab,Accounting,Planning,JB01,All,,jobcosting.tsx:23
 FA01,Screen,Accounting,Fixed Assets,FA01,Asset Register,menu or Ctrl K,
-FA01-1,Form or pop-up,Accounting,Fixed Assets,FA01,New Asset,when opened,assets.tsx:48
-FA01-2,Form or pop-up,Accounting,Fixed Assets,FA01,‹code›· ‹name›,when opened,assets.tsx:69
+FA01-1,Form or pop-up,Accounting,Fixed Assets,FA01,New Asset,when opened,assets.tsx:50
+FA01-2,Form or pop-up,Accounting,Fixed Assets,FA01,‹code›· ‹name›,when opened,assets.tsx:71
 FAC1,Screen,Accounting,Fixed Assets,FAC1,Asset Classes,menu or Ctrl K,
-FAC1-1,Form or pop-up,Accounting,Fixed Assets,FAC1,‹name› / New Class,when opened,assets.tsx:108
+FAC1-1,Form or pop-up,Accounting,Fixed Assets,FAC1,‹name› / New Class,when opened,assets.tsx:110
 DEP1,Screen,Accounting,Fixed Assets,DEP1,Depreciation Run,menu or Ctrl K,
-DEP1-1,Box,Accounting,Fixed Assets,DEP1,This period,always,assets.tsx:130
-DEP1-2,Box,Accounting,Fixed Assets,DEP1,Runs,always,assets.tsx:138
+DEP1-1,Box,Accounting,Fixed Assets,DEP1,This period,always,assets.tsx:132
+DEP1-2,Box,Accounting,Fixed Assets,DEP1,Runs,always,assets.tsx:140
 FAS1,Screen,Accounting,Fixed Assets,FAS1,Fixed Asset Schedule,menu or Ctrl K,
 ITB1,Screen,Accounting,Fixed Assets,ITB1,Income-tax Depreciation,menu or Ctrl K,
 MC01,Screen,Accounting,Period,MC01,Close the Month,menu or Ctrl K,
@@ -258,8 +258,8 @@ LG01,Screen,Finance,Treasury,LG01,LCs and Guarantees,menu or Ctrl K,
 LG01-1,Form or pop-up,Finance,Treasury,LG01,New LC or Guarantee,when opened,treasury.tsx:137
 LG01-2,Form or pop-up,Finance,Treasury,LG01,LC / Guarantee ‹number›,when opened,treasury.tsx:148
 FD01,Screen,Finance,Treasury,FD01,FDs and Investments,menu or Ctrl K,
-FD01-1,Form or pop-up,Finance,Treasury,FD01,New Investment,when opened,treasury.tsx:176
-FD01-2,Form or pop-up,Finance,Treasury,FD01,‹name›,when opened,treasury.tsx:187
+FD01-1,Form or pop-up,Finance,Treasury,FD01,New Investment,when opened,treasury.tsx:177
+FD01-2,Form or pop-up,Finance,Treasury,FD01,‹name›,when opened,treasury.tsx:189
 STC1,Screen,Finance,Costing and MIS,STC1,Standard Costing,menu or Ctrl K,
 STC1-1,Box,Finance,Costing and MIS,STC1,Production Against Standard,always,costing.tsx:46
 STC1-2,Box,Finance,Costing and MIS,STC1,Standard Costs,always,costing.tsx:51
@@ -271,7 +271,13 @@ MIS1,Screen,Finance,Costing and MIS,MIS1,Board MIS Pack,menu or Ctrl K,
 MIS1-1,Form or pop-up,Finance,Costing and MIS,MIS1,Management Information: …,when opened,costing.tsx:120
 MIS1-2,Form or pop-up,Finance,Costing and MIS,MIS1,Management Commentary,when opened,costing.tsx:143
 MIS1-3,Box,Finance,Costing and MIS,MIS1,Saved Packs,only sometimes,costing.tsx:147
-CPX1,Screen,Finance,Capex,CPX1,Capex Projects,not built yet,
+CPX1,Screen,Finance,Capex,CPX1,Capex Projects,menu or Ctrl K,
+CPX1-1,Form or pop-up,Finance,Capex,CPX1,‹number›· ‹name›,when opened,capex.tsx:31
+CPX1-2,Form or pop-up,Finance,Capex,CPX1,Spend,when opened,capex.tsx:34
+CPX1-3,Box,Finance,Capex,CPX1,Capitalised,only sometimes,capex.tsx:37
+CPX1-4,Form or pop-up,Finance,Capex,CPX1,Capitalise,when opened,capex.tsx:38
+CPX1-5,Form or pop-up,Finance,Capex,CPX1,Edit … / New Project,when opened,capex.tsx:55
+CPX1-6,Form or pop-up,Finance,Capex,CPX1,Budget by Head,when opened,capex.tsx:62
 RCM1,Screen,Finance,Internal Audit,RCM1,Risks and Controls,menu or Ctrl K,
 RCM1-1,Form or pop-up,Finance,Internal Audit,RCM1,‹code›· ‹process›,when opened,internalaudit.tsx:49
 RCM1-2,Form or pop-up,Finance,Internal Audit,RCM1,Record a Test,when opened,internalaudit.tsx:51
@@ -285,11 +291,27 @@ AUQ1,Screen,Finance,Internal Audit,AUQ1,Audit Queries,menu or Ctrl K,
 AUQ1-1,Form or pop-up,Finance,Internal Audit,AUQ1,New Query,when opened,internalaudit.tsx:141
 AUQ1-2,Form or pop-up,Finance,Internal Audit,AUQ1,‹number›· ‹area›,when opened,internalaudit.tsx:151
 AUQ1-3,Box,Finance,Internal Audit,AUQ1,Answer,only sometimes,internalaudit.tsx:153
-MTG1,Screen,Finance,Secretarial,MTG1,Meetings and Minutes,not built yet,
-REG1,Screen,Finance,Secretarial,REG1,Statutory Registers,not built yet,
-MCA1,Screen,Finance,Secretarial,MCA1,MCA Filings,not built yet,
-DOC1,Screen,Finance,Documents,DOC1,Document Vault,not built yet,
-DOC2,Screen,Finance,Documents,DOC2,Document Approvals,not built yet,
+MTG1,Screen,Finance,Secretarial,MTG1,Meetings and Minutes,menu or Ctrl K,
+MTG1-1,Box,Finance,Secretarial,MTG1,Directors and Key Managerial Personnel,always,secretarial.tsx:59
+MTG1-2,Box,Finance,Secretarial,MTG1,Checks for FY,always,secretarial.tsx:63
+MTG1-3,Form or pop-up,Finance,Secretarial,MTG1,‹number›· …,when opened,secretarial.tsx:65
+MTG1-4,Form or pop-up,Finance,Secretarial,MTG1,Attendance,when opened,secretarial.tsx:69
+MTG1-5,Form or pop-up,Finance,Secretarial,MTG1,Minutes,when opened,secretarial.tsx:75
+MTG1-6,Form or pop-up,Finance,Secretarial,MTG1,New Meeting,when opened,secretarial.tsx:87
+MTG1-7,Form or pop-up,Finance,Secretarial,MTG1,Agenda,when opened,secretarial.tsx:96
+MTG1-8,Form or pop-up,Finance,Secretarial,MTG1,‹name› / New Director,when opened,secretarial.tsx:104
+REG1,Screen,Finance,Secretarial,REG1,Statutory Registers,menu or Ctrl K,
+REG1-1,Box,Finance,Secretarial,REG1,…,always,secretarial.tsx:141
+REG1-2,Form or pop-up,Finance,Secretarial,REG1,‹party› / New Entry,when opened,secretarial.tsx:146
+MCA1,Screen,Finance,Secretarial,MCA1,MCA Filings,menu or Ctrl K,
+MCA1-1,Form or pop-up,Finance,Secretarial,MCA1,‹form›· ‹what›,when opened,secretarial.tsx:175
+DOC1,Screen,Finance,Documents,DOC1,Document Vault,menu or Ctrl K,
+DOC1-1,Form or pop-up,Finance,Documents,DOC1,‹number›· ‹title›,when opened,documents.tsx:58
+DOC1-2,Box,Finance,Documents,DOC1,Approvals,only sometimes,documents.tsx:63
+DOC1-3,Form or pop-up,Finance,Documents,DOC1,Edit … / New Document,when opened,documents.tsx:85
+DOC1-4,Form or pop-up,Finance,Documents,DOC1,‹number›· ‹title›,when opened,documents.tsx:119
+DOC2,Screen,Finance,Documents,DOC2,Document Approvals,menu or Ctrl K,
+DOC2-4,Form or pop-up,Finance,Documents,DOC2,‹number›· ‹title›,when opened,documents.tsx:119
 QT01,Screen,Sales,Documents,QT01,Quotation,menu or Ctrl K,
 QT01-1,Box,Sales,Documents,QT01,Customer / Supplier and Details,always,orders.tsx:148
 QT01-2,Box,Sales,Documents,QT01,Items,always,orders.tsx:159
@@ -315,11 +337,11 @@ DC01-5,Box,Sales,Documents,DC01,Totals,always,orders.tsx:187
 DC01-6,Box,Sales,Documents,DC01,Pending for this party,always,orders.tsx:97
 DC01-7,Box,Sales,Documents,DC01,‹title›s,always,orders.tsx:189
 SI01,Screen,Sales,Documents,SI01,Sales Invoice,menu or Ctrl K,
-SI01-1,Box,Sales,Documents,SI01,Customer / Supplier and Details,always,invoice.tsx:83
-SI01-2,Box,Sales,Documents,SI01,Items,always,invoice.tsx:102
-SI01-3,Box,Sales,Documents,SI01,Narration,always,invoice.tsx:138
-SI01-4,Box,Sales,Documents,SI01,Totals,always,invoice.tsx:141
-SI01-5,Box,Sales,Documents,SI01,Recent ‹title›s,always,invoice.tsx:148
+SI01-1,Box,Sales,Documents,SI01,Customer / Supplier and Details,always,invoice.tsx:84
+SI01-2,Box,Sales,Documents,SI01,Items,always,invoice.tsx:103
+SI01-3,Box,Sales,Documents,SI01,Narration,always,invoice.tsx:139
+SI01-4,Box,Sales,Documents,SI01,Totals,always,invoice.tsx:142
+SI01-5,Box,Sales,Documents,SI01,Recent ‹title›s,always,invoice.tsx:149
 SI01-6,Box,Sales,Documents,SI01,Pending for this party,always,orders.tsx:97
 AIV1,Screen,Sales,Documents,AIV1,Invoice by Typing or Voice,menu or Ctrl K,
 AIV1-1,Box,Sales,Documents,AIV1,AI is not available yet,always,ai.tsx:36
@@ -341,10 +363,17 @@ RIN1-5,Box,Sales,Documents,RIN1,Totals,always,orders.tsx:187
 RIN1-6,Box,Sales,Documents,RIN1,Pending for this party,always,orders.tsx:97
 RIN1-7,Box,Sales,Documents,RIN1,‹title›s,always,orders.tsx:189
 IP01,Screen,Sales,Documents,IP01,Invoice Print,menu or Ctrl K,
+IP01-1,Box,Sales,Documents,IP01,Email Invoice ‹number›,always,invoice.tsx:197
 OV01,Screen,Sales,Documents,OV01,Order / Challan View,menu or Ctrl K,
 OV01-1,Box,Sales,Documents,OV01,Made from this document,only sometimes,orders.tsx:238
 CU01,Screen,Sales,Masters,CU01,Customers,menu or Ctrl K,
 CU01-1,Form or pop-up,Sales,Masters,CU01,Edit ledger / New ledger,when opened,ledgers.tsx:67
+PT01,Screen,Sales,Masters,PT01,Invoice Templates,menu or Ctrl K,
+PT01-1,Form or pop-up,Sales,Masters,PT01,New Template,when opened,printtemplates.tsx:63
+PT01-2,Form or pop-up,Sales,Masters,PT01,Show on the Invoice,when opened,printtemplates.tsx:76
+PT01-3,Form or pop-up,Sales,Masters,PT01,Pictures,when opened,printtemplates.tsx:78
+PT01-4,Form or pop-up,Sales,Masters,PT01,Customers Using This Template,when opened,printtemplates.tsx:83
+PT01-5,Form or pop-up,Sales,Masters,PT01,Preview· … /· sample invoice,when opened,printtemplates.tsx:90
 PRT1,Screen,Sales,Masters,PRT1,Customer Portal,menu or Ctrl K,
 PRT1-1,Form or pop-up,Sales,Masters,PRT1,New Link,when opened,portal.tsx:70
 PRT2,Screen,Sales,Masters,PRT2,Payments Reported,menu or Ctrl K,
@@ -363,6 +392,11 @@ PL02-3,Form or pop-up,Sales,Masters,PL02,Suppliers / Customers on ‹name›,whe
 SC01,Screen,Sales,Masters,SC01,Schemes,menu or Ctrl K,
 SC01-1,Box,Sales,Masters,SC01,Schemes,always,prices.tsx:101
 SC01-2,Box,Sales,Masters,SC01,New Scheme,always,prices.tsx:108
+SC01-3,Box,Sales,Masters,SC01,Claims,always,dealers.tsx:170
+SC01-4,Box,Sales,Masters,SC01,Progress,always,dealers.tsx:174
+SC01-5,Box,Sales,Masters,SC01,Schemes,only sometimes,dealers.tsx:179
+SC01-6,Form or pop-up,Sales,Masters,SC01,‹number›· ‹dealer›,when opened,dealers.tsx:182
+SC01-7,Form or pop-up,Sales,Masters,SC01,New Scheme,when opened,dealers.tsx:192
 POS1,Screen,Sales,POS,POS1,Counter Billing,menu or Ctrl K,
 POS1-1,Box,Sales,POS,POS1,Open a Shift on ‹name›,always,pos.tsx:53
 POS2,Screen,Sales,POS,POS2,Shifts and Day-end,menu or Ctrl K,
@@ -396,31 +430,57 @@ PJ01-3,Form or pop-up,Sales,Projects,PJ01,Time and invoices,when opened,projects
 TS01,Screen,Sales,Projects,TS01,Timesheets,menu or Ctrl K,
 TS01-1,Box,Sales,Projects,TS01,Log time,always,timesheets.tsx:29
 TS01-2,Box,Sales,Projects,TS01,This week· ‹total› hours,always,timesheets.tsx:38
-DLR1,Screen,Sales,Dealers,DLR1,Dealers,not built yet,
-DLO1,Screen,Sales,Dealers,DLO1,Dealer Orders,not built yet,
-SEC1,Screen,Sales,Dealers,SEC1,Secondary Sales,not built yet,
-SCL1,Screen,Sales,Dealers,SCL1,Scheme Claims,not built yet,
-FV01,Screen,Sales,Dealers,FV01,Field Visits,not built yet,
-AMC1,Screen,Sales,Service,AMC1,AMC Contracts,not built yet,
-WAR1,Screen,Sales,Service,WAR1,Warranty,not built yet,
-TKT1,Screen,Sales,Service,TKT1,Service Tickets,not built yet,
-CPA1,Screen,Sales,Service,CPA1,Complaints and CAPA,not built yet,
+DLR1,Screen,Sales,Dealers,DLR1,Dealers,menu or Ctrl K,
+DLR1-1,Form or pop-up,Sales,Dealers,DLR1,‹name›,when opened,dealers.tsx:58
+DLR1-2,Form or pop-up,Sales,Dealers,DLR1,Stock at the Dealer,when opened,dealers.tsx:61
+DLR1-3,Form or pop-up,Sales,Dealers,DLR1,Stock Count,when opened,dealers.tsx:65
+DLR1-4,Form or pop-up,Sales,Dealers,DLR1,Edit … / New Dealer,when opened,dealers.tsx:79
+DLO1,Screen,Sales,Dealers,DLO1,Dealer Orders,menu or Ctrl K,
+DLO1-1,Form or pop-up,Sales,Dealers,DLO1,‹number›· ‹dealer›,when opened,dealers.tsx:108
+DLO1-2,Form or pop-up,Sales,Dealers,DLO1,New Dealer Order,when opened,dealers.tsx:121
+SEC1,Screen,Sales,Dealers,SEC1,Secondary Sales,menu or Ctrl K,
+SEC1-1,Form or pop-up,Sales,Dealers,SEC1,Record Secondary Sale,when opened,dealers.tsx:146
+SCL1,Screen,Sales,Dealers,SCL1,Scheme Claims,menu or Ctrl K,
+SCL1-3,Box,Sales,Dealers,SCL1,Claims,always,dealers.tsx:170
+SCL1-4,Box,Sales,Dealers,SCL1,Progress,always,dealers.tsx:174
+SCL1-5,Box,Sales,Dealers,SCL1,Schemes,only sometimes,dealers.tsx:179
+SCL1-6,Form or pop-up,Sales,Dealers,SCL1,‹number›· ‹dealer›,when opened,dealers.tsx:182
+SCL1-7,Form or pop-up,Sales,Dealers,SCL1,New Scheme,when opened,dealers.tsx:192
+FV01,Screen,Sales,Dealers,FV01,Field Visits,menu or Ctrl K,
+FV01-1,Box,Sales,Dealers,FV01,Beat Plan· …,always,dealers.tsx:222
+FV01-2,Box,Sales,Dealers,FV01,Last 7 Days,always,dealers.tsx:227
+FV01-3,Form or pop-up,Sales,Dealers,FV01,Check In,when opened,dealers.tsx:231
+FV01-4,Form or pop-up,Sales,Dealers,FV01,Check Out· ‹dealer›,when opened,dealers.tsx:235
+AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
+AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
+AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
+AMC1-3,Form or pop-up,Sales,Service,AMC1,Equipment Covered,when opened,service.tsx:77
+WAR1,Screen,Sales,Service,WAR1,Warranty,menu or Ctrl K,
+WAR1-1,Form or pop-up,Sales,Service,WAR1,‹item›· ‹serial no›,when opened,service.tsx:104
+WAR1-2,Form or pop-up,Sales,Service,WAR1,Add Warranty by Hand,when opened,service.tsx:110
+TKT1,Screen,Sales,Service,TKT1,Service Tickets,menu or Ctrl K,
+TKT1-1,Box,Sales,Service,TKT1,"Engineers, Last 90 Days",only sometimes,service.tsx:140
+TKT1-2,Form or pop-up,Sales,Service,TKT1,‹number›· ‹customer›,when opened,service.tsx:143
+TKT1-3,Form or pop-up,Sales,Service,TKT1,New Ticket,when opened,service.tsx:168
+CPA1,Screen,Sales,Service,CPA1,Complaints and CAPA,menu or Ctrl K,
+CPA1-1,Form or pop-up,Sales,Service,CPA1,‹number›· ‹customer›,when opened,service.tsx:202
+CPA1-2,Form or pop-up,Sales,Service,CPA1,New Complaint,when opened,service.tsx:216
 SB01,Screen,Sales,Exports,SB01,Shipping Bills and LUT,menu or Ctrl K,
-SB01-1,Box,Sales,Exports,SB01,Letters of Undertaking,only sometimes,exim.tsx:57
-SB01-2,Form or pop-up,Sales,Exports,SB01,Letter of Undertaking,when opened,exim.tsx:59
-SB01-3,Form or pop-up,Sales,Exports,SB01,‹number›,when opened,exim.tsx:65
-SB01-4,Form or pop-up,Sales,Exports,SB01,Packing List,when opened,exim.tsx:73
-SB01-5,Box,Sales,Exports,SB01,Packing List,always,exim.tsx:85
+SB01-1,Box,Sales,Exports,SB01,Letters of Undertaking,only sometimes,exim.tsx:58
+SB01-2,Form or pop-up,Sales,Exports,SB01,Letter of Undertaking,when opened,exim.tsx:60
+SB01-3,Form or pop-up,Sales,Exports,SB01,‹number›,when opened,exim.tsx:66
+SB01-4,Form or pop-up,Sales,Exports,SB01,Packing List,when opened,exim.tsx:74
+SB01-5,Box,Sales,Exports,SB01,Packing List,always,exim.tsx:86
 ICN1,Screen,Sales,Exports,ICN1,Export Incentives,menu or Ctrl K,
-ICN1-1,Form or pop-up,Sales,Exports,ICN1,‹sb no›,when opened,exim.tsx:112
+ICN1-1,Form or pop-up,Sales,Exports,ICN1,‹sb no›,when opened,exim.tsx:113
 BRC1,Screen,Sales,Exports,BRC1,Foreign Payments,menu or Ctrl K,
-BRC1-1,Form or pop-up,Sales,Exports,BRC1,‹sb no›,when opened,exim.tsx:150
-BRC1-2,Form or pop-up,Sales,Exports,BRC1,‹be no›,when opened,exim.tsx:160
+BRC1-1,Form or pop-up,Sales,Exports,BRC1,‹sb no›,when opened,exim.tsx:151
+BRC1-2,Form or pop-up,Sales,Exports,BRC1,‹be no›,when opened,exim.tsx:161
 ADV1,Screen,Sales,Exports,ADV1,Advance and EPCG Licences,menu or Ctrl K,
-ADV1-1,Form or pop-up,Sales,Exports,ADV1,New Licence,when opened,exim.tsx:192
-ADV1-2,Form or pop-up,Sales,Exports,ADV1,‹number›,when opened,exim.tsx:202
-ADV1-3,Box,Sales,Exports,ADV1,Exports Against It,only sometimes,exim.tsx:204
-ADV1-4,Box,Sales,Exports,ADV1,Duty-Free Imports,only sometimes,exim.tsx:205
+ADV1-1,Form or pop-up,Sales,Exports,ADV1,New Licence,when opened,exim.tsx:193
+ADV1-2,Form or pop-up,Sales,Exports,ADV1,‹number›,when opened,exim.tsx:203
+ADV1-3,Box,Sales,Exports,ADV1,Exports Against It,only sometimes,exim.tsx:205
+ADV1-4,Box,Sales,Exports,ADV1,Duty-Free Imports,only sometimes,exim.tsx:206
 MG01,Screen,Sales,Checks,MG01,Margin Guard,menu or Ctrl K,
 MG01-T1,Tab,Sales,Checks,MG01,All,,marginguard.tsx:26
 MG01-T2,Tab,Sales,Checks,MG01,Below Cost,,marginguard.tsx:26
@@ -442,11 +502,11 @@ GR02-5,Box,Purchase,Documents,GR02,Totals,always,orders.tsx:187
 GR02-6,Box,Purchase,Documents,GR02,Pending for this party,always,orders.tsx:97
 GR02-7,Box,Purchase,Documents,GR02,‹title›s,always,orders.tsx:189
 PI01,Screen,Purchase,Documents,PI01,Purchase Bill,menu or Ctrl K,
-PI01-1,Box,Purchase,Documents,PI01,Customer / Supplier and Details,always,invoice.tsx:83
-PI01-2,Box,Purchase,Documents,PI01,Items,always,invoice.tsx:102
-PI01-3,Box,Purchase,Documents,PI01,Narration,always,invoice.tsx:138
-PI01-4,Box,Purchase,Documents,PI01,Totals,always,invoice.tsx:141
-PI01-5,Box,Purchase,Documents,PI01,Recent ‹title›s,always,invoice.tsx:148
+PI01-1,Box,Purchase,Documents,PI01,Customer / Supplier and Details,always,invoice.tsx:84
+PI01-2,Box,Purchase,Documents,PI01,Items,always,invoice.tsx:103
+PI01-3,Box,Purchase,Documents,PI01,Narration,always,invoice.tsx:139
+PI01-4,Box,Purchase,Documents,PI01,Totals,always,invoice.tsx:142
+PI01-5,Box,Purchase,Documents,PI01,Recent ‹title›s,always,invoice.tsx:149
 PI01-6,Box,Purchase,Documents,PI01,Pending for this party,always,orders.tsx:97
 PR01,Screen,Purchase,Documents,PR01,Purchase Return,menu or Ctrl K,
 ROU1,Screen,Purchase,Documents,ROU1,Rejection Out,menu or Ctrl K,
@@ -500,7 +560,7 @@ IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,
 ST01,Screen,Inventory,Stock,ST01,Stock Summary,menu or Ctrl K,
-ST01-1,Box,Inventory,Stock,ST01,Opening Stock,always,invoice.tsx:259
+ST01-1,Box,Inventory,Stock,ST01,Opening Stock,always,invoice.tsx:314
 KT01,Screen,Inventory,Stock,KT01,Kits,menu or Ctrl K,
 KT01-1,Form or pop-up,Inventory,Stock,KT01,‹name› / New kit,when opened,kits.tsx:33
 IVM1,Screen,Inventory,Stock,IVM1,Stock-only Mode,menu or Ctrl K,
@@ -542,13 +602,38 @@ VR01-1,Box,Inventory,Gate,VR01,Check In / New Gate Entry,always,visitors.tsx:31
 GK01,Screen,Inventory,Gate,GK01,Gate Kiosk,menu or Ctrl K,
 GK01-1,Box,Inventory,Gate,GK01,Check In / New Gate Entry,always,visitors.tsx:31
 GK01-2,Form or pop-up,Inventory,Gate,GK01,Check Out,when opened,visitors.tsx:78
-PUT1,Screen,Inventory,Warehouse,PUT1,Put-away,not built yet,
-PCK1,Screen,Inventory,Warehouse,PCK1,Pick Lists,not built yet,
-PKD1,Screen,Inventory,Warehouse,PKD1,Pack and Dispatch,not built yet,
-TRN1,Screen,Inventory,Logistics,TRN1,Transporters and Freight Rates,not built yet,
-FRT1,Screen,Inventory,Logistics,FRT1,Freight Bills,not built yet,
-DSP1,Screen,Inventory,Logistics,DSP1,Dispatch Planning,not built yet,
-POD1,Screen,Inventory,Logistics,POD1,Proof of Delivery,not built yet,
+PUT1,Screen,Inventory,Warehouse,PUT1,Put-away,menu or Ctrl K,
+PUT1-1,Box,Inventory,Warehouse,PUT1,Items,always,warehouse.tsx:44
+PUT1-2,Box,Inventory,Warehouse,PUT1,Bins,always,warehouse.tsx:48
+PUT1-3,Form or pop-up,Inventory,Warehouse,PUT1,‹item›,when opened,warehouse.tsx:51
+PUT1-4,Form or pop-up,Inventory,Warehouse,PUT1,Put Away,when opened,warehouse.tsx:52
+PUT1-5,Form or pop-up,Inventory,Warehouse,PUT1,Move Between Bins,when opened,warehouse.tsx:55
+PUT1-6,Form or pop-up,Inventory,Warehouse,PUT1,Take Off a Bin,when opened,warehouse.tsx:59
+PUT1-7,Form or pop-up,Inventory,Warehouse,PUT1,New Bins,when opened,warehouse.tsx:65
+PCK1,Screen,Inventory,Warehouse,PCK1,Pick Lists,menu or Ctrl K,
+PCK1-1,Form or pop-up,Inventory,Warehouse,PCK1,New Pick List,when opened,warehouse.tsx:92
+PCK1-2,Form or pop-up,Inventory,Warehouse,PCK1,‹number›· ‹doc›,when opened,warehouse.tsx:97
+PKD1,Screen,Inventory,Warehouse,PKD1,Pack and Dispatch,menu or Ctrl K,
+PKD1-1,Form or pop-up,Inventory,Warehouse,PKD1,Packing List ‹number›· ‹doc›,when opened,warehouse.tsx:126
+PKD1-2,Form or pop-up,Inventory,Warehouse,PKD1,Still to Pack,when opened,warehouse.tsx:130
+PKD1-3,Form or pop-up,Inventory,Warehouse,PKD1,Scan / Dispatch,when opened,warehouse.tsx:132
+PKD1-4,Form or pop-up,Inventory,Warehouse,PKD1,Close Package,when opened,warehouse.tsx:135
+TRN1,Screen,Inventory,Logistics,TRN1,Transporters and Freight Rates,menu or Ctrl K,
+TRN1-1,Box,Inventory,Logistics,TRN1,Transporters,always,logistics.tsx:43
+TRN1-2,Box,Inventory,Logistics,TRN1,Freight Rates,always,logistics.tsx:47
+TRN1-3,Form or pop-up,Inventory,Logistics,TRN1,‹name› / New Transporter,when opened,logistics.tsx:51
+TRN1-4,Form or pop-up,Inventory,Logistics,TRN1,New Freight Rate,when opened,logistics.tsx:60
+TRN1-5,Form or pop-up,Inventory,Logistics,TRN1,Item Weights,when opened,logistics.tsx:72
+FRT1,Screen,Inventory,Logistics,FRT1,Freight Bills,menu or Ctrl K,
+FRT1-1,Form or pop-up,Inventory,Logistics,FRT1,Check a Freight Bill,when opened,logistics.tsx:171
+FRT1-2,Form or pop-up,Inventory,Logistics,FRT1,Trips on the Bill,when opened,logistics.tsx:176
+FRT1-3,Form or pop-up,Inventory,Logistics,FRT1,‹transporter›· ‹bill no›,when opened,logistics.tsx:180
+DSP1,Screen,Inventory,Logistics,DSP1,Dispatch Planning,menu or Ctrl K,
+DSP1-1,Box,Inventory,Logistics,DSP1,Not Yet Sent,always,logistics.tsx:102
+DSP1-2,Box,Inventory,Logistics,DSP1,Trips,always,logistics.tsx:106
+DSP1-3,Form or pop-up,Inventory,Logistics,DSP1,‹number›· ‹route›,when opened,logistics.tsx:110
+POD1,Screen,Inventory,Logistics,POD1,Proof of Delivery,menu or Ctrl K,
+POD1-1,Form or pop-up,Inventory,Logistics,POD1,‹doc›· ‹party›,when opened,logistics.tsx:141
 BOM1,Screen,Production,Manufacturing,BOM1,Bill of Materials,menu or Ctrl K,
 BOM1-1,Box,Production,Manufacturing,BOM1,Edit ‹name› / New Bill of Materials,always,manufacturing.tsx:37
 BOM1-2,Box,Production,Manufacturing,BOM1,Inputs and Outputs,always,manufacturing.tsx:44
@@ -594,8 +679,20 @@ BRK1-3,Box,Production,Maintenance,BRK1,Spares Issued,only sometimes,maintenance.
 SPR1,Screen,Production,Maintenance,SPR1,Spares and Downtime,menu or Ctrl K,
 SPR1-1,Box,Production,Maintenance,SPR1,Causes of Breakdown,only sometimes,maintenance.tsx:175
 SPR1-2,Box,Production,Maintenance,SPR1,Spares Used,only sometimes,maintenance.tsx:177
-SFE1,Screen,Production,Shop Floor,SFE1,Floor Entry,not built yet,
-OEE1,Screen,Production,Shop Floor,OEE1,Machine Efficiency (OEE),not built yet,
+SFE1,Screen,Production,Shop Floor,SFE1,Floor Entry,menu or Ctrl K,
+SFE1-1,Box,Production,Shop Floor,SFE1,Shift Entry,always,shopfloor.tsx:47
+SFE1-2,Box,Production,Shop Floor,SFE1,Stoppages,always,shopfloor.tsx:58
+SFE1-3,Box,Production,Shop Floor,SFE1,Rejections,always,shopfloor.tsx:62
+SFE1-4,Box,Production,Shop Floor,SFE1,Entries to,always,shopfloor.tsx:67
+SFE1-5,Form or pop-up,Production,Shop Floor,SFE1,‹number›· ‹machine› ‹machine name›,when opened,shopfloor.tsx:72
+SFE1-6,Form or pop-up,Production,Shop Floor,SFE1,Ideal Rates,when opened,shopfloor.tsx:86
+SFE1-7,Box,Production,Shop Floor,SFE1,Stoppage Losses,only sometimes,shopfloor.tsx:115
+SFE1-8,Box,Production,Shop Floor,SFE1,Rejection Reasons,only sometimes,shopfloor.tsx:116
+SFE1-9,Box,Production,Shop Floor,SFE1,Breakdowns Logged in Maintenance,only sometimes,shopfloor.tsx:117
+OEE1,Screen,Production,Shop Floor,OEE1,Machine Efficiency (OEE),menu or Ctrl K,
+OEE1-7,Box,Production,Shop Floor,OEE1,Stoppage Losses,only sometimes,shopfloor.tsx:115
+OEE1-8,Box,Production,Shop Floor,OEE1,Rejection Reasons,only sometimes,shopfloor.tsx:116
+OEE1-9,Box,Production,Shop Floor,OEE1,Breakdowns Logged in Maintenance,only sometimes,shopfloor.tsx:117
 EM01,Screen,HRMS,People,EM01,Employees,menu or Ctrl K,
 EM01-1,Form or pop-up,HRMS,People,EM01,‹name› / New Employee,when opened,hr.tsx:41
 FNF1,Screen,HRMS,People,FNF1,Full and Final,menu or Ctrl K,
@@ -695,10 +792,13 @@ LRP1-11,Form or pop-up,Reports,Financial,LRP1,Existing Borrowings,when opened,lo
 RB01,Screen,Reports,Custom,RB01,Report Builder,menu or Ctrl K,
 RB01-1,Box,Reports,Custom,RB01,Saved Reports,always,reportbuilder.tsx:32
 RB01-2,Box,Reports,Custom,RB01,"1 row / … rows (first 5,000: add a filter for the rest)",only sometimes,reportbuilder.tsx:56
+CAR1,Screen,Reports,Review,CAR1,CA Review Checklist,menu or Ctrl K,
+CAR1-1,Form or pop-up,Reports,Review,CAR1,‹title›,when opened,careview.tsx:56
+CAR1-2,Form or pop-up,Reports,Review,CAR1,Add Check,when opened,careview.tsx:75
 AR01,Screen,Reports,Outstanding,AR01,Receivables Ageing,menu or Ctrl K,
 AP01,Screen,Reports,Outstanding,AP01,Payables Ageing,menu or Ctrl K,
 RM01,Screen,Reports,Outstanding,RM01,Payment Reminders,menu or Ctrl K,
-RM01-1,Form or pop-up,Reports,Outstanding,RM01,‹levelName› to ‹name›,when opened,reminders.tsx:36
+RM01-1,Form or pop-up,Reports,Outstanding,RM01,‹levelName› to ‹name›,when opened,reminders.tsx:41
 CD01,Screen,Reports,Outstanding,CD01,Collections,menu or Ctrl K,
 CD01-1,Form or pop-up,Reports,Outstanding,CD01,Promise from ‹name›,when opened,collections.tsx:32
 CD01-2,Box,Reports,Outstanding,CD01,Customers,always,collections.tsx:38
@@ -720,6 +820,13 @@ DS01,Screen,Settings,Setup,DS01,Digital Signature,menu or Ctrl K,
 DS01-1,Box,Settings,Setup,DS01,Certificate,always,dsc.tsx:30
 DS01-2,Box,Settings,Setup,DS01,Check a PDF,always,dsc.tsx:38
 DS01-3,Box,Settings,Setup,DS01,Signed PDFs,always,dsc.tsx:41
+ML01,Screen,Settings,Setup,ML01,Email Settings,menu or Ctrl K,
+ML01-4,Box,Settings,Setup,ML01,Mail Server …,always,mail.tsx:37
+ML01-5,Box,Settings,Setup,ML01,Automatic Sending,always,mail.tsx:49
+ML01-6,Box,Settings,Setup,ML01,Invoice Email Wording,always,mail.tsx:55
+ML01-7,Box,Settings,Setup,ML01,Send a Test,always,mail.tsx:62
+ML01-8,Box,Settings,Setup,ML01,WhatsApp,always,mail.tsx:65
+ML02,Screen,Settings,Setup,ML02,Sent Mail,menu or Ctrl K,
 AIS1,Screen,Settings,Setup,AIS1,AI Helpers,menu or Ctrl K,
 AIS1-1,Box,Settings,Setup,AIS1,AI is not available yet,always,ai.tsx:36
 AIS1-2,Box,Settings,Setup,AIS1,Drafts,always,ai.tsx:44
@@ -750,6 +857,11 @@ CO01,Screen,Settings,Setup,CO01,Company Settings,menu or Ctrl K,
 CO01-1,Box,Settings,Setup,CO01,GST states (‹length›),only sometimes,settings.tsx:43
 CO01-2,Box,Settings,Setup,CO01,GST rates (‹length›),only sometimes,settings.tsx:44
 CO01-3,Box,Settings,Setup,CO01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
+CO01-4,Box,Settings,Setup,CO01,Mail Server …,always,mail.tsx:37
+CO01-5,Box,Settings,Setup,CO01,Automatic Sending,always,mail.tsx:49
+CO01-6,Box,Settings,Setup,CO01,Invoice Email Wording,always,mail.tsx:55
+CO01-7,Box,Settings,Setup,CO01,Send a Test,always,mail.tsx:62
+CO01-8,Box,Settings,Setup,CO01,WhatsApp,always,mail.tsx:65
 API1,Screen,Settings,Setup,API1,API and Webhooks,menu or Ctrl K,
 API1-1,Form or pop-up,Settings,Setup,API1,‹label›,when opened,integrations.tsx:21
 API1-2,Box,Settings,Setup,API1,API Keys,always,integrations.tsx:25
@@ -759,17 +871,29 @@ RF01,Screen,Settings,Setup,RF01,"GST States, Units, Rates",menu or Ctrl K,
 RF01-1,Box,Settings,Setup,RF01,GST states (‹length›),only sometimes,settings.tsx:43
 RF01-2,Box,Settings,Setup,RF01,GST rates (‹length›),only sometimes,settings.tsx:44
 RF01-3,Box,Settings,Setup,RF01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
+RF01-4,Box,Settings,Setup,RF01,Mail Server …,always,mail.tsx:37
+RF01-5,Box,Settings,Setup,RF01,Automatic Sending,always,mail.tsx:49
+RF01-6,Box,Settings,Setup,RF01,Invoice Email Wording,always,mail.tsx:55
+RF01-7,Box,Settings,Setup,RF01,Send a Test,always,mail.tsx:62
+RF01-8,Box,Settings,Setup,RF01,WhatsApp,always,mail.tsx:65
 US01,Screen,Settings,Setup,US01,Users and Roles,menu or Ctrl K,
 US01-1,Box,Settings,Setup,US01,GST states (‹length›),only sometimes,settings.tsx:43
 US01-2,Box,Settings,Setup,US01,GST rates (‹length›),only sometimes,settings.tsx:44
 US01-3,Box,Settings,Setup,US01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
+US01-4,Box,Settings,Setup,US01,Mail Server …,always,mail.tsx:37
+US01-5,Box,Settings,Setup,US01,Automatic Sending,always,mail.tsx:49
+US01-6,Box,Settings,Setup,US01,Invoice Email Wording,always,mail.tsx:55
+US01-7,Box,Settings,Setup,US01,Send a Test,always,mail.tsx:62
+US01-8,Box,Settings,Setup,US01,WhatsApp,always,mail.tsx:65
 US02,Screen,Settings,Setup,US02,Company Users,menu or Ctrl K,
 US02-1,Form or pop-up,Settings,Setup,US02,Waiting to Accept,when opened,practice.tsx:52
 US02-2,Box,Settings,Setup,US02,Give Access,always,practice.tsx:54
 AQ01,Screen,Settings,Setup,AQ01,Approvals,menu or Ctrl K,
 AQ01-1,Form or pop-up,Settings,Setup,AQ01,‹number›· ₹…,when opened,approvals.tsx:39
+AQ01-4,Form or pop-up,Settings,Setup,AQ01,‹number›· ‹title›,when opened,documents.tsx:119
 AQR1,Screen,Settings,Setup,AQR1,Approval Rules,menu or Ctrl K,
 AQR1-1,Form or pop-up,Settings,Setup,AQR1,Change Rule / New Rule,when opened,approvals.tsx:51
+AQR1-4,Form or pop-up,Settings,Setup,AQR1,‹number›· ‹title›,when opened,documents.tsx:119
 FLD1,Screen,Settings,Setup,FLD1,Custom Fields,menu or Ctrl K,
 FLD1-1,Form or pop-up,Settings,Setup,FLD1,Change Field / New Field,when opened,customfields.tsx:35
 FLD2,Screen,Settings,Setup,FLD2,Find by Field,menu or Ctrl K,
@@ -796,18 +920,6 @@ AU01,Screen,Settings,Setup,AU01,Edit Log,menu or Ctrl K,
 PW01,Screen,Settings,Setup,PW01,Change Password,menu or Ctrl K,
 CA01,Screen,Settings,Practice,CA01,My Clients,menu or Ctrl K,
 CA01-1,Box,Settings,Practice,CA01,Invitations,only sometimes,practice.tsx:18
-BP01,Screen,Home,,BP01,Build Progress,menu or Ctrl K,
-BP01-1,Box,Home,,BP01,Working on now: ‹task›,always,progress.tsx:29
-BP01-2,Box,Home,,BP01,Progress by module,always,progress.tsx:91
-BP01-3,Box,Home,,BP01,Feature progress grid,always,progress.tsx:96
-BP01-4,Box,Home,,BP01,Details behind the numbers,always,progress.tsx:116
-BP01-5,Box,Home,,BP01,Stages,always,progress.tsx:118
-BP01-6,Box,Home,,BP01,Screen designs,always,progress.tsx:125
-BP01-7,Box,Home,,BP01,Stage 0: Foundation checklist,always,progress.tsx:133
-BP01-8,Box,Home,,BP01,Database (live),always,progress.tsx:136
-BP01-9,Box,Home,,BP01,Automated tests,always,progress.tsx:144
-BP01-10,Box,Home,,BP01,Build log,always,progress.tsx:150
-BP01-11,Box,Home,,BP01,Code written,always,progress.tsx:152
 LGN1,Screen,Outside the menus,Sign in,LGN1,Sign In and First-time Setup,Open Numera when signed out,
 LGN1-1,Box,Outside the menus,Sign in,LGN1,Set up Numera on this computer,always,login.tsx:26
 LGN1-2,Box,Outside the menus,Sign in,LGN1,Sign in to Numera,always,login.tsx:65
@@ -828,6 +940,12 @@ SPT1-7,Box,Outside the menus,Portals,SPT1,Your Documents,always,vendors.tsx:51
 SQT1,Screen,Outside the menus,Portals,SQT1,Supplier's Quote Page (RFQ link),Open a supplier quote link from RFQ1,
 SQT1-1,Box,Outside the menus,Portals,SQT1,Terms,only sometimes,sourcing.tsx:192
 SQT1-2,Box,Outside the menus,Portals,SQT1,Your Rates (before GST),always,sourcing.tsx:193
+DPT1,Screen,Outside the menus,Portals,DPT1,Dealer Portal (dealer's page),Open a dealer's own page link from DLR1,
+DPT1-1,Box,Outside the menus,Portals,DPT1,Your Account,always,dealers.tsx:258
+DPT1-2,Box,Outside the menus,Portals,DPT1,Place an Order (rates before GST),always,dealers.tsx:259
+DPT1-3,Box,Outside the menus,Portals,DPT1,Your Schemes,only sometimes,dealers.tsx:264
+DPT1-4,Form or pop-up,Outside the menus,Portals,DPT1,Report Your Sales,when opened,dealers.tsx:267
+DPT1-5,Box,Outside the menus,Portals,DPT1,Your Recent Orders,always,dealers.tsx:271
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx
