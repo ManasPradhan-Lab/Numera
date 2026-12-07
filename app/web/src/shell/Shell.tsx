@@ -117,10 +117,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   return <>
     <div className="top">
       <button className="hb" aria-label="Menu" onClick={e => { e.stopPropagation(); setMenuOpen(o => !o); }}><Icon k="menu" /></button>
-      <div className="brand">{LOGO}<button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); setCoOpen(!coOpen); }}><b>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · powered by Numera' : 'powered by Numera'}</small></button>
-        {coOpen && <div className="co-dd" role="menu"><div className="dh">Select Company</div>{cos.map(c => <button key={c.id} className={c.id === company?.id ? 'on' : ''}
-          onClick={() => { setCoOpen(false); if (c.id !== company?.id) send('POST', '/api/session/company', { company_id: c.id }).then(() => { location.hash = '#/home'; location.reload(); }).catch(e => toast(e.message)); }}>
-          <span>{c.name}<small>{c.fy} · {c.state}</small></span>{c.id === company?.id && <code>Open</code>}</button>)}<button onClick={() => { setCoOpen(false); go('NC01'); }}><span>+ New Company<small>Start books for another business</small></span></button></div>}</div>
+      <div className="brand">{LOGO}</div>
       <nav className="mods" onMouseLeave={() => { clearTimeout(hov.current); hov.current = window.setTimeout(() => setDd(null), 250); }}>
         {MODULES.map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
           onMouseEnter={e => { const el = e.currentTarget; clearTimeout(hov.current); hov.current = window.setTimeout(() => openDd(m.name, el), 180); }}
@@ -153,7 +150,11 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{tr(g.name)}</div>{g.items.map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{tr(it.title)}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
     </div>
     <div className={'wrap' + (menuOpen ? ' m' : '')} onClick={() => { setDd(null); setCoOpen(false); }}>
-      <aside>{mod === 'Home' ? <>
+      <aside><div className="co-side"><button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); setCoOpen(!coOpen); }}><b title={company?.name}>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · Switch company' : ''}</small></button>
+        {coOpen && <div className="co-dd" role="menu"><div className="dh">Select Company</div>{cos.map(c => <button key={c.id} className={c.id === company?.id ? 'on' : ''}
+          onClick={() => { setCoOpen(false); if (c.id !== company?.id) send('POST', '/api/session/company', { company_id: c.id }).then(() => { location.hash = '#/home'; location.reload(); }).catch(e => toast(e.message)); }}>
+          <span>{c.name}<small>{c.fy} · {c.state}</small></span>{c.id === company?.id && <code>Open</code>}</button>)}<button onClick={() => { setCoOpen(false); go('NC01'); }}><span>+ New Company<small>Start books for another business</small></span></button></div>}</div>
+      {mod === 'Home' ? <>
         <h3>Home</h3>
         <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />{tr('Dashboard')}</button>
         {sideItem(CODES.BP01)}
