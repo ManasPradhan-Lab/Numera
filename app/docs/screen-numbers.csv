@@ -629,6 +629,11 @@ VIN2-1,Form or pop-up,Vendors,Invoices,VIN2,Import E-invoice,when opened,vms.tsx
 VIN2-2,Form or pop-up,Vendors,Invoices,VIN2,‹supplier›: ‹invoice no›,when opened,vms.tsx:221
 VIN2-3,Form or pop-up,Vendors,Invoices,VIN2,Checks,when opened,vms.tsx:224
 VIN2-4,Form or pop-up,Vendors,Invoices,VIN2,Lines,when opened,vms.tsx:225
+VMT1,Screen,Vendors,Invoices,VMT1,Three-Way Match,menu or Ctrl K,
+VMT1-1,Form or pop-up,Vendors,Invoices,VMT1,Match Settings,when opened,vms.tsx:268
+VMT1-2,Form or pop-up,Vendors,Invoices,VMT1,‹number›: ‹supplier›,when opened,vms.tsx:275
+VMT1-3,Form or pop-up,Vendors,Invoices,VMT1,Payment Hold,when opened,vms.tsx:281
+VPH1,Screen,Vendors,Invoices,VPH1,Payment Holds,menu or Ctrl K,
 VE01,Screen,Vendors,Vendor Master,VE01,Vendors,menu or Ctrl K,
 VE01-1,Box,Vendors,Vendor Master,VE01,‹name›,always,vendors.tsx:95
 VE01-2,Box,Vendors,Vendor Master,VE01,Documents,always,vendors.tsx:109
@@ -788,9 +793,42 @@ OEE1-8,Box,Production,Shop Floor,OEE1,Rejection Reasons,only sometimes,shopfloor
 OEE1-9,Box,Production,Shop Floor,OEE1,Breakdowns Logged in Maintenance,only sometimes,shopfloor.tsx:117
 EM01,Screen,HRMS,People,EM01,Employees,menu or Ctrl K,
 EM01-1,Form or pop-up,HRMS,People,EM01,‹name› / New Employee,when opened,hr.tsx:41
+ORG1,Screen,HRMS,People,ORG1,Organisation,menu or Ctrl K,
+ORG1-1,Box,HRMS,People,ORG1,Departments,always,hrmsplus.tsx:51
+ORG1-2,Box,HRMS,People,ORG1,Grades,always,hrmsplus.tsx:54
+ORG1-3,Box,HRMS,People,ORG1,Designations,always,hrmsplus.tsx:57
+ORG1-4,Form or pop-up,HRMS,People,ORG1,Change / New Department / Grade / Designation,when opened,hrmsplus.tsx:61
+ORC1,Screen,HRMS,People,ORC1,Positions and Org Chart,menu or Ctrl K,
+ORC1-1,Box,HRMS,People,ORC1,Sanctioned Posts,always,hrmsplus.tsx:91
+ORC1-2,Box,HRMS,People,ORC1,People Not Matched to a Department or Designation,only sometimes,hrmsplus.tsx:94
+ORC1-3,Form or pop-up,HRMS,People,ORC1,Sanctioned Posts,when opened,hrmsplus.tsx:96
+ORC1-4,Box,HRMS,People,ORC1,Org Chart,only sometimes,hrmsplus.tsx:101
+HLT1,Screen,HRMS,People,HLT1,HR Letters,menu or Ctrl K,
+HLT1-1,Box,HRMS,People,HLT1,Letters Issued,always,hrmsplus.tsx:224
+HLT1-2,Box,HRMS,People,HLT1,Templates,always,hrmsplus.tsx:227
+HLT1-3,Form or pop-up,HRMS,People,HLT1,New Letter,when opened,hrmsplus.tsx:229
+HLT1-4,Form or pop-up,HRMS,People,HLT1,‹number› ‹title›,when opened,hrmsplus.tsx:235
+HLT1-5,Form or pop-up,HRMS,People,HLT1,Template … / New Template,when opened,hrmsplus.tsx:238
+EAS1,Screen,HRMS,People,EAS1,Assets with People,menu or Ctrl K,
+EAS1-1,Box,HRMS,People,EAS1,Items,always,hrmsplus.tsx:260
+EAS1-2,Form or pop-up,HRMS,People,EAS1,Give an Item,when opened,hrmsplus.tsx:263
+EAS1-3,Form or pop-up,HRMS,People,EAS1,…: ‹description›,when opened,hrmsplus.tsx:271
+EXT1,Screen,HRMS,People,EXT1,Exits and Clearance,menu or Ctrl K,
+EXT1-1,Box,HRMS,People,EXT1,Exits,only sometimes,hrmsplus.tsx:294
+EXT1-2,Form or pop-up,HRMS,People,EXT1,New Exit,when opened,hrmsplus.tsx:298
+EXT1-3,Form or pop-up,HRMS,People,EXT1,‹number› ‹name›,when opened,hrmsplus.tsx:305
+EXT1-4,Form or pop-up,HRMS,People,EXT1,Exit Interview,when opened,hrmsplus.tsx:315
 FNF1,Screen,HRMS,People,FNF1,Full and Final,menu or Ctrl K,
 FNF1-1,Form or pop-up,HRMS,People,FNF1,New Settlement,when opened,hrms.tsx:134
 FNF1-2,Form or pop-up,HRMS,People,FNF1,‹name› (‹code›),when opened,hrms.tsx:147
+HRA1,Screen,HRMS,People,HRA1,HR Analytics,menu or Ctrl K,
+HRA1-1,Box,HRMS,People,HRA1,Month by Month,always,hrmsplus.tsx:336
+HRA1-2,Box,HRMS,People,HRA1,Departments,always,hrmsplus.tsx:340
+HRA1-3,Box,HRMS,People,HRA1,Why People Left,always,hrmsplus.tsx:342
+HRA1-4,Box,HRMS,People,HRA1,Leave Taken,always,hrmsplus.tsx:343
+HRA1-5,Box,HRMS,People,HRA1,Tenure,always,hrmsplus.tsx:345
+HRA1-6,Box,HRMS,People,HRA1,Age (… without date of birth),always,hrmsplus.tsx:346
+HRA1-7,Box,HRMS,People,HRA1,Gender,always,hrmsplus.tsx:347
 RC01,Screen,HRMS,Hiring,RC01,Job Openings,menu or Ctrl K,
 RC01-1,Form or pop-up,HRMS,Hiring,RC01,‹title› / New Opening,when opened,hrms.tsx:171
 RC02,Screen,HRMS,Hiring,RC02,Candidates,menu or Ctrl K,
@@ -808,9 +846,21 @@ SH01,Screen,HRMS,Time and Leave,SH01,Shifts,menu or Ctrl K,
 SH01-1,Box,HRMS,Time and Leave,SH01,"Employees, Shifts and Device Numbers",always,hrms.tsx:75
 SH01-2,Form or pop-up,HRMS,Time and Leave,SH01,… / New Shift,when opened,hrms.tsx:80
 RS01,Screen,HRMS,Time and Leave,RS01,Shift Roster,menu or Ctrl K,
+ATR1,Screen,HRMS,Time and Leave,ATR1,Attendance Corrections,menu or Ctrl K,
+ATR1-1,Box,HRMS,Time and Leave,ATR1,Requests,always,hrmsplus.tsx:117
+ATR1-2,Form or pop-up,HRMS,Time and Leave,ATR1,"‹name›, …",when opened,hrmsplus.tsx:120
+ATR1-3,Form or pop-up,HRMS,Time and Leave,ATR1,New Request,when opened,hrmsplus.tsx:124
 APR1,Screen,HRMS,Performance,APR1,Appraisals,menu or Ctrl K,
 APR1-1,Form or pop-up,HRMS,Performance,APR1,New Review Cycle,when opened,hrms.tsx:257
 APR1-2,Form or pop-up,HRMS,Performance,APR1,‹name›,when opened,hrms.tsx:263
+TRG1,Screen,HRMS,Performance,TRG1,Training,menu or Ctrl K,
+TRG1-1,Box,HRMS,Performance,TRG1,Programmes,always,hrmsplus.tsx:154
+TRG1-2,Box,HRMS,Performance,TRG1,Mandatory Training Compliance,always,hrmsplus.tsx:158
+TRG1-3,Form or pop-up,HRMS,Performance,TRG1,Change … / New Training,when opened,hrmsplus.tsx:163
+TRG1-4,Form or pop-up,HRMS,Performance,TRG1,‹number› ‹title›,when opened,hrmsplus.tsx:177
+SKL1,Screen,HRMS,Performance,SKL1,Skills Matrix,menu or Ctrl K,
+SKL1-1,Box,HRMS,Performance,SKL1,Skills,always,hrmsplus.tsx:201
+SKL1-2,Box,HRMS,Performance,SKL1,Matrix,always,hrmsplus.tsx:203
 PY01,Screen,HRMS,Payroll,PY01,Run Payroll,menu or Ctrl K,
 PY01-1,Form or pop-up,HRMS,Payroll,PY01,‹name›: this month only,when opened,payroll.tsx:66
 PY01-2,Box,HRMS,Payroll,PY01,Earlier Runs,only sometimes,payroll.tsx:71
@@ -1089,21 +1139,21 @@ VIN1-1,Form or pop-up,Outside the menus,Portals,VIN1,Set Your Password,when open
 ENQ1,Screen,Outside the menus,Portals,ENQ1,Campaign enquiry form,Open the link made by Form Link in CPN1,
 ENQ1-1,Form or pop-up,Outside the menus,Portals,ENQ1,Your Enquiry,when opened,crmplus.tsx:206
 SRG1,Screen,Outside the menus,Portals,SRG1,Supplier Registration (supplier's page),Open the registration or invite link made in VRL1,
-SRG1-1,Box,Outside the menus,Portals,SRG1,Your Firm,always,vms.tsx:250
-SRG1-2,Box,Outside the menus,Portals,SRG1,Tax and MSME,always,vms.tsx:254
-SRG1-3,Box,Outside the menus,Portals,SRG1,What You Supply,always,vms.tsx:256
-SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.tsx:259
-SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:261
-SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:264
-SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:277
+SRG1-1,Box,Outside the menus,Portals,SRG1,Your Firm,always,vms.tsx:318
+SRG1-2,Box,Outside the menus,Portals,SRG1,Tax and MSME,always,vms.tsx:322
+SRG1-3,Box,Outside the menus,Portals,SRG1,What You Supply,always,vms.tsx:324
+SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.tsx:327
+SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:329
+SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:332
+SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:345
 SRS1,Screen,Outside the menus,Portals,SRS1,Supplier Application Status (supplier's page),Open the status link shown after registering,
-SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:250
-SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:254
-SRS1-3,Box,Outside the menus,Portals,SRS1,What You Supply,always,vms.tsx:256
-SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.tsx:259
-SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:261
-SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:264
-SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:294
+SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:318
+SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:322
+SRS1-3,Box,Outside the menus,Portals,SRS1,What You Supply,always,vms.tsx:324
+SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.tsx:327
+SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:329
+SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:332
+SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:362
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx

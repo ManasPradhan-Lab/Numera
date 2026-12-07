@@ -1,13 +1,13 @@
 // Vendors menu (vendor management, VMS-xx). Onboarding: VON1 Supplier Applications (checks, step approvals), VRL1 Registration
-// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
+// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
-  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2'] };
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -23,7 +23,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -235,6 +235,74 @@ function Invoices({ go, toast }: Ctx) {
         {sel.status !== 'submitted' && <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button></div>}
       </div></div>}
     </div></>;
+}
+
+// ---------- VMT1, VPH1 (VMS-04) ----------
+const RES: Record<string, [string, string]> = { matched: ['Matched', 'ok'], exception: ['Exception', 'bad'], no_po: ['No PO', 'mute'] };
+const ISSUE: Record<string, string> = { rate: 'Rate above PO', over_po: 'More than ordered', not_received: 'More than received' };
+const monthStart = () => new Date().toLocaleDateString('en-CA').slice(0, 8) + '01';
+function Match({ go, toast }: Ctx) {
+  const [p, setP] = useState({ from: monthStart(), to: new Date().toLocaleDateString('en-CA') }); const [show, setShow] = useState('exception'); const [q, setQ] = useState('');
+  const { data, reload } = useLoad<any>(`/api/vms/match?from=${p.from}&to=${p.to}`); const { data: set0 } = useLoad<any>('/api/vms/match/settings');
+  const [set, setSet] = useState<any>(null); const [sel, setSel] = useState<any>(null); const [why, setWhy] = useState(''); const [msg, setMsg] = useState('');
+  useEffect(() => { if (set0) setSet(set0); }, [set0]);
+  const open = async (id: string) => { setMsg(''); setWhy(''); try { setSel(await send('GET', `/api/vms/match/${id}`)); } catch (e: any) { toast(e.message); } };
+  const act = async (fn: () => Promise<any>, done: string) => { setMsg(''); try { await fn(); toast(done); reload(); if (sel) await open(sel.id); } catch (e: any) { setMsg(e.message); } };
+  const all: any[] = data?.bills ?? [];
+  const rows = all.filter(b => (show === 'all' || (show === 'held' ? b.hold === 'held' : b.result === show)) && (!q || `${b.supplier} ${b.number} ${b.ref_no ?? ''}`.toLowerCase().includes(q.toLowerCase())));
+  const exp = () => csv('Three-Way Match', [['Bill', 'Date', 'Supplier', 'Supplier invoice', 'Total', 'Result', 'Issues', 'Amount at issue', 'Payment hold'], ...all.map(b => [b.number, b.date, b.supplier, b.ref_no ?? '', b.total, b.result, b.issues.map((x: any) => x.text).join('; '), b.at_risk, b.hold ?? ''])]);
+  const c = data?.counts; const held = sel?.holds.find((h: any) => h.status === 'held');
+  return <>
+    <Head title="Three-Way Match" text="Each purchase bill is matched line by line to its purchase order (rate, quantity ordered) and to the goods receipts (quantity received). A bill above the PO rate, or billing more than was ordered or received, is an exception and is put on payment hold until someone releases it."
+      tools={<><input className="in" type="date" aria-label="from" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /><input className="in" type="date" aria-label="to" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} />
+        <input className="in" placeholder="Find supplier, bill" aria-label="find" value={q} onChange={e => setQ(e.target.value)} />
+        <select className="in" aria-label="show" value={show} onChange={e => setShow(e.target.value)}>{[['exception', 'Exceptions'], ['held', 'On hold'], ['matched', 'Matched'], ['no_po', 'No PO'], ['all', 'All']].map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        <button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="VMT1" go={go} />
+    {c && <section className="kp">{[['Matched', c.matched], ['Exceptions', c.exception], ['Without PO', c.no_po], ['On Payment Hold', c.held], ['Held Bills ₹', amt(c.at_risk) || '0']].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Supplier</th><th>Match</th><th className="num">Total ₹</th><th>Payment</th></tr></thead>
+      <tbody>{rows.length ? rows.map(b => <tr key={b.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(b.id)} onClick={() => open(b.id)}><td>{b.number}<small>{ddmmyyyy(b.date)}{b.ref_no ? ` · ${b.ref_no}` : ''}</small></td><td>{b.supplier}</td>
+        <td><span className={'pill ' + RES[b.result][1]}>{RES[b.result][0]}</span>{b.issues.length ? <small className="wr">{[...new Set(b.issues.map((x: any) => ISSUE[x.key]))].join(', ')}{b.at_risk ? `: ₹${amt(b.at_risk)}` : ''}</small> : null}</td>
+        <td className="num">{amt(b.total)}</td><td>{b.hold === 'held' ? <span className="pill bad">On hold</span> : b.hold === 'released' ? <span className="pill ok">Released</span> : ''}</td></tr>)
+        : <tr><td colSpan={5} className="empty">{data ? 'No purchase bill here for these dates.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+      {set && <div className="cd"><h2 data-sn="1">Match Settings</h2><div className="fg">
+        <label className="fld"><span>Quantity Tolerance %</span><input className="in num" inputMode="decimal" value={set.qty_tol_pct} onChange={e => setSet({ ...set, qty_tol_pct: e.target.value })} /></label>
+        <label className="fld"><span>Rate Tolerance %</span><input className="in num" inputMode="decimal" value={set.rate_tol_pct} onChange={e => setSet({ ...set, rate_tol_pct: e.target.value })} /></label>
+        <label className="fld"><span>Ignore Differences up to ₹</span><input className="in num" inputMode="decimal" value={set.amount_tol} onChange={e => setSet({ ...set, amount_tol: e.target.value })} /></label>
+        <label className="fld chkl"><input type="checkbox" checked={set.need_grn} onChange={e => setSet({ ...set, need_grn: e.target.checked })} /> <span>Goods receipt (GRN) needed before billing</span></label>
+        <label className="fld chkl"><input type="checkbox" checked={set.auto_hold} onChange={e => setSet({ ...set, auto_hold: e.target.checked })} /> <span>Hold payment of exceptions</span></label></div>
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => act(() => send('PUT', '/api/vms/match/settings', set), 'Settings saved, bills matched again')}>Save Settings</button></div></div>}</div>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="2">{sel.number}: {sel.supplier}</h2>
+        <p className="note">Dated {ddmmyyyy(sel.date)}{sel.ref_no ? `, supplier invoice ${sel.ref_no}` : ''} · <span className={'pill ' + RES[sel.result][1]}>{RES[sel.result][0]}</span></p>
+        <div className="tw"><table className="rp"><thead><tr><th>Line</th><th>PO</th><th className="num">Billed</th><th className="num">Rate / PO Rate</th><th className="num">Ordered</th><th className="num">Received</th><th className="num">Billed up to Here</th></tr></thead>
+          <tbody>{sel.lines.map((l: any) => <tr key={l.line_no}><td>{l.item}</td><td>{l.po ? `${l.po.number} / ${l.po.line_no}` : <small>not from a PO</small>}</td><td className="num">{l.qty}</td>
+            <td className="num">{amt(l.rate * (1 - l.discount_pct / 100))}{l.po ? <small>{amt(l.po.rate * (1 - l.po.discount_pct / 100))}</small> : null}</td><td className="num">{l.po?.ordered ?? ''}</td><td className="num">{l.po?.received ?? ''}</td><td className="num">{l.po?.billed ?? ''}</td></tr>)}</tbody></table></div>
+        {sel.issues.length ? <div className="tw"><table className="rp"><tbody>{sel.issues.map((x: any, i: number) => <tr key={i}><td><span className="pill bad">{ISSUE[x.key]}</span></td><td className="wr">{x.text}</td><td className="num">₹{amt(x.amount)}</td></tr>)}</tbody></table></div> : null}
+        <h2 data-sn="3">Payment Hold</h2>
+        {sel.holds.length ? <div className="tw"><table className="rp"><tbody>{sel.holds.map((h: any) => <tr key={h.id}><td>{h.status === 'held' ? <span className="pill bad">On hold</span> : <span className="pill ok">Released</span>}<small>{h.source === 'match' ? 'by the match' : `by ${h.held_by ?? ''}`}, {h.held_at}</small></td>
+          <td className="wr">{h.reason}{h.release_note ? <small>Released{h.released_by ? ` by ${h.released_by}` : ''} {h.released_at}: {h.release_note}</small> : null}</td></tr>)}</tbody></table></div> : <p className="note">Not on hold.</p>}
+        <div className="fg"><label className="fld wide"><span>{held ? 'Why It Can Be Paid' : 'Reason to Hold Payment'}</span><input className="in" value={why} onChange={e => setWhy(e.target.value)} /></label></div><Err msg={msg} />
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
+          {held ? <button className="btn p" onClick={() => act(() => send('POST', `/api/vms/holds/${held.id}/release`, { note: why }), 'Released for payment')}>Release for Payment</button>
+            : <button className="btn" onClick={() => act(() => send('POST', '/api/vms/holds', { voucher_id: sel.id, reason: why }), 'Put on hold')}>Hold Payment</button>}</div>
+      </div></div>}
+    </div></>;
+}
+function Holds({ go, toast }: Ctx) {
+  const [st, setSt] = useState('held'); const { data, reload } = useLoad<any[]>('/api/vms/holds?status=' + st); const [note, setNote] = useState<Record<string, string>>({});
+  const rel = async (h: any) => { try { await send('POST', `/api/vms/holds/${h.id}/release`, { note: note[h.id] ?? '' }); toast(`${h.bill} released for payment`); reload(); } catch (e: any) { toast(e.message); } };
+  const exp = () => data && csv('Payment Holds', [['Bill', 'Bill date', 'Supplier', 'Supplier invoice', 'Total', 'Held by', 'Held on', 'Reason', 'Released by', 'Released on', 'Note'], ...data.map(h => [h.bill, h.bill_date, h.supplier, h.ref_no ?? '', h.total, h.source === 'match' ? 'Three-way match' : h.held_by ?? '', h.held_on, h.reason, h.released_by ?? '', h.released_on ?? '', h.release_note ?? ''])]);
+  return <>
+    <Head title="Payment Holds" text="Purchase bills that cannot be paid: three-way match exceptions and bills held by hand. A payment against a held bill is refused. The owner or an accountant releases a hold with a note; a hold put by hand is released by someone else."
+      tools={<><select className="in" aria-label="show" value={st} onChange={e => setSt(e.target.value)}><option value="held">On hold</option><option value="released">Released</option></select><button className="btn" onClick={exp} disabled={!data}>Export</button><button className="btn" onClick={() => go('VMT1')}>Three-Way Match</button></>} />
+    <Tabs t="VPH1" go={go} />
+    <div className="cd"><div className="tw"><table className="rp grid"><thead><tr><th>Bill</th><th>Supplier</th><th className="num">Total ₹</th><th>Held</th><th>Reason</th><th>{st === 'held' ? 'Release' : 'Released'}</th></tr></thead>
+      <tbody>{data?.length ? data.map(h => <tr key={h.id}><td>{h.bill}<small>{ddmmyyyy(h.bill_date)}{h.ref_no ? ` · ${h.ref_no}` : ''}</small></td><td>{h.supplier}</td><td className="num">{amt(h.total)}</td>
+        <td>{ddmmyyyy(h.held_on)}<small>{h.source === 'match' ? 'three-way match' : h.held_by ?? ''}</small></td><td className="wr">{h.reason}</td>
+        <td>{st === 'held' ? <><input className="in" aria-label={'note ' + h.bill} placeholder="Why it can be paid" value={note[h.id] ?? ''} onChange={e => setNote({ ...note, [h.id]: e.target.value })} onKeyDown={e => e.key === 'Enter' && rel(h)} /> <button className="btn" onClick={() => rel(h)}>Release</button></>
+          : <>{ddmmyyyy(h.released_on)}<small>{h.released_by ?? 'matched later'}: {h.release_note}</small></>}</td></tr>)
+        : <tr><td colSpan={6} className="empty">{data ? (st === 'held' ? 'No bill is on hold.' : 'No hold released yet.') : 'Loading…'}</td></tr>}</tbody></table></div></div>
+  </>;
 }
 
 // ---------- public: registration and status ----------

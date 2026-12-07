@@ -773,5 +773,15 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Supplier invoice integration (VMS-03): suppliers raise invoices from open POs or send e-invoices on the portal; e-mailed e-invoices imported by JSON or signed QR; checks on GSTINs, IRN, totals, tax split, PO lines and duplicates; one click books the purchase bill from the GRN first, then the PO."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Deeper HRMS (HR-12 to 17): organisation with grades and sanctioned posts, org chart; attendance corrections asked from the phone and approved by the manager; training with skills matrix and mandatory compliance; HR letters from templates; company items with people; exits with notice, clearance and exit interview; HR analytics."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Three-way match and payment hold (VMS-04): every purchase bill line matched to its PO rate and quantity and to GRN receipts, with tolerances; exceptions held for payment; payments against held bills refused; release by owner or accountant with a note."
  }
 ]

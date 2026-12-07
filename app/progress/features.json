@@ -3052,6 +3052,152 @@
    }
   },
   {
+   "id": "HR-12",
+   "module": "Payroll and HR",
+   "name": "Organisation: departments, grades, positions, org chart",
+   "desc": "Departments with heads and cost centres, grades with pay band and notice, designations, sanctioned posts against people in place, org chart",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "org_department",
+     "org_grade",
+     "org_designation",
+     "org_position"
+    ],
+    "api": [
+     "GET /api/hrms/org/departments",
+     "POST /api/hrms/org/grades",
+     "PUT /api/hrms/org/positions",
+     "GET /api/hrms/org/chart"
+    ],
+    "screen": [
+     "hrmsmore"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-13",
+   "module": "Payroll and HR",
+   "name": "Attendance corrections (regularisation)",
+   "desc": "Employee asks for a missed punch, on-duty or work-from-home day; manager or HR approves and the day is marked present",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "att_request"
+    ],
+    "api": [
+     "POST /api/me/att-requests",
+     "POST /api/me/att-requests/:id/:act",
+     "GET /api/hrms/att-requests"
+    ],
+    "screen": [
+     "hrmsmore"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-14",
+   "module": "Payroll and HR",
+   "name": "Training and skills matrix",
+   "desc": "Training with seats, scores and feedback; skills raised by passing; mandatory training compliance with validity; skills matrix",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "training",
+     "training_seat",
+     "skill",
+     "employee_skill"
+    ],
+    "api": [
+     "POST /api/hrms/trainings",
+     "POST /api/hrms/trainings/:id/:act",
+     "GET /api/hrms/training-compliance",
+     "GET /api/hrms/skill-matrix"
+    ],
+    "screen": [
+     "hrmsmore"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-15",
+   "module": "Payroll and HR",
+   "name": "HR letters and assets with people",
+   "desc": "HR letters from templates with merge fields, numbered and printable; company items given to people, returned or recovered",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hr_letter_template",
+     "hr_letter",
+     "emp_asset"
+    ],
+    "api": [
+     "POST /api/hrms/letters",
+     "GET /api/hrms/letter-templates",
+     "POST /api/hrms/emp-assets",
+     "POST /api/hrms/emp-assets/:id/return"
+    ],
+    "screen": [
+     "hrmsmore"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-16",
+   "module": "Payroll and HR",
+   "name": "Exit and clearance",
+   "desc": "Resignation from the phone or the office, notice from grade with buy-out, clearance by area and assets, exit interview, leaving date",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "exit_case",
+     "exit_clearance"
+    ],
+    "api": [
+     "POST /api/me/resign",
+     "POST /api/hrms/exit-cases",
+     "POST /api/hrms/exit-cases/:id/:act",
+     "PUT /api/hrms/exit-cases/:id/clearance/:item"
+    ],
+    "screen": [
+     "hrmsmore"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-17",
+   "module": "Payroll and HR",
+   "name": "HR analytics",
+   "desc": "Headcount, joiners, leavers, attrition, tenure, age, gender, department cost, leave and attendance",
+   "phase": 4,
+   "evidence": {
+    "api": [
+     "GET /api/hrms/analytics"
+    ],
+    "screen": [
+     "hrmsmore"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
    "id": "DSK-01",
    "module": "Front desk",
    "name": "Visitor register and gate kiosk",
@@ -5721,6 +5867,35 @@
     ],
     "tests": [
      "vms03"
+    ]
+   }
+  },
+  {
+   "id": "VMS-04",
+   "module": "Vendor management",
+   "name": "Three-way match and payment hold",
+   "desc": "Each purchase bill line matched to its PO (rate, quantity ordered) and GRNs (quantity received) with tolerances; exceptions put the bill on payment hold; a payment against a held bill is refused; release by owner/accountant with a note; holds by hand released by another person",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_match_setting",
+     "vms_bill_match",
+     "vms_payment_hold"
+    ],
+    "api": [
+     "GET /api/vms/match/settings",
+     "PUT /api/vms/match/settings",
+     "GET /api/vms/match",
+     "GET /api/vms/match/:id",
+     "GET /api/vms/holds",
+     "POST /api/vms/holds",
+     "POST /api/vms/holds/:id/release"
+    ],
+    "screen": [
+     "vms"
+    ],
+    "tests": [
+     "vms04"
     ]
    }
   },
