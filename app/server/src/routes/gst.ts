@@ -344,9 +344,19 @@ export async function itcRegister(db: Db, c: string, q: any) {
     counts: { bills: rows.length, notIn2b: rows.filter(r => r.in2b === false).length, rule37: rows.filter(r => r.rule37).length, blocked: rows.filter(r => HEADS.some(([h2]) => r.blocked[h2])).length } };
 }
 
+/** The company's ledger for a system purpose (salary expense, GST output...). If the user already made a ledger of that name
+ *  with the same nature (say "Salaries and Wages" under Indirect Expenses), it is taken over instead of failing on the name;
+ *  a same-named ledger of another nature is left alone and the system one gets "(auto)" after its name. */
 export async function sysLedger(db: Db, c: string, code: string, name: string, group = 'dt') {
-  return (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+  const have = (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id; if (have) return have as string;
+  const g = (await db.query(`select id, nature from account_group where company_id = $1 and code = $2`, [c, group])).rows[0]; if (!g) throw new Error(`No account group ${group}`);
+  const same = (await db.query(`select l.id, l.system_code, ag.nature from ledger l join account_group ag on ag.id = l.group_id where l.company_id = $1 and lower(l.name) = lower($2)`, [c, name])).rows[0];
+  if (same && !same.system_code && same.nature === g.nature) { await db.query(`update ledger set system_code = $2 where id = $1 and system_code is null`, [same.id, code]); return same.id as string; }
+  for (const nm of same ? [`${name} (auto)`, `${name} (auto ${code})`] : [name]) {
+    const r = await db.query(`insert into ledger (company_id, group_id, system_code, name) values ($1,$2,$3,$4) on conflict do nothing returning id`, [c, g.id, code, nm]);
+    if (r.rowCount) return r.rows[0].id as string;
+    const again = (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id; if (again) return again as string; }
+  throw new Error(`Could not make the ${name} ledger`);
 }
 
 /** PMT-06 deposits made for the given months (QRMP), by head. */

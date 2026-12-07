@@ -34,12 +34,14 @@ async function leaveDays(db: pg.Pool | pg.PoolClient, c: string, emp: any, from:
 }
 
 /** Leave balance for a leave year: opening (carried) + entitlement for the months in service − approved leave. */
-export async function leaveBalance(db: pg.Pool | pg.PoolClient, c: string, empId: string, asOn: string) {
+/** `leaving`: a last day not yet saved as the leaving date (full and final): leave is earned only up to it. */
+export async function leaveBalance(db: pg.Pool | pg.PoolClient, c: string, empId: string, asOn: string, leaving?: string) {
   await ensureLeaveTypes(db, c);
   const ys = yearStart(asOn), ye = `${+ys.slice(0, 4) + 1}-03-31`;
   const e = (await db.query(`select to_char(doj,'YYYY-MM-DD') doj, to_char(dol,'YYYY-MM-DD') dol from employee where id = $1 and company_id = $2`, [empId, c])).rows[0];
   if (!e) throw new Bad('No such employee', 404);
-  const from = e.doj > ys ? e.doj : ys, to = e.dol && e.dol < ye ? e.dol : ye;
+  const dol = leaving && (!e.dol || leaving < e.dol) ? leaving : e.dol;
+  const from = e.doj > ys ? e.doj : ys, to = dol && dol < ye ? dol : ye;
   const months = from > to ? 0 : (+to.slice(0, 4) - +from.slice(0, 4)) * 12 + (+to.slice(5, 7) - +from.slice(5, 7)) + 1;
   const types = (await db.query(`select t.id, t.code, t.name, t.paid, t.yearly_days::float yearly, t.carry_max::float carry,
       coalesce((select days::float from leave_opening o where o.employee_id = $2 and o.leave_type_id = t.id and o.year_start = $3), 0) opening,

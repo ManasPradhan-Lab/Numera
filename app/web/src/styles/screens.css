@@ -348,3 +348,12 @@ tr.mute td{color:var(--muted)}
 .ap-goals .in{width:100%}
 .ap-goals .in.num{width:var(--w-qty);text-align:right}
 .in.chg{background:var(--brand-soft);border-color:var(--brand)}
+/* Treasury: repayment schedule, drawing power statement */
+.sched{max-height:360px;overflow:auto;margin-top:8px}
+.sched tr.past td{color:var(--muted)}
+.dp-t tr.tot td{font-weight:600;border-top:1px solid var(--line-strong)}
+/* CST-03 board MIS pack: commentary keeps its paragraphs; the typed text prints in place of the text box */
+.mis-c{white-space:pre-wrap}
+.print-only{display:none}
+@media print{.print-only{display:block}}
+.inv.mis .ent{gap:12px}

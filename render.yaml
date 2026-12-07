@@ -1,0 +1,23 @@
+# Free demo hosting on Render (web app) + Neon (PostgreSQL). Steps: app/docs/hosting.md
+services:
+  - type: web
+    name: numera-demo
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: app
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run db:migrate && npx tsx server/src/index.ts
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL        # Neon connection string (with ?sslmode=require)
+        sync: false
+      - key: DEMO_PASSWORD       # demo@numera.local sign-in, 10+ letters and numbers
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
