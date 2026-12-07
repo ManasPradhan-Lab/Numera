@@ -84,6 +84,8 @@ test('cs.calendar: dues from meetings, charges and directors; filing by SRN; not
   const m14 = cal.items.filter((i: any) => i.form === 'MGT-14').map((i: any) => i.what); assert.deepEqual(m14.sort(), ['AGM/2026-27/1: Alter articles', 'BM/2026-27/1: Borrow from bank']);
   assert.equal((await S.call('POST', '/api/cs/filings', { key: f('AOC-4').key, form: 'AOC-4', filed_on: '2026-10-12', srn: '12' })).status, 400);
   const fid = ok(await S.call('POST', '/api/cs/filings', { key: f('AOC-4').key, form: 'AOC-4', due_on: f('AOC-4').due_on, filed_on: '2026-10-12', srn: 'ab1234567', fee: 600 })).id;
+  assert.equal((await S.call('POST', '/api/cs/filings', { key: 'XYZ-9|2025-26', form: 'XYZ-9', filed_on: '2026-10-05' })).status, 400);   // UX-44
+  assert.equal((await S.call('POST', '/api/cs/filings', { key: f('ADT-1').key, form: 'ADT-1', filed_on: '2026-09-10', srn: 'F12345678' })).status, 400);   // UX-43: before the AGM of 15-09-2026
   ok(await S.call('POST', '/api/cs/filings', { key: f('ADT-1').key, form: 'ADT-1', filed_on: '2026-10-05', srn: 'F12345678' }));
   const c2 = ok(await S.call('GET', '/api/cs/calendar?fy=2025-26')).items; assert.equal(c2.find((i: any) => i.form === 'AOC-4').state, 'done'); assert.equal(c2.find((i: any) => i.form === 'AOC-4').filed.srn, 'AB1234567');
   assert.equal(c2.find((i: any) => i.form === 'ADT-1').state, 'late');

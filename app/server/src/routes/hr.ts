@@ -4,6 +4,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, h, str, PAN, todayIst } from './common.ts';
+import { setting } from './settings.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/;
@@ -58,12 +59,14 @@ export async function monthAttendance(db: pg.Pool | pg.PoolClient, c: string, ym
   const emps = (await db.query(`select id, code, name, department, designation, weekly_off, to_char(doj,'YYYY-MM-DD') doj, to_char(dol,'YYYY-MM-DD') dol from employee
     where company_id = $1 and doj <= $3 and (dol is null or dol >= $2) and ($4::uuid is null or id = $4) order by name`, [c, first, last, empId ?? null])).rows;
   const hol = new Map((await db.query(`select to_char(date,'YYYY-MM-DD') d, name from holiday where company_id = $1 and date between $2 and $3`, [c, first, last])).rows.map((r: any) => [r.d, r.name]));
-  const marks = (await db.query(`select employee_id, to_char(date,'YYYY-MM-DD') d, status, to_char(in_time,'HH24:MI') in_time, to_char(out_time,'HH24:MI') out_time, ot_hours::float ot, note from attendance where company_id = $1 and date between $2 and $3`, [c, first, last])).rows;
+  const marks = (await db.query(`select employee_id, to_char(date,'YYYY-MM-DD') d, status, to_char(in_time,'HH24:MI') in_time, to_char(out_time,'HH24:MI') out_time, ot_hours::float ot, note, late_min from attendance where company_id = $1 and date between $2 and $3`, [c, first, last])).rows;
   const leaves = (await db.query(`select r.employee_id, to_char(r.from_date,'YYYY-MM-DD') f, to_char(r.to_date,'YYYY-MM-DD') t, r.half_day, t.paid, t.code from leave_request r join leave_type t on t.id = r.leave_type_id
     where r.company_id = $1 and r.status = 'approved' and r.from_date <= $3 and r.to_date >= $2`, [c, first, last])).rows;
   const mk = new Map(marks.map((m: any) => [m.employee_id + m.d, m]));
+  // UX-39: every N late days (late beyond the shift's grace) cut so many days' pay; off when N is 0.
+  const lateEvery = Math.max(0, Math.round(Number(await setting(db, c, 'hr.late_every')) || 0)), lateCut = Math.max(0, Number(await setting(db, c, 'hr.late_cut_days')) || 0);
   return { month: ym, days, holidays: Object.fromEntries(hol), rows: emps.map((e: any) => {
-    const cells: any[] = []; const t = { present: 0, half: 0, absent: 0, weekly_off: 0, holiday: 0, paid_leave: 0, unpaid_leave: 0, not_marked: 0, not_in_service: 0, ot_hours: 0 };
+    const cells: any[] = []; const t = { present: 0, half: 0, absent: 0, weekly_off: 0, holiday: 0, paid_leave: 0, unpaid_leave: 0, not_marked: 0, not_in_service: 0, ot_hours: 0, late_days: 0 };
     for (const d of days) {
       if (d < e.doj || (e.dol && d > e.dol)) { cells.push({ d, s: null }); t.not_in_service++; continue; }
       const m = mk.get(e.id + d); const lv = leaves.find((l: any) => l.employee_id === e.id && d >= l.f && d <= l.t);
@@ -73,14 +76,16 @@ export async function monthAttendance(db: pg.Pool | pg.PoolClient, c: string, ym
       else if (lv && !wo && !ho) { s = lv.half_day ? 'H' : 'L'; leave = lv.code; src = 'leave'; }
       else if (wo) { s = 'WO'; src = 'auto'; } else if (ho) { s = 'HO'; src = 'auto'; } else { s = ''; src = 'none'; }
       const paidLeave = lv ? lv.paid : true;
+      if (m && (s === 'P' || s === 'H') && m.late_min > 0) t.late_days++;
       if (s === 'P') t.present++; else if (s === 'H') { t.half++; if (lv) { if (paidLeave) t.paid_leave += 0.5; else t.unpaid_leave += 0.5; } else t.absent += 0.5; }
       else if (s === 'A') t.absent++; else if (s === 'WO') t.weekly_off++; else if (s === 'HO') t.holiday++;
       else if (s === 'L') { if (!lv || paidLeave) t.paid_leave++; else t.unpaid_leave++; } else t.not_marked++;
       cells.push({ d, s, src, leave, in_time: m?.in_time ?? null, out_time: m?.out_time ?? null, ot: m?.ot ?? 0, note: m?.note ?? null });
     }
-    const lop = t.absent + t.unpaid_leave;
+    const late_cut = lateEvery ? Math.floor(t.late_days / lateEvery) * lateCut : 0;
+    const lop = t.absent + t.unpaid_leave + late_cut;
     const paid_days = days.length - t.not_in_service - lop;
-    return { ...e, cells, totals: { ...t, present: t.present + t.half / 2, lop, paid_days, month_days: days.length } };
+    return { ...e, cells, totals: { ...t, present: t.present + t.half / 2, late_cut, lop, paid_days, month_days: days.length } };
   }) };
 }
 

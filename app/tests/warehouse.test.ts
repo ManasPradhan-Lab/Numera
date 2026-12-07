@@ -92,3 +92,14 @@ test('wms.invoice: pick list from an invoice already billed; cancel returns good
   f = ok(await S.call('GET', '/api/warehouse/putaway?godown_id=' + id.g)).items.find((x: any) => x.item_id === id.fan); assert.equal(f.excess, 0); assert.equal(f.in_bins, 20);
   const s = ok(await S.call('GET', '/api/warehouse/summary?godown_id=' + id.g)); assert.equal(s.bins, 5); assert.equal(s.open, 0);
 });
+
+test('wms.cancel (UX-42): a bill on a live pick list cannot be cancelled; once dispatched it needs a return', async () => {
+  const inv = ok(await S.call('POST', '/api/invoices', { kind: 'sales', date: '2026-11-26', party_id: id.cus, lines: [{ item_id: id.fan, qty: 1, rate: 2200 }] }));
+  const pl = ok(await S.call('POST', '/api/warehouse/pick-lists', { voucher_id: inv.id }));
+  await S.db.query(`update pick_list set status = 'picked' where id = $1`, [pl.id]);
+  let r = await S.call('POST', `/api/vouchers/${inv.id}/cancel`, { reason: 'wrong' }); assert.equal(r.status, 409); assert.match(r.body.error, /cancel the pick list/);
+  await S.db.query(`update pick_list set status = 'dispatched' where id = $1`, [pl.id]);
+  r = await S.call('POST', `/api/vouchers/${inv.id}/cancel`, { reason: 'wrong' }); assert.equal(r.status, 409); assert.match(r.body.error, /sales return/);
+  await S.db.query(`update pick_list set status = 'cancelled' where id = $1`, [pl.id]);
+  ok(await S.call('POST', `/api/vouchers/${inv.id}/cancel`, { reason: 'wrong' }));
+});

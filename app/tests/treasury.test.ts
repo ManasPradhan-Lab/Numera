@@ -59,6 +59,14 @@ test('treasury: cash credit interest on daily balances, drawing power and the ba
   const dp = ok(await s.call('GET', `/api/treasury/dp?borrowing_id=${cc.id}&on=2026-11-30`));
   assert.equal(dp.debtors_total, 400000); assert.equal(dp.debtors_eligible, 300000); assert.equal(dp.dp_debtors, 180000); assert.equal(dp.drawing_power, 180000);
   assert.equal(dp.allowed, 180000); assert.equal(dp.excess, 21643.84);
+  // UX-41: a customer's advance comes off eligible debtors; an expense creditor does not cut paid stock.
+  const adv = ok(await s.call('POST', '/api/ledgers', { name: 'Advance Customer', group_id: await s.group('sd') })).id;
+  const rentCo = ok(await s.call('POST', '/api/ledgers', { name: 'Landlord', group_id: await s.group('sc') })).id;
+  ok(await s.call('POST', '/api/vouchers', { type: 'journal', date: '2026-11-20', narration: 'Advance received', lines: [{ ledger_id: income, dr: 50000 }, { ledger_id: adv, cr: 50000 }] }));
+  ok(await s.call('POST', '/api/vouchers', { type: 'journal', date: '2026-11-20', narration: 'Rent due', lines: [{ ledger_id: exp, dr: 30000 }, { ledger_id: rentCo, cr: 30000 }] }));
+  const dp2 = ok(await s.call('GET', `/api/treasury/dp?borrowing_id=${cc.id}&on=2026-11-30`));
+  assert.equal(dp2.customer_advances, 50000); assert.equal(dp2.debtors_eligible, 250000); assert.equal(dp2.creditors, 0); assert.equal(dp2.other_creditors, 30000);
+  for (const v of (await s.db.query(`select v.id from voucher v where v.company_id = $1 and v.narration in ('Advance received','Rent due')`, [s.company])).rows) ok(await s.call('POST', `/api/vouchers/${v.id}/cancel`, { reason: 'test' }));
   const st = ok(await s.call('POST', '/api/treasury/dp-statements', { borrowing_id: cc.id, as_on: '2026-11-30' }));
   ok(await s.call('POST', `/api/treasury/dp-statements/${st.id}/submit`, { date: '2026-12-05' }));
   assert.equal((await s.call('POST', '/api/treasury/dp-statements', { borrowing_id: cc.id, as_on: '2026-11-30' })).status, 409);

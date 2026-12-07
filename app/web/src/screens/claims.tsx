@@ -26,7 +26,7 @@ export function Claims({ toast }: Ctx) {
   const L = (i: number, k: string, v: any) => setF({ ...f, lines: f.lines.map((x: any, j: number) => j === i ? { ...x, [k]: v } : x) });
   const exp = () => rows && csv('Expense claims', [['Number', 'Employee', 'Title', 'Created', 'Status', 'Repay', 'Total'], ...rows.map(r => [r.number, r.employee, r.title, r.created_on, ST[r.status][0], r.pay_mode === 'salary' ? 'With salary' : 'Bank', r.total])]);
   return <div>
-    <div className="path">Payroll › People › <b>Expense Claims</b></div>
+    <div className="path">HRMS › Claims › <b>Expense Claims</b></div>
     <div className="ph"><div><h1>Expense Claims</h1><p>Money employees spent for the business: travel, meals, fuel, small purchases. Attach the bill for anything above the set limit; the manager or the office approves; accounts books it to the expense heads and repays from the bank or with the next salary (not taxed).</p></div>
       <div className="tools rp-bar"><select className="in" value={st} onChange={e => setSt(e.target.value)}><option value="">All</option>{Object.entries(ST).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select>
         <button className="btn" onClick={exp} disabled={!rows}>Export</button><button className="btn p" onClick={() => { setMsg(''); setOpen(null); setF({ employee_id: '', title: '', pay_mode: 'bank', lines: [line()] }); }}>New Claim</button></div></div>

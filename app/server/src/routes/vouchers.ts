@@ -336,6 +336,9 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     const lc = await landedUsing(db, old.id); if (lc) throw new Bad(`${old.number} is used in landed cost ${lc}; cancel that entry first`, 409);
     const sbill = (await db.query(`select sb_no, port_code from shipping_bill where voucher_id = $1`, [old.id])).rows[0];
     if (sbill) throw new Bad(`${old.number} has shipping bill ${sbill.sb_no} (${sbill.port_code}); remove the shipping bill in Shipping Bills first`, 409);
+    // UX-42: goods picked or sent out of the warehouse against this bill
+    const pk = (await db.query(`select number, status from pick_list where voucher_id = $1 and status in ('picked','packed','dispatched') limit 1`, [old.id]).catch(() => ({ rows: [] }))).rows[0];
+    if (pk) throw new Bad(pk.status === 'dispatched' ? `The goods on ${old.number} left with pick list ${pk.number}; make a sales return (credit note) when they come back instead of cancelling` : `Goods for ${old.number} are already picked on ${pk.number}; cancel the pick list in Warehouse first (it puts them back in their bins)`, 409);
     const fa = (await db.query(`select a.code, a.name, exists (select 1 from capex_capitalisation k where k.voucher_id = a.voucher_id) capex from asset a where a.voucher_id = $1 and a.status = 'active' order by a.code`, [old.id]).catch(() => ({ rows: [] }))).rows;
     if (fa.length) throw new Bad(`${old.number} put ${fa.map((a: any) => `${a.code} ${a.name}`).join(', ')} on the fixed asset register; ${fa[0].capex ? 'undo the capitalisation in Capex Projects' : 'remove the asset in Fixed Assets'} first`, 409);
     await tx(async cl => {

@@ -111,6 +111,8 @@ export function registerCapex(app: FastifyInstance, db: pg.Pool) {
     if (['closed', 'cancelled'].includes(p.status)) throw new Bad(`The project is ${p.status}`); if (!note) throw new Bad('Give a closing note');
     if (p.cwip > 0.005) throw new Bad(`₹${p.cwip} is still in capital work-in-progress: capitalise it or write it off by journal first`);
     const st = p.spent > 0 ? 'closed' : 'cancelled'; await db.query(`update capex_project set status = $2, close_note = $3 where id = $1`, [p.id, st, note]);
+    // UX-45: a closed project's CWIP ledger takes no new entries (vouchers refuse an inactive ledger).
+    await db.query(`update ledger set is_active = false where id = (select ledger_id from capex_project where id = $1)`, [p.id]);
     await audit(db, req, 'capex_project', p.id, 'update', { status: p.status }, { status: st }); return { status: st }; }));
   app.get('/api/capex/summary', h(async (req) => { const ps = (await projects(companyOf(req))).filter((p: any) => p.status === 'open' || p.cwip > 0);
     return { open: ps.length, budget: r2(ps.reduce((a: number, p: any) => a + p.budget, 0)), spent: r2(ps.reduce((a: number, p: any) => a + p.spent, 0)), cwip: r2(ps.reduce((a: number, p: any) => a + p.cwip, 0)),
