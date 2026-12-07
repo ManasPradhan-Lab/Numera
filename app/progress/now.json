@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T03:25:00Z",
+ "updatedAt": "2026-12-07T03:40:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -14,11 +14,11 @@
   },
   {
    "text": "Exports and imports (EXM-01 to 04)",
-   "state": "doing"
+   "state": "done"
   },
   {
    "text": "Plant maintenance (PM-01 to 03)",
-   "state": "todo"
+   "state": "doing"
   },
   {
    "text": "Costing and MIS (CST-01 to 03)",

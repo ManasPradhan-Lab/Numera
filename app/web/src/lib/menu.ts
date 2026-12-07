@@ -32,7 +32,7 @@ export const MODULES: Module[] = [
     { name: 'Projects', items: [i('PJ01', 'Projects', 'projects'), i('TS01', 'Timesheets', 'timesheets')] },
     { name: 'Dealers', items: [i('DLR1', 'Dealers'), i('DLO1', 'Dealer Orders'), i('SEC1', 'Secondary Sales'), i('SCL1', 'Scheme Claims'), i('FV01', 'Field Visits')] },
     { name: 'Service', items: [i('AMC1', 'AMC Contracts'), i('WAR1', 'Warranty'), i('TKT1', 'Service Tickets'), i('CPA1', 'Complaints and CAPA')] },
-    { name: 'Exports', items: [i('SB01', 'Shipping Bills and LUT'), i('ICN1', 'Export Incentives'), i('BRC1', 'Foreign Payments'), i('ADV1', 'Advance and EPCG Licences')] },
+    { name: 'Exports', items: [i('SB01', 'Shipping Bills and LUT', 'exim', 'SB01'), i('ICN1', 'Export Incentives', 'exim', 'ICN1'), i('BRC1', 'Foreign Payments', 'exim', 'BRC1'), i('ADV1', 'Advance and EPCG Licences', 'exim', 'ADV1')] },
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
   { name: 'Purchase', groups: [
     { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn'), i('ROU1', 'Rejection Out', 'rejectionout'), i('LC01', 'Landed Cost', 'landedcost'), i('BE01', 'Bill of Entry', 'billofentry'), i('AIB1', 'Scan Purchase Bills', 'aitools', 'AIB1')] },

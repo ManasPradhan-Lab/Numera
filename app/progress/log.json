@@ -668,5 +668,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Treasury built (TRY-01 to 04): bank loans and limits with repayment schedules, EMIs, cash credit interest on daily balances and covenant checks; drawing power statement for the bank; LCs and guarantees with margin money; fixed deposits and investments with interest accrual and maturity. Also fixed toolbar date boxes that were squeezed on every screen."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Exports and imports built (EXM-01 to 04): LUT for the year; shipping bills on export invoices with port, LEO date, FOB at the customs rate, packing list print and 9-month realisation date; RoDTEP and duty drawback booked as income and tracked to bank or customs duty; export proceeds with IRM and e-BRC for EDPMS and import payments for IDPMS; Advance Authorisation and EPCG licences with export obligation filled from linked shipping bills."
  }
 ]
