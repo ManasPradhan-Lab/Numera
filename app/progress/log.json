@@ -658,5 +658,10 @@
   "date": "2026-12-07",
   "stage": "S4",
   "text": "HRMS menu: Banking and GST moved inside Accounting; new HRMS menu. Built HR-07 biometric attendance import (attlog, punch list, In/Out report; late, half day, overtime, night shifts), HR-08 shifts and weekly roster, HR-09 full and final settlement (last salary, leave encashment, gratuity, notice and loan recovery; journal and payment), HR-10 recruitment and onboarding, HR-11 appraisals with increment to salary. 8 new tests."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Phase 4 planned (Manas): 40 features for a company of about Rs 300 crore: treasury, exports and imports, sourcing, plant maintenance, costing and MIS, internal audit, dealer management, service and warranty, logistics, warehouse operations, company secretarial, documents, shop floor and capex. Menu reorganised: new Finance and Production menus; Dealers, Service and Exports under Sales; Sourcing under Purchase; Warehouse and Logistics under Inventory. Planned screens show 'Soon'."
  }
 ]

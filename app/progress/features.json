@@ -4174,6 +4174,526 @@
      "bench"
     ]
    }
+  },
+  {
+   "id": "TRY-01",
+   "module": "Treasury",
+   "name": "Loans and credit limits",
+   "desc": "Term loans, cash credit and overdraft limits with sanction terms, interest, repayment schedule and covenants",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "TRY-02",
+   "module": "Treasury",
+   "name": "Drawing power and stock statement",
+   "desc": "Monthly stock and debtors statement for the bank and the drawing power it gives",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "TRY-03",
+   "module": "Treasury",
+   "name": "Letters of credit and bank guarantees",
+   "desc": "LCs and BGs with margin money, expiry, charges and claims",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "TRY-04",
+   "module": "Treasury",
+   "name": "Deposits and investments",
+   "desc": "Fixed deposits, mutual funds and other investments with interest accrual and maturity alerts",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "EXM-01",
+   "module": "Exports and imports",
+   "name": "Export documents and LUT",
+   "desc": "Shipping bill details, LUT, export packing list and certificate of origin",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "EXM-02",
+   "module": "Exports and imports",
+   "name": "Export incentives",
+   "desc": "RoDTEP and duty drawback claimed, received and used",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "EXM-03",
+   "module": "Exports and imports",
+   "name": "Foreign payment tracking",
+   "desc": "Export proceeds (EDPMS) and import payments (IDPMS) tracked to closure within RBI time limits",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "EXM-04",
+   "module": "Exports and imports",
+   "name": "Advance Authorisation and EPCG",
+   "desc": "Licence import entitlements and export obligations tracked to redemption",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SRC-01",
+   "module": "Sourcing",
+   "name": "Requests for quotation",
+   "desc": "RFQs to several vendors from a purchase request; vendors quote online",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SRC-02",
+   "module": "Sourcing",
+   "name": "Quote comparison",
+   "desc": "Side-by-side comparison of rate, terms and landed cost; choose and convert to order",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SRC-03",
+   "module": "Sourcing",
+   "name": "Rate contracts and vendor contracts",
+   "desc": "Agreed rates for a period used on orders; contract renewals and expiry alerts",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "PM-01",
+   "module": "Plant maintenance",
+   "name": "Machine register",
+   "desc": "Machines and equipment with specs, location, warranty and history",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "PM-02",
+   "module": "Plant maintenance",
+   "name": "Preventive maintenance",
+   "desc": "Schedules by days or running hours, checklists and due alerts",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "PM-03",
+   "module": "Plant maintenance",
+   "name": "Breakdowns, spares and downtime",
+   "desc": "Breakdown tickets, spares issued from stock, repair cost and downtime analysis",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "CST-01",
+   "module": "Costing and MIS",
+   "name": "Standard costing and variances",
+   "desc": "Standard cost per product; material, labour and overhead variances against actual",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "CST-02",
+   "module": "Costing and MIS",
+   "name": "Plant and product profitability",
+   "desc": "Profit by plant, product, customer and channel after allocations",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "CST-03",
+   "module": "Costing and MIS",
+   "name": "Board MIS pack",
+   "desc": "Monthly management pack: results against budget, cash, working capital, KPIs and commentary",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "IA-01",
+   "module": "Internal audit",
+   "name": "Risks and controls (IFC)",
+   "desc": "Risk and control matrix with owners, tests and results for internal financial controls",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "IA-02",
+   "module": "Internal audit",
+   "name": "CARO 2020 checklist",
+   "desc": "Clause-by-clause CARO reporting checklist with evidence from the books",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "IA-03",
+   "module": "Internal audit",
+   "name": "Duties check and audit queries",
+   "desc": "Segregation-of-duties conflicts by user role; audit queries raised, answered and closed",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "DMS-01",
+   "module": "Dealer management",
+   "name": "Dealer ordering",
+   "desc": "Dealers place orders from a portal or phone with their prices, schemes and credit",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "DMS-02",
+   "module": "Dealer management",
+   "name": "Secondary sales and dealer stock",
+   "desc": "Dealer sales to retailers and stock at dealers",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "DMS-03",
+   "module": "Dealer management",
+   "name": "Scheme claims and settlement",
+   "desc": "Dealer scheme, discount and incentive claims checked and settled by credit note",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "DMS-04",
+   "module": "Dealer management",
+   "name": "Field force visits",
+   "desc": "Sales staff check-in at dealers, orders taken, collections and beat compliance",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SVC-01",
+   "module": "Service and warranty",
+   "name": "AMC and service contracts",
+   "desc": "Annual maintenance contracts with visits, billing and renewal",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SVC-02",
+   "module": "Service and warranty",
+   "name": "Warranty registration and claims",
+   "desc": "Serial-wise warranty, claims and replacements",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SVC-03",
+   "module": "Service and warranty",
+   "name": "Service tickets and engineer visits",
+   "desc": "Complaints logged, assigned to engineers, spares used, closed with customer sign-off",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SVC-04",
+   "module": "Service and warranty",
+   "name": "Complaints and CAPA",
+   "desc": "Customer complaints with root cause and corrective and preventive action, linked to quality",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "LOG-01",
+   "module": "Logistics",
+   "name": "Transporters and freight",
+   "desc": "Transporter master, freight rates, freight bills checked against dispatches",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "LOG-02",
+   "module": "Logistics",
+   "name": "Dispatch planning",
+   "desc": "Orders grouped into vehicle loads by route and capacity",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "LOG-03",
+   "module": "Logistics",
+   "name": "Proof of delivery",
+   "desc": "Delivery confirmation with photo or signature and shortage claims",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "WMS-01",
+   "module": "Warehouse operations",
+   "name": "Put-away and pick lists",
+   "desc": "Bin-wise put-away after receipt and pick lists for orders",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "WMS-02",
+   "module": "Warehouse operations",
+   "name": "Pack and dispatch scanning",
+   "desc": "Scan items into packages, packing list and dispatch confirmation",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "CS-01",
+   "module": "Company secretarial",
+   "name": "Meetings and minutes",
+   "desc": "Board, committee and general meetings: notices, attendance, resolutions and minutes",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "CS-02",
+   "module": "Company secretarial",
+   "name": "Statutory registers and MCA filings",
+   "desc": "Registers of members, directors, charges and contracts; AOC-4, MGT-7, DIR-3 KYC due dates",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "DOC-01",
+   "module": "Documents",
+   "name": "Document vault with expiry",
+   "desc": "Contracts, licences and certificates stored with expiry reminders",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "DOC-02",
+   "module": "Documents",
+   "name": "Document approvals",
+   "desc": "Approval workflow and sign-off on documents",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SFC-01",
+   "module": "Shop floor",
+   "name": "Floor production entry",
+   "desc": "Production, rejection and machine time entered on tablets at the machine",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "SFC-02",
+   "module": "Shop floor",
+   "name": "Machine efficiency (OEE)",
+   "desc": "Availability, performance and quality by machine and shift",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
+  },
+  {
+   "id": "CPX-01",
+   "module": "Capex projects",
+   "name": "Capex projects",
+   "desc": "Budget against spend for new projects, capital work in progress and capitalisation to assets",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [],
+    "tests": []
+   }
   }
  ]
 }

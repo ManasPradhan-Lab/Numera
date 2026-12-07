@@ -95,7 +95,7 @@ export function Progress({ toast }: Ctx) {
 
     <div className="cd"><h2>Feature progress grid<span className="note" style={{ marginInlineStart: 'auto' }}>A step counts only when the app proves it: table exists, route answers, screen file present, tests pass</span></h2>
       <div className="flt">
-        <select value={f.phase} onChange={e => setF({ ...f, phase: e.target.value })}><option value="">All phases</option><option value="1">Phase 1</option><option value="2">Phase 2</option><option value="3">Phase 3</option></select>
+        <select value={f.phase} onChange={e => setF({ ...f, phase: e.target.value })}><option value="">All phases</option><option value="1">Phase 1</option><option value="2">Phase 2</option><option value="3">Phase 3</option><option value="4">Phase 4</option></select>
         <select value={f.mod} onChange={e => setF({ ...f, mod: e.target.value })}><option value="">All modules</option>{menuMods.map(m => <option key={m.name}>{m.name}</option>)}</select>
         <select value={f.status} onChange={e => setF({ ...f, status: e.target.value })}><option value="">Any status</option><option value="done">Done</option><option value="in_progress">In progress</option><option value="not_started">Not started</option></select>
         <input value={f.q} placeholder="Search feature or ID" onChange={e => setF({ ...f, q: e.target.value })} />
