@@ -918,11 +918,14 @@ US02,Screen,Settings,Setup,US02,Company Users,menu or Ctrl K,
 US02-1,Form or pop-up,Settings,Setup,US02,Waiting to Accept,when opened,practice.tsx:52
 US02-2,Box,Settings,Setup,US02,Give Access,always,practice.tsx:54
 AQ01,Screen,Settings,Setup,AQ01,Approvals,menu or Ctrl K,
-AQ01-1,Form or pop-up,Settings,Setup,AQ01,‹number›· ₹…,when opened,approvals.tsx:39
+AQ01-1,Form or pop-up,Settings,Setup,AQ01,‹number›· ₹…,when opened,approvals.tsx:49
 AQ01-4,Form or pop-up,Settings,Setup,AQ01,‹number›· ‹title›,when opened,documents.tsx:119
 AQR1,Screen,Settings,Setup,AQR1,Approval Rules,menu or Ctrl K,
-AQR1-1,Form or pop-up,Settings,Setup,AQR1,Change Rule / New Rule,when opened,approvals.tsx:51
+AQR1-1,Form or pop-up,Settings,Setup,AQR1,Change Rule / New Rule,when opened,approvals.tsx:63
 AQR1-4,Form or pop-up,Settings,Setup,AQR1,‹number›· ‹title›,when opened,documents.tsx:119
+AQD1,Screen,Settings,Setup,AQD1,Stand-in Approvers,menu or Ctrl K,
+AQD1-2,Form or pop-up,Settings,Setup,AQD1,New Stand-in,when opened,approvals.tsx:79
+AQD1-4,Form or pop-up,Settings,Setup,AQD1,‹number›· ‹title›,when opened,documents.tsx:119
 FLD1,Screen,Settings,Setup,FLD1,Custom Fields,menu or Ctrl K,
 FLD1-1,Form or pop-up,Settings,Setup,FLD1,Change Field / New Field,when opened,customfields.tsx:35
 FLD2,Screen,Settings,Setup,FLD2,Find by Field,menu or Ctrl K,

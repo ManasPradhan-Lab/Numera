@@ -11,7 +11,7 @@ const OFFICE_HR = ['owner', 'accountant', 'ca_reviewer'];
 /** Pay and personnel records: office roles only (the person's own come through /api/me). */
 export const HR_PRIVATE = /^\/api\/(payroll(\/|$)|hrms(\/|$)|hr\/(employees|attendance|leave-opening|leave-balance)(\/|$))/;
 /** What the employee role may call: itself, its claims and leave, the lists those forms need, and choosing a company. */
-export const EMPLOYEE_OPEN = /^\/api\/(me(\/|$)|push\/|auth\/|companies$|session\/company$|claims(\/|$)|hr\/leaves(\/[^/]+\/(approve|reject|cancel|:action))?$|hr\/leave-types$|hr\/holidays$|ai\/status$)/;
+export const EMPLOYEE_OPEN = /^\/api\/(me(\/|$)|push\/|auth\/|companies$|session\/company$|claims(\/|$)|hr\/leaves(\/[^/]+\/(approve|reject|cancel|:action))?$|hr\/leave-types$|hr\/holidays$|ai\/status$|approvals\/(mine|[^/]+(\/decide)?)$|approval-delegates(\/[^/]+)?$|approval-users$)/;
 /** The guard: the gate register, plus the same own things as staff. */
 export const GUARD_OPEN = /^\/api\/visitors(\/|$)/;
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -74,8 +74,9 @@ export function registerSelfService(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/me/home', h(async (req) => {
     const c = companyOf(req); const u = req.user; const e = await selfOf(c, u.id);
     const co = (await db.query(`select name from company where id = $1`, [c])).rows[0];
-    const approvals = u.role === 'employee' ? 0 : (await db.query(`select count(*)::int n from approval_request q join approval_rule r on r.id = q.rule_id where q.company_id = $1 and q.status = 'pending'
-        and (r.approver_role = $2 or $2 = 'owner')`, [c, u.role]).catch(() => ({ rows: [{ n: 0 }] }))).rows[0].n;
+    // PLT-32: what this person can decide (their role, the claimant's manager, or someone they stand in for)
+    const mine = await app.inject({ method: 'GET', url: '/api/approvals/mine', headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
+    const approvals = mine.statusCode === 200 ? (JSON.parse(mine.body || '[]') as any[]).length : 0;
     const leaves = e ? (await db.query(`select count(*)::int n from leave_request r join employee x on x.id = r.employee_id where r.company_id = $1 and x.manager_id = $2 and r.status = 'pending'`, [c, e.id])).rows[0].n : 0;
     const claims = (await db.query(`select count(*)::int n from expense_claim x join employee e on e.id = x.employee_id left join employee m on m.id = e.manager_id
         where x.company_id = $1 and x.status = 'submitted' and (m.user_id = $2 or ($3 and e.manager_id is null))`, [c, u.id, ['owner', 'accountant'].includes(u.role)])).rows[0].n;

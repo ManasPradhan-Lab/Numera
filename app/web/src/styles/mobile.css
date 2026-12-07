@@ -20,6 +20,8 @@ html.m-on body { display: block; overflow: auto; }
 .m-a { font-weight: 500; }
 .m-b { font-family: var(--font-mono); white-space: nowrap; text-align: right; }
 .m-sub { color: var(--muted); font-size: var(--fs-sm); margin: 2px 0 0; }
+.m-det { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 4px; }
+.m-det .m-link { display: block; text-decoration: none; }
 .m-empty { color: var(--muted); margin: 4px 0; }
 .m-item { border-top: 1px solid var(--line); padding-bottom: 8px; }
 .m-item:first-of-type { border-top: 0; }
