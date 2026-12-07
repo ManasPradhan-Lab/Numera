@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T04:30:00Z",
+ "updatedAt": "2026-12-07T04:40:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -25,7 +25,15 @@
    "state": "done"
   },
   {
-   "text": "Sourcing, internal audit, dealers, service, logistics, warehouse, secretarial, documents, shop floor, capex",
+   "text": "Sourcing: RFQs, quote comparison, rate and vendor contracts (SRC-01 to 03)",
+   "state": "done"
+  },
+  {
+   "text": "Internal audit: controls, CARO 2020, duties check, audit queries (IA-01 to 03)",
+   "state": "done"
+  },
+  {
+   "text": "Service, logistics, warehouse, secretarial, documents, shop floor, capex; dealers after the Fundflo notes",
    "state": "doing"
   },
   {

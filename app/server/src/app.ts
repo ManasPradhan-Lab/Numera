@@ -102,6 +102,8 @@ import { registerTreasury } from './routes/treasury.ts';
 import { registerExim } from './routes/exim.ts';
 import { registerMaintenance } from './routes/maintenance.ts';
 import { registerCosting } from './routes/costing.ts';
+import { registerSourcing } from './routes/sourcing.ts';
+import { registerInternalAudit } from './routes/internalaudit.ts';
 import { registerSelfService } from './routes/selfservice.ts';
 import { registerIntegrations } from './routes/integrations.ts';
 import { registerPrices } from './routes/prices.ts';
@@ -124,6 +126,8 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerExim(app, db);
   if (db) registerMaintenance(app, db);
   if (db) registerCosting(app, db);
+  if (db) registerSourcing(app, db);
+  if (db) registerInternalAudit(app, db);
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });
