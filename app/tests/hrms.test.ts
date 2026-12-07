@@ -57,13 +57,13 @@ test('hrms: importing punches marks attendance and keeps manual marks and leave'
     '7\t2026-11-08 10:00:00', '7\t2026-11-08 14:00:00', '8\t2026-11-04 21:55:00', '8\t2026-11-05 06:02:00', '99\t2026-11-02 09:00:00'].join('\n');
   const pv = ok(await s.call('POST', '/api/hrms/punches/preview', { name: 'attlog.dat', text })); assert.equal(pv.matched, 10); assert.deepEqual(pv.unknown, [{ id: '99', punches: 1 }]);
   const im = ok(await s.call('POST', '/api/hrms/punches/import', { name: 'attlog.dat', text }));
-  assert.equal(im.new_punches, 10); assert.equal(im.days_kept, 1); assert.equal(im.days_marked, 4);
+  assert.equal(im.new_punches, 10); assert.equal(im.days_kept, 1); assert.equal(im.days_marked - im.absent_days, 4); assert.ok(im.absent_days > 0);   // no-punch days are absent (BUG-32)
   const d2 = ok(await s.call('GET', '/api/hrms/day?date=2026-11-02')).rows.find((x: any) => x.id === ravi); assert.equal(d2.status, 'P'); assert.equal(d2.source, 'device');
   const d3 = ok(await s.call('GET', '/api/hrms/day?date=2026-11-03')).rows.find((x: any) => x.id === ravi); assert.equal(d3.status, 'H'); assert.equal(d3.late_min, 45);
   assert.equal(ok(await s.call('GET', '/api/hrms/day?date=2026-11-05')).rows.find((x: any) => x.id === ravi).status, 'A');   // marked by hand: kept
   const sun = ok(await s.call('GET', '/api/hrms/day?date=2026-11-08')).rows.find((x: any) => x.id === ravi); assert.equal(sun.status, 'WO'); assert.equal(sun.ot_hours, 4);
   const ng = ok(await s.call('GET', '/api/hrms/day?date=2026-11-04')).rows.find((x: any) => x.id === sita); assert.equal(ng.status, 'P'); assert.equal(ng.out_time, '06:02');
-  const again = ok(await s.call('POST', '/api/hrms/punches/import', { name: 'attlog.dat', text, overwrite: true })); assert.equal(again.new_punches, 0); assert.equal(again.days_marked, 5);
+  const again = ok(await s.call('POST', '/api/hrms/punches/import', { name: 'attlog.dat', text, overwrite: true })); assert.equal(again.new_punches, 0); assert.equal(again.days_marked - again.absent_days, 5);
   assert.equal(ok(await s.call('GET', '/api/hrms/day?date=2026-11-05')).rows.find((x: any) => x.id === ravi).status, 'P');
   assert.equal(ok(await s.call('GET', '/api/hrms/punch-imports')).length, 2);
 });

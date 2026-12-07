@@ -160,9 +160,11 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
     const emps = (await db.query(`select e.id, e.code, e.name, e.shift_id, e.weekly_off from employee e where e.company_id = $1 and e.doj <= $3 and (e.dol is null or e.dol >= $2) order by e.code`, [c, from, to])).rows;
     const cells = (await db.query(`select employee_id, to_char(date,'YYYY-MM-DD') d, shift_id from roster where company_id = $1 and date between $2 and $3`, [c, from, to])).rows;
     const m = new Map(cells.map((x: any) => [x.employee_id + x.d, x.shift_id]));
-    return { from, to, days, shifts: await shifts(c), rows: emps.map((e: any) => ({ ...e, cells: days.map(d => {
+    // Someone with no usual shift works the first shift in use (as device attendance judges them), not "Off" (BUG-36).
+    const list = await shifts(c); const def = list.find((s: any) => s.is_active)?.id ?? null;
+    return { from, to, days, shifts: list, rows: emps.map((e: any) => ({ ...e, shift_id: e.shift_id ?? def, cells: days.map(d => {
       const k = e.id + d; const wd = new Date(d + 'T00:00:00Z').getUTCDay();
-      return m.has(k) ? { d, shift_id: m.get(k), set: true } : { d, shift_id: e.weekly_off.includes(wd) ? null : e.shift_id, set: false }; }) })) }; }));
+      return m.has(k) ? { d, shift_id: m.get(k), set: true } : { d, shift_id: e.weekly_off.includes(wd) ? null : e.shift_id ?? def, set: false }; }) })) }; }));
   app.put('/api/hrms/roster', h(async (req) => { mustEdit(req); const c = companyOf(req); const list = Array.isArray(req.body?.cells) ? req.body.cells : [];
     if (!list.length || list.length > 2000) throw new Bad('Nothing to save');
     const cl = await db.connect(); let n = 0;
@@ -194,7 +196,7 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req); const b: any = req.body || {}; const p = await plan(c, b); const overwrite = b.overwrite === true;
     const shiftList = await shifts(c); const shById = new Map(shiftList.map((s: any) => [s.id, s]));
     const def = shiftList.find((s: any) => s.is_active) || DEFAULT_SHIFT;
-    const cl = await db.connect(); let fresh = 0, marked = 0, kept = 0; const imp = { id: '' };
+    const cl = await db.connect(); let fresh = 0, marked = 0, kept = 0; const imp = { id: '' }; const absentDays = { n: 0 };
     try {
       await cl.query('begin');
       imp.id = (await cl.query(`insert into punch_import (company_id, file_name, format, punches, unknown, from_date, to_date, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
@@ -205,9 +207,14 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
       const shiftOn = (e: any, d: string) => { const k = e.id + d; if (roster.has(k)) return { sh: roster.get(k) ? shById.get(roster.get(k)) || def : def, off: !roster.get(k) };
         const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return { sh: (e.shift_id && shById.get(e.shift_id)) || def, off: e.weekly_off.includes(wd) }; };
       const days = new Map<string, { e: any; d: string; times: string[] }>();
-      for (const x of p.mine) { let d = x.at.slice(0, 10); const t = x.at.slice(11, 16);
-        const prev = shiftOn(x.e, addDays(d, -1)).sh; if (mins(prev.ends) <= mins(prev.starts) && mins(t) < mins(prev.ends) + 240) d = addDays(d, -1);
-        const k = x.e.id + d; if (!days.has(k)) days.set(k, { e: x.e, d, times: [] }); days.get(k)!.times.push(t); }
+      const dayOf = (e: any, at: string) => { let d = at.slice(0, 10); const t = at.slice(11, 16);
+        const prev = shiftOn(e, addDays(d, -1)).sh; if (mins(prev.ends) <= mins(prev.starts) && mins(t) < mins(prev.ends) + 240) d = addDays(d, -1); return { d, t }; };
+      for (const x of p.mine) { const { d } = dayOf(x.e, x.at); const k = x.e.id + d; if (!days.has(k)) days.set(k, { e: x.e, d, times: [] }); }
+      // Each day is worked out from every punch kept for it, not only this file's: a noon export then an evening one
+      // must give the morning In and the evening Out (BUG-31).
+      const byId = new Map(p.mine.map(x => [x.e.id, x.e])); const ids = [...byId.keys()];
+      for (const r of (await cl.query(`select employee_id, to_char(at,'YYYY-MM-DD HH24:MI') at from punch where employee_id = any($1) and at >= $2::date and at < $3::date + 2 order by at`, [ids, addDays(p.from, -1), p.to])).rows) {
+        const e = byId.get(r.employee_id); const { d, t } = dayOf(e, r.at); const day = days.get(e.id + d); if (day) day.times.push(t); }
       const hol = new Set((await cl.query(`select to_char(date,'YYYY-MM-DD') d from holiday where company_id = $1 and date between $2 and $3`, [c, addDays(p.from, -1), p.to])).rows.map((r: any) => r.d));
       for (const { e, d, times } of days.values()) {
         if (d < e.doj || (e.dol && d > e.dol)) continue;
@@ -223,11 +230,28 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
             marked_by = excluded.marked_by, source = 'device', late_min = excluded.late_min, worked_min = excluded.worked_min`, [c, e.id, d, status, x.in_time, x.out_time, x.ot || 0, note, req.user.id, x.late || null, x.worked]);
         marked++;
       }
+      // A working day in the file's period with no punch at all is an absence (BUG-32): before this it stayed unmarked
+      // and was paid. Only for people on the device (a device number, or punches in this file); weekly offs, holidays,
+      // approved leave and days marked by hand are left alone. A later file with punches for that day replaces it.
+      let absent = 0;
+      if (b.mark_absent !== false) {
+        const onDevice = (await cl.query(`select id, code, name, shift_id, weekly_off, to_char(doj,'YYYY-MM-DD') doj, to_char(dol,'YYYY-MM-DD') dol from employee
+          where company_id = $1 and (device_id is not null or id = any($2))`, [c, [...new Set(p.mine.map(x => x.e.id))]])).rows;
+        for (const e of onDevice) for (let d = p.from; d <= p.to; d = addDays(d, 1)) {
+          if (d < e.doj || (e.dol && d > e.dol) || days.has(e.id + d) || hol.has(d) || shiftOn(e, d).off) continue;
+          if ((await cl.query(`select 1 from leave_request where employee_id = $1 and status = 'approved' and $2::date between from_date and to_date`, [e.id, d])).rowCount) continue;
+          if ((await cl.query(`select 1 from punch where employee_id = $1 and at >= $2::date and at < $2::date + 1`, [e.id, d])).rowCount) continue;   // punched (a night shift's Out lands here)
+          if ((await cl.query(`select 1 from attendance where employee_id = $1 and date = $2`, [e.id, d])).rowCount) continue;   // any mark already there stands
+          await cl.query(`insert into attendance (company_id, employee_id, date, status, note, marked_by, source) values ($1,$2,$3,'A','No punch on the device',$4,'device')`, [c, e.id, d, req.user.id]);
+          absent++;
+        }
+      }
+      marked += absent; absentDays.n = absent;
       await cl.query('update punch_import set new_punches = $2, days = $3 where id = $1', [imp.id, fresh, marked]);
       await cl.query('commit');
     } catch (e) { await cl.query('rollback'); throw e; } finally { cl.release(); }
     await audit(db, req, 'punch_import', imp.id, 'insert', null, { file: b.name, punches: p.punches, days: marked });
-    return { id: imp.id, format: p.format, punches: p.punches, new_punches: fresh, days_marked: marked, days_kept: kept, unknown: p.unknown, from: p.from, to: p.to, skipped: p.skipped };
+    return { id: imp.id, format: p.format, punches: p.punches, new_punches: fresh, days_marked: marked, absent_days: absentDays.n, days_kept: kept, unknown: p.unknown, from: p.from, to: p.to, skipped: p.skipped };
   }));
   app.get('/api/hrms/punch-imports', h(async (req) => (await db.query(`select i.id, i.file_name, i.format, i.punches, i.new_punches, i.days, i.unknown, to_char(i.from_date,'YYYY-MM-DD') from_date, to_char(i.to_date,'YYYY-MM-DD') to_date,
       to_char(i.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') at, u.name by from punch_import i left join app_user u on u.id = i.created_by where i.company_id = $1 order by i.created_at desc limit 50`, [companyOf(req)])).rows));
@@ -260,7 +284,7 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
     const comps = await components(db, c); const full = new Map<string, number>((st?.lines ?? []).map((l: any) => [String(l.code), Number(l.value) || 0] as [string, number]));
     const fixedOf = (code: string) => { const x: any = comps.find((k: any) => k.code === code); return x && x.calc === 'fixed' ? full.get(code) || 0 : 0; };
     const basicDa = fixedOf('BASIC') + fixedOf('DA');
-    const el = (await leaveBalance(db, c, e.id, b.last_day)).find((x: any) => x.code === 'EL');
+    const el = (await leaveBalance(db, c, e.id, b.last_day, b.last_day)).find   /* earned up to the last day only (BUG-35) */((x: any) => x.code === 'EL');
     if (el && el.balance > 0 && basicDa > 0 && b.encash !== false) lines.push({ code: 'LEAVE_ENC', name: `Leave encashment: ${el.balance} days of earned leave at ₹${r2(basicDa / 26)} a day`, kind: 'earning', amount: r0(el.balance * basicDa / 26) });
     // Gratuity, when the years of service qualify.
     const g = await gratuityOf(db, e.id, b.last_day);
@@ -278,7 +302,7 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
     const loans = (await call(req, 'GET', `/api/payroll/loans?employee_id=${e.id}`)).filter((l: any) => l.status === 'active' && l.balance > 0);
     const onSlip = slip ? slip.lines.filter((l: any) => l.code === 'LOAN').reduce((a: number, l: any) => a + l.amount, 0) : 0;
     const due = r2(loans.reduce((a: number, l: any) => a + l.balance, 0) - onSlip);
-    if (due > 0) lines.push({ code: 'LOAN_REC', name: `Loans and advances still due (${loans.length})`, kind: 'deduction', amount: due });
+    if (due > 0) lines.push({ code: 'LOAN_REC', name: `Loans and advances still due (${loans.length})`, kind: 'deduction', amount: due, loans: loans.map((l: any) => ({ id: l.id, amount: l.balance })) });
     for (const x of Array.isArray(b.extra) ? b.extra.slice(0, 10) : []) { const amt = r2(Number(x.amount) || 0); if (amt > 0) lines.push({ code: x.kind === 'deduction' ? 'OTHER_DED' : 'OTHER_ADD', name: str(x.name, 80) || 'Other', kind: x.kind === 'deduction' ? 'deduction' : 'earning', amount: amt }); }
     const earn = r2(lines.filter(l => l.kind === 'earning').reduce((a, l) => a + l.amount, 0)), ded = r2(lines.filter(l => l.kind === 'deduction').reduce((a, l) => a + l.amount, 0));
     return { employee: { id: e.id, code: e.code, name: e.name, doj: e.doj, designation: e.designation }, resign_date: resign, last_day: b.last_day, reason: str(b.reason, 200) || null,
@@ -326,7 +350,9 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
     const v = await call(req, 'POST', '/api/vouchers', { type: 'journal', date: x.last_day, narration: `Full and final settlement of ${x.name} (${x.code}), last day ${x.last_day.split('-').reverse().join('-')}`, lines });
     await db.query(`update exit_settlement set status = 'posted', voucher_id = $2, lines = $3, slip = $4 where id = $1`, [x.id, v.id, JSON.stringify(fresh.lines), fresh.slip ? JSON.stringify(fresh.slip) : null]);
     await db.query(`update employee set dol = $2 where id = $1`, [x.employee_id, x.last_day]);
-    if (fresh.loans.length && fresh.lines.some((l: any) => l.code === 'LOAN_REC')) await db.query(`update employee_loan set status = 'closed' where id = any($1)`, [fresh.loans]);
+    // Loans recovered here are closed; benefits.ts recovered() counts this settlement's LOAN_REC so they show nil, not a balance (BUG-34).
+    const recLoans = (fresh.lines.find((l: any) => l.code === 'LOAN_REC')?.loans ?? []).map((l: any) => l.id);
+    if (recLoans.length) await db.query(`update employee_loan set status = 'closed' where id = any($1)`, [recLoans]);
     const claims = (fresh.slip?.lines ?? []).filter((l: any) => l.code === 'REIMB' && l.ref).map((l: any) => l.ref);
     if (claims.length) await db.query(`update expense_claim set status = 'paid' where id = any($1) and status = 'posted'`, [claims]);
     await audit(db, req, 'exit_settlement', x.id, 'post', { status: 'draft' }, { status: 'posted', voucher: v.number, dol: x.last_day }); return exitOut(c, x.id); }));
@@ -341,7 +367,11 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/hrms/exits/:id/cancel', h(async (req) => { mustEdit(req); const c = companyOf(req); const x = await exitOut(c, req.params.id);
     if (x.status === 'cancelled') throw new Bad('Already cancelled', 409); const reason = str(req.body?.reason, 200); if (x.status !== 'draft' && !reason) throw new Bad('Give a reason for cancelling');
     if (x.pay_voucher_id) await call(req, 'POST', `/api/vouchers/${x.pay_voucher_id}/cancel`, { reason: `Settlement cancelled: ${reason}` });
-    if (x.voucher_id) { await call(req, 'POST', `/api/vouchers/${x.voucher_id}/cancel`, { reason: `Settlement cancelled: ${reason}` }); await db.query('update employee set dol = null where id = $1 and dol = $2', [x.employee_id, x.last_day]); }
+    if (x.voucher_id) { await call(req, 'POST', `/api/vouchers/${x.voucher_id}/cancel`, { reason: `Settlement cancelled: ${reason}` }); await db.query('update employee set dol = null where id = $1 and dol = $2', [x.employee_id, x.last_day]);
+      // Undo what Post did to loans and claims, so payroll recovers and pays them again (BUG-34).
+      for (const l of (x.lines ?? []).find((l: any) => l.code === 'LOAN_REC')?.loans ?? []) await db.query(`update employee_loan set status = 'active' where id = $1 and status = 'closed'`, [l.id]);
+      const claims = (x.slip?.lines ?? []).filter((l: any) => l.code === 'REIMB' && l.ref).map((l: any) => l.ref);
+      if (claims.length) await db.query(`update expense_claim set status = 'posted' where id = any($1) and status = 'paid'`, [claims]); }
     await db.query(`update exit_settlement set status = 'cancelled' where id = $1`, [x.id]);
     await audit(db, req, 'exit_settlement', x.id, 'cancel', { status: x.status }, { status: 'cancelled', reason }); return { ok: true }; }));
 
@@ -380,11 +410,11 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
     await db.query(`update candidate set stage = $2, notes = $3, offered_ctc = $4, joining_date = $5 where id = $1`, [x.id, stage, JSON.stringify(notes), offered, jd]);
     await audit(db, req, 'candidate', x.id, 'update', { stage: x.stage }, { stage, note: text || undefined }); return { ok: true }; }));
   app.post('/api/hrms/candidates/:id/join', h(async (req) => { mustEdit(req); const c = companyOf(req); const b: any = req.body || {};
-    const x = (await db.query('select x.*, o.title, o.department odept from candidate x left join job_opening o on o.id = x.opening_id where x.id = $1 and x.company_id = $2', [req.params.id, c]).catch(() => ({ rows: [] }))).rows[0];
+    const x = (await db.query(`select x.*, to_char(x.joining_date,'YYYY-MM-DD') jd, o.title, o.department odept from candidate x left join job_opening o on o.id = x.opening_id where x.id = $1 and x.company_id = $2`, [req.params.id, c]).catch(() => ({ rows: [] }))).rows[0];
     if (!x) throw new Bad('No such candidate', 404); if (x.employee_id) throw new Bad('Already joined', 409); if (!['offer', 'interview', 'screening', 'applied'].includes(x.stage)) throw new Bad(`The candidate is ${x.stage}`, 409);
-    const doj = isDate(b.doj) ? b.doj : x.joining_date ? new Date(x.joining_date).toISOString().slice(0, 10) : null; if (!doj) throw new Bad('Give the joining date');
+    const doj = isDate(b.doj) ? b.doj : x.jd || null; if (!doj) throw new Bad('Give the joining date');
     const emp = await call(req, 'POST', '/api/hr/employees', { name: x.name, phone: x.phone, email: x.email, doj, department: str(b.department, 60) || x.odept || null, designation: str(b.designation, 60) || x.title || null,
-      pf_on: b.pf_on === true, esi_on: b.esi_on === true, manager_id: b.manager_id || null });
+      pf_on: b.pf_on, esi_on: b.esi_on, manager_id: b.manager_id || null });   // PF / ESI defaults as New Employee (UX-36)
     await db.query(`update candidate set stage = 'joined', employee_id = $2, joining_date = $3, notes = notes || $4::jsonb where id = $1`, [x.id, emp.id, doj, JSON.stringify([{ at: new Date().toISOString(), by: req.user.name, stage: 'joined', text: `Joined as ${emp.code}` }])]);
     await startOnboarding(c, emp.id);
     if (x.opening_id) { const o = (await db.query(`select openings, (select count(*)::int from candidate where opening_id = $1 and stage = 'joined') j from job_opening where id = $1`, [x.opening_id])).rows[0]; if (o && o.j >= o.openings) await db.query(`update job_opening set status = 'closed' where id = $1`, [x.opening_id]); }
@@ -424,7 +454,14 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
   app.put('/api/hrms/appraisals/:id', h(async (req) => { mustEdit(req); const c = companyOf(req); const b: any = req.body || {};
     const a = (await db.query(`select a.*, y.status cycle_status from appraisal a join appraisal_cycle y on y.id = a.cycle_id where a.id = $1 and a.company_id = $2`, [req.params.id, c]).catch(() => ({ rows: [] }))).rows[0];
     if (!a) throw new Bad('No such appraisal', 404); if (a.status === 'closed' || a.cycle_status === 'closed') throw new Bad('This appraisal is closed', 409);
-    const goals = Array.isArray(b.goals) ? cleanGoals(b.goals) : a.goals; let status = a.status;
+    // Each stage changes only its own part: goals and weights while setting goals, self scores in self review, the
+    // manager's scores in manager review (BUG-37: any score could be set at any stage, rating included).
+    let goals = Array.isArray(b.goals) ? cleanGoals(b.goals) : a.goals; let status = a.status;
+    if (Array.isArray(b.goals)) {
+      if (a.status !== 'goals' && goals.length !== a.goals.length) throw new Bad('The goals are fixed once sent for review', 409);
+      goals = goals.map((g: any, i: number) => { const o = a.goals[i] ?? {};
+        return a.status === 'goals' ? { ...g, self: null, manager: null } : a.status === 'self' ? { ...g, goal: o.goal, weight: o.weight, manager: null } : { ...g, goal: o.goal, weight: o.weight, self: o.self ?? null }; });
+    }
     if (b.advance) {
       if (!goals.length) throw new Bad('Set the goals first'); const w = goals.reduce((s: number, g: any) => s + g.weight, 0); if (w !== 100) throw new Bad(`Goal weights add up to ${w}: they must add up to 100`);
       if (status === 'self' && goals.some((g: any) => g.self == null)) throw new Bad('Give a self score for every goal');
@@ -440,9 +477,9 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
     await audit(db, req, 'appraisal', a.id, 'update', { status: a.status }, { status, rating, increment_pct: inc }); return { ok: true, status, rating }; }));
   // Increment: a new salary structure from the given date, fixed amounts raised by the percentage (percent-of-basic heads follow).
   app.post('/api/hrms/appraisals/:id/apply', h(async (req) => { mustEdit(req); const c = companyOf(req);
-    const a = (await db.query(`select * from appraisal where id = $1 and company_id = $2`, [req.params.id, c]).catch(() => ({ rows: [] }))).rows[0]; if (!a) throw new Bad('No such appraisal', 404);
+    const a = (await db.query(`select *, to_char(increment_from,'YYYY-MM-DD') inc_from from appraisal where id = $1 and company_id = $2`, [req.params.id, c]).catch(() => ({ rows: [] }))).rows[0]; if (!a) throw new Bad('No such appraisal', 404);
     if (a.status !== 'closed') throw new Bad('Close the review before applying the increment', 409); if (a.structure_id) throw new Bad('The increment is already applied', 409);
-    if (!(Number(a.increment_pct) > 0)) throw new Bad('No increment to apply'); const from = a.increment_from ? new Date(a.increment_from).toISOString().slice(0, 10) : null; if (!from) throw new Bad('Give the date the increment starts');
+    if (!(Number(a.increment_pct) > 0)) throw new Bad('No increment to apply'); const from = a.inc_from || null;   // as text: a Date read back shifts a day east of UTC (BUG-33) if (!from) throw new Bad('Give the date the increment starts');
     const st = await structureOn(db, a.employee_id, from); if (!st) throw new Bad('The employee has no salary structure to raise');
     const comps = new Map((await components(db, c)).map((k: any) => [k.code, k])); const pct = Number(a.increment_pct);
     const lines = st.lines.map((l: any) => ({ code: l.code, value: (comps.get(l.code) as any)?.calc === 'fixed' ? r0(Number(l.value) * (1 + pct / 100)) : l.value }));

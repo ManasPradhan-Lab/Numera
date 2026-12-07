@@ -18,8 +18,11 @@ export const GRATUITY_LIMIT = 2000000;
 async function recovered(db: Db, loanIds: string[]) {
   if (!loanIds.length) return new Map<string, number>();
   const r = (await db.query(`select x->>'ref' id, sum((x->>'amount')::numeric)::float amt from payslip s join payroll_run p on p.id = s.run_id, jsonb_array_elements(s.lines) x
-    where p.status = 'posted' and x->>'code' = 'LOAN' and x->>'ref' = any($1) group by 1`, [loanIds])).rows;
-  return new Map(r.map((x: any) => [x.id, x.amt]));
+    where p.status = 'posted' and x->>'code' = 'LOAN' and x->>'ref' = any($1) group by 1
+    union all   -- recovered in a posted full and final settlement (instalment on the final slip plus the rest)
+    select l->>'id', sum((l->>'amount')::numeric)::float from exit_settlement s, jsonb_array_elements(s.lines) x, jsonb_array_elements(x->'loans') l
+    where s.status in ('posted','paid') and x->>'code' = 'LOAN_REC' and l->>'id' = any($1) group by 1`, [loanIds])).rows;
+  const m = new Map<string, number>(); for (const x of r) m.set(x.id, (m.get(x.id) ?? 0) + x.amt); return m;
 }
 
 /** Loan instalments and NPS lines for a payslip. */
