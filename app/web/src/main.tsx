@@ -138,17 +138,28 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 
+// A session that ends (30 minutes idle, signed out elsewhere, server restarted) makes every /api call answer 401:
+// go back to the sign-in page instead of leaving each screen showing "401".
+if (typeof window !== 'undefined' && !(window as any).__nm401) { (window as any).__nm401 = true; const real = window.fetch.bind(window);
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => { const r = await real(input, init);
+    if (r.status === 401) { const u = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.href);
+      if (u.origin === location.origin && u.pathname.startsWith('/api/') && !/^\/api\/(auth|portal|first-run|health)/.test(u.pathname)) dispatchEvent(new Event('nm-signed-out')); }
+    return r; }; }
+
 function App() {
   const [route, setRoute] = useState(parse);
   // The published copy has no server: it shows embedded data without sign-in.
   const [me, setMe] = useState<Me | undefined>(snapshot() ? null : undefined);
   const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe(false as any));
-  useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check(); return () => removeEventListener('hashchange', f); }, []);
+  const [expired, setExpired] = useState(false);
+  useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check();
+    const out = () => { setExpired(true); setMe(false as any); }; addEventListener('nm-signed-out', out);
+    return () => { removeEventListener('hashchange', f); removeEventListener('nm-signed-out', out); }; }, []);
   if (route.screen === 'portal' && route.tab) return <CustomerPortal token={route.tab} />;
   if (route.screen === 'supplier' && route.tab) return <SupplierPortal token={route.tab} />;
   if (route.screen === 'rfq' && route.tab) return <RfqQuote token={route.tab} />;
   if (me === undefined) return null;
-  if ((me as any) === false) return <Login onDone={check} />;
+  if ((me as any) === false) return <Login expired={expired} onDone={() => { setExpired(false); check(); }} />;
   const signOut = () => fetch('/api/auth/logout', { method: 'POST' }).then(() => setMe(false as any));
   // The phone app: at #/m, for staff and guard logins always, and on a phone's first screen.
   const phone = me && (route.screen === 'm' || ['employee', 'guard'].includes(me.role || '') || (route.screen === 'home' && !location.hash && matchMedia('(max-width: 640px)').matches));
