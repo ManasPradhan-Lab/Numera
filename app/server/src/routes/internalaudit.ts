@@ -13,6 +13,7 @@ const addDays = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') 
 const AUDITORS = ['owner', 'accountant', 'ca_reviewer'];
 const mustAudit = (req: any) => { if (!AUDITORS.includes(req.user?.role)) throw new Bad('Your role can view but not change this', 403); };
 export const fyOf = (d: string) => { const y = +d.slice(0, 4) - (d.slice(5) < '04-01' ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; };
+const validFy = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}$/.test(v) && +v.slice(5) === (+v.slice(0, 4) + 1) % 100;
 const fyDates = (fy: string) => ({ from: `${fy.slice(0, 4)}-04-01`, to: `${+fy.slice(0, 4) + 1}-03-31` });
 
 /** The starting control library for a company of this size: process, risk, control and how it is tested. */
@@ -129,6 +130,7 @@ export function registerInternalAudit(app: FastifyInstance, db: pg.Pool) {
     const k = (await db.query(`select id, code from risk_control where id = $1 and company_id = $2`, [req.params.id, c]).catch(() => ({ rows: [] }))).rows[0]; if (!k) throw new Bad('No control like that', 404);
     const result = ['effective', 'deficient', 'significant', 'material_weakness'].includes(b.result) ? b.result : null; if (!result) throw new Bad('Choose the result of the test');
     const period = str(b.period); if (!period) throw new Bad('Give the period tested, like "Q3 2026-27"');
+    if (b.tested_on && (!isDate(b.tested_on) || b.tested_on > todayIst())) throw new Bad('The test date cannot be in the future');
     const size = Math.round(+b.sample_size || 0), exc = Math.round(+b.exceptions || 0); if (size < 0 || exc < 0 || exc > size) throw new Bad('Exceptions cannot be more than the sample');
     if (result === 'effective' && exc > 0 && !str(b.note)) throw new Bad('Explain why the control is effective despite exceptions');
     if (result !== 'effective' && !str(b.action)) throw new Bad('Give the remediation agreed for the deficiency');
@@ -163,13 +165,13 @@ export function registerInternalAudit(app: FastifyInstance, db: pg.Pool) {
         pl.previous ? `Previous year profit before tax ₹${(pl.previous.profit ?? 0).toLocaleString('en-IN')}` : 'Previous year not in the books']; } catch { e['3(xvii)'] = ['Profit and loss not available']; }
     return e;
   };
-  app.get('/api/audit/caro', h(async (req) => { const c = companyOf(req); const fy = /^\d{4}-\d{2}$/.test(req.query?.fy || '') ? req.query.fy : fyOf(todayIst());
+  app.get('/api/audit/caro', h(async (req) => { const c = companyOf(req); const fy = validFy(req.query?.fy) ? req.query.fy : fyOf(todayIst());
     const saved = new Map((await db.query(`select clause, status, remark, reviewed_by, to_char(reviewed_on,'YYYY-MM-DD') reviewed_on from caro_item where company_id = $1 and fy = $2`, [c, fy])).rows.map((r: any) => [r.clause, r]));
     const ev = await evidence(req, c, fy);
     const rows = CARO.map(([clause, subject, ask]) => ({ clause, subject, ask, evidence: ev[clause] ?? [], status: saved.get(clause)?.status ?? 'open', remark: saved.get(clause)?.remark ?? '', reviewed_by: saved.get(clause)?.reviewed_by ?? null, reviewed_on: saved.get(clause)?.reviewed_on ?? null }));
     return { fy, rows, done: rows.filter(r => r.status !== 'open').length, qualified: rows.filter(r => r.status === 'qualified').length }; }));
   app.put('/api/audit/caro/:clause', h(async (req) => { mustAudit(req); const c = companyOf(req); const b: any = req.body || {}; const clause = req.params.clause;
-    if (!CARO.some(x => x[0] === clause)) throw new Bad('No CARO clause like that', 404); const fy = /^\d{4}-\d{2}$/.test(b.fy || '') ? b.fy : fyOf(todayIst());
+    if (!CARO.some(x => x[0] === clause)) throw new Bad('No CARO clause like that', 404); if (b.fy != null && !validFy(b.fy)) throw new Bad('Give the year like 2026-27'); const fy = b.fy ?? fyOf(todayIst());
     const status = ['open', 'ok', 'qualified', 'na'].includes(b.status) ? b.status : null; if (!status) throw new Bad('Choose the status');
     if (['qualified', 'na'].includes(status) && !str(b.remark)) throw new Bad(status === 'na' ? 'Say why the clause does not apply' : 'Give the qualification or remark to report');
     await db.query(`insert into caro_item (company_id, fy, clause, status, remark, reviewed_by, reviewed_on) values ($1,$2,$3,$4,$5,$6,$7) on conflict (company_id, fy, clause) do update set status = excluded.status, remark = excluded.remark, reviewed_by = excluded.reviewed_by, reviewed_on = excluded.reviewed_on`,
@@ -200,7 +202,7 @@ export function registerInternalAudit(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/audit/queries', h(async (req) => queries(companyOf(req))));
   app.post('/api/audit/queries', h(async (req) => { mustAudit(req); const c = companyOf(req); const b: any = req.body || {};
     const area = str(b.area), query = str(b.query); if (!area || !query) throw new Bad('Give the area and the query');
-    if (b.due_on && !isDate(b.due_on)) throw new Bad('Give the reply-by date as YYYY-MM-DD');
+    if (b.due_on && !isDate(b.due_on)) throw new Bad('Give the reply-by date as YYYY-MM-DD'); if (b.due_on && b.due_on < todayIst()) throw new Bad('The reply-by date cannot be before today');
     let id = '', number = ''; for (let k = 0; !id && k < 4; k++) { number = 'AQ/' + String(+(await db.query(`select coalesce(max(substring(number from '([0-9]+)$')::int),0) n from audit_query where company_id = $1`, [c])).rows[0].n + 1).padStart(4, '0');
       id = (await db.query(`insert into audit_query (company_id, number, raised_on, raised_by, area, ref, query, priority, assigned_to, due_on) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
         [c, number, todayIst(), who(req), area, str(b.ref) || null, query, ['low', 'normal', 'high'].includes(b.priority) ? b.priority : 'normal', str(b.assigned_to) || null, b.due_on || null]).catch(e => { if (e.code === '23505') return { rows: [{ id: '' }] }; throw e; })).rows[0].id; }

@@ -116,6 +116,7 @@ export function registerLogistics(app: FastifyInstance, db: pg.Pool) {
       const on = (await db.query(`select d.number from dispatch_stop s join dispatch d on d.id = s.dispatch_id where (s.voucher_id = $1 or s.trade_doc_id = $1) and d.status <> 'cancelled' and d.id <> coalesce($2::uuid, '00000000-0000-0000-0000-000000000000')`, [x.id, self ?? null])).rows[0];
       if (on) throw new Bad(`${x.number} is already on trip ${on.number}`); if (stops.some(y => y.id === x.id)) throw new Bad(`${x.number} is chosen twice`);
       const w = s.weight_kg === '' || s.weight_kg == null ? x.weight : +s.weight_kg; if (!(w >= 0)) throw new Bad(`Give the weight of ${x.number}`);
+      if (x.date > date) throw new Bad(`${x.number} is dated ${x.date}, after the trip date ${date}`);
       stops.push({ ...x, seq: i + 1, weight_kg: r2(w), packages: +s.packages > 0 ? Math.round(+s.packages) : null, place: str(s.place) || x.place }); }
     const weight = r2(stops.reduce((a, s) => a + s.weight_kg, 0)); const cap = +b.capacity_kg > 0 ? +b.capacity_kg : null;
     if (cap && weight > cap) throw new Bad(`Load ${kg(weight)} is over the vehicle's ${kg(cap)}: take some documents off or use a bigger vehicle`);
@@ -144,9 +145,10 @@ export function registerLogistics(app: FastifyInstance, db: pg.Pool) {
     if (d.status !== 'planned') throw new Bad(`The trip is ${d.status}`); const veh = str(b.vehicle_no ?? d.vehicle_no)?.toUpperCase().replace(/\s+/g, ''); if (!d.transporter_id) throw new Bad('Choose the transporter first');
     if (!veh || !/^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{4}$/.test(veh)) throw new Bad('Give the vehicle number, like MH12AB1234'); const lr = str(b.lr_no ?? d.lr_no); if (!lr) throw new Bad('Give the LR (consignment note) number');
     const p = await plan(c, d, d.id); const ewb = p.warnings.filter(w => w.includes('e-way bill')); if (ewb.length && !b.override) throw new Bad(`Make the e-way bills first: ${ewb.join('; ')}`);
-    const at = isStamp(b.at) ? stamp(b.at) : nowIst();
+    const why = ewb.length ? str(b.override_reason) : ''; if (ewb.length && !why) throw new Bad('Give the reason for sending without e-way bills');
+    const at = isStamp(b.at) ? stamp(b.at) : nowIst(); if (at > nowIst()) throw new Bad('The vehicle cannot leave in the future'); if (at.slice(0, 10) < String(d.date).slice(0, 10)) throw new Bad('The vehicle cannot leave before the trip date');
     await db.query(`update dispatch set status = 'dispatched', vehicle_no = $2, lr_no = $3, dispatched_at = $4, driver = coalesce($5, driver) where id = $1`, [d.id, veh, lr, at, str(b.driver) || null]);
-    await audit(db, req, 'dispatch', d.id, 'update', { status: 'planned' }, { status: 'dispatched', vehicle: veh }); return { ok: true }; }));
+    await audit(db, req, 'dispatch', d.id, 'update', { status: 'planned' }, { status: 'dispatched', vehicle: veh, ...(why ? { without_eway_bill: ewb, override_reason: why } : {}) }); return { ok: true }; }));
   app.post('/api/logistics/dispatches/:id/cancel', h(async (req) => { mustEdit(req, 'inv'); const c = companyOf(req); const d = await dOf(c, req.params.id); const why = str(req.body?.reason);
     if (['delivered', 'cancelled'].includes(d.status)) throw new Bad(`The trip is ${d.status}`); if (!why) throw new Bad('Give the reason'); if (d.stops.some((s: any) => s.pod_status !== 'pending')) throw new Bad('Deliveries are already confirmed on this trip');
     if (d.freight_bill) throw new Bad(`The trip is on freight bill ${d.freight_bill}`);
@@ -158,7 +160,7 @@ export function registerLogistics(app: FastifyInstance, db: pg.Pool) {
     if (!s) throw new Bad('No delivery like that', 404); if (s.dstatus !== 'dispatched') throw new Bad(s.dstatus === 'planned' ? 'The vehicle has not left yet' : `The trip is ${s.dstatus}`);
     const status = ['delivered', 'short', 'refused'].includes(b.status) ? b.status : null; if (!status) throw new Bad('Choose delivered, short or refused');
     const by = str(b.received_by); if (status !== 'refused' && !by) throw new Bad('Give the name of the person who received the goods');
-    const at = isStamp(b.at) ? stamp(b.at) : nowIst(); if (s.dispatched_at && at < s.dispatched_at) throw new Bad('Delivery cannot be before the vehicle left');
+    const at = isStamp(b.at) ? stamp(b.at) : nowIst(); if (s.dispatched_at && at < s.dispatched_at) throw new Bad('Delivery cannot be before the vehicle left'); if (at > nowIst()) throw new Bad('Delivery cannot be in the future');
     const note = str(b.note); if (status !== 'delivered' && !note) throw new Bad(status === 'short' ? 'Say what was short or damaged' : 'Say why the goods were refused');
     const short = status === 'short' ? r2(+b.short_value || 0) : 0; if (status === 'short' && !(short > 0)) throw new Bad('Give the value short or damaged, to claim from the transporter'); if (short > +s.value) throw new Bad('The claim cannot be more than the consignment value');
     let photo: Buffer | null = null, mime: string | null = null;

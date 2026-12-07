@@ -44,7 +44,7 @@ function FirstRun({ onDone }: { onDone: () => void }) {
   </>;
 }
 
-export function Login({ onDone }: { onDone: () => void }) {
+export function Login({ onDone, expired }: { onDone: () => void; expired?: boolean }) {
   const [first, setFirst] = useState(false);
   useEffect(() => { fetch('/api/first-run').then(r => r.ok ? r.json() : null).then(j => setFirst(!!j?.needed)).catch(() => {}); }, []);
   const [email, setEmail] = useState(''); const [pw, setPw] = useState('');
@@ -66,6 +66,7 @@ export function Login({ onDone }: { onDone: () => void }) {
         <div className="lf">
           <label>Email<input type="email" autoComplete="username" required autoFocus value={email} onChange={e => setEmail(e.target.value)} /></label>
           <label>Password<input type="password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)} /></label>
+          {expired && !err && <p className="note" role="status">You were signed out (no activity for a while, or the server restarted). Sign in again to carry on where you were.</p>}
           {err && <p className="err" role="alert">{err}</p>}
           <button className="btn p" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
           <p className="note">After 5 wrong passwords the user is locked and the owner must unlock it.</p>
