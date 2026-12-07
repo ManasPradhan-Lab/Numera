@@ -159,12 +159,12 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
         {sideItem(CODES.BP01)}
         <h6>Favourites</h6>{['BP01', 'LD01', 'GR01', 'CC01', 'CO01'].map(c => sideItem(CODES[c]))}
         {recent.length > 0 && <><h6>Recently Opened</h6>{recent.map(c => sideItem(CODES[c]))}</>}
-        <div className="sep" /><h6>Modules <small className="note">· % built</small></h6>
-        {MODULES.slice(1).map(m => { const v = pct[m.name];
-          return <button key={m.name} className="si" onClick={() => setMod(m.name)} title={v ? `${m.name}: ${v.all}% built (${v.n} features) · Phase 1: ${v.p1}%` : m.name}>
-            <Icon k="list" />{tr(m.name)}{v && <span className="mp"><span className="meter"><span style={{ width: v.all + '%' }} /></span><em>{v.all}%</em></span>}</button>; })}
+        <div className="sep" /><h6>Modules</h6>
+        {MODULES.slice(1).map(m => {
+          return <button key={m.name} className="si" onClick={() => setMod(m.name)} title={m.name}>
+            <Icon k="list" />{tr(m.name)}</button>; })}
       </> : <>
-        <h3>{tr(mod)}{pct[mod] && <small className="note"> · {pct[mod].all}% built</small>}</h3>
+        <h3>{tr(mod)}</h3>
         {MODULES.find(x => x.name === mod)!.groups.map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.map(sideItem)}</div>)}
         <div className="sep" /><button className="si" onClick={() => setMod('Home')}><Icon k="home" />Back to Home</button>
       </>}</aside>
