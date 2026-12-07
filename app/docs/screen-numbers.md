@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-264 screens, 87 tabs, 673 boxes, forms and pop-ups.
+269 screens, 87 tabs, 688 boxes, forms and pop-ups.
 
 
 ## Home
@@ -456,6 +456,24 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PP01-2` | Box | Follow-ups due | only sometimes | pipeline.tsx:24 |
 | `PP01-3` | Box | Sources | only sometimes | pipeline.tsx:28 |
 | `PP01-4` | Box | Why deals were lost | only sometimes | pipeline.tsx:30 |
+| `ACC1` | Screen | **Customer 360** (CRM) | menu or Ctrl K |  |
+| `ACC1-1` | Form or pop-up | ‹name› | when opened | crmplus.tsx:53 |
+| `ACC1-2` | Form or pop-up | People | when opened | crmplus.tsx:60 |
+| `ACC1-3` | Form or pop-up | Tasks and History | when opened | crmplus.tsx:68 |
+| `TSK1` | Screen | **Tasks and Calendar** (CRM) | menu or Ctrl K |  |
+| `TSK1-1` | Box | ‹g› (‹length›) (one box for each: .1, .2 ...) | always | crmplus.tsx:99 |
+| `TSK1-2` | Box | Week of … | always | crmplus.tsx:102 |
+| `TSK1-3` | Form or pop-up | …: ‹title› | when opened | crmplus.tsx:105 |
+| `TSK1-4` | Form or pop-up | Change Task / New Task | when opened | crmplus.tsx:112 |
+| `CPN1` | Screen | **Campaigns** (CRM) | menu or Ctrl K |  |
+| `CPN1-1` | Box | Enquiry Form for ‹name› | only sometimes | crmplus.tsx:138 |
+| `CPN1-2` | Form or pop-up | ‹name› / New Campaign | when opened | crmplus.tsx:146 |
+| `CPN1-3` | Form or pop-up | Paste Leads into ‹name› | when opened | crmplus.tsx:157 |
+| `FC01` | Screen | **Forecast and Targets** (CRM) | menu or Ctrl K |  |
+| `FC01-1` | Box | Forecast by Month | always | crmplus.tsx:175 |
+| `FC01-2` | Box | Leads Needing a Close Date (‹length›) | always | crmplus.tsx:178 |
+| `FC01-3` | Box | Salesman Targets, … | always | crmplus.tsx:184 |
+| `FC01-4` | Box | Won and Lost This Year | always | crmplus.tsx:189 |
 | `PJ01` | Screen | **Projects** (Projects) | menu or Ctrl K |  |
 | `PJ01-T1` | Tab | Projects |  | projects.tsx:38 |
 | `PJ01-T2` | Tab | Staff Rates |  | projects.tsx:38 |
@@ -1071,6 +1089,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `DAA1-3` | Box | Documents (PDF or photo, up to 2 MB each) | always | dealerplus.tsx:226 |
 | `VIN1` | Screen | **Vendor Portal invitation (set password)** (Portals) | Open the link made by Invite Supplier in VPL1 |  |
 | `VIN1-1` | Form or pop-up | Set Your Password | when opened | vendorportal.tsx:165 |
+| `ENQ1` | Screen | **Campaign enquiry form** (Portals) | Open the link made by Form Link in CPN1 |  |
+| `ENQ1-1` | Form or pop-up | Your Enquiry | when opened | crmplus.tsx:206 |
 
 ## Every screen
 
