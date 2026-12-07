@@ -36,9 +36,9 @@ const unitOf = (u: string, known: Set<string>) => { const t = (u || '').trim(); 
 
 /** Excel / CSV headers people use, to Numera's fields. */
 const LEDGER_COLS: Record<string, string[]> = {
-  name: ['name', 'ledgername', 'ledger', 'partyname', 'party', 'accountname'], group: ['group', 'under', 'parent', 'groupname', 'accountgroup'], alias: ['alias'],
+  name: ['name', 'ledgername', 'ledger', 'partyname', 'party', 'accountname', 'account'], group: ['group', 'under', 'parent', 'groupname', 'accountgroup', 'parentgroup'], alias: ['alias'],
   gstin: ['gstin', 'gstno', 'gstnumber', 'gstinuin'], pan: ['pan', 'panno', 'itpan'], state: ['state', 'statecode'],
-  opening: ['opening', 'openingbalance', 'ob', 'balance'], dc: ['drcr', 'dc', 'type', 'openingdrcr'], credit_days: ['creditdays', 'creditperiod', 'paymentterms'],
+  opening: ['opening', 'openingbalance', 'ob', 'balance', 'opbal', 'opbalrs', 'openingbalrs', 'openingbal'], dc: ['drcr', 'dc', 'type', 'openingdrcr', 'opdrcr', 'baltype'], credit_days: ['creditdays', 'creditperiod', 'paymentterms'],
   credit_limit: ['creditlimit'], bill_wise: ['billwise', 'billbybill', 'maintainbillwise'], phone: ['phone', 'mobile', 'phoneno', 'mobileno', 'contactno'], email: ['email', 'emailid', 'mail'],
   address: ['address', 'address1', 'addressline1'], city: ['city', 'town'], pin: ['pin', 'pincode', 'postalcode', 'zip'],
 };
@@ -68,7 +68,7 @@ export function parseCsv(text: string): string[][] {
   return rows.filter(r => r.some(c => c.trim() !== ''));
 }
 
-async function sheetRows(buf: Buffer): Promise<string[][]> {
+export async function sheetRows(buf: Buffer): Promise<string[][]> {
   const wb = new ExcelJS.Workbook();
   try { await wb.xlsx.load(buf as any); } catch { throw new Bad('This is not an Excel (.xlsx) file. Save it as .xlsx or CSV and try again.'); }
   const ws = wb.worksheets[0]; if (!ws) throw new Bad('The workbook has no sheet');
@@ -81,7 +81,7 @@ async function sheetRows(buf: Buffer): Promise<string[][]> {
 }
 
 /** Text of a Tally file: Tally often writes UTF-16. */
-const decode = (buf: Buffer) => buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf[0] === 0xfe && buf[1] === 0xff ? Buffer.from(buf).swap16().toString('utf16le') : buf.toString('utf8');
+export const decode = (buf: Buffer) => buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf[0] === 0xfe && buf[1] === 0xff ? Buffer.from(buf).swap16().toString('utf16le') : buf.toString('utf8');
 
 export function registerImports(app: FastifyInstance, db: pg.Pool) {
   /** Reads the file and works out what each row would do, without saving anything. */

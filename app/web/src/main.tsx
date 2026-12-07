@@ -108,6 +108,7 @@ import { DigitalSignature } from './screens/dsc';
 import { AiTools } from './screens/ai';
 import { DesktopScreens } from './screens/desktop';
 import { ImportData } from './screens/imports';
+import { Migrate } from './screens/migrate';
 import { Backups } from './screens/backups';
 import { ExportData } from './screens/exports';
 import { Einvoice } from './screens/einvoice';
@@ -138,6 +139,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   benchmarks: c => <Benchmarks {...c} />,
   audittrail: c => <AuditTrail {...c} />,
   changepassword: c => <ChangePassword {...c} />,
+  migrate: c => <Migrate {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 
