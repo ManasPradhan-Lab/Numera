@@ -4174,6 +4174,1012 @@
      "bench"
     ]
    }
+  },
+  {
+   "id": "TRY-01",
+   "module": "Treasury",
+   "name": "Loans and credit limits",
+   "desc": "Term loans, cash credit and overdraft limits with sanction terms, interest, repayment schedule and covenants",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "borrowing"
+    ],
+    "api": [
+     "GET /api/treasury/loans",
+     "POST /api/treasury/loans",
+     "PUT /api/treasury/loans/:id",
+     "GET /api/treasury/loans/:id",
+     "POST /api/treasury/loans/:id/disburse",
+     "POST /api/treasury/loans/:id/repay",
+     "POST /api/treasury/loans/:id/interest",
+     "GET /api/treasury/covenants",
+     "GET /api/treasury/summary"
+    ],
+    "screen": [
+     "treasury"
+    ],
+    "tests": [
+     "treasury"
+    ]
+   }
+  },
+  {
+   "id": "TRY-02",
+   "module": "Treasury",
+   "name": "Drawing power and stock statement",
+   "desc": "Monthly stock and debtors statement for the bank and the drawing power it gives",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dp_statement"
+    ],
+    "api": [
+     "GET /api/treasury/dp",
+     "GET /api/treasury/dp-statements",
+     "POST /api/treasury/dp-statements",
+     "POST /api/treasury/dp-statements/:id/submit"
+    ],
+    "screen": [
+     "treasury"
+    ],
+    "tests": [
+     "treasury"
+    ]
+   }
+  },
+  {
+   "id": "TRY-03",
+   "module": "Treasury",
+   "name": "Letters of credit and bank guarantees",
+   "desc": "LCs and BGs with margin money, expiry, charges and claims",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lc_bg"
+    ],
+    "api": [
+     "GET /api/treasury/instruments",
+     "POST /api/treasury/instruments",
+     "POST /api/treasury/instruments/:id/close"
+    ],
+    "screen": [
+     "treasury"
+    ],
+    "tests": [
+     "treasury"
+    ]
+   }
+  },
+  {
+   "id": "TRY-04",
+   "module": "Treasury",
+   "name": "Deposits and investments",
+   "desc": "Fixed deposits, mutual funds and other investments with interest accrual and maturity alerts",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "investment",
+     "investment_accrual"
+    ],
+    "api": [
+     "GET /api/treasury/investments",
+     "POST /api/treasury/investments",
+     "PUT /api/treasury/investments/:id/nav",
+     "POST /api/treasury/investments/:id/accrue",
+     "POST /api/treasury/investments/:id/close"
+    ],
+    "screen": [
+     "treasury"
+    ],
+    "tests": [
+     "treasury"
+    ]
+   }
+  },
+  {
+   "id": "EXM-01",
+   "module": "Exports and imports",
+   "name": "Export documents and LUT",
+   "desc": "Shipping bill details, LUT, export packing list and certificate of origin",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "exim_lut",
+     "shipping_bill"
+    ],
+    "api": [
+     "GET /api/exim/lut",
+     "POST /api/exim/lut",
+     "GET /api/exim/exports",
+     "POST /api/exim/shipping-bills"
+    ],
+    "screen": [
+     "exim"
+    ],
+    "tests": [
+     "exim"
+    ]
+   }
+  },
+  {
+   "id": "EXM-02",
+   "module": "Exports and imports",
+   "name": "Export incentives",
+   "desc": "RoDTEP and duty drawback claimed, received and used",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "shipping_bill"
+    ],
+    "api": [
+     "GET /api/exim/incentives",
+     "POST /api/exim/shipping-bills/:id/accrue",
+     "POST /api/exim/shipping-bills/:id/receive"
+    ],
+    "screen": [
+     "exim"
+    ],
+    "tests": [
+     "exim"
+    ]
+   }
+  },
+  {
+   "id": "EXM-03",
+   "module": "Exports and imports",
+   "name": "Foreign payment tracking",
+   "desc": "Export proceeds (EDPMS) and import payments (IDPMS) tracked to closure within RBI time limits",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "import_payment",
+     "import_settlement"
+    ],
+    "api": [
+     "POST /api/exim/shipping-bills/:id/realise",
+     "GET /api/exim/imports",
+     "POST /api/exim/imports/:id/payments"
+    ],
+    "screen": [
+     "exim"
+    ],
+    "tests": [
+     "exim"
+    ]
+   }
+  },
+  {
+   "id": "EXM-04",
+   "module": "Exports and imports",
+   "name": "Advance Authorisation and EPCG",
+   "desc": "Licence import entitlements and export obligations tracked to redemption",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "exim_licence"
+    ],
+    "api": [
+     "GET /api/exim/licences",
+     "POST /api/exim/licences",
+     "POST /api/exim/licences/:id/close"
+    ],
+    "screen": [
+     "exim"
+    ],
+    "tests": [
+     "exim"
+    ]
+   }
+  },
+  {
+   "id": "SRC-01",
+   "module": "Sourcing",
+   "name": "Requests for quotation",
+   "desc": "RFQs to several vendors from a purchase request; vendors quote online",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rfq",
+     "rfq_vendor"
+    ],
+    "api": [
+     "GET /api/sourcing/rfqs",
+     "POST /api/sourcing/rfqs",
+     "POST /api/sourcing/rfqs/:id/vendors",
+     "GET /api/portal/rfq/:token",
+     "POST /api/portal/rfq/:token"
+    ],
+    "screen": [
+     "sourcing"
+    ],
+    "tests": [
+     "src"
+    ]
+   }
+  },
+  {
+   "id": "SRC-02",
+   "module": "Sourcing",
+   "name": "Quote comparison",
+   "desc": "Side-by-side comparison of rate, terms and landed cost; choose and convert to order",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rfq"
+    ],
+    "api": [
+     "GET /api/sourcing/rfqs/:id",
+     "PUT /api/sourcing/rfqs/:id/vendors/:vid/quote",
+     "POST /api/sourcing/rfqs/:id/award"
+    ],
+    "screen": [
+     "sourcing"
+    ],
+    "tests": [
+     "src"
+    ]
+   }
+  },
+  {
+   "id": "SRC-03",
+   "module": "Sourcing",
+   "name": "Rate contracts and vendor contracts",
+   "desc": "Agreed rates for a period used on orders; contract renewals and expiry alerts",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rate_contract",
+     "vendor_contract"
+    ],
+    "api": [
+     "GET /api/sourcing/contracts",
+     "POST /api/sourcing/contracts",
+     "POST /api/sourcing/contracts/:id/order",
+     "GET /api/sourcing/leakage",
+     "POST /api/sourcing/vendor-contracts",
+     "POST /api/sourcing/vendor-contracts/:id/renew"
+    ],
+    "screen": [
+     "sourcing"
+    ],
+    "tests": [
+     "src"
+    ]
+   }
+  },
+  {
+   "id": "PM-01",
+   "module": "Plant maintenance",
+   "name": "Machine register",
+   "desc": "Machines and equipment with specs, location, warranty and history",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "machine",
+     "machine_reading"
+    ],
+    "api": [
+     "GET /api/maintenance/machines",
+     "POST /api/maintenance/machines",
+     "PUT /api/maintenance/machines/:id",
+     "POST /api/maintenance/machines/:id/reading"
+    ],
+    "screen": [
+     "maintenance"
+    ],
+    "tests": [
+     "maint"
+    ]
+   }
+  },
+  {
+   "id": "PM-02",
+   "module": "Plant maintenance",
+   "name": "Preventive maintenance",
+   "desc": "Schedules by days or running hours, checklists and due alerts",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "pm_plan"
+    ],
+    "api": [
+     "GET /api/maintenance/plans",
+     "POST /api/maintenance/plans",
+     "PUT /api/maintenance/plans/:id",
+     "POST /api/maintenance/jobs"
+    ],
+    "screen": [
+     "maintenance"
+    ],
+    "tests": [
+     "maint"
+    ]
+   }
+  },
+  {
+   "id": "PM-03",
+   "module": "Plant maintenance",
+   "name": "Breakdowns, spares and downtime",
+   "desc": "Breakdown tickets, spares issued from stock, repair cost and downtime analysis",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "maint_job"
+    ],
+    "api": [
+     "POST /api/maintenance/jobs/:id/spares",
+     "POST /api/maintenance/jobs/:id/close",
+     "GET /api/maintenance/analysis"
+    ],
+    "screen": [
+     "maintenance"
+    ],
+    "tests": [
+     "maint"
+    ]
+   }
+  },
+  {
+   "id": "CST-01",
+   "module": "Costing and MIS",
+   "name": "Standard costing and variances",
+   "desc": "Standard cost per product; material, labour and overhead variances against actual",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "std_cost"
+    ],
+    "api": [
+     "GET /api/costing/standards",
+     "POST /api/costing/standards",
+     "POST /api/costing/standards/preview",
+     "GET /api/costing/variance"
+    ],
+    "screen": [
+     "costing"
+    ],
+    "tests": [
+     "cost"
+    ]
+   }
+  },
+  {
+   "id": "CST-02",
+   "module": "Costing and MIS",
+   "name": "Plant and product profitability",
+   "desc": "Profit by plant, product, customer and channel after allocations",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "std_cost"
+    ],
+    "api": [
+     "GET /api/costing/profitability"
+    ],
+    "screen": [
+     "costing"
+    ],
+    "tests": [
+     "cost"
+    ]
+   }
+  },
+  {
+   "id": "CST-03",
+   "module": "Costing and MIS",
+   "name": "Board MIS pack",
+   "desc": "Monthly management pack: results against budget, cash, working capital, KPIs and commentary",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mis_pack"
+    ],
+    "api": [
+     "GET /api/costing/mis/:month",
+     "POST /api/costing/mis/:month",
+     "POST /api/costing/mis/:month/final",
+     "POST /api/costing/mis/:month/draft-commentary"
+    ],
+    "screen": [
+     "costing"
+    ],
+    "tests": [
+     "cost"
+    ]
+   }
+  },
+  {
+   "id": "IA-01",
+   "module": "Internal audit",
+   "name": "Risks and controls (IFC)",
+   "desc": "Risk and control matrix with owners, tests and results for internal financial controls",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "risk_control",
+     "control_test"
+    ],
+    "api": [
+     "GET /api/audit/controls",
+     "POST /api/audit/controls",
+     "PUT /api/audit/controls/:id",
+     "POST /api/audit/controls/:id/tests"
+    ],
+    "screen": [
+     "internalaudit"
+    ],
+    "tests": [
+     "ia"
+    ]
+   }
+  },
+  {
+   "id": "IA-02",
+   "module": "Internal audit",
+   "name": "CARO 2020 checklist",
+   "desc": "Clause-by-clause CARO reporting checklist with evidence from the books",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "caro_item"
+    ],
+    "api": [
+     "GET /api/audit/caro",
+     "PUT /api/audit/caro/:clause"
+    ],
+    "screen": [
+     "internalaudit"
+    ],
+    "tests": [
+     "ia"
+    ]
+   }
+  },
+  {
+   "id": "IA-03",
+   "module": "Internal audit",
+   "name": "Duties check and audit queries",
+   "desc": "Segregation-of-duties conflicts by user role; audit queries raised, answered and closed",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "audit_query"
+    ],
+    "api": [
+     "GET /api/audit/duties",
+     "GET /api/audit/queries",
+     "POST /api/audit/queries",
+     "POST /api/audit/queries/:id/answer",
+     "POST /api/audit/queries/:id/close",
+     "POST /api/audit/queries/:id/reopen"
+    ],
+    "screen": [
+     "internalaudit"
+    ],
+    "tests": [
+     "ia"
+    ]
+   }
+  },
+  {
+   "id": "DMS-01",
+   "module": "Dealer management",
+   "name": "Dealer ordering",
+   "desc": "Dealers place orders from a portal or phone with their prices, schemes and credit",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dealer",
+     "dealer_order"
+    ],
+    "api": [
+     "GET /api/dealers",
+     "POST /api/dealers",
+     "PUT /api/dealers/:id",
+     "POST /api/dealers/:id/link",
+     "DELETE /api/dealers/:id/link",
+     "GET /api/dealer-orders",
+     "POST /api/dealer-orders",
+     "POST /api/dealer-orders/:id/:act",
+     "GET /api/portal/dealer/:token",
+     "POST /api/portal/dealer/:token"
+    ],
+    "screen": [
+     "dealers"
+    ],
+    "tests": [
+     "dms"
+    ]
+   }
+  },
+  {
+   "id": "DMS-02",
+   "module": "Dealer management",
+   "name": "Secondary sales and dealer stock",
+   "desc": "Dealer sales to retailers and stock at dealers",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dealer_sale",
+     "dealer_stock_count"
+    ],
+    "api": [
+     "POST /api/dealers/:id/sales",
+     "GET /api/dealers/:id/sales",
+     "PUT /api/dealers/:id/stock-count",
+     "GET /api/dealers/:id/stock",
+     "GET /api/dealer-secondary",
+     "POST /api/portal/dealer/:token/sale"
+    ],
+    "screen": [
+     "dealers"
+    ],
+    "tests": [
+     "dms"
+    ]
+   }
+  },
+  {
+   "id": "DMS-03",
+   "module": "Dealer management",
+   "name": "Scheme claims and settlement",
+   "desc": "Dealer scheme, discount and incentive claims checked and settled by credit note",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dealer_scheme",
+     "dealer_claim"
+    ],
+    "api": [
+     "GET /api/dealer-schemes",
+     "POST /api/dealer-schemes",
+     "POST /api/dealer-schemes/:id/close",
+     "GET /api/dealer-schemes/progress",
+     "GET /api/dealer-claims",
+     "POST /api/dealer-claims",
+     "POST /api/dealer-claims/:id/:act",
+     "POST /api/portal/dealer/:token/claim"
+    ],
+    "screen": [
+     "dealers"
+    ],
+    "tests": [
+     "dms"
+    ]
+   }
+  },
+  {
+   "id": "DMS-04",
+   "module": "Dealer management",
+   "name": "Field force visits",
+   "desc": "Sales staff check-in at dealers, orders taken, collections and beat compliance",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "field_visit"
+    ],
+    "api": [
+     "GET /api/field/visits",
+     "POST /api/field/visits",
+     "POST /api/field/visits/:id/out",
+     "GET /api/field/beat",
+     "GET /api/field/summary"
+    ],
+    "screen": [
+     "dealers"
+    ],
+    "tests": [
+     "dms"
+    ]
+   }
+  },
+  {
+   "id": "SVC-01",
+   "module": "Service and warranty",
+   "name": "AMC and service contracts",
+   "desc": "Annual maintenance contracts with visits, billing and renewal",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "service_contract",
+     "service_contract_bill"
+    ],
+    "api": [
+     "GET /api/service/contracts",
+     "POST /api/service/contracts",
+     "POST /api/service/contracts/:id/bill",
+     "POST /api/service/contracts/:id/renew",
+     "POST /api/service/contracts/:id/cancel"
+    ],
+    "screen": [
+     "service"
+    ],
+    "tests": [
+     "svc"
+    ]
+   }
+  },
+  {
+   "id": "SVC-02",
+   "module": "Service and warranty",
+   "name": "Warranty registration and claims",
+   "desc": "Serial-wise warranty, claims and replacements",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "warranty"
+    ],
+    "api": [
+     "GET /api/service/warranties",
+     "POST /api/service/warranties/pull",
+     "POST /api/service/warranties",
+     "POST /api/service/warranties/:id/void",
+     "GET /api/service/cover"
+    ],
+    "screen": [
+     "service"
+    ],
+    "tests": [
+     "svc"
+    ]
+   }
+  },
+  {
+   "id": "SVC-03",
+   "module": "Service and warranty",
+   "name": "Service tickets and engineer visits",
+   "desc": "Complaints logged, assigned to engineers, spares used, closed with customer sign-off",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "service_ticket"
+    ],
+    "api": [
+     "POST /api/service/tickets",
+     "POST /api/service/tickets/:id/assign",
+     "POST /api/service/tickets/:id/spares",
+     "POST /api/service/tickets/:id/resolve",
+     "POST /api/service/tickets/:id/close",
+     "GET /api/service/analysis"
+    ],
+    "screen": [
+     "service"
+    ],
+    "tests": [
+     "svc"
+    ]
+   }
+  },
+  {
+   "id": "SVC-04",
+   "module": "Service and warranty",
+   "name": "Complaints and CAPA",
+   "desc": "Customer complaints with root cause and corrective and preventive action, linked to quality",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "complaint"
+    ],
+    "api": [
+     "GET /api/service/complaints",
+     "POST /api/service/complaints",
+     "PUT /api/service/complaints/:id",
+     "POST /api/service/complaints/:id/close"
+    ],
+    "screen": [
+     "service"
+    ],
+    "tests": [
+     "svc"
+    ]
+   }
+  },
+  {
+   "id": "LOG-01",
+   "module": "Logistics",
+   "name": "Transporters and freight",
+   "desc": "Transporter master, freight rates, freight bills checked against dispatches",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "transporter",
+     "freight_rate",
+     "freight_bill"
+    ],
+    "api": [
+     "GET /api/logistics/transporters",
+     "POST /api/logistics/transporters",
+     "POST /api/logistics/rates",
+     "PUT /api/logistics/item-weights",
+     "POST /api/logistics/freight-bills",
+     "POST /api/logistics/freight-bills/:id/:act"
+    ],
+    "screen": [
+     "logistics"
+    ],
+    "tests": [
+     "log"
+    ]
+   }
+  },
+  {
+   "id": "LOG-02",
+   "module": "Logistics",
+   "name": "Dispatch planning",
+   "desc": "Orders grouped into vehicle loads by route and capacity",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dispatch",
+     "dispatch_stop",
+     "item_weight"
+    ],
+    "api": [
+     "GET /api/logistics/pending",
+     "POST /api/logistics/plan",
+     "POST /api/logistics/dispatches",
+     "PUT /api/logistics/dispatches/:id",
+     "POST /api/logistics/dispatches/:id/dispatch"
+    ],
+    "screen": [
+     "logistics"
+    ],
+    "tests": [
+     "log"
+    ]
+   }
+  },
+  {
+   "id": "LOG-03",
+   "module": "Logistics",
+   "name": "Proof of delivery",
+   "desc": "Delivery confirmation with photo or signature and shortage claims",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dispatch_stop"
+    ],
+    "api": [
+     "POST /api/logistics/stops/:id/pod",
+     "GET /api/logistics/stops/:id/photo"
+    ],
+    "screen": [
+     "logistics"
+    ],
+    "tests": [
+     "log"
+    ]
+   }
+  },
+  {
+   "id": "WMS-01",
+   "module": "Warehouse operations",
+   "name": "Put-away and pick lists",
+   "desc": "Bin-wise put-away after receipt and pick lists for orders",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "bin",
+     "bin_move",
+     "pick_list"
+    ],
+    "api": [
+     "GET /api/warehouse/bins",
+     "POST /api/warehouse/bins",
+     "GET /api/warehouse/putaway",
+     "POST /api/warehouse/putaway",
+     "POST /api/warehouse/move",
+     "POST /api/warehouse/pick-lists",
+     "POST /api/warehouse/pick-lists/:id/pick"
+    ],
+    "screen": [
+     "warehouse"
+    ],
+    "tests": [
+     "wms"
+    ]
+   }
+  },
+  {
+   "id": "WMS-02",
+   "module": "Warehouse operations",
+   "name": "Pack and dispatch scanning",
+   "desc": "Scan items into packages, packing list and dispatch confirmation",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "package"
+    ],
+    "api": [
+     "POST /api/warehouse/pick-lists/:id/scan",
+     "POST /api/warehouse/pick-lists/:id/close-package",
+     "POST /api/warehouse/pick-lists/:id/packed",
+     "POST /api/warehouse/pick-lists/:id/dispatch"
+    ],
+    "screen": [
+     "warehouse"
+    ],
+    "tests": [
+     "wms"
+    ]
+   }
+  },
+  {
+   "id": "CS-01",
+   "module": "Company secretarial",
+   "name": "Meetings and minutes",
+   "desc": "Board, committee and general meetings: notices, attendance, resolutions and minutes",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cs_director",
+     "cs_meeting"
+    ],
+    "api": [
+     "GET /api/cs/directors",
+     "POST /api/cs/directors",
+     "POST /api/cs/meetings",
+     "POST /api/cs/meetings/:id/held",
+     "POST /api/cs/meetings/:id/sign",
+     "GET /api/cs/checks"
+    ],
+    "screen": [
+     "secretarial"
+    ],
+    "tests": [
+     "cs"
+    ]
+   }
+  },
+  {
+   "id": "CS-02",
+   "module": "Company secretarial",
+   "name": "Statutory registers and MCA filings",
+   "desc": "Registers of members, directors, charges and contracts; AOC-4, MGT-7, DIR-3 KYC due dates",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cs_register",
+     "cs_filing"
+    ],
+    "api": [
+     "GET /api/cs/registers",
+     "POST /api/cs/registers",
+     "GET /api/cs/calendar",
+     "POST /api/cs/filings"
+    ],
+    "screen": [
+     "secretarial"
+    ],
+    "tests": [
+     "cs"
+    ]
+   }
+  },
+  {
+   "id": "DOC-01",
+   "module": "Documents",
+   "name": "Document vault with expiry",
+   "desc": "Contracts, licences and certificates stored with expiry reminders",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "doc_item",
+     "doc_version"
+    ],
+    "api": [
+     "GET /api/documents",
+     "POST /api/documents",
+     "PUT /api/documents/:id",
+     "POST /api/documents/:id/versions",
+     "GET /api/documents/:id/versions/:v/file",
+     "POST /api/documents/:id/archive"
+    ],
+    "screen": [
+     "documents"
+    ],
+    "tests": [
+     "doc"
+    ]
+   }
+  },
+  {
+   "id": "DOC-02",
+   "module": "Documents",
+   "name": "Document approvals",
+   "desc": "Approval workflow and sign-off on documents",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "doc_approval"
+    ],
+    "api": [
+     "POST /api/documents/:id/approvals",
+     "GET /api/documents/approvals/list",
+     "POST /api/documents/approvals/:id/decide",
+     "POST /api/documents/approvals/:id/recall"
+    ],
+    "screen": [
+     "documents"
+    ],
+    "tests": [
+     "doc"
+    ]
+   }
+  },
+  {
+   "id": "SFC-01",
+   "module": "Shop floor",
+   "name": "Floor production entry",
+   "desc": "Production, rejection and machine time entered on tablets at the machine",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "floor_entry",
+     "machine_rate"
+    ],
+    "api": [
+     "GET /api/shopfloor/setup",
+     "PUT /api/shopfloor/rates",
+     "GET /api/shopfloor/entries",
+     "POST /api/shopfloor/entries",
+     "POST /api/shopfloor/entries/:id/cancel"
+    ],
+    "screen": [
+     "shopfloor"
+    ],
+    "tests": [
+     "sfc"
+    ]
+   }
+  },
+  {
+   "id": "SFC-02",
+   "module": "Shop floor",
+   "name": "Machine efficiency (OEE)",
+   "desc": "Availability, performance and quality by machine and shift",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "floor_entry"
+    ],
+    "api": [
+     "GET /api/shopfloor/oee"
+    ],
+    "screen": [
+     "shopfloor"
+    ],
+    "tests": [
+     "sfc"
+    ]
+   }
+  },
+  {
+   "id": "CPX-01",
+   "module": "Capex projects",
+   "name": "Capex projects",
+   "desc": "Budget against spend for new projects, capital work in progress and capitalisation to assets",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "capex_project",
+     "capex_capitalisation"
+    ],
+    "api": [
+     "GET /api/capex/projects",
+     "POST /api/capex/projects",
+     "PUT /api/capex/projects/:id/tag",
+     "POST /api/capex/projects/:id/capitalise",
+     "POST /api/capex/projects/:id/close"
+    ],
+    "screen": [
+     "capex"
+    ],
+    "tests": [
+     "cpx"
+    ]
+   }
   }
  ]
 }

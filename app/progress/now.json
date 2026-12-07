@@ -1,52 +1,72 @@
 {
- "task": "Phase 3: platform",
- "stage": "S4",
+ "task": "Phase 4: enterprise operations",
+ "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T02:50:00Z",
+ "updatedAt": "2026-12-07T05:55:00Z",
  "steps": [
   {
-   "text": "Payroll HR-01 to HR-06",
+   "text": "Phase 4 plan (40 features) and menu reorganised",
    "state": "done"
   },
   {
-   "text": "Fixed assets FA-01, FA-02",
+   "text": "Treasury: loans, limits, drawing power, LCs, BGs, deposits (TRY-01 to 04)",
    "state": "done"
   },
   {
-   "text": "Fixes from the regression runs",
+   "text": "Exports and imports (EXM-01 to 04)",
    "state": "done"
   },
   {
-   "text": "Report builder (PLT-07)",
+   "text": "Plant maintenance (PM-01 to 03)",
    "state": "done"
   },
   {
-   "text": "Open API and integrations (PLT-08)",
+   "text": "Costing and MIS (CST-01 to 03)",
    "state": "done"
   },
   {
-   "text": "Regional languages, group accounts, CA multi-client access, add-ons (PLT-10/11/13/19)",
+   "text": "Sourcing: RFQs, quote comparison, rate and vendor contracts (SRC-01 to 03)",
    "state": "done"
   },
   {
-   "text": "What-if reports (ACC-23), vendor portal (PUR-07/08), AI-20 to AI-23 (notice assistant, close the month, loan-ready pack, peer benchmarks)",
+   "text": "Internal audit: controls, CARO 2020, duties check, audit queries (IA-01 to 03)",
    "state": "done"
   },
   {
-   "text": "Mobile app (EDN-02): phone screens for each role, installable",
+   "text": "Service and warranty: AMC, warranty, tickets, complaints and CAPA (SVC-01 to 04)",
    "state": "done"
   },
   {
-   "text": "Test-run suggestions (UX-24 to 34) and the testing thread's fixes merged",
+   "text": "Logistics: transporters, dispatch planning, proof of delivery, freight bills (LOG-01 to 03)",
    "state": "done"
   },
   {
-   "text": "HRMS: biometric import, shifts and roster, full and final, recruitment, appraisals (HR-07 to HR-11)",
+   "text": "Warehouse: bins, put-away, pick lists, scan-to-pack (WMS-01 to 02)",
    "state": "done"
   },
   {
-   "text": "CA review packs for the review checklist",
-   "state": "doing"
+   "text": "Company secretarial: meetings, minutes, registers, MCA calendar (CS-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Documents: vault, versions, expiry, approvals (DOC-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Shop floor: floor entry and OEE (SFC-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Capex projects with CWIP and capitalisation (CPX-01)",
+   "state": "done"
+  },
+  {
+   "text": "CA review packs into the CA checklist",
+   "state": "todo"
+  },
+  {
+   "text": "Dealers and distributors: ordering, secondary sales, schemes, field visits (DMS-01 to 04)",
+   "state": "done"
   }
  ]
 }

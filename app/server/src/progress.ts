@@ -49,7 +49,7 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
 
   // ---- per feature
   const routeSet = new Set(routes);
-  const testMatch = (prefix: string) => tests.results.filter(t => t.name.startsWith(prefix + ':') || t.name.startsWith(prefix + ' '));
+  const testMatch = (prefix: string) => tests.results.filter(t => t.name.startsWith(prefix + ':') || t.name.startsWith(prefix + ' ') || t.name.startsWith(prefix + '.'));
   const feats = reg.features.map(f => {
     const ev = f.evidence || {};
     const st: Record<string, { done: boolean; detail: string[]; missing: string[] }> = {};
@@ -134,7 +134,7 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
     generatedAt: new Date().toISOString(), source: reg.source, steps: reg.steps,
     summary: {
       features: all, done: feats.filter(f => f.status === 'done').length, inProgress: feats.filter(f => f.status === 'in_progress').length,
-      phase1Pct: avg(by(1)), phase2Pct: avg(by(2)), phase3Pct: avg(by(3)), overallPct: avg(feats),
+      phase1Pct: avg(by(1)), phase2Pct: avg(by(2)), phase3Pct: avg(by(3)), phase4Pct: avg(by(4)), overallPct: avg(feats),
       foundationPct: stageOut[0].pct,
     },
     now, stages: stageOut, foundation, design, features: feats, db: dbInfo, tests, code, routes, log: [...log].reverse(),

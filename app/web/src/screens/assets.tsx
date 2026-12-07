@@ -33,6 +33,8 @@ function Register({ go, toast }: Ctx) {
         pay: { mode: f.how, ledger_id: f.ledger_id || undefined, voucher_number: f.voucher_number || undefined } });
       toast(`${r.code} added${r.voucher ? ' · entry ' + r.voucher : ''}`); setF(null); reload(); show(r.id); } catch (e: any) { setMsg(e.message); } };
   const move = async () => { setMsg(''); try { await send('POST', `/api/assets/${open.id}/move`, mv); toast('Moved'); reload(); show(open.id); } catch (e: any) { setMsg(e.message); } };
+  const remove = async () => { const why = window.prompt(`Remove ${open.code} ${open.name} from the register? It was entered by mistake because:`); if (!why) return; setMsg('');
+    try { await send('DELETE', `/api/assets/${open.id}?reason=${encodeURIComponent(why)}`); toast(`${open.code} removed: cancel its purchase entry if that was wrong too`); setOpen(null); reload(); } catch (e: any) { setMsg(e.message); } };
   const dispose = async () => { setMsg(''); try { const r = await send('POST', `/api/assets/${open.id}/dispose`, ds); toast(`${r.voucher} entered: ${r.profit >= 0 ? 'profit' : 'loss'} ₹${plain(Math.abs(r.profit))}`); reload(); show(open.id); } catch (e: any) { setMsg(e.message); } };
   const exp = () => data && csv('Asset register', [['Code', 'Asset', 'Class', 'Location', 'With', 'Put to use', 'Cost', 'Depreciation', 'Book value', 'Status'], ...data.rows.map((r: any) => [r.code, r.name, r.class, r.location, r.custodian, r.put_to_use, r.cost, r.acc_dep, r.book_value, r.status === 'active' ? 'In use' : 'Sold or scrapped'])]);
   const k = classes?.find(x => x.id === f?.class_id);
@@ -89,7 +91,7 @@ function Register({ go, toast }: Ctx) {
         {msg && <ul className="errs"><li>{msg}</li></ul>}
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => { setOpen(null); setDs(null); }}>Close</button>
           {open.status === 'active' && (ds ? <><button className="btn" onClick={() => setDs(null)}>Back</button><button className="btn p" onClick={dispose}>Enter Sale</button></>
-            : <><button className="btn" onClick={() => setDs({ date: today(), sale_value: '', ledger_id: '' })}>Sell or Scrap</button><button className="btn p" onClick={move}>Save Move</button></>)}</div></div></div>}
+            : <><button className="btn" onClick={remove}>Remove</button><button className="btn" onClick={() => setDs({ date: today(), sale_value: '', ledger_id: '' })}>Sell or Scrap</button><button className="btn p" onClick={move}>Save Move</button></>)}</div></div></div>}
     </div>
   </>;
 }
