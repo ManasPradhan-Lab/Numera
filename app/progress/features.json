@@ -4669,10 +4669,28 @@
    "desc": "Dealers place orders from a portal or phone with their prices, schemes and credit",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "dealer",
+     "dealer_order"
+    ],
+    "api": [
+     "GET /api/dealers",
+     "POST /api/dealers",
+     "PUT /api/dealers/:id",
+     "POST /api/dealers/:id/link",
+     "DELETE /api/dealers/:id/link",
+     "GET /api/dealer-orders",
+     "POST /api/dealer-orders",
+     "POST /api/dealer-orders/:id/:act",
+     "GET /api/portal/dealer/:token",
+     "POST /api/portal/dealer/:token"
+    ],
+    "screen": [
+     "dealers"
+    ],
+    "tests": [
+     "dms"
+    ]
    }
   },
   {
@@ -4682,10 +4700,24 @@
    "desc": "Dealer sales to retailers and stock at dealers",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "dealer_sale",
+     "dealer_stock_count"
+    ],
+    "api": [
+     "POST /api/dealers/:id/sales",
+     "GET /api/dealers/:id/sales",
+     "PUT /api/dealers/:id/stock-count",
+     "GET /api/dealers/:id/stock",
+     "GET /api/dealer-secondary",
+     "POST /api/portal/dealer/:token/sale"
+    ],
+    "screen": [
+     "dealers"
+    ],
+    "tests": [
+     "dms"
+    ]
    }
   },
   {
@@ -4695,10 +4727,26 @@
    "desc": "Dealer scheme, discount and incentive claims checked and settled by credit note",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "dealer_scheme",
+     "dealer_claim"
+    ],
+    "api": [
+     "GET /api/dealer-schemes",
+     "POST /api/dealer-schemes",
+     "POST /api/dealer-schemes/:id/close",
+     "GET /api/dealer-schemes/progress",
+     "GET /api/dealer-claims",
+     "POST /api/dealer-claims",
+     "POST /api/dealer-claims/:id/:act",
+     "POST /api/portal/dealer/:token/claim"
+    ],
+    "screen": [
+     "dealers"
+    ],
+    "tests": [
+     "dms"
+    ]
    }
   },
   {
@@ -4708,10 +4756,22 @@
    "desc": "Sales staff check-in at dealers, orders taken, collections and beat compliance",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "field_visit"
+    ],
+    "api": [
+     "GET /api/field/visits",
+     "POST /api/field/visits",
+     "POST /api/field/visits/:id/out",
+     "GET /api/field/beat",
+     "GET /api/field/summary"
+    ],
+    "screen": [
+     "dealers"
+    ],
+    "tests": [
+     "dms"
+    ]
    }
   },
   {
