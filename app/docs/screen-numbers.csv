@@ -939,6 +939,11 @@ IMP1,Screen,Settings,Setup,IMP1,Import Data,menu or Ctrl K,
 IMP1-1,Box,Settings,Setup,IMP1,What to Import,always,imports.tsx:53
 IMP1-2,Box,Settings,Setup,IMP1,Result / Preview …,only sometimes,imports.tsx:62
 IMP1-3,Box,Settings,Setup,IMP1,Earlier Imports,always,imports.tsx:71
+MIG1,Screen,Settings,Setup,MIG1,Move from Tally or Busy,menu or Ctrl K,
+MIG1-1,Box,Settings,Setup,MIG1,From Which Software,always,migrate.tsx:49
+MIG1-2,Box,Settings,Setup,MIG1,What Will Come In,only sometimes,migrate.tsx:60
+MIG1-3,Box,Settings,Setup,MIG1,Result / Vouchers …,only sometimes,migrate.tsx:73
+MIG1-4,Box,Settings,Setup,MIG1,Earlier Moves,always,migrate.tsx:83
 EXP1,Screen,Settings,Setup,EXP1,Export Data,menu or Ctrl K,
 EXP1-1,Box,Settings,Setup,EXP1,What to Export,always,exports.tsx:25
 BK01,Screen,Settings,Setup,BK01,Backup and Restore,menu or Ctrl K,

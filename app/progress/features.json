@@ -5436,6 +5436,31 @@
      "vpt"
     ]
    }
+  },
+  {
+   "id": "PLT-31",
+   "module": "Platform services",
+   "name": "Move from Tally or Busy in one step",
+   "desc": "Masters, opening balances and old vouchers from Tally XML or Busy Excel in one preview and one run; no duplicates on re-run; undo",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "import_voucher_map",
+     "import_run"
+    ],
+    "api": [
+     "POST /api/migrate/preview",
+     "POST /api/migrate/run",
+     "GET /api/migrate/runs",
+     "POST /api/migrate/runs/:id/undo"
+    ],
+    "screen": [
+     "migrate"
+    ],
+    "tests": [
+     "migrate."
+    ]
+   }
   }
  ]
 }
