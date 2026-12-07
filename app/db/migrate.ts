@@ -25,4 +25,24 @@ try {
       if (r.rowCount) console.log('demo sign-in ready: demo@numera.local (password from .env DEMO_PASSWORD)');
     }
   }
+  // Hosted demo: OWNER_EMAIL + OWNER_PASSWORD (set as secrets on the host, never in the repo) add an owner-level
+  // sign-in with the same companies and roles as the demo owner. Only sets a password while the user has none.
+  const ownerEmail = process.env.OWNER_EMAIL?.trim(), ownerPw = process.env.OWNER_PASSWORD;
+  if (ownerEmail && ownerPw) {
+    const bad = passwordProblem(ownerPw, 10);
+    if (bad) console.warn('OWNER_PASSWORD not used: ' + bad);
+    else {
+      const demo = (await client.query(`select id, tenant_id from app_user where email = 'demo@numera.local'`)).rows[0];
+      if (!demo) console.warn('OWNER_EMAIL not used: no demo company to join');
+      else {
+        const hash = await hashPassword(ownerPw);
+        const u = (await client.query(
+          `insert into app_user (tenant_id, email, name, status, password_hash, password_changed_at) values ($1, $2, $3, 'active', $4, now())
+           on conflict (email) do update set password_hash = coalesce(app_user.password_hash, excluded.password_hash) returning id`,
+          [demo.tenant_id, ownerEmail, process.env.OWNER_NAME || ownerEmail.split('@')[0], hash])).rows[0];
+        await client.query(`insert into user_company (user_id, company_id, role_id) select $1, company_id, role_id from user_company where user_id = $2 on conflict do nothing`, [u.id, demo.id]);
+        console.log(`owner sign-in ready: ${ownerEmail}`);
+      }
+    }
+  }
 } finally { await client.end(); }
