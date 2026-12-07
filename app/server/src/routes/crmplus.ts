@@ -139,7 +139,7 @@ export function registerCrmMore(app: FastifyInstance, db: pg.Pool) {
       await cl.query(`update crm_task set status = 'done', outcome = $2, done_at = now() where id = $1`, [t.id, outcome]);
       const text = `${t.title}: ${outcome}`; const kind = t.kind === 'todo' ? 'note' : t.kind;
       if (t.lead_id) { await cl.query(`insert into lead_activity (lead_id, kind, text, user_id) values ($1,$2,$3,$4)`, [t.lead_id, kind, text, req.user?.id ?? null]);
-        await cl.query(`update lead set stage = case when stage = 'new' and $2 <> 'note' then 'contacted' else stage end, next_follow_up = $3, updated_at = now() where id = $1 and stage not in ('won','lost')`, [t.lead_id, kind, next?.due_on ?? null]); }
+        await cl.query(`update lead set stage = case when stage = 'new' and $2 <> 'note' then 'contacted' else stage end, next_follow_up = coalesce($3::date, (select min(due_on) from crm_task o where o.lead_id = $1 and o.status = 'open' and o.id <> $4)), updated_at = now() where id = $1 and stage not in ('won','lost')`, [t.lead_id, kind, next?.due_on ?? null, t.id]); }
       else if (t.ledger_id) await cl.query(`insert into crm_note (company_id, ledger_id, kind, text, user_id) values ($1,$2,$3,$4,$5)`, [c, t.ledger_id, kind, text, req.user?.id ?? null]);
       let nid = null; if (next) nid = (await cl.query(`insert into crm_task (company_id, title, kind, due_on, due_time, priority, lead_id, ledger_id, assigned_to, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
         [c, next.title, next.kind, next.due_on, next.time, next.priority, next.lead, next.ledger, next.who, req.user?.id ?? null])).rows[0].id;
@@ -190,7 +190,10 @@ export function registerCrmMore(app: FastifyInstance, db: pg.Pool) {
     if (!k || k.status !== 'active') throw new Bad('This form is closed', 404); if (k.end_on && k.end_on < todayIst()) throw new Bad('This campaign is over', 410); return k; };
   app.get('/api/portal/enquiry/:token', h(async (req) => { const k = await formOf(req.params.token); return { company: k.company, campaign: k.name }; }));
   app.post('/api/portal/enquiry/:token', h(async (req) => { const k = await formOf(req.params.token);
-    if ((await db.query(`select count(*)::int n from lead where campaign_id = $1 and created_at > now() - interval '1 hour'`, [k.id])).rows[0].n >= 60) throw new Bad('Too many enquiries just now: try again later', 429);
+    // new leads and repeat enquiries (notes on an open lead) both count against the hourly limit
+    const n = (await db.query(`select (select count(*) from lead where campaign_id = $1 and created_at > now() - interval '1 hour')
+        + (select count(*) from lead_activity a join lead l on l.id = a.lead_id where l.company_id = $2 and a.user_id is null and a.kind = 'note' and a.text like $3 and a.at > now() - interval '1 hour') n`, [k.id, k.c, `Enquired again through ${k.name.replace(/[\\%_]/g, '\\$&')}%`])).rows[0].n;
+    if (+n >= 60) throw new Bad('Too many enquiries just now: try again later', 429);
     await capture(k.c, k, req.body || {}, null); return { ok: true }; }));
 
   // ---------- CRM-07 forecast, targets, win/loss ----------
@@ -198,7 +201,8 @@ export function registerCrmMore(app: FastifyInstance, db: pg.Pool) {
     if (l.stage === 'won' || l.stage === 'lost') throw new Bad('The lead is closed', 409);
     const close = b.expected_close ? (isDate(b.expected_close) ? b.expected_close : (() => { throw new Bad('Give a valid close date'); })()) : null;
     const p = b.probability === '' || b.probability == null ? null : Math.round(+b.probability); if (p != null && !(p >= 0 && p <= 100)) throw new Bad('Chance is 0 to 100%');
-    await db.query(`update lead set expected_close = $2, probability = $3, value = coalesce($4, value), updated_at = now() where id = $1`, [l.id, close, p, b.value === '' || b.value == null ? null : r2(+b.value)]);
+    const val = b.value === '' || b.value == null ? null : r2(Number(b.value)); if (val != null && !(val >= 0)) throw new Bad('Deal value is a number, not negative');
+    await db.query(`update lead set expected_close = $2, probability = $3, value = coalesce($4, value), updated_at = now() where id = $1`, [l.id, close, p, val]);
     return { ok: true }; }));
   app.get('/api/crm/forecast', h(async (req) => { const c = companyOf(req); await settleWon(db, c); const on = todayIst(); const start = isMonth(req.query?.from) ? req.query.from : on.slice(0, 7); const n = Math.min(12, Math.max(1, +req.query?.months || 6));
     const months = Array.from({ length: n }, (_, k) => addMonths(start, k)); const end = monthEnd(months[n - 1]);
@@ -221,10 +225,16 @@ export function registerCrmMore(app: FastifyInstance, db: pg.Pool) {
       from salesman s left join crm_target t on t.salesman_id = s.id and t.company_id = s.company_id and t.month = $2 where s.company_id = $1 and coalesce(s.is_active, true) order by s.name`, [c, from, to])).rows;
     return { month: m, rows: rows.map((r: any) => ({ ...r, invoiced: r2(r.invoiced), pct: r.target > 0 ? Math.round(r.invoiced / r.target * 100) : null })) }; }));
   app.put('/api/crm/targets', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const b: any = req.body || {}; if (!isMonth(b.month)) throw new Bad('Choose the month'); let n = 0;
-    for (const r of Array.isArray(b.rows) ? b.rows : []) { const v = r2(+r.value || 0); if (v < 0) throw new Bad('Targets cannot be negative');
+    // check every row first, then save them together: a bad row saves nothing
+    const rows: { s: string; v: number }[] = [];
+    for (const r of Array.isArray(b.rows) ? b.rows : []) { const v = r.value === '' || r.value == null ? 0 : r2(Number(r.value)); if (!(v >= 0)) throw new Bad('Targets are numbers, not negative');
       if (!(await db.query(`select 1 from salesman where id = $1 and company_id = $2`, [r.salesman_id, c]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('Choose a salesman of this company');
-      if (!v) await db.query(`delete from crm_target where company_id = $1 and salesman_id = $2 and month = $3`, [c, r.salesman_id, b.month + '-01']);
-      else await db.query(`insert into crm_target (company_id, salesman_id, month, value) values ($1,$2,$3,$4) on conflict (company_id, salesman_id, month) do update set value = excluded.value`, [c, r.salesman_id, b.month + '-01', v]); n++; }
+      rows.push({ s: r.salesman_id, v }); }
+    const cl = await db.connect();
+    try { await cl.query('begin');
+      for (const r of rows) { if (!r.v) await cl.query(`delete from crm_target where company_id = $1 and salesman_id = $2 and month = $3`, [c, r.s, b.month + '-01']);
+        else await cl.query(`insert into crm_target (company_id, salesman_id, month, value) values ($1,$2,$3,$4) on conflict (company_id, salesman_id, month) do update set value = excluded.value`, [c, r.s, b.month + '-01', r.v]); n++; }
+      await cl.query('commit'); } catch (e) { await cl.query('rollback'); throw e; } finally { cl.release(); }
     await audit(db, req, 'company', c, 'update', null, { crm_targets: b.month, rows: n }); return { rows: n }; }));
   app.get('/api/crm/winloss', h(async (req) => { const c = companyOf(req); await settleWon(db, c); const to = isDate(req.query?.to) ? req.query.to : todayIst(); const from = isDate(req.query?.from) ? req.query.from : fyStart(to);
     const rows = (await db.query(`select coalesce(s.name, 'Not given') salesman, count(*) filter (where l.stage = 'won')::int won, count(*) filter (where l.stage = 'lost')::int lost, coalesce(sum(l.value) filter (where l.stage = 'won'), 0)::float won_value,
