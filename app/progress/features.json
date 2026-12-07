@@ -5408,6 +5408,43 @@
      "vpt"
     ]
    }
+  },
+  {
+   "id": "VMS-01",
+   "module": "Vendor management",
+   "name": "Supplier registration and onboarding",
+   "desc": "Open registration link and personal invites; questionnaire, GSTIN/PAN/Udyam/bank checks, duplicates by PAN, GSTIN or bank account, documents, code of conduct and related-party declaration; 1-3 approval steps by different people; send back for corrections; approval makes the supplier ledger, vendor profile, documents and portal login",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_setting",
+     "supplier_reg_link",
+     "supplier_application",
+     "supplier_application_doc"
+    ],
+    "api": [
+     "GET /api/vms/settings",
+     "PUT /api/vms/settings",
+     "GET /api/vms/reg-links",
+     "POST /api/vms/reg-links",
+     "POST /api/vms/reg-links/:id/revoke",
+     "GET /api/portal/supplier-reg/:token",
+     "POST /api/portal/supplier-reg/:token",
+     "GET /api/portal/supplier-app/:token",
+     "PUT /api/portal/supplier-app/:token",
+     "GET /api/vms/applications",
+     "GET /api/vms/applications/:id",
+     "POST /api/vms/applications/:id/approve",
+     "POST /api/vms/applications/:id/return",
+     "POST /api/vms/applications/:id/reject"
+    ],
+    "screen": [
+     "vms"
+    ],
+    "tests": [
+     "vms01"
+    ]
+   }
   }
  ]
 }

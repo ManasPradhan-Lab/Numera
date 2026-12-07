@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T15:30:00Z",
+ "updatedAt": "2026-12-07T15:10:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -75,6 +75,10 @@
   {
    "text": "Dealer management, deeper: applications and KYC, territories and targets, returns, payments (DMS-05 to 08)",
    "state": "done"
+  },
+  {
+   "text": "Vendor management in its own Vendors menu: onboarding (VMS-01) done; next compliance, invoices, three-way match, tenders, e-auctions, payment runs (VMS-02 to 10)",
+   "state": "doing"
   },
   {
    "text": "Next: full CRM, then deeper HRMS",

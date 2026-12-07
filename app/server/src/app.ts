@@ -113,6 +113,7 @@ import { registerCapex } from './routes/capex.ts';
 import { registerDealers } from './routes/dealers.ts';
 import { registerVendorPortal } from './routes/vendorportal.ts';
 import { registerDealerMore } from './routes/dealerplus.ts';
+import { registerVmsOnboarding } from './vms/onboarding.ts';
 import { registerLogistics } from './routes/logistics.ts';
 import { registerService } from './routes/service.ts';
 import { registerSelfService } from './routes/selfservice.ts';
@@ -150,6 +151,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerDealers(app, db);
   if (db) registerVendorPortal(app, db);
   if (db) registerDealerMore(app, db);
+  if (db) registerVmsOnboarding(app, db);
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

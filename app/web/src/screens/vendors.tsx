@@ -68,7 +68,7 @@ function Vendors({ toast, go }: Ctx) {
   if (err) return <div className="cd empty">{err}</div>;
   const C = data?.counts;
   return <div>
-    <div className="path">Purchase › Masters › <b>Vendors</b></div>
+    <div className="path">Vendors › Vendor Master › <b>Vendors</b></div>
     <div className="ph"><div><h1>Vendors</h1><p>Every supplier with its onboarding status, documents, GST filing score and open orders. Approve a vendor once its GST, PAN and bank documents are in; a blocked vendor cannot be given new purchase orders. Send a supplier its private link so it can see orders and payments and send invoices and documents itself.</p></div>
       <div className="tools rp-bar"><select className="in" aria-label="Status" value={st} onChange={e => setSt(e.target.value)}><option value="">All</option>{Object.entries(ST).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select>
         <input className="in" placeholder="Find a vendor or GSTIN" value={q} onChange={e => setQ(e.target.value)} style={{ width: 200 }} />{C?.new_bills ? <button className="btn" onClick={() => go('VUP1')}>{C.new_bills} Bills Sent In</button> : null}</div></div>
@@ -127,7 +127,7 @@ function VendorBills({ toast, go }: Ctx) {
     catch (e: any) { if (/anyway\?$/.test(e.message) && window.confirm(e.message)) await act(id, 'booked', { accept_difference: true }, 'Marked as booked, with the difference noted'); else setMsg(e.message); } };
   if (err) return <div className="cd empty">{err}</div>;
   return <div>
-    <div className="path">Purchase › Masters › <b>Bills from Vendors</b></div>
+    <div className="path">Vendors › Vendor Master › <b>Bills from Vendors</b></div>
     <div className="ph"><div><h1>Bills from Vendors</h1><p>Invoices your suppliers sent through their own page. Open the file, have it read into a draft purchase bill (checked and posted in Scan Purchase Bills), or book it yourself in Purchase Bill with the supplier's bill number and mark it booked. Return a wrong invoice with the reason; the supplier sees it and can send a corrected copy.</p></div>
       <div className="tools rp-bar"><select className="in" aria-label="Status" value={st} onChange={e => setSt(e.target.value)}><option value="new">To check</option><option value="booked">Booked</option><option value="rejected">Returned</option><option value="">All</option></select></div></div>
     {msg && <ul className="errs"><li>{msg}</li></ul>}
