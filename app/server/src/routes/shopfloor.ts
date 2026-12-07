@@ -71,7 +71,7 @@ export function registerShopfloor(app: FastifyInstance, db: pg.Pool) {
     const downtime = (Array.isArray(b.downtime) ? b.downtime : []).map((d: any) => ({ reason: str(d?.reason, 60), minutes: Math.round(+d?.minutes || 0), note: str(d?.note, 120) || null })).filter((d: any) => d.minutes > 0);
     if (downtime.some((d: any) => !d.reason)) throw new Bad('Give the reason for each stoppage');
     const down = downtime.reduce((a: number, d: any) => a + d.minutes, 0); if (down > planned) throw new Bad(`Stoppages (${down} min) are more than the planned time (${planned} min)`);
-    const good = r3(+b.good_qty || 0), rej = r3(+b.reject_qty || 0); if (good < 0 || rej < 0) throw new Bad('Quantities cannot be below nil'); if (!(good + rej > 0) && down < planned) throw new Bad('Give the good and rejected quantity');
+    const good = r3(+b.good_qty || 0), rej = r3(+b.reject_qty || 0); if (good < 0 || rej < 0) throw new Bad('Quantities cannot be below nil'); if (!(good + rej > 0) && down < planned) throw new Bad('Give the good and rejected quantity'); if (good + rej > 0 && down >= planned) throw new Bad('Pieces were made, so the machine ran: stoppages must be less than the planned time');
     const rejects = (Array.isArray(b.rejects) ? b.rejects : []).map((d: any) => ({ reason: str(d?.reason, 60), qty: r3(+d?.qty || 0) })).filter((d: any) => d.qty > 0);
     if (rejects.length && Math.abs(rejects.reduce((a: number, d: any) => a + d.qty, 0) - rej) > 0.0005) throw new Bad(`Rejection reasons add to ${r3(rejects.reduce((a: number, d: any) => a + d.qty, 0))}, not ${rej}`);
     const ideal = +b.ideal_per_hour > 0 ? +b.ideal_per_hour : (await db.query(`select ideal_per_hour::float v from machine_rate where machine_id = $1 and item_id = $2`, [m.id, item])).rows[0]?.v;
@@ -80,9 +80,10 @@ export function registerShopfloor(app: FastifyInstance, db: pg.Pool) {
       throw new Bad('This machine, shift and item already has an entry for the day: cancel it to enter again', 409);
     // Book the production: materials for everything made (good and rejected), goods in for the good pieces.
     let sd: any = null;
-    if (order && good > 0) { const bom = await loadBom(db, c, order.bom_id); const plan = await explode(db, c, bom, good + rej, b.date, null);
-      sd = await call(req, 'POST', '/api/stock/journals', { date: b.date, production_order_id: order.id, narration: `Floor entry ${m.code} by ${str(b.operator, 60) || 'operator'}: good ${good}, rejected ${rej}`,
-        consume: plan.consume.map((x: any) => ({ item_id: x.item_id, qty: x.qty })), produce: plan.produce.map((x: any) => x.kind === 'main' ? { item_id: x.item_id, qty: good } : { item_id: x.item_id, qty: x.qty, fixed_rate: x.fixed_rate }) }); }
+    if (order && good + rej > 0) { const bom = await loadBom(db, c, order.bom_id); const plan = await explode(db, c, bom, good + rej, b.date, null);
+      // All pieces rejected: nothing produced, so the material goes out as a plain consumption journal.
+      sd = await call(req, 'POST', '/api/stock/journals', { date: b.date, production_order_id: good > 0 ? order.id : undefined, narration: `Floor entry ${m.code} by ${str(b.operator, 60) || 'operator'}: good ${good}, rejected ${rej}`,
+        consume: plan.consume.map((x: any) => ({ item_id: x.item_id, qty: x.qty })), produce: plan.produce.filter((x: any) => x.kind !== 'main' || good > 0).map((x: any) => x.kind === 'main' ? { item_id: x.item_id, qty: good } : { item_id: x.item_id, qty: x.qty, fixed_rate: x.fixed_rate }) }); }
     for (let k = 0; k < 5; k++) { const number = await nextNo(c);
       const r = await db.query(`insert into floor_entry (company_id, number, date, shift_id, machine_id, item_id, production_order_id, operator, planned_min, downtime, down_min, ideal_per_hour, good_qty, reject_qty, rejects, stock_doc_id, note, created_by)
           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) on conflict (company_id, number) do nothing returning id`,
@@ -93,8 +94,10 @@ export function registerShopfloor(app: FastifyInstance, db: pg.Pool) {
     throw new Bad('Could not number the entry', 409); }));
   app.post('/api/shopfloor/entries/:id/cancel', h(async (req) => { mustEdit(req, 'inv'); const c = companyOf(req); const e = (await entries(c, { id: req.params.id }).catch(() => []))[0]; if (!e) throw new Bad('No entry like that', 404);
     if (e.status !== 'posted') throw new Bad('Already cancelled'); const why = str(req.body?.reason); if (!why) throw new Bad('Give the reason');
-    if (e.stock_doc_id) await call(req, 'POST', `/api/stock/journals/${e.stock_doc_id}/cancel`, { reason: `Floor entry ${e.number} cancelled: ${why}` });
-    await db.query(`update floor_entry set status = 'cancelled', cancel_reason = $2 where id = $1`, [e.id, why]); await audit(db, req, 'floor_entry', e.id, 'cancel', null, { reason: why }); return { ok: true }; }));
+    // Mark the entry first: the stock journal refuses to cancel while a posted floor entry holds it.
+    const r = await db.query(`update floor_entry set status = 'cancelled', cancel_reason = $2 where id = $1 and status = 'posted'`, [e.id, why]); if (!r.rowCount) throw new Bad('Already cancelled', 409);
+    if (e.stock_doc_id) try { await call(req, 'POST', `/api/stock/journals/${e.stock_doc_id}/cancel`, { reason: `Floor entry ${e.number} cancelled: ${why}` }); }
+      catch (x) { await db.query(`update floor_entry set status = 'posted', cancel_reason = null where id = $1`, [e.id]); throw x; } await audit(db, req, 'floor_entry', e.id, 'cancel', null, { reason: why }); return { ok: true }; }));
 
   // ---------- SFC-02 OEE ----------
   app.get('/api/shopfloor/oee', h(async (req) => { const c = companyOf(req); const q: any = req.query || {}; const to = isDate(q.to) ? q.to : todayIst(); const from = isDate(q.from) ? q.from : addDays(to, -29);

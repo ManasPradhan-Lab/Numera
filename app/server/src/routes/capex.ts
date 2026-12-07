@@ -62,6 +62,9 @@ export function registerCapex(app: FastifyInstance, db: pg.Pool) {
     throw new Bad('Could not number the project', 409); }));
   app.put('/api/capex/projects/:id', h(async (req) => { mustEdit(req); const c = companyOf(req); const p = await one(c, req.params.id); if (p.status !== 'open') throw new Bad(`The project is ${p.status}`);
     const v = clean({ ...p, ...(req.body || {}) });
+    if (v.name !== p.name) { const lname = `CWIP: ${v.name}`;   // the project's ledger keeps its name in step
+      if ((await db.query(`select 1 from ledger where company_id = $1 and lower(name) = lower($2) and id <> $3`, [c, lname, p.ledger_id])).rowCount) throw new Bad(`A ledger named "${lname}" already exists: choose another project name`, 409);
+      await db.query(`update ledger set name = $2 where id = $1`, [p.ledger_id, lname]); }
     await db.query(`update capex_project set name=$2, purpose=$3, budget=$4, heads=$5, start_on=$6, target_on=$7, approval_ref=$8 where id = $1`, [p.id, v.name, v.purpose, v.budget, JSON.stringify(v.heads), v.start, v.target, v.approval]);
     await audit(db, req, 'capex_project', p.id, 'update', { budget: p.budget }, { budget: v.budget }); return { ok: true }; }));
   app.put('/api/capex/projects/:id/tag', h(async (req) => { mustEdit(req); const c = companyOf(req); const p = await one(c, req.params.id); const b: any = req.body || {};
@@ -72,19 +75,38 @@ export function registerCapex(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/capex/projects/:id/capitalise', h(async (req) => { mustEdit(req); const c = companyOf(req); const p = await one(c, req.params.id); const b: any = req.body || {};
     if (!['open', 'capitalised'].includes(p.status) || p.cwip <= 0) throw new Bad('Nothing in capital work-in-progress to capitalise');
     if (!isDate(b.date)) throw new Bad('Give the date of capitalisation'); if (b.date > todayIst()) throw new Bad('The date is still ahead');
+    if (b.date < p.start_on) throw new Bad(`Capitalisation cannot be before the project started (${p.start_on.split('-').reverse().join('-')})`);
+    const atDate = r2(+(await db.query(`select coalesce(sum(e.dr - e.cr), 0) n from voucher_line e join voucher v on v.id = e.voucher_id where e.ledger_id = $1 and v.status = 'posted' and v.date <= $2`, [p.ledger_id, b.date])).rows[0].n);
     const assets = (Array.isArray(b.assets) ? b.assets : []).map((a: any) => ({ name: str(a?.name, 120), class_id: a?.class_id, cost: r2(+a?.cost || 0), put_to_use: isDate(a?.put_to_use) ? a.put_to_use : b.date, location: str(a?.location, 80) || null }));
     if (!assets.length) throw new Bad('Give the assets to capitalise'); for (const a of assets) { if (!a.name) throw new Bad('Give each asset a name'); if (!(a.cost > 0)) throw new Bad(`Give the cost of ${a.name}`); }
     const total = r2(assets.reduce((s: number, a: any) => s + a.cost, 0)); if (total > p.cwip + 0.005) throw new Bad(`₹${total} is more than the ₹${p.cwip} in capital work-in-progress`);
+    if (total > atDate + 0.005) throw new Bad(`On ${b.date.split('-').reverse().join('-')} only ₹${atDate} was in capital work-in-progress: date the capitalisation after the spend`);
     const dr = new Map<string, number>(); for (const a of assets) { const l = await classLedger(c, a.class_id); dr.set(l, r2((dr.get(l) ?? 0) + a.cost)); }
     const v = await call(req, 'POST', '/api/vouchers', { type: 'journal', date: b.date, narration: `${p.number} ${p.name}: capitalised ${assets.map((a: any) => a.name).join(', ')}`.slice(0, 300),
       lines: [...[...dr.entries()].map(([ledger_id, amt]) => ({ ledger_id, dr: amt })), { ledger_id: p.ledger_id, cr: total }] });
     const made: any[] = [];
     try { for (const a of assets) { const r = await call(req, 'POST', '/api/assets', { name: a.name, class_id: a.class_id, bought_on: a.put_to_use, put_to_use: a.put_to_use, cost: a.cost, location: a.location, note: `From ${p.number} ${p.name}`, pay: { mode: 'existing', voucher_id: v.id } });
       made.push({ asset_id: r.id, code: r.code, name: a.name, cost: a.cost }); } }
-    catch (e) { await call(req, 'POST', `/api/vouchers/${v.id}/cancel`, { reason: 'Capitalisation not completed' }).catch(() => null); throw e; }
+    catch (e) { if (made.length) await db.query(`delete from asset where id = any($1::uuid[])`, [made.map(m => m.asset_id)]);
+      await call(req, 'POST', `/api/vouchers/${v.id}/cancel`, { reason: 'Capitalisation not completed' }).catch(() => null); throw e; }
     await db.query(`insert into capex_capitalisation (project_id, date, voucher_id, amount, assets) values ($1,$2,$3,$4,$5)`, [p.id, b.date, v.id, total, JSON.stringify(made)]);
     const left = r2(p.cwip - total); if (left <= 0.005) await db.query(`update capex_project set status = 'capitalised' where id = $1`, [p.id]);
     await audit(db, req, 'capex_project', p.id, 'update', { cwip: p.cwip }, { capitalised: total, voucher: v.number }); return { voucher: v.number, assets: made, cwip_left: left }; }));
+  // Undo a capitalisation booked by mistake: its assets come off the register (only if not depreciated, moved or sold) and the journal is cancelled.
+  app.post('/api/capex/projects/:id/capitalisations/:cid/undo', h(async (req) => { mustEdit(req); const c = companyOf(req); const p = await one(c, req.params.id); const why = str(req.body?.reason, 200);
+    if (['closed', 'cancelled'].includes(p.status)) throw new Bad(`The project is ${p.status}`); if (!why) throw new Bad('Give the reason');
+    const k = (await db.query(`select k.id, k.voucher_id, k.assets, v.number from capex_capitalisation k join voucher v on v.id = k.voucher_id where k.id = $1 and k.project_id = $2`, [req.params.cid, p.id]).catch(() => ({ rows: [] }))).rows[0]; if (!k) throw new Bad('No capitalisation like that', 404);
+    const ids = k.assets.map((a: any) => a.asset_id);
+    const used = (await db.query(`select a.code from asset a where a.id = any($1::uuid[]) and (a.status <> 'active' or exists (select 1 from depreciation_run r, jsonb_array_elements(r.lines) l where r.company_id = $2 and r.status = 'posted' and l->>'asset_id' = a.id::text)
+        or exists (select 1 from asset_move m where m.asset_id = a.id))`, [ids, c])).rows.map((r: any) => r.code);
+    if (used.length) throw new Bad(`${used.join(', ')} already depreciated, moved or sold: cancel those first`, 409);
+    const cl = await db.connect();
+    try { await cl.query('begin'); await cl.query(`delete from asset where id = any($1::uuid[])`, [ids]); await cl.query(`delete from capex_capitalisation where id = $1`, [k.id]);
+      await cl.query(`update capex_project set status = 'open' where id = $1 and status = 'capitalised'`, [p.id]); await cl.query('commit'); }
+    catch (e) { await cl.query('rollback'); throw e; } finally { cl.release(); }
+    try { await call(req, 'POST', `/api/vouchers/${k.voucher_id}/cancel`, { reason: `${p.number} capitalisation undone: ${why}` }); }
+    catch (e) { throw new Bad(`Assets removed, but journal ${k.number} could not be cancelled: ${(e as Error).message}`, 409); }
+    await audit(db, req, 'capex_project', p.id, 'update', { capitalisation: k.number, assets: k.assets.map((a: any) => a.code) }, { undone: why }); return { ok: true, voucher: k.number }; }));
   app.post('/api/capex/projects/:id/close', h(async (req) => { mustEdit(req); const c = companyOf(req); const p = await one(c, req.params.id); const note = str(req.body?.note, 300);
     if (['closed', 'cancelled'].includes(p.status)) throw new Bad(`The project is ${p.status}`); if (!note) throw new Bad('Give a closing note');
     if (p.cwip > 0.005) throw new Bad(`₹${p.cwip} is still in capital work-in-progress: capitalise it or write it off by journal first`);

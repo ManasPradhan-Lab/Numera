@@ -95,6 +95,8 @@ export function registerBillOfEntry(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req, 'pur'); const c = companyOf(req); const reason = str(req.body?.reason, 300); if (!reason) throw new Bad('Give a reason for cancelling');
     const d = (await db.query(`select * from bill_of_entry where id = $1 and company_id = $2`, [req.params.id, c])).rows[0];
     if (!d) throw new Bad('No such bill of entry', 404); if (d.status === 'cancelled') throw new Bad('Already cancelled', 409);
+    const paid = (await db.query(`select count(*)::int n from import_payment where bill_of_entry_id = $1`, [d.id])).rows[0].n;
+    if (paid) throw new Bad(`Bill of entry ${d.be_no} has ${paid} import payment${paid > 1 ? 's' : ''} recorded for IDPMS; it cannot be cancelled`, 409);
     const go = async (url: string) => { const x = await app.inject({ method: 'POST', url, payload: { reason }, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
       if (x.statusCode !== 200 && !/Already cancelled|already cancelled/.test(x.body)) throw new Bad(JSON.parse(x.body || '{}').error || 'Could not cancel', x.statusCode); };
     if (d.landed_id) await go(`/api/landed-costs/${d.landed_id}/cancel`);

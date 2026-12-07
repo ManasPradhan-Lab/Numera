@@ -19,8 +19,17 @@ const general = (k: string) => k === 'agm' || k === 'egm';
 const DIN_ROLES = ['director', 'managing_director', 'whole_time_director', 'independent_director', 'nominee_director'];
 
 /** Board meetings of a year: at least four, not more than 120 days between two (s.173(1)). */
-export function boardChecks(dates: string[], fy: string, on: string) {
-  const ds = [...dates].sort(); const out: { ok: boolean; text: string }[] = []; const end = fyEnd(fy) < on ? fyEnd(fy) : on;
+export function boardChecks(dates: string[], fy: string, on: string, opts: { opc?: boolean; directors?: number } = {}) {
+  const out: { ok: boolean; text: string }[] = [];
+  // s.173(5): a one person company holds one board meeting in each half of the calendar year, at least 90 days apart; none needed with a single director.
+  if (opts.opc) {
+    if ((opts.directors ?? 2) <= 1) return [{ ok: true, text: 'One person company with a single director: no board meetings needed (s.173(5))' }];
+    const all = [...dates].sort(); const y = +fy.slice(0, 4);
+    for (const [a, b, name] of [[`${y}-01-01`, `${y}-06-30`, `Jan-Jun ${y}`], [`${y}-07-01`, `${y}-12-31`, `Jul-Dec ${y}`], [`${y + 1}-01-01`, `${y + 1}-06-30`, `Jan-Jun ${y + 1}`]]) {
+      const n = all.filter(d => d >= a && d <= b).length; if (b < on || n) out.push({ ok: n > 0, text: n ? `${n} board meeting${n > 1 ? 's' : ''} in ${name}` : `No board meeting in ${name}: one is needed in each half of the calendar year` }); }
+    for (let i = 1; i < all.length; i++) if (all[i] >= fyStart(fy) && all[i] <= fyEnd(fy) && days(all[i - 1], all[i]) < 90) out.push({ ok: false, text: `Only ${days(all[i - 1], all[i])} days between meetings of ${dmy(all[i - 1])} and ${dmy(all[i])} (at least 90)` });
+    return out; }
+  const ds = [...dates].filter(d => d >= fyStart(fy) && d <= fyEnd(fy)).sort(); const end = fyEnd(fy) < on ? fyEnd(fy) : on;
   out.push({ ok: ds.length >= 4 || fyEnd(fy) > on, text: `${ds.length} board meetings held in FY ${fy}${ds.length < 4 ? (fyEnd(fy) > on ? ' so far (at least four in the year)' : ': at least four are needed') : ''}` });
   const pts = [...ds]; for (let i = 1; i < pts.length; i++) { const g = days(pts[i - 1], pts[i]); if (g > 120) out.push({ ok: false, text: `${g} days between meetings of ${dmy(pts[i - 1])} and ${dmy(pts[i])} (no more than 120)` }); }
   const last = pts[pts.length - 1]; if (last && days(last, end) > 120) out.push({ ok: false, text: `${days(last, end)} days since the last meeting on ${dmy(last)}: hold one now` });
@@ -42,10 +51,15 @@ export function dueList(fy: string, f: { constitution: string; agm?: { date: str
     out.push({ key: `Form 8|${fy}`, form: 'Form 8', what: `Statement of account and solvency FY ${fy}`, due_on: `${y}-10-30`, basis: 'LLP Rules: within 30 days from six months of the year end' });
     return out; }
   const agmBy = `${y}-09-30`; const agm = f.agm?.date ?? null;
+  if (f.constitution === 'opc') {   // s.96(1): no AGM; s.137(1) proviso: AOC-4 within 180 days of the year end; s.92(4): MGT-7A 60 days from the day the AGM would have been due
+    out.push({ key: `AOC-4|${fy}`, form: 'AOC-4', what: `Financial statements FY ${fy}`, due_on: addDays(`${y}-03-31`, 180), basis: 's.137(1) proviso: one person company, 180 days from the year end' });
+    out.push({ key: `MGT-7|${fy}`, form: 'MGT-7A', what: `Annual return FY ${fy}`, due_on: addDays(agmBy, 60), basis: 's.92(4): no AGM, 60 days from 30 September' });
+  } else {
   out.push({ key: `AGM|${fy}`, form: 'AGM', what: `Annual general meeting for FY ${fy}`, due_on: agmBy, basis: 's.96: within six months of the year end' });
   out.push({ key: `AOC-4|${fy}`, form: 'AOC-4', what: `Financial statements FY ${fy}`, due_on: addDays(agm ?? agmBy, 30), basis: `s.137: 30 days from the AGM${agm ? ` of ${dmy(agm)}` : ' (AGM date not entered: last day for the AGM used)'}` });
   out.push({ key: `MGT-7|${fy}`, form: f.constitution === 'public_ltd' ? 'MGT-7' : 'MGT-7A', what: `Annual return FY ${fy}`, due_on: addDays(agm ?? agmBy, 60), basis: `s.92: 60 days from the AGM` });
   if (f.agm?.auditor) out.push({ key: `ADT-1|${fy}`, form: 'ADT-1', what: 'Appointment of auditor', due_on: addDays(agm!, 15), basis: 's.139: 15 days from the AGM that appointed the auditor' });
+  }
   out.push({ key: `DPT-3|${fy}`, form: 'DPT-3', what: `Return of deposits and outstanding money as on 31-03-${y}`, due_on: `${y}-06-30`, basis: 'Deposits Rules r.16: by 30 June' });
   out.push({ key: `MSME-1|${fy}|H1`, form: 'MSME-1', what: `Dues to micro and small suppliers over 45 days, Apr-Sep ${y - 1}`, due_on: `${y - 1}-10-31`, basis: 'Half-yearly return, if any such dues' });
   out.push({ key: `MSME-1|${fy}|H2`, form: 'MSME-1', what: `Dues to micro and small suppliers over 45 days, Oct ${y - 1}-Mar ${y}`, due_on: `${y}-04-30`, basis: 'Half-yearly return, if any such dues' });
@@ -136,9 +150,11 @@ export function registerSecretarial(app: FastifyInstance, db: pg.Pool) {
     await db.query(`update cs_meeting set status = 'cancelled', cancel_reason = $2 where id = $1`, [m.id, why]); await audit(db, req, 'cs_meeting', m.id, 'cancel', null, { reason: why }); return { ok: true }; }));
   app.get('/api/cs/checks', h(async (req) => { const c = companyOf(req); const fy = /^\d{4}-\d{2}$/.test(req.query?.fy || '') ? req.query.fy : fyOf(todayIst()); const ms = await meetings(c); const on = todayIst();
     const held = ms.filter((m: any) => m.status === 'held' && m.date >= fyStart(fy) && m.date <= fyEnd(fy));
-    const out = boardChecks(held.filter((m: any) => m.kind === 'board').map((m: any) => m.date), fy, on);
+    const x = await co(c); const opc = x?.constitution === 'opc';
+    const dirs = opc ? (await directors(c)).filter((d: any) => DIN_ROLES.includes(d.role) && (!d.ceased_on || d.ceased_on >= fyStart(fy)) && d.appointed_on <= fyEnd(fy)).length : undefined;
+    const out = boardChecks(ms.filter((m: any) => m.status === 'held' && m.kind === 'board').map((m: any) => m.date), fy, on, { opc, directors: dirs });
     const prev = `${+fy.slice(0, 4) - 1}-${fy.slice(2, 4)}`; const agm = ms.find((m: any) => m.kind === 'agm' && m.status === 'held' && m.date >= fyStart(fy) && m.date <= fyEnd(fy));
-    const agmBy = `${fy.slice(0, 4)}-09-30`; out.push(agm ? { ok: agm.date <= agmBy, text: `AGM for FY ${prev} held on ${dmy(agm.date)}${agm.date > agmBy ? ' (after 30 September)' : ''}` } : { ok: on <= agmBy, text: on <= agmBy ? `AGM for FY ${prev} due by ${dmy(agmBy)}` : `AGM for FY ${prev} not entered (due by ${dmy(agmBy)})` });
+    const agmBy = `${fy.slice(0, 4)}-09-30`; if (opc) out.push({ ok: true, text: 'No AGM needed for a one person company (s.96(1))' }); else out.push(agm ? { ok: agm.date <= agmBy, text: `AGM for FY ${prev} held on ${dmy(agm.date)}${agm.date > agmBy ? ' (after 30 September)' : ''}` } : { ok: on <= agmBy, text: on <= agmBy ? `AGM for FY ${prev} due by ${dmy(agmBy)}` : `AGM for FY ${prev} not entered (due by ${dmy(agmBy)})` });
     for (const m of held.concat(ms.filter((m: any) => m.status === 'planned' && m.date >= fyStart(fy) && m.date <= fyEnd(fy)))) for (const f of m.flags) out.push({ ok: false, text: `${m.number}: ${f}` });
     return { fy, checks: out }; }));
 

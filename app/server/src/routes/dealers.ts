@@ -5,9 +5,11 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { randomBytes, createHash } from 'node:crypto';
+import { sysLedger } from './gst.ts';
 import { Bad, audit, companyOf, h, mustEdit, str, todayIst } from './common.ts';
 import { quote } from './prices.ts';
 import { pendingBills } from './vouchers.ts';
+import { pendingLines } from './orders.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 export const DEALER_OPEN = ['/api/portal/dealer/:token', '/api/portal/dealer/:token/sale', '/api/portal/dealer/:token/claim'];
@@ -40,10 +42,13 @@ export function registerDealers(app: FastifyInstance, db: pg.Pool) {
   const creditOf = async (c: string, d: any, exceptOrder?: string) => {
     const l = (await db.query(`select l.name, l.credit_limit::float lim, l.credit_days, l.opening_balance::float ob, coalesce((select sum(dr - cr) from book_line b where b.ledger_id = l.id), 0)::float mv from ledger l where l.id = $1`, [d.ledger_id])).rows[0];
     const open = (await db.query(`select coalesce(sum(total), 0)::float v from dealer_order where dealer_id = $1 and status = 'placed' and ($2::uuid is null or (id <> $2 and created_at < (select created_at from dealer_order where id = $2)))`, [d.id, exceptOrder ?? null])).rows[0].v;
+    // Orders already approved into sales orders and not yet billed still use up credit.
+    const sos = (await db.query(`select sales_order_id from dealer_order where dealer_id = $1 and status = 'approved' and sales_order_id is not null`, [d.id])).rows.map((x: any) => x.sales_order_id);
+    const unbilled = sos.length ? r2((await pendingLines(db, c, 'sales', d.ledger_id)).filter((x: any) => sos.includes(x.doc_id)).reduce((a: number, x: any) => a + x.value, 0)) : 0;
     const bills = await pendingBills(db, d.ledger_id).catch(() => [] as any[]); const on = todayIst();
     const overdue = r2(bills.filter((b: any) => b.pending > 0.004 && (b.due_date ? b.due_date < on : l.credit_days ? addDays(b.bill_date, l.credit_days) < on : false)).reduce((a: number, b: any) => a + b.pending, 0));
-    const balance = r2(l.ob + l.mv), exposure = r2(balance + open);
-    return { limit: l.lim ?? null, balance, open_orders: r2(open), exposure, available: l.lim ? r2(l.lim - exposure) : null, overdue, credit_days: l.credit_days ?? null }; };
+    const balance = r2(l.ob + l.mv), exposure = r2(balance + open + unbilled);
+    return { limit: l.lim ?? null, balance, open_orders: r2(open), unbilled_orders: unbilled, exposure, available: l.lim ? r2(l.lim - exposure) : null, overdue, credit_days: l.credit_days ?? null }; };
   const checkOrder = (cr: any, total: number, d: any) => { const reasons: string[] = [];
     if (d.status === 'hold') reasons.push(`Dealer on hold${d.hold_reason ? ': ' + d.hold_reason : ''}`);
     if (cr.limit != null && cr.exposure + total > cr.limit + 0.004) reasons.push(`Over credit limit: would owe ₹${r2(cr.exposure + total).toLocaleString('en-IN')} against ₹${cr.limit.toLocaleString('en-IN')}`);
@@ -63,6 +68,7 @@ export function registerDealers(app: FastifyInstance, db: pg.Pool) {
     let parent = null; if (b.parent_id) { const p = (await db.query(`select id, tier from dealer where id = $1 and company_id = $2`, [b.parent_id, c]).catch(() => ({ rows: [] }))).rows[0];
       if (!p || p.id === self) throw new Bad('Choose the distributor'); if (p.tier !== 'distributor') throw new Bad('A dealer can only be under a distributor'); parent = p.id; }
     if (tier === 'distributor' && parent) throw new Bad('A distributor is not under another distributor');
+    if (self && tier !== 'distributor' && (await db.query(`select 1 from dealer where parent_id = $1 limit 1`, [self])).rowCount) throw new Bad('Dealers are set up under this distributor: move them first');
     const sm = b.salesman_id ? (await db.query(`select id from salesman where id = $1 and company_id = $2`, [b.salesman_id, c]).catch(() => ({ rows: [] }))).rows[0]?.id : null; if (b.salesman_id && !sm) throw new Bad('Choose the salesman');
     const min = +b.min_order || 0; if (min < 0) throw new Bad('Minimum order cannot be below nil');
     return { tier, parent, territory: str(b.territory, 80) || null, sm, min }; };
@@ -125,7 +131,8 @@ export function registerDealers(app: FastifyInstance, db: pg.Pool) {
   const linkOf = async (token: string) => { if (!/^[A-Za-z0-9_-]{30,40}$/.test(token || '')) throw new Bad('This link is not valid', 404);
     const d = (await db.query(`select d.id, d.company_id, to_char(d.link_expires,'YYYY-MM-DD') exp, c.name company from dealer d join company c on c.id = d.company_id where d.token_hash = $1`, [hash(token)])).rows[0];
     if (!d) throw new Bad('This link is not valid or has been withdrawn. Ask for a new one.', 404); if (d.exp && d.exp < todayIst()) throw new Bad('This link has expired. Ask for a new one.', 410);
-    return { company: d.company, c: d.company_id, d: await dOf(d.company_id, d.id) }; };
+    const dd = await dOf(d.company_id, d.id); if (dd.status === 'closed') throw new Bad('This dealer account is closed. Call the office.', 410);
+    return { company: d.company, c: d.company_id, d: dd }; };
   app.get('/api/portal/dealer/:token', h(async (req) => { const { c, d, company } = await linkOf(req.params.token); const on = todayIst();
     const items = (await db.query(`select id, name, uqc from item where company_id = $1 and not is_service and coalesce(is_active, true) order by name limit 300`, [c])).rows;
     const q = await quote(db, c, 'sales', d.ledger_id, on, items.map((i: any) => ({ item_id: i.id, qty: 1 })));
@@ -145,8 +152,13 @@ export function registerDealers(app: FastifyInstance, db: pg.Pool) {
   const addSale = async (c: string, d: any, b: any, source: string) => { const date = isDate(b.date) ? b.date : todayIst(); if (date > todayIst()) throw new Bad('The date is still ahead');
     const lines: any[] = []; for (const l of (Array.isArray(b.lines) ? b.lines : [])) { const qty = r3(+l?.qty || 0); if (!(qty > 0)) continue;
       const it = (await db.query(`select id, name from item where id = $1 and company_id = $2`, [l.item_id, c]).catch(() => ({ rows: [] }))).rows[0]; if (!it) throw new Bad('Choose the items sold');
-      lines.push({ item_id: it.id, item: it.name, qty, value: r2(+l.value || 0) }); }
+      const value = r2(+l.value || 0); if (value < 0) throw new Bad('Sale value cannot be below nil');
+      lines.push({ item_id: it.id, item: it.name, qty, value }); }
     if (!lines.length) throw new Bad('Add the items sold with quantities');
+    // Cannot sell more than the dealer holds by our records (last count + billed since - sold since).
+    const held = await stockOf(c, d, date);
+    for (const id of new Set(lines.map(l => l.item_id))) { const q = r3(lines.filter(l => l.item_id === id).reduce((a, l) => a + l.qty, 0)); const h = held.find((x: any) => x.item_id === id)?.closing ?? 0;
+      if (q > h + 0.0005) throw new Bad(`${lines.find(l => l.item_id === id).item}: ${q} sold is more than the ${Math.max(0, h)} the dealer holds by our records. Enter a stock count first if that is wrong.`); }
     const r = (await db.query(`insert into dealer_sale (company_id, dealer_id, date, retailer, lines, value, source) values ($1,$2,$3,$4,$5,$6,$7) returning id`, [c, d.id, date, str(b.retailer, 120) || null, JSON.stringify(lines), r2(lines.reduce((a, l) => a + l.value, 0)), source])).rows[0];
     return { id: r.id }; };
   app.post('/api/dealers/:id/sales', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const d = await dOf(c, req.params.id); const r = await addSale(c, d, req.body || {}, 'office');
@@ -220,7 +232,7 @@ export function registerDealers(app: FastifyInstance, db: pg.Pool) {
     return { id: r.row.id, number: r.number, earned: p.earned, claimed }; };
   app.post('/api/dealer-claims', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const b: any = req.body || {}; const d = await dOf(c, b.dealer_id);
     const r = await makeClaim(c, d, b.scheme_id, b.claimed != null && b.claimed !== '' ? +b.claimed : null, str(b.note, 300) || 'Entered in the office'); await audit(db, req, 'dealer_claim', r.id, 'insert', null, r); return r; }));
-  const claims = async (c: string, id?: string) => (await db.query(`select k.id, k.number, k.dealer_id, l.name dealer, d.ledger_id, k.scheme_id, s.code scheme_code, s.name scheme, k.achieved::float achieved, k.earned::float earned, k.claimed::float claimed, k.approved::float approved, k.status, k.note, v.number voucher, to_char(k.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD') claimed_on
+  const claims = async (c: string, id?: string) => (await db.query(`select k.id, k.number, k.dealer_id, l.name dealer, d.ledger_id, k.scheme_id, s.code scheme_code, s.name scheme, k.achieved::float achieved, k.earned::float earned, k.claimed::float claimed, k.approved::float approved, case when k.status = 'settled' and v.status = 'cancelled' then 'approved' else k.status end status, k.note, case when v.status = 'cancelled' then null else v.number end voucher, to_char(k.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD') claimed_on
     from dealer_claim k join dealer d on d.id = k.dealer_id join ledger l on l.id = d.ledger_id join dealer_scheme s on s.id = k.scheme_id left join voucher v on v.id = k.voucher_id where k.company_id = $1 ${id ? 'and k.id = $2' : ''} order by k.created_at desc`, id ? [c, id] : [c])).rows;
   app.get('/api/dealer-claims', h(async (req) => claims(companyOf(req))));
   app.post('/api/dealer-claims/:id/:act', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const k = (await claims(c, req.params.id).catch(() => []))[0]; if (!k) throw new Bad('No claim like that', 404); const b: any = req.body || {}; const act = req.params.act;
@@ -230,8 +242,7 @@ export function registerDealers(app: FastifyInstance, db: pg.Pool) {
     if (act === 'reject') { if (k.status !== 'claimed') throw new Bad(`The claim is ${k.status}`, 409); const why = str(b.note, 300); if (!why) throw new Bad('Give the reason');
       await db.query(`update dealer_claim set status = 'rejected', note = $2 where id = $1`, [k.id, why]); await audit(db, req, 'dealer_claim', k.id, 'update', { status: k.status }, { status: 'rejected' }); return { ok: true }; }
     if (act === 'settle') { mustEdit(req, 'acc'); if (k.status !== 'approved') throw new Bad('Approve the claim first', 409); const date = isDate(b.date) ? b.date : todayIst();
-      const exp = (await db.query(`select id from ledger where company_id = $1 and system_code = 'dealer_scheme'`, [c])).rows[0]?.id
-        ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, 'dealer_scheme', 'Dealer Scheme Discounts' from account_group where company_id = $1 and code = 'ie' returning id`, [c])).rows[0].id;
+      const exp = await sysLedger(db, c, 'dealer_scheme', 'Dealer Scheme Discounts', 'ie');
       const v = await call(req, 'POST', '/api/vouchers', { type: 'journal', date, narration: `Financial credit note for ${k.number}, scheme ${k.scheme_code} ${k.scheme} (no GST adjustment)`, lines: [{ ledger_id: exp, dr: k.approved }, { ledger_id: k.ledger_id, cr: k.approved }] });
       await db.query(`update dealer_claim set status = 'settled', voucher_id = $2 where id = $1`, [k.id, v.id]); await audit(db, req, 'dealer_claim', k.id, 'update', { status: 'approved' }, { status: 'settled', voucher: v.number }); return { voucher: v.number }; }
     throw new Bad('Unknown action', 404); }));

@@ -22,6 +22,12 @@ export function planDue(p: { every_days: number | null; every_hours: number | nu
   const soon = (daysLeft != null && daysLeft <= 7) || (hoursLeft != null && p.every_hours != null && hoursLeft <= Math.max(8, p.every_hours * 0.1));
   return { due_on: byDate, due_hours: byHours, days_left: daysLeft, hours_left: hoursLeft, state: over ? 'overdue' : soon ? 'due' : 'ok' };
 }
+/** Minutes a breakdown stopped the machine inside the period [from, to], each day counted up to the machine's working hours a day. */
+export function downIn(j: { reported_at: string; finished_at: string | null }, from: string, to: string, hoursPerDay: number, now = nowIst()) {
+  const a = Math.max(Date.parse(j.reported_at + 'Z'), Date.parse(from + 'T00:00Z')), b = Math.min(Date.parse((j.finished_at ?? now) + 'Z'), Date.parse(addDays(to, 1) + 'T00:00Z'));
+  let total = 0; for (let d = Math.floor(a / 864e5) * 864e5; d < b; d += 864e5) total += Math.min(hoursPerDay * 60, Math.max(0, (Math.min(b, d + 864e5) - Math.max(a, d)) / 6e4));
+  return Math.round(total);
+}
 /** Breakdown figures for a machine over a period: MTBF = running hours / breakdowns, MTTR = downtime / breakdowns, availability = (planned - down) / planned. */
 export function reliability(plannedHours: number, downMinutes: number, breakdowns: number) {
   const down = r1(downMinutes / 60), run = Math.max(0, r1(plannedHours - down));
@@ -70,6 +76,7 @@ export function registerMaintenance(app: FastifyInstance, db: pg.Pool) {
   // Hour meter reading: never below the last one.
   app.post('/api/maintenance/machines/:id/reading', h(async (req) => { mustEdit(req); const c = companyOf(req); const m = await machineOf(c, req.params.id);
     const on = isDate(req.body?.date) ? req.body.date : todayIst(); const v = +req.body?.reading; if (!(v >= 0)) throw new Bad('Give the hour meter reading');
+    if (on > todayIst()) throw new Bad('A meter reading cannot be dated in the future'); if (m.installed_on && on < m.installed_on) throw new Bad(`The machine was installed on ${m.installed_on}: a reading cannot be before that`);
     const prev = (await db.query(`select reading::float r, to_char(on_date,'YYYY-MM-DD') d from machine_reading where machine_id = $1 and on_date < $2 order by on_date desc limit 1`, [m.id, on])).rows[0];
     const next = (await db.query(`select reading::float r from machine_reading where machine_id = $1 and on_date > $2 order by on_date limit 1`, [m.id, on])).rows[0];
     if (prev && v < prev.r) throw new Bad(`The meter read ${prev.r} on ${prev.d}: a reading cannot go back`); if (next && v > next.r) throw new Bad('A later reading is lower than this');
@@ -116,9 +123,10 @@ export function registerMaintenance(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/maintenance/jobs/:id', h(async (req) => jobOf(companyOf(req), req.params.id)));
   // Report a breakdown, or start a preventive job from its plan (the checklist is copied in).
   app.post('/api/maintenance/jobs', h(async (req) => { mustEdit(req); const c = companyOf(req); const b: any = req.body || {};
-    let plan: any = null; if (b.plan_id) { plan = (await plans(c)).find((p: any) => p.id === b.plan_id); if (!plan) throw new Bad('No plan like that'); if (plan.open_job) throw new Bad('A job for this plan is already open', 409); }
+    let plan: any = null; if (b.plan_id) { plan = (await plans(c)).find((p: any) => p.id === b.plan_id); if (!plan) throw new Bad('No plan like that'); if (plan.open_job) throw new Bad('A job for this plan is already open', 409); if (!plan.active) throw new Bad('This plan is paused: start it again first'); }
     const m = await machineOf(c, plan?.machine_id ?? b.machine_id); if (m.status === 'scrapped') throw new Bad('This machine is scrapped');
     const kind = plan ? 'preventive' : b.kind === 'preventive' ? 'preventive' : 'breakdown'; const at = isStamp(b.reported_at) ? stamp(b.reported_at) : nowIst();
+    if (at > nowIst()) throw new Bad('The job cannot be reported for a time still to come');
     if (kind === 'breakdown' && !str(b.problem)) throw new Bad('Say what went wrong');
     let number = '', r: any;
     for (let k = 0; !r; k++) { number = await nextNo(c); r = (await db.query(`insert into maint_job (company_id, number, machine_id, plan_id, kind, reported_at, problem, technician, checklist, meter_at) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
@@ -128,7 +136,7 @@ export function registerMaintenance(app: FastifyInstance, db: pg.Pool) {
   // Issue spares from stock to the job: a stock journal (consumption) through Inventory, its value added to the job.
   app.post('/api/maintenance/jobs/:id/spares', h(async (req) => { mustEdit(req); const c = companyOf(req); const j = await jobOf(c, req.params.id); if (j.status !== 'open') throw new Bad('The job is closed');
     const lines = (Array.isArray(req.body?.lines) ? req.body.lines : []).filter((l: any) => l?.item_id); if (!lines.length) throw new Bad('Choose the spares and quantities');
-    const date = isDate(req.body?.date) ? req.body.date : todayIst();
+    const date = isDate(req.body?.date) ? req.body.date : todayIst(); if (date < j.reported_at.slice(0, 10)) throw new Bad('Spares cannot be issued before the job was reported');
     const sj = await call(req, 'POST', '/api/stock/journals', { date, narration: `Spares for ${j.number} ${j.kind} on ${j.machine_code} ${j.machine}`, consume: lines.map((l: any) => ({ item_id: l.item_id, qty: l.qty, godown_id: l.godown_id || undefined })) });
     const add = sj.lines.filter((l: any) => l.side === 'consume').map((l: any) => ({ item_id: l.item_id, item: l.item, qty: l.qty, uqc: l.uqc, value: l.value, journal: sj.number }));
     await db.query(`update maint_job set spares = spares || $2::jsonb, stock_doc_ids = array_append(stock_doc_ids, $3::uuid), spares_cost = spares_cost + $4 where id = $1`, [j.id, JSON.stringify(add), sj.id, sj.consumed]);
@@ -157,7 +165,7 @@ export function registerMaintenance(app: FastifyInstance, db: pg.Pool) {
     const [ms, js] = await Promise.all([machines(c), jobs(c, { from, to })]); const live = js.filter((j: any) => j.status !== 'cancelled');
     const rows = ms.filter((m: any) => m.status !== 'scrapped').map((m: any) => { const mj = live.filter((j: any) => j.machine_id === m.id), bd = mj.filter((j: any) => j.kind === 'breakdown');
       const sum = (k: string) => r2(mj.reduce((a: number, j: any) => a + j[k], 0));
-      return { machine_id: m.id, code: m.code, name: m.name, criticality: m.criticality, ...reliability(span * m.hours_per_day, bd.reduce((a: number, j: any) => a + j.downtime_min, 0), bd.length),
+      return { machine_id: m.id, code: m.code, name: m.name, criticality: m.criticality, ...reliability(span * m.hours_per_day, bd.reduce((a: number, j: any) => a + downIn(j, from, to, m.hours_per_day), 0), bd.length),
         preventive_done: mj.filter((j: any) => j.kind === 'preventive' && j.status === 'done').length, spares_cost: sum('spares_cost'), labour_cost: sum('labour_cost'), outside_cost: sum('outside_cost'), total_cost: sum('total_cost') }; })
       .sort((a: any, b: any) => b.downtime_hours - a.downtime_hours || b.total_cost - a.total_cost);
     const causes = new Map<string, { cause: string; count: number; hours: number }>();
