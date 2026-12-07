@@ -81,7 +81,7 @@ function SentLog({ go, toast }: Ctx) {
         <td>{r.party || ''}</td><td>{r.to_addr}{r.cc && <small>Copy {r.cc}</small>}</td><td>{r.subject}</td>
         <td><span className={'pill ' + (r.status === 'failed' ? 'bad' : r.status === 'queued' ? 'warn' : r.status === 'shared' ? 'info' : 'ok')}>{r.status === 'failed' ? 'Failed' : r.status === 'queued' ? 'Sending' : r.status === 'shared' ? 'Shared' : 'Sent'}</span>
           {r.error && <small>{r.error}</small>}{r.next_try && <small>Next try {r.next_try}</small>}</td>
-        <td>{r.status === 'failed' && r.channel === 'email' && r.to_addr && <button className="btn" onClick={e => { e.stopPropagation(); retry(r.id); }}>Send Again</button>}</td></tr>)}
+        <td>{r.status === 'failed' && r.channel === 'email' && (r.to_addr || r.voucher_id) && <button className="btn" onClick={e => { e.stopPropagation(); retry(r.id); }}>Send Again</button>}</td></tr>)}
       {data && !data.rows.length && <tr><td colSpan={7} className="empty">Nothing sent yet. Email an invoice from its print screen (IP01), or a reminder from Payment Reminders (RM01).</td></tr>}</tbody></table></div></div>
   </>;
 }

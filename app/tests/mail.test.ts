@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer, type Socket } from 'node:net';
 import { PDFDocument } from 'pdf-lib';
 import { signedIn } from './session.ts';
-import { runMailJobs, fill, invoiceMessage, addresses } from '../server/src/routes/mail.ts';
+import { runMailJobs, fill, invoiceMessage, addresses, setMailPrivateForTests } from '../server/src/routes/mail.ts';
 import { normLayout } from '../shared/printlayout.ts';
 
 let S: Awaited<ReturnType<typeof signedIn>>;
@@ -42,14 +42,14 @@ const cfg = (extra: any = {}) => ({ host: '127.0.0.1', port, security: 'none', f
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 before(async () => {
-  S = await signedIn('owner');
+  S = await signedIn('owner'); setMailPrivateForTests(true);   // the fake mail server is on this machine
   await new Promise<void>(r => smtp.listen(0, '127.0.0.1', () => { port = (smtp.address() as any).port; r(); }));
   id.cust = ok(await S.call('POST', '/api/ledgers', { name: 'Mail Customer', group_id: await S.group('sd'), is_bill_wise: true, credit_days: 15, contact: { email: 'buyer@cust.example', phone: '9876543210' } })).id;
   id.nomail = ok(await S.call('POST', '/api/ledgers', { name: 'Paper Customer', group_id: await S.group('sd'), is_bill_wise: true })).id;
   id.svc = ok(await S.call('POST', '/api/items', { name: 'Mail Consulting', hsn: '998311', uqc: 'OTH', is_service: true, gst_rate: 18 })).id;
   id.inv = ok(await S.call('POST', '/api/invoices', { kind: 'sales', date: '2026-09-10', party_id: id.cust, lines: [{ item_id: id.svc, qty: 2, rate: 7500 }] })).id;
 });
-after(async () => { smtp.close(); await S.done(); });
+after(async () => { setMailPrivateForTests(false); smtp.close(); await S.done(); });
 
 test('mail.words: placeholders, addresses and the standard invoice message', () => {
   assert.equal(fill('Hi {customer},\n{due_line}\n\n\n{x}', { customer: 'Ram', due_line: '' }), 'Hi Ram,\n\n{x}');
@@ -113,6 +113,31 @@ test('mail.auto: new invoices go out once by themselves; reminders once a day to
   await runMailJobs({ anyHour: true });   // second run the same day: nothing new
   assert.equal((await S.db.query(`select count(*)::int n from mail_log where company_id = $1 and auto`, [S.company])).rows[0].n, 2);
   assert.equal((await S.db.query(`select count(*)::int n from app_session where user_id = $1`, [S.user])).rows[0].n, 1);   // the job's sign-in is removed
+  ok(await S.call('PUT', '/api/mail/settings', cfg()));
+});
+
+test('mail.private (BUG-39): a mail server inside a private network or the cloud metadata address is refused', async () => {
+  setMailPrivateForTests(false);
+  try {
+    for (const host of ['169.254.169.254', '127.0.0.1', '10.0.0.5', 'localhost'])
+      assert.match((await S.call('PUT', '/api/mail/settings', cfg({ host }))).body.error, /private network/, host);
+    // A server saved earlier (or that now points inside) is refused at send time too, without connecting.
+    const n = got.length; const r = await S.call('POST', '/api/mail/test', {}); assert.equal(r.status, 502); assert.match(r.body.error, /private network/); assert.equal(got.length, n);
+  } finally { setMailPrivateForTests(true); }
+});
+
+test('mail.retry (BUG-39 note): an automatic invoice send that failed before sending is tried again with the customer address', async () => {
+  ok(await S.call('PUT', '/api/mail/settings', cfg({ auto_invoice: true })));
+  const inv = ok(await S.call('POST', '/api/invoices', { kind: 'sales', date: '2026-09-22', party_id: id.cust, lines: [{ item_id: id.svc, qty: 1, rate: 300 }] })).id;
+  // As the job logs it when the invoice could not be read or drawn:
+  await S.db.query(`insert into mail_log (company_id, kind, voucher_id, to_addr, subject, auto, status, error, attempts, next_at, created_by) values ($1,'invoice',$2,'','',true,'failed','boom',1, now() - interval '1 minute',$3)`, [S.company, inv, S.user]);
+  got.length = 0; await runMailJobs();
+  const m = (await S.db.query(`select status, to_addr, subject from mail_log where voucher_id = $1`, [inv])).rows; assert.equal(m.length, 1);
+  assert.equal(m[0].status, 'sent'); assert.equal(m[0].to_addr, 'buyer@cust.example'); assert.match(m[0].subject, /^Invoice /); assert.ok(got.some(g => /application\/pdf/.test(g.data)));
+  // By hand: Send Again on such a row fills the address too.
+  const inv2 = ok(await S.call('POST', '/api/invoices', { kind: 'sales', date: '2026-09-22', party_id: id.cust, lines: [{ item_id: id.svc, qty: 1, rate: 200 }] })).id;
+  const row = (await S.db.query(`insert into mail_log (company_id, kind, voucher_id, to_addr, subject, auto, status, error, attempts, created_by) values ($1,'invoice',$2,'','',true,'failed','boom',3,$3) returning id`, [S.company, inv2, S.user])).rows[0];
+  assert.equal(ok(await S.call('POST', `/api/mail/log/${row.id}/retry`, {})).status, 'sent');
   ok(await S.call('PUT', '/api/mail/settings', cfg()));
 });
 

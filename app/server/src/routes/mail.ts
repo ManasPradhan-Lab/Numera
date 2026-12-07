@@ -5,10 +5,13 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { randomBytes, createHash } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import nodemailer from 'nodemailer';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { sealP12 as seal, openP12 as unseal, invoicePdf } from '../lib/invoicepdf.ts';
 import { templateFor } from './printtemplates.ts';
+import { privateIp } from './integrations.ts';
 import { reminderList, reminderLetter } from './reminders.ts';
 
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
@@ -51,13 +54,28 @@ export function invoiceMessage(v: any, cfg: { invoice_subject?: string | null; i
   return { subject: fill(cfg?.invoice_subject || DEFAULT_SUBJECT, vals).replace(/\s+/g, ' ').slice(0, 250), body: fill(cfg?.invoice_body || DEFAULT_BODY, vals) };
 }
 
+/** BUG-39: a hosted Numera must not be used to reach its own private network or the cloud metadata address. A mail server
+ * on an office network (desktop or local install) is allowed with NUMERA_MAIL_ALLOW_PRIVATE=1. */
+let allowPrivate = process.env.NUMERA_MAIL_ALLOW_PRIVATE === '1';
+export const setMailPrivateForTests = (v: boolean) => { allowPrivate = v; };
+/** The address to connect to: the host looked up once, refused when it points inside a private network. */
+export async function mailHostIp(host: string) {
+  const h = host.replace(/^\[|\]$/g, '');
+  const ips = isIP(h) ? [h] : (await lookup(h, { all: true }).catch(() => [])).map(a => a.address);
+  if (!ips.length) throw new Bad(`The mail server ${host} could not be found`);
+  if (!allowPrivate && ips.some(privateIp)) throw new Bad(`The mail server ${host} points inside a private network; use your email service's public server (like smtp.gmail.com)`);
+  return ips[0];
+}
+
 type Cfg = { invoice_subject?: string | null; invoice_body?: string | null; host: string; port: number; security: string; username: string | null; password: Buffer | null; from_name: string | null; from_email: string; reply_to: string | null; bcc_self: boolean };
 type Msg = { to: string[]; cc?: string[]; subject: string; text: string; attachments?: { filename: string; content: Buffer; contentType: string }[] };
 
 /** Sends one message through the company's mail server. Throws with the server's answer when it is refused. */
 export async function smtpSend(cfg: Cfg, m: Msg) {
+  // Connect to the address that was checked (not a second lookup), and check the certificate against the server name.
+  const ip = await mailHostIp(cfg.host);
   const t = nodemailer.createTransport({
-    host: cfg.host, port: cfg.port, secure: cfg.security === 'tls', requireTLS: cfg.security === 'starttls', ignoreTLS: cfg.security === 'none',
+    host: ip, tls: isIP(cfg.host) ? undefined : { servername: cfg.host }, port: cfg.port, secure: cfg.security === 'tls', requireTLS: cfg.security === 'starttls', ignoreTLS: cfg.security === 'none',
     auth: cfg.username ? { user: cfg.username, pass: cfg.password ? unseal(cfg.password).toString('utf8') : '' } : undefined,
     connectionTimeout: 15000, greetingTimeout: 10000, socketTimeout: 30000,
   });
@@ -69,6 +87,7 @@ export async function smtpSend(cfg: Cfg, m: Msg) {
 }
 
 const mailError = (e: any) => {
+  if (e instanceof Bad) return e.message;
   const s = String(e?.response || e?.message || e || 'Could not send');
   if (e?.code === 'EAUTH') return 'The mail server refused the user name or password' + (s ? `: ${s.slice(0, 200)}` : '');
   if (e?.code === 'ECONNECTION' || e?.code === 'ETIMEDOUT' || e?.code === 'ESOCKET' || e?.code === 'EDNS') return `Could not reach the mail server (${e.code}): ${s.slice(0, 200)}`;
@@ -114,6 +133,17 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     }
     return (await db.query(`select id, kind, status, error, to_addr, subject, attempts, auto from mail_log where id = $1`, [id])).rows[0];
   };
+  /** A logged invoice email made again for a retry: the invoice PDF, and the address and wording when the first try never got that far. */
+  const invoiceAgain = async (c: string, cfg: Cfg & Record<string, any>, m: any, headers: Record<string, string>) => {
+    const v = await invoice(headers, m.voucher_id);
+    let to = addresses(m.to_addr), subject = m.subject, body = m.body;
+    if (!to.length || !subject || !body) {
+      const base = await invoiceRow(c, cfg, v, {}, m.created_by, !!m.auto);
+      to = to.length ? to : base.to; subject = subject || base.subject; body = body || base.body;
+      await db.query('update mail_log set to_addr = $2, subject = $3, body = $4, ledger_id = coalesce(ledger_id, $5) where id = $1', [m.id, to.join(', '), subject, body, base.ledger_id]);
+    }
+    return { row: { id: m.id, kind: m.kind, to, cc: addresses(m.cc), subject, body }, att: cfg.attach_pdf ? [await pdfOf(c, v)] : undefined };
+  };
   const sendOrSay = (r: any) => { if (r?.status === 'failed') throw new Bad(`Not sent: ${r.error}`, 502); return r; };
 
   const invoiceRow = async (c: string, cfg: Cfg & Record<string, any>, v: any, b: any, by: string | null, auto = false) => {
@@ -139,6 +169,7 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     const host = str(b.host, 200).toLowerCase(); if (!host || /[\s/:@]/.test(host)) throw new Bad('Give the mail server name, like smtp.gmail.com');
     const port = Number(b.port || 587); if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Bad('The port is a number like 587 or 465');
     const security = SECURITY.includes(b.security) ? b.security : port === 465 ? 'tls' : 'starttls';
+    await mailHostIp(host);
     const from = addresses(b.from_email); if (from.length !== 1) throw new Bad('Give the one address the mail is sent from');
     const reply = addresses(b.reply_to); if (reply.length > 1) throw new Bad('Give one reply-to address');
     const every = Number(b.reminder_every ?? 7); if (!Number.isInteger(every) || every < 1 || every > 60) throw new Bad('Remind again after 1 to 60 days');
@@ -234,8 +265,9 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     const m = (await db.query(`select * from mail_log where id = $1 and company_id = $2`, [req.params.id, c])).rows[0];
     if (!m) throw new Bad('No such message', 404);
     if (m.channel !== 'email' || m.status !== 'failed') throw new Bad('Only a failed email can be sent again', 409);
-    const att = m.kind === 'invoice' && m.voucher_id && cfg.attach_pdf ? [await pdfOf(c, await invoice(fwd(req), m.voucher_id))] : undefined;
-    return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }, att));
+    if (m.kind === 'invoice' && m.voucher_id) { const x = await invoiceAgain(c, cfg, m, fwd(req)); return sendOrSay(await deliver(c, cfg, x.row, x.att)); }
+    if (!m.to_addr) throw new Bad('This message has no address to send to', 409);
+    return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }));
   }));
 
   // ---- Automatic sends ----
@@ -255,16 +287,24 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
               const v = await invoice(headers, id); const row = await invoiceRow(c, cfg, v, {}, cfg.run_as, true);
               if (await deliver(c, cfg, row, cfg.attach_pdf ? [await pdfOf(c, v)] : undefined)) out.invoices++;
             } catch (e: any) {
-              await db.query(`insert into mail_log (company_id, kind, voucher_id, to_addr, subject, auto, status, error, attempts, created_by) values ($1,'invoice',$2,'','',true,'failed',$3,1,$4) on conflict do nothing`,
+              // Logged with its first retry time, so it is tried again like any failed send (and can be sent again by hand).
+              await db.query(`insert into mail_log (company_id, kind, voucher_id, to_addr, subject, auto, status, error, attempts, next_at, created_by) values ($1,'invoice',$2,'','',true,'failed',$3,1, now() + interval '${RETRY_MIN[0]} minutes',$4) on conflict do nothing`,
                 [c, id, String(e?.message || e).slice(0, 300), cfg.run_as]);
             }
           }
         }
         // Automatic sends that failed, tried again on the back-off times.
-        const again = (await db.query(`select * from mail_log where company_id = $1 and auto and status = 'failed' and channel = 'email' and next_at <= now() and to_addr <> '' limit 20`, [c])).rows;
+        const again = (await db.query(`select * from mail_log where company_id = $1 and auto and status = 'failed' and channel = 'email' and next_at <= now() limit 20`, [c])).rows;
         for (const m of again) {
-          const att = m.kind === 'invoice' && m.voucher_id && cfg.attach_pdf ? [await pdfOf(c, await invoice(headers, m.voucher_id).catch(() => null) as any).catch(() => null)].filter(Boolean) as any : undefined;
-          await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }, att); out.retried++;
+          try {
+            if (m.kind === 'invoice' && m.voucher_id) { const x = await invoiceAgain(c, cfg, m, headers); await deliver(c, cfg, x.row, x.att); }
+            else if (m.to_addr) await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body });
+            else await db.query('update mail_log set next_at = null where id = $1', [m.id]);
+          } catch (e: any) {
+            await db.query(`update mail_log set error = $2, attempts = attempts + 1,
+              next_at = case when attempts < ${RETRY_MIN.length} then now() + make_interval(mins => (array[${RETRY_MIN.join(',')}])[attempts + 1]) else null end where id = $1`, [m.id, String(e?.message || e).slice(0, 300)]);
+          }
+          out.retried++;
         }
       });
       // Reminders: once a day after the chosen hour (IST), to overdue customers whose follow-up is due.
