@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
+import { DealerAccount } from './dealerplus';
 
 const TABS: Record<string, string> = { DLR1: 'Dealers', DLO1: 'Dealer Orders', SEC1: 'Secondary Sales', SCL1: 'Scheme Claims', FV01: 'Field Visits' };
 const STATE: Record<string, [string, string]> = { active: ['Active', 'ok'], hold: ['On hold', 'bad'], closed: ['Closed', 'mute'], placed: ['Waiting', 'warn'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'],
@@ -268,6 +269,7 @@ export function DealerPortal({ token }: { token: string }) {
       <div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th className="num">Qty Sold</th><th className="num">Value ₹</th></tr></thead><tbody>{d.items.map((i: any) => <tr key={i.id}><td>{i.name}</td>
         <td><input className="in num" aria-label={'sold ' + i.name} value={s.q[i.id] ?? ''} onChange={e => setS({ ...s, q: { ...s.q, [i.id]: e.target.value } })} /></td><td><input className="in num" aria-label={'value ' + i.name} value={s.v[i.id] ?? ''} onChange={e => setS({ ...s, v: { ...s.v, [i.id]: e.target.value } })} /></td></tr>)}</tbody></table></div>
       <div className="foot"><span className="r"></span><button className="btn" onClick={() => act(() => ppost(`/api/portal/dealer/${token}/sale`, { retailer: s.retailer, lines: Object.entries(s.q).map(([item_id, qty]) => ({ item_id, qty, value: s.v[item_id] })) }), () => { setS({ retailer: '', q: {}, v: {} }); return 'Sales noted. Thank you.'; })}>Send Sales</button></div></div>}
+    <DealerAccount token={token} items={d.items} />
     <div className="cd"><h2>Your Recent Orders</h2><div className="tw"><table className="rp"><tbody>{d.orders.length ? d.orders.map((o: any) => <tr key={o.number}><td className="mono">{o.number}</td><td>{ddmmyyyy(o.date)}</td><td className="num">{amt(o.total)}</td><td><Pill s={o.status} />{o.reason ? <small>{o.reason}</small> : null}</td></tr>)
       : <tr><td className="empty">No orders yet.</td></tr>}</tbody></table></div></div>
   </div>;
