@@ -47,6 +47,7 @@ import { registerApprovalsMore } from './routes/approvalsplus.ts';
 import { registerMsme } from './routes/msme.ts';
 import { registerTravel } from './routes/travel.ts';
 import { registerVanSales } from './routes/vansales.ts';
+import { registerAuditReport } from './routes/auditreport.ts';
 import { registerBackups } from './routes/backups.ts';
 import { registerExports } from './routes/exports.ts';
 import { registerHsn } from './routes/hsn.ts';
@@ -177,6 +178,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerMsme(app, db, { scheduler: opts.scheduler });
   if (db) registerTravel(app, db);
   if (db) registerVanSales(app, db);
+  if (db) registerAuditReport(app, db, { scheduler: opts.scheduler });
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

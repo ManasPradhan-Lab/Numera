@@ -389,3 +389,6 @@ img.inv-logo{max-height:var(--pt-logo-h);max-width:35%;object-fit:contain}
 .mail-panel textarea.in{min-height:140px}
 .ph-list code{font-family:var(--font-mono);font-size:var(--fs-xs)}
 .tools>select.in{width:auto;max-width:220px}
+/* PLT-33 audit trail: one changed field a line; the auditor's statement as a plain list */
+.dif{font-size:var(--fs-grid);line-height:1.5}.dif small{color:var(--muted)}.dif s{color:var(--muted)}
+ul.notes{margin:0;padding:10px 14px 10px 32px;font-size:var(--fs-grid);line-height:1.6}
