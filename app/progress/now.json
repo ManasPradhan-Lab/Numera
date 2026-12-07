@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T18:40:00Z",
+ "updatedAt": "2026-12-07T19:20:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -61,8 +61,8 @@
    "state": "done"
   },
   {
-   "text": "CA review packs into the CA checklist",
-   "state": "todo"
+   "text": "Review packs in the CA checklist: 22 more checks (HRMS, sales, purchase, production, finance, exports, dealers, vendors)",
+   "state": "done"
   },
   {
    "text": "Dealers and distributors: ordering, secondary sales, schemes, field visits (DMS-01 to 04)",
@@ -81,7 +81,7 @@
    "state": "done"
   },
   {
-   "text": "Vendor management in its own Vendors menu: onboarding, compliance, supplier invoices, three-way match, tenders and e-auctions (VMS-01 to 06) done; next payment runs, early-pay discounts, performance, payables dashboard (VMS-07 to 10)",
+   "text": "Vendor management in its own Vendors menu: onboarding, compliance, supplier invoices, three-way match, tenders, e-auctions and payment runs (VMS-01 to 07) done; next early-pay discounts, performance, payables dashboard (VMS-08 to 10)",
    "state": "doing"
   },
   {
