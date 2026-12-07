@@ -4,6 +4,8 @@ services:
     name: numera-demo
     runtime: node
     plan: free
+    region: singapore
+    branch: main
     rootDir: app
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run db:migrate && npx tsx server/src/index.ts

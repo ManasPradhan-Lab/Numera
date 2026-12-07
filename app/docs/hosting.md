@@ -30,3 +30,14 @@ Open the link about two minutes early, so the sleeping service is awake when the
 ## Reset the demo data
 
 Point `DATABASE_URL` at Neon on any machine and run `npm run db:reset` in `app/` (drops everything and seeds the demo company again), or reset the branch in the Neon console.
+
+# Option 2: DigitalOcean, Bangalore (app and database in India)
+
+New accounts get trial credit (card needed at sign-up). `.do/app.yaml` describes the app (Bangalore, Node, auto-deploy from `main`) and a PostgreSQL 16 database.
+
+1. Sign up at digitalocean.com and add a card.
+2. Apps, Create App, GitHub: allow access to `ManasPradhan-Lab/Numera`, then choose to edit the spec and paste `.do/app.yaml` (or run `doctl apps create --spec .do/app.yaml`).
+3. Set the two secrets: `SESSION_SECRET` (any long random string) and `DEMO_PASSWORD`.
+4. Create. The link looks like `https://numera-demo-xxxxx.ondigitalocean.app`. It does not sleep.
+
+After the trial: about $5/month for the app and the database's monthly price, or delete the app (Settings, Destroy) to stop all charges.
