@@ -746,6 +746,11 @@
  },
  {
   "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Dealer management made deeper (DMS-05 to 08): dealer applications by a shared link with KYC checks and one-step approval, territories with monthly primary and secondary targets, dealer returns credited against their own invoices, and payment notes from the dealer's link booked as receipts."
+ },
+ {
+  "date": "2026-12-07",
   "stage": "S4",
   "text": "Phone app feels native (EDN-02 part 2): splash, sliding screens, pull to refresh, swipe between tabs, tab icons; entries made without signal kept on the phone and sent by themselves later (never saved twice: x-numera-key); last figures shown offline with their time; push notifications with the server's own free VAPID keys (leave, claims, entries to approve, decisions, payslips); install button and home-screen shortcuts. 4 new tests."
  }
