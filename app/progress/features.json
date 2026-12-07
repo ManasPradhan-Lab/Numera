@@ -5187,6 +5187,126 @@
      "cpx"
     ]
    }
+  },
+  {
+   "id": "VPT-01",
+   "module": "Vendor portal",
+   "name": "Supplier logins",
+   "desc": "Supplier staff sign in with their own e-mail and password (invited by a one-time link); the supplier's admin adds colleagues; lockout after wrong tries",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vendor_login",
+     "vendor_session"
+    ],
+    "api": [
+     "POST /api/vp/login",
+     "POST /api/vp/logout",
+     "GET /api/vp/me",
+     "GET /api/vp/invite/:token",
+     "POST /api/vp/invite/:token",
+     "GET /api/vp/users",
+     "POST /api/vp/users",
+     "DELETE /api/vp/users/:id",
+     "GET /api/vendor-logins",
+     "POST /api/vendor-logins",
+     "POST /api/vendor-logins/:id/:act"
+    ],
+    "screen": [
+     "vendorportal"
+    ],
+    "tests": [
+     "vpt"
+    ]
+   }
+  },
+  {
+   "id": "VPT-02",
+   "module": "Vendor portal",
+   "name": "Order acceptance and dispatch notices",
+   "desc": "Suppliers accept or decline purchase orders with a promised date and send dispatch notices (invoice, vehicle, LR, e-way bill, quantities) that the buyer receives into a goods receipt",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "po_ack",
+     "vendor_asn"
+    ],
+    "api": [
+     "GET /api/vp/orders",
+     "POST /api/vp/orders/:id/ack",
+     "POST /api/vp/asn",
+     "POST /api/vp/asn/:id/cancel",
+     "GET /api/vendor-acks",
+     "GET /api/vendor-asns",
+     "POST /api/vendor-asns/:id/receive"
+    ],
+    "screen": [
+     "vendorportal"
+    ],
+    "tests": [
+     "vpt"
+    ]
+   }
+  },
+  {
+   "id": "VPT-03",
+   "module": "Vendor portal",
+   "name": "Bills, payments and balance confirmation",
+   "desc": "Suppliers send invoices and see bills booked with TDS, paid and pending with MSME due dates, payments with remittance advice, statement, and confirm or dispute balances",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vendor_balance_conf"
+    ],
+    "api": [
+     "GET /api/vp/home",
+     "GET /api/vp/bills",
+     "POST /api/vp/bills",
+     "GET /api/vp/payments",
+     "GET /api/vp/statement",
+     "GET /api/vp/confirmations",
+     "POST /api/vp/confirmations/:id",
+     "GET /api/vendor-confirmations",
+     "POST /api/vendor-confirmations"
+    ],
+    "screen": [
+     "vendorportal"
+    ],
+    "tests": [
+     "vpt"
+    ]
+   }
+  },
+  {
+   "id": "VPT-04",
+   "module": "Vendor portal",
+   "name": "Queries and change requests",
+   "desc": "Suppliers raise queries the buyer answers; bank, contact and MSME changes wait for the buyer's approval, a bank change with a cancelled cheque",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vendor_query",
+     "vendor_change"
+    ],
+    "api": [
+     "GET /api/vp/queries",
+     "POST /api/vp/queries",
+     "POST /api/vp/queries/:id/reply",
+     "GET /api/vp/changes",
+     "POST /api/vp/changes",
+     "GET /api/vendor-queries",
+     "POST /api/vendor-queries/:id/reply",
+     "GET /api/vendor-changes",
+     "POST /api/vendor-changes/:id/:act",
+     "GET /api/vendor-portal/summary"
+    ],
+    "screen": [
+     "vendorportal"
+    ],
+    "tests": [
+     "vpt"
+    ]
+   }
   }
  ]
 }

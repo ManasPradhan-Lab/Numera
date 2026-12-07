@@ -3,7 +3,7 @@
 // with fresh ids, in the same account, so the original stays as it was.
 import type pg from 'pg';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes } from 'node:crypto';
 
 type Db = pg.Pool | pg.PoolClient;
 type TableInfo = { name: string; scope: string; params: 'c'; cols: string[]; skip: string[]; self: string[]; json: string[] };
@@ -11,7 +11,7 @@ export const FORMAT = 'numera-company-backup';
 export const VERSION = 1;
 /** Rows that are not the company's data: sessions, and the backups themselves. Also the owner's consent to share figures in peer
  *  benchmarks (BUG-28): a restored copy or a split-off company starts without it, so it never joins the pool unasked or twice. */
-const EXCLUDE = new Set(['app_session', 'company_backup', 'sync_key', 'sync_snapshot', 'ai_usage', 'benchmark_consent']);
+const EXCLUDE = new Set(['app_session', 'company_backup', 'sync_key', 'sync_snapshot', 'ai_usage', 'benchmark_consent', 'vendor_session']);
 /** Inserted last: the lock date would otherwise refuse the vouchers it locks. */
 const LAST = ['company_setting'];
 
@@ -100,6 +100,13 @@ export async function restoreAsCopy(cl: pg.PoolClient, doc: any, tenantId: strin
   for (const t of tables) {
     let rows: any[] = doc.data[t.name]; if (!rows?.length) continue;
     rows = swap(rows);
+    // BUG-79: links, invitations and keys are unique and point at the original company. In the copy they get a dead
+    // random hash (no old link, key or invitation opens the copy), supplier logins lose their password, API keys are revoked.
+    rows = rows.map(r => { const x = { ...r };
+      for (const k of ['token_hash', 'invite_hash']) if (x[k] != null) x[k] = randomBytes(32).toString('hex');
+      if (t.name === 'vendor_login') Object.assign(x, { password_hash: null, invite_hash: null, invite_expires: null, failed: 0, locked_until: null });
+      if (t.name === 'api_key' && !x.revoked_at) x.revoked_at = new Date().toISOString();
+      return x; });
     if (t.name === 'user_company') rows = rows.filter((r, i, a) => users.has(r.user_id) && a.findIndex(x => x.user_id === r.user_id && x.company_id === r.company_id) === i);
     // A table that refers to itself (groups under groups): parents first.
     for (const sc of t.self) {
