@@ -26,6 +26,10 @@ export function books(app: FastifyInstance, db: pg.Pool) {
     async createPurchaseBill(req: FastifyRequest, b: { date: string; party_id: string; ref_no: string; ref_date: string; lines: any[]; narration?: string }): Promise<{ id: string; number: string }> {
       const v = await call(req, 'POST', '/api/invoices', { kind: 'purchase', ...b }); return { id: v.id, number: v.number };
     },
+    /** A purchase order (approval rules of Numera apply). Returns its id and number. */
+    async createPurchaseOrder(req: FastifyRequest, o: { date: string; party_id: string; due_date?: string; narration?: string; lines: { item_id: string; qty: number; rate: number }[] }): Promise<{ id: string; number: string }> {
+      const d = await call(req, 'POST', '/api/orders', { kind: 'purchase_order', ...o }); return { id: d.id, number: d.number };
+    },
     /** Existing supplier holding this PAN, GSTIN or bank account, if any. */
     async findSupplier(c: string, k: { gstin?: string | null; pan?: string | null; acno?: string | null }) {
       return (await db.query(`select id, name, case when $2::text is not null and gstin = $2 then 'GSTIN' when $3::text is not null and (pan = $3 or substr(gstin,3,10) = $3) then 'PAN' else 'bank account' end by

@@ -1,13 +1,13 @@
 // Vendors menu (vendor management, VMS-xx). Onboarding: VON1 Supplier Applications (checks, step approvals), VRL1 Registration
-// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
+// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
-  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'] };
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -23,7 +23,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -303,6 +303,85 @@ function Holds({ go, toast }: Ctx) {
           : <>{ddmmyyyy(h.released_on)}<small>{h.released_by ?? 'matched later'}: {h.release_note}</small></>}</td></tr>)
         : <tr><td colSpan={6} className="empty">{data ? (st === 'held' ? 'No bill is on hold.' : 'No hold released yet.') : 'Loading…'}</td></tr>}</tbody></table></div></div>
   </>;
+}
+
+// ---------- VTN1 (VMS-05) ----------
+const STAGE: Record<string, [string, string]> = { draft: ['Draft', 'mute'], bidding: ['Taking bids', 'warn'], closed: ['Closed, not yet due to open', 'warn'], to_open: ['Ready to open', 'warn'], tech_open: ['Technical bids opened', 'warn'],
+  opened: ['Prices opened', 'ok'], awarded: ['Awarded', 'ok'], cancelled: ['Cancelled', 'mute'] };
+const BID: Record<string, [string, string]> = { invited: ['Invited', 'mute'], submitted: ['Bid in', 'ok'], withdrawn: ['Withdrawn', 'mute'], declined: ['Declined', 'mute'] };
+const EMD: Record<string, string> = { none: '', due: 'EMD due', exempt: 'EMD exempt (MSE)', received: 'EMD received', refunded: 'EMD refunded', forfeited: 'EMD forfeited', adjusted: 'EMD adjusted' };
+const Stage = ({ s }: { s: string }) => { const [n, k] = STAGE[s] ?? [s, 'mute']; return <span className={'pill ' + k}>{n}</span>; };
+const inDays = (n: number, hm: string) => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA') + 'T' + hm;
+const newTender = () => ({ title: '', scope: '', kind: 'two_envelope', criteria: '', category: '', emd_amount: '', terms: '', bid_due: inDays(7, '15:00'), opening_at: inDays(7, '15:30'), openers: '2', lines: [{ item_id: '', qty: '', spec: '' }], bidders: [] as string[] });
+function Tenders({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any[]>('/api/vms/tenders'); const { data: items } = useLoad<any[]>('/api/items'); const { data: sup } = useLoad<any>('/api/vms/compliance'); const { data: avl } = useLoad<any>('/api/vms/avl');
+  const [f, setF] = useState<any>(null); const [sel, setSel] = useState<any>(null); const [msg, setMsg] = useState(''); const [show, setShow] = useState('live');
+  const [ans, setAns] = useState<Record<string, string>>({}); const [ev, setEv] = useState<Record<string, string>>({}); const [cor, setCor] = useState({ text: '', bid_due: '' }); const [aw, setAw] = useState({ bidder_id: '', note: '' }); const [why, setWhy] = useState('');
+  const open = async (id: string) => { setMsg(''); setF(null); try { const d = await send('GET', `/api/vms/tenders/${id}`); setSel(d); setAw({ bidder_id: d.comparison?.best ?? '', note: '' }); } catch (e: any) { toast(e.message); } };
+  const act = async (fn: () => Promise<any>, done: string | ((r: any) => string)) => { setMsg(''); try { const r = await fn(); toast(typeof done === 'string' ? done : done(r)); reload(); if (sel) await open(sel.id); } catch (e: any) { setMsg(e.message); } };
+  const save = async () => { setMsg(''); try { const body = { ...f, criteria: f.criteria.split('\n').map((x: string) => x.trim()).filter(Boolean), lines: f.lines.filter((l: any) => l.item_id) };
+    const r = await send('POST', '/api/vms/tenders', body); toast(`${r.number} saved as draft`); setF(null); reload(); await open(r.id); } catch (e: any) { setMsg(e.message); } };
+  const all = data ?? []; const rows = all.filter(t => show === 'all' || (show === 'live' ? !['awarded', 'cancelled'].includes(t.status) : t.status === show));
+  const S = sel; const T = (path: string, body: any = {}) => send('POST', `/api/vms/tenders/${S.id}${path}`, body);
+  return <>
+    <Head title="Tenders" text="Formal sealed tenders. Suppliers bid from their vendor portal login; nothing of a bid can be seen before the opening time, and opening needs the number of people set on the tender. In a two-envelope tender prices are opened only for bidders who pass the technical evaluation. Micro and small enterprises are exempt from EMD."
+      tools={<><select className="in" aria-label="show" value={show} onChange={e => setShow(e.target.value)}><option value="live">Open</option><option value="awarded">Awarded</option><option value="cancelled">Cancelled</option><option value="all">All</option></select>
+        <button className="btn p" onClick={() => { setSel(null); setMsg(''); setF(newTender()); }}>New Tender</button></>} />
+    <Tabs t="VTN1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Tender</th><th>Closes</th><th>Bids</th><th>Stage</th></tr></thead>
+      <tbody>{rows.length ? rows.map(t => <tr key={t.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(t.id)} onClick={() => open(t.id)}><td>{t.title}<small>{t.number} · {t.kind === 'single' ? 'single envelope' : 'two-envelope'}</small></td>
+        <td>{t.bid_due}</td><td>{t.submitted} of {t.invited}{t.open_queries ? <small>{t.open_queries} question{t.open_queries > 1 ? 's' : ''} to answer</small> : null}</td><td><Stage s={t.stage} />{t.awarded_name ? <small>{t.awarded_name} · {t.order_no}</small> : null}</td></tr>)
+        : <tr><td colSpan={4} className="empty">{data ? 'No tender here.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Tender</h2>
+        <div className="fg"><label className="fld wide"><span>Title</span><input className="in" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
+          <label className="fld"><span>Type</span><select className="in" value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="two_envelope">Two-envelope (technical, then price)</option><option value="single">Single envelope (price only)</option></select></label>
+          <label className="fld"><span>Bids Close</span><input className="in" type="datetime-local" value={f.bid_due} onChange={e => setF({ ...f, bid_due: e.target.value })} /></label>
+          <label className="fld"><span>Opening From</span><input className="in" type="datetime-local" value={f.opening_at} onChange={e => setF({ ...f, opening_at: e.target.value })} /></label>
+          <label className="fld"><span>People Needed to Open</span><select className="in" value={f.openers} onChange={e => setF({ ...f, openers: e.target.value })}>{['1', '2', '3'].map(x => <option key={x}>{x}</option>)}</select></label>
+          <label className="fld"><span>EMD ₹</span><input className="in num" inputMode="decimal" value={f.emd_amount} onChange={e => setF({ ...f, emd_amount: e.target.value })} /></label>
+          <label className="fld"><span>Invite Approved Suppliers Of</span><select className="in" value={f.category} onChange={e => setF({ ...f, category: e.target.value })}><option value="">No category</option>{(avl?.categories ?? []).map((k: string) => <option key={k}>{k}</option>)}</select></label>
+          <label className="fld wide"><span>Scope of Supply</span><textarea className="in" rows={2} value={f.scope} onChange={e => setF({ ...f, scope: e.target.value })} /></label>
+          {f.kind === 'two_envelope' && <label className="fld wide"><span>Technical Criteria (one a line)</span><textarea className="in" rows={3} value={f.criteria} onChange={e => setF({ ...f, criteria: e.target.value })} /></label>}
+          <label className="fld wide"><span>Terms</span><textarea className="in" rows={2} value={f.terms} onChange={e => setF({ ...f, terms: e.target.value })} /></label></div>
+        <div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th className="num">Qty</th><th>Specification</th></tr></thead><tbody>{f.lines.map((l: any, i: number) => { const up = (k: string, v: string) => setF({ ...f, lines: f.lines.map((x: any, j: number) => j === i ? { ...x, [k]: v } : x) });
+          return <tr key={i}><td><select className="in" aria-label={'item ' + (i + 1)} value={l.item_id} onChange={e => up('item_id', e.target.value)}><option value="">Choose item</option>{(items ?? []).map((it: any) => <option key={it.id} value={it.id}>{it.name}</option>)}</select></td>
+            <td><input className="in num" aria-label={'qty ' + (i + 1)} inputMode="decimal" value={l.qty} onChange={e => up('qty', e.target.value)} /></td><td><input className="in" aria-label={'spec ' + (i + 1)} value={l.spec} onChange={e => up('spec', e.target.value)} /></td></tr>; })}</tbody></table></div>
+        <div className="foot"><button className="btn" onClick={() => setF({ ...f, lines: [...f.lines, { item_id: '', qty: '', spec: '' }] })}>Add Line</button><span className="r"></span></div>
+        <div className="fg">{(sup?.suppliers ?? []).filter((s: any) => s.status !== 'blocked').map((s: any) => <label key={s.id} className="fld chkl"><input type="checkbox" checked={f.bidders.includes(s.id)} onChange={e => setF({ ...f, bidders: e.target.checked ? [...f.bidders, s.id] : f.bidders.filter((x: string) => x !== s.id) })} /> <span>{s.name}</span></label>)}</div>
+        <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save Draft</button></div></div></div>}
+      {S && <div className="col view"><div className="cd"><h2 data-sn="2">{S.number}: {S.title}</h2>
+        <p className="note"><Stage s={S.stage} /> {S.kind === 'single' ? 'Single envelope' : 'Two-envelope'} · bids close {S.bid_due} · opening from {S.opening_at} by {S.openers} {S.openers > 1 ? 'people' : 'person'}{S.emd_amount ? ` · EMD ₹${amt(S.emd_amount)}` : ''}{S.category ? ` · category ${S.category}` : ''}</p>
+        {S.scope ? <p className="note wr">{S.scope}</p> : null}
+        <div className="tw"><table className="rp"><tbody>{S.lines.map((l: any, i: number) => <tr key={i}><td>{l.item}<small>{l.spec ?? ''}</small></td><td className="num">{l.qty} {l.uqc}</td></tr>)}</tbody></table></div>
+        {S.criteria.length ? <p className="note">Technical criteria: {S.criteria.join('; ')}</p> : null}
+        <h2 data-sn="3">Bidders</h2><div className="tw"><table className="rp grid"><thead><tr><th>Supplier</th><th>Bid</th><th>EMD</th>{S.status === 'tech_open' || S.tech_open_by.length ? <th>Technical</th> : null}</tr></thead>
+          <tbody>{S.bidders.map((b: any) => <tr key={b.id}><td>{b.name}{b.msme_type ? <small>{b.msme_type}</small> : null}</td><td><span className={'pill ' + (BID[b.status]?.[1] ?? 'mute')}>{BID[b.status]?.[0] ?? b.status}</span>{b.submitted_at ? <small>{b.submitted_at}</small> : null}</td>
+            <td>{EMD[b.emd_status]}{b.emd_ref ? <small>{b.emd_ref}</small> : null}{['due', 'received'].includes(b.emd_status) && <div className="foot">{(b.emd_status === 'due' ? ['received'] : ['refunded', 'forfeited', 'adjusted']).map(st => <button key={st} className="btn" onClick={() => act(() => T(`/bidders/${b.id}/emd`, { status: st, ref: st === 'forfeited' ? why : b.emd_ref }), `EMD ${st}`)}>{st[0].toUpperCase() + st.slice(1)}</button>)}</div>}</td>
+            {S.status === 'tech_open' || S.tech_open_by.length ? <td className="wr">{b.tech ? <>{S.criteria.map((c: string, i: number) => <small key={i}>{c}: {b.tech.answers[i]}</small>)}{b.file_name ? <a className="btn" href={`/api/vms/tenders/${S.id}/bidders/${b.id}/file`} target="_blank" rel="noreferrer">Open {b.file_name}</a> : null}</> : null}
+              {b.tech_result ? <span className={'pill ' + (b.tech_result === 'qualified' ? 'ok' : 'bad')}>{b.tech_result === 'qualified' ? 'Qualified' : 'Disqualified'}</span> : null}{b.tech_note ? <small>{b.tech_note}</small> : null}
+              {S.status === 'tech_open' && b.status === 'submitted' && !b.tech_result && <><input className="in" aria-label={'note ' + b.name} placeholder="Reason if disqualified" value={ev[b.id] ?? ''} onChange={e => setEv({ ...ev, [b.id]: e.target.value })} />
+                <div className="foot"><button className="btn" onClick={() => act(() => T(`/bidders/${b.id}/evaluate`, { result: 'qualified', note: ev[b.id] }), `${b.name} qualified`)}>Qualify</button><button className="btn" onClick={() => act(() => T(`/bidders/${b.id}/evaluate`, { result: 'disqualified', note: ev[b.id] }), `${b.name} disqualified`)}>Disqualify</button></div></>}</td> : null}</tr>)}</tbody></table></div>
+        {S.comparison && <><h2 data-sn="4">Price Comparison</h2><div className="tw"><table className="rp"><thead><tr><th>Bidder</th>{S.lines.map((l: any, i: number) => <th key={i} className="num">{l.item}</th>)}<th className="num">Landed ₹</th><th className="num">After Credit ₹</th><th>Rank</th></tr></thead>
+          <tbody>{S.comparison.rows.map((r: any) => <tr key={r.id}><td>{r.name}</td>{r.lines.map((x: any, i: number) => <td key={i} className={'num' + (x != null && x === S.comparison.lowest[i] ? ' pos-t' : '')}>{x == null ? '' : amt(x)}</td>)}<td className="num">{amt(r.landed)}</td><td className="num">{amt(r.effective)}</td><td>{r.rank ? `L${r.rank}` : 'incomplete'}</td></tr>)}</tbody></table></div>
+          <p className="note">After Credit: landed cost less 12% a year for the credit days offered, so bids with different payment terms compare fairly.</p></>}
+        {S.status === 'opened' && <><div className="fg"><label className="fld"><span>Award To</span><select className="in" value={aw.bidder_id} onChange={e => setAw({ ...aw, bidder_id: e.target.value })}>{S.comparison.rows.filter((r: any) => r.complete).map((r: any) => <option key={r.id} value={r.id}>{r.name} (L{r.rank})</option>)}</select></label>
+          <label className="fld wide"><span>Reason (needed if not L1)</span><input className="in" value={aw.note} onChange={e => setAw({ ...aw, note: e.target.value })} /></label></div>
+          <div className="foot"><span className="r"></span><button className="btn p" onClick={() => act(() => T('/award', aw), (r: any) => `Awarded: purchase order ${r.order}${r.refund_emd.length ? `. Refund EMD of ${r.refund_emd.join(', ')}` : ''}`)}>Award and Make PO</button></div></>}
+        {S.awarded_name ? <p className="note">Awarded to {S.awarded_name}, purchase order {S.order_no}{S.award_note ? `: ${S.award_note}` : ''}.</p> : null}
+        {(S.tech_open_by.length || S.com_open_by.length) ? <p className="note">Opened by {[...S.tech_open_by.map((x: any) => `${x.name} (technical, ${x.at})`), ...S.com_open_by.map((x: any) => `${x.name} (prices, ${x.at})`)].join('; ')}</p> : null}
+        <h2 data-sn="5">Questions from Bidders</h2>{S.queries.length ? <div className="tw"><table className="rp grid"><tbody>{S.queries.map((q: any) => <tr key={q.id}><td className="wr">{q.question}<small>{q.asked_by}, {q.asked_at}</small></td>
+          <td className="wr">{q.answer ?? <><input className="in" aria-label="answer" value={ans[q.id] ?? ''} onChange={e => setAns({ ...ans, [q.id]: e.target.value })} /> <button className="btn" onClick={() => act(() => T(`/queries/${q.id}/answer`, { answer: ans[q.id] }), 'Answer sent to every bidder')}>Answer All</button></>}</td></tr>)}</tbody></table></div> : <p className="note">No question yet. Answers go to every bidder, without the asker's name.</p>}
+        <h2 data-sn="6">Corrigenda</h2>{S.notices.map((n: any, i: number) => <p key={i} className="note wr">{n.at}: {n.text}{n.new_due ? ` (bids now close ${n.new_due})` : ''}</p>)}
+        {S.status === 'published' && <><div className="fg"><label className="fld wide"><span>Corrigendum</span><input className="in" value={cor.text} onChange={e => setCor({ ...cor, text: e.target.value })} /></label>
+          <label className="fld"><span>New Closing Time</span><input className="in" type="datetime-local" value={cor.bid_due} onChange={e => setCor({ ...cor, bid_due: e.target.value })} /></label></div>
+          <div className="foot"><span className="r"></span><button className="btn" onClick={() => act(() => T('/notice', { text: cor.text, bid_due: cor.bid_due || undefined }), 'Corrigendum sent to every bidder')}>Issue Corrigendum</button></div></>}
+        <div className="fg"><label className="fld wide"><span>Reason (to cancel, or to forfeit an EMD)</span><input className="in" value={why} onChange={e => setWhy(e.target.value)} /></label></div><Err msg={msg} />
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
+          {!['awarded', 'cancelled'].includes(S.status) && <button className="btn" onClick={() => act(() => T('/cancel', { note: why }), 'Tender cancelled')}>Cancel Tender</button>}
+          {S.status === 'draft' && <button className="btn p" onClick={() => act(() => T('/publish'), (r: any) => `Published to ${r.bidders} supplier${r.bidders > 1 ? 's' : ''}`)}>Publish</button>}
+          {['to_open', 'tech_open'].includes(S.stage) && <button className="btn p" onClick={() => act(() => T('/open'), (r: any) => r.opened ? `The ${r.envelope} bids are open` : `Recorded: ${r.waiting_for} more to open`)}>{S.stage === 'tech_open' ? 'Open Prices' : S.kind === 'two_envelope' ? 'Open Technical Bids' : 'Open Bids'}</button>}</div>
+      </div></div>}
+    </div></>;
 }
 
 // ---------- public: registration and status ----------
