@@ -41,3 +41,7 @@ New accounts get trial credit (card needed at sign-up). `.do/app.yaml` describes
 4. Create. The link looks like `https://numera-demo-xxxxx.ondigitalocean.app`. It does not sleep.
 
 After the trial: about $5/month for the app and the database's monthly price, or delete the app (Settings, Destroy) to stop all charges.
+
+## Your own sign-in on a hosted demo
+
+Set `OWNER_EMAIL` (and optionally `OWNER_NAME`) and `OWNER_PASSWORD` (10+ characters, letters and numbers, entered as an encrypted secret on the host). On the next deploy, `db:migrate` adds that user with the same companies and owner role as the demo owner. It sets the password only while the user has none, so a password changed in the app is kept.

@@ -37,6 +37,11 @@ services:
       - key: DEMO_PASSWORD       # demo@numera.local sign-in, 10+ letters and numbers
         scope: RUN_TIME
         type: SECRET
+      - key: OWNER_EMAIL         # optional extra owner-level sign-in (same companies as the demo owner)
+        scope: RUN_TIME
+      - key: OWNER_PASSWORD      # its password, 10+ letters and numbers
+        scope: RUN_TIME
+        type: SECRET
 databases:
   - name: db
     engine: PG
