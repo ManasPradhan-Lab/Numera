@@ -115,6 +115,7 @@ import { registerDealers } from './routes/dealers.ts';
 import { registerVendorPortal } from './routes/vendorportal.ts';
 import { registerDealerMore } from './routes/dealerplus.ts';
 import { registerCrmMore } from './routes/crmplus.ts';
+import { registerHrmsMore } from './routes/hrmsplus.ts';
 import { registerLogistics } from './routes/logistics.ts';
 import { registerService } from './routes/service.ts';
 import { registerPrintTemplates } from './routes/printtemplates.ts';
@@ -156,6 +157,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerVendorPortal(app, db);
   if (db) registerDealerMore(app, db);
   if (db) registerCrmMore(app, db);
+  if (db) registerHrmsMore(app, db);
   if (db) registerMigrate(app, db);
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
