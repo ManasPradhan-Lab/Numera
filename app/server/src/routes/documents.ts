@@ -72,6 +72,10 @@ export function registerDocuments(app: FastifyInstance, db: pg.Pool) {
     throw new Bad('Could not number the document', 409); }));
   app.put('/api/documents/:id', h(async (req) => { canEdit(req); const d = await one(req, req.params.id); const v = clean({ ...d, ...(req.body || {}) });
     if (d.status === 'archived') throw new Bad('The document is archived');
+    if (v.confidential && !d.confidential && d.approval?.status === 'pending') { const us = await users(companyOf(req));
+      const a = (await db.query(`select steps from doc_approval where id = $1`, [d.approval.id])).rows[0];
+      const out = (a?.steps ?? []).filter((s: any) => !s.decision && !ALL_DOCS.includes(us.find((x: any) => x.id === s.user_id)?.role)).map((s: any) => s.name);
+      if (out.length) throw new Bad(`Approval ${d.approval.number} still waits on ${out.join(', ')}, who cannot see confidential documents: recall it first`); }
     await db.query(`update doc_item set title=$2, category=$3, party=$4, ref_no=$5, issued_on=$6, expires_on=$7, remind_days=$8, renewal_owner=$9, confidential=$10, tags=$11, note=$12 where id = $1`,
       [d.id, v.title, v.category, v.party, v.ref_no, v.issued, v.expires, v.remind, v.owner, v.confidential, v.tags, v.note]);
     await audit(db, req, 'doc_item', d.id, 'update', { expires_on: d.expires_on }, { expires_on: v.expires }); return { ok: true }; }));

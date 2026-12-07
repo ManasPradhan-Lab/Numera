@@ -18,7 +18,7 @@ before(async () => {
   id.wire = ok(await S.call('POST', '/api/items', { name: 'Binding Wire Coil', hsn: '7217', uqc: 'NOS', gst_rate: 18 })).id;
   ok(await S.call('PUT', '/api/stock/opening', { item_id: id.bar, qty: 2000, rate: 500 }));
   ok(await S.call('PUT', '/api/stock/opening', { item_id: id.wire, qty: 500, rate: 300 }));
-  const today = new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 10); d.today = today;
+  const today = new Date(Date.now() + 330 * 6e4 - 864e5).toISOString().slice(0, 10); d.today = today;   // yesterday: leaving and delivery times below must not be in the future
   d.i1 = ok(await S.call('POST', '/api/invoices', { kind: 'sales', date: today, party_id: id.nsk1, lines: [{ item_id: id.bar, qty: 300, rate: 600 }] }));      // 3,000 kg, over e-way limit
   d.i2 = ok(await S.call('POST', '/api/invoices', { kind: 'sales', date: today, party_id: id.nsk2, lines: [{ item_id: id.wire, qty: 40, rate: 400 }] }));     // 1,000 kg
   d.i3 = ok(await S.call('POST', '/api/invoices', { kind: 'sales', date: today, party_id: id.pune, lines: [{ item_id: id.bar, qty: 100, rate: 600 }] }));
@@ -60,7 +60,7 @@ test('log.plan: pending documents by place; capacity; freight expected; e-way bi
   const gate = await S.call('POST', `/api/logistics/dispatches/${t.id}/dispatch`, { vehicle_no: 'MH 15 AB 1234', lr_no: 'SR/889' }); assert.equal(gate.status, 400); assert.match(gate.body.error, /e-way bills/);
   const still = ok(await S.call('POST', '/api/logistics/plan', { date: d.today, transporter_id: id.t, vehicle_type: '10 T', stops: [{ voucher_id: d.i3.id }] })); assert.ok(still.warnings.some((w: string) => /No freight rate/.test(w)));
   const pod = await S.call('POST', `/api/logistics/stops/${ok(await S.call('GET', '/api/logistics/dispatches/' + t.id)).stops[0].id}/pod`, { status: 'delivered', received_by: 'x' }); assert.equal(pod.status, 400);   // not left yet
-  const go = await S.call('POST', `/api/logistics/dispatches/${t.id}/dispatch`, { vehicle_no: 'MH 15 AB 1234', lr_no: 'SR/889', at: d.today + 'T08:00', override: true }); assert.equal(go.status, 200, JSON.stringify(go.body));
+  const go = await S.call('POST', `/api/logistics/dispatches/${t.id}/dispatch`, { vehicle_no: 'MH 15 AB 1234', lr_no: 'SR/889', at: d.today + 'T08:00', override: true, override_reason: 'E-way bill made on the portal' }); assert.equal(go.status, 200, JSON.stringify(go.body));
 });
 
 test('log.pod: delivered with photo, short with claim, trip delivered; freight bill checked against rates less claims', async () => {

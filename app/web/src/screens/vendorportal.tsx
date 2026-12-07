@@ -8,7 +8,7 @@ import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, string> = { VPL1: 'Portal Logins', VPO1: 'Order Acceptance', ASN1: 'Dispatch Notices', VQ01: 'Vendor Queries', VCR1: 'Change Requests', BCF1: 'Balance Confirmations' };
-const STATE: Record<string, [string, string]> = { active: ['Active', 'ok'], disabled: ['Disabled', 'mute'], accepted: ['Accepted', 'ok'], declined: ['Declined', 'bad'], sent: ['On the way', 'warn'], received: ['Received', 'ok'],
+const STATE: Record<string, [string, string]> = { active: ['Active', 'ok'], disabled: ['Disabled', 'mute'], accepted: ['Accepted', 'ok'], declined: ['Declined', 'bad'], sent: ['On the way', 'warn'], awaiting: ['Waiting for reply', 'warn'], received: ['Received', 'ok'],
   cancelled: ['Cancelled', 'mute'], open: ['Open', 'warn'], answered: ['Answered', 'ok'], closed: ['Closed', 'mute'], pending: ['Waiting', 'warn'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'],
   confirmed: ['Confirmed', 'ok'], disputed: ['Disputed', 'bad'], paid: ['Paid', 'ok'], part_paid: ['Part paid', 'warn'], due: ['Due', 'mute'], overdue: ['Overdue', 'bad'], booked: ['Booked', 'ok'], new: ['With us', 'warn'] };
 const KIND: Record<string, string> = { bank: 'Bank account', contact: 'Contact and address', msme: 'MSME registration' };
@@ -145,7 +145,7 @@ function Confirms({ go, toast }: Ctx) {
     <Tabs t="BCF1" go={go} /><Summary /><Err msg={msg} />
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Supplier</th><th>As On</th><th className="num">Our Books</th><th className="num">Their Books</th><th className="num">Difference</th><th>Status</th><th>Note</th></tr></thead>
       <tbody>{list?.length ? list.map(k => <tr key={k.id}><td>{k.supplier}{!k.on_portal ? <small>not on the portal</small> : null}</td><td>{ddmmyyyy(k.as_on)}</td><td className="num">{amt(k.our_balance) || '0.00'}</td><td className="num">{k.their_balance != null ? amt(k.their_balance) || '0.00' : ''}</td>
-        <td className={'num' + (k.status === 'disputed' ? ' neg-t' : '')}>{k.their_balance != null ? amt(k.their_balance - k.our_balance) : ''}</td><td><Pill s={k.status} /><small>{ddmmyyyy(k.responded_on)}</small></td><td className="wr">{k.note ?? ''}</td></tr>)
+        <td className={'num' + (k.status === 'disputed' ? ' neg-t' : '')}>{k.their_balance != null ? amt(k.their_balance - k.our_balance) : ''}</td><td><Pill s={k.status === 'sent' ? 'awaiting' : k.status} /><small>{ddmmyyyy(k.responded_on)}</small></td><td className="wr">{k.note ?? ''}</td></tr>)
         : <tr><td colSpan={7} className="empty">{list ? 'None asked yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></>;
 }
 

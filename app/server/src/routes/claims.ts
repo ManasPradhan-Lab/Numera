@@ -3,6 +3,7 @@
 // with the next salary (a non-taxable "Reimbursement" line on the payslip).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { statutoryHooks, type SlipLine } from './payroll.ts';
@@ -24,8 +25,7 @@ statutoryHooks.push((db, c, emp, month) => claimLines(db, c, emp, month));
 export function registerClaims(app: FastifyInstance, db: pg.Pool) {
   const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
-  const ledgerFor = async (c: string, code: string, name: string, group: string) => (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+  const ledgerFor = async (c: string, code: string, name: string, group: string) => sysLedger(db, c, code, name, group);
   const selfOf = async (c: string, userId: string) => (await db.query(`select id from employee where company_id = $1 and user_id = $2`, [c, userId])).rows[0]?.id ?? null;
   const load = async (c: string, id: string) => {
     const x = (await db.query(`select x.*, x.total::float total, e.name employee, e.code employee_code, e.user_id emp_user, e.manager_id, u.name decided_name, v.number voucher, pv.number pay_voucher, pr.month pay_month,
