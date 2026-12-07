@@ -718,5 +718,20 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Progress page now counts dotted test names (exim.calc, cost.standard...): Exports, Sourcing, Maintenance, Costing and Internal audit features show their tests. New Excel export of all features (npm run features:xlsx)."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Documents built (DOC-01 to 02): vault of contracts, licences, certificates and policies with every version kept and fingerprinted, expiry reminders on Alerts, confidential documents; approval routes signed off in turn, tied to the exact file approved, stopped by a new version."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Shop floor built (SFC-01 to 02): output, rejections and stoppages by machine and shift, booked as production against the order; OEE (availability x performance x quality) by machine, shift, item and day with stoppage and rejection Paretos."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Capex projects built (CPX-01): budget by head, spend from each project's own capital work-in-progress ledger, capitalisation into fixed assets by class, CWIP as its own balance sheet line."
  }
 ]
