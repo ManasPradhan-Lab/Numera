@@ -95,7 +95,7 @@ export function registerHr(app: FastifyInstance, db: pg.Pool) {
       pf_on: b.pf_on !== false, esi_on: b.esi_on !== false, pt_state: /^\d{2}$/.test(String(b.pt_state)) ? b.pt_state : null,
       bank: { acno: str(b.bank?.acno, 20) || null, ifsc: str(b.bank?.ifsc, 11).toUpperCase() || null, name: str(b.bank?.name, 80) || null },
       weekly_off: Array.isArray(b.weekly_off) ? [...new Set(b.weekly_off.map(Number).filter((n: number) => n >= 0 && n <= 6))] : [0], cost_centre_id: b.cost_centre_id || null, note: str(b.note, 300) || null,
-      nps_pran: str(b.nps_pran, 12) || null, nps_er_pct: Number(b.nps_er_pct) || 0, nps_ee_pct: Number(b.nps_ee_pct) || 0, fixed_term: !!b.fixed_term };
+      nps_pran: str(b.nps_pran, 12) || null, nps_er_pct: Number(b.nps_er_pct) || 0, nps_ee_pct: Number(b.nps_ee_pct) || 0, fixed_term: !!b.fixed_term, travel_grade: str(b.travel_grade, 40) || null };
     if (!x.name) throw new Bad('Enter the employee name'); if (!x.doj) throw new Bad('Enter the date of joining');
     if (x.dol && x.dol < x.doj) throw new Bad('Date of leaving is before date of joining');
     if (x.pan && !PAN.test(x.pan)) throw new Bad('PAN is not in the right format (e.g. ABCPK1234F)');

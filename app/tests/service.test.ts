@@ -54,7 +54,7 @@ test('svc.contract: AMC billed quarterly in advance, visit plan, renewal', async
 });
 
 test('svc.ticket: cover found from warranty or contract; spares at cost under warranty; chargeable call billed with spares on sign-off', async () => {
-  const today = new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 330 * 6e4 - 864e5).toISOString().slice(0, 10);   // yesterday (IST): 09:00 today is still ahead before 9 AM
   assert.equal(ok(await S.call('GET', `/api/service/cover?customer_id=${id.cus}&item_id=${id.ups}&serial_no=ups-102&on=2026-12-01`)).cover, 'warranty');
   assert.equal(ok(await S.call('GET', `/api/service/cover?customer_id=${id.cus2}&item_id=${id.ups}&serial_no=OLD-55&on=2026-12-01`)).cover, 'amc');
   assert.equal(ok(await S.call('GET', `/api/service/cover?customer_id=${id.cus}&item_id=${id.ups}&serial_no=UPS-102&on=2027-07-01`)).cover, 'chargeable');

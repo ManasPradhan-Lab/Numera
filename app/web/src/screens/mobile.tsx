@@ -73,11 +73,12 @@ function Approve({ toast, office, entries = true }: { toast: (t: string) => void
   const c = useLoad<any[]>('/api/claims?status=submitted');
   const act = async (url: string, body: any, done: () => void, ok: string) => {
     let b = body;
-    if (body && body.ask) { const note = prompt('Reason for rejecting'); if (!note) return; b = { ...body, ask: undefined, note }; }
+    if (body && body.ask) { const note = prompt('Reason for rejecting'); if (!note) return; b = { ...body, ask: undefined, reasonKey: undefined, [body.reasonKey || 'note']: note }; }
     try { await send('POST', url, b); toast(ok); done(); } catch (e: any) { toast(e.message); }
   };
   const btns = (yes: () => void, no: () => void) => <div className="m-btns"><button className="m-btn" onClick={no}>Reject</button><button className="m-btn p" onClick={yes}>Approve</button></div>;
   const claims = (c.data || []).filter(x => (x.mine_to_approve || office) && !x.in_approval);
+  const tr = useLoad<any[]>('/api/trips?status=submitted'); const trips = (tr.data || []).filter(x => x.mine_to_approve || office);
   // PLT-32: tap an entry to see what it holds (lines, bills attached, who decided so far) before deciding.
   const [open, setOpen] = useState<string>(''); const [det, setDet] = useState<any>(null);
   const show = async (id: string) => { if (open === id) { setOpen(''); return; } setOpen(id); setDet(null); try { setDet(await api(`/api/approvals/${id}`)); } catch (e: any) { toast(e.message); } };
@@ -97,6 +98,11 @@ function Approve({ toast, office, entries = true }: { toast: (t: string) => void
       {!l.data ? null : !l.data.team.length ? <Empty>No leave requests waiting.</Empty> : l.data.team.map((r: any) =>
         <div key={r.id} className="m-item"><Row a={`${r.employee} · ${r.type_name}`} b={`${r.days} d`} sub={`${ddmmyyyy(r.from_date)}${r.to_date !== r.from_date ? ' to ' + ddmmyyyy(r.to_date) : ''}${r.reason ? ' · ' + r.reason : ''}`} />
           {btns(() => act(`/api/hr/leaves/${r.id}/approve`, {}, l.reload, 'Leave approved'), () => act(`/api/hr/leaves/${r.id}/reject`, { ask: 1 }, l.reload, 'Leave rejected'))}</div>)}
+    </Card>
+    <Card title="Trips">
+      {tr.err ? <Empty>{tr.err}</Empty> : !tr.data ? null : !trips.length ? <Empty>No trips waiting.</Empty> : trips.map(x =>
+        <div key={x.id} className="m-item"><Row a={`${x.employee} · ${x.from_city} to ${x.to_city}`} b={x.advance ? '₹ ' + inr(x.advance, 2) : ''} sub={`${x.number} · ${ddmmyyyy(x.start_date)}${x.end_date !== x.start_date ? ' to ' + ddmmyyyy(x.end_date) : ''} · ${x.mode_name} · ${x.purpose}`} />
+          {btns(() => act(`/api/trips/${x.id}/approve`, {}, tr.reload, 'Trip approved'), () => act(`/api/trips/${x.id}/reject`, { ask: 1, reasonKey: 'reason' }, tr.reload, 'Trip rejected'))}</div>)}
     </Card>
     <Card title="Expense claims">
       {c.err ? <Empty>{c.err}</Empty> : !c.data ? null : !claims.length ? <Empty>No claims waiting.</Empty> : claims.map(x =>
@@ -278,7 +284,8 @@ function Gate({ toast }: { toast: (t: string) => void }) {
 function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; onSignOut: () => void }) {
   const e = useLoad<any>('/api/me/employee'); const lv = useLoad<any>('/api/me/leaves'); const ps = useLoad<any[]>('/api/me/payslips');
   const cl = useLoad<any[]>(e.data?.employee ? '/api/claims' : null);
-  const [view, setView] = useState<'' | 'leave' | 'slip' | 'claim'>(''); const [slip, setSlip] = useState<any>(null);
+  const tv = useLoad<any>(e.data?.employee ? '/api/me/travel' : null); const [trip, setTrip] = useState<any>(null);
+  const [view, setView] = useState<'' | 'leave' | 'slip' | 'claim' | 'trip' | 'tripclaim'>(''); const [slip, setSlip] = useState<any>(null);
   const [lf, setLf] = useState({ type: '', from_date: today(), to_date: today(), half_day: false, reason: '' });
   const emp = e.data?.employee; const bal: any[] = e.data?.leave || [];
   const mine = (cl.data || []).filter(x => x.code === emp?.code);
@@ -303,6 +310,8 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
     {slip.bank && <p className="m-sub">Paid to {slip.bank.name || 'bank'} account {slip.bank.acno}</p>}
   </Card>;
   if (view === 'claim') return <ClaimForm toast={toast} close={() => { setView(''); cl.reload(); }} />;
+  if (view === 'trip') return <TripForm toast={toast} modes={tv.data?.modes || {}} allowed={tv.data?.policy?.modes} close={() => { setView(''); tv.reload(); }} />;
+  if (view === 'tripclaim' && trip) return <TripClaimForm toast={toast} trip={trip} policy={tv.data?.policy} close={() => { setView(''); setTrip(null); tv.reload(); cl.reload(); }} />;
 
   return <>
     <Card title={me.name}><p className="m-sub">{emp ? [emp.code, emp.designation, emp.department, emp.manager && 'reports to ' + emp.manager].filter(Boolean).join(' · ') : me.email}</p></Card>
@@ -313,6 +322,11 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
           {r.status === 'pending' && <div className="m-btns"><button className="m-btn" onClick={() => cancel(r.id)}>Cancel Request</button></div>}</div>)}
       </Card>
       <Card title="Payslips">{!ps.data ? null : !ps.data.length ? <Empty>No payslips yet.</Empty> : ps.data.map(s => <Row key={s.id} a={s.month_name} b={'₹ ' + inr(s.net, 2)} onClick={() => openSlip(s.id)} />)}</Card>
+      <Card title="Trips" right={<button className="m-link" onClick={() => setView('trip')}>New</button>}>
+        {!tv.data ? null : !tv.data.trips.length ? <Empty>No trips yet. Ask for one before you travel.</Empty> : tv.data.trips.slice(0, 8).map((x: any) => <div key={x.id} className="m-item">
+          <Row a={`${x.from_city} to ${x.to_city}`} b={<Chip s={x.status} />} sub={`${x.number} · ${ddmmyyyy(x.start_date)}${x.days > 1 ? ` · ${x.days} days` : ''}${x.advance_paid ? ` · advance ₹ ${inr(x.advance_paid, 2)}` : ''}${x.recover_amount ? ` · ₹ ${inr(x.recover_amount, 2)} from salary` : ''}`} />
+          {x.status === 'approved' && <div className="m-btns"><button className="m-btn p" onClick={() => { setTrip(x); setView('tripclaim'); }}>Claim for Trip</button></div>}</div>)}
+      </Card>
       <Card title="Expense Claims" right={<button className="m-link" onClick={() => setView('claim')}>New</button>}>
         {!cl.data ? null : !mine.length ? <Empty>No claims yet.</Empty> : mine.slice(0, 10).map(x => <Row key={x.id} a={x.title} b={<Chip s={x.status} />} sub={`${x.number} · ₹ ${inr(x.total, 2)}`} />)}
       </Card>
@@ -350,6 +364,52 @@ function ClaimForm({ toast, close }: { toast: (t: string) => void; close: () => 
     </div>)}
     <button className="m-btn wide" onClick={() => setLines([...lines, { date: today(), ledger_id: '', amount: '', note: '', file: null }])}>Add Another Expense</button>
     <div className="m-btns"><button className="m-btn" disabled={busy} onClick={() => save(false)}>Save Draft</button><button className="m-btn p" disabled={busy} onClick={() => save(true)}>Send for Approval</button></div>
+  </Card>;
+}
+
+/* ---------- Trips (HR-31): ask before travel, claim after it ---------- */
+function TripForm({ toast, close, modes, allowed }: { toast: (t: string) => void; close: () => void; modes: Record<string, string>; allowed?: string[] }) {
+  const ms = Object.entries(modes).filter(([k]) => !allowed || allowed.includes(k));
+  const [f, setF] = useState({ purpose: '', from_city: '', to_city: '', start_date: today(), end_date: today(), mode: '', est_cost: '', advance: '' }); const [busy, setBusy] = useState(false);
+  const save = async () => { setBusy(true);
+    try { const r = await saveOrKeep(`Trip to ${f.to_city}`, [{ method: 'POST', url: '/api/trips', body: { ...f, mode: f.mode || ms[0]?.[0], submit: true } }]); toast(r?.[0] ? `Trip ${r[0].number} sent for approval` : KEPT); close(); }
+    catch (e: any) { toast(e.message); } finally { setBusy(false); } };
+  return <Card sn="MME1-4" title="New Trip" push right={<button className="m-link" onClick={close}>Close</button>}>
+    <L label="Purpose"><input value={f.purpose} onChange={e => setF({ ...f, purpose: e.target.value })} placeholder="Dealer meet" /></L>
+    <div className="m-two"><L label="From"><input value={f.from_city} onChange={e => setF({ ...f, from_city: e.target.value })} /></L><L label="To"><input value={f.to_city} onChange={e => setF({ ...f, to_city: e.target.value })} /></L></div>
+    <div className="m-two"><L label="Leaving"><input type="date" value={f.start_date} onChange={e => setF({ ...f, start_date: e.target.value, end_date: e.target.value > f.end_date ? e.target.value : f.end_date })} /></L><L label="Back"><input type="date" value={f.end_date} onChange={e => setF({ ...f, end_date: e.target.value })} /></L></div>
+    <L label="Travel by"><select value={f.mode || ms[0]?.[0] || ''} onChange={e => setF({ ...f, mode: e.target.value })}>{ms.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></L>
+    <div className="m-two"><L label="Estimated cost (₹)"><input inputMode="decimal" value={f.est_cost} onChange={e => setF({ ...f, est_cost: e.target.value })} /></L><L label="Advance wanted (₹)"><input inputMode="decimal" value={f.advance} onChange={e => setF({ ...f, advance: e.target.value })} /></L></div>
+    <button className="m-btn p wide" disabled={busy} onClick={save}>Send for Approval</button>
+  </Card>;
+}
+function TripClaimForm({ toast, close, trip, policy }: { toast: (t: string) => void; close: () => void; trip: any; policy: any }) {
+  const heads = useLoad<any[]>('/api/me/expense-heads'); const [busy, setBusy] = useState(false); const [da, setDa] = useState(true);
+  const blank = () => ({ kind: 'bill', date: trip.end_date < today() ? trip.end_date : today(), ledger_id: '', amount: '', km: '', vehicle: 'two', note: '', file: null as File | null });
+  const [lines, setLines] = useState([blank()]); const set = (i: number, k: string, v: any) => setLines(lines.map((l, j) => j === i ? { ...l, [k]: v } : l));
+  const daLine = da && policy?.da > 0 ? 1 : 0;
+  const save = async () => { setBusy(true);
+    try { const steps: { method: 'POST'; url: string; body: unknown }[] = [{ method: 'POST', url: `/api/trips/${trip.id}/claim`, body: { daily_allowance: da, pay_mode: 'bank',
+        lines: lines.filter(l => l.kind === 'km' ? Number(l.km) > 0 : Number(l.amount) > 0).map(l => l.kind === 'km' ? { date: l.date, km: Number(l.km), vehicle: l.vehicle, note: l.note } : { kind: l.kind, date: l.date, ledger_id: l.ledger_id || undefined, amount: Number(l.amount), note: l.note }) } }];
+      const kept = lines.filter(l => l.kind === 'km' ? Number(l.km) > 0 : Number(l.amount) > 0);
+      for (const [i, l] of kept.entries()) if (l.file && l.kind !== 'km') steps.push({ method: 'POST', url: '/api/claims/{0}/receipts', body: { line_no: i + 1 + daLine, name: l.file.name, mime: l.file.type || 'image/jpeg', data: await fileData(l.file) } });
+      steps.push({ method: 'POST', url: '/api/claims/{0}/submit', body: {} });
+      const r = await saveOrKeep(`Claim for trip ${trip.number}`, steps); toast(r?.[0] ? `Claim ${r[0].number} sent for approval` : KEPT); close();
+    } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
+  return <Card sn="MME1-5" title={`Claim for ${trip.number}`} push right={<button className="m-link" onClick={close}>Close</button>}>
+    <p className="m-sub">{trip.from_city} to {trip.to_city} · {trip.days} day{trip.days > 1 ? 's' : ''}{trip.advance_paid ? ` · advance ₹ ${inr(trip.advance_paid, 2)} will be set off` : ''}</p>
+    {policy?.da > 0 && <label className="m-check"><input type="checkbox" checked={da} onChange={e => setDa(e.target.checked)} /> Daily allowance ₹ {inr(policy.da)} × {trip.days}</label>}
+    {lines.map((l, i) => <div key={i} className="m-item">
+      <L label={`Item ${i + 1}`}><select value={l.kind} onChange={e => set(i, 'kind', e.target.value)}><option value="bill">Bill (ticket, cab, food…)</option><option value="hotel">Hotel</option><option value="km">Own vehicle, kilometres</option></select></L>
+      {l.kind === 'km' ? <div className="m-two"><L label="Kilometres"><input inputMode="decimal" value={l.km} onChange={e => set(i, 'km', e.target.value)} /></L>
+          <L label="Vehicle"><select value={l.vehicle} onChange={e => set(i, 'vehicle', e.target.value)}><option value="two">Two-wheeler{policy?.two ? ` (₹ ${policy.two}/km)` : ''}</option><option value="four">Car{policy?.four ? ` (₹ ${policy.four}/km)` : ''}</option></select></L></div>
+        : <><L label="For"><select value={l.ledger_id} onChange={e => set(i, 'ledger_id', e.target.value)}><option value="">Travelling Expenses</option>{(heads.data || []).map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></L>
+          <L label="Amount (₹)"><input inputMode="decimal" value={l.amount} onChange={e => set(i, 'amount', e.target.value)} /></L></>}
+      <div className="m-two"><L label="Date"><input type="date" value={l.date} onChange={e => set(i, 'date', e.target.value)} /></L><L label="Note"><input value={l.note} onChange={e => set(i, 'note', e.target.value)} /></L></div>
+      {l.kind !== 'km' && <label className="m-btn m-file">{l.file ? 'Receipt: ' + l.file.name : 'Add Receipt Photo'}<input type="file" accept="image/*,application/pdf" capture="environment" onChange={e => set(i, 'file', e.target.files?.[0] || null)} /></label>}
+    </div>)}
+    <button className="m-btn wide" onClick={() => setLines([...lines, blank()])}>Add Another Item</button>
+    <button className="m-btn p wide" disabled={busy} onClick={save}>Send Claim for Approval</button>
   </Card>;
 }
 
