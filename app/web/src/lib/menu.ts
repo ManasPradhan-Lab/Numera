@@ -22,7 +22,7 @@ export const MODULES: Module[] = [
     { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing', 'costing', 'STC1'), i('PPF1', 'Plant and Product Profit', 'costing', 'PPF1'), i('MIS1', 'Board MIS Pack', 'costing', 'MIS1')] },
     { name: 'Capex', items: [i('CPX1', 'Capex Projects')] },
     { name: 'Internal Audit', items: [i('RCM1', 'Risks and Controls', 'internalaudit', 'RCM1'), i('CRO1', 'CARO 2020 Checklist', 'internalaudit', 'CRO1'), i('SOD1', 'Duties Check', 'internalaudit', 'SOD1'), i('AUQ1', 'Audit Queries', 'internalaudit', 'AUQ1')] },
-    { name: 'Secretarial', items: [i('MTG1', 'Meetings and Minutes'), i('REG1', 'Statutory Registers'), i('MCA1', 'MCA Filings')] },
+    { name: 'Secretarial', items: [i('MTG1', 'Meetings and Minutes', 'secretarial', 'MTG1'), i('REG1', 'Statutory Registers', 'secretarial', 'REG1'), i('MCA1', 'MCA Filings', 'secretarial', 'MCA1')] },
     { name: 'Documents', items: [i('DOC1', 'Document Vault'), i('DOC2', 'Document Approvals')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('AIV1', 'Invoice by Typing or Voice', 'aitools', 'AIV1'), i('RI01', 'Recurring Invoices', 'recurring'), i('SR01', 'Sales Return', 'salesreturn'), i('RIN1', 'Rejection In', 'rejectionin'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },
@@ -31,7 +31,7 @@ export const MODULES: Module[] = [
     { name: 'CRM', items: [i('LE01', 'Leads', 'leads'), i('PP01', 'Sales Pipeline', 'pipeline')] },
     { name: 'Projects', items: [i('PJ01', 'Projects', 'projects'), i('TS01', 'Timesheets', 'timesheets')] },
     { name: 'Dealers', items: [i('DLR1', 'Dealers'), i('DLO1', 'Dealer Orders'), i('SEC1', 'Secondary Sales'), i('SCL1', 'Scheme Claims'), i('FV01', 'Field Visits')] },
-    { name: 'Service', items: [i('AMC1', 'AMC Contracts'), i('WAR1', 'Warranty'), i('TKT1', 'Service Tickets'), i('CPA1', 'Complaints and CAPA')] },
+    { name: 'Service', items: [i('AMC1', 'AMC Contracts', 'service', 'AMC1'), i('WAR1', 'Warranty', 'service', 'WAR1'), i('TKT1', 'Service Tickets', 'service', 'TKT1'), i('CPA1', 'Complaints and CAPA', 'service', 'CPA1')] },
     { name: 'Exports', items: [i('SB01', 'Shipping Bills and LUT', 'exim', 'SB01'), i('ICN1', 'Export Incentives', 'exim', 'ICN1'), i('BRC1', 'Foreign Payments', 'exim', 'BRC1'), i('ADV1', 'Advance and EPCG Licences', 'exim', 'ADV1')] },
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
   { name: 'Purchase', groups: [
@@ -41,8 +41,8 @@ export const MODULES: Module[] = [
     { name: 'Checks', items: [i('SS01', 'Supplier Scores', 'supplierscores')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },
     { name: 'Gate', items: [i('VR01', 'Visitor Register', 'visitors', 'VR01'), i('GK01', 'Gate Kiosk', 'visitors', 'GK01')] },
-    { name: 'Warehouse', items: [i('PUT1', 'Put-away'), i('PCK1', 'Pick Lists'), i('PKD1', 'Pack and Dispatch')] },
-    { name: 'Logistics', items: [i('TRN1', 'Transporters and Freight Rates'), i('FRT1', 'Freight Bills'), i('DSP1', 'Dispatch Planning'), i('POD1', 'Proof of Delivery')] }] },
+    { name: 'Warehouse', items: [i('PUT1', 'Put-away', 'warehouse', 'PUT1'), i('PCK1', 'Pick Lists', 'warehouse', 'PCK1'), i('PKD1', 'Pack and Dispatch', 'warehouse', 'PKD1')] },
+    { name: 'Logistics', items: [i('TRN1', 'Transporters and Freight Rates', 'logistics', 'TRN1'), i('FRT1', 'Freight Bills', 'logistics', 'FRT1'), i('DSP1', 'Dispatch Planning', 'logistics', 'DSP1'), i('POD1', 'Proof of Delivery', 'logistics', 'POD1')] }] },
   { name: 'Production', groups: [
     { name: 'Manufacturing', items: [i('BOM1', 'Bill of Materials', 'boms'), i('PRD1', 'Production Orders', 'productionorders'), i('MRP1', 'Material Planning', 'mfgplan', 'MRP1'), i('WIP1', 'Work in Progress', 'mfgplan', 'WIP1'), i('JW01', 'Job Work Out', 'jobwork', 'JW01'), i('JW02', 'Job Work In', 'jobwork', 'JW02'), i('CS01', 'Product Costing', 'mfgplan', 'CS01'), i('SCR1', 'Scrap and By-products', 'mfgplan', 'SCR1')] },
     { name: 'Quality', items: [i('QC01', 'Inspections', 'quality', 'QC01'), i('QCP1', 'Inspection Plans', 'quality', 'QCP1'), i('QCR1', 'Rejection Analysis', 'quality', 'QCR1')] },

@@ -17,7 +17,8 @@
     "progress": "tsx scripts/progress.ts",
     "progress:snapshot": "vite build --mode snapshot && tsx scripts/progress.ts --snapshot",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json",
-    "desktop": "tsx server/src/desktop.ts"
+    "desktop": "tsx server/src/desktop.ts",
+    "features:xlsx": "tsx scripts/features-xlsx.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

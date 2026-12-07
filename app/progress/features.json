@@ -4721,10 +4721,23 @@
    "desc": "Annual maintenance contracts with visits, billing and renewal",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "service_contract",
+     "service_contract_bill"
+    ],
+    "api": [
+     "GET /api/service/contracts",
+     "POST /api/service/contracts",
+     "POST /api/service/contracts/:id/bill",
+     "POST /api/service/contracts/:id/renew",
+     "POST /api/service/contracts/:id/cancel"
+    ],
+    "screen": [
+     "service"
+    ],
+    "tests": [
+     "svc"
+    ]
    }
   },
   {
@@ -4734,10 +4747,22 @@
    "desc": "Serial-wise warranty, claims and replacements",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "warranty"
+    ],
+    "api": [
+     "GET /api/service/warranties",
+     "POST /api/service/warranties/pull",
+     "POST /api/service/warranties",
+     "POST /api/service/warranties/:id/void",
+     "GET /api/service/cover"
+    ],
+    "screen": [
+     "service"
+    ],
+    "tests": [
+     "svc"
+    ]
    }
   },
   {
@@ -4747,10 +4772,23 @@
    "desc": "Complaints logged, assigned to engineers, spares used, closed with customer sign-off",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "service_ticket"
+    ],
+    "api": [
+     "POST /api/service/tickets",
+     "POST /api/service/tickets/:id/assign",
+     "POST /api/service/tickets/:id/spares",
+     "POST /api/service/tickets/:id/resolve",
+     "POST /api/service/tickets/:id/close",
+     "GET /api/service/analysis"
+    ],
+    "screen": [
+     "service"
+    ],
+    "tests": [
+     "svc"
+    ]
    }
   },
   {
@@ -4760,10 +4798,21 @@
    "desc": "Customer complaints with root cause and corrective and preventive action, linked to quality",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "complaint"
+    ],
+    "api": [
+     "GET /api/service/complaints",
+     "POST /api/service/complaints",
+     "PUT /api/service/complaints/:id",
+     "POST /api/service/complaints/:id/close"
+    ],
+    "screen": [
+     "service"
+    ],
+    "tests": [
+     "svc"
+    ]
    }
   },
   {
@@ -4773,10 +4822,25 @@
    "desc": "Transporter master, freight rates, freight bills checked against dispatches",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "transporter",
+     "freight_rate",
+     "freight_bill"
+    ],
+    "api": [
+     "GET /api/logistics/transporters",
+     "POST /api/logistics/transporters",
+     "POST /api/logistics/rates",
+     "PUT /api/logistics/item-weights",
+     "POST /api/logistics/freight-bills",
+     "POST /api/logistics/freight-bills/:id/:act"
+    ],
+    "screen": [
+     "logistics"
+    ],
+    "tests": [
+     "log"
+    ]
    }
   },
   {
@@ -4786,10 +4850,24 @@
    "desc": "Orders grouped into vehicle loads by route and capacity",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "dispatch",
+     "dispatch_stop",
+     "item_weight"
+    ],
+    "api": [
+     "GET /api/logistics/pending",
+     "POST /api/logistics/plan",
+     "POST /api/logistics/dispatches",
+     "PUT /api/logistics/dispatches/:id",
+     "POST /api/logistics/dispatches/:id/dispatch"
+    ],
+    "screen": [
+     "logistics"
+    ],
+    "tests": [
+     "log"
+    ]
    }
   },
   {
@@ -4799,10 +4877,19 @@
    "desc": "Delivery confirmation with photo or signature and shortage claims",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "dispatch_stop"
+    ],
+    "api": [
+     "POST /api/logistics/stops/:id/pod",
+     "GET /api/logistics/stops/:id/photo"
+    ],
+    "screen": [
+     "logistics"
+    ],
+    "tests": [
+     "log"
+    ]
    }
   },
   {
@@ -4812,10 +4899,26 @@
    "desc": "Bin-wise put-away after receipt and pick lists for orders",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "bin",
+     "bin_move",
+     "pick_list"
+    ],
+    "api": [
+     "GET /api/warehouse/bins",
+     "POST /api/warehouse/bins",
+     "GET /api/warehouse/putaway",
+     "POST /api/warehouse/putaway",
+     "POST /api/warehouse/move",
+     "POST /api/warehouse/pick-lists",
+     "POST /api/warehouse/pick-lists/:id/pick"
+    ],
+    "screen": [
+     "warehouse"
+    ],
+    "tests": [
+     "wms"
+    ]
    }
   },
   {
@@ -4825,10 +4928,21 @@
    "desc": "Scan items into packages, packing list and dispatch confirmation",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "package"
+    ],
+    "api": [
+     "POST /api/warehouse/pick-lists/:id/scan",
+     "POST /api/warehouse/pick-lists/:id/close-package",
+     "POST /api/warehouse/pick-lists/:id/packed",
+     "POST /api/warehouse/pick-lists/:id/dispatch"
+    ],
+    "screen": [
+     "warehouse"
+    ],
+    "tests": [
+     "wms"
+    ]
    }
   },
   {
@@ -4838,10 +4952,24 @@
    "desc": "Board, committee and general meetings: notices, attendance, resolutions and minutes",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "cs_director",
+     "cs_meeting"
+    ],
+    "api": [
+     "GET /api/cs/directors",
+     "POST /api/cs/directors",
+     "POST /api/cs/meetings",
+     "POST /api/cs/meetings/:id/held",
+     "POST /api/cs/meetings/:id/sign",
+     "GET /api/cs/checks"
+    ],
+    "screen": [
+     "secretarial"
+    ],
+    "tests": [
+     "cs"
+    ]
    }
   },
   {
@@ -4851,10 +4979,22 @@
    "desc": "Registers of members, directors, charges and contracts; AOC-4, MGT-7, DIR-3 KYC due dates",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "cs_register",
+     "cs_filing"
+    ],
+    "api": [
+     "GET /api/cs/registers",
+     "POST /api/cs/registers",
+     "GET /api/cs/calendar",
+     "POST /api/cs/filings"
+    ],
+    "screen": [
+     "secretarial"
+    ],
+    "tests": [
+     "cs"
+    ]
    }
   },
   {
