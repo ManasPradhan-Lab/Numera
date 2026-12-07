@@ -6031,6 +6031,29 @@
      "van."
     ]
    }
+  },
+  {
+   "id": "PLT-33",
+   "module": "Platform services",
+   "name": "Audit trail report for auditors (Companies Act rule 3(1), 11(g))",
+   "desc": "Edit log summary by record, action and user; entries changed field by field; cancellations; back-dated entries; master and setting changes; row hashes and chained seals with integrity check; Excel workbook for the auditor",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "audit_seal"
+    ],
+    "api": [
+     "GET /api/audit-trail/report",
+     "POST /api/audit-trail/verify",
+     "GET /api/audit-trail/export"
+    ],
+    "screen": [
+     "auditreport"
+    ],
+    "tests": [
+     "audit."
+    ]
+   }
   }
  ]
 }
