@@ -683,5 +683,15 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Costing and MIS built (CST-01 to 03): standard cost per product from the bill of materials with labour and overhead, and price, usage and conversion variances on every production entry; profit by product, customer, plant and channel with direct and indirect expenses spread by revenue; monthly board MIS pack with budget and last-year comparison, position, ratios, trend, top customers and commentary (AI draft), frozen when final."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Sourcing built (SRC-01 to 03): RFQs to several suppliers who quote online through a private link (or staff enter quotes); side-by-side comparison of rates, landed cost and credit terms with L1 ranking; award makes the purchase order (reason needed if not L1) and can fix a rate contract; orders under rate contracts with quantity limits and a check for buying above contract rates; vendor contracts with notice-period alerts, renewal and end."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Internal audit built (IA-01 to 03): risk and control matrix with a starting library of 17 controls, control tests with results and remediation, and six checks Numera runs on the books; CARO 2020 checklist for all 21 clauses with evidence from the books (stock counts, statutory dues over six months, borrowings, cash losses and more); duties check of role conflicts and what users actually did; audit queries raised, answered, closed or sent back."
  }
 ]
