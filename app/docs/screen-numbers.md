@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-285 screens, 87 tabs, 747 boxes, forms and pop-ups.
+294 screens, 87 tabs, 783 boxes, forms and pop-ups.
 
 
 ## Home
@@ -840,9 +840,42 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 |---|---|---|---|---|
 | `EM01` | Screen | **Employees** (People) | menu or Ctrl K |  |
 | `EM01-1` | Form or pop-up | ‹name› / New Employee | when opened | hr.tsx:41 |
+| `ORG1` | Screen | **Organisation** (People) | menu or Ctrl K |  |
+| `ORG1-1` | Box | Departments | always | hrmsplus.tsx:51 |
+| `ORG1-2` | Box | Grades | always | hrmsplus.tsx:54 |
+| `ORG1-3` | Box | Designations | always | hrmsplus.tsx:57 |
+| `ORG1-4` | Form or pop-up | Change / New Department / Grade / Designation | when opened | hrmsplus.tsx:61 |
+| `ORC1` | Screen | **Positions and Org Chart** (People) | menu or Ctrl K |  |
+| `ORC1-1` | Box | Sanctioned Posts | always | hrmsplus.tsx:91 |
+| `ORC1-2` | Box | People Not Matched to a Department or Designation | only sometimes | hrmsplus.tsx:94 |
+| `ORC1-3` | Form or pop-up | Sanctioned Posts | when opened | hrmsplus.tsx:96 |
+| `ORC1-4` | Box | Org Chart | only sometimes | hrmsplus.tsx:101 |
+| `HLT1` | Screen | **HR Letters** (People) | menu or Ctrl K |  |
+| `HLT1-1` | Box | Letters Issued | always | hrmsplus.tsx:224 |
+| `HLT1-2` | Box | Templates | always | hrmsplus.tsx:227 |
+| `HLT1-3` | Form or pop-up | New Letter | when opened | hrmsplus.tsx:229 |
+| `HLT1-4` | Form or pop-up | ‹number› ‹title› | when opened | hrmsplus.tsx:235 |
+| `HLT1-5` | Form or pop-up | Template … / New Template | when opened | hrmsplus.tsx:238 |
+| `EAS1` | Screen | **Assets with People** (People) | menu or Ctrl K |  |
+| `EAS1-1` | Box | Items | always | hrmsplus.tsx:260 |
+| `EAS1-2` | Form or pop-up | Give an Item | when opened | hrmsplus.tsx:263 |
+| `EAS1-3` | Form or pop-up | …: ‹description› | when opened | hrmsplus.tsx:271 |
+| `EXT1` | Screen | **Exits and Clearance** (People) | menu or Ctrl K |  |
+| `EXT1-1` | Box | Exits | only sometimes | hrmsplus.tsx:294 |
+| `EXT1-2` | Form or pop-up | New Exit | when opened | hrmsplus.tsx:298 |
+| `EXT1-3` | Form or pop-up | ‹number› ‹name› | when opened | hrmsplus.tsx:305 |
+| `EXT1-4` | Form or pop-up | Exit Interview | when opened | hrmsplus.tsx:315 |
 | `FNF1` | Screen | **Full and Final** (People) | menu or Ctrl K |  |
 | `FNF1-1` | Form or pop-up | New Settlement | when opened | hrms.tsx:134 |
 | `FNF1-2` | Form or pop-up | ‹name› (‹code›) | when opened | hrms.tsx:147 |
+| `HRA1` | Screen | **HR Analytics** (People) | menu or Ctrl K |  |
+| `HRA1-1` | Box | Month by Month | always | hrmsplus.tsx:336 |
+| `HRA1-2` | Box | Departments | always | hrmsplus.tsx:340 |
+| `HRA1-3` | Box | Why People Left | always | hrmsplus.tsx:342 |
+| `HRA1-4` | Box | Leave Taken | always | hrmsplus.tsx:343 |
+| `HRA1-5` | Box | Tenure | always | hrmsplus.tsx:345 |
+| `HRA1-6` | Box | Age (… without date of birth) | always | hrmsplus.tsx:346 |
+| `HRA1-7` | Box | Gender | always | hrmsplus.tsx:347 |
 | `RC01` | Screen | **Job Openings** (Hiring) | menu or Ctrl K |  |
 | `RC01-1` | Form or pop-up | ‹title› / New Opening | when opened | hrms.tsx:171 |
 | `RC02` | Screen | **Candidates** (Hiring) | menu or Ctrl K |  |
@@ -860,9 +893,21 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SH01-1` | Box | Employees, Shifts and Device Numbers | always | hrms.tsx:75 |
 | `SH01-2` | Form or pop-up | … / New Shift | when opened | hrms.tsx:80 |
 | `RS01` | Screen | **Shift Roster** (Time and Leave) | menu or Ctrl K |  |
+| `ATR1` | Screen | **Attendance Corrections** (Time and Leave) | menu or Ctrl K |  |
+| `ATR1-1` | Box | Requests | always | hrmsplus.tsx:117 |
+| `ATR1-2` | Form or pop-up | ‹name›, … | when opened | hrmsplus.tsx:120 |
+| `ATR1-3` | Form or pop-up | New Request | when opened | hrmsplus.tsx:124 |
 | `APR1` | Screen | **Appraisals** (Performance) | menu or Ctrl K |  |
 | `APR1-1` | Form or pop-up | New Review Cycle | when opened | hrms.tsx:257 |
 | `APR1-2` | Form or pop-up | ‹name› | when opened | hrms.tsx:263 |
+| `TRG1` | Screen | **Training** (Performance) | menu or Ctrl K |  |
+| `TRG1-1` | Box | Programmes | always | hrmsplus.tsx:154 |
+| `TRG1-2` | Box | Mandatory Training Compliance | always | hrmsplus.tsx:158 |
+| `TRG1-3` | Form or pop-up | Change … / New Training | when opened | hrmsplus.tsx:163 |
+| `TRG1-4` | Form or pop-up | ‹number› ‹title› | when opened | hrmsplus.tsx:177 |
+| `SKL1` | Screen | **Skills Matrix** (Performance) | menu or Ctrl K |  |
+| `SKL1-1` | Box | Skills | always | hrmsplus.tsx:201 |
+| `SKL1-2` | Box | Matrix | always | hrmsplus.tsx:203 |
 | `PY01` | Screen | **Run Payroll** (Payroll) | menu or Ctrl K |  |
 | `PY01-1` | Form or pop-up | ‹name›: this month only | when opened | payroll.tsx:66 |
 | `PY01-2` | Box | Earlier Runs | only sometimes | payroll.tsx:71 |
