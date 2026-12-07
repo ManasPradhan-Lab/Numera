@@ -2812,6 +2812,142 @@
    }
   },
   {
+   "id": "HR-07",
+   "module": "Payroll and HR",
+   "name": "Biometric attendance import",
+   "desc": "Load punch files from attendance machines; marks present, half day, late and overtime",
+   "phase": 3,
+   "evidence": {
+    "db": [
+     "punch_import",
+     "punch"
+    ],
+    "api": [
+     "POST /api/hrms/punches/preview",
+     "POST /api/hrms/punches/import",
+     "GET /api/hrms/punch-imports",
+     "GET /api/hrms/day"
+    ],
+    "screen": [
+     "hrms"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-08",
+   "module": "Payroll and HR",
+   "name": "Shifts and roster",
+   "desc": "Shifts with grace and overtime rules, device numbers, weekly roster",
+   "phase": 3,
+   "evidence": {
+    "db": [
+     "shift",
+     "roster"
+    ],
+    "api": [
+     "GET /api/hrms/shifts",
+     "POST /api/hrms/shifts",
+     "PUT /api/hrms/shifts/:id",
+     "GET /api/hrms/staff",
+     "PUT /api/hrms/staff/:id",
+     "GET /api/hrms/roster",
+     "PUT /api/hrms/roster"
+    ],
+    "screen": [
+     "hrms"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-09",
+   "module": "Payroll and HR",
+   "name": "Full and final settlement",
+   "desc": "Last salary, leave encashment, gratuity, notice and loan recovery, posted and paid",
+   "phase": 3,
+   "evidence": {
+    "db": [
+     "exit_settlement"
+    ],
+    "api": [
+     "POST /api/hrms/exits/preview",
+     "POST /api/hrms/exits",
+     "GET /api/hrms/exits",
+     "POST /api/hrms/exits/:id/post",
+     "POST /api/hrms/exits/:id/pay",
+     "POST /api/hrms/exits/:id/cancel"
+    ],
+    "screen": [
+     "hrms"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-10",
+   "module": "Payroll and HR",
+   "name": "Recruitment and onboarding",
+   "desc": "Openings, candidates through stages, join as employee, onboarding checklist",
+   "phase": 3,
+   "evidence": {
+    "db": [
+     "job_opening",
+     "candidate",
+     "onboarding_task"
+    ],
+    "api": [
+     "GET /api/hrms/openings",
+     "POST /api/hrms/openings",
+     "GET /api/hrms/candidates",
+     "POST /api/hrms/candidates",
+     "PUT /api/hrms/candidates/:id",
+     "POST /api/hrms/candidates/:id/join",
+     "GET /api/hrms/onboarding",
+     "PUT /api/hrms/onboarding/task/:id"
+    ],
+    "screen": [
+     "hrms"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
+   "id": "HR-11",
+   "module": "Payroll and HR",
+   "name": "Appraisals",
+   "desc": "Weighted goals, self and manager scores, rating and increment to salary",
+   "phase": 3,
+   "evidence": {
+    "db": [
+     "appraisal_cycle",
+     "appraisal"
+    ],
+    "api": [
+     "GET /api/hrms/cycles",
+     "POST /api/hrms/cycles",
+     "GET /api/hrms/cycles/:id",
+     "PUT /api/hrms/appraisals/:id",
+     "POST /api/hrms/appraisals/:id/apply",
+     "POST /api/hrms/cycles/:id/close"
+    ],
+    "screen": [
+     "hrms"
+    ],
+    "tests": [
+     "hrms"
+    ]
+   }
+  },
+  {
    "id": "DSK-01",
    "module": "Front desk",
    "name": "Visitor register and gate kiosk",
