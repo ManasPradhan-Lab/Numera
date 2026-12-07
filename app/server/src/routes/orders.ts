@@ -257,6 +257,8 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
       const ins = (await cl.query('select distinct item_id, godown_id from stock_move where trade_doc_id = $1 and qty > 0', [d.id])).rows;
       await cl.query('delete from stock_move where trade_doc_id = $1', [d.id]);
       await checkNegative(cl, c, ins, d.date);
+      // BUG-83: a goods receipt made from a supplier's dispatch notice: cancelling it puts the notice back to "on the way".
+      if (d.kind === 'goods_receipt') await cl.query(`update vendor_asn set status = 'sent', grn_id = null where grn_id = $1 and status = 'received'`, [d.id]);
       await audit(cl, req, 'trade_doc', d.id, 'cancel', { status: d.status }, { status: 'cancelled', reason });
       await cl.query('commit');
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }

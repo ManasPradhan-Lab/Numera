@@ -17,12 +17,12 @@ const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kol
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const MIME = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const MAX = 5 * 1024 * 1024;
-const DOCS: Record<string, string> = { gst: 'GST registration certificate', pan: 'PAN card', cheque: 'Cancelled cheque / bank letter', msme: 'Udyam (MSME) certificate', agreement: 'Agreement / rate contract', iso: 'Quality certificate (ISO etc.)', other: 'Other document' };
+export const DOCS: Record<string, string> = { gst: 'GST registration certificate', pan: 'PAN card', cheque: 'Cancelled cheque / bank letter', msme: 'Udyam (MSME) certificate', agreement: 'Agreement / rate contract', iso: 'Quality certificate (ISO etc.)', other: 'Other document' };
 const NEEDED = ['gst', 'pan', 'cheque'];
 export const VENDOR_OPEN = ['/api/portal/s/:token', '/api/portal/s/:token/bill', '/api/portal/s/:token/doc'];
 
 /** File sent as base64 (data URL allowed): checked type by its first bytes, at most 5 MB. */
-function fileOf(b: any) {
+export function fileOf(b: any) {
   const raw = String(b?.file || '').replace(/^data:[^,]*,/, ''); if (!raw) throw new Bad('Attach the file');
   const buf = Buffer.from(raw, 'base64'); if (!buf.length) throw new Bad('The file is empty'); if (buf.length > MAX) throw new Bad('The file is larger than 5 MB');
   const sig = buf.subarray(0, 12).toString('hex');
