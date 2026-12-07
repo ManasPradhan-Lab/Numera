@@ -733,5 +733,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Capex projects built (CPX-01): budget by head, spend from each project's own capital work-in-progress ledger, capitalisation into fixed assets by class, CWIP as its own balance sheet line."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Dealers and distributors built (DMS-01 to 04): dealer orders from a private link, salesmen and the office, checked against credit and approved into sales orders; secondary sales and stock at dealers; target schemes with claims settled by credit note; field visits with beat compliance. Also: an expired sign-in now goes back to the sign-in page."
  }
 ]

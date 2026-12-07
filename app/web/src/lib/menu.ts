@@ -30,7 +30,7 @@ export const MODULES: Module[] = [
     { name: 'POS', items: [i('POS1', 'Counter Billing', 'pos', 'POS1'), i('POS2', 'Shifts and Day-end', 'pos', 'POS2')] },
     { name: 'CRM', items: [i('LE01', 'Leads', 'leads'), i('PP01', 'Sales Pipeline', 'pipeline')] },
     { name: 'Projects', items: [i('PJ01', 'Projects', 'projects'), i('TS01', 'Timesheets', 'timesheets')] },
-    { name: 'Dealers', items: [i('DLR1', 'Dealers'), i('DLO1', 'Dealer Orders'), i('SEC1', 'Secondary Sales'), i('SCL1', 'Scheme Claims'), i('FV01', 'Field Visits')] },
+    { name: 'Dealers', items: [i('DLR1', 'Dealers', 'dealers', 'DLR1'), i('DLO1', 'Dealer Orders', 'dealers', 'DLO1'), i('SEC1', 'Secondary Sales', 'dealers', 'SEC1'), i('SCL1', 'Scheme Claims', 'dealers', 'SCL1'), i('FV01', 'Field Visits', 'dealers', 'FV01')] },
     { name: 'Service', items: [i('AMC1', 'AMC Contracts', 'service', 'AMC1'), i('WAR1', 'Warranty', 'service', 'WAR1'), i('TKT1', 'Service Tickets', 'service', 'TKT1'), i('CPA1', 'Complaints and CAPA', 'service', 'CPA1')] },
     { name: 'Exports', items: [i('SB01', 'Shipping Bills and LUT', 'exim', 'SB01'), i('ICN1', 'Export Incentives', 'exim', 'ICN1'), i('BRC1', 'Foreign Payments', 'exim', 'BRC1'), i('ADV1', 'Advance and EPCG Licences', 'exim', 'ADV1')] },
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
