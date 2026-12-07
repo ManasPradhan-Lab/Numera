@@ -423,6 +423,24 @@ PP01-1,Box,Sales,CRM,PP01,By stage,only sometimes,pipeline.tsx:21
 PP01-2,Box,Sales,CRM,PP01,Follow-ups due,only sometimes,pipeline.tsx:24
 PP01-3,Box,Sales,CRM,PP01,Sources,only sometimes,pipeline.tsx:28
 PP01-4,Box,Sales,CRM,PP01,Why deals were lost,only sometimes,pipeline.tsx:30
+ACC1,Screen,Sales,CRM,ACC1,Customer 360,menu or Ctrl K,
+ACC1-1,Form or pop-up,Sales,CRM,ACC1,‹name›,when opened,crmplus.tsx:53
+ACC1-2,Form or pop-up,Sales,CRM,ACC1,People,when opened,crmplus.tsx:60
+ACC1-3,Form or pop-up,Sales,CRM,ACC1,Tasks and History,when opened,crmplus.tsx:68
+TSK1,Screen,Sales,CRM,TSK1,Tasks and Calendar,menu or Ctrl K,
+TSK1-1,Box,Sales,CRM,TSK1,"‹g› (‹length›) (one box for each: .1, .2 ...)",always,crmplus.tsx:99
+TSK1-2,Box,Sales,CRM,TSK1,Week of …,always,crmplus.tsx:102
+TSK1-3,Form or pop-up,Sales,CRM,TSK1,…: ‹title›,when opened,crmplus.tsx:105
+TSK1-4,Form or pop-up,Sales,CRM,TSK1,Change Task / New Task,when opened,crmplus.tsx:112
+CPN1,Screen,Sales,CRM,CPN1,Campaigns,menu or Ctrl K,
+CPN1-1,Box,Sales,CRM,CPN1,Enquiry Form for ‹name›,only sometimes,crmplus.tsx:138
+CPN1-2,Form or pop-up,Sales,CRM,CPN1,‹name› / New Campaign,when opened,crmplus.tsx:146
+CPN1-3,Form or pop-up,Sales,CRM,CPN1,Paste Leads into ‹name›,when opened,crmplus.tsx:157
+FC01,Screen,Sales,CRM,FC01,Forecast and Targets,menu or Ctrl K,
+FC01-1,Box,Sales,CRM,FC01,Forecast by Month,always,crmplus.tsx:175
+FC01-2,Box,Sales,CRM,FC01,Leads Needing a Close Date (‹length›),always,crmplus.tsx:178
+FC01-3,Box,Sales,CRM,FC01,"Salesman Targets, …",always,crmplus.tsx:184
+FC01-4,Box,Sales,CRM,FC01,Won and Lost This Year,always,crmplus.tsx:189
 PJ01,Screen,Sales,Projects,PJ01,Projects,menu or Ctrl K,
 PJ01-T1,Tab,Sales,Projects,PJ01,Projects,,projects.tsx:38
 PJ01-T2,Tab,Sales,Projects,PJ01,Staff Rates,,projects.tsx:38
@@ -1011,6 +1029,8 @@ DAA1-2,Box,Outside the menus,Portals,DAA1,Bank Account for Refunds and Schemes,a
 DAA1-3,Box,Outside the menus,Portals,DAA1,"Documents (PDF or photo, up to 2 MB each)",always,dealerplus.tsx:226
 VIN1,Screen,Outside the menus,Portals,VIN1,Vendor Portal invitation (set password),Open the link made by Invite Supplier in VPL1,
 VIN1-1,Form or pop-up,Outside the menus,Portals,VIN1,Set Your Password,when opened,vendorportal.tsx:165
+ENQ1,Screen,Outside the menus,Portals,ENQ1,Campaign enquiry form,Open the link made by Form Link in CPN1,
+ENQ1-1,Form or pop-up,Outside the menus,Portals,ENQ1,Your Enquiry,when opened,crmplus.tsx:206
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx
