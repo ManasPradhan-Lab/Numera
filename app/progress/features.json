@@ -6067,6 +6067,28 @@
    }
   },
   {
+   "id": "VMS-10",
+   "module": "Vendor management",
+   "name": "Payables dashboard",
+   "desc": "Accounts payable at a glance: owed, overdue, ageing by due date, cash needed by week, DPO, purchases and payments by month, top suppliers and spend by category, MSME 45-day bills at risk, payment holds, goods received not billed and billed before receipt, work waiting",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_payment_hold",
+     "supplier_category"
+    ],
+    "api": [
+     "GET /api/vms/dashboard"
+    ],
+    "screen": [
+     "vms"
+    ],
+    "tests": [
+     "vms10"
+    ]
+   }
+  },
+  {
    "id": "HR-31",
    "module": "Payroll and HR",
    "name": "Travel and expense: trips, advances, allowances, claims into payroll",

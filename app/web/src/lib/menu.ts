@@ -44,7 +44,7 @@ export const MODULES: Module[] = [
     { name: 'Compliance and Risk', items: [i('VCP1', 'Supplier Compliance', 'vms', 'VCP1'), i('VAL1', 'Approved Vendor List', 'vms', 'VAL1')] },
     { name: 'Invoices', items: [i('VIN2', 'Supplier Invoices', 'vms', 'VIN2'), i('VMT1', 'Three-Way Match', 'vms', 'VMT1'), i('VPH1', 'Payment Holds', 'vms', 'VPH1')] },
     { name: 'Tenders and Auctions', items: [i('VTN1', 'Tenders', 'vms', 'VTN1'), i('VEA1', 'Reverse Auctions', 'vms', 'VEA1')] },
-    { name: 'Payables', items: [i('VPR1', 'Payment Runs', 'vms', 'VPR1'), i('VED1', 'Early Payment', 'vms', 'VED1')] },
+    { name: 'Payables', items: [i('VPD1', 'Payables Dashboard', 'vms', 'VPD1'), i('VPR1', 'Payment Runs', 'vms', 'VPR1'), i('VED1', 'Early Payment', 'vms', 'VED1')] },
     { name: 'Performance', items: [i('VSS1', 'Supplier Scorecard', 'vms', 'VSS1'), i('VSC1', 'Corrective Actions', 'vms', 'VSC1'), i('VSN1', 'Announcements', 'vms', 'VSN1')] },
     { name: 'Vendor Master', items: [i('VE01', 'Vendors', 'vendors', 'VE01'), i('VUP1', 'Bills from Vendors', 'vendors', 'VUP1')] },
     { name: 'Vendor Portal', items: [i('VPL1', 'Portal Logins', 'vendorportal', 'VPL1'), i('VPO1', 'Order Acceptance', 'vendorportal', 'VPO1'), i('ASN1', 'Dispatch Notices', 'vendorportal', 'ASN1'), i('VQ01', 'Vendor Queries', 'vendorportal', 'VQ01'), i('VCR1', 'Change Requests', 'vendorportal', 'VCR1'), i('BCF1', 'Balance Confirmations', 'vendorportal', 'BCF1')] }] },

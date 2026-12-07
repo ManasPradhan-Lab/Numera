@@ -818,5 +818,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Supplier performance (VMS-09): a scorecard for each supplier from our own POs, receipts, inspections, bills and tenders (on time, in full, quality, price, response, grade A to D); corrective action requests the supplier answers in its portal; announcements to suppliers by category."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Payables dashboard (VMS-10): what we owe and when, DPO, MSME bills at risk, holds, goods received not billed, spend by supplier and category, and the vendor work waiting. Vendor management VMS-01 to 10 complete."
  }
 ]

@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T19:35:00Z",
+ "updatedAt": "2026-12-07T19:45:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -81,8 +81,8 @@
    "state": "done"
   },
   {
-   "text": "Vendor management in its own Vendors menu: onboarding, compliance, supplier invoices, three-way match, tenders, e-auctions, payment runs, early-pay discounts and supplier performance (VMS-01 to 09) done; next the payables dashboard (VMS-10)",
-   "state": "doing"
+   "text": "Vendor management in its own Vendors menu (VMS-01 to 10): onboarding, compliance, supplier invoices, three-way match, tenders, e-auctions, payment runs, early-pay discounts, supplier performance and payables dashboard",
+   "state": "done"
   },
   {
    "text": "Deeper HRMS: organisation, attendance corrections, training and skills, letters, assets, exits, analytics (HR-12 to 17)",

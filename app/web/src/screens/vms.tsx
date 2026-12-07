@@ -1,14 +1,14 @@
 // Vendors menu (vendor management, VMS-xx). Onboarding: VON1 Supplier Applications (checks, step approvals), VRL1 Registration
-// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). VPR1 Payment Runs (VMS-07). VED1 Early Payment Discounts (VMS-08). VSS1 Supplier Scorecard, VSC1 Corrective Actions, VSN1 Supplier Announcements (VMS-09). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
+// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). VPR1 Payment Runs (VMS-07). VED1 Early Payment Discounts (VMS-08). VSS1 Supplier Scorecard, VSC1 Corrective Actions, VSN1 Supplier Announcements (VMS-09). VPD1 Payables Dashboard (VMS-10). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
-  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'], VPR1: ['Payment Runs', 'Payables'], VED1: ['Early Payment Discounts', 'Payables'],
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'], VPD1: ['Payables Dashboard', 'Payables'], VPR1: ['Payment Runs', 'Payables'], VED1: ['Early Payment Discounts', 'Payables'],
   VSS1: ['Supplier Scorecard', 'Performance'], VSC1: ['Corrective Actions', 'Performance'], VSN1: ['Supplier Announcements', 'Performance'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'], Payables: ['VPR1', 'VED1'], Performance: ['VSS1', 'VSC1', 'VSN1'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'], Payables: ['VPD1', 'VPR1', 'VED1'], Performance: ['VSS1', 'VSC1', 'VSN1'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -24,7 +24,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}{t === 'VPR1' && <PayRuns {...c} />}{t === 'VED1' && <EarlyPay {...c} />}{t === 'VSS1' && <Scorecard {...c} />}{t === 'VSC1' && <Scars {...c} />}{t === 'VSN1' && <Announcements {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}{t === 'VPR1' && <PayRuns {...c} />}{t === 'VED1' && <EarlyPay {...c} />}{t === 'VPD1' && <PayDash {...c} />}{t === 'VSS1' && <Scorecard {...c} />}{t === 'VSC1' && <Scars {...c} />}{t === 'VSN1' && <Announcements {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -522,6 +522,50 @@ function EarlyPay({ go, toast }: Ctx) {
         <p className="note">Example: a ₹1,00,000 bill paid 40 days early at 18% a year gives a discount of ₹1,973. GST on the bill is not reduced unless the supplier issues a GST credit note.</p>
         <div className="foot"><span className="r"></span><button className="btn p" onClick={() => act(() => send('PUT', '/api/vms/early-pay/settings', set), 'Saved')}>Save</button></div></div></div>}
     </div></>;
+}
+
+// ---------- VPD1 (VMS-10) ----------
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const Bar = ({ v, max }: { v: number; max: number }) => <div className="meter"><span style={{ width: `${max > 0 ? Math.max(0, Math.min(100, v / max * 100)) : 0}%` }} /></div>;
+function PayDash({ go }: Ctx) {
+  const [to, setTo] = useState(''); const { data: d } = useLoad<any>('/api/vms/dashboard' + (to ? '?to=' + to : ''));
+  if (!d) return <><Head title="Payables Dashboard" text="Loading…" /><Tabs t="VPD1" go={go} /></>;
+  const w = d.waiting; const maxAge = Math.max(...d.owed.ageing.map((a: any) => a.amount), 0); const maxM = Math.max(...d.months.flatMap((m: any) => [m.purchases, m.paid]), 0);
+  const todo: [number, string, string][] = [[w.applications, 'supplier applications to approve', '#/vms/VON1'], [w.invoices, 'supplier invoices to book', '#/vms/VIN2'], [d.holds.count, `bills on payment hold (₹${amt(d.holds.amount) || 0})`, '#/vms/VPH1'],
+    [w.pay_runs, 'payment runs to approve', '#/vms/VPR1'], [w.early_pay, 'early-payment requests', '#/vms/VED1'], [w.scars_to_check, 'corrective actions answered, to check', '#/vms/VSC1'], [w.scars_overdue, 'corrective actions overdue from suppliers', '#/vms/VSC1']];
+  const exp = () => csv('Payables Dashboard', [['Section', 'Name', 'Detail', 'Amount'], ...d.owed.ageing.map((a: any) => ['Ageing', a.label, '', a.amount]), ...d.owed.weeks.map((x: any) => ['Due', `${x.from} to ${x.to}`, '', x.amount]),
+    ...d.top.map((s: any) => ['Spend', s.name, `${s.share}%`, s.amount]), ...d.categories.map((x: any) => ['Category', x.category, '', x.amount]), ...d.msme.bills.map((b: any) => ['MSME', b.supplier, `${b.bill} due ${b.due}`, b.amount]),
+    ...d.grni.lines.map((x: any) => ['Received not billed', x.supplier, `${x.po} ${x.item} ${x.qty}`, x.value]), ...d.ahead.lines.map((x: any) => ['Billed not received', x.supplier, `${x.po} ${x.item} ${x.qty}`, x.value])]);
+  return <>
+    <Head title="Payables Dashboard" text="What we owe suppliers and when, MSME bills at risk of the 45-day rule, bills on hold, goods received but not billed (and billed before receipt), and where the money goes. Figures from the books as on the date chosen."
+      tools={<><input className="in" type="date" aria-label="as on" value={to || d.asOn} onChange={e => setTo(e.target.value)} /><button className="btn" onClick={exp}>Export</button></>} />
+    <Tabs t="VPD1" go={go} />
+    <section className="kp">{[['We Owe ₹', amt(d.owed.total) || '0'], ['Overdue ₹', amt(d.owed.overdue) || '0'], ['Due in 7 Days ₹', amt(d.owed.weeks[0].amount) || '0'], ['DPO (Days)', d.dpo ?? '—'], ['MSME Past Due ₹', amt(d.msme.over) || '0'], ['Received, Not Billed ₹', amt(d.grni.total) || '0']].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>
+    <div className="ent"><div className="col view">
+      <div className="cd"><h2 data-sn="1">Ageing by Due Date</h2><div className="tw"><table className="rp"><tbody>{d.owed.ageing.map((a: any) => <tr key={a.key}><td>{a.label}</td><td><Bar v={a.amount} max={maxAge} /></td><td className="num">{amt(a.amount)}</td></tr>)}</tbody></table></div>
+        <p className="note">{d.owed.suppliers} suppliers are owed money.{d.owed.advances ? ` Advances paid to suppliers: ₹${amt(d.owed.advances)}.` : ''}</p></div>
+      <div className="cd"><h2 data-sn="2">Cash Needed</h2><div className="tw"><table className="rp"><thead><tr><th>Due</th><th className="num">₹</th></tr></thead><tbody>
+        <tr><td>Already overdue</td><td className="num">{amt(d.owed.overdue)}</td></tr>{d.owed.weeks.map((x: any, k: number) => <tr key={k}><td>{k ? `${ddmmyyyy(x.from)} to ${ddmmyyyy(x.to)}` : `Today to ${ddmmyyyy(x.to)}`}</td><td className="num">{amt(x.amount)}</td></tr>)}</tbody></table></div>
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => go('VPR1')}>Make a Payment Run</button></div></div>
+      <div className="cd"><h2 data-sn="3">Purchases and Payments by Month</h2><div className="tw"><table className="rp"><thead><tr><th>Month</th><th>Purchases</th><th className="num">₹</th><th>Paid</th><th className="num">₹</th></tr></thead><tbody>
+        {d.months.map((m: any) => <tr key={m.month}><td>{MON[+m.month.slice(5) - 1]} {m.month.slice(0, 4)}</td><td><Bar v={m.purchases} max={maxM} /></td><td className="num">{amt(m.purchases)}</td><td><Bar v={m.paid} max={maxM} /></td><td className="num">{amt(m.paid)}</td></tr>)}</tbody></table></div>
+        <p className="note">Last 12 months: purchases ₹{amt(d.purchases) || 0}, paid ₹{amt(d.paid) || 0}. DPO = what we owe ÷ purchases of the last 365 days × 365.</p></div>
+      <div className="cd"><h2 data-sn="4">Top Suppliers by Spend (12 Months)</h2><div className="tw"><table className="rp grid"><thead><tr><th>Supplier</th><th className="num">Spend ₹</th><th className="num">Share</th><th className="num">We Owe ₹</th><th className="num">Overdue ₹</th></tr></thead>
+        <tbody>{d.top.length ? d.top.map((s: any) => <tr key={s.ledger_id}><td>{s.name}{s.msme_type ? <small>{MSME[s.msme_type] ?? s.msme_type}</small> : null}</td><td className="num">{amt(s.amount)}</td><td className="num">{s.share}%</td><td className="num">{amt(s.owed)}</td><td className="num">{amt(s.overdue)}</td></tr>)
+          : <tr><td colSpan={5} className="empty">No purchases in the last 12 months.</td></tr>}</tbody></table></div></div>
+    </div><div className="col view">
+      <div className="cd"><h2 data-sn="5">Waiting for You</h2><div className="tw"><table className="rp"><tbody>{todo.some(([n]) => n > 0) ? todo.filter(([n]) => n > 0).map(([n, text, href]) => <tr key={text}><td><a href={href}>{n} {text}</a></td></tr>)
+        : <tr><td className="empty">Nothing waiting.</td></tr>}</tbody></table></div></div>
+      <div className="cd"><h2 data-sn="6">MSME Bills (45-Day Rule)</h2><p className="note">Past due: ₹{amt(d.msme.over) || 0} on {d.msme.over_count} bill(s). Due in 7 days: ₹{amt(d.msme.soon) || 0} on {d.msme.soon_count}. Unpaid past due is not an allowed expense until paid, and interest runs.</p>
+        {d.msme.bills.length ? <div className="tw"><table className="rp"><tbody>{d.msme.bills.map((b: any) => <tr key={b.supplier + b.bill}><td>{b.supplier}<small>{b.bill} · {ddmmyyyy(b.date)}</small></td><td>{b.left < 0 ? <span className="pill bad">{-b.left} days late</span> : <span className="pill warn">{b.left} days left</span>}</td><td className="num">{amt(b.amount)}</td></tr>)}</tbody></table></div> : null}
+        <div className="foot"><span className="r"></span><a className="btn" href="#/msme/MSM1">MSME Tracker</a></div></div>
+      <div className="cd"><h2 data-sn="7">Received, Not Yet Billed</h2>{d.grni.lines.length ? <div className="tw"><table className="rp"><tbody>{d.grni.lines.slice(0, 10).map((x: any, k: number) => <tr key={k}><td>{x.supplier}<small>{x.po} · {x.item}</small></td><td className="num">{x.qty}<small>GRN {ddmmyyyy(x.last_grn)}</small></td><td className="num">{amt(x.value)}</td></tr>)}</tbody></table></div> : <p className="note">None: every receipt is billed.</p>}
+        <p className="note">At the PO rate, before GST. A provision for these at month end keeps the books complete.</p></div>
+      <div className="cd"><h2 data-sn="8">Billed Before Receipt</h2>{d.ahead.lines.length ? <div className="tw"><table className="rp"><tbody>{d.ahead.lines.slice(0, 10).map((x: any, k: number) => <tr key={k}><td>{x.supplier}<small>{x.po} · {x.item}</small></td><td className="num">{x.qty}<small>bill {ddmmyyyy(x.last_bill)}</small></td><td className="num">{amt(x.value)}</td></tr>)}</tbody></table></div> : <p className="note">None.</p>}
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => go('VMT1')}>Three-Way Match</button></div></div>
+      <div className="cd"><h2 data-sn="9">Spend by Category</h2>{d.categories.length ? <div className="tw"><table className="rp"><tbody>{d.categories.map((x: any) => <tr key={x.category}><td>{x.category}</td><td><Bar v={x.amount} max={d.categories[0].amount} /></td><td className="num">{amt(x.amount)}</td></tr>)}</tbody></table></div> : <p className="note">No purchases yet.</p>}
+        <p className="note">A supplier approved in more than one category is split equally between them.</p></div>
+    </div></div></>;
 }
 
 // ---------- VSS1, VSC1, VSN1 (VMS-09) ----------
