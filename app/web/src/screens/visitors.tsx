@@ -28,7 +28,7 @@ export function Visitors({ tab, go, toast }: Ctx) {
   const exp = () => { if (r) csv('Visitor register', [['Pass', 'Kind', 'Name', 'Phone', 'From', 'Purpose', 'To meet', 'People', 'ID', 'Vehicle', 'Carrying', 'In', 'Out', 'Status'],
     ...r.rows.map((x: any) => [x.pass_no, KIND[x.kind], x.name, x.phone ?? '', x.from_company ?? '', x.purpose ?? '', x.host ?? '', x.people, x.id_type ? `${IDT[x.id_type]} …${x.id_last4 ?? ''}` : '', x.vehicle_no ?? '', x.carrying ?? '', x.in_at ?? '', x.out_at ?? '', ST[x.status][0]])]); };
 
-  const entry = <div className="cd"><h2>{t === 'GK01' ? 'Check In' : 'New Gate Entry'}</h2><div className={t === 'GK01' ? 'fg gk' : 'fg'}>
+  const entry = <div className="cd"><h2 data-sn="1">{t === 'GK01' ? 'Check In' : 'New Gate Entry'}</h2><div className={t === 'GK01' ? 'fg gk' : 'fg'}>
     <label className="fld"><span>Entry</span><select className="in" value={f.kind} onChange={e => set('kind', e.target.value)}>{Object.entries(KIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
     <label className="fld"><span>Mobile</span><input className="in" inputMode="tel" value={f.phone} onChange={e => set('phone', e.target.value)} onBlur={lookup} /></label>
     <label className="fld"><span>Name</span><input className="in" value={f.name} onChange={e => set('name', e.target.value)} /></label>
@@ -75,7 +75,7 @@ export function Visitors({ tab, go, toast }: Ctx) {
         {form && <div className="col view">{entry}</div>}</div></>}
 
     {t === 'GK01' && !pass && <div className="ent"><div className="col view">{entry}</div>
-      <div className="col view"><div className="cd"><h2>Check Out</h2><div className="fg one gk"><label className="fld"><span>Pass Number</span><input className="in" value={outNo} onChange={e => setOutNo(e.target.value.toUpperCase())} onKeyDown={e => e.key === 'Enter' && outNo && out(outNo)} /></label></div>
+      <div className="col view"><div className="cd"><h2 data-sn="2">Check Out</h2><div className="fg one gk"><label className="fld"><span>Pass Number</span><input className="in" value={outNo} onChange={e => setOutNo(e.target.value.toUpperCase())} onKeyDown={e => e.key === 'Enter' && outNo && out(outNo)} /></label></div>
         <div className="foot"><span className="r"></span><button className="btn p" onClick={() => out(outNo)} disabled={!outNo}>Check Out</button></div></div></div></div>}
   </div>;
 }

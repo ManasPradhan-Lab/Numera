@@ -36,14 +36,14 @@ export function Salesmen({ toast, go }: Ctx) {
         : <div className="tools">{tab === 'men' && <button className="btn p" onClick={() => { setErr(''); setEd({ name: '', phone: '', commission_pct: '', basis: 'billed' }); }}><Icon k="plus" />New Salesman</button>}
           {tab === 'beats' && <button className="btn p" onClick={() => { setErr(''); setBt({ name: '', salesman_id: '', days: [], customers: [] }); }}><Icon k="plus" />New Beat</button>}
           {tab === 'plan' && <label className="rp-d"><span>Date</span><DateInput className="in" value={on} onChange={e => setOn(e.target.value)} /></label>}</div>}</div>
-    <div className="cd"><div className="tabs">{([['men', 'Salesmen'], ['beats', 'Beats'], ['plan', 'Day Plan'], ['comm', 'Commission']] as const).map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setErr(''); }}>{n}</button>)}</div></div>
+    <div className="cd"><div className="tabs">{([['men', 'Salesmen'], ['beats', 'Beats'], ['plan', 'Day Plan'], ['comm', 'Commission']] as const).map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setErr(''); }}>{n}</button>)}</div></div>
 
     {tab === 'men' && <div className={ed ? 'split' : ''}>
       <div className="cd"><div className="tw"><table><thead><tr><th>Salesman</th><th>Phone</th><th className="num">Commission</th><th>On</th><th className="num">Beats</th><th className="num">Customers</th></tr></thead>
         <tbody>{men?.length ? men.map(m => <tr key={m.id} className="click" onClick={() => { setErr(''); setEd({ ...m }); }}><td><b>{m.name}</b>{!m.is_active && <small>Inactive</small>}</td><td>{m.phone}</td>
           <td className="num">{m.commission_pct}%</td><td>{m.basis === 'billed' ? 'Sales less returns' : 'Collections'}</td><td className="num">{m.beats}</td><td className="num">{m.customers}</td></tr>)
           : <tr><td colSpan={6} className="empty">No salesmen yet.</td></tr>}</tbody></table></div></div>
-      {ed && <div className="cd"><h2>{ed.id ? ed.name : 'New salesman'}</h2>{err && <p className="msg bad">{err}</p>}
+      {ed && <div className="cd"><h2 data-sn="1">{ed.id ? ed.name : 'New salesman'}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="frm"><Field label="Name" wide><input autoFocus value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} /></Field>
           <Field label="Phone"><input value={ed.phone || ''} onChange={e => setEd({ ...ed, phone: e.target.value })} /></Field>
           <Field label="Commission %"><input inputMode="decimal" value={ed.commission_pct} onChange={e => setEd({ ...ed, commission_pct: e.target.value })} /></Field>
@@ -57,7 +57,7 @@ export function Salesmen({ toast, go }: Ctx) {
         <tbody>{beats?.length ? beats.map(b => <tr key={b.id} className="click" onClick={() => { setErr(''); setBt({ ...b, salesman_id: b.salesman_id || '' }); }}><td><b>{b.name}</b></td><td>{b.salesman || ''}</td>
           <td>{b.days.map((d: string) => DN[d]).join(', ')}</td><td className="num">{b.customers.length}</td><td className="num"><button className="btn t" onClick={e => { e.stopPropagation(); delBeat(b.id); }}>Delete</button></td></tr>)
           : <tr><td colSpan={5} className="empty">No beats yet.</td></tr>}</tbody></table></div></div>
-      {bt && <div className="cd"><h2>{bt.id ? bt.name : 'New beat'}</h2>{err && <p className="msg bad">{err}</p>}
+      {bt && <div className="cd"><h2 data-sn="2">{bt.id ? bt.name : 'New beat'}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="frm"><Field label="Name" wide><input autoFocus value={bt.name} onChange={e => setBt({ ...bt, name: e.target.value })} /></Field>
           <Field label="Salesman"><select value={bt.salesman_id} onChange={e => setBt({ ...bt, salesman_id: e.target.value })}><option value="">None</option>{men?.filter(m => m.is_active || m.id === bt.salesman_id).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
           <Field label="Visit days" wide><span className="row">{DAYS.map(d => <label key={d} className="chkl"><input type="checkbox" checked={bt.days.includes(d)} onChange={e => setBt({ ...bt, days: e.target.checked ? [...bt.days, d] : bt.days.filter((x: string) => x !== d) })} />{DN[d]}</label>)}</span></Field>
@@ -66,7 +66,7 @@ export function Salesmen({ toast, go }: Ctx) {
         <div className="fbar"><button className="btn p" onClick={saveBeat}>Save</button><button className="btn" onClick={() => setBt(null)}>Close</button></div></div>}
     </div>}
 
-    {tab === 'plan' && plan && <div className="cd-stack">{plan.beats.length ? plan.beats.map((b: any) => <div className="cd" key={b.id}><h2>{b.name}{b.salesman && <small className="note"> · {b.salesman}</small>}</h2>
+    {tab === 'plan' && plan && <div className="cd-stack">{plan.beats.length ? plan.beats.map((b: any) => <div className="cd" key={b.id}><h2 data-sn="3">{b.name}{b.salesman && <small className="note"> · {b.salesman}</small>}</h2>
       <div className="tw"><table className="rp"><thead><tr><th>Customer</th><th>City</th><th>Phone</th><th className="num">Owes ₹</th><th>Last Bill</th></tr></thead>
         <tbody>{b.customers.length ? b.customers.map((x: any) => <tr key={x.id}><td><b>{x.name}</b></td><td>{x.city || ''}</td><td>{x.phone || ''}</td><td className="num">{x.balance > 0 ? f2(x.balance) : ''}</td><td>{ddmmyyyy(x.last_bill)}</td></tr>)
           : <tr><td colSpan={5} className="empty">No customers on this beat.</td></tr>}</tbody></table></div></div>)

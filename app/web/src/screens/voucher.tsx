@@ -187,7 +187,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
       <div className="tools"><div className="seg">{Object.entries(VTYPES).map(([c, t]) => <button key={c} className={c === code ? 'on' : ''} title={t.key} onClick={() => c !== code && go(c)}>{t.name}</button>)}</div></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>Voucher Details{v.status && <span className={'pill ' + (v.status === 'posted' ? 'ok' : v.status === 'draft' ? 'info' : 'bad')} style={{ marginInlineStart: 8 }}>{v.status[0].toUpperCase() + v.status.slice(1)}</span>}</h2>
+        <div className="cd"><h2 data-sn="1">Voucher Details{v.status && <span className={'pill ' + (v.status === 'posted' ? 'ok' : v.status === 'draft' ? 'info' : 'bad')} style={{ marginInlineStart: 8 }}>{v.status[0].toUpperCase() + v.status.slice(1)}</span>}</h2>
           <div className="fg">
             <label className="fld"><span>Voucher No.</span><input className="in" readOnly value={nextNo} title="Given when saved, from the number series" /></label>
             <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={v.date} disabled={ro} onChange={e => { dirty.current = true; setV({ ...v, date: e.target.value }); }} /></label>
@@ -198,7 +198,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
             <label className="fld"><span>Options</span><span className="row"><label className="chkl"><input type="checkbox" checked={v.optional} onChange={e => setV({ ...v, optional: e.target.checked })} />Optional</label>
               <label className="chkl"><input type="checkbox" checked={v.postdated} onChange={e => setV({ ...v, postdated: e.target.checked })} />Post-dated</label></span></label>
           </div></div>
-        <div className="cd"><h2>Lines<button className="btn t" onClick={addLine} title="Alt+N">+ Add Line</button></h2>
+        <div className="cd"><h2 data-sn="2">Lines<button className="btn t" onClick={addLine} title="Alt+N">+ Add Line</button></h2>
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Ledger <span className="req-mark">*</span></th><th className="num">Debit ₹</th><th className="num">Credit ₹</th><th className="cc">Cost Centre</th><th className="nt">Line Note</th><th></th></tr></thead>
             <tbody data-lines>{v.lines.map((l, i) => { const L = led(l.ledger); const k = kind(L); const pend = L ? pending[L.id] : undefined;
               return <tr key={i} data-i={i}>
@@ -241,12 +241,12 @@ export function Voucher({ tab, toast, go }: Ctx) {
             {!ro && <button className="btn p" onClick={() => save(false)}>{v.status === 'draft' ? 'Post' : 'Save'} · Ctrl+S</button>}</div>}
         </div>
         {v.id && <CustomFields key={v.id} entity="voucher" id={v.id} toast={toast} readOnly={ro} />}
-        <div className="cd"><h2>Narration</h2><div className="fg one"><textarea className="in" id="f-narr" maxLength={1000} disabled={ro} placeholder="Why this entry was made" value={v.narr} onChange={e => setV({ ...v, narr: e.target.value })} /></div></div>
+        <div className="cd"><h2 data-sn="3">Narration</h2><div className="fg one"><textarea className="in" id="f-narr" maxLength={1000} disabled={ro} placeholder="Why this entry was made" value={v.narr} onChange={e => setV({ ...v, narr: e.target.value })} /></div></div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>Ledger Balance</h2><dl className="kv">{FL ? <><dt>Ledger</dt><dd>{FL.name}</dd><dt>Group</dt><dd>{FL.group_name}</dd><dt>Current</dt><dd>{drcr(FL.closing)}</dd>
+        <div className="cd"><h2 data-sn="4">Ledger Balance</h2><dl className="kv">{FL ? <><dt>Ledger</dt><dd>{FL.name}</dd><dt>Group</dt><dd>{FL.group_name}</dd><dt>Current</dt><dd>{drcr(FL.closing)}</dd>
           {FL.is_bill_wise && pending[FL.id] && <><dt>Pending bills</dt><dd>{pending[FL.id].length}</dd></>}</> : <><dt>Click a ledger line to see its balance</dt><dd></dd></>}</dl></div>
-        {!ro && <div className="cd"><h2>Templates</h2><div className="fg one">
+        {!ro && <div className="cd"><h2 data-sn="5">Templates</h2><div className="fg one">
           <label className="fld"><span>Template</span><select className="in" value={tpl.id} onChange={e => setTpl({ ...tpl, id: e.target.value })} aria-label="Voucher template">
             <option value="">{tpls?.length ? 'Choose…' : 'None saved yet'}</option>{tpls?.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
           {tpl.id && <small className="note">{tpls?.find(t => t.id === tpl.id)?.lines.map((l: any) => `${l.side === 'dr' ? 'Dr' : 'Cr'} ${l.ledger} ${l.amount != null ? '₹' + f2(l.amount) : l.pct != null ? l.pct + '%' : '(balance)'}`).join(' · ')}</small>}
@@ -256,10 +256,10 @@ export function Voucher({ tab, toast, go }: Ctx) {
           <span className="row"><label className="chkl"><input type="checkbox" checked={tpl.fixed} onChange={e => setTpl({ ...tpl, fixed: e.target.checked })} />Fixed amounts</label>
             <button className="btn" disabled={!tpl.name.trim() || tot.df !== 0 || !tot.d} onClick={saveTpl}>Save as Template</button></span>
         </div></div>}
-        <div className="cd"><h2>Last Entered {T.name} Vouchers</h2><ul className="ls">{last?.length ? last.slice(0, 6).map(x =>
+        <div className="cd"><h2 data-sn="6">Last Entered {T.name} Vouchers</h2><ul className="ls">{last?.length ? last.slice(0, 6).map(x =>
           <li key={x.id}><button onClick={() => load(x.id)}><span className="code">{x.number || 'Draft'}</span><span>{x.party || x.ledgers?.split(', ')[0]}</span><span className="r num">{x.status === 'cancelled' ? 'Cancelled' : f2(x.amount || 0)}</span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
-        <div className="cd"><h2>Keys</h2><ul className="keys"><li><kbd>F4–F9</kbd>Contra, Payment, Receipt, Journal, Sales, Purchase</li><li><kbd>Enter</kbd>Next box</li><li><kbd>Ctrl S</kbd>Save</li><li><kbd>Alt D</kbd>Save as draft</li><li><kbd>Alt N</kbd>Add line</li><li><kbd>Ctrl Del</kbd>Remove line</li><li><kbd>Esc</kbd>Back</li></ul></div>
+        <div className="cd"><h2 data-sn="7">Keys</h2><ul className="keys"><li><kbd>F4–F9</kbd>Contra, Payment, Receipt, Journal, Sales, Purchase</li><li><kbd>Enter</kbd>Next box</li><li><kbd>Ctrl S</kbd>Save</li><li><kbd>Alt D</kbd>Save as draft</li><li><kbd>Alt N</kbd>Add line</li><li><kbd>Ctrl Del</kbd>Remove line</li><li><kbd>Esc</kbd>Back</li></ul></div>
       </div>
     </div>
     <datalist id="nm-ledgers">{ledgers?.filter(l => l.is_active).map(l => <option key={l.id} value={l.name}>{l.group_name}</option>)}</datalist>

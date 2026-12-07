@@ -50,7 +50,7 @@ export function Pos({ tab, go, toast }: Ctx) {
 function OpenShift({ counter, toast, done }: any) {
   const [cash, setCash] = useState(''); const [err, setErr] = useState('');
   const open = async () => { try { const r = await send('POST', '/api/pos/shifts/open', { counter_id: counter.id, opening_cash: Number(cash || 0) }); toast(`Shift ${r.number} opened`); done(); } catch (e: any) { setErr(e.message); } };
-  return <div className="cd"><h2>Open a Shift on {counter?.name}</h2><div className="fg">
+  return <div className="cd"><h2 data-sn="1">Open a Shift on {counter?.name}</h2><div className="fg">
     <label className="fld"><span>Cash in the Drawer ₹</span><input className="in num" inputMode="decimal" autoFocus value={cash} onChange={e => setCash(e.target.value)} /></label></div>
     {err && <ul className="errs"><li>{err}</li></ul>}<div className="foot"><span className="r"></span><button className="btn p" onClick={open}>Open Shift</button></div></div>;
 }
@@ -138,7 +138,7 @@ function Shifts({ setup, counter, shift, toast, done }: any) {
   const move = async () => { try { const x = await send('POST', `/api/pos/shifts/${id}/cash`, { ...mv, amount: Number(mv.amount) }); toast(`${x.voucher} saved`); setMv({ ...mv, amount: '', note: '' }); setErr(''); reR(); } catch (e: any) { setErr(e.message); } };
   return <div className="ent">
     <div className="col view">
-      {r && <div className="cd"><h2>{r.shift.status === 'open' ? 'Shift Report (X)' : 'Day-end Report (Z)'} · {r.shift.number} · {r.shift.counter}</h2>
+      {r && <div className="cd"><h2 data-sn="2">{r.shift.status === 'open' ? 'Shift Report (X)' : 'Day-end Report (Z)'} · {r.shift.number} · {r.shift.counter}</h2>
         <div className="rp-cards"><div className="cd"><span>Bills</span><b>{r.bills}</b></div><div className="cd"><span>Sales</span><b>₹{f2(r.sales)}</b></div><div className="cd"><span>Average bill</span><b>₹{f2(r.average)}</b></div></div>
         <dl className="kv"><dt>Cash</dt><dd>{f2(r.by_mode.cash)}</dd><dt>UPI</dt><dd>{f2(r.by_mode.upi)}</dd><dt>Card</dt><dd>{f2(r.by_mode.card)}</dd><dt>On credit</dt><dd>{f2(r.by_mode.credit)}</dd>
           <dt>Taxable value</dt><dd>{f2(r.taxable)}</dd><dt>GST</dt><dd>{f2(r.tax)}</dd>
@@ -147,13 +147,13 @@ function Shifts({ setup, counter, shift, toast, done }: any) {
         {r.items.length > 0 && <div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Taxable ₹</th><th className="num">GST ₹</th></tr></thead>
           <tbody>{r.items.map((x: any) => <tr key={x.item}><td>{x.item}</td><td className="num">{x.qty} {x.uqc}</td><td className="num">{f2(x.taxable)}</td><td className="num">{f2(x.tax)}</td></tr>)}</tbody></table></div>}
         {r.shift.status === 'open' && <>
-          <h2>Money In or Out of the Drawer</h2><div className="fg">
+          <h2 data-sn="3">Money In or Out of the Drawer</h2><div className="fg">
             <label className="fld"><span>Kind</span><select className="in" value={mv.kind} onChange={e => setMv({ ...mv, kind: e.target.value })}><option value="pay_out">Paid out</option><option value="pay_in">Paid in</option></select></label>
             <label className="fld"><span>Amount ₹</span><input className="in num" inputMode="decimal" value={mv.amount} onChange={e => setMv({ ...mv, amount: e.target.value })} /></label>
             <label className="fld"><span>For</span><input className="in" value={mv.note} onChange={e => setMv({ ...mv, note: e.target.value })} /></label>
             <label className="fld"><span>Ledger</span><select className="in" value={mv.ledger_id} onChange={e => setMv({ ...mv, ledger_id: e.target.value })}><option value="">Choose…</option>{moveLedgers(ledgers || [], mv.kind).map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
           <div className="foot"><span className="r"></span><button className="btn" onClick={move}>Save</button></div>
-          <h2>Close the Shift: Count the Drawer</h2><div className="fg">{setup.notes.map((n: number) => <label key={n} className="fld"><span>₹{n} ×</span><input className="in num" inputMode="numeric" value={den[n] || ''} onChange={e => setDen({ ...den, [n]: e.target.value })} /></label>)}
+          <h2 data-sn="4">Close the Shift: Count the Drawer</h2><div className="fg">{setup.notes.map((n: number) => <label key={n} className="fld"><span>₹{n} ×</span><input className="in num" inputMode="numeric" value={den[n] || ''} onChange={e => setDen({ ...den, [n]: e.target.value })} /></label>)}
             <label className="fld"><span>Note (needed if short or over by more than ₹100)</span><input className="in" value={notes} onChange={e => setNotes(e.target.value)} /></label></div>
           <p className="note cd-pad">Counted ₹{f2(counted)} · expected ₹{f2(r.expected)} · {counted - r.expected === 0 ? 'matches' : counted < r.expected ? `short ₹${f2(r.expected - counted)}` : `over ₹${f2(counted - r.expected)}`}</p>
           {err && <ul className="errs"><li>{err}</li></ul>}
@@ -161,7 +161,7 @@ function Shifts({ setup, counter, shift, toast, done }: any) {
       </div>}
       {!r && <div className="cd empty">No shift open on {counter?.name}. Open one on Counter Billing.</div>}
     </div>
-    <div className="col view"><div className="cd"><h2>Shifts</h2><ul className="ls">{list?.length ? list.map(s => <li key={s.id}><button onClick={() => setSel(s.id)}><span className="code">{s.number}</span>
+    <div className="col view"><div className="cd"><h2 data-sn="5">Shifts</h2><ul className="ls">{list?.length ? list.map(s => <li key={s.id}><button onClick={() => setSel(s.id)}><span className="code">{s.number}</span>
       <span>{s.counter} · ₹{f2(s.sales)}<small>{ddmmyyyy(s.date)} · {s.bills} {s.bills === 1 ? 'bill' : 'bills'} · <span className={'pill ' + (s.status === 'open' ? 'info' : s.difference ? 'warn' : 'ok')}>{s.status === 'open' ? 'Open' : s.difference ? `Closed, ${s.difference < 0 ? 'short' : 'over'} ₹${f2(Math.abs(s.difference))}` : 'Closed'}</span></small></span></button></li>)
       : <li className="note">None yet.</li>}</ul></div></div>
   </div>;

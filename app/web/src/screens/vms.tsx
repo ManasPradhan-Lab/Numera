@@ -53,7 +53,7 @@ function Applications({ go, toast }: Ctx) {
         <td>{a.firm}<small>{a.person ?? ''} {a.phone}</small></td><td className="mono">{a.gstin ?? <small>unregistered</small>}{a.msme_type ? <small>{MSME[a.msme_type]} enterprise</small> : null}</td><td className="wr">{a.categories.join(', ')}</td>
         <td>{a.status === 'submitted' ? (a.flags ? <span className="pill bad">{a.flags} to see</span> : <span className="pill ok">Clear</span>) : ''}<small>{a.docs} documents</small></td><td><Pill s={a.status} />{a.stage ? <small>{a.stage}</small> : a.reason ? <small>{a.reason}</small> : null}</td></tr>)
         : <tr><td colSpan={6} className="empty">{list ? (list.length ? 'Nothing here. Change the filter.' : 'No applications yet. Make a registration link and share it.') : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · {sel.firm}</h2>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.number} · {sel.firm}</h2>
         <div className="tw"><table className="rp"><tbody>
           <tr><td>Contact</td><td>{[sel.person, sel.phone, sel.email].filter(Boolean).join(' · ')}</td></tr>
           <tr><td>Address</td><td className="wr">{[sel.address, sel.city, sel.pin].filter(Boolean).join(', ')}</td></tr>
@@ -63,8 +63,8 @@ function Applications({ go, toast }: Ctx) {
           <tr><td>Supplies</td><td className="wr">{sel.categories.join(', ')}{sel.products ? ` · ${sel.products}` : ''}</td></tr>
           <tr><td>Business</td><td className="wr">{[sel.turnover ? `Turnover ₹${amt(sel.turnover)}` : '', sel.years != null ? `${sel.years} years` : '', sel.capacity, sel.certifications, sel.client_refs ? `Clients: ${sel.client_refs}` : ''].filter(Boolean).join(' · ') || 'not given'}</td></tr>
           <tr><td>Documents</td><td>{sel.docs.length ? sel.docs.map((d: any) => <a key={d.id} className="btn" href={`/api/vms/applications/${sel.id}/doc/${d.id}`} target="_blank" rel="noreferrer">{DOCS[d.kind] ?? d.kind}</a>) : 'none'}</td></tr></tbody></table></div>
-        <h2>Checks</h2><div className="tw"><table className="rp"><tbody>{sel.checks.map((x: any) => <tr key={x.key}><td>{x.ok ? <span className="pill ok">OK</span> : <span className="pill bad">See</span>}</td><td className="wr">{x.text}</td></tr>)}</tbody></table></div>
-        <h2>Approval Steps</h2><div className="tw"><table className="rp"><tbody>{sel.steps.map((s: any) => <tr key={s.key}><td>{s.done ? <span className="pill ok">Done</span> : <span className="pill mute">Waiting</span>}</td><td>{s.name}</td><td>{s.by ?? ''}</td></tr>)}
+        <h2 data-sn="2">Checks</h2><div className="tw"><table className="rp"><tbody>{sel.checks.map((x: any) => <tr key={x.key}><td>{x.ok ? <span className="pill ok">OK</span> : <span className="pill bad">See</span>}</td><td className="wr">{x.text}</td></tr>)}</tbody></table></div>
+        <h2 data-sn="3">Approval Steps</h2><div className="tw"><table className="rp"><tbody>{sel.steps.map((s: any) => <tr key={s.key}><td>{s.done ? <span className="pill ok">Done</span> : <span className="pill mute">Waiting</span>}</td><td>{s.name}</td><td>{s.by ?? ''}</td></tr>)}
           {sel.history.filter((h: any) => h.act !== 'approve').map((h: any, i: number) => <tr key={i}><td><small>{ddmmyyyy(h.at.slice(0, 10))}</small></td><td>{{ return: 'Sent back', resubmit: 'Corrected by supplier', reject: 'Rejected' }[h.act as string] ?? h.act}</td><td className="wr">{h.by}{h.note ? `: ${h.note}` : ''}</td></tr>)}</tbody></table></div>
         {sel.status === 'submitted' ? <><div className="fg">
           {sel.last_step && <><label className="fld"><span>Credit Days</span><input className="in num" value={f.credit_days} onChange={e => setF({ ...f, credit_days: e.target.value })} /></label>
@@ -93,17 +93,17 @@ function Links({ go, toast }: Ctx) {
     <Head title="Registration Links and Settings" text="One open link for your website or WhatsApp (any supplier can apply), or a personal invite for a supplier you already deal with (used once). Settings: how many approval steps, the categories suppliers choose from, and your code of conduct."
       tools={<><button className="btn" onClick={() => go('VON1')}>Applications</button><button className="btn p" onClick={() => mk('open')}>New Open Link</button></>} />
     <Tabs t="VRL1" go={go} />
-    {made && <div className="cd"><h2>{made.kind === 'open' ? 'Share This Registration Link' : `Send This Invite to ${made.firm}`}</h2><p className="note">Works till {ddmmyyyy(made.expires)}.{made.kind === 'open' ? ' A new open link stops the old one.' : ' It can be used once.'}</p>
+    {made && <div className="cd"><h2 data-sn="1">{made.kind === 'open' ? 'Share This Registration Link' : `Send This Invite to ${made.firm}`}</h2><p className="note">Works till {ddmmyyyy(made.expires)}.{made.kind === 'open' ? ' A new open link stops the old one.' : ' It can be used once.'}</p>
       <div className="tw"><table className="rp"><tbody><tr><td className="mono"><small>{linkFor(made.path)}</small></td><td><button className="btn" onClick={() => navigator.clipboard?.writeText(linkFor(made.path)).then(() => toast('Link copied'), () => toast('Copy the link by hand'))}>Copy Link</button><button className="btn" onClick={() => setMade(null)}>Hide</button></td></tr></tbody></table></div></div>}
     <div className="ent"><div className="col view">
-      <div className="cd"><h2>Invite a Supplier</h2><div className="fg"><label className="fld"><span>Firm</span><input className="in" value={inv.firm} onChange={e => setInv({ ...inv, firm: e.target.value })} /></label>
+      <div className="cd"><h2 data-sn="2">Invite a Supplier</h2><div className="fg"><label className="fld"><span>Firm</span><input className="in" value={inv.firm} onChange={e => setInv({ ...inv, firm: e.target.value })} /></label>
         <label className="fld"><span>E-mail</span><input className="in" type="email" value={inv.email} onChange={e => setInv({ ...inv, email: e.target.value })} /></label></div>
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => mk('invite')}>Make Invite Link</button></div></div>
-      <div className="cd"><h2>Links</h2><div className="tw"><table className="rp"><thead><tr><th>Kind</th><th>For</th><th>Made</th><th>Valid Till</th><th className="num">Applications</th><th>State</th><th></th></tr></thead>
+      <div className="cd"><h2 data-sn="3">Links</h2><div className="tw"><table className="rp"><thead><tr><th>Kind</th><th>For</th><th>Made</th><th>Valid Till</th><th className="num">Applications</th><th>State</th><th></th></tr></thead>
         <tbody>{links?.length ? links.map(k => <tr key={k.id}><td>{k.kind === 'open' ? 'Open' : 'Invite'}</td><td>{k.firm ?? 'Anyone'}<small>{k.email ?? ''}</small></td><td>{ddmmyyyy(k.made_on)}</td><td>{ddmmyyyy(k.expires)}</td><td className="num">{k.applications}</td>
           <td>{k.revoked ? <span className="pill mute">Withdrawn</span> : k.used ? <span className="pill ok">Used</span> : <span className="pill warn">Live</span>}</td><td>{!k.revoked && !k.used && <button className="btn" onClick={() => revoke(k.id)}>Withdraw</button>}</td></tr>)
           : <tr><td colSpan={7} className="empty">{links ? 'No links yet. Make an open link for your website, or invite a supplier.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      <div className="col view"><div className="cd"><h2>Onboarding Settings</h2>{st && <><div className="fg">
+      <div className="col view"><div className="cd"><h2 data-sn="4">Onboarding Settings</h2>{st && <><div className="fg">
         <label className="fld wide"><span>Approval Steps</span><select className="in" value={st.steps} onChange={e => setSt({ ...st, steps: e.target.value })}><option value="1">1: one approval (owner or accountant)</option><option value="2">2: purchase check, then finance approval</option><option value="3">3: purchase, finance, then owner</option></select></label>
         <label className="fld wide"><span>Categories (one per line)</span><textarea className="in" rows={7} value={st.categories} onChange={e => setSt({ ...st, categories: e.target.value })} /></label>
         <label className="fld wide"><span>Code of Conduct</span><textarea className="in" rows={5} value={st.coc_text} onChange={e => setSt({ ...st, coc_text: e.target.value })} /></label></div>
@@ -121,21 +121,21 @@ function SupplierForm({ d, init, busy, msg, onSend, label }: { d: any; init: any
     onSend({ ...f, gstin: f.gstin || null, pan: f.pan || null, udyam_no: f.udyam_no || null, msme_type: f.msme_type || null }, docs); } catch (e: any) { setErr(e.message); } };
   const tog = (c: string) => setF({ ...f, categories: f.categories.includes(c) ? f.categories.filter((x: string) => x !== c) : [...f.categories, c] });
   return <>
-    <div className="cd"><h2>Your Firm</h2><div className="fg">{fld('firm', 'Firm Name', { wide: true, attrs: { autoFocus: true } })}
+    <div className="cd"><h2 data-sn="1">Your Firm</h2><div className="fg">{fld('firm', 'Firm Name', { wide: true, attrs: { autoFocus: true } })}
       <label className="fld"><span>Constitution</span><select className="in" value={f.constitution ?? ''} onChange={e => setF({ ...f, constitution: e.target.value })}>{Object.entries(d.constitution).map(([k, n]) => <option key={k} value={k}>{n as string}</option>)}</select></label>
       {fld('person', 'Contact Person')}{fld('phone', 'Mobile', { attrs: { inputMode: 'tel' } })}{fld('email', 'E-mail', { attrs: { type: 'email' } })}
       {fld('address', 'Address', { wide: true })}{fld('city', 'City')}{fld('pin', 'PIN Code', { attrs: { inputMode: 'numeric' } })}</div></div>
-    <div className="cd"><h2>Tax and MSME</h2><div className="fg">{fld('gstin', 'GSTIN (if registered)')}{fld('pan', 'PAN')}{fld('udyam_no', 'Udyam Number (if MSME)')}
+    <div className="cd"><h2 data-sn="2">Tax and MSME</h2><div className="fg">{fld('gstin', 'GSTIN (if registered)')}{fld('pan', 'PAN')}{fld('udyam_no', 'Udyam Number (if MSME)')}
       <label className="fld"><span>MSME Type</span><select className="in" value={f.msme_type ?? ''} onChange={e => setF({ ...f, msme_type: e.target.value })}><option value="">Not MSME</option>{Object.entries(MSME).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label></div></div>
-    <div className="cd"><h2>What You Supply</h2><div className="fg">{d.categories.map((c: string) => <label key={c} className="fld chkl"><input type="checkbox" checked={f.categories.includes(c)} onChange={() => tog(c)} /> <span>{c}</span></label>)}
+    <div className="cd"><h2 data-sn="3">What You Supply</h2><div className="fg">{d.categories.map((c: string) => <label key={c} className="fld chkl"><input type="checkbox" checked={f.categories.includes(c)} onChange={() => tog(c)} /> <span>{c}</span></label>)}
       {fld('products', 'Main Products / Services', { wide: true })}{fld('turnover', 'Last Year Turnover ₹', { attrs: { inputMode: 'decimal' } })}{fld('years', 'Years in Business', { attrs: { inputMode: 'numeric' } })}
       {fld('capacity', 'Capacity')}{fld('certifications', 'Certifications (ISO, BIS...)')}{fld('client_refs', 'Main Clients (references)', { wide: true })}</div></div>
-    <div className="cd"><h2>Bank Account for Payments</h2><div className="fg">{(['holder', 'acno', 'ifsc', 'bank', 'branch'] as const).map(k => <label key={k} className="fld"><span>{{ holder: 'Account Holder', acno: 'Account Number', ifsc: 'IFSC', bank: 'Bank', branch: 'Branch' }[k]}</span>
+    <div className="cd"><h2 data-sn="4">Bank Account for Payments</h2><div className="fg">{(['holder', 'acno', 'ifsc', 'bank', 'branch'] as const).map(k => <label key={k} className="fld"><span>{{ holder: 'Account Holder', acno: 'Account Number', ifsc: 'IFSC', bank: 'Bank', branch: 'Branch' }[k]}</span>
       <input className="in" value={f.bank?.[k] ?? ''} onChange={e => setF({ ...f, bank: { ...f.bank, [k]: e.target.value } })} /></label>)}</div></div>
-    <div className="cd"><h2>Documents (PDF or photo, up to 2 MB each)</h2><div className="fg">{Object.entries(d.docs).map(([k, n]) => <label key={k} className="fld"><span>{n as string}</span><input className="in" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => setFiles({ ...files, [k]: e.target.files?.[0] ?? null })} /></label>)}
+    <div className="cd"><h2 data-sn="5">Documents (PDF or photo, up to 2 MB each)</h2><div className="fg">{Object.entries(d.docs).map(([k, n]) => <label key={k} className="fld"><span>{n as string}</span><input className="in" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => setFiles({ ...files, [k]: e.target.files?.[0] ?? null })} /></label>)}
       {['msme', 'iso'].filter(k => files[k]).map(k => <label key={'e' + k} className="fld"><span>{DOCS[k]} valid till</span><input className="in" type="date" value={exp[k] ?? ''} onChange={e => setExp({ ...exp, [k]: e.target.value })} /></label>)}</div>
       {d.sent?.length ? <p className="note">Already sent: {d.sent.map((x: any) => DOCS[x.kind] ?? x.kind).join(', ')}</p> : null}</div>
-    <div className="cd"><h2>Declarations</h2><p className="note wr">{d.coc}</p><div className="fg">
+    <div className="cd"><h2 data-sn="6">Declarations</h2><p className="note wr">{d.coc}</p><div className="fg">
       <label className="fld chkl wide"><input type="checkbox" checked={f.coc} onChange={e => setF({ ...f, coc: e.target.checked })} /> <span>I accept this code of conduct</span></label>
       <label className="fld chkl wide"><input type="checkbox" checked={f.related} onChange={e => setF({ ...f, related: e.target.checked })} /> <span>A partner, director or relative of ours works for {d.company} or is related to its owners</span></label>
       {f.related && fld('related_note', 'Who, and how related', { wide: true })}</div>
@@ -148,7 +148,7 @@ export function SupplierRegister({ token }: { token: string }) {
   const send1 = async (f: any, docs: any[]) => { setMsg(''); setBusy(true); try { setDone(await psend('POST', '/api/portal/supplier-reg/' + token, { ...f, docs })); } catch (e: any) { setMsg(e.message); } finally { setBusy(false); } };
   if (err) return <div className="pt-wrap"><div className="cd empty">{err}</div></div>;
   if (!d) return null;
-  if (done) return <div className="pt-wrap"><div className="pt-head"><div><span>Supplier registration</span><h1>{d.company}</h1></div></div><div className="cd"><h2>Application {done.number} Sent</h2>
+  if (done) return <div className="pt-wrap"><div className="pt-head"><div><span>Supplier registration</span><h1>{d.company}</h1></div></div><div className="cd"><h2 data-sn="7">Application {done.number} Sent</h2>
     <p className="note">Thank you. Keep this link to see where your application is, or to correct it if we send it back:</p><p className="mono"><a href={linkFor(done.status_path)}>{linkFor(done.status_path)}</a></p></div></div>;
   return <div className="pt-wrap">
     <div className="pt-head"><div><span>Supplier registration</span><h1>{d.company}</h1><p>Register as a supplier. Keep your GST certificate, PAN, cancelled cheque and Udyam certificate ready.</p></div></div>
@@ -165,7 +165,7 @@ export function SupplierApplication({ token }: { token: string }) {
   const text: Record<string, string> = { submitted: `Being checked: ${d.stage ?? ''}`, returned: 'Sent back to you for corrections', approved: 'Approved. You are now a supplier; your portal login comes by e-mail.', rejected: 'Not approved' };
   return <div className="pt-wrap">
     <div className="pt-head"><div><span>Supplier registration</span><h1>{d.company}</h1><p>Application {d.number}</p></div></div>
-    <div className="cd"><h2>Status</h2><p className="note"><Pill s={d.status} /> {text[d.status]}{d.reason ? `: ${d.reason}` : ''}</p>
+    <div className="cd"><h2 data-sn="7">Status</h2><p className="note"><Pill s={d.status} /> {text[d.status]}{d.reason ? `: ${d.reason}` : ''}</p>
       <div className="tw"><table className="rp"><tbody>{d.steps.map((s: any) => <tr key={s.name}><td>{s.done ? <span className="pill ok">Done</span> : <span className="pill mute">Waiting</span>}</td><td>{s.name}</td></tr>)}</tbody></table></div>
       {done && <p className="note">{done}</p>}</div>
     {d.status === 'returned' && d.form && <SupplierForm d={d} init={{ ...blank, ...d.form, turnover: d.form.turnover ?? '', years: d.form.years ?? '', bank: { ...blank.bank, ...(d.form.bank ?? {}) }, coc: false }} busy={busy} msg={msg} onSend={resend} label="Send Corrections" />}

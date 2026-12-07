@@ -36,7 +36,7 @@ export function Recurring({ toast, go }: Ctx) {
       <div className="tools"><button className="btn p" disabled={!due || busy} onClick={run}>Raise Due Now{due ? ` (${due})` : ''}</button></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>New Schedule</h2><div className="fg">
+        <div className="cd"><h2 data-sn="1">New Schedule</h2><div className="fg">
           <label className="fld"><span>Name <i>*</i></span><input className="in" maxLength={100} placeholder="e.g. Shop rent, AMC Patil" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
           <label className="fld"><span>Customer <i>*</i></span><input className="in" list="nm-ri-parties" value={f.party} onChange={e => setF({ ...f, party: e.target.value })} autoComplete="off" /></label>
           <label className="fld"><span>Every</span><select className="in" value={f.frequency} onChange={e => setF({ ...f, frequency: e.target.value })}>{Object.entries(FREQ).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
@@ -56,7 +56,7 @@ export function Recurring({ toast, go }: Ctx) {
           <div className="foot"><span className="note">GST, place of supply and due date are worked out on each invoice as usual.</span><span className="r"></span><button className="btn p" disabled={!ready} onClick={save}>Save Schedule</button></div></div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>Schedules</h2>{list?.length ? list.map(x => <div key={x.id} className="ri">
+        <div className="cd"><h2 data-sn="2">Schedules</h2>{list?.length ? list.map(x => <div key={x.id} className="ri">
           <div className="ri-h"><b>{x.name}</b><span className={'pill ' + (x.status === 'active' ? 'ok' : x.status === 'paused' ? 'warn' : 'info')}>{x.status === 'active' ? 'Active' : x.status === 'paused' ? 'Paused' : 'Ended'}</span></div>
           <small>{x.party} · {FREQ[x.frequency]} on day {x.day}{x.status === 'active' && x.next_date ? ` · next ${ddmmyyyy(x.next_date)}` : ''}{x.end_date ? ` · until ${ddmmyyyy(x.end_date)}` : ''}</small>
           <ul className="ri-runs">{(x.runs || []).slice(0, 4).map((r: any, k: number) => <li key={k}>{ddmmyyyy(r.for_date)} · {r.error ? <span className="neg-t">{r.error}</span> : <button className="lnk" onClick={() => openInvoicePrint(r.voucher_id, go)}>{r.number}</button>}{r.total ? ` · ₹${f2(r.total)}` : ''}</li>)}</ul>

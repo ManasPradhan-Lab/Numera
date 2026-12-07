@@ -51,11 +51,11 @@ export function Quality({ tab, go, toast }: Ctx) {
 
     {t === 'QC01' && <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>Waiting for Inspection</h2><div className="tw"><table className="rp"><thead><tr><th>Received</th><th>Item</th><th className="num">Qty</th><th className="num">Sample</th><th></th></tr></thead>
+        <div className="cd"><h2 data-sn="1">Waiting for Inspection</h2><div className="tw"><table className="rp"><thead><tr><th>Received</th><th>Item</th><th className="num">Qty</th><th className="num">Sample</th><th></th></tr></thead>
           <tbody>{pend?.length ? pend.map((r: any) => <tr key={r.source_id + r.item_id} className={sel?.source_id === r.source_id && sel?.item_id === r.item_id ? 'sel' : ''}><td><b>{r.source_no}</b><small>{ddmmyyyy(r.date)} · {r.stage === 'production' ? 'Production' : r.party || 'Receipt'}</small></td>
             <td>{r.item}</td><td className="num">{q3(r.qty)} {r.uqc}</td><td className="num">{q3(r.sample)}</td><td className="row-act"><button className="btn t" onClick={() => pick(r)}>Inspect</button></td></tr>)
             : <tr><td colSpan={5} className="empty">{pend ? 'Nothing waiting. Add an inspection plan for an item to start.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
-        {sel && <div className="cd"><h2>Inspect {sel.item} · {sel.source_no}</h2><div className="fg">
+        {sel && <div className="cd"><h2 data-sn="2">Inspect {sel.item} · {sel.source_no}</h2><div className="fg">
           <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
           <label className="fld"><span>Qty Inspected</span><input className="in num" inputMode="decimal" value={f.qty_inspected} onChange={e => setF({ ...f, qty_inspected: e.target.value })} /></label>
           {sel.parameters.map((p: any) => <label key={p.name} className="fld"><span>{p.name} <small>({lim(p)}{p.unit ? ' ' + p.unit : ''})</small></span>
@@ -66,7 +66,7 @@ export function Quality({ tab, go, toast }: Ctx) {
         </div>{err && <ul className="errs"><li>{err}</li></ul>}
           <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Back</button><button className="btn p" onClick={save}>Save Inspection</button></div></div>}
       </div>
-      <div className="col view"><div className="cd"><h2>Inspections</h2><div className="tw"><table className="rp"><thead><tr><th>Number</th><th>Item</th><th className="num">Rejected</th><th>Result</th><th></th></tr></thead>
+      <div className="col view"><div className="cd"><h2 data-sn="3">Inspections</h2><div className="tw"><table className="rp"><thead><tr><th>Number</th><th>Item</th><th className="num">Rejected</th><th>Result</th><th></th></tr></thead>
         <tbody>{done?.length ? done.map((x: any) => <tr key={x.id}><td><b>{x.number}</b><small>{ddmmyyyy(x.date)} · {x.source_no}{x.party ? ' · ' + x.party : ''}</small></td><td>{x.item}</td>
           <td className="num">{x.qty_rejected ? `${q3(x.qty_rejected)} ${x.uqc}` : ''}</td>
           <td>{x.status === 'cancelled' ? <span className="pill">Cancelled</span> : <span className={'pill ' + (x.outcome === 'accepted' ? (x.verdict === 'pass' ? 'ok' : 'warn') : 'bad')}>{x.outcome === 'accepted' ? (x.verdict === 'pass' ? 'Accepted' : 'Deviation') : x.outcome === 'part' ? 'Part rejected' : 'Rejected'}</span>}</td>
@@ -77,13 +77,13 @@ export function Quality({ tab, go, toast }: Ctx) {
     </div>}
 
     {t === 'QCP1' && <div className="ent">
-      <div className="col view"><div className="cd"><h2>Plans</h2><div className="tw"><table className="rp"><thead><tr><th>Item</th><th>When</th><th>Checks</th><th className="num">Sample</th><th></th></tr></thead>
+      <div className="col view"><div className="cd"><h2 data-sn="1">Plans</h2><div className="tw"><table className="rp"><thead><tr><th>Item</th><th>When</th><th>Checks</th><th className="num">Sample</th><th></th></tr></thead>
         <tbody>{plans?.length ? plans.map((x: any) => <tr key={x.id}><td><b>{x.item}</b></td><td>{[x.on_receipt && 'Receipt', x.on_production && 'Production'].filter(Boolean).join(', ')}</td>
           <td>{x.parameters.map((p: any) => `${p.name} (${lim(p)}${p.unit ? ' ' + p.unit : ''})`).join('; ')}</td><td className="num">{x.sample_pct ? x.sample_pct + '%' : 'All'}</td>
           <td className="row-act"><button className="btn t" onClick={() => { setErr(''); setPlan({ ...x, parameters: [...x.parameters, {}] }); }}>Edit</button><button className="btn t" onClick={() => delPlan(x)}>Remove</button></td></tr>)
           : <tr><td colSpan={5} className="empty">No plans yet.</td></tr>}</tbody></table></div>
         <div className="foot"><span className="r"></span><button className="btn p" onClick={() => { setErr(''); setPlan({ item_id: '', on_receipt: true, on_production: false, sample_pct: '', parameters: [{}, {}] }); }}>New Plan</button></div></div></div>
-      {plan && <div className="col view"><div className="cd"><h2>Inspection Plan</h2><div className="fg">
+      {plan && <div className="col view"><div className="cd"><h2 data-sn="2">Inspection Plan</h2><div className="fg">
         <label className="fld"><span>Item <i>*</i></span><select className="in" value={plan.item_id} disabled={!!plan.id} onChange={e => setPlan({ ...plan, item_id: e.target.value })}><option value="">Choose…</option>{goods.map((i: any) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
         <label className="fld"><span>Sample %</span><input className="in num" inputMode="decimal" placeholder="All" value={plan.sample_pct ?? ''} onChange={e => setPlan({ ...plan, sample_pct: e.target.value })} /></label>
         <label className="chkl fl"><input type="checkbox" checked={plan.on_receipt} onChange={e => setPlan({ ...plan, on_receipt: e.target.checked })} />Inspect on receipt</label>
@@ -102,7 +102,7 @@ export function Quality({ tab, go, toast }: Ctx) {
     {t === 'QCR1' && sum && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Waiting for inspection</span><b>{sum.pending}</b></div><div className="cd"><span>Waiting over 7 days</span><b>{sum.pending_old}</b></div>
         <div className="cd"><span>Lots inspected</span><b>{sum.items.reduce((a: number, x: any) => a + x.lots, 0)}</b></div></div>
-      {(['suppliers', 'items'] as const).map(k => <div className="cd" key={k}><h2>{k === 'suppliers' ? 'By Supplier' : 'By Item'}</h2><div className="tw"><table className="rp"><thead><tr><th>{k === 'suppliers' ? 'Supplier' : 'Item'}</th><th className="num">Lots</th><th className="num">Received</th><th className="num">Rejected</th><th className="num">Rejection %</th><th className="num">Failed Lots</th><th className="num">On Deviation</th></tr></thead>
+      {(['suppliers', 'items'] as const).map(k => <div className="cd" key={k}><h2 data-sn="1">{k === 'suppliers' ? 'By Supplier' : 'By Item'}</h2><div className="tw"><table className="rp"><thead><tr><th>{k === 'suppliers' ? 'Supplier' : 'Item'}</th><th className="num">Lots</th><th className="num">Received</th><th className="num">Rejected</th><th className="num">Rejection %</th><th className="num">Failed Lots</th><th className="num">On Deviation</th></tr></thead>
         <tbody>{sum[k].length ? sum[k].map((r: any) => <tr key={r.key}><td><b>{r.name}</b></td><td className="num">{r.lots}</td><td className="num">{q3(r.received)}</td><td className="num">{q3(r.rejected)}</td>
           <td className="num"><span className={'pill ' + (r.rate > 5 ? 'bad' : r.rate > 0 ? 'warn' : 'ok')}>{r.rate}%</span></td><td className="num">{r.failed}</td><td className="num">{r.deviations || ''}</td></tr>)
           : <tr><td colSpan={7} className="empty">No inspections in this period.</td></tr>}</tbody></table></div></div>)}

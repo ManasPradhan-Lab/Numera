@@ -51,7 +51,7 @@ export function Epay({ tab, go, toast }: Ctx) {
         <tbody>{bs.length ? bs.map(x => <tr key={x.id} className={'click' + (sel === x.id ? ' sel' : '')} onClick={() => setSel(x.id)}><td><b>{x.number}</b><small>{x.paid} paid{x.failed ? `, ${x.failed} failed` : ''}</small></td>
           <td>{ddmmyyyy(x.date)}</td><td>{x.bank}</td><td className="num">{x.items}</td><td className="num">{f2(x.total)}</td><td><span className={'pill ' + ST[x.status][1]}>{ST[x.status][0]}</span></td></tr>)
           : <tr><td colSpan={6} className="empty">No batches yet.</td></tr>}</tbody></table></div></div></div>
-      {b && <div className="col view"><div className="cd"><h2>{b.number} · {b.bank}<span className={'pill ' + ST[b.status][1]}>{ST[b.status][0]}</span></h2>
+      {b && <div className="col view"><div className="cd"><h2 data-sn="1">{b.number} · {b.bank}<span className={'pill ' + ST[b.status][1]}>{ST[b.status][0]}</span></h2>
         <div className="tw"><table className="rp"><thead><tr><th>Payment</th><th>Beneficiary</th><th className="num">₹</th><th>Status</th><th></th></tr></thead>
           <tbody>{b.items.map((i: any) => <tr key={i.id}><td>{i.voucher}<small>{i.mode.toUpperCase()}</small></td><td>{i.beneficiary}<small>{i.acno} · {i.ifsc}</small></td><td className="num">{f2(i.amount)}</td>
             <td><span className={'pill ' + ST[i.status][1]}>{ST[i.status][0]}</span>{i.utr && <small>UTR {i.utr}</small>}{i.reason && <small>{i.reason}</small>}</td>

@@ -32,13 +32,13 @@ export function PhysicalStock({ toast }: Ctx) {
       <div className="tools"><button className="btn" disabled={!sheet} onClick={() => csv(`count-sheet-${gname}-${h.date}.csv`, [['Item', 'Code', 'Group', 'Unit', 'Book Qty', 'Counted'], ...(sheet?.rows || []).map((r: any) => [r.name, r.code || '', r.group || '', r.uqc, r.book, ''])])}>Blank Count Sheet (Excel)</button></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>Count</h2><div className="fg">
+        <div className="cd"><h2 data-sn="1">Count</h2><div className="fg">
           <label className="fld"><span>Counted On <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
           <label className="fld"><span>Godown <i>*</i></span><select className="in" value={g} onChange={e => { setH({ ...h, godown: e.target.value }); setCounted({}); }}>{godowns?.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
           <label className="fld"><span>Find Item</span><input className="in" value={h.q} onChange={e => setH({ ...h, q: e.target.value })} placeholder="Name or code" /></label>
           <label className="fld"><span>Note</span><input className="in" maxLength={300} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} placeholder="Counted by…" /></label>
         </div></div>
-        <div className="cd"><h2>Items in {gname}</h2>
+        <div className="cd"><h2 data-sn="2">Items in {gname}</h2>
           <div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">Book Qty</th><th className="num">Counted</th><th className="num">Difference</th><th className="num">Value ₹</th><th>Reason</th></tr></thead>
             <tbody>{rows.map((r: any) => { const has = counted[r.item_id] !== undefined && counted[r.item_id] !== ''; const d = has ? diff(r) : 0;
               return <tr key={r.item_id}><td>{r.name}{r.group && <small>{r.group}</small>}</td><td className="num">{r.book} {r.uqc}</td>
@@ -51,11 +51,11 @@ export function PhysicalStock({ toast }: Ctx) {
             <button className="btn p" disabled={!entered.length} onClick={save}>Post Count</button></div></div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>Counts</h2><ul className="ls">{list?.length ? list.slice(0, 15).map(x => { const s = x.lines.filter((l: any) => l.diff < 0).reduce((a: number, l: any) => a - l.value, 0);
+        <div className="cd"><h2 data-sn="3">Counts</h2><ul className="ls">{list?.length ? list.slice(0, 15).map(x => { const s = x.lines.filter((l: any) => l.diff < 0).reduce((a: number, l: any) => a - l.value, 0);
           return <li key={x.id}><button onClick={() => x.status === 'posted' && setCancelling(x)} title={x.status === 'posted' ? 'Click to cancel' : x.cancel_reason}><span className="code">{x.number}</span>
             <span>{x.godown}<small>{ddmmyyyy(x.date)} · {x.lines.filter((l: any) => l.diff).length} differences{s ? ' · short ₹' + f2(s) : ''}{x.status === 'cancelled' ? ' · Cancelled' : ''}</small></span></button></li>; })
           : <li className="note">No counts yet.</li>}</ul></div>
-        {cancelling && <div className="cd"><h2>Cancel {cancelling.number}</h2><div className="fg one"><label className="fld"><span>Reason <i>*</i></span><input className="in" autoFocus value={why} onChange={e => setWhy(e.target.value)} /></label></div>
+        {cancelling && <div className="cd"><h2 data-sn="4">Cancel {cancelling.number}</h2><div className="fg one"><label className="fld"><span>Reason <i>*</i></span><input className="in" autoFocus value={why} onChange={e => setWhy(e.target.value)} /></label></div>
           <div className="foot"><span className="r"></span><button className="btn" onClick={() => setCancelling(null)}>Keep It</button><button className="btn p" disabled={!why.trim()} onClick={cancel}>Cancel Count</button></div></div>}
       </div>
     </div>
@@ -75,7 +75,7 @@ export function Reorder({ go }: Ctx) {
     <div className="path">Inventory › Stock › <b>Reorder</b></div>
     <div className="ph"><div><h1>Reorder</h1><p>Items at or below their reorder level (set on Items, IT01). What is already on open purchase orders is taken off; the suggestion is at least the item's reorder quantity.</p></div></div>
     {!rows ? <div className="cd empty">Loading…</div> : !rows.length ? <div className="cd empty">Nothing is below its reorder level.</div> : bySupplier.map(([sup, list]) =>
-      <div className="cd" key={sup}><h2>{sup || 'No usual supplier set'}</h2>
+      <div className="cd" key={sup}><h2 data-sn="1">{sup || 'No usual supplier set'}</h2>
         <div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">In Stock</th><th className="num">Reorder Level</th><th className="num">On Order</th><th className="num">Order Qty</th><th className="num">Last Rate ₹</th></tr></thead>
           <tbody>{list.map(r => <tr key={r.item_id}><td>{r.name}</td><td className={'num' + (r.stock < 0 ? ' neg' : '')}>{r.stock} {r.uqc}</td><td className="num">{r.level}</td><td className="num">{r.on_order || ''}</td>
             <td className="amt"><input className="in num" inputMode="decimal" value={qty(r)} onChange={e => setPick({ ...pick, [r.item_id]: e.target.value })} aria-label={`Order quantity ${r.name}`} style={{ width: 90 }} /></td><td className="num">{r.rate ? f2(r.rate) : ''}</td></tr>)}</tbody></table></div>

@@ -751,6 +751,11 @@
  },
  {
   "date": "2026-12-07",
+  "stage": "S4",
+  "text": "Phone app feels native (EDN-02 part 2): splash, sliding screens, pull to refresh, swipe between tabs, tab icons; entries made without signal kept on the phone and sent by themselves later (never saved twice: x-numera-key); last figures shown offline with their time; push notifications with the server's own free VAPID keys (leave, claims, entries to approve, decisions, payslips); install button and home-screen shortcuts. 4 new tests."
+ },
+ {
+  "date": "2026-12-07",
   "stage": "P4",
   "text": "Vendor management started: benchmark of 61 features against SAP Ariba, Coupa, Zycus, Procol, Kissflow, Zoho and Tally; new top-level Vendors menu; supplier registration and onboarding (VMS-01) with open and invite links, GSTIN/PAN/Udyam/bank checks, duplicates, code of conduct, step approvals by different people and approval into ledger, documents and portal login."
  }

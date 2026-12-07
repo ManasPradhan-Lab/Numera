@@ -21,11 +21,11 @@ export function SupplierPortal({ token }: { token: string }) {
     try { const r = await post(url, { ...body, file: await asData(file), name: file.name }); setThanks(r.message); done(); load(); } catch (e: any) { setMsg(e.message); } finally { setBusy(false); } };
   if (err) return <div className="pt-wrap"><div className="cd empty">{err}</div></div>;
   if (!d) return null;
-  return <div className="pt-wrap">
+  return <div className="pt-wrap" style={{ '--sn': '"SPT1"' } as React.CSSProperties}>
     <div className="pt-head"><div><span>Supplier account</span><h1>{d.supplier}</h1><p>with {d.company}{d.gstin ? ' · GSTIN ' + d.gstin : ''}</p></div>
       <div className="pt-due"><span>{d.company} owes you</span><b>₹{f2(Math.max(0, d.owed))}</b><button className="btn p" onClick={() => { setThanks(''); setMsg(''); setDoc(null); setBill({ bill_no: '', bill_date: new Date().toLocaleDateString('en-CA'), amount: '', po_id: '', note: '', file: null }); }}>Send an Invoice</button></div></div>
     {thanks && <div className="cd note ok">{thanks}</div>}
-    {bill && <div className="cd"><h2>Send an Invoice</h2><div className="fg">
+    {bill && <div className="cd"><h2 data-sn="1">Send an Invoice</h2><div className="fg">
       <label className="fld"><span>Your Invoice No</span><input className="in" value={bill.bill_no} maxLength={16} onChange={e => setBill({ ...bill, bill_no: e.target.value })} /></label>
       <label className="fld"><span>Invoice Date</span><input className="in" type="date" value={bill.bill_date} onChange={e => setBill({ ...bill, bill_date: e.target.value })} /></label>
       <label className="fld"><span>Invoice Total ₹</span><input className="in num" inputMode="decimal" value={bill.amount} onChange={e => setBill({ ...bill, amount: e.target.value })} /></label>
@@ -34,21 +34,21 @@ export function SupplierPortal({ token }: { token: string }) {
       <label className="fld"><span>Note</span><input className="in" value={bill.note} onChange={e => setBill({ ...bill, note: e.target.value })} /></label></div>
       {msg && <ul className="errs"><li>{msg}</li></ul>}
       <div className="foot"><span className="r"></span><button className="btn" onClick={() => setBill(null)}>Back</button><button className="btn p" disabled={busy} onClick={() => sendIt(`/api/portal/s/${token}/bill`, { ...bill, file: undefined }, bill.file, () => setBill(null))}>{busy ? 'Sending…' : 'Send Invoice'}</button></div></div>}
-    {d.uploads.length > 0 && <div className="cd"><h2>Invoices You Sent</h2><div className="tw"><table className="rp"><thead><tr><th>Invoice</th><th>Date</th><th className="num">₹</th><th>Sent</th><th>Status</th></tr></thead><tbody>
+    {d.uploads.length > 0 && <div className="cd"><h2 data-sn="2">Invoices You Sent</h2><div className="tw"><table className="rp"><thead><tr><th>Invoice</th><th>Date</th><th className="num">₹</th><th>Sent</th><th>Status</th></tr></thead><tbody>
       {d.uploads.map((u: any) => <tr key={u.id}><td><b>{u.bill_no}</b></td><td>{ddmmyyyy(u.bill_date)}</td><td className="num">{f2(u.amount)}</td><td>{ddmmyyyy(u.sent_on)}</td>
         <td><span className={'pill ' + UP[u.status][1]}>{UP[u.status][0]}</span>{u.reason && <small>{u.reason}{u.status === 'rejected' ? '. Please send a corrected copy with the same number.' : ''}</small>}</td></tr>)}</tbody></table></div></div>}
-    <div className="cd"><h2>Bills Not Yet Paid</h2><div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Date</th><th>Due</th><th className="num">₹</th></tr></thead><tbody>
+    <div className="cd"><h2 data-sn="3">Bills Not Yet Paid</h2><div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Date</th><th>Due</th><th className="num">₹</th></tr></thead><tbody>
       {d.due.length ? d.due.map((b: any) => <tr key={b.bill}><td><b>{b.bill}</b></td><td>{b.date ? ddmmyyyy(b.date) : ''}</td><td>{b.due_date ? ddmmyyyy(b.due_date) : ''}</td><td className="num">{f2(b.amount)}</td></tr>)
         : <tr><td colSpan={4} className="empty">{d.owed > 0 ? 'Bill-wise details are not kept for this account; see the balance above.' : 'Nothing pending.'}</td></tr>}
       {d.on_account > 0 && <tr><td colSpan={3}>Less: paid on account, not yet set against a bill</td><td className="num">({f2(d.on_account)})</td></tr>}</tbody></table></div></div>
-    <div className="cd"><h2>Purchase Orders</h2><div className="tw"><table className="rp"><thead><tr><th>Order</th><th>Date</th><th>Deliver by</th><th>Items</th><th className="num">Total ₹</th><th>Status</th></tr></thead><tbody>
+    <div className="cd"><h2 data-sn="4">Purchase Orders</h2><div className="tw"><table className="rp"><thead><tr><th>Order</th><th>Date</th><th>Deliver by</th><th>Items</th><th className="num">Total ₹</th><th>Status</th></tr></thead><tbody>
       {d.orders.length ? d.orders.map((o: any) => <tr key={o.id}><td><b>{o.number}</b></td><td>{ddmmyyyy(o.date)}</td><td>{o.due_date ? ddmmyyyy(o.due_date) : ''}</td><td>{o.lines.map((l: any) => `${l.item} × ${l.qty} ${l.unit}`).join(', ')}</td><td className="num">{f2(o.total)}</td><td>{o.status === 'open' ? 'Open' : 'Closed'}</td></tr>)
         : <tr><td colSpan={6} className="empty">No orders in the last year.</td></tr>}</tbody></table></div></div>
-    <div className="cd"><h2>Bills Booked by {d.company}</h2><div className="tw"><table className="rp"><thead><tr><th>Your bill</th><th>Bill date</th><th>Booked on</th><th className="num">₹</th></tr></thead><tbody>
+    <div className="cd"><h2 data-sn="5">Bills Booked by {d.company}</h2><div className="tw"><table className="rp"><thead><tr><th>Your bill</th><th>Bill date</th><th>Booked on</th><th className="num">₹</th></tr></thead><tbody>
       {d.bills.length ? d.bills.map((b: any, i: number) => <tr key={i}><td><b>{b.bill_no || b.number}</b></td><td>{ddmmyyyy(b.bill_date)}</td><td>{ddmmyyyy(b.booked_on)}</td><td className="num">{f2(b.total)}</td></tr>) : <tr><td colSpan={4} className="empty">None yet.</td></tr>}</tbody></table></div></div>
-    <div className="cd"><h2>Payments Made to You</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Reference</th><th className="num">₹</th></tr></thead><tbody>
+    <div className="cd"><h2 data-sn="6">Payments Made to You</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Reference</th><th className="num">₹</th></tr></thead><tbody>
       {d.payments.length ? d.payments.map((p: any, i: number) => <tr key={i}><td>{ddmmyyyy(p.date)}</td><td>{p.number}{p.narration ? <small>{p.narration}</small> : null}</td><td className="num">{f2(p.amount)}</td></tr>) : <tr><td colSpan={3} className="empty">None in the last year.</td></tr>}</tbody></table></div></div>
-    <div className="cd"><h2>Your Documents</h2><p className="note cd-pad">{d.company} needs: {d.onboarding.needed.map((n: any) => `${n.name}${n.sent ? ' (sent)' : ''}`).join(', ')}.</p>
+    <div className="cd"><h2 data-sn="7">Your Documents</h2><p className="note cd-pad">{d.company} needs: {d.onboarding.needed.map((n: any) => `${n.name}${n.sent ? ' (sent)' : ''}`).join(', ')}.</p>
       <div className="tw"><table className="rp"><tbody>{d.onboarding.docs.map((x: any, i: number) => <tr key={i}><td>{x.name}</td><td>{x.file_name}</td><td>{ddmmyyyy(x.uploaded_on)}</td><td>{x.verified ? <span className="pill ok">Checked</span> : <span className="pill info">Received</span>}</td></tr>)}</tbody></table></div>
       {doc ? <><div className="fg"><label className="fld"><span>Document</span><select className="in" value={doc.kind} onChange={e => setDoc({ ...doc, kind: e.target.value })}>{Object.entries(d.doc_kinds).map(([k, n]: any) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>Valid Until (if any)</span><input className="in" type="date" value={doc.expires_on} onChange={e => setDoc({ ...doc, expires_on: e.target.value })} /></label>
@@ -92,7 +92,7 @@ function VendorCard({ id, close, toast, changed }: { id: string; close: () => vo
   const makeLink = () => go(async () => { const r = await send('POST', '/api/portal/links', { ledger_id: id, days: 180 }); setLink(`${location.origin}/#/supplier/${r.token}`); }, 'Link made: copy it and send it to the vendor');
   if (!v || !f) return <div className="col side"><div className="cd empty">Loading…</div></div>;
   const P = v.performance;
-  return <div className="col side"><div className="cd"><h2>{v.name}</h2>
+  return <div className="col side"><div className="cd"><h2 data-sn="1">{v.name}</h2>
     <dl className="kv"><dt>GSTIN</dt><dd>{v.gstin || 'Unregistered'}</dd><dt>PAN</dt><dd>{v.pan || '—'}</dd>{v.msme_type && <><dt>MSME</dt><dd>{v.msme_type} {v.udyam_no}</dd></>}
       <dt>Bills, last 12 months</dt><dd>{P.bills} · ₹{f2(P.purchases)}</dd><dt>Returns</dt><dd>₹{f2(P.returns)} ({P.return_pct}%)</dd>
       <dt>Deliveries late</dt><dd>{P.deliveries ? `${P.late} of ${P.deliveries} orders` : 'No receipts against orders with a delivery date'}</dd>
@@ -106,14 +106,14 @@ function VendorCard({ id, close, toast, changed }: { id: string; close: () => vo
       <label className="fld"><span>Notes</span><input className="in" value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} /></label></div>
     {msg && <ul className="errs"><li>{msg}</li></ul>}
     <div className="foot"><button className="btn" onClick={close}>Close</button><span className="r"></span><button className="btn p" onClick={() => go(() => send('PUT', '/api/vendors/' + id, f), 'Vendor saved')}>Save</button></div></div>
-    <div className="cd"><h2>Documents</h2>{!v.docs.length && <p className="note cd-pad">No documents yet. Needed: {v.needed.map((k: string) => v.doc_kinds[k]).join(', ')}.</p>}<div className="tw"><table className="rp"><tbody>{v.docs.map((d: any) => <tr key={d.id}><td>{v.doc_kinds[d.kind]}<small>{d.file_name} · {d.source === 'vendor' ? 'sent by vendor' : 'added here'} {ddmmyyyy(d.uploaded_on)}{d.expires_on ? ' · valid until ' + ddmmyyyy(d.expires_on) : ''}</small></td>
+    <div className="cd"><h2 data-sn="2">Documents</h2>{!v.docs.length && <p className="note cd-pad">No documents yet. Needed: {v.needed.map((k: string) => v.doc_kinds[k]).join(', ')}.</p>}<div className="tw"><table className="rp"><tbody>{v.docs.map((d: any) => <tr key={d.id}><td>{v.doc_kinds[d.kind]}<small>{d.file_name} · {d.source === 'vendor' ? 'sent by vendor' : 'added here'} {ddmmyyyy(d.uploaded_on)}{d.expires_on ? ' · valid until ' + ddmmyyyy(d.expires_on) : ''}</small></td>
       <td className="row-act"><a className="btn t" href={`/api/vendors/docs/${d.id}/file`} target="_blank" rel="noreferrer">View</a>{d.verified ? <span className="pill ok">Checked</span> : <button className="btn t" onClick={() => go(() => send('POST', `/api/vendors/docs/${d.id}/verify`, {}), 'Marked as checked')}>Mark Checked</button>}
         <button className="btn t" onClick={() => go(() => send('POST', `/api/vendors/docs/${d.id}/delete`, {}), 'Document removed')}>Remove</button></td></tr>)}</tbody></table></div>
       <div className="fg one"><label className="fld"><span>Add Document</span><select className="in" value={up.kind} onChange={e => setUp({ ...up, kind: e.target.value })}>{Object.entries(v.doc_kinds).map(([k, n]: any) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>Valid Until</span><input className="in" type="date" value={up.expires_on} onChange={e => setUp({ ...up, expires_on: e.target.value })} /></label>
         <label className="fld"><span>File</span><input className="in" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => setUp({ ...up, file: e.target.files?.[0] || null })} /></label></div>
       <div className="foot"><span className="r"></span><button className="btn" onClick={upload}>Upload</button></div></div>
-    <div className="cd"><h2>Vendor's Own Page</h2><p className="note cd-pad">A private link (180 days) where this vendor sees your orders, the bills you booked, payments and dues, and sends invoices and documents. A new link replaces the old one.</p>
+    <div className="cd"><h2 data-sn="3">Vendor's Own Page</h2><p className="note cd-pad">A private link (180 days) where this vendor sees your orders, the bills you booked, payments and dues, and sends invoices and documents. A new link replaces the old one.</p>
       {link && <div className="fg one"><label className="fld"><span>Copy and send</span><input className="in code" readOnly value={link} onFocus={e => e.target.select()} /></label></div>}
       <div className="foot"><span className="r"></span><button className="btn" onClick={makeLink}>Make Link</button></div></div>
   </div>;
@@ -131,7 +131,7 @@ function VendorBills({ toast, go }: Ctx) {
     <div className="ph"><div><h1>Bills from Vendors</h1><p>Invoices your suppliers sent through their own page. Open the file, have it read into a draft purchase bill (checked and posted in Scan Purchase Bills), or book it yourself in Purchase Bill with the supplier's bill number and mark it booked. Return a wrong invoice with the reason; the supplier sees it and can send a corrected copy.</p></div>
       <div className="tools rp-bar"><select className="in" aria-label="Status" value={st} onChange={e => setSt(e.target.value)}><option value="new">To check</option><option value="booked">Booked</option><option value="rejected">Returned</option><option value="">All</option></select></div></div>
     {msg && <ul className="errs"><li>{msg}</li></ul>}
-    {rej && <div className="cd"><h2>Return the Invoice</h2><div className="fg one"><label className="fld"><span>Reason (the vendor sees this)</span><input className="in" value={rej.reason} onChange={e => setRej({ ...rej, reason: e.target.value })} placeholder="GSTIN wrong, rate differs from the PO…" /></label></div>
+    {rej && <div className="cd"><h2 data-sn="4">Return the Invoice</h2><div className="fg one"><label className="fld"><span>Reason (the vendor sees this)</span><input className="in" value={rej.reason} onChange={e => setRej({ ...rej, reason: e.target.value })} placeholder="GSTIN wrong, rate differs from the PO…" /></label></div>
       <div className="foot"><button className="btn" onClick={() => setRej(null)}>Close</button><span className="r"></span><button className="btn p" onClick={async () => { await act(rej.id, 'reject', { reason: rej.reason }, 'Invoice returned to the vendor'); setRej(null); }}>Return</button></div></div>}
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Vendor</th><th>Their invoice</th><th>Date</th><th className="num">₹</th><th>Against PO</th><th>Sent</th><th>Status</th><th></th></tr></thead><tbody>
       {data?.length ? data.map((u: any) => <tr key={u.id}><td><b>{u.vendor}</b>{u.note && <small>{u.note}</small>}</td><td className="code">{u.bill_no}</td><td>{ddmmyyyy(u.bill_date)}</td><td className="num">{f2(u.amount)}</td><td>{u.po_number || ''}</td><td>{u.sent_at}</td>

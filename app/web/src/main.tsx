@@ -4,6 +4,7 @@ import './styles/app.css';
 import './styles/screens.css';
 import './styles/mobile.css';
 import { MobileApp } from './screens/mobile';
+import { offlineMe } from './lib/phone';
 import { AuditTrail, ChangePassword } from './screens/audittrail';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -110,6 +111,7 @@ import { DigitalSignature } from './screens/dsc';
 import { AiTools } from './screens/ai';
 import { DesktopScreens } from './screens/desktop';
 import { ImportData } from './screens/imports';
+import { Migrate } from './screens/migrate';
 import { Backups } from './screens/backups';
 import { ExportData } from './screens/exports';
 import { Einvoice } from './screens/einvoice';
@@ -123,6 +125,8 @@ import { BankReco, ImportStatement, Cheques, PostDated, ChequePrint } from './sc
 import { Ageing } from './screens/ageing';
 import { Exceptions } from './screens/exceptions';
 import { NumberSeries, Branches, CompanyProfile } from './screens/setup';
+import { MailScreens } from './screens/mail';
+import { PrintTemplates } from './screens/printtemplates';
 import { snapshot, startLive } from './lib/api';
 
 const screens: Record<string, (c: Ctx) => React.ReactNode> = {
@@ -140,7 +144,10 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   benchmarks: c => <Benchmarks {...c} />,
   audittrail: c => <AuditTrail {...c} />,
   changepassword: c => <ChangePassword {...c} />,
+  migrate: c => <Migrate {...c} />,
   careview: c => <CaReview {...c} />,
+  mail: c => <MailScreens {...c} />,
+  printtemplates: c => <PrintTemplates {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 
@@ -156,7 +163,7 @@ function App() {
   const [route, setRoute] = useState(parse);
   // The published copy has no server: it shows embedded data without sign-in.
   const [me, setMe] = useState<Me | undefined>(snapshot() ? null : undefined);
-  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe(false as any));
+  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe((offlineMe() || false) as any));   // EDN-03: no signal = open the phone app as the last person
   const [expired, setExpired] = useState(false);
   useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check();
     const out = () => { setExpired(true); setMe(false as any); }; addEventListener('nm-signed-out', out);

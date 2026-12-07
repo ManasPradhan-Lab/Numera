@@ -30,14 +30,14 @@ export function CostCentres({ toast, go }: Ctx) {
       <div className="tools"><button className="btn" onClick={() => go('CR01')}>Cost Centre Report</button><button className="btn" onClick={() => go('JB01')}>Job Costing</button>
         {tab === 'centres' ? <button className="btn p" onClick={() => { setErr(''); setEdit({ ...blank, category_id: cats?.[0]?.id || '' }); }}><Icon k="plus" />New Cost Centre</button>
           : <button className="btn p" onClick={() => { setErr(''); setCat({ name: '', for_revenue: true, for_other: false }); }}><Icon k="plus" />New Category</button>}</div></div>
-    <div className="cd"><div className="tabs"><button className={tab === 'centres' ? 'on' : ''} onClick={() => setTab('centres')}>Cost Centres and Jobs</button><button className={tab === 'cats' ? 'on' : ''} onClick={() => setTab('cats')}>Categories</button></div></div>
+    <div className="cd"><div className="tabs"><button data-sn="T1" className={tab === 'centres' ? 'on' : ''} onClick={() => setTab('centres')}>Cost Centres and Jobs</button><button data-sn="T2" className={tab === 'cats' ? 'on' : ''} onClick={() => setTab('cats')}>Categories</button></div></div>
     {tab === 'centres' ? <div className={edit ? 'split' : ''}>
       <div className="cd"><div className="tw"><table><thead><tr><th>Cost centre</th><th>Category</th><th>Under</th><th>Job</th><th></th></tr></thead>
         <tbody>{data?.length ? data.map(c => <tr key={c.id} className="click" onClick={() => open(c)}><td><b>{c.name}</b></td><td>{c.category}</td><td>{c.parent || 'Primary'}</td>
           <td>{c.is_job ? <span className={'pill ' + (c.job_status === 'open' ? 'info' : 'ok')}>{c.job_status === 'open' ? 'Open job' : 'Closed job'}</span> : ''}</td>
           <td className="num"><button className="btn t" onClick={e => { e.stopPropagation(); del(c.id); }}>Delete</button></td></tr>)
           : <tr><td colSpan={5} className="empty">No cost centres yet.</td></tr>}</tbody></table></div></div>
-      {edit && <div className="cd"><h2>{edit.id ? edit.name : 'New cost centre'}</h2>{err && <p className="msg bad">{err}</p>}
+      {edit && <div className="cd"><h2 data-sn="1">{edit.id ? edit.name : 'New cost centre'}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="frm"><Field label="Name" wide><input autoFocus value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} /></Field>
           <Field label="Category">{cats?.length ? <select value={edit.category_id} onChange={e => setEdit({ ...edit, category_id: e.target.value })}>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
             : <input value={edit.category || ''} placeholder="Primary Cost Category" onChange={e => setEdit({ ...edit, category: e.target.value })} />}</Field>
@@ -56,7 +56,7 @@ export function CostCentres({ toast, go }: Ctx) {
         <tbody>{cats?.length ? cats.map(c => <tr key={c.id} className="click" onClick={() => { setErr(''); setCat(c); }}><td><b>{c.name}</b></td><td>{c.for_revenue ? 'Yes' : 'No'}</td><td>{c.for_other ? 'Yes' : 'No'}</td><td className="num">{c.centres}</td>
           <td className="num"><button className="btn t" onClick={e => { e.stopPropagation(); delCat(c.id); }}>Delete</button></td></tr>)
           : <tr><td colSpan={5} className="empty">No categories yet. The first cost centre makes "Primary Cost Category".</td></tr>}</tbody></table></div></div>
-      {cat && <div className="cd"><h2>{cat.id ? cat.name : 'New category'}</h2>{err && <p className="msg bad">{err}</p>}
+      {cat && <div className="cd"><h2 data-sn="2">{cat.id ? cat.name : 'New category'}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="frm"><Field label="Name" wide><input autoFocus value={cat.name} onChange={e => setCat({ ...cat, name: e.target.value })} /></Field>
           <Field label="Allocate" wide><span className="row"><label className="chkl"><input type="checkbox" checked={cat.for_revenue} onChange={e => setCat({ ...cat, for_revenue: e.target.checked })} />Income and expense lines</label>
             <label className="chkl"><input type="checkbox" checked={cat.for_other} onChange={e => setCat({ ...cat, for_other: e.target.checked })} />Asset and liability lines (e.g. work in progress, advances)</label></span></Field></div>

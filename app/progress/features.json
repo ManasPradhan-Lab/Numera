@@ -889,15 +889,27 @@
    "desc": "Send invoices and statements on WhatsApp and email",
    "phase": 1,
    "evidence": {
+    "db": [
+     "mail_setting",
+     "mail_log",
+     "party_reminder"
+    ],
     "api": [
-     "GET /api/invoices/:id"
+     "PUT /api/mail/settings",
+     "POST /api/mail/test",
+     "POST /api/mail/invoice/:id",
+     "POST /api/mail/reminder/:ledger",
+     "POST /api/mail/share",
+     "GET /api/mail/log",
+     "POST /api/mail/log/:id/retry"
     ],
     "screen": [
-     "invoice"
+     "mail",
+     "invoice",
+     "reminders"
     ],
-    "db": [
-     "ledger",
-     "voucher"
+    "tests": [
+     "mail"
     ]
    }
   },
@@ -908,15 +920,24 @@
    "desc": "Design print layouts, logo, signatory, amount in words",
    "phase": 1,
    "evidence": {
+    "db": [
+     "print_template",
+     "print_template_party"
+    ],
     "api": [
-     "GET /api/invoices/:id"
+     "GET /api/print-templates",
+     "POST /api/print-templates",
+     "PUT /api/print-templates/:id",
+     "PUT /api/print-templates/:id/:which",
+     "GET /api/print-templates/for/:voucher",
+     "POST /api/invoices/:id/pdf"
     ],
     "screen": [
+     "printtemplates",
      "invoice"
     ],
-    "db": [
-     "ledger",
-     "voucher"
+    "tests": [
+     "mail"
     ]
    }
   },
@@ -3546,7 +3567,9 @@
      "gate_entry",
      "leave_request",
      "payslip",
-     "role"
+     "role",
+     "push_subscription",
+     "client_request"
     ],
     "api": [
      "GET /api/me/home",
@@ -3554,13 +3577,18 @@
      "GET /api/me/payslips",
      "GET /api/me/payslips/:id",
      "GET /api/me/leaves",
-     "GET /api/me/expense-heads"
+     "GET /api/me/expense-heads",
+     "GET /api/push/key",
+     "POST /api/push/subscribe",
+     "POST /api/push/unsubscribe",
+     "POST /api/push/test"
     ],
     "screen": [
      "mobile"
     ],
     "tests": [
-     "me:"
+     "me:",
+     "phone."
     ]
    }
   },
@@ -5406,6 +5434,31 @@
     ],
     "tests": [
      "vpt"
+    ]
+   }
+  },
+  {
+   "id": "PLT-31",
+   "module": "Platform services",
+   "name": "Move from Tally or Busy in one step",
+   "desc": "Masters, opening balances and old vouchers from Tally XML or Busy Excel in one preview and one run; no duplicates on re-run; undo",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "import_voucher_map",
+     "import_run"
+    ],
+    "api": [
+     "POST /api/migrate/preview",
+     "POST /api/migrate/run",
+     "GET /api/migrate/runs",
+     "POST /api/migrate/runs/:id/undo"
+    ],
+    "screen": [
+     "migrate"
+    ],
+    "tests": [
+     "migrate."
     ]
    }
   },

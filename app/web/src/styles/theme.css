@@ -75,6 +75,12 @@
   --shadow-pop:0 12px 28px var(--shadow-pop-c);
   --shadow-side:6px 0 24px var(--shadow-pop-c);
 
+  /* ---- Invoice print templates (SAL-11): colour presets. The PDF draws the same values (shared/printlayout.ts PDF_RGB). ---- */
+  --pt-ink:#0B1220; --pt-blue:#1F63E0; --pt-green:#15803D; --pt-maroon:#801B24; --pt-teal:#0D766E; --pt-grey:#5A6578;
+  --font-serif:Georgia,"Times New Roman",serif;
+  --pt-logo-h:56px; --pt-sign-h:44px; --pt-a5:148mm; --pt-letter:216mm; --pt-scale-sm:.92; --pt-scale-lg:1.07;
+  --pt-swatch:18px;
+
   color-scheme:light;
 }
 

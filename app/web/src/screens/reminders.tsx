@@ -14,6 +14,11 @@ export function Reminders({ toast }: Ctx) {
   const { data: L } = useLoad<any>(sel ? `/api/reminders/${sel}/letter?to=${to}${level ? '&level=' + level : ''}` : null);
   const { data: log, reload: reLog } = useLoad<any[]>(sel ? `/api/reminders/${sel}/log` : null);
   const [f, setF] = useState({ channel: 'email', next_on: addDays(today(), 7), note: '' });
+  // SAL-10: send by email from Numera when the mail server is set up (ML01); the send is logged as a reminder.
+  const { data: mailCfg } = useLoad<any>('/api/mail/settings'); const [busy, setBusy] = useState(false);
+  const emailNow = () => { setBusy(true); send('POST', `/api/mail/reminder/${sel}`, { level: L.level, next_on: f.next_on })
+    .then(() => { toast(`${L.levelName} emailed to ${L.customer.email}`); reload(); reLog(); }).catch(e => toast(e.message)).finally(() => setBusy(false)); };
+  const logWa = () => { send('POST', '/api/mail/share', { kind: 'reminder', ledger_id: sel, level: L.level, to: L.customer.phone, subject: L.subject }).catch(() => {}); };
   useEffect(() => { if (data?.rows.length && !data.rows.some((r: any) => r.id === sel)) setSel(data.rows[0].id); }, [data]);
   useEffect(() => setLevel(0), [sel]);
   const copy = () => L && navigator.clipboard.writeText(L.text).then(() => toast('Reminder text copied'));
@@ -33,14 +38,15 @@ export function Reminders({ toast }: Ctx) {
         <td>{r.last ? <>{ddmmyyyy(r.last.reminded_on)}<small>{CH.find(c => c[0] === r.last.channel)?.[1]} · level {r.last.level}</small></> : <span className="muted">None yet</span>}</td>
         <td>{r.followUpDue ? <span className="pill warn">Due · level {r.level}</span> : <span className="pill ok">{ddmmyyyy(r.last?.next_on)}</span>}</td></tr>)}
       {data && !data.rows.length && <tr><td colSpan={6} className="empty">No customer has an overdue bill on {ddmmyyyy(to)}.</td></tr>}</tbody></table></div></div>
-    {L && <div className="cd"><h2>{L.levelName} to {L.customer.name}
+    {L && <div className="cd"><h2 data-sn="1">{L.levelName} to {L.customer.name}
         <span className="tools"><select className="in" value={level || L.level} onChange={e => setLevel(+e.target.value)} aria-label="Reminder level"><option value={1}>Friendly reminder</option><option value={2}>Second reminder</option><option value={3}>Final reminder</option></select></span></h2>
       <div className="pad">
         <p><b>Subject:</b> {L.subject}</p>
         <pre className="letter">{L.text}</pre>
         <div className="rp-bar no-print"><button className="btn" onClick={copy}>Copy Text</button>
+          {mailCfg?.set && L.customer.email && <button className="btn" disabled={busy} onClick={emailNow} title="Sends from Numera through the mail server (ML01) and logs it">{busy ? 'Sending…' : 'Send Email Now'}</button>}
           <a className="btn" href={mail}>Open in Email{L.customer.email ? '' : ' (no address saved)'}</a>
-          {wa ? <a className="btn" href={wa} target="_blank" rel="noreferrer">Open in WhatsApp</a> : <span className="muted">No phone saved for WhatsApp</span>}
+          {wa ? <a className="btn" href={wa} target="_blank" rel="noreferrer" onClick={logWa}>Open in WhatsApp</a> : <span className="muted">No phone saved for WhatsApp</span>}
           <button className="btn" onClick={() => window.print()}>Print Letter</button></div>
         <div className="tools rp-bar no-print" style={{ marginTop: 12, alignItems: 'flex-end' }}>
           <label className="rp-d"><span>Sent by</span><select className="in" value={f.channel} onChange={e => setF({ ...f, channel: e.target.value })}>{CH.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

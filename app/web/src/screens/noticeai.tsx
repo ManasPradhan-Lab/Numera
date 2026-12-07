@@ -43,14 +43,14 @@ export function NoticeAssistant({ toast }: Ctx) {
       <div className="tools"><label className="btn">{busy === 'read' ? 'Reading…' : 'Read a Notice Copy'}<input type="file" hidden accept="image/*,application/pdf" disabled={!!busy} onChange={e => { read(e.target.files?.[0]); e.target.value = ''; }} /></label></div></div>
     {msg && <ul className="errs"><li>{msg}</li></ul>}
     <div className="cd-stack"><div className="split nt-split na-split">
-      <div className="cd"><h2>Open Notices</h2>
+      <div className="cd"><h2 data-sn="1">Open Notices</h2>
         {live.length ? <div className="tw"><table className="rp"><thead><tr><th>Notice</th><th>About</th><th>Where It Stands</th></tr></thead>
           <tbody>{live.map((n: any) => <tr key={n.id} className={'click' + (n.id === selId ? ' on' : '')} onClick={() => { setSelId(n.id); setPaper(null); setNotes(''); }}>
             <td className="code">{n.form}<small>{n.ref_no}</small></td><td className="wr">{n.subject}</td><td><span className={'pill ' + (n.overdue ? 'bad' : n.urgent ? 'warn' : 'ok')}>{n.state}</span></td></tr>)}</tbody></table></div>
           : <p className="note cd-pad">No open notices. Read a copy of a new one, or log it on GST Notices (NT01).</p>}
       </div>
 
-      {paper ? <div className="cd"><h2>Read From the Notice <span className={'pill ' + (paper.read.legible === 'clear' ? 'ok' : 'warn')}>{paper.read.legible === 'clear' ? 'Clear copy' : 'Check the figures'}</span></h2>
+      {paper ? <div className="cd"><h2 data-sn="2">Read From the Notice <span className={'pill ' + (paper.read.legible === 'clear' ? 'ok' : 'warn')}>{paper.read.legible === 'clear' ? 'Clear copy' : 'Check the figures'}</span></h2>
         <div className="fg">
           <label className="fld"><span>Form</span><input className="in code" value={f.form} onChange={set('form')} /></label>
           <label className="fld"><span>Reference No.</span><input className="in code" value={f.ref_no} onChange={set('ref_no')} /></label>
@@ -68,13 +68,13 @@ export function NoticeAssistant({ toast }: Ctx) {
         <div className="foot"><a className="btn" href={`/api/gst/notice-ai/papers/${paper.id}/file`} target="_blank" rel="noreferrer">View Copy</a><span className="r"></span><button className="btn" onClick={() => setPaper(null)}>Close</button><button className="btn p" onClick={log}>Log Notice</button></div>
       </div>
 
-      : !selId ? <div className="cd"><h2>How It Works</h2><ol className="na-points">
+      : !selId ? <div className="cd"><h2 data-sn="3">How It Works</h2><ol className="na-points">
           <li>Read a copy (photo or PDF) of the notice: the form, reference, dates, amounts and each point are filled in for you to check and log.</li>
           <li>Pick the notice: the figures from your books and returns for its period are laid out month by month, with the bills that do not match GSTR-2B.</li>
           <li>Draft the reply. Your CA edits it, marks it checked, files it on the portal and records the acknowledgement number here.</li></ol></div>
 
       : err ? <div className="cd empty">{err}</div> : !a ? <div className="cd empty">Loading…</div>
-      : <div className="cd"><h2>{a.notice.form} {a.notice.ref_no} <span className={'pill ' + (a.notice.overdue ? 'bad' : a.notice.urgent ? 'warn' : 'ok')}>{a.notice.state}</span></h2>
+      : <div className="cd"><h2 data-sn="4">{a.notice.form} {a.notice.ref_no} <span className={'pill ' + (a.notice.overdue ? 'bad' : a.notice.urgent ? 'warn' : 'ok')}>{a.notice.state}</span></h2>
         <p className="cd-pad"><b>{a.notice.subject}</b></p>
         <p className="note cd-pad">{a.notice.form_name} · reply with {a.notice.reply_form} by {ddmmyyyy(a.notice.due_on)}{a.notice.demand ? ` · demand ₹${plain(a.notice.demand)}` : ''}
           {a.paper && <> · <a href={`/api/gst/notice-ai/papers/${a.paper.id}/file`} target="_blank" rel="noreferrer">view copy</a></>}</p>

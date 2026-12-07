@@ -20,11 +20,11 @@ export function Addons({ toast, company }: Ctx) {
       <div className="tools"><button className="btn" onClick={exportSetup}>Export {company?.name ? 'This Set-up' : 'Set-up'}</button><button className="btn" onClick={() => file.current?.click()}>Install from File</button>
         <input ref={file} type="file" accept=".json,application/json" hidden aria-label="Add-on file" onChange={e => fromFile(e.target.files?.[0])} /></div></div>
     {msg && <ul className="errs"><li>{msg}</li></ul>}
-    {data?.installed.length > 0 && <div className="cd"><h2>Installed</h2><div className="tw"><table className="rp"><thead><tr><th>Add-on</th><th>From</th><th className="num">Fields</th><th className="num">Reports</th><th>Installed</th><th></th></tr></thead><tbody>
+    {data?.installed.length > 0 && <div className="cd"><h2 data-sn="1">Installed</h2><div className="tw"><table className="rp"><thead><tr><th>Add-on</th><th>From</th><th className="num">Fields</th><th className="num">Reports</th><th>Installed</th><th></th></tr></thead><tbody>
       {data.installed.map((a: any) => <tr key={a.id}><td><b>{a.name}</b><small>{a.description}{a.skipped.length ? ` · already there before: ${a.skipped.join('; ')}` : ''}</small></td><td>{a.source === 'file' ? 'File' : 'Catalogue'}</td><td className="num">{a.fields}</td><td className="num">{a.reports}</td>
         <td>{a.installed_on}<small>{a.installed_by}</small></td><td className="row-act"><button className="btn t" onClick={() => go(() => send('POST', `/api/addons/${a.id}/remove`, {}), r => `${a.name} removed${r.kept ? `; ${r.kept} field${r.kept > 1 ? 's' : ''} with values switched off, not deleted` : ''}`)}>Remove</button></td></tr>)}
     </tbody></table></div></div>}
-    <div className="cd"><h2>Catalogue</h2><div className="tw"><table className="rp"><thead><tr><th>Add-on</th><th>Adds</th><th></th></tr></thead><tbody>
+    <div className="cd"><h2 data-sn="2">Catalogue</h2><div className="tw"><table className="rp"><thead><tr><th>Add-on</th><th>Adds</th><th></th></tr></thead><tbody>
       {data ? data.catalogue.map((m: any) => <Fragment key={m.key}><tr className="click" onClick={() => setOpen(open === m.key ? '' : m.key)}><td><b>{m.name}</b> <span className="note">· {m.for}</span><small>{m.description}</small></td>
         <td>{m.fields.length} fields{m.reports.length ? `, ${m.reports.length} report${m.reports.length > 1 ? 's' : ''}` : ''}</td>
         <td className="row-act">{m.installed ? <span className="pill ok">Installed</span> : <button className="btn t" onClick={e => { e.stopPropagation(); go(() => send('POST', '/api/addons/install/' + m.key, {}), r => `${m.name}: ${made(r)}`); }}>Install</button>}</td></tr>
