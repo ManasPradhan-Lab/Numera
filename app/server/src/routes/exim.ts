@@ -47,8 +47,12 @@ export function registerExim(app: FastifyInstance, db: pg.Pool) {
   const exportsOf = async (c: string, where = '', args: any[] = []) => (await db.query(`select v.id voucher_id, v.number, to_char(v.date,'YYYY-MM-DD') date, l.name party, v.doc->'fx' fx, (v.doc->>'lut')::boolean lut,
       (v.doc->'totals'->>'total')::float total, s.id, s.sb_no, to_char(s.sb_date,'YYYY-MM-DD') sb_date, s.port_code, to_char(s.leo_date,'YYYY-MM-DD') leo_date, s.currency, s.fob_fc::float fob_fc, s.exch_rate::float exch_rate,
       s.fob_inr::float fob_inr, s.packages, s.origin, s.scheme, s.rodtep_pct::float rodtep_pct, s.drawback_pct::float drawback_pct, s.rodtep_amount::float rodtep_amount, s.drawback_amount::float drawback_amount,
-      s.incentive_voucher_id, s.rodtep_received::float rodtep_received, s.drawback_received::float drawback_received, s.licence_id, to_char(s.realise_by,'YYYY-MM-DD') realise_by, s.realised, s.edpms_status
-    from voucher v join ledger l on l.id = v.party_ledger_id left join shipping_bill s on s.voucher_id = v.id
+      case when iv.status = 'posted' then s.incentive_voucher_id end incentive_voucher_id,
+      (s.rodtep_received - coalesce((select sum((x->>'amount')::numeric) from jsonb_array_elements(s.incentive_receipts) x where x->>'kind' = 'rodtep'), 0)
+        + coalesce((select sum((x->>'amount')::numeric) from jsonb_array_elements(s.incentive_receipts) x join voucher rv on rv.id = (x->>'voucher_id')::uuid where x->>'kind' = 'rodtep' and rv.status = 'posted'), 0))::float rodtep_received,
+      (s.drawback_received - coalesce((select sum((x->>'amount')::numeric) from jsonb_array_elements(s.incentive_receipts) x where x->>'kind' = 'drawback'), 0)
+        + coalesce((select sum((x->>'amount')::numeric) from jsonb_array_elements(s.incentive_receipts) x join voucher rv on rv.id = (x->>'voucher_id')::uuid where x->>'kind' = 'drawback' and rv.status = 'posted'), 0))::float drawback_received, s.licence_id, to_char(s.realise_by,'YYYY-MM-DD') realise_by, s.realised, s.edpms_status
+    from voucher v join ledger l on l.id = v.party_ledger_id left join shipping_bill s on s.voucher_id = v.id left join voucher iv on iv.id = s.incentive_voucher_id
     where v.company_id = $1 and v.status = 'posted' and v.doc->>'kind' = 'export_invoice' ${where} order by v.date desc, v.number desc`, [c, ...args])).rows.map((r: any) => {
       const inv_fc = +(r.fx?.total ?? 0); const out: any = { ...r, invoice_fc: inv_fc, invoice_inr: +(r.fx?.inr ?? r.total), currency: r.currency ?? r.fx?.currency ?? 'INR' };
       if (r.id) Object.assign(out, realisation(r.fob_fc, inv_fc, r.realised, r.realise_by, todayIst()));
@@ -67,8 +71,8 @@ export function registerExim(app: FastifyInstance, db: pg.Pool) {
     const scheme = ['none', 'rodtep', 'drawback', 'both'].includes(b.scheme) ? b.scheme : 'none'; const fob_inr = r2(fob_fc * rate);
     const rp = ['rodtep', 'both'].includes(scheme) ? +b.rodtep_pct || 0 : 0, dp = ['drawback', 'both'].includes(scheme) ? +b.drawback_pct || 0 : 0;
     if (rp < 0 || rp > 10 || dp < 0 || dp > 30) throw new Bad('That incentive rate looks wrong: RoDTEP is up to 10% and drawback up to 30% of FOB');
-    const licence = b.licence_id || null; if (licence && !(await db.query(`select 1 from exim_licence where id = $1 and company_id = $2 and status = 'open'`, [licence, c]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('Choose an open licence');
-    const vals = [str(b.sb_no), b.sb_date, port, leo, inv.currency, fob_fc, rate, fob_inr, JSON.stringify(cleanPackages(b.packages)), str(b.origin) || null, scheme, rp, dp, r2(fob_inr * rp / 100), r2(fob_inr * dp / 100), licence, addMonths(b.sb_date, REALISE_MONTHS)];
+    const licence = b.licence_id || null; if (licence && licence !== inv.licence_id && !(await db.query(`select 1 from exim_licence where id = $1 and company_id = $2 and status = 'open'`, [licence, c]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('Choose an open licence');
+    const vals = [str(b.sb_no), b.sb_date, port, leo, inv.currency, fob_fc, rate, fob_inr, JSON.stringify(cleanPackages(b.packages)), str(b.origin) || null, scheme, rp, dp, r2(fob_inr * rp / 100), r2(fob_inr * dp / 100), licence, inv.id && inv.edpms_status === 'extension' ? inv.realise_by : addMonths(b.sb_date, REALISE_MONTHS)];
     let id: string;
     if (inv.id) { if (inv.incentive_voucher_id && (r2(fob_inr * rp / 100) !== inv.rodtep_amount || r2(fob_inr * dp / 100) !== inv.drawback_amount)) throw new Bad('The incentive is already booked: the FOB and rates cannot change now');
       await db.query(`update shipping_bill set sb_no=$2, sb_date=$3, port_code=$4, leo_date=$5, currency=$6, fob_fc=$7, exch_rate=$8, fob_inr=$9, packages=$10, origin=$11, scheme=$12, rodtep_pct=$13, drawback_pct=$14, rodtep_amount=$15, drawback_amount=$16, licence_id=$17, realise_by=$18 where id = $1`, [inv.id, ...vals])
@@ -77,6 +81,11 @@ export function registerExim(app: FastifyInstance, db: pg.Pool) {
       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) returning id`, [c, inv.voucher_id, ...vals])
       .catch(e => { if (e.code === '23505') throw new Bad('That shipping bill number is already used at this port', 409); throw e; })).rows[0].id;
     await audit(db, req, 'shipping_bill', id, inv.id ? 'update' : 'insert', null, { sb_no, invoice: inv.number, fob_inr, scheme }); return { id, fob_inr, realise_by: vals[16] }; }));
+  // A shipping bill entered on the wrong invoice can be taken off while nothing hangs on it (needed before the invoice can be cancelled).
+  app.delete('/api/exim/shipping-bills/:id', h(async (req) => { mustEdit(req); const c = companyOf(req); const s = await sbOf(c, req.params.id);
+    if (s.incentive_voucher_id) throw new Bad(`The incentive on this shipping bill is booked; cancel that journal first`, 409);
+    if (s.realised.length) throw new Bad('Money has come in against this shipping bill; it cannot be removed', 409);
+    await db.query(`delete from shipping_bill where id = $1`, [s.id]); await audit(db, req, 'shipping_bill', s.id, 'delete', { sb_no: s.sb_no, port_code: s.port_code, invoice: s.number }, null); return { ok: true }; }));
   app.get('/api/exim/shipping-bills/:id', h(async (req) => sbOf(companyOf(req), req.params.id)));
 
   // ---------- EXM-02 incentives ----------
@@ -101,7 +110,7 @@ export function registerExim(app: FastifyInstance, db: pg.Pool) {
     const date = isDate(b.date) ? b.date : todayIst(); const recv = await ledgerFor(c, RECV[kind][0], RECV[kind][1], 'ca'); let v: any;
     if (kind === 'drawback') v = await call(req, 'POST', '/api/vouchers', { type: 'receipt', date, narration: `Duty drawback received on shipping bill ${s.sb_no}`, lines: [{ ledger_id: await bankOf(c, b.bank_ledger_id), dr: amount }, { ledger_id: recv, cr: amount }] });
     else v = await call(req, 'POST', '/api/vouchers', { type: 'journal', date, narration: `RoDTEP scrip of shipping bill ${s.sb_no} used for customs duty${b.ref ? ' ' + str(b.ref) : ''}`, lines: [{ ledger_id: await ledgerFor(c, 'customs_payable', 'Customs Duty Payable', 'cl'), dr: amount }, { ledger_id: recv, cr: amount }] });
-    await db.query(`update shipping_bill set ${kind}_received = ${kind}_received + $2 where id = $1`, [s.id, amount]); await audit(db, req, 'shipping_bill', s.id, 'update', null, { [kind + '_received']: amount, voucher: v.number });
+    await db.query(`update shipping_bill set ${kind}_received = ${kind}_received + $2, incentive_receipts = incentive_receipts || $3::jsonb where id = $1`, [s.id, amount, JSON.stringify([{ voucher_id: v.id, kind, amount }])]); await audit(db, req, 'shipping_bill', s.id, 'update', null, { [kind + '_received']: amount, voucher: v.number });
     return { voucher_id: v.id, number: v.number }; }));
 
   // ---------- EXM-03 export proceeds (EDPMS) and import payments (IDPMS) ----------
@@ -109,6 +118,7 @@ export function registerExim(app: FastifyInstance, db: pg.Pool) {
     const amount_fc = r2(+b.amount_fc || 0); if (!(amount_fc > 0)) throw new Bad('Give the amount received in ' + s.currency); if (!isDate(b.date)) throw new Bad('Give the date the money came in');
     if (amount_fc > s.pending_fc + 0.005) throw new Bad(`Only ${s.currency} ${s.pending_fc} is still to come on this shipping bill`);
     const irm = str(b.irm); if (!irm) throw new Bad('Give the inward remittance (IRM) number from the bank');
+    if (s.realised.some((x: any) => String(x.irm).toLowerCase() === irm.toLowerCase())) throw new Bad(`Remittance ${irm} is already entered on this shipping bill`, 409);
     const entry = { date: b.date, amount_fc, inr: b.inr ? r2(+b.inr) : null, irm, brc: str(b.brc) || null };
     const realised = [...s.realised, entry]; const st = realisation(s.fob_fc, s.invoice_fc, realised, s.realise_by, todayIst());
     await db.query(`update shipping_bill set realised = $2, edpms_status = $3 where id = $1`, [s.id, JSON.stringify(realised), st.state === 'realised' ? 'closed' : s.edpms_status === 'closed' ? 'open' : s.edpms_status]);
@@ -131,6 +141,8 @@ export function registerExim(app: FastifyInstance, db: pg.Pool) {
     const b: any = req.body || {}; const cur = (str(b.currency) || 'USD').toUpperCase(); const inv = r2(+b.invoice_fc || 0); if (!/^[A-Z]{3}$/.test(cur)) throw new Bad('Give the currency code, like USD');
     if (!(inv > 0)) throw new Bad('Give the supplier invoice value in ' + cur); const licence = b.licence_id || null;
     if (licence && !(await db.query(`select 1 from exim_licence where id = $1 and company_id = $2`, [licence, c]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('No licence like that');
+    if (be.payments.length && be.currency && cur !== be.currency) throw new Bad(`Payments are entered in ${be.currency}; the currency cannot change now`);
+    if (inv < be.paid_fc - 0.005) throw new Bad(`${be.currency} ${be.paid_fc} is already paid; the invoice value cannot be less`);
     const pay_by = isDate(b.pay_by) ? b.pay_by : addMonths(be.be_date, IMPORT_PAY_MONTHS);
     await db.query(`insert into import_settlement (bill_of_entry_id, company_id, currency, invoice_fc, pay_by, licence_id) values ($1,$2,$3,$4,$5,$6)
       on conflict (bill_of_entry_id) do update set currency = excluded.currency, invoice_fc = excluded.invoice_fc, pay_by = excluded.pay_by, licence_id = excluded.licence_id`, [be.id, c, cur, inv, pay_by, licence]);
@@ -160,13 +172,14 @@ export function registerExim(app: FastifyInstance, db: pg.Pool) {
     const obligation = r2(b.obligation != null && b.obligation !== '' ? +b.obligation : kind === 'epcg' ? duty * 6 : 0); if (!(obligation > 0)) throw new Bad('Give the export obligation value');
     const until = isDate(b.obligation_until) ? b.obligation_until : addMonths(b.issued_on, kind === 'epcg' ? 72 : 18);
     const imp = isDate(b.import_until) ? b.import_until : addMonths(b.issued_on, kind === 'epcg' ? 24 : 12);
+    if (until < b.issued_on || imp < b.issued_on) throw new Bad('The import and export obligation dates must be after the date of issue');
     const r = (await db.query(`insert into exim_licence (company_id, kind, number, issued_on, import_until, obligation_until, duty_saved, obligation, note) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
       [c, kind, number, b.issued_on, imp, until, duty, obligation, str(b.note) || null]).catch(e => { if (e.code === '23505') throw new Bad('That licence is already entered', 409); throw e; })).rows[0];
     await audit(db, req, 'exim_licence', r.id, 'insert', null, { kind, number, obligation }); return { id: r.id, obligation, obligation_until: until }; }));
   app.post('/api/exim/licences/:id/imports', h(async (req) => { mustEdit(req); const c = companyOf(req); const x = await licOf(c, req.params.id); const b: any = req.body || {};
-    if (x.status !== 'open') throw new Bad('This licence is closed'); if (!isDate(b.date)) throw new Bad('Give the import date'); if (x.import_until && b.date > x.import_until) throw new Bad('The import period of this licence is over');
+    if (x.status !== 'open') throw new Bad('This licence is closed'); if (!isDate(b.date)) throw new Bad('Give the import date'); if (x.import_until && b.date > x.import_until) throw new Bad('The import period of this licence is over'); if (b.date < x.issued_on) throw new Bad('The import is dated before the licence was issued');
     const row = { date: b.date, be_no: str(b.be_no) || '', item: str(b.item) || '', qty: +b.qty || 0, value: r2(+b.value || 0), duty_saved: r2(+b.duty_saved || 0) };
-    if (!row.item || !(row.value > 0)) throw new Bad('Give the item and its value');
+    if (!row.item || !(row.value > 0)) throw new Bad('Give the item and its value'); if (row.duty_saved < 0 || row.qty < 0) throw new Bad('The quantity and duty saved cannot be negative');
     await db.query(`update exim_licence set imports = imports || $2::jsonb, duty_saved = case when kind = 'epcg' then duty_saved else duty_saved + $3 end where id = $1`, [x.id, JSON.stringify([row]), row.duty_saved]);
     await audit(db, req, 'exim_licence', x.id, 'update', null, { import: row.item, value: row.value }); return { ok: true }; }));
   app.post('/api/exim/licences/:id/close', h(async (req) => { mustEdit(req); const c = companyOf(req); const x = await licOf(c, req.params.id); const st = req.body?.status === 'lapsed' ? 'lapsed' : 'redeemed';

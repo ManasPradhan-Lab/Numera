@@ -328,6 +328,8 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     const ret = (await db.query(`select number from voucher where company_id = $1 and doc->'against'->>'id' = $2 and status = 'posted' limit 1`, [c, String(old.id)])).rows[0];
     if (ret) throw new Bad(`${old.number} has a return (${ret.number}); cancel the return first`, 409);
     const lc = await landedUsing(db, old.id); if (lc) throw new Bad(`${old.number} is used in landed cost ${lc}; cancel that entry first`, 409);
+    const sbill = (await db.query(`select sb_no, port_code from shipping_bill where voucher_id = $1`, [old.id])).rows[0];
+    if (sbill) throw new Bad(`${old.number} has shipping bill ${sbill.sb_no} (${sbill.port_code}); remove the shipping bill in Shipping Bills first`, 409);
     await tx(async cl => {
       await cl.query(`update voucher set status = 'cancelled', narration = trim(coalesce(narration,'') || ' [Cancelled: ' || $2 || ']'), updated_at = now() where id = $1`, [old.id, reason]);
       await audit(cl, req, 'voucher', old.id, 'cancel', { status: old.status }, { status: 'cancelled', reason });
