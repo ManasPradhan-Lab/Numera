@@ -64,12 +64,12 @@ export const MODULES: Module[] = [
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables'), i('RM01', 'Payment Reminders', 'reminders'), i('CD01', 'Collections', 'collections'), i('IN01', 'Interest on Overdue', 'interest'), i('LP01', 'Late-payer Insights', 'payinsights', 'LP01'), i('CCH1', 'Collection Coach', 'payinsights', 'CCH1')] }] },
   { name: 'Settings', groups: [
     { name: 'Setup', items: [i('CP01', 'Company Profile', 'companyprofile'), i('NC01', 'New Company', 'newcompany'), i('DS01', 'Digital Signature', 'dsc'), i('AIS1', 'AI Helpers', 'aitools', 'AIS1'), i('DSK1', 'This Computer', 'desktop', 'DSK1'), i('SYN1', 'Desktop Sync Keys', 'desktop', 'SYN1'), i('CO01', 'Company Settings', 'settings', 'settings'), i('API1', 'API and Webhooks', 'integrations'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('US02', 'Company Users', 'companyusers'), i('AQ01', 'Approvals', 'approvals', 'AQ01'), i('AQR1', 'Approval Rules', 'approvals', 'AQR1'), i('FLD1', 'Custom Fields', 'customfields', 'FLD1'), i('FLD2', 'Find by Field', 'customfields', 'FLD2'), i('AD01', 'Add-ons', 'addons'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches'), i('IMP1', 'Import Data', 'importdata'), i('EXP1', 'Export Data', 'exportdata'), i('BK01', 'Backup and Restore', 'backups'), i('AU01', 'Edit Log', 'audittrail'), i('PW01', 'Change Password', 'changepassword')] },
-    { name: 'Practice', items: [i('CA01', 'My Clients', 'myclients')] },
-    { name: 'Build', items: [i('BP01', 'Build Progress', 'progress')] }] },
+    { name: 'Practice', items: [i('CA01', 'My Clients', 'myclients')] }] },
 ];
 export const CODES: Record<string, Item & { module: string }> = { HOME: { code: 'HOME', title: 'Dashboard', screen: 'home', module: 'Home' } };
 for (const m of MODULES) for (const g of m.groups) for (const it of g.items) if (!CODES[it.code]) CODES[it.code] = { ...it, module: m.name };
-CODES.BP01.module = 'Home';
+// Build Progress is not in the app's menus (Manas, 7 Dec 2026): it only opens on the published progress page.
+CODES.BP01 = { code: 'BP01', title: 'Build Progress', screen: 'progress', module: 'Home' };
 export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab : '');
 
 // Which planned features (progress/features.json) belong to each top-menu module, for the % shown beside it.
