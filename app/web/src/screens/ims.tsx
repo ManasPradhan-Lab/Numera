@@ -36,8 +36,8 @@ export function Ims({ toast, go }: Ctx) {
     {r?.uploaded && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Credit accepted (incl. no action)</span><b>₹{plain(r.itc.accepted) || '0'}</b></div>
         <div className="cd"><span>Credit pending</span><b>₹{plain(r.itc.pending) || '0'}</b></div><div className="cd"><span>Credit rejected</span><b>₹{plain(r.itc.rejected) || '0'}</b></div></div>
-      <div className="cd"><div className="tabs">{[['', `All (${r.counts.all})`], ['none', `No action (${r.counts.none})`], ['accept', `Accepted (${r.counts.accept})`], ['pending', `Pending (${r.counts.pending})`], ['reject', `Rejected (${r.counts.reject})`]].map(([k, n]) =>
-        <button key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{n}</button>)}</div>
+      <div className="cd"><div className="tabs">{[['', `All (${r.counts.all})`], ['none', `No action (${r.counts.none})`], ['accept', `Accepted (${r.counts.accept})`], ['pending', `Pending (${r.counts.pending})`], ['reject', `Rejected (${r.counts.reject})`]].map(([k, n], ti) =>
+        <button data-sn={'T' + (ti + 1)} key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{n}</button>)}</div>
         <div className="tw"><table className="rp"><thead><tr><th>Supplier</th><th>Document</th><th className="num">Tax ₹</th><th>In Your Books</th><th>Suggested</th><th>Action</th><th>Reason</th></tr></thead>
           <tbody>{rows.map((x: any) => { const c = cur(x); return <tr key={x.key}><td>{x.supplier}<small className="code">{x.ctin}</small></td>
             <td className="code">{x.no}<small>{KIND[x.kind]} · {ddmmyyyy(x.date)}</small></td><td className="num">{plain(x.tax)}</td>

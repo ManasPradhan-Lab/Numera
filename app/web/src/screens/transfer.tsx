@@ -31,13 +31,13 @@ export function StockTransfer({ toast }: Ctx) {
     <div className="ph"><div><h1>Stock Transfer</h1><p>Move goods between godowns. Total stock and its value stay the same; each godown's stock changes. Stock cannot go below nil in the godown it leaves.</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>From and To</h2><div className="fg">
+        <div className="cd"><h2 data-sn="1">From and To</h2><div className="fg">
           <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
           <label className="fld"><span>From Godown <i>*</i></span><select className="in" value={from} onChange={e => setH({ ...h, from: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="fld"><span>To Godown <i>*</i></span><select className="in" value={h.to} onChange={e => setH({ ...h, to: e.target.value })}><option value="">Choose</option>{godowns?.filter(g => g.id !== from).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="fld"><span>Note</span><input className="in" maxLength={300} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></label>
         </div>{godowns && godowns.length < 2 && <p className="note">Add a second godown in Godowns (GD01) first.</p>}</div>
-        <div className="cd"><h2>Items</h2>
+        <div className="cd"><h2 data-sn="2">Items</h2>
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">In Godown</th><th className="num">Qty</th><th>Unit</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item);
               return <tr key={i}><td>{i + 1}</td>
@@ -51,11 +51,11 @@ export function StockTransfer({ toast }: Ctx) {
         </div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>Transfers</h2><ul className="ls">{list?.length ? list.slice(0, 15).map(x =>
+        <div className="cd"><h2 data-sn="3">Transfers</h2><ul className="ls">{list?.length ? list.slice(0, 15).map(x =>
           <li key={x.id}><button onClick={() => x.status === 'posted' && setCancelling(x)} title={x.status === 'posted' ? 'Click to cancel' : x.cancel_reason}><span className="code">{x.number}</span>
             <span>{x.from_godown} → {x.to_godown}<small>{ddmmyyyy(x.date)} · {x.lines.length} item{x.lines.length > 1 ? 's' : ''}{x.status === 'cancelled' ? ' · Cancelled' : ''}</small></span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
-        {cancelling && <div className="cd"><h2>Cancel {cancelling.number}</h2><div className="fg one"><label className="fld"><span>Reason <i>*</i></span><input className="in" autoFocus value={reason} onChange={e => setReason(e.target.value)} /></label></div>
+        {cancelling && <div className="cd"><h2 data-sn="4">Cancel {cancelling.number}</h2><div className="fg one"><label className="fld"><span>Reason <i>*</i></span><input className="in" autoFocus value={reason} onChange={e => setReason(e.target.value)} /></label></div>
           <div className="foot"><span className="r"></span><button className="btn" onClick={() => setCancelling(null)}>Keep It</button><button className="btn p" disabled={!reason.trim()} onClick={cancel}>Cancel Transfer</button></div></div>}
       </div>
     </div>

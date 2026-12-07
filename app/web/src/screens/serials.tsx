@@ -19,7 +19,7 @@ export function Serials({ go }: Ctx) {
     {error && <ul className="errs"><li>{error}</li></ul>}
     {data && !data.length && <div className="cd"><p className="empty">No serial number contains “{ask.toUpperCase()}”.</p></div>}
     {data?.map(s => <div className="cd" key={s.id}>
-      <h2><span className="code">{s.serial_no}</span> · {s.item}</h2>
+      <h2 data-sn="1"><span className="code">{s.serial_no}</span> · {s.item}</h2>
       <p className="chips"><span className={`pill ${s.status.startsWith('In stock') ? 'ok' : 'info'}`}>{s.status}</span>
         {s.warranty_to && <span className={`pill ${s.warranty_to >= new Date().toLocaleDateString('en-CA') ? 'ok' : 'warn'}`}>Warranty to {ddmmyyyy(s.warranty_to)}</span>}
         {!s.warranty_months && <span className="note">No warranty set on this item</span>}</p>

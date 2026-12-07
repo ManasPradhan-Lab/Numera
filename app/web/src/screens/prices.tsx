@@ -50,7 +50,7 @@ export function PriceLists({ toast }: Ctx) {
       <div className="tools">{cur && <button className="btn" onClick={() => csv(`price-list-${cur.name}-${date}.csv`, [['Item', 'Unit', 'From Qty', 'Rate', 'Disc %'], ...rows.filter(r => r.rate).map(r => [r.item, r.uqc, r.min_qty || 0, r.rate, r.discount_pct || 0])])}>Excel</button>}</div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>{cur ? <>{cur.name} <span className="pill info" style={{ marginInlineStart: 8 }}>{cur.side === 'purchase' ? 'Purchase' : 'Sales'}{cur.is_default ? ' · Default' : ''}</span></> : 'No price list yet'}</h2>
+        <div className="cd"><h2 data-sn="1">{cur ? <>{cur.name} <span className="pill info" style={{ marginInlineStart: 8 }}>{cur.side === 'purchase' ? 'Purchase' : 'Sales'}{cur.is_default ? ' · Default' : ''}</span></> : 'No price list yet'}</h2>
           {cur && <><div className="fg">
             <label className="fld"><span>Show Rates As On</span><DateInput className="in" value={date} onChange={e => setDate(e.target.value)} /></label>
             <label className="fld"><span>Find Item</span><input className="in" value={q} onChange={e => setQ(e.target.value)} /></label>
@@ -66,13 +66,13 @@ export function PriceLists({ toast }: Ctx) {
         </div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>Lists</h2><ul className="ls">{lists?.map(l => <li key={l.id}><button onClick={() => setSel(l.id)}><span>{l.name}<small>{l.side === 'purchase' ? 'Purchase' : 'Sales'}{l.is_default ? ' · Default' : ''} · {l.items} items · {l.parties} parties</small></span></button></li>)}
+        <div className="cd"><h2 data-sn="2">Lists</h2><ul className="ls">{lists?.map(l => <li key={l.id}><button onClick={() => setSel(l.id)}><span>{l.name}<small>{l.side === 'purchase' ? 'Purchase' : 'Sales'}{l.is_default ? ' · Default' : ''} · {l.items} items · {l.parties} parties</small></span></button></li>)}
           {!lists?.length && <li className="note">None yet.</li>}</ul>
           <div className="fg one"><label className="fld"><span>New List</span><input className="in" value={nw.name} onChange={e => setNw({ ...nw, name: e.target.value })} placeholder="Dealers, Retail, Projects…" /></label>
             <label className="fld"><span>For</span><select className="in" value={nw.side} onChange={e => setNw({ ...nw, side: e.target.value })}><option value="sales">Sales</option><option value="purchase">Purchase</option></select></label>
             <label className="chkl"><input type="checkbox" checked={nw.is_default} onChange={e => setNw({ ...nw, is_default: e.target.checked })} />Default for everyone</label></div>
           <div className="foot"><span className="r"></span><button className="btn" disabled={!nw.name.trim()} onClick={create}>Add List</button></div></div>
-        {cur && !cur.is_default && <div className="cd"><h2>{cur.side === 'purchase' ? 'Suppliers' : 'Customers'} on {cur.name}</h2><ul className="ls">{parties.map(p => <li key={p.id}><label className="chkl"><input type="checkbox" checked={p.price_list_id === cur.id} onChange={e => toggleParty(p.id, e.target.checked)} />{p.name}</label></li>)}
+        {cur && !cur.is_default && <div className="cd"><h2 data-sn="3">{cur.side === 'purchase' ? 'Suppliers' : 'Customers'} on {cur.name}</h2><ul className="ls">{parties.map(p => <li key={p.id}><label className="chkl"><input type="checkbox" checked={p.price_list_id === cur.id} onChange={e => toggleParty(p.id, e.target.checked)} />{p.name}</label></li>)}
           {!parties.length && <li className="note">No parties.</li>}</ul></div>}
       </div>
     </div>
@@ -98,14 +98,14 @@ export function Schemes({ toast }: Ctx) {
     <div className="ph"><div><h1>Schemes</h1><p>Buy a quantity and get goods free, or an extra discount, between two dates. Free goods go on the invoice at nil value; GST is on what the customer pays.</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>Schemes</h2><div className="tw"><table className="rp"><thead><tr><th>Scheme</th><th>On</th><th>Runs</th><th className="num">Buy</th><th className="num">Free</th><th className="num">Extra Disc</th><th>For</th><th></th></tr></thead>
+        <div className="cd"><h2 data-sn="1">Schemes</h2><div className="tw"><table className="rp"><thead><tr><th>Scheme</th><th>On</th><th>Runs</th><th className="num">Buy</th><th className="num">Free</th><th className="num">Extra Disc</th><th>For</th><th></th></tr></thead>
           <tbody>{list?.map(s => { const live = s.is_active && s.valid_from <= t && s.valid_to >= t;
             return <tr key={s.id}><td>{s.name}</td><td>{s.item || (s.item_group && 'Group: ' + s.item_group)}</td><td>{ddmmyyyy(s.valid_from)} to {ddmmyyyy(s.valid_to)}</td><td className="num">{s.min_qty}</td><td className="num">{s.free_qty || ''}</td><td className="num">{s.extra_disc ? s.extra_disc + '%' : ''}</td><td>{s.price_list || 'Everyone'}</td>
               <td>{!s.is_active ? <span className="pill bad">Stopped</span> : live ? <><span className="pill ok">Running</span> <button className="btn t" onClick={() => stop(s)}>Stop</button></> : <span className="pill info">{s.valid_from > t ? 'Starts later' : 'Ended'}</span>}</td></tr>; })}
             {!list?.length && <tr><td colSpan={8} className="note">No schemes yet.</td></tr>}</tbody></table></div></div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>New Scheme</h2><div className="fg one">
+        <div className="cd"><h2 data-sn="2">New Scheme</h2><div className="fg one">
           <label className="fld"><span>Name <i>*</i></span><input className="in" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} placeholder="Diwali tile offer" /></label>
           <label className="fld"><span>From <i>*</i></span><DateInput className="in" value={f.valid_from} onChange={e => setF({ ...f, valid_from: e.target.value })} /></label>
           <label className="fld"><span>To <i>*</i></span><DateInput className="in" value={f.valid_to} onChange={e => setF({ ...f, valid_to: e.target.value })} /></label>

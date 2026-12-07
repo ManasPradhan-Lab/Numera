@@ -75,7 +75,7 @@ export function Items({ toast }: Ctx) {
           <td>{r.group_name}</td><td className="code">{r.hsn}</td><td className="code">{r.units.map((u: any) => u.factor === 1 ? u.uqc : `1 ${u.uqc} = ${u.factor} ${r.uqc}`).join(', ')}</td>
           <td className="num">{r.gst_rate ?? <span className="pill warn">Not set</span>}</td><td className="num">{plain(r.sale_rate)}</td></tr>)}
           {rows && !shown.length && <tr><td colSpan={6} className="empty">{rows.length ? 'No items match.' : 'No items yet. Add the goods and services you sell or buy.'}</td></tr>}</tbody></table></div></div>
-      {edit && <div className="cd"><h2>{edit.id ? 'Edit item' : 'New item'}<span className="note" style={{ marginInlineStart: 'auto' }}><kbd className="k">Ctrl S</kbd> save · <kbd className="k">Esc</kbd> close</span></h2>
+      {edit && <div className="cd"><h2 data-sn="1">{edit.id ? 'Edit item' : 'New item'}<span className="note" style={{ marginInlineStart: 'auto' }}><kbd className="k">Ctrl S</kbd> save · <kbd className="k">Esc</kbd> close</span></h2>
         {err && <p className="msg bad" role="alert">{err}</p>}
         <div className="frm">
           <Field label="Name" wide><input autoFocus value={edit.name} onChange={set('name')} /></Field>

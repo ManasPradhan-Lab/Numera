@@ -22,8 +22,9 @@ function useToast() {
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 2600); return () => clearTimeout(t); }, [msg]);
   return { msg, toast: setMsg };
 }
-const Card = ({ title, children, right, push }: { title?: string; children: ReactNode; right?: ReactNode; push?: boolean }) =>
-  <section className={'m-card' + (push ? ' m-push' : '')}>{title && <h2>{title}{right && <span className="m-right">{right}</span>}</h2>}{children}</section>;
+// sn: screen number of a form (docs/screen-numbers.md), shown before its title.
+const Card = ({ title, children, right, push, sn }: { title?: string; children: ReactNode; right?: ReactNode; push?: boolean; sn?: string }) =>
+  <section className={'m-card' + (push ? ' m-push' : '')}>{title && <h2 data-snf={sn}>{title}{right && <span className="m-right">{right}</span>}</h2>}{children}</section>;
 const Empty = ({ children }: { children: ReactNode }) => <p className="m-empty">{children}</p>;
 const Row = ({ a, b, sub, onClick }: { a: ReactNode; b?: ReactNode; sub?: ReactNode; onClick?: () => void }) =>
   <div className={'m-row' + (onClick ? ' m-tap' : '')} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}
@@ -126,8 +127,8 @@ function Add({ toast, role }: { toast: (t: string) => void; role: string }) {
   const postBill = async () => { setBusy(true); try { await send('POST', `/api/ai/drafts/${bill.id}/post`, {}); toast('Bill posted'); setBill(null); } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
   const out = bill?.out || bill?.read || {};
   return <>
-    {kinds.length > 1 && <div className="m-seg" role="tablist">{kinds.map(k =>
-      <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{{ sale: 'Sale', receipt: 'Money In', payment: 'Money Out', bill: 'Bill Photo' }[k]}</button>)}</div>}
+    {kinds.length > 1 && <div className="m-seg" role="tablist">{kinds.map((k, i) =>
+      <button key={k} role="tab" data-snf={kind === k && kinds.length > 1 ? 'MAD1-T' + (['sale', 'receipt', 'payment', 'bill'].indexOf(k) + 1) : undefined} aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{{ sale: 'Sale', receipt: 'Money In', payment: 'Money Out', bill: 'Bill Photo' }[k]}</button>)}</div>}
     {kind === 'sale' ? <><Sale toast={toast} parties={parties.filter(x => x.group_code === 'sd')} /><datalist id="m-parties">{parties.filter(x => x.group_code === 'sd').map(x => <option key={x.id} value={x.name} />)}</datalist></>
     : kind !== 'bill' ? <Card>
       <L label={kind === 'receipt' ? 'Received From' : 'Paid To'}><input list="m-parties" value={f.party} onChange={e => setF({ ...f, party: e.target.value })} autoComplete="off" /></L>
@@ -276,7 +277,7 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
   const cancel = async (id: string) => { try { toast(await saveOrKeep('Cancel leave request', [{ method: 'POST', url: `/api/hr/leaves/${id}/cancel`, body: {} }]) ? 'Request cancelled' : KEPT); lv.reload(); e.reload(); } catch (x: any) { toast(x.message); } };
   const openSlip = async (id: string) => { try { setSlip(await api(`/api/me/payslips/${id}`)); setView('slip'); } catch (x: any) { toast(x.message); } };
 
-  if (view === 'leave') return <Card push title="Apply for Leave" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+  if (view === 'leave') return <Card sn="MME1-1" push title="Apply for Leave" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
     <L label="Leave Type"><select value={lf.type || bal[0]?.code} onChange={x => setLf({ ...lf, type: x.target.value })}>{bal.map(b => <option key={b.code} value={b.code}>{b.name}{b.paid !== false ? ` (${Math.max(b.balance - b.pending, 0)} left)` : ''}</option>)}</select></L>
     <L label="From"><input type="date" value={lf.from_date} onChange={x => setLf({ ...lf, from_date: x.target.value, to_date: x.target.value > lf.to_date ? x.target.value : lf.to_date })} /></L>
     <L label="To"><input type="date" value={lf.to_date} onChange={x => setLf({ ...lf, to_date: x.target.value })} /></L>
@@ -284,7 +285,7 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
     <L label="Reason"><input value={lf.reason} onChange={x => setLf({ ...lf, reason: x.target.value })} /></L>
     <button className="m-btn p wide" onClick={applyLeave}>Apply</button>
   </Card>;
-  if (view === 'slip' && slip) return <Card push title={`Payslip · ${slip.month_name}`} right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+  if (view === 'slip' && slip) return <Card sn="MME1-2" push title={`Payslip · ${slip.month_name}`} right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
     <p className="m-sub">{slip.name} · {slip.code}{slip.designation ? ' · ' + slip.designation : ''} · paid days {slip.paid_days} of {slip.month_days}</p>
     {(slip.lines || []).filter((x: any) => x.kind !== 'employer' && x.amount).map((x: any, i: number) =>
       <Row key={i} a={x.name} b={(x.kind === 'deduction' ? '− ' : '') + inr(x.amount, 2)} />)}
@@ -329,7 +330,7 @@ function ClaimForm({ toast, close }: { toast: (t: string) => void; close: () => 
       toast(!x ? KEPT : submit ? `Claim ${x.number} sent for approval` : `Claim ${x.number} saved`); close();
     } catch (e: any) { toast(e.message); } finally { setBusy(false); }
   };
-  return <Card title="New Expense Claim" push right={<button className="m-link" onClick={close}>Close</button>}>
+  return <Card sn="MME1-3" title="New Expense Claim" push right={<button className="m-link" onClick={close}>Close</button>}>
     <L label="Title"><input value={title} onChange={e => setTitle(e.target.value)} placeholder="Client visit, Pune" /></L>
     {lines.map((l, i) => <div key={i} className="m-item">
       <L label={`Expense ${i + 1}`}><select value={l.ledger_id || heads.data?.[0]?.id || ''} onChange={e => set(i, 'ledger_id', e.target.value)}>{(heads.data || []).map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></L>
@@ -389,6 +390,9 @@ const ICONS: Record<string, ReactNode> = {
 };
 
 const PULL = 64;   // how far to pull down before letting go refreshes
+
+// Screen numbers of the phone app's tabs (docs/screen-numbers.md)
+const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', ask: 'MAK1', me: 'MME1' };
 export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOut: () => void }) {
   const { msg, toast } = useToast();
   const role = me.role || '';
@@ -486,7 +490,7 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
     <header className="m-top"><span className="m-logo">N</span><span className="m-co">{home.data?.company || 'Numera'}</span>
       {!online && <span className="m-chip m-off">offline</span>}
       {!!jobs.length && <button className="m-chip m-wait" onClick={() => setShowQ(v => !v)} aria-label={`${jobs.length} entries waiting to send`}>{jobs.length} waiting</button>}
-      <span className="m-role">{role.replace('_', ' ')}</span></header>
+      <span className="m-role">{role.replace('_', ' ')}</span><span className="m-sn" title="Screen number">{needCo ? 'MCO1' : SN[cur.key]}</span></header>
     <div className="m-pull" style={{ height: pull, opacity: Math.min(1, pull / PULL) }} aria-hidden="true">
       <span className={'m-spin' + (pull >= PULL ? ' ready' : '')} style={{ transform: `rotate(${pull * 4}deg)` }} /></div>
     {stale && <div className="m-stale">No signal · figures from {ago(home.stale!)}</div>}

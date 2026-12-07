@@ -20,13 +20,13 @@ export function GstChecks({ go }: Ctx) {
       <PeriodBar p={p} setP={setP} onCsv={exp} /></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
-      <div className="cd"><div className="tabs">{[['', `All (${r.errors + r.warnings})`], ['error', `Fix before filing (${r.errors})`], ['warn', `Review (${r.warnings})`], ['Masters', 'Masters'], ['Entries', 'Entries'], ['Notices', 'Notices']].map(([k, n]) =>
-        <button key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
+      <div className="cd"><div className="tabs">{[['', `All (${r.errors + r.warnings})`], ['error', `Fix before filing (${r.errors})`], ['warn', `Review (${r.warnings})`], ['Masters', 'Masters'], ['Entries', 'Entries'], ['Notices', 'Notices']].map(([k, n], ti) =>
+        <button data-sn={'T' + (ti + 1)} key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
         <div className="tw"><table className="rp"><thead><tr><th>Check</th><th>Area</th><th>Result</th></tr></thead>
           <tbody>{r.checks.map((k: any) => <tr key={k.code}><td>{k.title}</td><td>{k.area}</td>
             <td>{k.rows.length ? <span className={'pill ' + (k.level === 'error' ? 'bad' : 'warn')}>{k.rows.length} {k.level === 'error' ? 'to fix' : 'to review'}</span> : <span className="pill ok">Clear</span>}</td></tr>)}</tbody></table></div>
         {r.clean && <p className="note">Nothing found for {r.period}.</p>}</div>
-      {shown.map((k: any) => <div key={k.code} className="cd"><h2>{k.title} <span className={'pill ' + (k.level === 'error' ? 'bad' : 'warn')}>{k.rows.length}</span></h2>
+      {shown.map((k: any) => <div key={k.code} className="cd"><h2 data-sn="1">{k.title} <span className={'pill ' + (k.level === 'error' ? 'bad' : 'warn')}>{k.rows.length}</span></h2>
         <p className="note">{k.fix}</p>
         <div className="tw"><table className="rp"><thead><tr><th>Reference</th><th>Name</th><th>Detail</th></tr></thead>
           <tbody>{k.rows.map((x: any, i: number) => <tr key={i} className={x.inv || x.bt || x.go ? 'click' : undefined} onClick={() => open(x)}>

@@ -46,9 +46,9 @@ function Controls({ go, toast }: Ctx) {
       <tbody>{rows.length ? rows.map(r => <tr key={r.id} className="click" onClick={() => open(r)}><td className="mono">{r.code}</td><td>{r.process}</td><td className="wr">{r.risk}</td><td className="wr">{r.control}<small>{r.control_type === 'preventive' ? 'Preventive' : 'Detective'} · {NATURE[r.nature]}{r.is_key ? ' · Key' : ''}</small></td><td>{FREQ_N[r.frequency]}</td>
         <td><Pill s={r.state} />{r.system && !r.last_test ? <small>{r.system.detail}</small> : null}</td><td>{r.last_test ? <>{ddmmyyyy(r.last_test.tested_on)}<small>{r.last_test.period} · {r.last_test.exceptions} of {r.last_test.sample_size} exceptions</small></> : ''}</td></tr>)
         : <tr><td colSpan={7} className="empty">{data ? 'No controls.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && !f && <div className="col view"><div className="cd"><h2>{sel.code} · {sel.process}</h2>
+      {sel && !f && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.code} · {sel.process}</h2>
         <p className="note"><b>Risk:</b> {sel.risk}<br /><b>Control:</b> {sel.control}{sel.test_steps ? <><br /><b>How to test:</b> {sel.test_steps}</> : null}{sel.system ? <><br /><b>Check on the books:</b> {sel.system.detail}</> : null}</p>
-        <h2>Record a Test</h2><div className="fg">
+        <h2 data-sn="2">Record a Test</h2><div className="fg">
           <label className="fld"><span>Period Tested</span><input className="in" autoFocus value={tf.period} placeholder="Q3 2026-27" onChange={e => tset('period', e.target.value)} /></label>
           <label className="fld"><span>Tested On</span><DateInput className="in" value={tf.tested_on} onChange={e => tset('tested_on', e.target.value)} /></label>
           <label className="fld"><span>Sample Size</span><input className="in" value={tf.sample_size} onChange={e => tset('sample_size', e.target.value)} /></label>
@@ -58,7 +58,7 @@ function Controls({ go, toast }: Ctx) {
           {tf.result !== 'effective' && <label className="fld wide"><span>Remediation Agreed</span><input className="in" value={tf.action} onChange={e => tset('action', e.target.value)} /></label>}</div>
         <Err msg={msg} />
         <div className="foot"><button className="btn" onClick={() => setF({ ...sel, owner: sel.owner ?? '', test_steps: sel.test_steps ?? '' })}>Edit Control</button><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button><button className="btn p" onClick={saveT}>Save Test</button></div></div></div>}
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? `Edit ${f.code}` : 'New Control'}</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="3">{f.id ? `Edit ${f.code}` : 'New Control'}</h2><div className="fg">
         {!f.id && <label className="fld"><span>Code</span><input className="in" autoFocus value={f.code} placeholder="Given if blank" onChange={e => set('code', e.target.value)} /></label>}
         <label className="fld"><span>Process</span><input className="in" list="ia-proc" value={f.process} onChange={e => set('process', e.target.value)} /></label>
         <datalist id="ia-proc">{[...new Set(rows.map(r => r.process))].map(p => <option key={p} value={p} />)}</datalist>
@@ -93,7 +93,7 @@ function Caro({ go, toast }: Ctx) {
       <tbody>{rows.length ? rows.map(r => <tr key={r.clause} className="click" onClick={() => { setMsg(''); setSel({ ...r }); }}><td className="mono">{r.clause}</td><td>{r.subject}</td>
         <td className="wr">{r.evidence.length ? r.evidence.map((e: string, i: number) => <small key={i}>{e}</small>) : <small>Check by enquiry and documents</small>}</td><td><Pill s={r.status} />{r.remark ? <small>{r.remark}</small> : null}</td></tr>)
         : <tr><td colSpan={4} className="empty">Loading…</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.clause} · {sel.subject}</h2><p className="note">{sel.ask}</p>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.clause} · {sel.subject}</h2><p className="note">{sel.ask}</p>
         {sel.evidence.length ? <ul className="note">{sel.evidence.map((e: string, i: number) => <li key={i}>{e}</li>)}</ul> : null}
         <div className="fg"><label className="fld"><span>Status</span><select className="in" autoFocus value={sel.status} onChange={e => setSel({ ...sel, status: e.target.value })}>{['open', 'ok', 'qualified', 'na'].map(k => <option key={k} value={k}>{STATE[k][0]}</option>)}</select></label>
           <label className="fld wide"><span>Remark for the Report</span><input className="in" value={sel.remark} onChange={e => setSel({ ...sel, remark: e.target.value })} /></label></div>
@@ -112,11 +112,11 @@ function Duties({ go }: Ctx) {
     <div className="ph"><div><h1>Duties Check</h1><p>Segregation of duties: which users hold two powers that should be with different people, and what users actually did in the period (approved their own order, paid a party they created, changed their own entry after saving).</p></div>
       <div className="tools rp-bar"><DateInput className="in" aria-label="From" value={from} onChange={e => setFrom(e.target.value)} /><DateInput className="in" aria-label="To" value={to} onChange={e => setTo(e.target.value)} /><button className="btn p" onClick={exp} disabled={!data}>Export</button></div></div>
     <Tabs t="SOD1" go={go} />
-    <div className="cd"><h2>Users and Their Powers</h2><div className="tw"><table className="rp"><thead><tr><th>User</th><th>Role</th><th>Conflicting Powers</th></tr></thead>
+    <div className="cd"><h2 data-sn="1">Users and Their Powers</h2><div className="tw"><table className="rp"><thead><tr><th>User</th><th>Role</th><th>Conflicting Powers</th></tr></thead>
       <tbody>{users.length ? users.map(u => <tr key={u.id}><td>{u.name}<small>{u.email}</small></td><td>{u.role}</td><td className="wr">{u.conflicts.length ? u.conflicts.map((c: string) => <small key={c} className="neg-t">{c}</small>) : <span className="pill ok">None</span>}</td></tr>)
         : <tr><td colSpan={3} className="empty">{data ? 'No users.' : 'Loading…'}</td></tr>}</tbody></table></div>
       {users.some(u => u.conflicts.length) ? <p className="note">Where one person must hold both powers (a small team), make sure a second person reviews: the events below and the Edit Log show what happened.</p> : null}</div>
-    <div className="cd"><h2>What Happened in the Period</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>User</th><th>Event</th><th>Reference</th></tr></thead>
+    <div className="cd"><h2 data-sn="2">What Happened in the Period</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>User</th><th>Event</th><th>Reference</th></tr></thead>
       <tbody>{events.length ? events.map((e, i) => <tr key={i}><td>{ddmmyyyy(e.date)}</td><td>{e.user}</td><td>{e.kind}</td><td className="mono">{e.ref}</td></tr>)
         : <tr><td colSpan={4} className="empty">{data ? 'Nothing found in the period.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
   </>;
@@ -138,7 +138,7 @@ function Queries({ go, toast }: Ctx) {
       <tbody>{list?.length ? list.map(q => <tr key={q.id} className="click" onClick={() => { setMsg(''); setF(null); setTxt(''); setSel(q); }}><td className="mono">{q.number}<small>{ddmmyyyy(q.raised_on)}</small></td><td>{q.area}{q.ref ? <small>{q.ref}</small> : null}</td>
         <td className="wr">{q.query.split('\n')[0]}{q.priority === 'high' ? <small className="neg-t">High priority</small> : null}</td><td>{q.assigned_to ?? ''}</td><td className={q.overdue ? 'neg-t' : ''}>{q.due_on ? ddmmyyyy(q.due_on) : ''}</td><td><Pill s={q.status} /></td></tr>)
         : <tr><td colSpan={6} className="empty">{list ? 'No audit queries. Raise one with New Query.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>New Query</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Query</h2><div className="fg">
         <label className="fld"><span>Area</span><input className="in" autoFocus list="ia-area" value={f.area} onChange={e => setF({ ...f, area: e.target.value })} /></label>
         <datalist id="ia-area">{['Payables', 'Receivables', 'Inventory', 'Fixed assets', 'Payroll', 'Statutory', 'Bank', 'Revenue'].map(a => <option key={a} value={a} />)}</datalist>
         <label className="fld"><span>About</span><input className="in" value={f.ref} placeholder="Entry no., bill or party" onChange={e => setF({ ...f, ref: e.target.value })} /></label>
@@ -148,9 +148,9 @@ function Queries({ go, toast }: Ctx) {
         <label className="fld"><span>Reply By</span><DateInput className="in" value={f.due_on} onChange={e => setF({ ...f, due_on: e.target.value })} /></label></div>
         <Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={() => run(() => send('POST', '/api/audit/queries', f), 'Query raised')}>Raise Query</button></div></div></div>}
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · {sel.area}</h2>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="2">{sel.number} · {sel.area}</h2>
         <p className="note">Raised by {sel.raised_by} on {ddmmyyyy(sel.raised_on)}{sel.ref ? ` about ${sel.ref}` : ''}</p><p style={{ whiteSpace: 'pre-wrap' }}>{sel.query}</p>
-        {sel.answer && <><h2>Answer</h2><p style={{ whiteSpace: 'pre-wrap' }}>{sel.answer}</p>{sel.answered_by && <p className="note">{sel.answered_by}, {ddmmyyyy(sel.answered_on)}</p>}</>}
+        {sel.answer && <><h2 data-sn="3">Answer</h2><p style={{ whiteSpace: 'pre-wrap' }}>{sel.answer}</p>{sel.answered_by && <p className="note">{sel.answered_by}, {ddmmyyyy(sel.answered_on)}</p>}</>}
         {sel.status !== 'closed' && <div className="fg"><label className="fld wide"><span>{sel.status === 'open' ? 'Your Answer' : 'Further Question'}</span><textarea className="in" rows={3} autoFocus value={txt} onChange={e => setTxt(e.target.value)} /></label></div>}
         {sel.status === 'closed' && <div className="fg"><label className="fld wide"><span>Further Question</span><textarea className="in" rows={2} value={txt} onChange={e => setTxt(e.target.value)} /></label></div>}
         <Err msg={msg} />

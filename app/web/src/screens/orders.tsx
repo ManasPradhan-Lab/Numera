@@ -94,7 +94,7 @@ export function PullPanel({ target, partyId, lines, setLines }: { target: string
   const add = (xs: any[]) => setLines(ls => [...ls.filter(l => l.item), ...xs.filter(x => !taken(x)).map(x => ({ item: x.item, qty: String(x.left), uqc: x.uqc, rate: String(x.rate), disc: x.discount_pct ? String(x.discount_pct) : '',
     godown: x.godown_id || '', from_doc_id: x.doc_id, from_line_no: x.line_no, from: x.doc_number, left: x.left })), blankLine()]);
   const docs = [...new Map(data.map(x => [x.doc_id, x])).values()];
-  return <div className="cd"><h2>Pending for this party <span className="pill info" style={{ marginInlineStart: 8 }}>{data.length} line{data.length > 1 ? 's' : ''}</span></h2>
+  return <div className="cd"><h2 data-sn="6">Pending for this party <span className="pill info" style={{ marginInlineStart: 8 }}>{data.length} line{data.length > 1 ? 's' : ''}</span></h2>
     <div className="tw"><table className="rp"><thead><tr><th>Document</th><th>Date</th><th>Item</th><th className="num">Ordered</th><th className="num">Pending</th><th className="num">Rate</th><th></th></tr></thead>
       <tbody>{data.map(x => <tr key={x.doc_id + x.line_no}><td className="code">{x.doc_number}{x.approval === 'pending' && <span className="pill warn" style={{ marginInlineStart: 6 }}>Awaiting approval</span>}</td><td>{ddmmyyyy(x.doc_date)}</td><td>{x.item}</td>
         <td className="num">{x.qty} {x.uqc}</td><td className="num">{x.left}</td><td className="num">{f2(x.rate)}</td>
@@ -145,7 +145,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
     <div className="ph"><div><h1>{K.title}</h1><p>{K.about}</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
+        <div className="cd"><h2 data-sn="1">{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
           <div className="fg">
             <label className="fld"><span>{S ? 'Customer' : 'Supplier'} <i>*</i></span><input className="in" list="nm-doc-parties" value={h.party} onChange={e => setH({ ...h, party: e.target.value })} autoFocus autoComplete="off" />
               {P && <small>{P.gstin || 'Unregistered'}{P.state_code ? ' · state ' + P.state_code : ''}{P.credit_limit ? ' · credit limit ₹' + f2(P.credit_limit) : ''}</small>}</label>
@@ -156,7 +156,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
             {K.due && <label className="fld"><span>{K.due}</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} /></label>}
           </div></div>
         {pullFor && <PullPanel target={pullFor} partyId={P?.id} lines={lines} setLines={setLines} />}
-        <div className="cd"><h2>Items</h2>
+        <div className="cd"><h2 data-sn="2">Items</h2>
           {(kind === 'delivery_challan' || kind === 'goods_receipt') && <div className="fg"><ScanBox onItem={addScanned(setLines)} /></div>}
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length && x.item.id === it?.id);
@@ -179,14 +179,14 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
           <div className="foot">{t ? <span className="pill ok">Total ₹{f2(t.total)}</span> : <span className="pill info">Pick the {S ? 'customer' : 'supplier'} and items</span>}<span className="r"></span>
             <button className="btn" onClick={() => save(false)} disabled={!pv}>Save · Ctrl+S</button><button className="btn p" onClick={() => save(true)} disabled={!pv}>Save and View</button></div>
         </div>
-        {REJ(kind) ? <div className="cd"><h2>Reason <span className="req-mark">*</span></h2><div className="fg one"><textarea className="in" maxLength={300} placeholder="Why the goods were rejected (damaged, wrong item, short shelf life…)" value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} aria-label="Reason for rejection" /></div></div>
-        : <div className="cd"><h2>Terms and Narration</h2><div className="fg one"><textarea className="in" maxLength={500} placeholder="Terms printed on the document" value={h.terms} onChange={e => setH({ ...h, terms: e.target.value })} />
+        {REJ(kind) ? <div className="cd"><h2 data-sn="3">Reason <span className="req-mark">*</span></h2><div className="fg one"><textarea className="in" maxLength={300} placeholder="Why the goods were rejected (damaged, wrong item, short shelf life…)" value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} aria-label="Reason for rejection" /></div></div>
+        : <div className="cd"><h2 data-sn="4">Terms and Narration</h2><div className="fg one"><textarea className="in" maxLength={500} placeholder="Terms printed on the document" value={h.terms} onChange={e => setH({ ...h, terms: e.target.value })} />
           <textarea className="in" maxLength={300} placeholder="Internal note" value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></div></div>}
       </div>
       <div className="col view">
-        <div className="cd"><h2>Totals</h2><dl className="kv">{t ? <><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}
+        <div className="cd"><h2 data-sn="5">Totals</h2><dl className="kv">{t ? <><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}
           {t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>Total</b></dt><dd><b>{f2(t.total)}</b></dd></> : <><dt>Totals appear as you add items</dt><dd></dd></>}</dl></div>
-        <div className="cd"><h2>{K.title}s</h2><ul className="ls">{list?.length ? list.slice(0, 12).map(x =>
+        <div className="cd"><h2 data-sn="7">{K.title}s</h2><ul className="ls">{list?.length ? list.slice(0, 12).map(x =>
           <li key={x.id}><button onClick={() => openDoc(x.id, go)}><span className="code">{x.number}</span><span>{x.party}<small><span className={'pill ' + stateCls(x.state)}>{x.state}</span></small></span><span className="r num">{f2(x.total)}</span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
       </div>
@@ -235,6 +235,6 @@ export function DocView({ go, toast }: Ctx) {
       <div className="inv-f"><div><p><b>Total ₹{f2(t.total)}</b> · {doc.words}</p>{doc.terms ? <p><b>Terms:</b> {doc.terms}</p> : d.kind === 'quotation' ? <p className="note">Prices are subject to the terms agreed at the time of order.</p> : null}{d.cancel_reason && <p><b>Cancelled:</b> {d.cancel_reason}</p>}</div></div>
       <div className="inv-s"><div>{d.kind === 'delivery_challan' ? 'Received the above goods in good condition.' : ''}</div><div>For {(S ? doc.supplier : doc.supplier)?.trade || doc.supplier?.name}<br /><br /><br />Authorised Signatory</div></div>
     </div>
-    {d.made.length > 0 && <div className="cd no-print"><h2>Made from this document</h2><ul className="ls">{d.made.map((m: any) => <li key={m.id}><span className="code">{m.number}</span><span>{m.kind === 'sales' ? 'Sales invoice' : m.kind === 'purchase' ? 'Purchase bill' : DOC[m.kind as DocKind]?.title}</span><span className="r">{ddmmyyyy(m.date)}</span></li>)}</ul></div>}
+    {d.made.length > 0 && <div className="cd no-print"><h2 data-sn="1">Made from this document</h2><ul className="ls">{d.made.map((m: any) => <li key={m.id}><span className="code">{m.number}</span><span>{m.kind === 'sales' ? 'Sales invoice' : m.kind === 'purchase' ? 'Purchase bill' : DOC[m.kind as DocKind]?.title}</span><span className="r">{ddmmyyyy(m.date)}</span></li>)}</ul></div>}
   </>;
 }

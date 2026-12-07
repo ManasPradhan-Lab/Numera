@@ -38,7 +38,7 @@ export function Reminders({ toast }: Ctx) {
         <td>{r.last ? <>{ddmmyyyy(r.last.reminded_on)}<small>{CH.find(c => c[0] === r.last.channel)?.[1]} · level {r.last.level}</small></> : <span className="muted">None yet</span>}</td>
         <td>{r.followUpDue ? <span className="pill warn">Due · level {r.level}</span> : <span className="pill ok">{ddmmyyyy(r.last?.next_on)}</span>}</td></tr>)}
       {data && !data.rows.length && <tr><td colSpan={6} className="empty">No customer has an overdue bill on {ddmmyyyy(to)}.</td></tr>}</tbody></table></div></div>
-    {L && <div className="cd"><h2>{L.levelName} to {L.customer.name}
+    {L && <div className="cd"><h2 data-sn="1">{L.levelName} to {L.customer.name}
         <span className="tools"><select className="in" value={level || L.level} onChange={e => setLevel(+e.target.value)} aria-label="Reminder level"><option value={1}>Friendly reminder</option><option value={2}>Second reminder</option><option value={3}>Final reminder</option></select></span></h2>
       <div className="pad">
         <p><b>Subject:</b> {L.subject}</p>

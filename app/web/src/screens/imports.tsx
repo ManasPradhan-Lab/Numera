@@ -50,7 +50,7 @@ export function ImportData({ toast, go }: Ctx) {
     <div className="path">Settings › Setup › <b>Import Data</b></div>
     <div className="ph"><div><h1>Import Data</h1><p>Bring masters and opening balances from Excel, CSV or Tally. Nothing is saved until you press Import.</p></div>
       <div className="tools">{plan && <button className="btn p" disabled={busy || !todo} onClick={run}>{busy ? 'Importing…' : `Import ${todo} Row${todo === 1 ? '' : 's'}`}</button>}</div></div>
-    <div className="cd"><h2>What to Import</h2><div className="imp-f">
+    <div className="cd"><h2 data-sn="1">What to Import</h2><div className="imp-f">
       <div className="seg">{KINDS.map(x => <button key={x.k} className={kind === x.k ? 'on' : ''} onClick={() => { setKind(x.k); setPlan(null); setDone(null); setFile(null); setMsg(''); }}>{x.label}</button>)}</div>
       <p className="note">{K.hint}</p>
       <div className="imp-row"><label className="btn">{file ? 'Choose Another File' : 'Choose File'}<input type="file" accept={K.accept} hidden onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
@@ -59,7 +59,7 @@ export function ImportData({ toast, go }: Ctx) {
         {busy && <span className="note">Reading…</span>}</div>
       {msg && <p className="err">{msg}</p>}
     </div></div>
-    {(plan || done) && <div className="cd"><h2>{done ? 'Result' : 'Preview'}
+    {(plan || done) && <div className="cd"><h2 data-sn="2">{done ? 'Result' : 'Preview'}
       {counts.map(([s, n]) => <button key={s} className={'btn t' + (only === s ? ' on' : '')} onClick={() => setOnly(only === s ? '' : s)}><span className={'pill ' + STATE[s][0]}>{STATE[s][1]}</span>&nbsp;{n}</button>)}</h2>
       {(plan || done) && Math.abs((plan || done).openingDifference) > 0.004 && <p className="cd-pad note">After this import, opening balances differ by ₹{Math.abs((plan || done).openingDifference).toLocaleString('en-IN', { minimumFractionDigits: 2 })} {(plan || done).openingDifference > 0 ? 'Dr' : 'Cr'}. The Trial Balance shows it as the opening difference until the remaining ledgers are in.</p>}
       <div className="tw"><table className="rp"><thead><tr><th className="num">Row</th><th>Type</th><th>Name</th><th>Action</th><th>Details</th></tr></thead>
@@ -68,7 +68,7 @@ export function ImportData({ toast, go }: Ctx) {
           {!shown.length && <tr><td colSpan={5} className="note">Nothing to show.</td></tr>}</tbody></table></div>
       {done && <p className="cd-pad"><button className="btn t" onClick={() => go(kind === 'items' || kind === 'tally' ? 'IT01' : 'LD01')}>Open {kind === 'items' ? 'Items' : 'Ledgers'}</button><button className="btn t" onClick={() => go('TB01')}>Trial Balance</button></p>}
     </div>}
-    <div className="cd"><h2>Earlier Imports</h2>
+    <div className="cd"><h2 data-sn="3">Earlier Imports</h2>
       {runs?.length ? <table className="rp"><thead><tr><th>On</th><th>What</th><th>File</th><th className="num">Added</th><th className="num">Updated</th><th className="num">Skipped</th><th className="num">Failed</th><th>By</th></tr></thead>
         <tbody>{runs.map(r => <tr key={r.id}><td>{ddmmyyyy(r.created_at)}</td><td>{KINDS.find(x => x.k === r.kind)?.label}</td><td className="code">{r.file_name}</td>
           <td className="num">{r.counts.created}</td><td className="num">{r.counts.updated}</td><td className="num">{r.counts.skipped}</td><td className="num">{r.counts.failed}</td><td>{r.by}</td></tr>)}</tbody></table>

@@ -35,7 +35,7 @@ export function Claims({ toast }: Ctx) {
       <tbody>{rows?.length ? rows.map(r => <tr key={r.id} className="click" onClick={() => show(r.id)}><td><b>{r.number}</b><small>{r.title}</small></td><td>{r.employee}</td><td>{ddmmyyyy(r.created_on)}</td><td className="num">{rs(r.total)}</td>
         <td><span className={'pill ' + ST[r.status][1]}>{ST[r.status][0]}</span>{r.pay_mode === 'salary' && <small>with salary</small>}</td></tr>)
         : <tr><td colSpan={5} className="empty">{rows ? 'No claims here.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>New Claim</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Claim</h2><div className="fg">
         <label className="fld"><span>Employee (blank = me)</span><select className="in" value={f.employee_id} onChange={e => setF({ ...f, employee_id: e.target.value })}><option value="">Me</option>{(emps ?? []).filter(e => e.active).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
         <label className="fld"><span>Title</span><input className="in" placeholder="Pune visit, 3-4 Nov" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
         <label className="fld"><span>Repay</span><select className="in" value={f.pay_mode} onChange={e => setF({ ...f, pay_mode: e.target.value })}><option value="bank">From the bank</option><option value="salary">With next salary</option></select></label></div>
@@ -48,7 +48,7 @@ export function Claims({ toast }: Ctx) {
         {msg && <ul className="errs"><li>{msg}</li></ul>}
         <div className="foot"><button className="btn t" onClick={() => setF({ ...f, lines: [...f.lines, line()] })}>Add Line</button><span className="r">Total ₹{rs(f.lines.reduce((a: number, l: any) => a + (Number(l.amount) || 0), 0))}</span>
           <button className="btn" onClick={() => setF(null)}>Close</button><button className="btn" onClick={() => save(false)}>Save Draft</button><button className="btn p" onClick={() => save(true)}>Submit</button></div></div></div>}
-      {open && <div className="col view"><div className="cd"><h2>{open.number} · {open.title}</h2>
+      {open && <div className="col view"><div className="cd"><h2 data-sn="2">{open.number} · {open.title}</h2>
         <dl className="kv"><dt>Employee</dt><dd>{open.employee}</dd><dt>Status</dt><dd><span className={'pill ' + ST[open.status][1]}>{ST[open.status][0]}</span></dd><dt>Repay</dt><dd>{open.pay_mode === 'salary' ? 'With salary' + (open.pay_month ? ` (${open.pay_month})` : '') : 'From the bank'}</dd>
           {open.decided_name && <><dt>Decided by</dt><dd>{open.decided_name}{open.reason ? `: ${open.reason}` : ''}</dd></>}{open.voucher && <><dt>Booked</dt><dd>{open.voucher}</dd></>}{open.pay_voucher && <><dt>Paid</dt><dd>{open.pay_voucher}</dd></>}</dl>
         <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>For</th><th>Bill No</th><th className="num">Amount</th><th>Bills</th></tr></thead>

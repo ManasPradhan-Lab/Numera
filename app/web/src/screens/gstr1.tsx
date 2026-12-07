@@ -33,7 +33,7 @@ export function Gstr1({ toast }: Ctx) {
         <button className="btn" disabled={!r} onClick={() => download(`/api/gst/gstr1/xlsx?period=${period}${gstin ? '&gstin=' + gstin : ''}`, toast)}>Excel (Offline Tool)</button>
         <button className="btn" disabled={!r} onClick={() => download(`/api/gst/gstr1/json?period=${period}${gstin ? '&gstin=' + gstin : ''}`, toast)}>Portal JSON</button></div></div>
     {err && <div className="cd empty">{err}</div>}
-    {r && <div className="cd"><div className="tabs">{TABS.map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}{k === 'checks' && r.issues.length ? ` (${r.issues.length})` : ''}</button>)}</div>
+    {r && <div className="cd"><div className="tabs">{TABS.map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}{k === 'checks' && r.issues.length ? ` (${r.issues.length})` : ''}</button>)}</div>
       <div className="tw">
         {tab === 'summary' && <table className="rp"><thead><tr><th>Table</th><th>Section</th><th className="num">Count</th><TaxHead /></tr></thead>
           <tbody>{r.summary.map((s: any) => <tr key={s.key}><td className="code">{s.table}</td><td>{s.name}</td><td className="num">{s.count || ''}</td><Tax r={s} /></tr>)}

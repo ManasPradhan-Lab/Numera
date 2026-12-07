@@ -38,12 +38,12 @@ export function MfgPlan({ tab, go }: Ctx) {
     {t === 'MRP1' && plan && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Products to make</span><b>{plan.make.filter((x: any) => x.to_make > 0).length}</b></div><div className="cd"><span>Materials to buy</span><b>{plan.buy.filter((x: any) => x.to_buy > 0).length}</b></div>
         <div className="cd"><span>Value to buy (stock rates)</span><b>₹{f2(plan.buy_value)}</b></div></div>
-      <div className="cd"><h2>Make</h2><div className="tw"><table className="rp"><thead><tr><th>Product</th><th className="num">On Sales Orders</th><th className="num">In Stock</th><th className="num">In Production</th><th className="num">To Make</th><th></th></tr></thead>
+      <div className="cd"><h2 data-sn="1">Make</h2><div className="tw"><table className="rp"><thead><tr><th>Product</th><th className="num">On Sales Orders</th><th className="num">In Stock</th><th className="num">In Production</th><th className="num">To Make</th><th></th></tr></thead>
         <tbody>{plan.make.length ? plan.make.map((m: any) => <tr key={m.item_id}><td><b>{m.item}</b><small>{m.orders.join(', ')}{!m.bom_id ? ' · no bill of materials (bought in)' : ''}</small></td><td className="num">{q3(m.ordered)}</td>
           <td className="num">{q3(m.in_stock)}</td><td className="num">{q3(m.in_production)}</td><td className="num"><b>{q3(m.to_make || m.to_buy)}</b></td>
           <td className="row-act">{m.to_make > 0 && <button className="btn t" onClick={() => go('PRD1')}>Production Order</button>}</td></tr>)
           : <tr><td colSpan={6} className="empty">No open sales orders.</td></tr>}</tbody></table></div></div>
-      <div className="cd"><h2>Buy</h2><div className="tw"><table className="rp"><thead><tr><th>Material</th><th className="num">Needed</th><th className="num">In Stock</th><th className="num">On Order</th><th className="num">To Buy</th><th className="num">Value ₹</th><th></th></tr></thead>
+      <div className="cd"><h2 data-sn="2">Buy</h2><div className="tw"><table className="rp"><thead><tr><th>Material</th><th className="num">Needed</th><th className="num">In Stock</th><th className="num">On Order</th><th className="num">To Buy</th><th className="num">Value ₹</th><th></th></tr></thead>
         <tbody>{plan.buy.length ? plan.buy.map((m: any) => <tr key={m.item_id}><td><b>{m.item}</b><small>for {m.for.join(', ')}</small></td><td className="num">{q3(m.needed)} {m.uqc}</td><td className="num">{q3(m.in_stock)}</td>
           <td className="num">{q3(m.on_order)}</td><td className="num"><b>{q3(m.to_buy)}</b></td><td className="num">{f2(m.to_buy * m.rate)}</td>
           <td className="row-act">{m.to_buy > 0 && <button className="btn t" onClick={() => go('PO01')}>Purchase Order</button>}</td></tr>)

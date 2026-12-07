@@ -51,7 +51,7 @@ export function FestReorder({ tab, go, toast }: Ctx) {
           <td><b>{y.name}</b><small>{y.why}</small></td><td className="num">{q3(y.base_per_day)}</td><td className="num">{q3(y.forecast)}</td><td className="num">{q3(y.stock)}</td><td className="num">{q3(y.on_order)}</td>
           <td className="num" onClick={e => e.stopPropagation()}><input className="in num fr-q" inputMode="decimal" value={qty[y.item_id] ?? ''} onChange={e => setQty({ ...qty, [y.item_id]: e.target.value })} /></td>
           <td>{y.supplier ?? <span className="pill warn">Not set</span>}</td></tr>) : <tr><td colSpan={8} className="empty">No item sales yet to forecast from.</td></tr>}</tbody></table></div></div></div>
-        {x && <div className="col view"><div className="cd"><h2>{x.name}</h2><dl className="kv"><dt>Sells lately</dt><dd>{q3(x.base_per_day)} {x.uqc} a day (festival days left out)</dd>
+        {x && <div className="col view"><div className="cd"><h2 data-sn="1">{x.name}</h2><dl className="kv"><dt>Sells lately</dt><dd>{q3(x.base_per_day)} {x.uqc} a day (festival days left out)</dd>
           <dt>History</dt><dd>{x.history_days} days</dd><dt>Season</dt><dd>{x.season === 1 ? 'No month pattern (needs a year of sales)' : `×${x.season} for these weeks`}</dd>
           <dt>Without festivals</dt><dd>{q3(x.plain)} {x.uqc}</dd><dt>Forecast</dt><dd><b>{q3(x.forecast)} {x.uqc}</b> over {x.lead_days + r.cover} days</dd><dt>Safety</dt><dd>{q3(x.safety)}</dd>
           {x.runs_out && <><dt>Runs out about</dt><dd>{ddmmyyyy(x.runs_out)}</dd></>}</dl>
@@ -65,7 +65,7 @@ export function FestReorder({ tab, go, toast }: Ctx) {
         <tbody>{cal.length ? cal.map(e => <tr key={e.id}><td><b>{e.name}</b></td><td>{KIND[e.kind]}</td><td>{ddmmyyyy(e.starts_on)}</td><td>{ddmmyyyy(e.ends_on)}</td><td className="num">{e.lead_days}</td><td className="num">{e.uplift ? '×' + e.uplift : ''}</td>
           <td>{e.is_active ? <span className="pill ok">Yes</span> : <span className="pill">No</span>}</td><td className="row-act"><button className="btn t" onClick={() => { setMsg(''); setEd({ ...e, uplift: e.uplift ?? '' }); }}>Edit</button></td></tr>)
           : <tr><td colSpan={8} className="empty">No events in {year}. Add the dates for this year.</td></tr>}</tbody></table></div></div></div>
-      {ed && <div className="col view"><div className="cd"><h2>{ed.id ? 'Change Event' : 'New Event'}</h2><div className="fg">
+      {ed && <div className="col view"><div className="cd"><h2 data-sn="1">{ed.id ? 'Change Event' : 'New Event'}</h2><div className="fg">
         <label className="fld"><span>Name</span><input className="in" value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} /></label>
         <label className="fld"><span>Kind</span><select className="in" value={ed.kind} onChange={e => setEd({ ...ed, kind: e.target.value })}>{Object.entries(KIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>From</span><DateInput className="in" value={ed.starts_on} onChange={e => setEd({ ...ed, starts_on: e.target.value })} /></label>

@@ -18,7 +18,7 @@ export function Interest({ toast, go }: Ctx) {
     <div className="ph"><div><h1>Interest on Overdue</h1><p>{side === 'receivable' ? 'Interest on customers’ bills past their due date, at each customer’s rate or the company rate (Company Settings, Accounting), after any grace days. Post it to bill the customer.'
       : 'Interest you owe micro and small suppliers paid after the agreed days (at most 45): three times the RBI bank rate, compounded monthly (MSMED Act section 16). It is not an allowed expense for income tax. Post it to provide for it.'}</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>Up To</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label><ExportMenu run={exp} disabled={!r} /></div></div>
-    <div className="cd"><div className="tabs">{([['receivable', 'From Customers'], ['payable', 'To MSME Suppliers']] as const).map(([k, n]) => <button key={k} className={side === k ? 'on' : ''} onClick={() => setSide(k)}>{n}</button>)}</div></div>
+    <div className="cd"><div className="tabs">{([['receivable', 'From Customers'], ['payable', 'To MSME Suppliers']] as const).map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={side === k ? 'on' : ''} onClick={() => setSide(k)}>{n}</button>)}</div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Rate</span><b>{r.rate ? `${r.rate}% a year` : 'Not set'}</b>{side === 'payable' && <small className="note">3 × RBI bank rate {r.bankRate}%</small>}</div>

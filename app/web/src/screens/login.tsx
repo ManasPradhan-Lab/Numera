@@ -21,9 +21,9 @@ function FirstRun({ onDone }: { onDone: () => void }) {
   const useServer = async () => { const r = await desk()!.useServer(srv.trim()); if (!r.ok) setErr(r.error || 'Not a valid address'); };
   return <>
     <div className="top"><div className="brand">{LOGO}</div></div>
-    <div className="login">
+    <div className="login" style={{ '--sn': '"LGN1"' } as React.CSSProperties}>
       <form className="cd" onSubmit={submit}>
-        <h2>Set up Numera on this computer</h2>
+        <h2 data-sn="1">Set up Numera on this computer</h2>
         <div className="lf">
           <p className="note">Your books are kept on this computer. You will sign in with this email and password; keep the password safe, there is no reset by email on the desktop.</p>
           <label>Your name<input required autoFocus value={f.name} onChange={set('name')} /></label>
@@ -60,9 +60,9 @@ export function Login({ onDone, expired }: { onDone: () => void; expired?: boole
   if (first) return <FirstRun onDone={onDone} />;
   return <>
     <div className="top"><div className="brand">{LOGO}</div></div>
-    <div className="login">
+    <div className="login" style={{ '--sn': '"LGN1"' } as React.CSSProperties}>
       <form className="cd" onSubmit={submit}>
-        <h2>Sign in to Numera</h2>
+        <h2 data-sn="2">Sign in to Numera</h2>
         <div className="lf">
           <label>Email<input type="email" autoComplete="username" required autoFocus value={email} onChange={e => setEmail(e.target.value)} /></label>
           <label>Password<input type="password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)} /></label>

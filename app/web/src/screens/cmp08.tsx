@@ -34,7 +34,7 @@ export function Cmp08({ toast, go }: Ctx) {
         <div className="cd"><span>Taxed at {r.rate}% on</span><b>₹{f2(r.turnover.base)}</b></div>
         <div className="cd"><span>Tax to pay</span><b>₹{f2(r.table3.total)}</b></div>
         <div className="cd"><span>Due by</span><b>{ddmmyyyy(r.due)}</b></div></div>
-      <div className="cd"><h2>Table 3: Summary of Self-assessed Liability</h2>
+      <div className="cd"><h2 data-sn="1">Table 3: Summary of Self-assessed Liability</h2>
         <div className="tw"><table className="rp"><thead><tr><th>Sl.</th><th>Description</th><th className="num">Value ₹</th>{H.map(([k, n]) => <th key={k} className="num">{n}</th>)}</tr></thead>
           <tbody>{rows.map(([n, d, x]: any) => <tr key={n} className={n === '3' ? 'tot' : undefined}><td>{n}</td><td>{d}</td><td className="num">{x.value == null ? '' : plain(x.value)}</td>{H.map(([k]) => <td key={k} className="num">{plain(x[k])}</td>)}</tr>)}</tbody></table></div>
         <p className="note">{r.rule}. Category is set on CO01 Settings. Exempt and nil-rated sales in the quarter: ₹{f2(r.turnover.exempt)}; {r.turnover.documents} bills of supply and credit notes. Interest for late payment is not worked out yet.</p>
