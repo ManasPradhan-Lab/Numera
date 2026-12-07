@@ -673,5 +673,15 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Exports and imports built (EXM-01 to 04): LUT for the year; shipping bills on export invoices with port, LEO date, FOB at the customs rate, packing list print and 9-month realisation date; RoDTEP and duty drawback booked as income and tracked to bank or customs duty; export proceeds with IRM and e-BRC for EDPMS and import payments for IDPMS; Advance Authorisation and EPCG licences with export obligation filled from linked shipping bills."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Plant maintenance built (PM-01 to 03): machine register with specs, warranty, criticality and hour meter; preventive plans by days or running hours with checklists and due list; breakdown jobs with spares issued from stock, cause and action, labour and outside repair cost; downtime analysis with MTBF, MTTR, availability, causes and spares used."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Costing and MIS built (CST-01 to 03): standard cost per product from the bill of materials with labour and overhead, and price, usage and conversion variances on every production entry; profit by product, customer, plant and channel with direct and indirect expenses spread by revenue; monthly board MIS pack with budget and last-year comparison, position, ratios, trend, top customers and commentary (AI draft), frozen when final."
  }
 ]

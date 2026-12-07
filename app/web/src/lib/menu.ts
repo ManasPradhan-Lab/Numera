@@ -19,7 +19,7 @@ export const MODULES: Module[] = [
     { name: 'TDS and TCS', items: [i('TD01', 'TDS and TCS', 'tds')] }] },
   { name: 'Finance', groups: [
     { name: 'Treasury', items: [i('TL01', 'Loans and Limits', 'treasury', 'TL01'), i('DP01', 'Drawing Power', 'treasury', 'DP01'), i('LG01', 'LCs and Guarantees', 'treasury', 'LG01'), i('FD01', 'FDs and Investments', 'treasury', 'FD01')] },
-    { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing'), i('PPF1', 'Plant and Product Profit'), i('MIS1', 'Board MIS Pack')] },
+    { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing', 'costing', 'STC1'), i('PPF1', 'Plant and Product Profit', 'costing', 'PPF1'), i('MIS1', 'Board MIS Pack', 'costing', 'MIS1')] },
     { name: 'Capex', items: [i('CPX1', 'Capex Projects')] },
     { name: 'Internal Audit', items: [i('RCM1', 'Risks and Controls'), i('CRO1', 'CARO 2020 Checklist'), i('SOD1', 'Duties Check'), i('AUQ1', 'Audit Queries')] },
     { name: 'Secretarial', items: [i('MTG1', 'Meetings and Minutes'), i('REG1', 'Statutory Registers'), i('MCA1', 'MCA Filings')] },
@@ -46,7 +46,7 @@ export const MODULES: Module[] = [
   { name: 'Production', groups: [
     { name: 'Manufacturing', items: [i('BOM1', 'Bill of Materials', 'boms'), i('PRD1', 'Production Orders', 'productionorders'), i('MRP1', 'Material Planning', 'mfgplan', 'MRP1'), i('WIP1', 'Work in Progress', 'mfgplan', 'WIP1'), i('JW01', 'Job Work Out', 'jobwork', 'JW01'), i('JW02', 'Job Work In', 'jobwork', 'JW02'), i('CS01', 'Product Costing', 'mfgplan', 'CS01'), i('SCR1', 'Scrap and By-products', 'mfgplan', 'SCR1')] },
     { name: 'Quality', items: [i('QC01', 'Inspections', 'quality', 'QC01'), i('QCP1', 'Inspection Plans', 'quality', 'QCP1'), i('QCR1', 'Rejection Analysis', 'quality', 'QCR1')] },
-    { name: 'Maintenance', items: [i('MCH1', 'Machines'), i('PMS1', 'Preventive Maintenance'), i('BRK1', 'Breakdowns'), i('SPR1', 'Spares and Downtime')] },
+    { name: 'Maintenance', items: [i('MCH1', 'Machines', 'maintenance', 'MCH1'), i('PMS1', 'Preventive Maintenance', 'maintenance', 'PMS1'), i('BRK1', 'Breakdowns and Jobs', 'maintenance', 'BRK1'), i('SPR1', 'Spares and Downtime', 'maintenance', 'SPR1')] },
     { name: 'Shop Floor', items: [i('SFE1', 'Floor Entry'), i('OEE1', 'Machine Efficiency (OEE)')] }] },
   { name: 'HRMS', groups: [
     { name: 'People', items: [i('EM01', 'Employees', 'hr', 'EM01'), i('FNF1', 'Full and Final', 'hrms', 'FNF1')] },
