@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-274 screens, 87 tabs, 699 boxes, forms and pop-ups.
+278 screens, 87 tabs, 720 boxes, forms and pop-ups.
 
 
 ## Home
@@ -395,8 +395,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RI01-1` | Box | New Schedule | always | recurring.tsx:39 |
 | `RI01-2` | Box | Schedules | always | recurring.tsx:59 |
 | `SR01` | Screen | **Sales Return** (Documents) | menu or Ctrl K |  |
-| `SR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
-| `SR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
+| `SR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
+| `SR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `RIN1` | Screen | **Rejection In** (Documents) | menu or Ctrl K |  |
 | `RIN1-1` | Box | Customer / Supplier and Details | always | orders.tsx:148 |
 | `RIN1-2` | Box | Items | always | orders.tsx:159 |
@@ -513,19 +513,19 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `FV01-3` | Form or pop-up | Check In | when opened | dealers.tsx:232 |
 | `FV01-4` | Form or pop-up | Check Out· ‹dealer› | when opened | dealers.tsx:236 |
 | `DAP1` | Screen | **Dealer Applications** (Dealers) | menu or Ctrl K |  |
-| `DAP1-1` | Box | Share This Application Link | only sometimes | dealerplus.tsx:54 |
-| `DAP1-2` | Form or pop-up | ‹number›· ‹firm› | when opened | dealerplus.tsx:62 |
-| `DAP1-3` | Form or pop-up | KYC Checks | when opened | dealerplus.tsx:70 |
+| `DAP1-1` | Box | Share This Application Link | only sometimes | dealerplus.tsx:57 |
+| `DAP1-2` | Form or pop-up | ‹number›· ‹firm› | when opened | dealerplus.tsx:65 |
+| `DAP1-3` | Form or pop-up | KYC Checks | when opened | dealerplus.tsx:73 |
 | `TGT1` | Screen | **Territories and Targets** (Dealers) | menu or Ctrl K |  |
-| `TGT1-1` | Box | Territories | always | dealerplus.tsx:113 |
-| `TGT1-2` | Box | Dealers in … | always | dealerplus.tsx:118 |
-| `TGT1-3` | Form or pop-up | Territory ‹code› / Add Territory | when opened | dealerplus.tsx:125 |
+| `TGT1-1` | Box | Territories | always | dealerplus.tsx:116 |
+| `TGT1-2` | Box | Dealers in … | always | dealerplus.tsx:121 |
+| `TGT1-3` | Form or pop-up | Territory ‹code› / Add Territory | when opened | dealerplus.tsx:128 |
 | `DRT1` | Screen | **Dealer Returns** (Dealers) | menu or Ctrl K |  |
-| `DRT1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
-| `DRT1-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
+| `DRT1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
+| `DRT1-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `DPN1` | Screen | **Dealer Payments** (Dealers) | menu or Ctrl K |  |
-| `DPN1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:188 |
-| `DPN1-2` | Form or pop-up | Note a Dealer Payment | when opened | dealerplus.tsx:194 |
+| `DPN1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:191 |
+| `DPN1-2` | Form or pop-up | Note a Dealer Payment | when opened | dealerplus.tsx:197 |
 | `AMC1` | Screen | **AMC Contracts** (Service) | menu or Ctrl K |  |
 | `AMC1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:55 |
 | `AMC1-2` | Form or pop-up | New Contract | when opened | service.tsx:67 |
@@ -589,8 +589,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:149 |
 | `PI01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `PR01` | Screen | **Purchase Return** (Documents) | menu or Ctrl K |  |
-| `PR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
-| `PR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
+| `PR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
+| `PR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `ROU1` | Screen | **Rejection Out** (Documents) | menu or Ctrl K |  |
 | `ROU1-1` | Box | Customer / Supplier and Details | always | orders.tsx:148 |
 | `ROU1-2` | Box | Items | always | orders.tsx:159 |
@@ -613,26 +613,6 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `AIB1-3` | Box | Bill … from … / Invoice draft / Page: … | always | ai.tsx:74 |
 | `AIB1-4` | Box | Read a bill | always | ai.tsx:119 |
 | `AIB1-5` | Box | Trusted suppliers | always | ai.tsx:121 |
-| `VE01` | Screen | **Vendors** (Masters) | menu or Ctrl K |  |
-| `VE01-1` | Box | ‹name› | always | vendors.tsx:95 |
-| `VE01-2` | Box | Documents | always | vendors.tsx:109 |
-| `VE01-3` | Box | Vendor's Own Page | always | vendors.tsx:116 |
-| `VUP1` | Screen | **Bills from Vendors** (Masters) | menu or Ctrl K |  |
-| `VUP1-1` | Box | ‹name› | always | vendors.tsx:95 |
-| `VUP1-2` | Box | Documents | always | vendors.tsx:109 |
-| `VUP1-3` | Box | Vendor's Own Page | always | vendors.tsx:116 |
-| `VUP1-4` | Form or pop-up | Return the Invoice | when opened | vendors.tsx:134 |
-| `VPL1` | Screen | **Portal Logins** (Vendor Portal) | menu or Ctrl K |  |
-| `VPL1-1` | Form or pop-up | Send This Link to ‹who› | when opened | vendorportal.tsx:52 |
-| `VPL1-2` | Form or pop-up | Invite Supplier | when opened | vendorportal.tsx:55 |
-| `VPO1` | Screen | **Order Acceptance** (Vendor Portal) | menu or Ctrl K |  |
-| `ASN1` | Screen | **Dispatch Notices** (Vendor Portal) | menu or Ctrl K |  |
-| `ASN1-1` | Form or pop-up | ‹number›· ‹supplier› | when opened | vendorportal.tsx:90 |
-| `VQ01` | Screen | **Vendor Queries** (Vendor Portal) | menu or Ctrl K |  |
-| `VQ01-1` | Form or pop-up | ‹number›· ‹subject› | when opened | vendorportal.tsx:111 |
-| `VCR1` | Screen | **Change Requests** (Vendor Portal) | menu or Ctrl K |  |
-| `VCR1-1` | Form or pop-up | …· ‹supplier› | when opened | vendorportal.tsx:129 |
-| `BCF1` | Screen | **Balance Confirmations** (Vendor Portal) | menu or Ctrl K |  |
 | `RFQ1` | Screen | **Requests for Quotation** (Sourcing) | menu or Ctrl K |  |
 | `RFQ1-1` | Form or pop-up | Send These Links | when opened | sourcing.tsx:50 |
 | `RFQ1-2` | Form or pop-up | New RFQ | when opened | sourcing.tsx:52 |
@@ -649,6 +629,40 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VCN1` | Screen | **Vendor Contracts** (Sourcing) | menu or Ctrl K |  |
 | `VCN1-1` | Form or pop-up | ‹title› / New Contract | when opened | sourcing.tsx:160 |
 | `SS01` | Screen | **Supplier Scores** (Checks) | menu or Ctrl K |  |
+
+## Vendors
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `VON1` | Screen | **Supplier Applications** (Supplier Onboarding) | menu or Ctrl K |  |
+| `VON1-1` | Form or pop-up | ‹number›· ‹firm› | when opened | vms.tsx:56 |
+| `VON1-2` | Form or pop-up | Checks | when opened | vms.tsx:66 |
+| `VON1-3` | Form or pop-up | Approval Steps | when opened | vms.tsx:67 |
+| `VRL1` | Screen | **Registration Links and Settings** (Supplier Onboarding) | menu or Ctrl K |  |
+| `VRL1-1` | Box | Share This Registration Link / Send This Invite to … | only sometimes | vms.tsx:96 |
+| `VRL1-2` | Box | Invite a Supplier | always | vms.tsx:99 |
+| `VRL1-3` | Box | Links | always | vms.tsx:102 |
+| `VRL1-4` | Box | Onboarding Settings | always | vms.tsx:106 |
+| `VE01` | Screen | **Vendors** (Vendor Master) | menu or Ctrl K |  |
+| `VE01-1` | Box | ‹name› | always | vendors.tsx:95 |
+| `VE01-2` | Box | Documents | always | vendors.tsx:109 |
+| `VE01-3` | Box | Vendor's Own Page | always | vendors.tsx:116 |
+| `VUP1` | Screen | **Bills from Vendors** (Vendor Master) | menu or Ctrl K |  |
+| `VUP1-1` | Box | ‹name› | always | vendors.tsx:95 |
+| `VUP1-2` | Box | Documents | always | vendors.tsx:109 |
+| `VUP1-3` | Box | Vendor's Own Page | always | vendors.tsx:116 |
+| `VUP1-4` | Form or pop-up | Return the Invoice | when opened | vendors.tsx:134 |
+| `VPL1` | Screen | **Portal Logins** (Vendor Portal) | menu or Ctrl K |  |
+| `VPL1-1` | Form or pop-up | Send This Link to ‹who› | when opened | vendorportal.tsx:52 |
+| `VPL1-2` | Form or pop-up | Invite Supplier | when opened | vendorportal.tsx:55 |
+| `VPO1` | Screen | **Order Acceptance** (Vendor Portal) | menu or Ctrl K |  |
+| `ASN1` | Screen | **Dispatch Notices** (Vendor Portal) | menu or Ctrl K |  |
+| `ASN1-1` | Form or pop-up | ‹number›· ‹supplier› | when opened | vendorportal.tsx:90 |
+| `VQ01` | Screen | **Vendor Queries** (Vendor Portal) | menu or Ctrl K |  |
+| `VQ01-1` | Form or pop-up | ‹number›· ‹subject› | when opened | vendorportal.tsx:111 |
+| `VCR1` | Screen | **Change Requests** (Vendor Portal) | menu or Ctrl K |  |
+| `VCR1-1` | Form or pop-up | …· ‹supplier› | when opened | vendorportal.tsx:129 |
+| `BCF1` | Screen | **Balance Confirmations** (Vendor Portal) | menu or Ctrl K |  |
 
 ## Inventory
 
@@ -1077,10 +1091,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `DPT1-3` | Box | Your Schemes | only sometimes | dealers.tsx:265 |
 | `DPT1-4` | Form or pop-up | Report Your Sales | when opened | dealers.tsx:268 |
 | `DPT1-5` | Box | Your Recent Orders | always | dealers.tsx:273 |
-| `DPT1-6` | Box | Open Bills | always | dealerplus.tsx:240 |
-| `DPT1-7` | Box | Tell Us You Have Paid | always | dealerplus.tsx:242 |
-| `DPT1-8` | Box | Send Goods Back | always | dealerplus.tsx:249 |
-| `DPT1-9` | Box | Your Statement | always | dealerplus.tsx:256 |
+| `DPT1-6` | Box | Open Bills | always | dealerplus.tsx:243 |
+| `DPT1-7` | Box | Tell Us You Have Paid | always | dealerplus.tsx:245 |
+| `DPT1-8` | Box | Send Goods Back | always | dealerplus.tsx:252 |
+| `DPT1-9` | Box | Your Statement | always | dealerplus.tsx:259 |
 | `VSP1` | Screen | **Vendor Portal (supplier's sign-in and pages)** (Portals) | Open #/vendor, or Open Vendor Sign-in in VPL1 |  |
 | `VSP1-1` | Box | Sign In | always | vendorportal.tsx:188 |
 | `VSP1-2` | Box | To Do | always | vendorportal.tsx:197 |
@@ -1100,13 +1114,29 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VSP1-16` | Box | Changes Asked | only sometimes | vendorportal.tsx:303 |
 | `VSP1-17` | Form or pop-up | Your Team's Logins | when opened | vendorportal.tsx:304 |
 | `DAA1` | Screen | **Dealer Application (applicant's page)** (Portals) | Open the application link made in DAP1 |  |
-| `DAA1-1` | Box | Your Firm | always | dealerplus.tsx:219 |
-| `DAA1-2` | Box | Bank Account for Refunds and Schemes | always | dealerplus.tsx:224 |
-| `DAA1-3` | Box | Documents (PDF or photo, up to 2 MB each) | always | dealerplus.tsx:226 |
+| `DAA1-1` | Box | Your Firm | always | dealerplus.tsx:222 |
+| `DAA1-2` | Box | Bank Account for Refunds and Schemes | always | dealerplus.tsx:227 |
+| `DAA1-3` | Box | Documents (PDF or photo, up to 2 MB each) | always | dealerplus.tsx:229 |
 | `VIN1` | Screen | **Vendor Portal invitation (set password)** (Portals) | Open the link made by Invite Supplier in VPL1 |  |
 | `VIN1-1` | Form or pop-up | Set Your Password | when opened | vendorportal.tsx:165 |
 | `ENQ1` | Screen | **Campaign enquiry form** (Portals) | Open the link made by Form Link in CPN1 |  |
 | `ENQ1-1` | Form or pop-up | Your Enquiry | when opened | crmplus.tsx:206 |
+| `SRG1` | Screen | **Supplier Registration (supplier's page)** (Portals) | Open the registration or invite link made in VRL1 |  |
+| `SRG1-1` | Box | Your Firm | always | vms.tsx:124 |
+| `SRG1-2` | Box | Tax and MSME | always | vms.tsx:128 |
+| `SRG1-3` | Box | What You Supply | always | vms.tsx:130 |
+| `SRG1-4` | Box | Bank Account for Payments | always | vms.tsx:133 |
+| `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:135 |
+| `SRG1-6` | Box | Declarations | always | vms.tsx:138 |
+| `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:151 |
+| `SRS1` | Screen | **Supplier Application Status (supplier's page)** (Portals) | Open the status link shown after registering |  |
+| `SRS1-1` | Box | Your Firm | always | vms.tsx:124 |
+| `SRS1-2` | Box | Tax and MSME | always | vms.tsx:128 |
+| `SRS1-3` | Box | What You Supply | always | vms.tsx:130 |
+| `SRS1-4` | Box | Bank Account for Payments | always | vms.tsx:133 |
+| `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:135 |
+| `SRS1-6` | Box | Declarations | always | vms.tsx:138 |
+| `SRS1-7` | Box | Status | always | vms.tsx:168 |
 
 ## Every screen
 

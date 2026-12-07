@@ -1,5 +1,5 @@
 // VPT-01..04 Vendor portal.
-// Buyer side (Purchase › Vendor Portal): VPL1 Portal Logins, VPO1 Order Acceptance, ASN1 Dispatch Notices, VQ01 Vendor Queries,
+// Buyer side (Vendors › Vendor Portal): VPL1 Portal Logins, VPO1 Order Acceptance, ASN1 Dispatch Notices, VQ01 Vendor Queries,
 // VCR1 Change Requests, BCF1 Balance Confirmations.
 // Supplier side: VendorApp at #/vendor (own sign-in) and VendorInvite at #/vendor-invite/<token> (set the password).
 import { useEffect, useState } from 'react';
@@ -24,7 +24,7 @@ const Thread = ({ m }: { m: any[] }) => <div className="tw"><table className="rp
 export function VendorPortalScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VPL1';
   return <div>
-    <div className="path">Purchase › Vendor Portal › <b>{TABS[t]}</b></div>
+    <div className="path">Vendors › Vendor Portal › <b>{TABS[t]}</b></div>
     {t === 'VPL1' && <Logins {...c} />}{t === 'VPO1' && <Acks {...c} />}{t === 'ASN1' && <Asns {...c} />}{t === 'VQ01' && <Queries {...c} />}{t === 'VCR1' && <Changes {...c} />}{t === 'BCF1' && <Confirms {...c} />}
   </div>;
 }
