@@ -32,8 +32,11 @@ export function DealerMoreScreens(c: Ctx) {
     {t === 'DAP1' && <Applications {...c} />}{t === 'TGT1' && <Targets {...c} />}{t === 'DRT1' && <Returns {...c} />}{t === 'DPN1' && <Payments {...c} />}
   </div>;
 }
-function Summary() {
-  const { data: s } = useLoad<any>('/api/dms/more-summary'); if (!s) return null;
+// UX-48: the tiles reload whenever the screen's own list reloads (after Approve, Book Receipt, Make Credit Notes...).
+function Summary({ tick }: { tick?: unknown }) {
+  const { data: s, reload } = useLoad<any>('/api/dms/more-summary'); const [first, setFirst] = useState(true);
+  useEffect(() => { if (first) setFirst(false); else reload(); }, [tick]);   // eslint-disable-line react-hooks/exhaustive-deps
+  if (!s) return null;
   return <section className="kp">{[['Applications Waiting', s.apps], ['Returns Open', s.returns], ['Payments to Book', `${s.pays} · ${rs(s.pay_amt)}`], ['This Month vs Target', s.pct == null ? rs(s.primary) : `${rs(s.primary)} · ${s.pct}%`]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>;
 }
 
@@ -50,7 +53,7 @@ function Applications({ go, toast }: Ctx) {
   return <>
     <Head title="Dealer Applications" text="New dealers apply through one link you share (WhatsApp, website, field staff): firm, GSTIN, PAN, bank and documents. Numera checks the GSTIN check character, the PAN inside it, the state, duplicates and the documents. Approving makes the customer ledger and the dealer in one step."
       tools={<><button className="btn" onClick={exp} disabled={!list}>Export</button><button className="btn" onClick={mk}>{link?.live ? 'New Application Link' : 'Make Application Link'}</button></>} />
-    <Tabs t="DAP1" go={go} /><Summary />
+    <Tabs t="DAP1" go={go} /><Summary tick={list} />
     {made && <div className="cd"><h2 data-sn="1">Share This Application Link</h2><p className="note">Anyone with it can apply until {ddmmyyyy(made.expires)}. Making a new link stops the old one.</p>
       <div className="tw"><table className="rp"><tbody><tr><td className="mono"><small>{linkFor(made.path)}</small></td><td><button className="btn" onClick={() => navigator.clipboard?.writeText(linkFor(made.path)).then(() => toast('Link copied'), () => toast('Copy the link by hand'))}>Copy Link</button>
         <button className="btn" onClick={() => send('DELETE', '/api/dealer-apply-link').then(() => { setMade(null); relink(); toast('Link withdrawn'); })}>Withdraw</button><button className="btn" onClick={() => setMade(null)}>Hide</button></td></tr></tbody></table></div></div>}
@@ -108,7 +111,7 @@ function Targets({ go, toast }: Ctx) {
     <Head title="Territories and Targets" text="Set up zones, regions and areas with their managers, place each dealer in an area, and give monthly targets for primary billing (our invoices to the dealer, less returns) and secondary sales (what the dealer reports selling). Areas roll up into regions and zones; a territory without its own target shows the sum of its dealers' targets."
       tools={<><input className="in" type="month" aria-label="month" value={month} onChange={e => e.target.value && setMonth(e.target.value)} /><button className="btn" onClick={exp} disabled={!t}>Export</button><button className="btn" onClick={copy}>Copy Last Month</button>
         <button className="btn" onClick={() => { setMsg(''); setF({ code: '', name: '', level: 'area', parent_id: '', manager_id: '' }); }}>Add Territory</button></>} />
-    <Tabs t="TGT1" go={go} /><Summary />
+    <Tabs t="TGT1" go={go} /><Summary tick={t} />
     <div className="ent"><div className="col view">
       <div className="cd"><h2 data-sn="1">Territories</h2><div className="tw"><table className="rp"><thead><tr><th>Territory</th><th>Manager</th><th className="num">Dealers</th><th className="num">Target ₹</th><th className="num">Billed ₹</th><th className="num">Done</th><th className="num">Secondary ₹</th></tr></thead>
         <tbody>{terr.length ? terr.map(x => <tr key={x.id} className="click" onClick={() => { setMsg(''); setF({ ...x, parent_id: x.parent_id ?? '', manager_id: x.manager_id ?? '' }); }}><td style={{ paddingLeft: 8 + depth(x) * 16 }}>{x.name}<small>{x.code} · {LEVEL[x.level]}</small></td><td>{x.manager ?? ''}</td><td className="num">{x.dealers}</td>
@@ -143,7 +146,7 @@ function Returns({ go, toast }: Ctx) {
   return <>
     <Head title="Dealer Returns" text="Goods a dealer sends back: damaged, expired, excess or wrong. Dealers ask on their link or you note it here. Approve it, then make the credit notes: Numera finds the dealer's own invoices for those items, newest first, and makes a sales return against each at the original rate and GST, inside the time allowed for credit notes."
       tools={<button className="btn" onClick={() => { setSel(null); setMsg(''); setF({ dealer_id: '', date: today(), note: '', lines: [{ item_id: '', qty: '', reason: 'damaged' }] }); }}>Note a Return</button>} />
-    <Tabs t="DRT1" go={go} /><Summary />
+    <Tabs t="DRT1" go={go} /><Summary tick={list} />
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Return</th><th>Dealer</th><th>Items</th><th>From</th><th>Status</th></tr></thead>
       <tbody>{list?.length ? list.map(r => <tr key={r.id} className="click" onClick={() => open(r)}><td className="mono">{r.number}<small>{ddmmyyyy(r.date)}</small></td><td>{r.dealer}</td><td className="wr">{r.lines.map((l: any) => `${l.item} ${l.qty} (${WHY[l.reason] ?? l.reason})`).join(', ')}</td>
         <td>{r.source === 'link' ? 'Dealer link' : 'Office'}</td><td><Pill s={r.status} />{r.notes.length ? <small>{r.notes.map((n: any) => n.number).join(', ')}</small> : null}</td></tr>)
@@ -180,7 +183,7 @@ function Payments({ go, toast }: Ctx) {
   return <>
     <Head title="Dealer Payments" text="Payments dealers tell us they have made (on their link, or noted by the office or field staff) with the UTR or cheque number. Check it in the bank, then book it: a receipt is made into the bank you choose, set against the dealer's oldest open bills first, and the rest on account."
       tools={<><button className="btn" onClick={exp} disabled={!list}>Export</button><button className="btn" onClick={() => { setSel(null); setMsg(''); setF({ dealer_id: '', date: today(), amount: '', mode: 'neft', utr: '', note: '' }); }}>Note a Payment</button></>} />
-    <Tabs t="DPN1" go={go} /><Summary />
+    <Tabs t="DPN1" go={go} /><Summary tick={list} />
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Note</th><th>Dealer</th><th className="num">Amount</th><th>Mode · UTR</th><th>From</th><th>Status</th></tr></thead>
       <tbody>{list?.length ? list.map(p => <tr key={p.id} className="click" onClick={() => open(p)}><td className="mono">{p.number}<small>{ddmmyyyy(p.date)}</small></td><td>{p.dealer}</td><td className="num">{amt(p.amount)}</td><td>{MODE[p.mode]}<small className="mono">{p.utr ?? ''}</small></td>
         <td>{p.source === 'link' ? 'Dealer link' : p.source === 'field' ? 'Field' : 'Office'}</td><td><Pill s={p.status} />{p.voucher ? <small>{p.voucher}</small> : p.reason ? <small>{p.reason}</small> : null}</td></tr>)

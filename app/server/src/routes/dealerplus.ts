@@ -158,6 +158,7 @@ export function registerDealerMore(app: FastifyInstance, db: pg.Pool) {
   const cleanT = async (c: string, b: any, id?: string) => { const code = str(b.code, 20).toUpperCase(), name = str(b.name, 80); if (!code || !name) throw new Bad('Give the code and name');
     const level = LEVEL[b.level] != null ? b.level : 'area'; let parent = b.parent_id || null;
     if (parent) { const p = (await db.query(`select id, level from dms_territory where id = $1 and company_id = $2`, [parent, c]).catch(() => ({ rows: [] }))).rows[0]; if (!p) throw new Bad('Choose the territory above it');
+      if (level === 'zone') throw new Bad('A zone is the top level: leave "Under" empty');   // UX-47
       if (LEVEL[p.level] >= LEVEL[level]) throw new Bad(`A ${level} must sit under a ${level === 'area' ? 'region or zone' : 'zone'}`);
       if (id) { let x: string | null = parent; for (let k = 0; x && k < 10; k++) { if (x === id) throw new Bad('A territory cannot sit under itself'); x = (await db.query(`select parent_id from dms_territory where id = $1`, [x])).rows[0]?.parent_id ?? null; } } }
     const mgr = b.manager_id || null; if (mgr && !(await db.query(`select 1 from salesman where id = $1 and company_id = $2`, [mgr, c]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('Choose a salesman of this company');
