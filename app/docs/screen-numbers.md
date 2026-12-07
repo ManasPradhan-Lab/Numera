@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-270 screens, 87 tabs, 692 boxes, forms and pop-ups.
+271 screens, 87 tabs, 694 boxes, forms and pop-ups.
 
 
 ## Home
@@ -999,11 +999,14 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `US02-1` | Form or pop-up | Waiting to Accept | when opened | practice.tsx:52 |
 | `US02-2` | Box | Give Access | always | practice.tsx:54 |
 | `AQ01` | Screen | **Approvals** (Setup) | menu or Ctrl K |  |
-| `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:39 |
+| `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:49 |
 | `AQ01-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `AQR1` | Screen | **Approval Rules** (Setup) | menu or Ctrl K |  |
-| `AQR1-1` | Form or pop-up | Change Rule / New Rule | when opened | approvals.tsx:51 |
+| `AQR1-1` | Form or pop-up | Change Rule / New Rule | when opened | approvals.tsx:63 |
 | `AQR1-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
+| `AQD1` | Screen | **Stand-in Approvers** (Setup) | menu or Ctrl K |  |
+| `AQD1-2` | Form or pop-up | New Stand-in | when opened | approvals.tsx:79 |
+| `AQD1-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `FLD1` | Screen | **Custom Fields** (Setup) | menu or Ctrl K |  |
 | `FLD1-1` | Form or pop-up | Change Field / New Field | when opened | customfields.tsx:35 |
 | `FLD2` | Screen | **Find by Field** (Setup) | menu or Ctrl K |  |

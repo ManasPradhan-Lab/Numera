@@ -77,11 +77,20 @@ function Approve({ toast, office, entries = true }: { toast: (t: string) => void
     try { await send('POST', url, b); toast(ok); done(); } catch (e: any) { toast(e.message); }
   };
   const btns = (yes: () => void, no: () => void) => <div className="m-btns"><button className="m-btn" onClick={no}>Reject</button><button className="m-btn p" onClick={yes}>Approve</button></div>;
-  const claims = (c.data || []).filter(x => x.mine_to_approve || office);
+  const claims = (c.data || []).filter(x => (x.mine_to_approve || office) && !x.in_approval);
+  // PLT-32: tap an entry to see what it holds (lines, bills attached, who decided so far) before deciding.
+  const [open, setOpen] = useState<string>(''); const [det, setDet] = useState<any>(null);
+  const show = async (id: string) => { if (open === id) { setOpen(''); return; } setOpen(id); setDet(null); try { setDet(await api(`/api/approvals/${id}`)); } catch (e: any) { toast(e.message); } };
   return <>
     {entries && <Card title="Entries">
       {a.err ? <Empty>{a.err}</Empty> : !a.data ? null : !a.data.length ? <Empty>No entries waiting.</Empty> : a.data.map(q =>
-        <div key={q.id} className="m-item"><Row a={`${q.type_name || q.doc_type} ${q.party ? '· ' + q.party : ''}`} b={'₹ ' + inr(q.amount, 2)} sub={`${ddmmyyyy(q.doc_date)} · by ${q.requested_by_name || ''}`} />
+        <div key={q.id} className="m-item"><Row a={`${q.type_name || q.doc_type} ${q.party ? '· ' + q.party : ''}`} b={'₹ ' + inr(q.amount, 2)} onClick={() => show(q.id)}
+            sub={`${q.number || ''} · ${ddmmyyyy(q.doc_date)} · by ${q.requested_by_name || ''}${q.on_behalf_of ? ` · for ${q.on_behalf_of}` : ''}${q.escalated_at ? ' · waiting long' : ''}`} />
+          {open === q.id && (!det ? <Empty>Loading…</Empty> : <div className="m-det">
+            {det.narration && <p className="m-sub">{det.narration}</p>}
+            {det.lines.map((l: any, i: number) => <Row key={i} a={l.what} sub={[l.date && ddmmyyyy(l.date), l.qty != null && `${l.qty} × ₹ ${inr(l.rate, 2)}`, l.side, l.note].filter(Boolean).join(' · ')} b={'₹ ' + inr(l.amount, 2)} />)}
+            {det.files.map((f: any) => <a key={f.id} className="m-link" href={f.url} target="_blank" rel="noreferrer">Bill for line {f.line_no}: {f.name}</a>)}
+            {det.steps.map((s: any, i: number) => <p key={i} className="m-sub">{s.name}: {s.decision}{s.note ? ` (${s.note})` : ''}</p>)}</div>)}
           {btns(() => act(`/api/approvals/${q.id}/decide`, { decision: 'approve' }, a.reload, 'Approved'), () => act(`/api/approvals/${q.id}/decide`, { decision: 'reject', ask: 1 }, a.reload, 'Rejected'))}</div>)}
     </Card>}
     <Card title="Team leave">
@@ -402,8 +411,8 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   const online = useOnline(); const jobs = useQueue(); const [showQ, setShowQ] = useState(false);
   const [gen, setGen] = useState(0);                       // bumping it draws the screen again: every list loads afresh
   // BUG-29: staff who manage a team (any role, the employee role included) get Approve for their team's leave and claims.
-  const teamWaiting = (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) > 0;
-  const entries = !['employee', 'guard'].includes(role);
+  const teamWaiting = (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) + (home.data?.waiting?.approvals || 0) > 0;
+  const entries = role !== 'guard';
   const signOut = async () => {
     if (jobs.length && !confirm(`${jobs.length} entr${jobs.length === 1 ? 'y has' : 'ies have'} not been sent yet. Signing out removes ${jobs.length === 1 ? 'it' : 'them'} from the phone. Sign out?`)) return;
     await pushOff().catch(() => {}); await forgetPhone(); onSignOut();

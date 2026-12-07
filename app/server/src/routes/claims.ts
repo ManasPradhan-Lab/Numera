@@ -7,6 +7,7 @@ import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { statutoryHooks, type SlipLine } from './payroll.ts';
+import { approvalRule, requestApproval } from './approvals.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -57,7 +58,7 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/claims', h(async (req) => {
     const c = companyOf(req); const q = req.query || {}; const self = await selfOf(c, req.user.id); const office = OFFICE.includes(req.user.role);
     return (await db.query(`select x.id, x.number, x.title, x.status, x.pay_mode, x.total::float, e.name employee, e.code, to_char(x.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD') created_on,
-        (select count(*)::int from expense_receipt r where r.claim_id = x.id) receipts, (e.manager_id is not null and m.user_id = $4) mine_to_approve
+        (select count(*)::int from expense_receipt r where r.claim_id = x.id) receipts, exists (select 1 from approval_request q where q.doc_id = x.id and q.status = 'pending') in_approval, (e.manager_id is not null and m.user_id = $4) mine_to_approve
       from expense_claim x join employee e on e.id = x.employee_id left join employee m on m.id = e.manager_id
       where x.company_id = $1 and ($2 = '' or x.status = $2) and ($3::uuid is null or x.employee_id = $3)
         and ($5 or x.employee_id = $6 or x.created_by = $4 or m.user_id = $4) order by x.created_at desc limit 500`,
@@ -119,8 +120,12 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
       const missing = x.lines.filter((l: any) => l.amount > limit && !x.receipts.some((r: any) => r.line_no === l.line_no));
       if (missing.length) throw new Bad(`Attach the bill for line ${missing.map((l: any) => l.line_no).join(', ')} (above ₹${limit})`, 422);
       await set('submitted', ', submitted_at = now(), reason = null');
+      // PLT-32: a claim at or above a rule's amount waits in Approvals (AQ01) for the rule's approvers.
+      const rule = await approvalRule(db, c, 'expense_claim', x.total);
+      if (rule) await requestApproval(db, req, c, { doc_type: 'expense_claim', doc_table: 'expense_claim', doc_id: x.id, number: x.number, amount: x.total, rule, reason: `Expense claim of ₹${x.total} by ${x.employee}` });
     } else if (act === 'approve' || act === 'reject') {
       if (x.status !== 'submitted') throw new Bad(`Only a submitted claim can be ${act === 'approve' ? 'approved' : 'rejected'}`, 409);
+      if ((await db.query(`select 1 from approval_request where doc_id = $1 and status = 'pending'`, [x.id])).rowCount) throw new Bad('This claim waits for approval under the approval rules: decide it in Approvals (AQ01)', 409);
       if (!(office || (mgr && mgr === req.user.id))) throw new Bad('Only the manager or the office can decide claims', 403);
       if (x.emp_user && x.emp_user === req.user.id) throw new Bad('You cannot approve your own claim', 403);
       if (act === 'reject' && !str(b.reason, 200)) throw new Bad('Say why it is rejected');
