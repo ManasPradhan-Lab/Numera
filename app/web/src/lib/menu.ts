@@ -37,6 +37,7 @@ export const MODULES: Module[] = [
   { name: 'Purchase', groups: [
     { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn'), i('ROU1', 'Rejection Out', 'rejectionout'), i('LC01', 'Landed Cost', 'landedcost'), i('BE01', 'Bill of Entry', 'billofentry'), i('AIB1', 'Scan Purchase Bills', 'aitools', 'AIB1')] },
     { name: 'Masters', items: [i('VE01', 'Vendors', 'vendors', 'VE01'), i('VUP1', 'Bills from Vendors', 'vendors', 'VUP1')] },
+    { name: 'Vendor Portal', items: [i('VPL1', 'Portal Logins', 'vendorportal', 'VPL1'), i('VPO1', 'Order Acceptance', 'vendorportal', 'VPO1'), i('ASN1', 'Dispatch Notices', 'vendorportal', 'ASN1'), i('VQ01', 'Vendor Queries', 'vendorportal', 'VQ01'), i('VCR1', 'Change Requests', 'vendorportal', 'VCR1'), i('BCF1', 'Balance Confirmations', 'vendorportal', 'BCF1')] },
     { name: 'Sourcing', items: [i('RFQ1', 'Requests for Quotation', 'sourcing', 'RFQ1'), i('QCS1', 'Quote Comparison', 'sourcing', 'QCS1'), i('RCT1', 'Rate Contracts', 'sourcing', 'RCT1'), i('VCN1', 'Vendor Contracts', 'sourcing', 'VCN1')] },
     { name: 'Checks', items: [i('SS01', 'Supplier Scores', 'supplierscores')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },
@@ -64,12 +65,12 @@ export const MODULES: Module[] = [
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables'), i('RM01', 'Payment Reminders', 'reminders'), i('CD01', 'Collections', 'collections'), i('IN01', 'Interest on Overdue', 'interest'), i('LP01', 'Late-payer Insights', 'payinsights', 'LP01'), i('CCH1', 'Collection Coach', 'payinsights', 'CCH1')] }] },
   { name: 'Settings', groups: [
     { name: 'Setup', items: [i('CP01', 'Company Profile', 'companyprofile'), i('NC01', 'New Company', 'newcompany'), i('DS01', 'Digital Signature', 'dsc'), i('AIS1', 'AI Helpers', 'aitools', 'AIS1'), i('DSK1', 'This Computer', 'desktop', 'DSK1'), i('SYN1', 'Desktop Sync Keys', 'desktop', 'SYN1'), i('CO01', 'Company Settings', 'settings', 'settings'), i('API1', 'API and Webhooks', 'integrations'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('US02', 'Company Users', 'companyusers'), i('AQ01', 'Approvals', 'approvals', 'AQ01'), i('AQR1', 'Approval Rules', 'approvals', 'AQR1'), i('FLD1', 'Custom Fields', 'customfields', 'FLD1'), i('FLD2', 'Find by Field', 'customfields', 'FLD2'), i('AD01', 'Add-ons', 'addons'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches'), i('IMP1', 'Import Data', 'importdata'), i('EXP1', 'Export Data', 'exportdata'), i('BK01', 'Backup and Restore', 'backups'), i('AU01', 'Edit Log', 'audittrail'), i('PW01', 'Change Password', 'changepassword')] },
-    { name: 'Practice', items: [i('CA01', 'My Clients', 'myclients')] },
-    { name: 'Build', items: [i('BP01', 'Build Progress', 'progress')] }] },
+    { name: 'Practice', items: [i('CA01', 'My Clients', 'myclients')] }] },
 ];
 export const CODES: Record<string, Item & { module: string }> = { HOME: { code: 'HOME', title: 'Dashboard', screen: 'home', module: 'Home' } };
 for (const m of MODULES) for (const g of m.groups) for (const it of g.items) if (!CODES[it.code]) CODES[it.code] = { ...it, module: m.name };
-CODES.BP01.module = 'Home';
+// Build Progress is not in the app's menus (Manas, 7 Dec 2026): it only opens on the published progress page.
+CODES.BP01 = { code: 'BP01', title: 'Build Progress', screen: 'progress', module: 'Home' };
 export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab : '');
 
 // Which planned features (progress/features.json) belong to each top-menu module, for the % shown beside it.

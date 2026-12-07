@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T05:55:00Z",
+ "updatedAt": "2026-12-07T15:00:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -67,6 +67,14 @@
   {
    "text": "Dealers and distributors: ordering, secondary sales, schemes, field visits (DMS-01 to 04)",
    "state": "done"
+  },
+  {
+   "text": "Vendor portal with supplier sign-in (VPT-01 to 04)",
+   "state": "done"
+  },
+  {
+   "text": "Next: deeper DMS, CRM and HRMS",
+   "state": "todo"
   }
  ]
 }
