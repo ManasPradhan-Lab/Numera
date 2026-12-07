@@ -4803,6 +4803,114 @@
    }
   },
   {
+   "id": "DMS-05",
+   "module": "Dealer management",
+   "name": "Dealer onboarding and KYC",
+   "desc": "Dealers apply through one shared link with GSTIN, PAN, bank and documents; KYC checks (GSTIN check character, PAN in GSTIN, state, duplicates, documents); approval makes the ledger and the dealer",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dealer_application",
+     "dealer_application_doc",
+     "dealer_apply_link"
+    ],
+    "api": [
+     "POST /api/dealer-apply-link",
+     "GET /api/portal/dealer-apply/:token",
+     "POST /api/portal/dealer-apply/:token",
+     "GET /api/dealer-applications",
+     "GET /api/dealer-applications/:id",
+     "POST /api/dealer-applications/:id/approve",
+     "POST /api/dealer-applications/:id/reject"
+    ],
+    "screen": [
+     "dealermore"
+    ],
+    "tests": [
+     "dms"
+    ]
+   }
+  },
+  {
+   "id": "DMS-06",
+   "module": "Dealer management",
+   "name": "Territories and targets",
+   "desc": "Zones, regions and areas with managers; dealers placed in areas; monthly primary and secondary targets rolled up the territory tree; copy last month",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dms_territory",
+     "dms_dealer_area",
+     "dms_target"
+    ],
+    "api": [
+     "GET /api/dms/territories",
+     "POST /api/dms/territories",
+     "PUT /api/dms/dealer-area",
+     "GET /api/dms/targets",
+     "PUT /api/dms/targets",
+     "POST /api/dms/targets/copy"
+    ],
+    "screen": [
+     "dealermore"
+    ],
+    "tests": [
+     "dms"
+    ]
+   }
+  },
+  {
+   "id": "DMS-07",
+   "module": "Dealer management",
+   "name": "Dealer returns",
+   "desc": "Dealers ask to return damaged, expired or excess goods on their link; approved returns become sales returns against the dealer's own invoices, newest first, within the credit-note time limit",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dealer_return"
+    ],
+    "api": [
+     "POST /api/portal/dealer/:token/return",
+     "GET /api/dealer-returns",
+     "POST /api/dealer-returns",
+     "GET /api/dealer-returns/:id/plan",
+     "POST /api/dealer-returns/:id/:act"
+    ],
+    "screen": [
+     "dealermore"
+    ],
+    "tests": [
+     "dms"
+    ]
+   }
+  },
+  {
+   "id": "DMS-08",
+   "module": "Dealer management",
+   "name": "Dealer account and payments",
+   "desc": "Statement and open bills on the dealer's link; dealers report payments with UTR; office books them as receipts against the oldest bills",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "dealer_payment_note"
+    ],
+    "api": [
+     "GET /api/portal/dealer/:token/account",
+     "POST /api/portal/dealer/:token/payment",
+     "GET /api/dealer-payments",
+     "POST /api/dealer-payments/:id/:act",
+     "GET /api/dealers/:id/statement",
+     "GET /api/dms/more-summary"
+    ],
+    "screen": [
+     "dealermore"
+    ],
+    "tests": [
+     "dms"
+    ]
+   }
+  },
+  {
    "id": "SVC-01",
    "module": "Service and warranty",
    "name": "AMC and service contracts",

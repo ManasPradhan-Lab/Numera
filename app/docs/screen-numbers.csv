@@ -354,6 +354,8 @@ RI01,Screen,Sales,Documents,RI01,Recurring Invoices,menu or Ctrl K,
 RI01-1,Box,Sales,Documents,RI01,New Schedule,always,recurring.tsx:39
 RI01-2,Box,Sales,Documents,RI01,Schedules,always,recurring.tsx:59
 SR01,Screen,Sales,Documents,SR01,Sales Return,menu or Ctrl K,
+SR01-1,Form or pop-up,Sales,Documents,SR01,‹number›· ‹dealer›,when opened,dealerplus.tsx:151
+SR01-2,Form or pop-up,Sales,Documents,SR01,Note a Dealer Return,when opened,dealerplus.tsx:160
 RIN1,Screen,Sales,Documents,RIN1,Rejection In,menu or Ctrl K,
 RIN1-1,Box,Sales,Documents,RIN1,Customer / Supplier and Details,always,orders.tsx:148
 RIN1-2,Box,Sales,Documents,RIN1,Items,always,orders.tsx:159
@@ -392,11 +394,11 @@ PL02-3,Form or pop-up,Sales,Masters,PL02,Suppliers / Customers on ‹name›,whe
 SC01,Screen,Sales,Masters,SC01,Schemes,menu or Ctrl K,
 SC01-1,Box,Sales,Masters,SC01,Schemes,always,prices.tsx:101
 SC01-2,Box,Sales,Masters,SC01,New Scheme,always,prices.tsx:108
-SC01-3,Box,Sales,Masters,SC01,Claims,always,dealers.tsx:170
-SC01-4,Box,Sales,Masters,SC01,Progress,always,dealers.tsx:174
-SC01-5,Box,Sales,Masters,SC01,Schemes,only sometimes,dealers.tsx:179
-SC01-6,Form or pop-up,Sales,Masters,SC01,‹number›· ‹dealer›,when opened,dealers.tsx:182
-SC01-7,Form or pop-up,Sales,Masters,SC01,New Scheme,when opened,dealers.tsx:192
+SC01-3,Box,Sales,Masters,SC01,Claims,always,dealers.tsx:171
+SC01-4,Box,Sales,Masters,SC01,Progress,always,dealers.tsx:175
+SC01-5,Box,Sales,Masters,SC01,Schemes,only sometimes,dealers.tsx:180
+SC01-6,Form or pop-up,Sales,Masters,SC01,‹number›· ‹dealer›,when opened,dealers.tsx:183
+SC01-7,Form or pop-up,Sales,Masters,SC01,New Scheme,when opened,dealers.tsx:193
 POS1,Screen,Sales,POS,POS1,Counter Billing,menu or Ctrl K,
 POS1-1,Box,Sales,POS,POS1,Open a Shift on ‹name›,always,pos.tsx:53
 POS2,Screen,Sales,POS,POS2,Shifts and Day-end,menu or Ctrl K,
@@ -431,26 +433,40 @@ TS01,Screen,Sales,Projects,TS01,Timesheets,menu or Ctrl K,
 TS01-1,Box,Sales,Projects,TS01,Log time,always,timesheets.tsx:29
 TS01-2,Box,Sales,Projects,TS01,This week· ‹total› hours,always,timesheets.tsx:38
 DLR1,Screen,Sales,Dealers,DLR1,Dealers,menu or Ctrl K,
-DLR1-1,Form or pop-up,Sales,Dealers,DLR1,‹name›,when opened,dealers.tsx:58
-DLR1-2,Form or pop-up,Sales,Dealers,DLR1,Stock at the Dealer,when opened,dealers.tsx:61
-DLR1-3,Form or pop-up,Sales,Dealers,DLR1,Stock Count,when opened,dealers.tsx:65
-DLR1-4,Form or pop-up,Sales,Dealers,DLR1,Edit … / New Dealer,when opened,dealers.tsx:79
+DLR1-1,Form or pop-up,Sales,Dealers,DLR1,‹name›,when opened,dealers.tsx:59
+DLR1-2,Form or pop-up,Sales,Dealers,DLR1,Stock at the Dealer,when opened,dealers.tsx:62
+DLR1-3,Form or pop-up,Sales,Dealers,DLR1,Stock Count,when opened,dealers.tsx:66
+DLR1-4,Form or pop-up,Sales,Dealers,DLR1,Edit … / New Dealer,when opened,dealers.tsx:80
 DLO1,Screen,Sales,Dealers,DLO1,Dealer Orders,menu or Ctrl K,
-DLO1-1,Form or pop-up,Sales,Dealers,DLO1,‹number›· ‹dealer›,when opened,dealers.tsx:108
-DLO1-2,Form or pop-up,Sales,Dealers,DLO1,New Dealer Order,when opened,dealers.tsx:121
+DLO1-1,Form or pop-up,Sales,Dealers,DLO1,‹number›· ‹dealer›,when opened,dealers.tsx:109
+DLO1-2,Form or pop-up,Sales,Dealers,DLO1,New Dealer Order,when opened,dealers.tsx:122
 SEC1,Screen,Sales,Dealers,SEC1,Secondary Sales,menu or Ctrl K,
-SEC1-1,Form or pop-up,Sales,Dealers,SEC1,Record Secondary Sale,when opened,dealers.tsx:146
+SEC1-1,Form or pop-up,Sales,Dealers,SEC1,Record Secondary Sale,when opened,dealers.tsx:147
 SCL1,Screen,Sales,Dealers,SCL1,Scheme Claims,menu or Ctrl K,
-SCL1-3,Box,Sales,Dealers,SCL1,Claims,always,dealers.tsx:170
-SCL1-4,Box,Sales,Dealers,SCL1,Progress,always,dealers.tsx:174
-SCL1-5,Box,Sales,Dealers,SCL1,Schemes,only sometimes,dealers.tsx:179
-SCL1-6,Form or pop-up,Sales,Dealers,SCL1,‹number›· ‹dealer›,when opened,dealers.tsx:182
-SCL1-7,Form or pop-up,Sales,Dealers,SCL1,New Scheme,when opened,dealers.tsx:192
+SCL1-3,Box,Sales,Dealers,SCL1,Claims,always,dealers.tsx:171
+SCL1-4,Box,Sales,Dealers,SCL1,Progress,always,dealers.tsx:175
+SCL1-5,Box,Sales,Dealers,SCL1,Schemes,only sometimes,dealers.tsx:180
+SCL1-6,Form or pop-up,Sales,Dealers,SCL1,‹number›· ‹dealer›,when opened,dealers.tsx:183
+SCL1-7,Form or pop-up,Sales,Dealers,SCL1,New Scheme,when opened,dealers.tsx:193
 FV01,Screen,Sales,Dealers,FV01,Field Visits,menu or Ctrl K,
-FV01-1,Box,Sales,Dealers,FV01,Beat Plan· …,always,dealers.tsx:222
-FV01-2,Box,Sales,Dealers,FV01,Last 7 Days,always,dealers.tsx:227
-FV01-3,Form or pop-up,Sales,Dealers,FV01,Check In,when opened,dealers.tsx:231
-FV01-4,Form or pop-up,Sales,Dealers,FV01,Check Out· ‹dealer›,when opened,dealers.tsx:235
+FV01-1,Box,Sales,Dealers,FV01,Beat Plan· …,always,dealers.tsx:223
+FV01-2,Box,Sales,Dealers,FV01,Last 7 Days,always,dealers.tsx:228
+FV01-3,Form or pop-up,Sales,Dealers,FV01,Check In,when opened,dealers.tsx:232
+FV01-4,Form or pop-up,Sales,Dealers,FV01,Check Out· ‹dealer›,when opened,dealers.tsx:236
+DAP1,Screen,Sales,Dealers,DAP1,Dealer Applications,menu or Ctrl K,
+DAP1-1,Box,Sales,Dealers,DAP1,Share This Application Link,only sometimes,dealerplus.tsx:54
+DAP1-2,Form or pop-up,Sales,Dealers,DAP1,‹number›· ‹firm›,when opened,dealerplus.tsx:62
+DAP1-3,Form or pop-up,Sales,Dealers,DAP1,KYC Checks,when opened,dealerplus.tsx:70
+TGT1,Screen,Sales,Dealers,TGT1,Territories and Targets,menu or Ctrl K,
+TGT1-1,Box,Sales,Dealers,TGT1,Territories,always,dealerplus.tsx:113
+TGT1-2,Box,Sales,Dealers,TGT1,Dealers in …,always,dealerplus.tsx:118
+TGT1-3,Form or pop-up,Sales,Dealers,TGT1,Territory ‹code› / Add Territory,when opened,dealerplus.tsx:125
+DRT1,Screen,Sales,Dealers,DRT1,Dealer Returns,menu or Ctrl K,
+DRT1-1,Form or pop-up,Sales,Dealers,DRT1,‹number›· ‹dealer›,when opened,dealerplus.tsx:151
+DRT1-2,Form or pop-up,Sales,Dealers,DRT1,Note a Dealer Return,when opened,dealerplus.tsx:160
+DPN1,Screen,Sales,Dealers,DPN1,Dealer Payments,menu or Ctrl K,
+DPN1-1,Form or pop-up,Sales,Dealers,DPN1,‹number›· ‹dealer›,when opened,dealerplus.tsx:188
+DPN1-2,Form or pop-up,Sales,Dealers,DPN1,Note a Dealer Payment,when opened,dealerplus.tsx:194
 AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
 AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
 AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
@@ -509,6 +525,8 @@ PI01-4,Box,Purchase,Documents,PI01,Totals,always,invoice.tsx:142
 PI01-5,Box,Purchase,Documents,PI01,Recent ‹title›s,always,invoice.tsx:149
 PI01-6,Box,Purchase,Documents,PI01,Pending for this party,always,orders.tsx:97
 PR01,Screen,Purchase,Documents,PR01,Purchase Return,menu or Ctrl K,
+PR01-1,Form or pop-up,Purchase,Documents,PR01,‹number›· ‹dealer›,when opened,dealerplus.tsx:151
+PR01-2,Form or pop-up,Purchase,Documents,PR01,Note a Dealer Return,when opened,dealerplus.tsx:160
 ROU1,Screen,Purchase,Documents,ROU1,Rejection Out,menu or Ctrl K,
 ROU1-1,Box,Purchase,Documents,ROU1,Customer / Supplier and Details,always,orders.tsx:148
 ROU1-2,Box,Purchase,Documents,ROU1,Items,always,orders.tsx:159
@@ -952,11 +970,15 @@ SQT1,Screen,Outside the menus,Portals,SQT1,Supplier's Quote Page (RFQ link),Open
 SQT1-1,Box,Outside the menus,Portals,SQT1,Terms,only sometimes,sourcing.tsx:192
 SQT1-2,Box,Outside the menus,Portals,SQT1,Your Rates (before GST),always,sourcing.tsx:193
 DPT1,Screen,Outside the menus,Portals,DPT1,Dealer Portal (dealer's page),Open a dealer's own page link from DLR1,
-DPT1-1,Box,Outside the menus,Portals,DPT1,Your Account,always,dealers.tsx:258
-DPT1-2,Box,Outside the menus,Portals,DPT1,Place an Order (rates before GST),always,dealers.tsx:259
-DPT1-3,Box,Outside the menus,Portals,DPT1,Your Schemes,only sometimes,dealers.tsx:264
-DPT1-4,Form or pop-up,Outside the menus,Portals,DPT1,Report Your Sales,when opened,dealers.tsx:267
-DPT1-5,Box,Outside the menus,Portals,DPT1,Your Recent Orders,always,dealers.tsx:271
+DPT1-1,Box,Outside the menus,Portals,DPT1,Your Account,always,dealers.tsx:259
+DPT1-2,Box,Outside the menus,Portals,DPT1,Place an Order (rates before GST),always,dealers.tsx:260
+DPT1-3,Box,Outside the menus,Portals,DPT1,Your Schemes,only sometimes,dealers.tsx:265
+DPT1-4,Form or pop-up,Outside the menus,Portals,DPT1,Report Your Sales,when opened,dealers.tsx:268
+DPT1-5,Box,Outside the menus,Portals,DPT1,Your Recent Orders,always,dealers.tsx:273
+DPT1-6,Box,Outside the menus,Portals,DPT1,Open Bills,always,dealerplus.tsx:240
+DPT1-7,Box,Outside the menus,Portals,DPT1,Tell Us You Have Paid,always,dealerplus.tsx:242
+DPT1-8,Box,Outside the menus,Portals,DPT1,Send Goods Back,always,dealerplus.tsx:249
+DPT1-9,Box,Outside the menus,Portals,DPT1,Your Statement,always,dealerplus.tsx:256
 VSP1,Screen,Outside the menus,Portals,VSP1,Vendor Portal (supplier's sign-in and pages),"Open #/vendor, or Open Vendor Sign-in in VPL1",
 VSP1-1,Box,Outside the menus,Portals,VSP1,Sign In,always,vendorportal.tsx:188
 VSP1-2,Box,Outside the menus,Portals,VSP1,To Do,always,vendorportal.tsx:197
@@ -975,6 +997,10 @@ VSP1-14,Form or pop-up,Outside the menus,Portals,VSP1,Change …,when opened,ven
 VSP1-15,Box,Outside the menus,Portals,VSP1,Details With Us,always,vendorportal.tsx:299
 VSP1-16,Box,Outside the menus,Portals,VSP1,Changes Asked,only sometimes,vendorportal.tsx:303
 VSP1-17,Form or pop-up,Outside the menus,Portals,VSP1,Your Team's Logins,when opened,vendorportal.tsx:304
+DAA1,Screen,Outside the menus,Portals,DAA1,Dealer Application (applicant's page),Open the application link made in DAP1,
+DAA1-1,Box,Outside the menus,Portals,DAA1,Your Firm,always,dealerplus.tsx:219
+DAA1-2,Box,Outside the menus,Portals,DAA1,Bank Account for Refunds and Schemes,always,dealerplus.tsx:224
+DAA1-3,Box,Outside the menus,Portals,DAA1,"Documents (PDF or photo, up to 2 MB each)",always,dealerplus.tsx:226
 VIN1,Screen,Outside the menus,Portals,VIN1,Vendor Portal invitation (set password),Open the link made by Invite Supplier in VPL1,
 VIN1-1,Form or pop-up,Outside the menus,Portals,VIN1,Set Your Password,when opened,vendorportal.tsx:165
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx

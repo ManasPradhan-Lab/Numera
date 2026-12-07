@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-259 screens, 87 tabs, 652 boxes, forms and pop-ups.
+264 screens, 87 tabs, 673 boxes, forms and pop-ups.
 
 
 ## Home
@@ -387,6 +387,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RI01-1` | Box | New Schedule | always | recurring.tsx:39 |
 | `RI01-2` | Box | Schedules | always | recurring.tsx:59 |
 | `SR01` | Screen | **Sales Return** (Documents) | menu or Ctrl K |  |
+| `SR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
+| `SR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
 | `RIN1` | Screen | **Rejection In** (Documents) | menu or Ctrl K |  |
 | `RIN1-1` | Box | Customer / Supplier and Details | always | orders.tsx:148 |
 | `RIN1-2` | Box | Items | always | orders.tsx:159 |
@@ -425,11 +427,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SC01` | Screen | **Schemes** (Masters) | menu or Ctrl K |  |
 | `SC01-1` | Box | Schemes | always | prices.tsx:101 |
 | `SC01-2` | Box | New Scheme | always | prices.tsx:108 |
-| `SC01-3` | Box | Claims | always | dealers.tsx:170 |
-| `SC01-4` | Box | Progress | always | dealers.tsx:174 |
-| `SC01-5` | Box | Schemes | only sometimes | dealers.tsx:179 |
-| `SC01-6` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:182 |
-| `SC01-7` | Form or pop-up | New Scheme | when opened | dealers.tsx:192 |
+| `SC01-3` | Box | Claims | always | dealers.tsx:171 |
+| `SC01-4` | Box | Progress | always | dealers.tsx:175 |
+| `SC01-5` | Box | Schemes | only sometimes | dealers.tsx:180 |
+| `SC01-6` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:183 |
+| `SC01-7` | Form or pop-up | New Scheme | when opened | dealers.tsx:193 |
 | `POS1` | Screen | **Counter Billing** (POS) | menu or Ctrl K |  |
 | `POS1-1` | Box | Open a Shift on ‹name› | always | pos.tsx:53 |
 | `POS2` | Screen | **Shifts and Day-end** (POS) | menu or Ctrl K |  |
@@ -464,26 +466,40 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `TS01-1` | Box | Log time | always | timesheets.tsx:29 |
 | `TS01-2` | Box | This week· ‹total› hours | always | timesheets.tsx:38 |
 | `DLR1` | Screen | **Dealers** (Dealers) | menu or Ctrl K |  |
-| `DLR1-1` | Form or pop-up | ‹name› | when opened | dealers.tsx:58 |
-| `DLR1-2` | Form or pop-up | Stock at the Dealer | when opened | dealers.tsx:61 |
-| `DLR1-3` | Form or pop-up | Stock Count | when opened | dealers.tsx:65 |
-| `DLR1-4` | Form or pop-up | Edit … / New Dealer | when opened | dealers.tsx:79 |
+| `DLR1-1` | Form or pop-up | ‹name› | when opened | dealers.tsx:59 |
+| `DLR1-2` | Form or pop-up | Stock at the Dealer | when opened | dealers.tsx:62 |
+| `DLR1-3` | Form or pop-up | Stock Count | when opened | dealers.tsx:66 |
+| `DLR1-4` | Form or pop-up | Edit … / New Dealer | when opened | dealers.tsx:80 |
 | `DLO1` | Screen | **Dealer Orders** (Dealers) | menu or Ctrl K |  |
-| `DLO1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:108 |
-| `DLO1-2` | Form or pop-up | New Dealer Order | when opened | dealers.tsx:121 |
+| `DLO1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:109 |
+| `DLO1-2` | Form or pop-up | New Dealer Order | when opened | dealers.tsx:122 |
 | `SEC1` | Screen | **Secondary Sales** (Dealers) | menu or Ctrl K |  |
-| `SEC1-1` | Form or pop-up | Record Secondary Sale | when opened | dealers.tsx:146 |
+| `SEC1-1` | Form or pop-up | Record Secondary Sale | when opened | dealers.tsx:147 |
 | `SCL1` | Screen | **Scheme Claims** (Dealers) | menu or Ctrl K |  |
-| `SCL1-3` | Box | Claims | always | dealers.tsx:170 |
-| `SCL1-4` | Box | Progress | always | dealers.tsx:174 |
-| `SCL1-5` | Box | Schemes | only sometimes | dealers.tsx:179 |
-| `SCL1-6` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:182 |
-| `SCL1-7` | Form or pop-up | New Scheme | when opened | dealers.tsx:192 |
+| `SCL1-3` | Box | Claims | always | dealers.tsx:171 |
+| `SCL1-4` | Box | Progress | always | dealers.tsx:175 |
+| `SCL1-5` | Box | Schemes | only sometimes | dealers.tsx:180 |
+| `SCL1-6` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:183 |
+| `SCL1-7` | Form or pop-up | New Scheme | when opened | dealers.tsx:193 |
 | `FV01` | Screen | **Field Visits** (Dealers) | menu or Ctrl K |  |
-| `FV01-1` | Box | Beat Plan· … | always | dealers.tsx:222 |
-| `FV01-2` | Box | Last 7 Days | always | dealers.tsx:227 |
-| `FV01-3` | Form or pop-up | Check In | when opened | dealers.tsx:231 |
-| `FV01-4` | Form or pop-up | Check Out· ‹dealer› | when opened | dealers.tsx:235 |
+| `FV01-1` | Box | Beat Plan· … | always | dealers.tsx:223 |
+| `FV01-2` | Box | Last 7 Days | always | dealers.tsx:228 |
+| `FV01-3` | Form or pop-up | Check In | when opened | dealers.tsx:232 |
+| `FV01-4` | Form or pop-up | Check Out· ‹dealer› | when opened | dealers.tsx:236 |
+| `DAP1` | Screen | **Dealer Applications** (Dealers) | menu or Ctrl K |  |
+| `DAP1-1` | Box | Share This Application Link | only sometimes | dealerplus.tsx:54 |
+| `DAP1-2` | Form or pop-up | ‹number›· ‹firm› | when opened | dealerplus.tsx:62 |
+| `DAP1-3` | Form or pop-up | KYC Checks | when opened | dealerplus.tsx:70 |
+| `TGT1` | Screen | **Territories and Targets** (Dealers) | menu or Ctrl K |  |
+| `TGT1-1` | Box | Territories | always | dealerplus.tsx:113 |
+| `TGT1-2` | Box | Dealers in … | always | dealerplus.tsx:118 |
+| `TGT1-3` | Form or pop-up | Territory ‹code› / Add Territory | when opened | dealerplus.tsx:125 |
+| `DRT1` | Screen | **Dealer Returns** (Dealers) | menu or Ctrl K |  |
+| `DRT1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
+| `DRT1-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
+| `DPN1` | Screen | **Dealer Payments** (Dealers) | menu or Ctrl K |  |
+| `DPN1-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:188 |
+| `DPN1-2` | Form or pop-up | Note a Dealer Payment | when opened | dealerplus.tsx:194 |
 | `AMC1` | Screen | **AMC Contracts** (Service) | menu or Ctrl K |  |
 | `AMC1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:55 |
 | `AMC1-2` | Form or pop-up | New Contract | when opened | service.tsx:67 |
@@ -547,6 +563,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:149 |
 | `PI01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `PR01` | Screen | **Purchase Return** (Documents) | menu or Ctrl K |  |
+| `PR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:151 |
+| `PR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:160 |
 | `ROU1` | Screen | **Rejection Out** (Documents) | menu or Ctrl K |  |
 | `ROU1-1` | Box | Customer / Supplier and Details | always | orders.tsx:148 |
 | `ROU1-2` | Box | Items | always | orders.tsx:159 |
@@ -1020,11 +1038,15 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SQT1-1` | Box | Terms | only sometimes | sourcing.tsx:192 |
 | `SQT1-2` | Box | Your Rates (before GST) | always | sourcing.tsx:193 |
 | `DPT1` | Screen | **Dealer Portal (dealer's page)** (Portals) | Open a dealer's own page link from DLR1 |  |
-| `DPT1-1` | Box | Your Account | always | dealers.tsx:258 |
-| `DPT1-2` | Box | Place an Order (rates before GST) | always | dealers.tsx:259 |
-| `DPT1-3` | Box | Your Schemes | only sometimes | dealers.tsx:264 |
-| `DPT1-4` | Form or pop-up | Report Your Sales | when opened | dealers.tsx:267 |
-| `DPT1-5` | Box | Your Recent Orders | always | dealers.tsx:271 |
+| `DPT1-1` | Box | Your Account | always | dealers.tsx:259 |
+| `DPT1-2` | Box | Place an Order (rates before GST) | always | dealers.tsx:260 |
+| `DPT1-3` | Box | Your Schemes | only sometimes | dealers.tsx:265 |
+| `DPT1-4` | Form or pop-up | Report Your Sales | when opened | dealers.tsx:268 |
+| `DPT1-5` | Box | Your Recent Orders | always | dealers.tsx:273 |
+| `DPT1-6` | Box | Open Bills | always | dealerplus.tsx:240 |
+| `DPT1-7` | Box | Tell Us You Have Paid | always | dealerplus.tsx:242 |
+| `DPT1-8` | Box | Send Goods Back | always | dealerplus.tsx:249 |
+| `DPT1-9` | Box | Your Statement | always | dealerplus.tsx:256 |
 | `VSP1` | Screen | **Vendor Portal (supplier's sign-in and pages)** (Portals) | Open #/vendor, or Open Vendor Sign-in in VPL1 |  |
 | `VSP1-1` | Box | Sign In | always | vendorportal.tsx:188 |
 | `VSP1-2` | Box | To Do | always | vendorportal.tsx:197 |
@@ -1043,6 +1065,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VSP1-15` | Box | Details With Us | always | vendorportal.tsx:299 |
 | `VSP1-16` | Box | Changes Asked | only sometimes | vendorportal.tsx:303 |
 | `VSP1-17` | Form or pop-up | Your Team's Logins | when opened | vendorportal.tsx:304 |
+| `DAA1` | Screen | **Dealer Application (applicant's page)** (Portals) | Open the application link made in DAP1 |  |
+| `DAA1-1` | Box | Your Firm | always | dealerplus.tsx:219 |
+| `DAA1-2` | Box | Bank Account for Refunds and Schemes | always | dealerplus.tsx:224 |
+| `DAA1-3` | Box | Documents (PDF or photo, up to 2 MB each) | always | dealerplus.tsx:226 |
 | `VIN1` | Screen | **Vendor Portal invitation (set password)** (Portals) | Open the link made by Invite Supplier in VPL1 |  |
 | `VIN1-1` | Form or pop-up | Set Your Password | when opened | vendorportal.tsx:165 |
 
