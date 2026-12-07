@@ -5595,7 +5595,6 @@
    }
   },
   {
-<<<<<<< HEAD
    "id": "PUR-21",
    "module": "Purchase",
    "name": "MSME 45-day tracker with alerts and 43B(h) disallowance",
@@ -5619,7 +5618,10 @@
     ],
     "tests": [
      "msme."
-=======
+    ]
+   }
+  },
+  {
    "id": "VMS-01",
    "module": "Vendor management",
    "name": "Supplier registration and onboarding",
@@ -5653,7 +5655,6 @@
     ],
     "tests": [
      "vms01"
->>>>>>> origin/main
     ]
    }
   },
