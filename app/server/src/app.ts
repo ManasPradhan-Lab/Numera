@@ -106,6 +106,9 @@ import { registerSourcing } from './routes/sourcing.ts';
 import { registerInternalAudit } from './routes/internalaudit.ts';
 import { registerWarehouse } from './routes/warehouse.ts';
 import { registerSecretarial } from './routes/secretarial.ts';
+import { registerDocuments } from './routes/documents.ts';
+import { registerShopfloor } from './routes/shopfloor.ts';
+import { registerCapex } from './routes/capex.ts';
 import { registerLogistics } from './routes/logistics.ts';
 import { registerService } from './routes/service.ts';
 import { registerSelfService } from './routes/selfservice.ts';
@@ -136,6 +139,9 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerLogistics(app, db);
   if (db) registerWarehouse(app, db);
   if (db) registerSecretarial(app, db);
+  if (db) registerDocuments(app, db);
+  if (db) registerShopfloor(app, db);
+  if (db) registerCapex(app, db);
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T05:15:00Z",
+ "updatedAt": "2026-12-07T05:30:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -49,8 +49,20 @@
    "state": "done"
   },
   {
-   "text": "Documents, shop floor, capex; dealers after the Fundflo notes",
-   "state": "doing"
+   "text": "Documents: vault, versions, expiry, approvals (DOC-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Shop floor: floor entry and OEE (SFC-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Capex projects with CWIP and capitalisation (CPX-01)",
+   "state": "done"
+  },
+  {
+   "text": "Dealers and distributors (DMS-01 to 04) after the Fundflo notes",
+   "state": "todo"
   },
   {
    "text": "CA review packs into the CA checklist",

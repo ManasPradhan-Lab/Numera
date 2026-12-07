@@ -20,10 +20,10 @@ export const MODULES: Module[] = [
   { name: 'Finance', groups: [
     { name: 'Treasury', items: [i('TL01', 'Loans and Limits', 'treasury', 'TL01'), i('DP01', 'Drawing Power', 'treasury', 'DP01'), i('LG01', 'LCs and Guarantees', 'treasury', 'LG01'), i('FD01', 'FDs and Investments', 'treasury', 'FD01')] },
     { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing', 'costing', 'STC1'), i('PPF1', 'Plant and Product Profit', 'costing', 'PPF1'), i('MIS1', 'Board MIS Pack', 'costing', 'MIS1')] },
-    { name: 'Capex', items: [i('CPX1', 'Capex Projects')] },
+    { name: 'Capex', items: [i('CPX1', 'Capex Projects', 'capex')] },
     { name: 'Internal Audit', items: [i('RCM1', 'Risks and Controls', 'internalaudit', 'RCM1'), i('CRO1', 'CARO 2020 Checklist', 'internalaudit', 'CRO1'), i('SOD1', 'Duties Check', 'internalaudit', 'SOD1'), i('AUQ1', 'Audit Queries', 'internalaudit', 'AUQ1')] },
     { name: 'Secretarial', items: [i('MTG1', 'Meetings and Minutes', 'secretarial', 'MTG1'), i('REG1', 'Statutory Registers', 'secretarial', 'REG1'), i('MCA1', 'MCA Filings', 'secretarial', 'MCA1')] },
-    { name: 'Documents', items: [i('DOC1', 'Document Vault'), i('DOC2', 'Document Approvals')] }] },
+    { name: 'Documents', items: [i('DOC1', 'Document Vault', 'documents', 'DOC1'), i('DOC2', 'Document Approvals', 'documents', 'DOC2')] }] },
   { name: 'Sales', groups: [
     { name: 'Documents', items: [i('QT01', 'Quotation', 'quotation'), i('SO01', 'Sales Order', 'salesorder'), i('DC01', 'Delivery Challan', 'challan'), i('SI01', 'Sales Invoice', 'salesinvoice'), i('AIV1', 'Invoice by Typing or Voice', 'aitools', 'AIV1'), i('RI01', 'Recurring Invoices', 'recurring'), i('SR01', 'Sales Return', 'salesreturn'), i('RIN1', 'Rejection In', 'rejectionin'), i('IP01', 'Invoice Print', 'invoiceprint'), i('OV01', 'Order / Challan View', 'docview')] },
     { name: 'Masters', items: [i('CU01', 'Customers', 'ledgers', 'CU01'), i('PRT1', 'Customer Portal', 'portaladmin', 'PRT1'), i('PRT2', 'Payments Reported', 'portaladmin', 'PRT2'), i('SM01', 'Salesmen and Beats', 'salesmen'), i('PL02', 'Price Lists', 'pricelists'), i('SC01', 'Schemes', 'schemes')] },
@@ -47,7 +47,7 @@ export const MODULES: Module[] = [
     { name: 'Manufacturing', items: [i('BOM1', 'Bill of Materials', 'boms'), i('PRD1', 'Production Orders', 'productionorders'), i('MRP1', 'Material Planning', 'mfgplan', 'MRP1'), i('WIP1', 'Work in Progress', 'mfgplan', 'WIP1'), i('JW01', 'Job Work Out', 'jobwork', 'JW01'), i('JW02', 'Job Work In', 'jobwork', 'JW02'), i('CS01', 'Product Costing', 'mfgplan', 'CS01'), i('SCR1', 'Scrap and By-products', 'mfgplan', 'SCR1')] },
     { name: 'Quality', items: [i('QC01', 'Inspections', 'quality', 'QC01'), i('QCP1', 'Inspection Plans', 'quality', 'QCP1'), i('QCR1', 'Rejection Analysis', 'quality', 'QCR1')] },
     { name: 'Maintenance', items: [i('MCH1', 'Machines', 'maintenance', 'MCH1'), i('PMS1', 'Preventive Maintenance', 'maintenance', 'PMS1'), i('BRK1', 'Breakdowns and Jobs', 'maintenance', 'BRK1'), i('SPR1', 'Spares and Downtime', 'maintenance', 'SPR1')] },
-    { name: 'Shop Floor', items: [i('SFE1', 'Floor Entry'), i('OEE1', 'Machine Efficiency (OEE)')] }] },
+    { name: 'Shop Floor', items: [i('SFE1', 'Floor Entry', 'shopfloor', 'SFE1'), i('OEE1', 'Machine Efficiency (OEE)', 'shopfloor', 'OEE1')] }] },
   { name: 'HRMS', groups: [
     { name: 'People', items: [i('EM01', 'Employees', 'hr', 'EM01'), i('FNF1', 'Full and Final', 'hrms', 'FNF1')] },
     { name: 'Hiring', items: [i('RC01', 'Job Openings', 'hrms', 'RC01'), i('RC02', 'Candidates', 'hrms', 'RC02'), i('OB01', 'Onboarding', 'hrms', 'OB01')] },

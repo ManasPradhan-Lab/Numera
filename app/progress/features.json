@@ -5004,10 +5004,24 @@
    "desc": "Contracts, licences and certificates stored with expiry reminders",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "doc_item",
+     "doc_version"
+    ],
+    "api": [
+     "GET /api/documents",
+     "POST /api/documents",
+     "PUT /api/documents/:id",
+     "POST /api/documents/:id/versions",
+     "GET /api/documents/:id/versions/:v/file",
+     "POST /api/documents/:id/archive"
+    ],
+    "screen": [
+     "documents"
+    ],
+    "tests": [
+     "doc"
+    ]
    }
   },
   {
@@ -5017,10 +5031,21 @@
    "desc": "Approval workflow and sign-off on documents",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "doc_approval"
+    ],
+    "api": [
+     "POST /api/documents/:id/approvals",
+     "GET /api/documents/approvals/list",
+     "POST /api/documents/approvals/:id/decide",
+     "POST /api/documents/approvals/:id/recall"
+    ],
+    "screen": [
+     "documents"
+    ],
+    "tests": [
+     "doc"
+    ]
    }
   },
   {
@@ -5030,10 +5055,23 @@
    "desc": "Production, rejection and machine time entered on tablets at the machine",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "floor_entry",
+     "machine_rate"
+    ],
+    "api": [
+     "GET /api/shopfloor/setup",
+     "PUT /api/shopfloor/rates",
+     "GET /api/shopfloor/entries",
+     "POST /api/shopfloor/entries",
+     "POST /api/shopfloor/entries/:id/cancel"
+    ],
+    "screen": [
+     "shopfloor"
+    ],
+    "tests": [
+     "sfc"
+    ]
    }
   },
   {
@@ -5043,10 +5081,18 @@
    "desc": "Availability, performance and quality by machine and shift",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "floor_entry"
+    ],
+    "api": [
+     "GET /api/shopfloor/oee"
+    ],
+    "screen": [
+     "shopfloor"
+    ],
+    "tests": [
+     "sfc"
+    ]
    }
   },
   {
@@ -5056,10 +5102,23 @@
    "desc": "Budget against spend for new projects, capital work in progress and capitalisation to assets",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "capex_project",
+     "capex_capitalisation"
+    ],
+    "api": [
+     "GET /api/capex/projects",
+     "POST /api/capex/projects",
+     "PUT /api/capex/projects/:id/tag",
+     "POST /api/capex/projects/:id/capitalise",
+     "POST /api/capex/projects/:id/close"
+    ],
+    "screen": [
+     "capex"
+    ],
+    "tests": [
+     "cpx"
+    ]
    }
   }
  ]
