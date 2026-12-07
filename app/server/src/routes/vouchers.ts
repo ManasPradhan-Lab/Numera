@@ -1,6 +1,7 @@
 // Vouchers: contra, payment, receipt, journal, sales, purchase, credit/debit note, reversing journal, memo.
 // Rules checked here give clear messages; the database also refuses unbalanced posted vouchers and locked dates.
 import { paymentStops } from '../vms/compliance.ts';
+import { paymentHolds } from '../vms/match.ts';
 import { approvalRule, requestApproval } from './approvals.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
@@ -58,7 +59,9 @@ export async function checkVoucher(db: pg.Pool | pg.PoolClient, company: string,
   if (posting && lines.length < 2) throw new Bad('A voucher needs at least two lines (one debit and one credit)');
   const info = await ledgerInfo(db, company, [...new Set(lines.map(l => l.ledger_id))]);
   // VMS-02: a blocked supplier is not paid.
-  if (posting && base === 'payment') { const stop = await paymentStops(db, company, [...new Set(lines.filter(l => l.dr > 0).map(l => l.ledger_id))]); if (stop) throw new Bad(stop); }
+  if (posting && base === 'payment') { const stop = await paymentStops(db, company, [...new Set(lines.filter(l => l.dr > 0).map(l => l.ledger_id))]); if (stop) throw new Bad(stop);
+    // VMS-04: a bill on payment hold (three-way match exception or put by hand) is not paid.
+    const held = await paymentHolds(db, company, lines.filter(l => l.dr > 0)); if (held) throw new Bad(held); }
   const ccIds = [...new Set(lines.flatMap(l => l.cost!.map(c => c.cost_centre_id)))];
   const ccInfo = new Map<string, any>(ccIds.length ? (await db.query(`select cc.id, cc.name, cc.is_job, cc.job_status, to_char(cc.closed_on, 'YYYY-MM-DD') closed_on, coalesce(cat.name, 'Primary Cost Category') category,
     coalesce(cat.for_revenue, true) for_revenue, coalesce(cat.for_other, true) for_other from cost_centre cc left join cost_category cat on cat.id = cc.category_id
