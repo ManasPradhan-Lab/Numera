@@ -50,7 +50,7 @@ export function BankReco({ toast, go }: Ctx) {
         <div className="cd"><span>Less: deposited, not credited</span><b>{inr(r.notCredited)}</b></div>
         <div className="cd"><span>Balance as per bank</span><b>{inr(r.asPerBank)}</b>{r.statementBalance && <span title="Books on the statement date, less entries not cleared by then, plus statement lines not yet in the books">Statement {inr(r.statementBalance.value)} on {ddmmyyyy(r.statementBalance.date)} · {r.statementBalance.difference === 0 ? <span className="pill ok">Agrees</span> : <span className="pill bad">Differs by {inr(r.statementBalance.difference)}</span>}</span>}</div>
       </div>
-      <div className="cd"><h2>{all ? 'All entries' : 'Entries not yet in the bank'}<label className="chkl" style={{ marginInlineStart: 'auto', fontWeight: 400 }}><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} />Show cleared too</label></h2>
+      <div className="cd"><h2 data-sn="1">{all ? 'All entries' : 'Entries not yet in the bank'}<label className="chkl" style={{ marginInlineStart: 'auto', fontWeight: 400 }}><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} />Show cleared too</label></h2>
         <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Particulars</th><th>Voucher</th><th>Cheque / Ref</th><th className="num">Deposit ₹</th><th className="num">Withdrawal ₹</th><th>Bank date</th></tr></thead><tbody>
           {r.lines.map((l: any) => <tr key={l.id}>
             <td>{ddmmyyyy(l.date)}</td><td className="click" onClick={() => openVoucher(l.voucher_id, l.base_type, go)}>{l.particulars}{l.narration && <small>{l.narration}</small>}</td><td className="code">{l.number}</td>
@@ -60,7 +60,7 @@ export function BankReco({ toast, go }: Ctx) {
           {!r.lines.length && <tr><td colSpan={7} className="empty">Everything up to this date is in the bank.</td></tr>}</tbody></table></div>
         <div className="foot"><span className="note">Enter the date each entry appears in the bank statement. Bank dates can be marked even in a locked period; they do not change the accounts.</span><span className="r"></span>
           <button className="btn p" disabled={!changed} onClick={save}>Save {changed || ''} Bank Date{changed === 1 ? '' : 's'}</button></div></div>
-      <div className="cd"><h2>Statement lines not matched yet ({r.unmatchedStatement.length})
+      <div className="cd"><h2 data-sn="2">Statement lines not matched yet ({r.unmatchedStatement.length})
         <button className="btn t" disabled={!r.unmatchedStatement.length} onClick={() => run(() => send('POST', `/api/bank/${bank}/auto-match`), x => `${x.matched} matched, ${x.left} left`)}>Auto-match</button>
         {(sg?.rows || []).some((x: any) => x.confidence === 'high') && <button className="btn t" onClick={postHigh}>Post All Sure Suggestions</button>}</h2>
         <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Description</th><th>Ref</th><th className="num">Deposit ₹</th><th className="num">Withdrawal ₹</th><th>Match to entry</th><th></th></tr></thead><tbody>
@@ -120,11 +120,11 @@ export function ImportStatement({ toast, go }: Ctx) {
     <div className="ph"><div><h1>Import Bank Statement</h1><p>Download the statement from your bank as CSV (or save the Excel file as CSV), then choose it here. Lines already imported are skipped.</p></div>
       <div className="tools rp-bar">{pick}</div></div>
     {err && <p className="msg bad" role="alert">{err}</p>}
-    <div className="cd"><h2>Statement file</h2><div className="fg one">
+    <div className="cd"><h2 data-sn="1">Statement file</h2><div className="fg one">
       <input type="file" accept=".csv,.txt,text/csv" onChange={e => file(e.target.files?.[0])} />
       <textarea className="in" rows={4} placeholder="…or paste the statement rows here (with the heading row)" value={text} onChange={e => setText(e.target.value)} /></div></div>
     {text && (headAt < 0 ? <p className="msg bad">No heading row found. The file needs a row with column names such as Date, Narration, Withdrawal, Deposit, Balance.</p> : <div className="cd">
-      <h2>Columns</h2><div className="fg">{FIELDS.map(([k, label]) => <label key={k} className="fld"><span>{label}</span><select className="in" value={map[k] ?? ''} onChange={e => setMap({ ...map, [k]: e.target.value === '' ? undefined as any : +e.target.value })}>
+      <h2 data-sn="2">Columns</h2><div className="fg">{FIELDS.map(([k, label]) => <label key={k} className="fld"><span>{label}</span><select className="in" value={map[k] ?? ''} onChange={e => setMap({ ...map, [k]: e.target.value === '' ? undefined as any : +e.target.value })}>
         <option value="">—</option>{head.map((h, i) => <option key={i} value={i}>{h}</option>)}</select></label>)}</div>
       <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Description</th><th>Ref</th><th className="num">Withdrawal ₹</th><th className="num">Deposit ₹</th><th className="num">Balance ₹</th></tr></thead><tbody>
         {rows.slice(0, 50).map((r, i) => <tr key={i}><td>{ddmmyyyy(r.date)}</td><td>{r.description}</td><td className="code">{r.ref}</td><td className="num">{plain(r.withdrawal)}</td><td className="num">{plain(r.deposit)}</td><td className="num">{r.balance == null ? '' : inr(r.balance)}</td></tr>)}

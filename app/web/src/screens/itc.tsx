@@ -20,10 +20,10 @@ export function ItcRegister(_: Ctx) {
       <PeriodBar p={p} setP={setP} onCsv={exp} /></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
-      <div className="cd"><h2>Credit by Type</h2><div className="tw"><table className="rp"><thead><tr><th>Type</th>{H.map(([k, n]) => <th key={k} className="num">{n}</th>)}<th className="num">Total ₹</th></tr></thead>
+      <div className="cd"><h2 data-sn="1">Credit by Type</h2><div className="tw"><table className="rp"><thead><tr><th>Type</th>{H.map(([k, n]) => <th key={k} className="num">{n}</th>)}<th className="num">Total ₹</th></tr></thead>
         <tbody>{Object.entries(r.totals).filter(([, x]: any) => sum(x)).map(([k, x]: any) => <tr key={k}><td>{TYPE[k]}</td>{H.map(([h]) => <td key={h} className="num">{plain(x[h])}</td>)}<td className="num">{plain(sum(x))}</td></tr>)}</tbody></table></div></div>
-      <div className="cd"><div className="tabs">{[['', `All (${r.counts.bills})`], ['2b', `Not in 2B (${r.counts.notIn2b})`], ['r37', `Unpaid over 180 days (${r.counts.rule37})`], ['blk', `Blocked (${r.counts.blocked})`]].map(([k, n]) =>
-        <button key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
+      <div className="cd"><div className="tabs">{[['', `All (${r.counts.bills})`], ['2b', `Not in 2B (${r.counts.notIn2b})`], ['r37', `Unpaid over 180 days (${r.counts.rule37})`], ['blk', `Blocked (${r.counts.blocked})`]].map(([k, n], ti) =>
+        <button data-sn={'T' + (ti + 1)} key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
         <div className="tw"><table className="rp"><thead><tr><th>Entry</th><th>Supplier</th><th>Bill</th><th className="num">Eligible ₹</th><th className="num">Blocked ₹</th><th>In 2B</th><th>Payment</th></tr></thead>
           <tbody>{rows.map((x: any) => <tr key={x.id}><td className="code">{x.number}<small>{x.kind}</small></td><td>{x.party}<small>{x.gstin || 'No GSTIN'}</small></td>
             <td className="code">{x.no}<small>{ddmmyyyy(x.date)}</small></td><td className="num">{plain(sum(x.eligible))}</td><td className="num">{plain(sum(x.blocked))}</td>

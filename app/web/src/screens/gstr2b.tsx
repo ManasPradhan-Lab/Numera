@@ -31,11 +31,11 @@ export function Gstr2b({ toast }: Ctx) {
         <ExportMenu run={exportCsv} disabled={!r?.rows.length} /></div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
-      <div className="cd"><h2>{r.uploaded ? <>2B for {r.period}: {r.uploaded.count} documents <small className="note">{r.uploaded.file} · uploaded {r.uploaded.at}</small></> : <>No 2B uploaded for {r.period} yet</>}</h2>
+      <div className="cd"><h2 data-sn="1">{r.uploaded ? <>2B for {r.period}: {r.uploaded.count} documents <small className="note">{r.uploaded.file} · uploaded {r.uploaded.at}</small></> : <>No 2B uploaded for {r.period} yet</>}</h2>
         <div className="tw"><table className="rp"><thead><tr><th>Input Tax</th><th className="num">IGST</th><th className="num">CGST</th><th className="num">SGST</th><th className="num">Cess</th></tr></thead>
           <tbody>{[['Available as per 2B', r.itc.in2b], ['Matched with your bills', r.itc.matched], ['In your bills entered this month', r.itc.books]].map(([n, x]: any) =>
             <tr key={n}><td>{n}</td><td className="num">{plain(x.iamt)}</td><td className="num">{plain(x.camt)}</td><td className="num">{plain(x.samt)}</td><td className="num">{plain(x.csamt)}</td></tr>)}</tbody></table></div></div>
-      <div className="cd"><div className="tabs">{ST.map(([k, n]) => <button key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{n}
+      <div className="cd"><div className="tabs">{ST.map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{n}
         {k === 'Matched' ? ` (${r.counts.matched})` : k === 'Mismatch' ? ` (${r.counts.mismatch})` : k === 'In 2B only' ? ` (${r.counts.twoOnly})` : k === 'In books only' ? ` (${r.counts.booksOnly})` : ''}</button>)}</div>
         {rows.length ? <div className="tw"><table className="rp"><thead><tr><th>Status</th><th>Supplier</th><th>Document</th><th>2B</th><th className="num">2B Tax ₹</th><th>Your Entry</th><th className="num">Books Tax ₹</th><th>Note</th></tr></thead>
           <tbody>{rows.map((x: any, i: number) => <tr key={i}><td><span className={'pill ' + cls(x.status)}>{x.status}</span></td>

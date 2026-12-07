@@ -35,9 +35,9 @@ export function Budgets({ toast }: Ctx) {
         <label className="rp-d"><span>New Budget</span><input className="in" value={name} maxLength={80} placeholder={`e.g. Plan ${cos?.[0]?.fy || ''}`} onChange={e => setName(e.target.value)} /></label><button className="btn" disabled={!name.trim()} onClick={create}>Create</button>
         <ExportMenu run={exp} disabled={!g} /></div></div>
     {sel && g && <div className="cd-stack">
-      <div className="cd"><div className="tabs"><button className={tab === 'grid' ? 'on' : ''} onClick={() => setTab('grid')}>Amounts</button><button className={tab === 'var' ? 'on' : ''} onClick={() => setTab('var')}>Budget vs Actual</button></div>
+      <div className="cd"><div className="tabs"><button data-sn="T1" className={tab === 'grid' ? 'on' : ''} onClick={() => setTab('grid')}>Amounts</button><button data-sn="T2" className={tab === 'var' ? 'on' : ''} onClick={() => setTab('var')}>Budget vs Actual</button></div>
         {tab === 'grid' && <>
-          <div className="foot"><div className="tabs">{([['E', 'Expenses'], ['I', 'Income']] as const).map(([k, n]) => <button key={k} className={nat === k ? 'on' : ''} onClick={() => setNat(k)}>{n}</button>)}</div><span className="r"></span>
+          <div className="foot"><div className="tabs">{([['E', 'Expenses'], ['I', 'Income']] as const).map(([k, n], ti) => <button data-sn={'T' + (ti + 3)} key={k} className={nat === k ? 'on' : ''} onClick={() => setNat(k)}>{n}</button>)}</div><span className="r"></span>
             <label className="rp-d"><span>Last year +%</span><input className="in num" style={{ width: 70 }} value={pct} onChange={e => setPct(e.target.value)} /></label><button className="btn t" onClick={fill}>Fill from Last Year</button>
             <button className="btn p" disabled={!Object.keys(edit).length} onClick={save}>Save</button></div>
           <div className="tw"><table className="rp bu-g"><thead><tr><th>Head</th>{g.months.map((m: string) => <th key={m} className="num">{mon(m)}</th>)}<th className="num">Year</th></tr></thead>

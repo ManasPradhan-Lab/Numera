@@ -38,7 +38,7 @@ function Employees({ go, toast }: Ctx) {
       <tbody>{rows?.length ? rows.map(r => <tr key={r.id} className="click" onClick={() => open(r.id)}><td>{r.code}</td><td><b>{r.name}</b><small>{r.designation ?? ''}</small></td><td>{r.department ?? ''}</td><td>{r.manager ?? ''}</td>
         <td>{ddmmyyyy(r.doj)}</td><td>{[r.pf_on && 'PF', r.esi_on && 'ESI'].filter(Boolean).join(' · ')}</td><td><span className={'pill ' + (r.active ? 'ok' : 'mute')}>{r.active ? 'Working' : 'Left ' + ddmmyyyy(r.dol)}</span></td></tr>)
         : <tr><td colSpan={7} className="empty">{rows ? 'No employees yet. Add the first one with New Employee.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? f.name : 'New Employee'}</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.name : 'New Employee'}</h2><div className="fg">
         {fld('name', 'Name')}{fld('code', 'Code (blank = next number)')}{fld('doj', 'Date of Joining', { type: 'date' })}{fld('dol', 'Date of Leaving', { type: 'date' })}
         {fld('department', 'Department')}{fld('designation', 'Designation')}
         <label className="fld"><span>Manager</span><select className="in" value={f.manager_id ?? ''} onChange={e => set('manager_id', e.target.value)}><option value="">None</option>{(rows ?? []).filter(r => r.id !== f.id).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
@@ -105,7 +105,7 @@ function Leave({ go, toast }: Ctx) {
         <td className="row-act">{r.status === 'pending' && <><button className="btn t" onClick={() => act(r.id, 'approve')}>Approve</button><button className="btn t" onClick={() => act(r.id, 'reject')}>Reject</button></>}
           {['pending', 'approved'].includes(r.status) && <button className="btn t" onClick={() => act(r.id, 'cancel')}>Cancel</button>}</td></tr>)
         : <tr><td colSpan={8} className="empty">{rows ? 'No leave requests here.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      <div className="col view"><div className="cd"><h2>Apply for Leave</h2><div className="fg">
+      <div className="col view"><div className="cd"><h2 data-sn="1">Apply for Leave</h2><div className="fg">
         <label className="fld"><span>Employee</span><select className="in" value={f.employee_id} onChange={e => setF({ ...f, employee_id: e.target.value })}><option value="">Choose…</option>{(emps ?? []).filter(e => e.active).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
         <label className="fld"><span>Leave Type</span><select className="in" value={f.type} onChange={e => setF({ ...f, type: e.target.value })}>{(types ?? []).filter(x => x.is_active).map(x => <option key={x.code} value={x.code}>{x.name}</option>)}</select></label>
         <label className="fld"><span>From</span><DateInput className="in" value={f.from_date} onChange={e => setF({ ...f, from_date: e.target.value, to_date: f.to_date < e.target.value ? e.target.value : f.to_date })} /></label>

@@ -29,7 +29,7 @@ export function ReportBuilder({ toast }: Ctx) {
     <div className="ph"><div><h1>{name || 'Report Builder'}</h1><p>{src ? `${src.name}: ${src.help.toLowerCase()}.` : ''} Pick the columns, add filters, group to get totals, then run. Save it to run again; a shared report is seen by every user of this company.</p></div>
       <div className="tools rp-bar"><button className="btn" onClick={exp} disabled={!res}>Export</button><button className="btn" onClick={() => window.print()} disabled={!res}>Print</button>
         <button className="btn" onClick={() => { setSp(blankSpec(sources?.[0])); setRes(null); setName(''); setOpenId(''); setShared(false); }}>New Report</button></div></div>
-    <div className="ent rb"><div className="col side no-print"><div className="cd"><h2>Saved Reports</h2>
+    <div className="ent rb"><div className="col side no-print"><div className="cd"><h2 data-sn="1">Saved Reports</h2>
       <div className="tw"><table className="rp"><tbody>{saved?.length ? saved.map(r => <tr key={r.id} className={'click' + (r.name === name ? ' on' : '')} onClick={() => open(r)}><td>{r.name}<small>{sources?.find(s => s.key === r.source)?.name}{r.shared ? ' · shared' : ''}{!r.own ? ' · by ' + r.by_name : ''}</small></td></tr>)
         : <tr><td className="empty">{saved ? 'None yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       <div className="col view">
@@ -53,7 +53,7 @@ export function ReportBuilder({ toast }: Ctx) {
             <span className="r"><input className="in" aria-label="Report name" placeholder="Name to save as" value={name} onChange={e => setName(e.target.value)} style={{ width: 200 }} />
               <label className="chkl"><input type="checkbox" checked={shared} onChange={e => setShared(e.target.checked)} /> Shared</label></span>
             {openId && <button className="btn" onClick={del}>Delete</button>}<button className="btn" onClick={save} disabled={!name.trim()}>Save</button><button className="btn p" onClick={() => run()}>Run Report</button></div></div>
-        {res && <div className="cd"><h2>{res.rows.length === 1 ? '1 row' : res.rows.length.toLocaleString('en-IN') + ' rows'}{res.more ? ' (first 5,000: add a filter for the rest)' : ''}</h2><div className="tw"><table className="rp"><thead><tr>{res.columns.map((c: Col) => <th key={c.key} className={c.type === 'number' ? 'num' : ''}>{c.label}</th>)}</tr></thead>
+        {res && <div className="cd"><h2 data-sn="2">{res.rows.length === 1 ? '1 row' : res.rows.length.toLocaleString('en-IN') + ' rows'}{res.more ? ' (first 5,000: add a filter for the rest)' : ''}</h2><div className="tw"><table className="rp"><thead><tr>{res.columns.map((c: Col) => <th key={c.key} className={c.type === 'number' ? 'num' : ''}>{c.label}</th>)}</tr></thead>
           <tbody>{res.rows.map((r: any, i: number) => <tr key={i}>{res.columns.map((c: Col) => <td key={c.key} className={c.type === 'number' ? 'num' : ''}>{show(c, r[c.key])}</td>)}</tr>)}
             {!res.rows.length && <tr><td colSpan={res.columns.length} className="empty">Nothing matches these filters.</td></tr>}</tbody>
           {Object.keys(res.totals).length > 0 && res.rows.length > 0 && <tfoot><tr className="tot">{res.columns.map((c: Col, i: number) => <td key={c.key} className={c.type === 'number' ? 'num' : ''}>{c.key in res.totals ? (c.key === 'count' ? String(res.totals[c.key]) : inr(res.totals[c.key])) : i === 0 ? 'Total' : ''}</td>)}</tr></tfoot>}</table></div></div>}

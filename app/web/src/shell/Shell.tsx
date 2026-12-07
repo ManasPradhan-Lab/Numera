@@ -21,7 +21,7 @@ export const LOGO = <span style={{ display: 'contents' }} dangerouslySetInnerHTM
 
 const SHORTCUTS: [string, string][] = [['Ctrl K', 'Search menus or type a screen code'], ['Enter', 'Next field (Shift+Enter goes back)'], ['Tab', 'Next field or button'],
   ['Ctrl S / Ctrl Enter', 'Save: presses the blue button'], ['Esc', 'Close the open form or menu'], ['↑ ↓', 'Move in lists and grids; Enter opens a row'],
-  ['Alt ← →', 'Switch tabs on a screen'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
+  ['Alt ← →', 'Switch tabs on a screen'], ['Alt M', 'Email the open invoice'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
 export type Me = { name: string; email: string; role: string | null } | null;
 export function Shell({ route, screens, me, onSignOut }: { route: { screen: string; tab?: string }; screens: Record<string, (c: Ctx) => ReactNode>; me?: Me; onSignOut?: () => void }) {
   const current = useMemo(() => Object.values(CODES).find(c => c.screen === route.screen && (!route.tab || c.tab === route.tab)) || CODES.HOME, [route]);
@@ -113,6 +113,15 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{tr(it.title)}<code>{it.code}</code></button>;
   const y = company ? +company.fy.slice(3, 7) : 0;
   const screen = screens[route.screen] || screens.home;
+  // Screen numbers (docs/screen-numbers.md): the screen's code, or its open tab (CODE-T2), at the left of the status bar.
+  const sn = current.code !== 'HOME' || route.screen === 'home' ? current.code : Object.values(CODES).find(c => c.screen === route.screen)?.code || route.screen.toUpperCase();
+  const [snTab, setSnTab] = useState('');
+  useEffect(() => { const m = document.querySelector('.wrap > main'); if (!m) return;
+    // A box drawn more than once (in a loop, or a helper used twice) gets .1, .2 ... after its number so each one can be quoted.
+    const f = () => { setSnTab([...m.querySelectorAll('.tabs button.on[data-sn]')].map(b => b.getAttribute('data-sn')).join(' '));
+      const by: Record<string, Element[]> = {}; m.querySelectorAll('h2[data-sn]').forEach(h => (by[h.getAttribute('data-sn')!] ||= []).push(h));
+      for (const hs of Object.values(by)) hs.forEach((h, i) => { const k = hs.length > 1 ? '.' + (i + 1) : ''; if ((h.getAttribute('data-snk') || '') !== k) k ? h.setAttribute('data-snk', k) : h.removeAttribute('data-snk'); }); };
+    f(); const o = new MutationObserver(f); o.observe(m, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); return () => o.disconnect(); }, [route]);
 
   return <>
     <div className="top">
@@ -132,14 +141,14 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
             else if (e.key === 'Enter' && q.trim()) { const v = q.trim().toUpperCase(); if (CODES[v]) { setQ(''); go(v); } else if (hits[k]) pick(hits[k]); else go(v); }
             else if (e.key === 'Escape') { setQ(''); (e.target as HTMLInputElement).blur(); }
           }} /><kbd>Ctrl K</kbd>
-        <div className={'res' + (q.trim() ? ' o' : '')}>{hits.length ? hits.map((h, n) => <div key={h.key} className="res-g">{(n === 0 || hits[n - 1].group !== h.group) && <small>{h.group}</small>}
+        <div className={'res' + (q.trim() ? ' o' : '')} data-snf="TOP1-1">{hits.length ? hits.map((h, n) => <div key={h.key} className="res-g">{(n === 0 || hits[n - 1].group !== h.group) && <small>{h.group}</small>}
           <button className={n === k ? 'k' : ''} onMouseDown={e => e.preventDefault()} onClick={() => pick(h)}><code>{h.code}</code><span>{h.title}{h.sub && <em>{h.sub}</em>}</span></button></div>)
           : <button disabled>{q.trim().length < 2 ? 'Type a little more' : 'Nothing found'}</button>}</div>
       </div>
       <div className="ic"><button className="ib h" title="Keyboard shortcuts (F1)" aria-expanded={help} onClick={() => setHelp(!help)}><Icon k="help" /></button>
-        {help && <div className="al" role="dialog" aria-label="Keyboard shortcuts"><div className="al-h"><b>Keyboard Shortcuts</b><span>F1 or ? to show or hide</span></div>
+        {help && <div className="al" role="dialog" aria-label="Keyboard shortcuts"><div className="al-h"><b data-snf="TOP1-2">Keyboard Shortcuts</b><span>F1 or ? to show or hide</span></div>
           <dl className="kv keys-k">{SHORTCUTS.map(([k, t]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{t}</dd></div>)}</dl></div>}<button className="ib" title="Alerts" aria-expanded={alOpen} onClick={() => setAlOpen(!alOpen)}><Icon k="bell" />{al?.count ? <b className="ib-n">{al.count > 99 ? '99+' : al.count}</b> : null}</button>
-        {alOpen && <div className="al" role="dialog" aria-label="Alerts"><div className="al-h"><b>Alerts</b><span>{al?.count ? `${al.count} need${al.count === 1 ? 's' : ''} attention` : 'Nothing needs attention'}</span></div>
+        {alOpen && <div className="al" role="dialog" aria-label="Alerts"><div className="al-h"><b data-snf="TOP1-3">Alerts</b><span>{al?.count ? `${al.count} need${al.count === 1 ? 's' : ''} attention` : 'Nothing needs attention'}</span></div>
           {(al?.alerts || []).map(a => <div key={a.code} className={'al-i ' + a.level + (a.snoozed_until ? ' off' : '')}><div><b>{a.title}</b><small>{a.area} · {a.detail}</small></div>
             <div className="al-a"><button className="btn t" onClick={() => { setAlOpen(false); go(a.go); }}>Open</button>
               {a.level !== 'info' && (a.snoozed_until ? <button className="btn t" onClick={() => snooze(a.code, 0)}>Show again</button> : <button className="btn t" onClick={() => snooze(a.code, 1)}>Later today</button>)}</div></div>)}
@@ -151,7 +160,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     </div>
     <div className={'wrap' + (menuOpen ? ' m' : '')} onClick={() => { setDd(null); setCoOpen(false); }}>
       <aside><div className="co-side"><button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); setCoOpen(!coOpen); }}><b title={company?.name}>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · Switch company' : ''}</small></button>
-        {coOpen && <div className="co-dd" role="menu"><div className="dh">Select Company</div>{cos.map(c => <button key={c.id} className={c.id === company?.id ? 'on' : ''}
+        {coOpen && <div className="co-dd" role="menu"><div className="dh" data-snf="TOP1-4">Select Company</div>{cos.map(c => <button key={c.id} className={c.id === company?.id ? 'on' : ''}
           onClick={() => { setCoOpen(false); if (c.id !== company?.id) send('POST', '/api/session/company', { company_id: c.id }).then(() => { location.hash = '#/home'; location.reload(); }).catch(e => toast(e.message)); }}>
           <span>{c.name}<small>{c.fy} · {c.state}</small></span>{c.id === company?.id && <code>Open</code>}</button>)}<button onClick={() => { setCoOpen(false); go('NC01'); }}><span>+ New Company<small>Start books for another business</small></span></button></div>}</div>
       {mod === 'Home' ? <>
@@ -169,9 +178,9 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
         {MODULES.find(x => x.name === mod)!.groups.map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.map(sideItem)}</div>)}
         <div className="sep" /><button className="si" onClick={() => setMod('Home')}><Icon k="home" />Back to Home</button>
       </>}</aside>
-      <main key={route.screen + (route.tab || '')}>{screen({ tab: route.tab, company, toast, go })}</main>
+      <main key={route.screen + (route.tab || '')} style={{ '--sn': JSON.stringify(sn) } as React.CSSProperties}>{screen({ tab: route.tab, company, toast, go })}</main>
     </div>
-    <footer><span className={net.ok ? 'ok' : 'bad'}>{net.text}</span><span className="h">User <code>{me ? me.email.split('@')[0].toUpperCase() : 'VIEW'}</code></span>
+    <footer><span className="sn" title="Screen number: quote it when you report a problem. Boxes show their own number before their title.">{snTab ? snTab.split(' ').map(t => sn + '-' + t).join(' ') : sn}</span><span className={net.ok ? 'ok' : 'bad'}>{net.text}</span><span className="h">User <code>{me ? me.email.split('@')[0].toUpperCase() : 'VIEW'}</code></span>
       {y > 0 && <span className="h">Period 01-04-{y} to 31-03-{y + 1}</span>}
       <span className="r">{clock.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></footer>
     <div className={'toast' + (msg ? ' o' : '')}>{msg}</div>

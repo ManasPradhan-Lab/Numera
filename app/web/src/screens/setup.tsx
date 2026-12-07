@@ -21,7 +21,7 @@ export function NumberSeries({ toast }: Ctx) {
         {rows?.map(s => <tr key={s.id} className={'click' + (edit?.id === s.id ? ' sel' : '')} onClick={() => { setErr(''); setEdit({ ...s }); }}>
           <td><b>{s.type}</b>{s.is_default && <small>Default</small>}</td><td>{s.branch || 'All branches'}{s.gstin && <small className="code">{s.gstin}</small>}</td>
           <td className="code">{s.prefix}{'#'.repeat(s.pad)}{s.suffix}</td><td className="code">{sample(s, s.fy || '26-27')}</td><td className="num">{s.used || ''}</td><td>{s.reset_yearly ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div></div>
-      {edit && <div className="cd"><h2>{edit.id ? `${edit.type} series` : 'New series'}</h2>
+      {edit && <div className="cd"><h2 data-sn="1">{edit.id ? `${edit.type} series` : 'New series'}</h2>
         {err && <p className="msg bad" role="alert">{err}</p>}
         <div className="frm">
           {!edit.id && <><Field label="Voucher type"><select value={edit.voucher_type_id} onChange={e => setEdit({ ...edit, voucher_type_id: e.target.value })}>
@@ -52,7 +52,7 @@ export function Branches({ toast }: Ctx) {
       <div className="tools"><button className="btn" onClick={() => { setErr(''); setB(null); setG({ gstin: '', valid_from: '', reg_type: 'regular', return_freq: 'monthly' }); }}>Add GSTIN</button>
         <button className="btn p" onClick={() => { setErr(''); setG(null); setB({ code: '', name: '', state_code: '', gst_registration_id: '' }); }}>Add Branch</button></div></div>
     {err && <p className="msg bad" role="alert">{err}</p>}
-    {(g || b) && <div className="cd"><h2>{g ? (g.id ? 'GST registration' : 'Add GST registration') : (b.id ? 'Branch' : 'Add branch')}</h2>
+    {(g || b) && <div className="cd"><h2 data-sn="1">{g ? (g.id ? 'GST registration' : 'Add GST registration') : (b.id ? 'Branch' : 'Add branch')}</h2>
       {g && <div className="frm">
         <Field label="GSTIN" hint={(!g.id && g.gstin.length === 15 && gstinProblem(g.gstin)) || undefined}><input value={g.gstin} disabled={!!g.id} maxLength={15} onChange={e => setG({ ...g, gstin: e.target.value.toUpperCase() })} /></Field>
         <Field label="Registration type"><select value={g.reg_type} onChange={e => setG({ ...g, reg_type: e.target.value })}>{[['regular', 'Regular'], ['composition', 'Composition'], ['sez_unit', 'SEZ unit'], ['casual', 'Casual taxable person'], ['isd', 'Input service distributor']].map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
@@ -67,10 +67,10 @@ export function Branches({ toast }: Ctx) {
         <Field label="State" hint="Taken from the GSTIN when one is chosen"><select value={b.state_code || ''} onChange={e => setB({ ...b, state_code: e.target.value })}><option value="">—</option>{states?.map(s => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></Field></div>}
       <div className="fbar"><button className="btn p" onClick={() => g ? run(() => g.id ? send('PUT', '/api/gst-registrations/' + g.id, g) : send('POST', '/api/gst-registrations', g), 'GSTIN saved')
         : run(() => b.id ? send('PUT', '/api/branches/' + b.id, b) : send('POST', '/api/branches', b), 'Branch saved')}>Save</button><button className="btn" onClick={() => { setG(null); setB(null); }}>Close</button></div></div>}
-    <div className="cd"><h2>GST registrations</h2><div className="tw"><table className="rp"><thead><tr><th>GSTIN</th><th>State</th><th>Type</th><th>Returns</th><th>From</th><th>e-Invoice</th></tr></thead><tbody>
+    <div className="cd"><h2 data-sn="2">GST registrations</h2><div className="tw"><table className="rp"><thead><tr><th>GSTIN</th><th>State</th><th>Type</th><th>Returns</th><th>From</th><th>e-Invoice</th></tr></thead><tbody>
       {regs?.map(r => <tr key={r.id} className="click" onClick={() => { setB(null); setG({ ...r }); }}><td className="code">{r.gstin}</td><td>{r.state}</td><td>{r.reg_type}</td><td>{r.return_freq === 'qrmp' ? 'Quarterly' : 'Monthly'}</td><td>{ddmmyyyy(r.valid_from)}</td><td>{r.einvoice_on ? 'Yes' : 'No'}</td></tr>)}
       {regs && !regs.length && <tr><td colSpan={6} className="empty">No GSTIN added yet.</td></tr>}</tbody></table></div></div>
-    <div className="cd"><h2>Branches</h2><div className="tw"><table className="rp"><thead><tr><th>Code</th><th>Branch</th><th>State</th><th>GSTIN</th><th className="num">Vouchers</th></tr></thead><tbody>
+    <div className="cd"><h2 data-sn="3">Branches</h2><div className="tw"><table className="rp"><thead><tr><th>Code</th><th>Branch</th><th>State</th><th>GSTIN</th><th className="num">Vouchers</th></tr></thead><tbody>
       {branches?.map(x => <tr key={x.id} className="click" onClick={() => { setG(null); setB({ ...x, gst_registration_id: x.gst_registration_id || '' }); }}><td className="code">{x.code}</td><td><b>{x.name}</b>{x.is_head_office && <small>Head office</small>}</td><td>{x.state}</td><td className="code">{x.gstin}</td><td className="num">{x.vouchers || ''}</td></tr>)}</tbody></table></div></div>
   </>;
 }
@@ -86,7 +86,7 @@ export function CompanyProfile({ toast }: Ctx) {
   return <>
     <div className="path">Settings › Setup › <b>Company Profile</b></div>
     <div className="ph"><div><h1>Company Profile</h1><p>Names, PAN and address as printed on invoices. The address and PIN code are needed for e-invoices and e-way bills.</p></div></div>
-    {f && <div className="cd"><h2>{f.name}</h2>
+    {f && <div className="cd"><h2 data-sn="1">{f.name}</h2>
       {err && <p className="msg bad" role="alert">{err}</p>}
       <div className="frm">
         <Field label="Trade name"><input value={f.name || ''} onChange={set('name')} /></Field>

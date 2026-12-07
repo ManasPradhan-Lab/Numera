@@ -23,7 +23,7 @@ export function MarginGuard({ go }: Ctx) {
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Invoices Checked</span><b>{r.invoices}</b></div><div className="cd"><span>Below Cost</span><b className={r.totals.belowCost ? 'neg-t' : ''}>{r.totals.belowCost}</b></div>
         <div className="cd"><span>Below Minimum Margin</span><b>{r.totals.belowMin}</b></div><div className="cd"><span>Sold Under Cost By</span><b>₹{f2(r.totals.loss)}</b></div></div>
-      <div className="cd"><div className="tabs">{[['', 'All'], ['below_cost', 'Below Cost'], ['below_min', 'Below Minimum']].map(([k, n]) => <button key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
+      <div className="cd"><div className="tabs">{[['', 'All'], ['below_cost', 'Below Cost'], ['below_min', 'Below Minimum']].map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
         {rows.length ? <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Item</th><th className="num">Qty</th><th className="num">Selling ₹</th><th className="num">Cost ₹</th><th className="num">Margin</th><th>Status</th><th className="num">Loss ₹</th></tr></thead>
           <tbody>{rows.map((x: any, i: number) => <tr key={i} className="click" onClick={() => openInvoicePrint(x.voucher_id, go)}><td>{ddmmyyyy(x.date)}</td><td className="code">{x.number}</td><td>{x.party}</td><td>{x.name}</td>
             <td className="num">{x.qty} {x.uqc}</td><td className="num">{f2(x.sell)}</td><td className="num">{f2(x.cost)}</td><td className="num">{x.margin}%{x.min ? <small>min {x.min}%</small> : null}</td>

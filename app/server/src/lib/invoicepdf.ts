@@ -6,6 +6,7 @@ import { SignPdf } from '@signpdf/signpdf';
 import { P12Signer } from '@signpdf/signer-p12';
 import forge from 'node-forge';
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { DEFAULT_LAYOUT, PDF_RGB, type Layout } from '../../../shared/printlayout.ts';
 
 const inr = (n: number) => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dmy = (d: string) => (d || '').slice(0, 10).split('-').reverse().join('-');
@@ -14,53 +15,81 @@ const addr = (a: any) => typeof a === 'string' ? a : a && typeof a === 'object' 
 const TITLE: Record<string, string> = { tax_invoice: 'Tax Invoice', bill_of_supply: 'Bill of Supply', export: 'Tax Invoice (Export)', creditnote: 'Credit Note', debitnote: 'Debit Note' };
 
 export type Signed = { name: string; at: Date } | null;
+/** SAL-11: the print template the PDF follows (see shared/printlayout.ts). */
+export type PdfTemplate = { layout: Layout; logo: Buffer | null; logo_type: string | null; signature: Buffer | null; signature_type: string | null } | null;
+const PAPER: Record<string, [number, number]> = { a4: [595.28, 841.89], a5: [419.53, 595.28], letter: [612, 792] };
 
 /** Draws the invoice. `sig` adds the "digitally signed" block; the signature itself is added by signPdf. */
-export async function invoicePdf(v: any, sig: Signed = null) {
+export async function invoicePdf(v: any, sig: Signed = null, tpl: PdfTemplate = null) {
+  const L = tpl?.layout || DEFAULT_LAYOUT; const show = L.show;
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${v.number}`); pdf.setProducer('Numera'); pdf.setCreator('Numera');
-  const font = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  let page = pdf.addPage([595.28, 841.89]); const W = 595.28, M = 40; let y = 800;
-  const ink = rgb(0.1, 0.12, 0.16), soft = rgb(0.42, 0.45, 0.5), rule = rgb(0.85, 0.87, 0.9);
-  const text = (p: PDFPage, s: string, x: number, yy: number, size = 9, f: PDFFont = font, color = ink) => p.drawText(clean(s), { x, y: yy, size, font: f, color });
-  const right = (p: PDFPage, s: string, x: number, yy: number, size = 9, f: PDFFont = font) => { const t = clean(s); p.drawText(t, { x: x - f.widthOfTextAtSize(t, size), y: yy, size, font: f, color: ink }); };
-  const fit = (s: string, w: number, size = 9, f: PDFFont = font) => { let t = clean(s); if (f.widthOfTextAtSize(t, size) <= w) return t; while (t.length > 1 && f.widthOfTextAtSize(t + '...', size) > w) t = t.slice(0, -1); return t + '...'; };
+  const serif = L.font === 'serif';
+  const font = await pdf.embedFont(serif ? StandardFonts.TimesRoman : StandardFonts.Helvetica), bold = await pdf.embedFont(serif ? StandardFonts.TimesRomanBold : StandardFonts.HelveticaBold);
+  const [W, H] = PAPER[L.paper] || PAPER.a4; const M = L.paper === 'a5' ? 28 : 40; const CW = W - 2 * M;
+  const k = (L.size === 'small' ? 0.92 : L.size === 'large' ? 1.07 : 1) * (L.paper === 'a5' ? 0.8 : 1);
+  let page = pdf.addPage([W, H]); const TOP = H - 42; let y = TOP;
+  const ink = rgb(0.1, 0.12, 0.16), soft = rgb(0.42, 0.45, 0.5), rule = rgb(0.85, 0.87, 0.9), accent = rgb(...PDF_RGB[L.accent]);
+  const text = (p: PDFPage, s: string, x: number, yy: number, size = 9, f: PDFFont = font, color = ink) => p.drawText(clean(s), { x, y: yy, size: size * k, font: f, color });
+  const right = (p: PDFPage, s: string, x: number, yy: number, size = 9, f: PDFFont = font, color = ink) => { const t = clean(s); p.drawText(t, { x: x - f.widthOfTextAtSize(t, size * k), y: yy, size: size * k, font: f, color }); };
+  const fit = (s: string, w: number, size = 9, f: PDFFont = font) => { let t = clean(s); if (f.widthOfTextAtSize(t, size * k) <= w) return t; while (t.length > 1 && f.widthOfTextAtSize(t + '...', size * k) > w) t = t.slice(0, -1); return t + '...'; };
+  const wrap = (s: string, w: number, size = 8.5) => { const out: string[] = []; for (const para of String(s).split(/\r?\n/).map(clean)) { let cur = ''; for (const word of para.split(' ')) { const t = cur ? cur + ' ' + word : word; if (font.widthOfTextAtSize(t, size * k) > w && cur) { out.push(cur); cur = word; } else cur = t; } out.push(cur); } return out; };
   const line = (yy: number) => page.drawLine({ start: { x: M, y: yy }, end: { x: W - M, y: yy }, thickness: 0.6, color: rule });
+  const img = async (b: Buffer | null, type: string | null) => !b ? null : type === 'image/png' ? pdf.embedPng(b) : pdf.embedJpg(b);
   const doc = v.doc || {}; const sup = doc.supplier || {}; const party = doc.party || doc.buyer || {};
-  // Header
-  text(page, sup.trade || sup.name || '', M, y, 15, bold); y -= 15;
-  if (addr(sup.address)) { text(page, fit(addr(sup.address), 330), M, y, 8.5, font, soft); y -= 11; }
-  if (sup.gstin) { text(page, `GSTIN ${sup.gstin}`, M, y, 8.5, font, soft); y -= 11; }
-  right(page, TITLE[doc.kind] || (v.kind === 'sales' ? 'Tax Invoice' : TITLE[v.kind] || 'Invoice'), W - M, 800, 13, bold);
-  right(page, `No. ${v.number}`, W - M, 784, 9.5, bold); right(page, `Date ${dmy(v.date)}`, W - M, 771);
-  if (doc.due_date) right(page, `Due ${dmy(doc.due_date)}`, W - M, 758);
-  y = Math.min(y, 750) - 6; line(y); y -= 16;
-  text(page, 'Bill to', M, y, 8, font, soft); text(page, 'Place of supply', 330, y, 8, font, soft); y -= 12;
-  text(page, fit(party.name || '', 280), M, y, 10, bold); text(page, String(v.pos_name || doc.pos || party.state || ''), 330, y, 10); y -= 12;
-  if (addr(party.address)) { text(page, fit(addr(party.address), 280), M, y, 8.5, font, soft); y -= 11; }
-  if (party.gstin) { text(page, `GSTIN ${party.gstin}`, M, y, 8.5, font, soft); y -= 11; }
-  if (v.irn || v.einvoice?.irn) { text(page, `IRN ${v.irn || v.einvoice.irn}`, M, y, 7.5, font, soft); y -= 10; }
+  // Header: logo (left of the name, top right, or centred above), our name and details; title block on the right.
+  const logo = show.logo ? await img(tpl?.logo || null, tpl?.logo_type || null).catch(() => null) : null;
+  let nameX = M; let titleTop = TOP;
+  if (logo) {
+    const s = Math.min(46 * k / logo.height, 120 * k / logo.width); const lw = logo.width * s, lh = logo.height * s;
+    if (L.logo_pos === 'centre') { page.drawImage(logo, { x: (W - lw) / 2, y: TOP + 12 - lh, width: lw, height: lh }); y = TOP - lh - 4; titleTop = y; }
+    else if (L.logo_pos === 'right') { page.drawImage(logo, { x: W - M - lw, y: TOP + 12 - lh, width: lw, height: lh }); titleTop = TOP - lh - 4; }
+    else { page.drawImage(logo, { x: M, y: TOP + 12 - lh, width: lw, height: lh }); nameX = M + lw + 10; }
+  }
+  const headTop = y;
+  text(page, sup.trade || sup.name || '', nameX, y, 15, bold, accent); y -= 15 * k;
+  if (show.tagline && L.tagline) { text(page, fit(L.tagline, 330 - (nameX - M)), nameX, y, 8.5, font, soft); y -= 11 * k; }
+  if (addr(sup.address)) { text(page, fit(addr(sup.address), 330 - (nameX - M)), nameX, y, 8.5, font, soft); y -= 11 * k; }
+  if (show.contact && (sup.phone || sup.email)) { text(page, fit([sup.phone, sup.email].filter(Boolean).join(' | '), 330 - (nameX - M)), nameX, y, 8.5, font, soft); y -= 11 * k; }
+  if (sup.gstin) { text(page, `GSTIN ${sup.gstin}`, nameX, y, 8.5, font, soft); y -= 11 * k; }
+  let ty = Math.min(titleTop, headTop);
+  right(page, TITLE[doc.kind] || (v.kind === 'sales' ? 'Tax Invoice' : TITLE[v.kind] || 'Invoice'), W - M, ty, 13, bold, accent); ty -= 16 * k;
+  right(page, `No. ${v.number}`, W - M, ty, 9.5, bold); ty -= 13 * k; right(page, `Date ${dmy(v.date)}`, W - M, ty); ty -= 13 * k;
+  if (doc.due_date) { right(page, `Due ${dmy(doc.due_date)}`, W - M, ty); ty -= 13 * k; }
+  y = Math.min(y, ty + 4) - 6; page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 1, color: accent }); y -= 16 * k;
+  const midX = M + CW * 0.56;
+  text(page, 'Bill to', M, y, 8, font, soft); text(page, 'Place of supply', midX, y, 8, font, soft); y -= 12 * k;
+  text(page, fit(party.name || '', CW * 0.54), M, y, 10, bold); text(page, String(v.pos_name || doc.pos || party.state || ''), midX, y, 10); y -= 12 * k;
+  if (addr(party.address)) { text(page, fit(addr(party.address), CW * 0.54), M, y, 8.5, font, soft); y -= 11 * k; }
+  if (party.gstin) { text(page, `GSTIN ${party.gstin}`, M, y, 8.5, font, soft); y -= 11 * k; }
+  if (v.irn || v.einvoice?.irn) { text(page, `IRN ${v.irn || v.einvoice.irn}`, M, y, 7.5, font, soft); y -= 10 * k; }
   y -= 8;
-  // Lines
-  const cols = [{ h: '#', x: M, w: 16 }, { h: 'Item', x: M + 18, w: 190 }, { h: 'HSN/SAC', x: M + 212, w: 52 }, { h: 'Qty', x: M + 300, r: true }, { h: 'Rate', x: M + 360, r: true }, { h: 'Taxable', x: M + 430, r: true }, { h: 'GST %', x: M + 465, r: true }, { h: 'Amount', x: W - M, r: true }];
-  const head = () => { page.drawRectangle({ x: M, y: y - 4, width: W - 2 * M, height: 16, color: rgb(0.95, 0.96, 0.98) }); for (const c of cols) c.r ? right(page, c.h, c.x, y, 8, bold) : text(page, c.h, c.x + 2, y, 8, bold); y -= 18; };
+  // Lines: columns are shares of the width, so A5 and Letter keep the same layout as A4.
+  const X = (f: number) => M + CW * f;
+  const cols = [{ h: '#', x: M, w: 16 }, { h: 'Item', x: X(0.035), w: CW * 0.37 }, { h: 'HSN/SAC', x: X(0.41), w: CW * 0.1 }, { h: 'Qty', x: X(0.583), r: true }, { h: 'Rate', x: X(0.7), r: true }, { h: 'Taxable', x: X(0.835), r: true }, { h: 'GST %', x: X(0.903), r: true }, { h: 'Amount', x: W - M, r: true }];
+  const head = () => { page.drawRectangle({ x: M, y: y - 4, width: CW, height: 16 * k, color: rgb(0.95, 0.96, 0.98) }); for (const c of cols) c.r ? right(page, c.h, c.x, y, 8, bold) : text(page, c.h, c.x + 2, y, 8, bold); y -= 18 * k; };
   head();
   (v.lines || []).forEach((l: any, i: number) => {
-    if (y < 150) { page = pdf.addPage([595.28, 841.89]); y = 800; head(); }
+    if (y < 150) { page = pdf.addPage([W, H]); y = TOP; head(); }
     const tax = (l.cgst || 0) + (l.sgst || 0) + (l.igst || 0) + (l.cess || 0);
-    text(page, String(i + 1), M + 2, y); text(page, fit(l.item || l.name || l.description || '', 188), M + 20, y); text(page, String(l.hsn || ''), M + 214, y);
-    right(page, `${Number(l.qty).toLocaleString('en-IN')} ${l.uqc || ''}`, M + 300, y); right(page, inr(l.rate), M + 360, y); right(page, inr(l.taxable), M + 430, y);
-    right(page, l.gst_rate != null ? String(l.gst_rate) : '', M + 465, y); right(page, inr((l.taxable || 0) + tax), W - M, y);
-    y -= 14; page.drawLine({ start: { x: M, y: y + 9 }, end: { x: W - M, y: y + 9 }, thickness: 0.3, color: rule });
+    text(page, String(i + 1), M + 2, y); text(page, fit(l.item || l.name || l.description || '', CW * 0.365), X(0.035) + 2, y); text(page, String(l.hsn || ''), X(0.41) + 2, y);
+    right(page, `${Number(l.qty).toLocaleString('en-IN')} ${l.uqc || ''}`, X(0.583), y); right(page, inr(l.rate), X(0.7), y); right(page, inr(l.taxable), X(0.835), y);
+    right(page, l.gst_rate != null ? String(l.gst_rate) : '', X(0.903), y); right(page, inr((l.taxable || 0) + tax), W - M, y);
+    if (show.description && l.description && l.item) { y -= 10 * k; text(page, fit(l.description, CW * 0.365, 7.5), X(0.035) + 2, y, 7.5, font, soft); }
+    y -= 14 * k; page.drawLine({ start: { x: M, y: y + 9 * k }, end: { x: W - M, y: y + 9 * k }, thickness: 0.3, color: rule });
   });
   // Totals
   const t = doc.totals || {}; y -= 6;
-  const row = (label: string, val: number, b = false) => { if (!val && !b) return; text(page, label, W - M - 200, y, 9, b ? bold : font); right(page, inr(val), W - M, y, b ? 10.5 : 9, b ? bold : font); y -= b ? 16 : 13; };
+  const row = (label: string, val: number, b = false) => { if (!val && !b) return; text(page, label, W - M - CW * 0.39, y, 9, b ? bold : font); right(page, inr(val), W - M, y, b ? 10.5 : 9, b ? bold : font); y -= (b ? 16 : 13) * k; };
   row('Taxable value', t.taxable || 0); row('CGST', t.cgst); row('SGST', t.sgst); row('IGST', t.igst); row('Cess', t.cess); row('Round off', t.round);
   line(y + 8); row('Total (Rs.)', t.total || 0, true);
-  if (doc.words) { text(page, fit(doc.words, W - 2 * M, 8.5), M, y, 8.5, font, soft); y -= 14; }
-  if (doc.terms) { text(page, fit(`Terms: ${doc.terms}`, W - 2 * M, 8), M, y, 8, font, soft); y -= 12; }
+  const note = (s: string, size = 8.5) => { for (const ln of wrap(s, CW, size)) { if (y < 120) { page = pdf.addPage([W, H]); y = TOP; } text(page, ln, M, y, size, font, soft); y -= (size + 3) * k; } };
+  if (show.words && doc.words) note(doc.words);
+  if (show.bank && v.bank) note(`Bank: ${v.bank.name} | A/c ${v.bank.acno}${v.bank.ifsc ? ' | IFSC ' + v.bank.ifsc : ''}`);
+  if (show.upi && v.upi?.id) note(`Pay by UPI to ${v.upi.id}`);
+  const terms = doc.terms || L.terms; if (show.terms && terms) note(`Terms: ${terms}`, 8);
   // Signature block
+  if (y < 110) { page = pdf.addPage([W, H]); y = TOP; }
   const sy = Math.max(60, Math.min(y - 30, 140));
   right(page, `For ${sup.trade || sup.name || ''}`, W - M, sy + 50, 9, bold);
   if (sig) {
@@ -68,8 +97,14 @@ export async function invoicePdf(v: any, sig: Signed = null) {
     text(page, fit(`Digitally signed by ${sig.name}`, 200, 8, bold), W - M - 204, sy + 22, 8, bold);
     const ist = new Date(sig.at.getTime() + 330 * 60000).toISOString(); text(page, `Date: ${dmy(ist)} ${ist.slice(11, 19)} IST`, W - M - 204, sy + 9, 7.5);
     text(page, 'Signature valid only in the PDF file', W - M - 204, sy - 1, 6.5, font, soft);
-  } else right(page, 'Authorised Signatory', W - M, sy, 8.5, font);
-  text(page, 'This is a computer-generated document.', M, 36, 7, font, soft);
+  } else {
+    const sg = show.signature ? await img(tpl?.signature || null, tpl?.signature_type || null).catch(() => null) : null;
+    if (sg) { const s = Math.min(34 / sg.height, 130 / sg.width); page.drawImage(sg, { x: W - M - sg.width * s, y: sy + 10, width: sg.width * s, height: sg.height * s }); }
+    if (L.signatory) right(page, L.signatory + (L.designation ? ', ' + L.designation : ''), W - M, sy, 8.5, bold);
+    right(page, 'Authorised Signatory', W - M, L.signatory ? sy - 11 : sy, 8.5, font);
+  }
+  if (show.footer && L.footer) { const f = fit(L.footer, CW, 7.5); right(page, f, W / 2 + font.widthOfTextAtSize(f, 7.5 * k) / 2, 48, 7.5, font, soft); }
+  text(page, 'This is a computer-generated document.', M, 34, 7, font, soft);
   return pdf;
 }
 

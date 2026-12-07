@@ -20,7 +20,7 @@ export function JobCosting({ toast, go }: Ctx) {
     <div className="path">Accounting › Planning › <b>Job Costing</b></div>
     <div className="ph"><div><h1>Job Costing</h1><p>Cost to date against the budget and billing against the contract value, for every cost centre marked as a job. Cost includes material and labour held as work in progress. Book to a job by picking it on voucher lines or on the invoice.</p></div>
       <div className="tools rp-bar"><button className="btn" onClick={() => go('CC01')}>New Job</button><ExportMenu run={exp} disabled={!list.length} /></div></div>
-    <div className="cd"><div className="tabs">{([['open', 'Open'], ['closed', 'Closed'], ['all', 'All']] as const).map(([k, n]) => <button key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{n}</button>)}</div></div>
+    <div className="cd"><div className="tabs">{([['open', 'Open'], ['closed', 'Closed'], ['all', 'All']] as const).map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{n}</button>)}</div></div>
     {err && <div className="cd empty">{err}</div>}
     {jobs && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Jobs</span><b>{list.length}</b></div><div className="cd"><span>Cost to date</span><b>₹{f2(sum('cost'))}</b></div>

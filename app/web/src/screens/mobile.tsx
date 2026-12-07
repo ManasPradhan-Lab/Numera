@@ -1,12 +1,18 @@
 // EDN-02 phone app: one app for every role, inside the web app at #/m (installable as a home-screen app).
 // Each role gets the tabs it works in: office roles see the day's figures and approve, record money and ask;
 // sales see leads, store sees stock, the guard keeps the gate; everyone has Me (leave, payslips, claims).
-import { useEffect, useState, type ReactNode } from 'react';
+// EDN-03: it feels like an app on the phone: splash, sliding screens, pull to refresh, swipe between tabs, entries kept when there
+// is no signal (sent by themselves later, never twice), figures shown at once from the last visit, and push notifications.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, inr } from '../lib/api';
-import { send, useLoad, ddmmyyyy } from '../lib/ui';
+import { send, ddmmyyyy } from '../lib/ui';
+import { useCached as useLoad, saveOrKeep, startQueue, flushQueue, useQueue, useOnline, removeJob, retryJob, setPhoneUser, forgetPhone, clearFigures,
+  pushState, pushOn, pushOff, pushTest, useInstall, buzz, type PushState, type Job } from '../lib/phone';
 
 type Me = { name: string; email: string; role: string | null };
-type Tab = { key: string; label: string; view: () => ReactNode };
+type Tab = { key: string; label: string; icon: ReactNode; view: () => ReactNode };
+/** Said when an entry is kept on the phone for want of signal. */
+const KEPT = 'No signal: kept on the phone. It will be sent by itself when the signal is back.';
 const OFFICE = ['owner', 'accountant', 'ca_reviewer'];
 const monthName = (m: string) => { const [y, mm] = m.split('-').map(Number); return new Date(Date.UTC(y, mm - 1, 1)).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -16,8 +22,9 @@ function useToast() {
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 2600); return () => clearTimeout(t); }, [msg]);
   return { msg, toast: setMsg };
 }
-const Card = ({ title, children, right }: { title?: string; children: ReactNode; right?: ReactNode }) =>
-  <section className="m-card">{title && <h2>{title}{right && <span className="m-right">{right}</span>}</h2>}{children}</section>;
+// sn: screen number of a form (docs/screen-numbers.md), shown before its title.
+const Card = ({ title, children, right, push, sn }: { title?: string; children: ReactNode; right?: ReactNode; push?: boolean; sn?: string }) =>
+  <section className={'m-card' + (push ? ' m-push' : '')}>{title && <h2 data-snf={sn}>{title}{right && <span className="m-right">{right}</span>}</h2>}{children}</section>;
 const Empty = ({ children }: { children: ReactNode }) => <p className="m-empty">{children}</p>;
 const Row = ({ a, b, sub, onClick }: { a: ReactNode; b?: ReactNode; sub?: ReactNode; onClick?: () => void }) =>
   <div className={'m-row' + (onClick ? ' m-tap' : '')} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}
@@ -107,7 +114,8 @@ function Add({ toast, role }: { toast: (t: string) => void; role: string }) {
     if (!p) return toast('Choose the party from the list'); if (!(amt > 0)) return toast('Give the amount'); if (!f.money) return toast('Choose cash or bank');
     const lines = kind === 'receipt' ? [{ ledger_id: f.money, dr: amt, cr: 0 }, { ledger_id: p.id, dr: 0, cr: amt }] : [{ ledger_id: p.id, dr: amt, cr: 0 }, { ledger_id: f.money, dr: 0, cr: amt }];
     setBusy(true);
-    try { const r = await send('POST', '/api/vouchers', { type: kind, date: f.date, narration: f.note || null, status: 'posted', lines }); toast(`${kind === 'receipt' ? 'Receipt' : 'Payment'} ${r.number || ''} saved`); setF({ ...f, party: '', amount: '', note: '' }); }
+    const what = `${kind === 'receipt' ? 'Money in from' : 'Money out to'} ${p.name} · ₹ ${inr(amt, 2)}`;
+    try { const r = await saveOrKeep(what, [{ method: 'POST', url: '/api/vouchers', body: { type: kind, date: f.date, narration: f.note || null, status: 'posted', lines } }]); toast(r ? `${kind === 'receipt' ? 'Receipt' : 'Payment'} ${r[0].number || ''} saved` : KEPT); setF({ ...f, party: '', amount: '', note: '' }); }
     catch (e: any) { toast(e.message); } finally { setBusy(false); }
   };
   const scan = async (file?: File) => {
@@ -119,8 +127,8 @@ function Add({ toast, role }: { toast: (t: string) => void; role: string }) {
   const postBill = async () => { setBusy(true); try { await send('POST', `/api/ai/drafts/${bill.id}/post`, {}); toast('Bill posted'); setBill(null); } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
   const out = bill?.out || bill?.read || {};
   return <>
-    {kinds.length > 1 && <div className="m-seg" role="tablist">{kinds.map(k =>
-      <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{{ sale: 'Sale', receipt: 'Money In', payment: 'Money Out', bill: 'Bill Photo' }[k]}</button>)}</div>}
+    {kinds.length > 1 && <div className="m-seg" role="tablist">{kinds.map((k, i) =>
+      <button key={k} role="tab" data-snf={kind === k && kinds.length > 1 ? 'MAD1-T' + (['sale', 'receipt', 'payment', 'bill'].indexOf(k) + 1) : undefined} aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{{ sale: 'Sale', receipt: 'Money In', payment: 'Money Out', bill: 'Bill Photo' }[k]}</button>)}</div>}
     {kind === 'sale' ? <><Sale toast={toast} parties={parties.filter(x => x.group_code === 'sd')} /><datalist id="m-parties">{parties.filter(x => x.group_code === 'sd').map(x => <option key={x.id} value={x.name} />)}</datalist></>
     : kind !== 'bill' ? <Card>
       <L label={kind === 'receipt' ? 'Received From' : 'Paid To'}><input list="m-parties" value={f.party} onChange={e => setF({ ...f, party: e.target.value })} autoComplete="off" /></L>
@@ -159,7 +167,7 @@ function Sale({ toast, parties }: { toast: (t: string) => void; parties: any[] }
     return { kind: 'sales', date, party_id: p.id, narration: 'From the phone app', lines: used.map((l, i) => { const it = find(l.item); if (!it) throw new Error(`Line ${i + 1}: choose the item from the list`); if (!(Number(l.qty) > 0)) throw new Error(`Line ${i + 1}: give the quantity`); return { item_id: it.id, qty: Number(l.qty), rate: Number(l.rate) || 0, uqc: it.uqc || undefined }; }) };
   };
   const preview = async () => { try { const r = await send('POST', '/api/invoices/preview', body()); setTotal(r.doc?.totals?.total ?? r.totals?.total ?? null); } catch (e: any) { toast(e.message); } };
-  const save = async () => { setBusy(true); try { const r = await send('POST', '/api/invoices', body()); toast(`Invoice ${r.number} saved`); setParty(''); setLines([blank()]); setTotal(null); } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
+  const save = async () => { setBusy(true); try { const b = body(); const r = await saveOrKeep(`Sale invoice to ${party.trim()}`, [{ method: 'POST', url: '/api/invoices', body: b }]); toast(r ? `Invoice ${r[0].number} saved` : KEPT); setParty(''); setLines([blank()]); setTotal(null); } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
   return <Card>
     <L label="Customer"><input list="m-parties" value={party} onChange={e => { setParty(e.target.value); setTotal(null); }} autoComplete="off" /></L>
     <datalist id="m-items">{(items.data || []).filter(i => i.is_active !== false).map(i => <option key={i.id} value={i.name} />)}</datalist>
@@ -195,9 +203,9 @@ function Leads({ toast }: { toast: (t: string) => void }) {
   const l = useLoad<any[]>('/api/leads'); const [open, setOpen] = useState<any>(null); const [add, setAdd] = useState(false);
   const [n, setN] = useState({ name: '', firm: '', phone: '', need: '' }); const [act, setAct] = useState({ kind: 'call', text: '', next: '' });
   const live = (l.data || []).filter(x => !['won', 'lost'].includes(x.stage));
-  const create = async () => { try { await send('POST', '/api/leads', n); toast('Lead added'); setAdd(false); setN({ name: '', firm: '', phone: '', need: '' }); l.reload(); } catch (e: any) { toast(e.message); } };
-  const log = async () => { try { await send('POST', `/api/leads/${open.id}/activity`, { kind: act.kind, text: act.text, next_follow_up: act.next || undefined }); toast('Saved'); setOpen(null); setAct({ kind: 'call', text: '', next: '' }); l.reload(); } catch (e: any) { toast(e.message); } };
-  if (open) return <Card title={open.name} right={<button className="m-link" onClick={() => setOpen(null)}>Close</button>}>
+  const create = async () => { try { toast(await saveOrKeep(`New lead ${n.name}`, [{ method: 'POST', url: '/api/leads', body: n }]) ? 'Lead added' : KEPT); setAdd(false); setN({ name: '', firm: '', phone: '', need: '' }); l.reload(); } catch (e: any) { toast(e.message); } };
+  const log = async () => { try { toast(await saveOrKeep(`${act.kind} with ${open.name}`, [{ method: 'POST', url: `/api/leads/${open.id}/activity`, body: { kind: act.kind, text: act.text, next_follow_up: act.next || undefined } }]) ? 'Saved' : KEPT); setOpen(null); setAct({ kind: 'call', text: '', next: '' }); l.reload(); } catch (e: any) { toast(e.message); } };
+  if (open) return <Card push title={open.name} right={<button className="m-link" onClick={() => setOpen(null)}>Close</button>}>
     <p className="m-sub">{[open.firm, open.city, open.need].filter(Boolean).join(' · ')}</p>
     {open.phone && <a className="m-btn wide" href={'tel:' + open.phone}>Call {open.phone}</a>}
     <L label="What Happened"><select value={act.kind} onChange={e => setAct({ ...act, kind: e.target.value })}>{['call', 'visit', 'whatsapp', 'email', 'meeting', 'note'].map(k => <option key={k} value={k}>{k}</option>)}</select></L>
@@ -206,7 +214,7 @@ function Leads({ toast }: { toast: (t: string) => void }) {
     <button className="m-btn p wide" onClick={log}>Save</button>
   </Card>;
   return <>
-    {add ? <Card title="New Lead" right={<button className="m-link" onClick={() => setAdd(false)}>Close</button>}>
+    {add ? <Card title="New Lead" push right={<button className="m-link" onClick={() => setAdd(false)}>Close</button>}>
       <L label="Contact Name"><input value={n.name} onChange={e => setN({ ...n, name: e.target.value })} /></L>
       <L label="Firm"><input value={n.firm} onChange={e => setN({ ...n, firm: e.target.value })} /></L>
       <L label="Phone"><input inputMode="tel" value={n.phone} onChange={e => setN({ ...n, phone: e.target.value })} /></L>
@@ -236,9 +244,9 @@ function Gate({ toast }: { toast: (t: string) => void }) {
   const [add, setAdd] = useState(false);
   const rows = Array.isArray(v.data) ? v.data : (v.data as any)?.rows || [];
   const inside = rows.filter((x: any) => x.status === 'in'); const expected = rows.filter((x: any) => x.status === 'expected');
-  const call = async (url: string, body: any, ok: string) => { try { const r = await send('POST', url, body); toast(ok + (r?.pass_no ? ' · pass ' + r.pass_no : '')); v.reload(); return true; } catch (e: any) { toast(e.message); return false; } };
+  const call = async (url: string, body: any, ok: string, who = '') => { try { const r = (await saveOrKeep(`${ok}${who ? ': ' + who : ''}`, [{ method: 'POST', url, body }]))?.[0]; toast(r ? ok + (r?.pass_no ? ' · pass ' + r.pass_no : '') : KEPT); v.reload(); return true; } catch (e: any) { toast(e.message); return false; } };
   return <>
-    {add ? <Card title="New Entry" right={<button className="m-link" onClick={() => setAdd(false)}>Close</button>}>
+    {add ? <Card title="New Entry" push right={<button className="m-link" onClick={() => setAdd(false)}>Close</button>}>
       <L label="Kind"><select value={n.kind} onChange={e => setN({ ...n, kind: e.target.value })}><option value="visitor">Visitor</option><option value="vehicle">Vehicle</option><option value="material_in">Material In</option><option value="material_out">Material Out</option></select></L>
       <L label="Name"><input value={n.name} onChange={e => setN({ ...n, name: e.target.value })} /></L>
       <L label="Phone"><input inputMode="tel" value={n.phone} onChange={e => setN({ ...n, phone: e.target.value })} /></L>
@@ -246,14 +254,14 @@ function Gate({ toast }: { toast: (t: string) => void }) {
       <L label="To Meet"><input value={n.host_name} onChange={e => setN({ ...n, host_name: e.target.value })} /></L>
       <L label="Purpose"><input value={n.purpose} onChange={e => setN({ ...n, purpose: e.target.value })} /></L>
       {n.kind !== 'visitor' && <L label="Vehicle No."><input value={n.vehicle_no} onChange={e => setN({ ...n, vehicle_no: e.target.value.toUpperCase() })} /></L>}
-      <button className="m-btn p wide" onClick={async () => { if (await call('/api/visitors', n, 'Checked in')) { setAdd(false); setN({ ...n, name: '', phone: '', from_company: '', purpose: '', host_name: '', vehicle_no: '' }); } }}>Check In</button>
+      <button className="m-btn p wide" onClick={async () => { if (await call('/api/visitors', n, 'Checked in', n.name)) { setAdd(false); setN({ ...n, name: '', phone: '', from_company: '', purpose: '', host_name: '', vehicle_no: '' }); } }}>Check In</button>
     </Card> : <button className="m-btn p wide" onClick={() => setAdd(true)}>New Visitor or Vehicle</button>}
     <Card title={`Inside Now (${inside.length})`}>{v.err ? <Empty>{v.err}</Empty> : !inside.length ? <Empty>Nobody is inside.</Empty> : inside.map((x: any) =>
       <div key={x.id} className="m-item"><Row a={x.name} b={x.pass_no} sub={[x.from_company, x.host && 'to meet ' + x.host, x.vehicle_no].filter(Boolean).join(' · ')} />
-        <div className="m-btns"><button className="m-btn" onClick={() => call('/api/visitors/out', { id: x.id }, 'Checked out')}>Check Out</button></div></div>)}</Card>
+        <div className="m-btns"><button className="m-btn" onClick={() => call('/api/visitors/out', { id: x.id }, 'Checked out', x.name)}>Check Out</button></div></div>)}</Card>
     {!!expected.length && <Card title="Expected Today">{expected.map((x: any) =>
       <div key={x.id} className="m-item"><Row a={x.name} sub={[x.from_company, x.host && 'to meet ' + x.host].filter(Boolean).join(' · ')} />
-        <div className="m-btns"><button className="m-btn" onClick={() => call(`/api/visitors/${x.id}/in`, {}, 'Checked in')}>Arrived</button></div></div>)}</Card>}
+        <div className="m-btns"><button className="m-btn" onClick={() => call(`/api/visitors/${x.id}/in`, {}, 'Checked in', x.name)}>Arrived</button></div></div>)}</Card>}
   </>;
 }
 
@@ -265,11 +273,11 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
   const [lf, setLf] = useState({ type: '', from_date: today(), to_date: today(), half_day: false, reason: '' });
   const emp = e.data?.employee; const bal: any[] = e.data?.leave || [];
   const mine = (cl.data || []).filter(x => x.code === emp?.code);
-  const applyLeave = async () => { try { await send('POST', '/api/hr/leaves', { ...lf, type: lf.type || bal[0]?.code }); toast('Leave applied'); setView(''); lv.reload(); e.reload(); } catch (x: any) { toast(x.message); } };
-  const cancel = async (id: string) => { try { await send('POST', `/api/hr/leaves/${id}/cancel`, {}); toast('Request cancelled'); lv.reload(); e.reload(); } catch (x: any) { toast(x.message); } };
+  const applyLeave = async () => { try { toast(await saveOrKeep(`Leave from ${ddmmyyyy(lf.from_date)}`, [{ method: 'POST', url: '/api/hr/leaves', body: { ...lf, type: lf.type || bal[0]?.code } }]) ? 'Leave applied' : KEPT); setView(''); lv.reload(); e.reload(); } catch (x: any) { toast(x.message); } };
+  const cancel = async (id: string) => { try { toast(await saveOrKeep('Cancel leave request', [{ method: 'POST', url: `/api/hr/leaves/${id}/cancel`, body: {} }]) ? 'Request cancelled' : KEPT); lv.reload(); e.reload(); } catch (x: any) { toast(x.message); } };
   const openSlip = async (id: string) => { try { setSlip(await api(`/api/me/payslips/${id}`)); setView('slip'); } catch (x: any) { toast(x.message); } };
 
-  if (view === 'leave') return <Card title="Apply for Leave" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+  if (view === 'leave') return <Card sn="MME1-1" push title="Apply for Leave" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
     <L label="Leave Type"><select value={lf.type || bal[0]?.code} onChange={x => setLf({ ...lf, type: x.target.value })}>{bal.map(b => <option key={b.code} value={b.code}>{b.name}{b.paid !== false ? ` (${Math.max(b.balance - b.pending, 0)} left)` : ''}</option>)}</select></L>
     <L label="From"><input type="date" value={lf.from_date} onChange={x => setLf({ ...lf, from_date: x.target.value, to_date: x.target.value > lf.to_date ? x.target.value : lf.to_date })} /></L>
     <L label="To"><input type="date" value={lf.to_date} onChange={x => setLf({ ...lf, to_date: x.target.value })} /></L>
@@ -277,7 +285,7 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
     <L label="Reason"><input value={lf.reason} onChange={x => setLf({ ...lf, reason: x.target.value })} /></L>
     <button className="m-btn p wide" onClick={applyLeave}>Apply</button>
   </Card>;
-  if (view === 'slip' && slip) return <Card title={`Payslip · ${slip.month_name}`} right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+  if (view === 'slip' && slip) return <Card sn="MME1-2" push title={`Payslip · ${slip.month_name}`} right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
     <p className="m-sub">{slip.name} · {slip.code}{slip.designation ? ' · ' + slip.designation : ''} · paid days {slip.paid_days} of {slip.month_days}</p>
     {(slip.lines || []).filter((x: any) => x.kind !== 'employer' && x.amount).map((x: any, i: number) =>
       <Row key={i} a={x.name} b={(x.kind === 'deduction' ? '− ' : '') + inr(x.amount, 2)} />)}
@@ -300,6 +308,7 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
         {!cl.data ? null : !mine.length ? <Empty>No claims yet.</Empty> : mine.slice(0, 10).map(x => <Row key={x.id} a={x.title} b={<Chip s={x.status} />} sub={`${x.number} · ₹ ${inr(x.total, 2)}`} />)}
       </Card>
     </> : e.data && <Card><Empty>Your login is not linked to an employee record, so leave, payslips and claims are not shown. Ask the office to link it.</Empty></Card>}
+    <PhoneCard toast={toast} />
     <button className="m-btn wide" onClick={() => { location.hash = '#/home'; }}>Open Full Screens</button>
     <button className="m-btn wide" onClick={onSignOut}>Sign Out</button>
   </>;
@@ -313,13 +322,15 @@ function ClaimForm({ toast, close }: { toast: (t: string) => void; close: () => 
   const save = async (submit: boolean) => {
     setBusy(true);
     try {
-      const x = await send('POST', '/api/claims', { title, pay_mode: 'bank', lines: lines.map(l => ({ date: l.date, ledger_id: l.ledger_id || heads.data?.[0]?.id, amount: Number(l.amount), note: l.note })) });
-      for (const [i, l] of lines.entries()) if (l.file) await send('POST', `/api/claims/${x.id}/receipts`, { line_no: i + 1, name: l.file.name, mime: l.file.type || 'image/jpeg', data: await fileData(l.file) });
-      if (submit) await send('POST', `/api/claims/${x.id}/submit`, {});
-      toast(submit ? `Claim ${x.number} sent for approval` : `Claim ${x.number} saved`); close();
+      // One entry of several steps: the claim, each receipt, then sending it. Without signal the whole of it waits on the phone.
+      const steps: { method: 'POST'; url: string; body: unknown }[] = [{ method: 'POST', url: '/api/claims', body: { title, pay_mode: 'bank', lines: lines.map(l => ({ date: l.date, ledger_id: l.ledger_id || heads.data?.[0]?.id, amount: Number(l.amount), note: l.note })) } }];
+      for (const [i, l] of lines.entries()) if (l.file) steps.push({ method: 'POST', url: '/api/claims/{0}/receipts', body: { line_no: i + 1, name: l.file.name, mime: l.file.type || 'image/jpeg', data: await fileData(l.file) } });
+      if (submit) steps.push({ method: 'POST', url: '/api/claims/{0}/submit', body: {} });
+      const r = await saveOrKeep(`Expense claim ${title || ''}`.trim(), steps); const x = r?.[0];
+      toast(!x ? KEPT : submit ? `Claim ${x.number} sent for approval` : `Claim ${x.number} saved`); close();
     } catch (e: any) { toast(e.message); } finally { setBusy(false); }
   };
-  return <Card title="New Expense Claim" right={<button className="m-link" onClick={close}>Close</button>}>
+  return <Card sn="MME1-3" title="New Expense Claim" push right={<button className="m-link" onClick={close}>Close</button>}>
     <L label="Title"><input value={title} onChange={e => setTitle(e.target.value)} placeholder="Client visit, Pune" /></L>
     {lines.map((l, i) => <div key={i} className="m-item">
       <L label={`Expense ${i + 1}`}><select value={l.ledger_id || heads.data?.[0]?.id || ''} onChange={e => set(i, 'ledger_id', e.target.value)}>{(heads.data || []).map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></L>
@@ -333,40 +344,161 @@ function ClaimForm({ toast, close }: { toast: (t: string) => void; close: () => 
   </Card>;
 }
 
+/* ---------- Phone settings: notifications, install, entries waiting ---------- */
+function PhoneCard({ toast }: { toast: (t: string) => void }) {
+  const [st, setSt] = useState<PushState | null>(null); const [busy, setBusy] = useState(false);
+  const inst = useInstall();
+  useEffect(() => { pushState().then(setSt).catch(() => setSt('unsupported')); }, []);
+  const run = async (fn: () => Promise<unknown>, ok: string) => { setBusy(true); try { await fn(); toast(ok); } catch (e: any) { toast(e.message); } finally { setBusy(false); setSt(await pushState().catch(() => 'unsupported' as PushState)); } };
+  return <Card title="This Phone">
+    <Row a="Notifications" b={st === 'on' ? <span className="m-chip m-approved">on</span> : st === 'off' ? <span className="m-chip">off</span> : undefined}
+      sub={st === 'on' ? 'You hear when leave, claims or entries wait for you, and when yours are decided.' : st === 'off' ? 'Hear when something needs you, even with the app closed.'
+        : st === 'denied' ? 'Blocked for Numera. Allow notifications in the phone\'s settings for this site.' : st === 'needs-install' ? 'On iPhone, add Numera to the Home Screen first, then turn them on there.'
+        : st === 'unsupported' ? 'This browser cannot show notifications.' : ''} />
+    {st === 'off' && <button className="m-btn p wide" disabled={busy} onClick={() => run(pushOn, 'Notifications are on')}>Turn On Notifications</button>}
+    {st === 'on' && <div className="m-btns"><button className="m-btn" disabled={busy} onClick={() => run(pushOff, 'Notifications are off')}>Turn Off</button><button className="m-btn" disabled={busy} onClick={() => run(pushTest, 'Test sent')}>Send a Test</button></div>}
+    {inst.kind === 'prompt' && <button className="m-btn wide" onClick={inst.install}>Install Numera as an App</button>}
+    {inst.kind === 'ios' && <p className="m-sub">To use Numera like an app: tap Share, then Add to Home Screen.</p>}
+  </Card>;
+}
+
+const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+/** Entries kept on the phone without signal: what they are, and the server's reason if one was refused. */
+function Waiting({ jobs, toast, close }: { jobs: Job[]; toast: (t: string) => void; close: () => void }) {
+  const online = useOnline();
+  return <div className="m-push"><Card title="Waiting to Send" right={<button className="m-link" onClick={close}>Close</button>}>
+    {!jobs.length ? <Empty>Everything has been sent.</Empty> : jobs.map(j => <div key={j.id} className="m-item">
+      <Row a={j.label} sub={<>{ago(j.at)}{j.done.length ? ` · ${j.done.length} of ${j.steps.length} parts sent` : ''}{j.error && <span className="m-due"> · {j.error}</span>}</>} />
+      <div className="m-btns"><button className="m-btn" onClick={() => { if (confirm('Remove this entry from the phone? It will not be saved.')) removeJob(j.id); }}>Remove</button>
+        <button className="m-btn p" disabled={!online} onClick={() => retryJob(j).then(r => toast(r.sent ? 'Sent' : r.failed ? 'Not saved: see the reason' : 'Still no signal'))}>Send Now</button></div>
+    </div>)}
+    {!online && <p className="m-sub">No signal now. These go by themselves when it is back.</p>}
+  </Card></div>;
+}
+
 /* ---------- Company choice and the frame ---------- */
 function ChooseCompany({ toast }: { toast: (t: string) => void }) {
   const cs = useLoad<any[]>('/api/companies');
-  return <Card title="Choose Company">{(cs.data || []).map(c => <Row key={c.id} a={c.name} b="›" onClick={() => send('POST', '/api/session/company', { company_id: c.id }).then(() => location.reload()).catch(e => toast(e.message))} />)}</Card>;
+  return <Card title="Choose Company">{(cs.data || []).map(c => <Row key={c.id} a={c.name} b="›" onClick={() => send('POST', '/api/session/company', { company_id: c.id }).then(clearFigures).then(() => location.reload()).catch(e => toast(e.message))} />)}</Card>;
 }
 
+/* Tab icons: simple line drawings in the text colour (currentColor). */
+const I = (d: string) => <svg className="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+const ICONS: Record<string, ReactNode> = {
+  home: I('M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10'), approve: I('M4 12l5 5L20 6'), add: I('M12 5v14M5 12h14'), leads: I('M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3 3 0 100-6 3 3 0 000 6M21 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8'),
+  stock: I('M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8'), gate: I('M4 21V4h11v17M15 6h5v15M11 12h.01M2 21h20'), ask: I('M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z'), me: I('M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8'),
+};
+
+const PULL = 64;   // how far to pull down before letting go refreshes
+
+// Screen numbers of the phone app's tabs (docs/screen-numbers.md)
+const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', ask: 'MAK1', me: 'MME1' };
 export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOut: () => void }) {
   const { msg, toast } = useToast();
   const role = me.role || '';
   const go = (t: string) => { location.hash = '#/m/' + t; };
+  setPhoneUser(me);
   const home = useLoad<any>('/api/me/home');
+  const online = useOnline(); const jobs = useQueue(); const [showQ, setShowQ] = useState(false);
+  const [gen, setGen] = useState(0);                       // bumping it draws the screen again: every list loads afresh
   // BUG-29: staff who manage a team (any role, the employee role included) get Approve for their team's leave and claims.
   const teamWaiting = (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) > 0;
   const entries = !['employee', 'guard'].includes(role);
+  const signOut = async () => {
+    if (jobs.length && !confirm(`${jobs.length} entr${jobs.length === 1 ? 'y has' : 'ies have'} not been sent yet. Signing out removes ${jobs.length === 1 ? 'it' : 'them'} from the phone. Sign out?`)) return;
+    await pushOff().catch(() => {}); await forgetPhone(); onSignOut();
+  };
   const all: Tab[] = [
-    { key: 'home', label: 'Home', view: () => <Home me={me} go={go} /> },
-    ...(OFFICE.includes(role) || ['purchase', 'sales'].includes(role) || teamWaiting ? [{ key: 'approve', label: 'Approve', view: () => <Approve toast={toast} office={['owner', 'accountant'].includes(role)} entries={entries} /> }] : []),
-    ...(['owner', 'accountant', 'sales'].includes(role) ? [{ key: 'add', label: 'Add', view: () => <Add toast={toast} role={role} /> }] : []),
-    ...(role === 'sales' || role === 'owner' ? [{ key: 'leads', label: 'Leads', view: () => <Leads toast={toast} /> }] : []),
-    ...(['store', 'purchase'].includes(role) ? [{ key: 'stock', label: 'Stock', view: () => <Stock /> }] : []),
-    ...(role === 'guard' ? [{ key: 'gate', label: 'Gate', view: () => <Gate toast={toast} /> }] : []),
-    ...(OFFICE.includes(role) ? [{ key: 'ask', label: 'Ask', view: () => <Ask /> }] : []),
-    { key: 'me', label: 'Me', view: () => <MeTab me={me} toast={toast} onSignOut={onSignOut} /> },
+    { key: 'home', label: 'Home', icon: ICONS.home, view: () => <Home me={me} go={go} /> },
+    ...(OFFICE.includes(role) || ['purchase', 'sales'].includes(role) || teamWaiting ? [{ key: 'approve', label: 'Approve', icon: ICONS.approve, view: () => <Approve toast={toast} office={['owner', 'accountant'].includes(role)} entries={entries} /> }] : []),
+    ...(['owner', 'accountant', 'sales'].includes(role) ? [{ key: 'add', label: 'Add', icon: ICONS.add, view: () => <Add toast={toast} role={role} /> }] : []),
+    ...(role === 'sales' || role === 'owner' ? [{ key: 'leads', label: 'Leads', icon: ICONS.leads, view: () => <Leads toast={toast} /> }] : []),
+    ...(['store', 'purchase'].includes(role) ? [{ key: 'stock', label: 'Stock', icon: ICONS.stock, view: () => <Stock /> }] : []),
+    ...(role === 'guard' ? [{ key: 'gate', label: 'Gate', icon: ICONS.gate, view: () => <Gate toast={toast} /> }] : []),
+    ...(OFFICE.includes(role) ? [{ key: 'ask', label: 'Ask', icon: ICONS.ask, view: () => <Ask /> }] : []),
+    { key: 'me', label: 'Me', icon: ICONS.me, view: () => <MeTab me={me} toast={toast} onSignOut={signOut} /> },
   ];
   // Keep the bottom bar to five tabs: the owner's leads stay on the full screens.
   const tabs = role === 'owner' ? all.filter(t => t.key !== 'leads') : all;
   const cur = tabs.find(t => t.key === tab) || tabs[0];
+  const idx = tabs.indexOf(cur);
   const needCo = /company/i.test(home.err || '');
+
+  // Screens slide in from the side of the tab they come from.
+  const prev = useRef(idx); const dir = idx > prev.current ? 'r' : idx < prev.current ? 'l' : '';
+  useEffect(() => { prev.current = idx; }, [idx]);
+
+  // Splash: once each time the app is opened, until the first figures are in (at most 1.5 s).
+  const [splash, setSplash] = useState(() => !sessionStorage.getItem('nm_m_open'));
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!splash) return; sessionStorage.setItem('nm_m_open', '1');
+    const t0 = Date.now(); const end = () => { setLeaving(true); setTimeout(() => setSplash(false), 260); };
+    const t = setTimeout(end, Math.max(0, (home.data || home.err ? 500 : 1500) - (Date.now() - t0)));
+    return () => clearTimeout(t);
+  }, [splash, !!(home.data || home.err)]);
+
+  const refresh = () => { buzz(10); setGen(g => g + 1); home.reload(); flushQueue().catch(() => {}); };
+  useEffect(() => startQueue(r => { toast(r.sent ? `${r.sent} waiting entr${r.sent === 1 ? 'y' : 'ies'} sent${r.failed ? `, ${r.failed} not saved` : ''}` : `${r.failed} waiting entr${r.failed === 1 ? 'y was' : 'ies were'} not saved: see Waiting to Send`); setGen(g => g + 1); home.reload(); }), []);
+
+  // Pull down at the top to refresh; swipe left or right to change tab.
+  const [pull, setPull] = useState(0); const pullRef = useRef(0);
+  const touch = useRef<{ x: number; y: number; t: number; pull: boolean; swipe: boolean } | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = mainRef.current; if (!el) return;
+    const skip = (t: EventTarget | null) => t instanceof Element && !!t.closest('input, textarea, select, .m-seg, .m-noswipe, [contenteditable]');
+    const start = (e: TouchEvent) => { if (e.touches.length !== 1) { touch.current = null; return; } const p = e.touches[0]; touch.current = { x: p.clientX, y: p.clientY, t: Date.now(), pull: scrollY <= 0 && !skip(e.target), swipe: !skip(e.target) }; };
+    const move = (e: TouchEvent) => {
+      const s = touch.current; if (!s) return; const p = e.touches[0]; const dx = p.clientX - s.x, dy = p.clientY - s.y;
+      if (s.pull && dy > 0 && Math.abs(dy) > Math.abs(dx)) { if (e.cancelable) e.preventDefault(); const d = Math.min(PULL * 1.6, dy * 0.5); if ((pullRef.current < PULL) !== (d < PULL) && d >= PULL) buzz(6); pullRef.current = d; setPull(d); }
+      else if (Math.abs(dy) > 10) s.pull = false;
+      if (Math.abs(dy) > 30) s.swipe = false;
+    };
+    const end = (e: TouchEvent) => {
+      const s = touch.current; touch.current = null; if (!s) return;
+      if (pullRef.current) { const d = pullRef.current; pullRef.current = 0; setPull(0); if (d >= PULL) refresh(); return; }
+      const p = e.changedTouches[0]; const dx = p.clientX - s.x, dy = p.clientY - s.y;
+      if (s.swipe && Math.abs(dx) > 70 && Math.abs(dy) < 40 && Date.now() - s.t < 600) {
+        const next = tabs[idx + (dx < 0 ? 1 : -1)]; if (next) { buzz(); go(next.key); }
+      }
+    };
+    el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
+  }, [idx, tabs.length]);
+
+  // Keyboard: Alt+Left/Right change tab anywhere; Left/Right/Home/End on the tab bar; Alt+R refreshes.
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const onBar = (e.target as Element)?.closest?.('.m-tabs');
+      let to = -1;
+      if ((e.altKey || onBar) && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) to = idx + (e.key === 'ArrowRight' ? 1 : -1);
+      else if (onBar && e.key === 'Home') to = 0; else if (onBar && e.key === 'End') to = tabs.length - 1;
+      else if (e.altKey && (e.key === 'r' || e.key === 'R')) { e.preventDefault(); refresh(); return; }
+      if (to < 0 || to >= tabs.length) return;
+      e.preventDefault(); go(tabs[to].key);
+      if (onBar) setTimeout(() => (document.querySelectorAll('.m-tabs button')[to] as HTMLElement)?.focus(), 0);
+    };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  }, [idx, tabs.length]);
+
   useEffect(() => { document.documentElement.classList.add('m-on'); return () => document.documentElement.classList.remove('m-on'); }, []);
+  useEffect(() => { scrollTo(0, 0); setShowQ(false); }, [cur.key]);
+  const stale = home.stale && !online;
   return <div className="m-app">
-    <header className="m-top"><span className="m-logo">N</span><span className="m-co">{home.data?.company || 'Numera'}</span><span className="m-role">{role.replace('_', ' ')}</span></header>
-    <main className="m-main">{needCo ? <ChooseCompany toast={toast} /> : cur.view()}</main>
+    {splash && <div className={'m-splash' + (leaving ? ' out' : '')} aria-hidden="true"><img src="/icon.svg" alt="" className="m-splash-logo" /><div className="m-splash-name">Numera</div>{home.data?.company && <div className="m-splash-co">{home.data.company}</div>}</div>}
+    <header className="m-top"><span className="m-logo">N</span><span className="m-co">{home.data?.company || 'Numera'}</span>
+      {!online && <span className="m-chip m-off">offline</span>}
+      {!!jobs.length && <button className="m-chip m-wait" onClick={() => setShowQ(v => !v)} aria-label={`${jobs.length} entries waiting to send`}>{jobs.length} waiting</button>}
+      <span className="m-role">{role.replace('_', ' ')}</span><span className="m-sn" title="Screen number">{needCo ? 'MCO1' : SN[cur.key]}</span></header>
+    <div className="m-pull" style={{ height: pull, opacity: Math.min(1, pull / PULL) }} aria-hidden="true">
+      <span className={'m-spin' + (pull >= PULL ? ' ready' : '')} style={{ transform: `rotate(${pull * 4}deg)` }} /></div>
+    {stale && <div className="m-stale">No signal · figures from {ago(home.stale!)}</div>}
+    <main ref={mainRef} key={cur.key + ':' + gen + ':' + showQ} className={'m-main' + (dir ? ' m-in-' + dir : '')}>
+      {showQ ? <Waiting jobs={jobs} toast={toast} close={() => setShowQ(false)} /> : needCo ? <ChooseCompany toast={toast} /> : cur.view()}</main>
     <nav className="m-tabs" role="tablist">{tabs.map(t =>
-      <button key={t.key} role="tab" aria-selected={t.key === cur.key} className={t.key === cur.key ? 'on' : ''} onClick={() => go(t.key)}>{t.label}</button>)}</nav>
+      <button key={t.key} role="tab" aria-selected={t.key === cur.key} tabIndex={t.key === cur.key ? 0 : -1} className={t.key === cur.key ? 'on' : ''} onClick={() => { if (t.key === cur.key) refresh(); else { buzz(); go(t.key); } }}>
+        {t.icon}<span>{t.label}</span>{t.key === 'approve' && (home.data?.waiting?.approvals || 0) + (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) > 0 && <i className="m-dot" />}</button>)}</nav>
     {msg && <div className="m-toast" role="status">{msg}</div>}
   </div>;
 }

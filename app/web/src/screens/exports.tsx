@@ -22,7 +22,7 @@ export function ExportData({ company }: Ctx) {
     <div className="path">Settings › Setup › <b>Export Data</b></div>
     <div className="ph"><div><h1>Export Data</h1><p>Take masters and vouchers out of Numera: to Excel, CSV or JSON, or to Tally (Gateway of Tally › Import › Masters or Transactions). Every report also has an Export menu.</p></div>
       <div className="tools"><a className="btn p" href={href}>Download</a></div></div>
-    <div className="cd"><h2>What to Export</h2><div className="imp-f">
+    <div className="cd"><h2 data-sn="1">What to Export</h2><div className="imp-f">
       <div className="seg">{WHAT.map(x => <button key={x.k} className={what === x.k ? 'on' : ''} onClick={() => setWhat(x.k)}>{x.label}</button>)}</div>
       <p className="note">{W.hint}</p>
       {what === 'vouchers' && <div className="imp-row"><label className="rp-d"><span>From</span><DateInput className="in" value={from} onChange={e => setFrom(e.target.value)} /></label>

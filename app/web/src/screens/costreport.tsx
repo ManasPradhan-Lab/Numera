@@ -25,7 +25,7 @@ export function CostReport({ go }: Ctx) {
     {err && <div className="cd empty">{err}</div>}
     {r && !r.categories.length && <div className="cd empty">No cost centres yet. <button className="lnk" onClick={() => go('CC01')}>Make one</button>, then pick it on voucher lines or invoices.</div>}
     {C && <div className="cd-stack">
-      {r.categories.length > 1 && <div className="cd"><div className="tabs">{r.categories.map((x: any) => <button key={x.id} className={x.id === C.id ? 'on' : ''} onClick={() => { setCat(x.id); setOpen(''); }}>{x.name}</button>)}</div></div>}
+      {r.categories.length > 1 && <div className="cd"><div className="tabs">{r.categories.map((x: any, ti: number) => <button data-sn={'T' + (ti + 1)} key={x.id} className={x.id === C.id ? 'on' : ''} onClick={() => { setCat(x.id); setOpen(''); }}>{x.name}</button>)}</div></div>}
       <div className="rp-cards"><div className="cd"><span>Income in the books</span><b>₹{f2(r.books.income) || '0.00'}</b></div><div className="cd"><span>Expenses in the books</span><b>₹{f2(r.books.expense) || '0.00'}</b></div>
         {C.unallocated && <div className="cd"><span>Not allocated in {C.name}</span><b>₹{f2(C.unallocated.expense) || '0.00'}</b><small className="note">expenses; income ₹{f2(C.unallocated.income) || '0.00'}</small></div>}</div>
       <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Cost Centre</th><th className="num">Income ₹</th><th className="num">Expense ₹</th><th className="num">Net ₹</th>{C.for_other && <th className="num">Balance Sheet ₹</th>}</tr></thead>
