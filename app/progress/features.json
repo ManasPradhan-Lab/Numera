@@ -5938,6 +5938,39 @@
    }
   },
   {
+   "id": "VMS-06",
+   "module": "Vendor management",
+   "name": "Reverse e-auctions",
+   "desc": "Live reverse auctions from the vendor portal: ceiling, minimum decrement on own last bid, rank to bidder (lowest price only if allowed), ties by time, auto-extension against sniping, append-only bid history, start from a tender's qualified bidders, award at the winner's last rates to a PO",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_auction",
+     "vms_auction_bidder",
+     "vms_auction_bid"
+    ],
+    "api": [
+     "GET /api/vms/auctions",
+     "POST /api/vms/auctions",
+     "GET /api/vms/auctions/:id",
+     "POST /api/vms/auctions/:id/bidders",
+     "POST /api/vms/auctions/:id/publish",
+     "POST /api/vms/auctions/:id/award",
+     "POST /api/vms/auctions/:id/cancel",
+     "GET /api/vp/auctions",
+     "GET /api/vp/auctions/:id",
+     "POST /api/vp/auctions/:id/bid"
+    ],
+    "screen": [
+     "vms",
+     "vendorportal"
+    ],
+    "tests": [
+     "vms06"
+    ]
+   }
+  },
+  {
    "id": "HR-31",
    "module": "Payroll and HR",
    "name": "Travel and expense: trips, advances, allowances, claims into payroll",

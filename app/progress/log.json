@@ -788,5 +788,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Tenders (VMS-05): sealed single and two-envelope tenders bid from the vendor portal; EMD with MSE exemption; questions and corrigenda to all bidders; opening by two people after the opening time; technical then price evaluation; L1 award straight to a purchase order."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Reverse e-auctions (VMS-06): suppliers bid the lot down live from the vendor portal with ceiling, minimum decrement, rank-only view and auto-extension against sniping; bids kept unchangeable; can follow a tender; award at the winner's last rates to a PO."
  }
 ]

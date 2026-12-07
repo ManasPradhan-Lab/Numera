@@ -1,13 +1,13 @@
 // Vendors menu (vendor management, VMS-xx). Onboarding: VON1 Supplier Applications (checks, step approvals), VRL1 Registration
-// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
+// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
-  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1'] };
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -23,7 +23,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -380,6 +380,64 @@ function Tenders({ go, toast }: Ctx) {
           {!['awarded', 'cancelled'].includes(S.status) && <button className="btn" onClick={() => act(() => T('/cancel', { note: why }), 'Tender cancelled')}>Cancel Tender</button>}
           {S.status === 'draft' && <button className="btn p" onClick={() => act(() => T('/publish'), (r: any) => `Published to ${r.bidders} supplier${r.bidders > 1 ? 's' : ''}`)}>Publish</button>}
           {['to_open', 'tech_open'].includes(S.stage) && <button className="btn p" onClick={() => act(() => T('/open'), (r: any) => r.opened ? `The ${r.envelope} bids are open` : `Recorded: ${r.waiting_for} more to open`)}>{S.stage === 'tech_open' ? 'Open Prices' : S.kind === 'two_envelope' ? 'Open Technical Bids' : 'Open Bids'}</button>}</div>
+      </div></div>}
+    </div></>;
+}
+
+// ---------- VEA1 (VMS-06) ----------
+const ASTAGE: Record<string, [string, string]> = { draft: ['Draft', 'mute'], scheduled: ['Scheduled', 'warn'], live: ['Live', 'bad'], ended: ['Ended: to award', 'warn'], awarded: ['Awarded', 'ok'], cancelled: ['Cancelled', 'mute'] };
+const clock = (s: number) => `${Math.floor(s / 3600) ? Math.floor(s / 3600) + 'h ' : ''}${Math.floor(s % 3600 / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+const newAuction = () => ({ title: '', tender_id: '', lines: [{ item_id: '', qty: '' }], ceiling: '', dec_type: 'pct', dec_value: '0.5', show_l1: false, start_at: inDays(1, '11:00'), end_at: inDays(1, '12:00'), extend_mins: '5', max_ext: '10', bidders: [] as string[] });
+function Auctions({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any[]>('/api/vms/auctions'); const { data: items } = useLoad<any[]>('/api/items'); const { data: sup } = useLoad<any>('/api/vms/compliance'); const { data: tenders } = useLoad<any[]>('/api/vms/tenders');
+  const [f, setF] = useState<any>(null); const [sel, setSel] = useState<any>(null); const [msg, setMsg] = useState(''); const [aw, setAw] = useState({ ledger_id: '', note: '' }); const [why, setWhy] = useState('');
+  const open = async (id: string) => { try { const d = await send('GET', `/api/vms/auctions/${id}`); setSel(d); setAw(x => x.ledger_id ? x : { ledger_id: d.ranking[0]?.ledger_id ?? '', note: '' }); } catch (e: any) { toast(e.message); } };
+  useEffect(() => { if (!sel || !['live', 'scheduled'].includes(sel.stage)) return; const k = setInterval(() => open(sel.id), 3000); return () => clearInterval(k); }, [sel?.id, sel?.stage]);
+  const act = async (fn: () => Promise<any>, done: string | ((r: any) => string)) => { setMsg(''); try { const r = await fn(); toast(typeof done === 'string' ? done : done(r)); reload(); if (sel) await open(sel.id); } catch (e: any) { setMsg(e.message); } };
+  const save = async () => { setMsg(''); try { const r = await send('POST', '/api/vms/auctions', { ...f, tender_id: f.tender_id || undefined, lines: f.lines.filter((l: any) => l.item_id) }); toast(`${r.number} saved as draft`); setF(null); reload(); await open(r.id); } catch (e: any) { setMsg(e.message); } };
+  const S = sel; const A = (path: string, body: any = {}) => send('POST', `/api/vms/auctions/${S.id}${path}`, body);
+  const fromTender = (tenders ?? []).filter((t: any) => ['tech_open', 'opened'].includes(t.status));
+  return <>
+    <Head title="Reverse Auctions" text="Invited suppliers bid the lot down in a live window from their vendor portal login. Each new bid must be under the ceiling and lower than the bidder's own last bid by the minimum decrement. Bidders see only their rank (and the lowest price if you allow it). A bid in the last minutes extends the end, so nobody can snipe."
+      tools={<button className="btn p" onClick={() => { setSel(null); setMsg(''); setF(newAuction()); }}>New Auction</button>} />
+    <Tabs t="VEA1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Auction</th><th>Window</th><th className="num">Best ₹</th><th>Stage</th></tr></thead>
+      <tbody>{data?.length ? data.map(a => <tr key={a.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(a.id)} onClick={() => open(a.id)}><td>{a.title}<small>{a.number} · {a.bids} bids from {a.invited} invited</small></td><td>{a.start_at}<small>to {a.end_at}</small></td>
+        <td className="num">{a.best ? amt(a.best) : ''}{a.saving_pct ? <small>{a.saving_pct}% under ceiling</small> : null}</td><td><span className={'pill ' + ASTAGE[a.stage][1]}>{ASTAGE[a.stage][0]}</span>{a.awarded_name ? <small>{a.awarded_name} · {a.order_no}</small> : null}</td></tr>)
+        : <tr><td colSpan={4} className="empty">{data ? 'No auction yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Auction</h2>
+        <div className="fg"><label className="fld wide"><span>Title</span><input className="in" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
+          <label className="fld wide"><span>After a Tender (its lines and qualified bidders)</span><select className="in" value={f.tender_id} onChange={e => setF({ ...f, tender_id: e.target.value })}><option value="">No tender</option>{fromTender.map((t: any) => <option key={t.id} value={t.id}>{t.number} {t.title}</option>)}</select></label>
+          <label className="fld"><span>Ceiling (Lot Total) ₹</span><input className="in num" inputMode="decimal" value={f.ceiling} onChange={e => setF({ ...f, ceiling: e.target.value })} /></label>
+          <label className="fld"><span>Minimum Decrement</span><input className="in num" inputMode="decimal" value={f.dec_value} onChange={e => setF({ ...f, dec_value: e.target.value })} /></label>
+          <label className="fld"><span>Decrement In</span><select className="in" value={f.dec_type} onChange={e => setF({ ...f, dec_type: e.target.value })}><option value="pct">% of own last bid</option><option value="amount">₹</option></select></label>
+          <label className="fld"><span>Starts</span><input className="in" type="datetime-local" value={f.start_at} onChange={e => setF({ ...f, start_at: e.target.value })} /></label>
+          <label className="fld"><span>Ends</span><input className="in" type="datetime-local" value={f.end_at} onChange={e => setF({ ...f, end_at: e.target.value })} /></label>
+          <label className="fld"><span>Extend by Minutes (Bid in Last Minutes)</span><input className="in num" inputMode="numeric" value={f.extend_mins} onChange={e => setF({ ...f, extend_mins: e.target.value })} /></label>
+          <label className="fld"><span>Most Extensions</span><input className="in num" inputMode="numeric" value={f.max_ext} onChange={e => setF({ ...f, max_ext: e.target.value })} /></label>
+          <label className="fld chkl"><input type="checkbox" checked={f.show_l1} onChange={e => setF({ ...f, show_l1: e.target.checked })} /> <span>Show bidders the lowest price (not who bid it)</span></label></div>
+        {!f.tender_id && <><div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th className="num">Qty</th></tr></thead><tbody>{f.lines.map((l: any, i: number) => { const up = (k: string, v: string) => setF({ ...f, lines: f.lines.map((x: any, j: number) => j === i ? { ...x, [k]: v } : x) });
+          return <tr key={i}><td><select className="in" aria-label={'item ' + (i + 1)} value={l.item_id} onChange={e => up('item_id', e.target.value)}><option value="">Choose item</option>{(items ?? []).map((it: any) => <option key={it.id} value={it.id}>{it.name}</option>)}</select></td>
+            <td><input className="in num" aria-label={'qty ' + (i + 1)} inputMode="decimal" value={l.qty} onChange={e => up('qty', e.target.value)} /></td></tr>; })}</tbody></table></div>
+          <div className="foot"><button className="btn" onClick={() => setF({ ...f, lines: [...f.lines, { item_id: '', qty: '' }] })}>Add Line</button><span className="r"></span></div></>}
+        <div className="fg">{(sup?.suppliers ?? []).filter((s: any) => s.status !== 'blocked').map((s: any) => <label key={s.id} className="fld chkl"><input type="checkbox" checked={f.bidders.includes(s.id)} onChange={e => setF({ ...f, bidders: e.target.checked ? [...f.bidders, s.id] : f.bidders.filter((x: string) => x !== s.id) })} /> <span>{s.name}</span></label>)}</div>
+        <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save Draft</button></div></div></div>}
+      {S && <div className="col view"><div className="cd"><h2 data-sn="2">{S.number}: {S.title}</h2>
+        <p className="note"><span className={'pill ' + ASTAGE[S.stage][1]}>{ASTAGE[S.stage][0]}</span> {S.stage === 'live' ? `${clock(S.seconds_left)} left` : S.stage === 'scheduled' ? `starts in ${clock(S.seconds_to_start)}` : ''} · {S.start_at} to {S.end_at}{S.ext_count ? ` (extended ${S.ext_count} time${S.ext_count > 1 ? 's' : ''})` : ''}
+          · ceiling ₹{amt(S.ceiling)} · decrement {S.dec_type === 'pct' ? `${S.dec_value}%` : `₹${amt(S.dec_value)}`}</p>
+        <section className="kp">{[['Best Bid ₹', S.ranking[0] ? amt(S.ranking[0].total) : '-'], ['Saving ₹', S.saving ? amt(S.saving.amount) : '-'], ['Saving %', S.saving ? S.saving.pct : '-'], ['Bids', S.history.length]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>
+        <h2 data-sn="3">Ranking</h2><div className="tw"><table className="rp"><thead><tr><th>Rank</th><th>Bidder</th><th className="num">Lot Total ₹</th><th>Last Bid</th></tr></thead>
+          <tbody>{S.ranking.length ? S.ranking.map((r: any) => <tr key={r.ledger_id}><td>L{r.rank}</td><td>{r.name}</td><td className="num">{amt(r.total)}</td><td>{r.at}</td></tr>) : <tr><td colSpan={4} className="empty">No bid yet.</td></tr>}
+            {S.bidders.filter((b: any) => !b.rank).map((b: any) => <tr key={b.ledger_id}><td></td><td>{b.name}</td><td colSpan={2}><small>no bid</small></td></tr>)}</tbody></table></div>
+        <h2 data-sn="4">Bid History</h2><div className="tw"><table className="rp"><tbody>{S.history.slice(0, 30).map((b: any, i: number) => <tr key={i}><td>{new Date(b.at).toLocaleTimeString('en-IN')}</td><td>{b.name}</td><td className="num">{amt(b.total)}</td><td>{b.extended_to ? <small>end moved to {b.extended_to}</small> : null}</td></tr>)}</tbody></table></div>
+        {S.stage === 'ended' && <><div className="fg"><label className="fld"><span>Award To</span><select className="in" value={aw.ledger_id} onChange={e => setAw({ ...aw, ledger_id: e.target.value })}>{S.ranking.map((r: any) => <option key={r.ledger_id} value={r.ledger_id}>L{r.rank} {r.name}</option>)}</select></label>
+          <label className="fld wide"><span>Reason (needed if not L1)</span><input className="in" value={aw.note} onChange={e => setAw({ ...aw, note: e.target.value })} /></label></div>
+          <div className="foot"><span className="r"></span><button className="btn p" disabled={!S.ranking.length} onClick={() => act(() => A('/award', aw), (r: any) => `Awarded: purchase order ${r.order}, saving ₹${amt(r.saving)}`)}>Award and Make PO</button></div></>}
+        {S.awarded_name ? <p className="note">Awarded to {S.awarded_name}, purchase order {S.order_no}{S.award_note ? `: ${S.award_note}` : ''}.</p> : null}
+        <div className="fg"><label className="fld wide"><span>Reason to Cancel</span><input className="in" value={why} onChange={e => setWhy(e.target.value)} /></label></div><Err msg={msg} />
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
+          {!['awarded', 'cancelled'].includes(S.status) && <button className="btn" onClick={() => act(() => A('/cancel', { note: why }), 'Auction cancelled')}>Cancel Auction</button>}
+          {S.status === 'draft' && <button className="btn p" onClick={() => act(() => A('/publish'), (r: any) => `Published to ${r.bidders} bidders`)}>Publish</button>}</div>
       </div></div>}
     </div></>;
 }
