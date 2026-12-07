@@ -68,7 +68,9 @@ export function registerRecurring(app: FastifyInstance, db: pg.Pool, opts: { sch
     const r = (await db.query(`insert into recurring_invoice (company_id, name, party_ledger_id, template, frequency, day, start_date, end_date, next_date, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
       [c, name, b.party_id, JSON.stringify(template), b.frequency, day, b.start_date, b.end_date || null, first, req.user.id])).rows[0];
     await audit(db, req, 'recurring_invoice', r.id, 'insert', null, { name, frequency: b.frequency, day, first });
-    return { id: r.id, next_date: first };
+    // UX-20: the same customer may already be billed monthly through a retainer project.
+    const dup = (await db.query(`select name from project where company_id = $1 and customer_ledger_id = $2 and billing = 'retainer' and status <> 'closed' limit 1`, [c, b.party_id])).rows[0];
+    return { id: r.id, next_date: first, warning: dup ? `This customer is also billed by the retainer project "${dup.name}": check you are not billing twice` : null };
   }));
 
   app.post('/api/recurring/:id/status', h(async (req) => {

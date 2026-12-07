@@ -33,7 +33,7 @@ const HI: Record<string, string> = {
   'Financial': 'वित्तीय', 'Trial Balance': 'तलपट', 'Profit and Loss': 'लाभ और हानि', 'Balance Sheet': 'तुलन पत्र', 'Cash Flow': 'नकद प्रवाह', 'Cash Forecast': 'नकद पूर्वानुमान',
   'Funds Flow': 'निधि प्रवाह', 'Ratio Analysis': 'अनुपात विश्लेषण', 'Cost Centre Report': 'लागत केंद्र रिपोर्ट', 'Custom': 'अपनी रिपोर्ट', 'Report Builder': 'रिपोर्ट बनाएँ',
   'Outstanding': 'बकाया', 'Receivables Ageing': 'लेनदारी आयु', 'Payables Ageing': 'देनदारी आयु', 'Payment Reminders': 'भुगतान स्मरण', 'Collections': 'वसूली', 'Interest on Overdue': 'बकाया पर ब्याज',
-  'Late-payer Insights': 'देर से भुगतान करने वाले', 'Collection Coach': 'वसूली सहायक', 'Settings': 'सेटिंग्स', 'Setup': 'सेटअप', 'Company Profile': 'कंपनी प्रोफ़ाइल', 'Digital Signature': 'डिजिटल हस्ताक्षर',
+  'Late-payer Insights': 'देर से भुगतान करने वाले', 'Collection Coach': 'वसूली सहायक', 'Settings': 'सेटिंग्स', 'Setup': 'सेटअप', 'Company Profile': 'कंपनी प्रोफ़ाइल', 'New Company': 'नई कंपनी', 'Digital Signature': 'डिजिटल हस्ताक्षर',
   'AI Helpers': 'AI सहायक', 'This Computer': 'यह कंप्यूटर', 'Desktop Sync Keys': 'डेस्कटॉप सिंक कुंजियाँ', 'Company Settings': 'कंपनी सेटिंग्स', 'API and Webhooks': 'API और वेबहुक',
   'GST States, Units, Rates': 'जीएसटी राज्य, इकाइयाँ, दरें', 'Users and Roles': 'उपयोगकर्ता और भूमिकाएँ', 'Approvals': 'स्वीकृतियाँ', 'Approval Rules': 'स्वीकृति नियम', 'Custom Fields': 'अतिरिक्त फ़ील्ड',
   'Find by Field': 'फ़ील्ड से खोजें', 'Number Series': 'नंबर श्रृंखला', 'GSTINs and Branches': 'GSTIN और शाखाएँ', 'Import Data': 'डेटा आयात', 'Export Data': 'डेटा निर्यात',

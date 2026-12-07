@@ -5,12 +5,12 @@
 // A live connection to a bank's API needs the bank's tie-up (and usually a fee), so this works through the upload file.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const dmy = (d: string) => d.split('-').reverse().join('/');
 export const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 const ACNO = /^[0-9A-Z]{6,20}$/;

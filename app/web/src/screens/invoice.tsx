@@ -2,7 +2,7 @@
 import { PdfButtons } from './dsc';
 import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems, DateInput } from '../lib/ui';
 import { inr, plain, csv, ExportMenu } from '../lib/report';
 import { openVoucher } from './voucher';
 import { MOVE_KIND } from '../lib/stockkinds';
@@ -41,16 +41,21 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   useEffect(() => { const id = sessionStorage.getItem(EDIT_KEY); if (!id) return; sessionStorage.removeItem(EDIT_KEY);
     send('GET', `/api/invoices/${id}/edit`).then((v: any) => { if (v.kind !== kind) return; setEditing({ id: v.id, number: v.number });
       setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, low: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' }); setCc(v.doc?.cost_centre?.id || ''); setSm(v.doc?.salesman?.id || 'none');
-      setLines([...v.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '',
+      setLines([...v.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(v.doc?.fx?.rate ? Math.round(l.rate / v.doc.fx.rate * 10000) / 10000 : l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '',
         from_doc_id: l.from_doc_id || undefined, from_line_no: l.from_line_no || undefined, from: l.from_number || undefined })), blank()]);
-      setCharges((v.doc?.charges || []).map((x: any) => ({ ledger: x.name, amount: String(x.taxable), gst: String(x.gst_rate), to_stock: !!x.to_stock, by: x.by || 'value' }))); }).catch((e: any) => setErr(e.message)); }, []);
+      setCharges((v.doc?.charges || []).map((x: any) => ({ ledger: x.name, amount: String(x.fx_amount ?? x.taxable), gst: String(x.gst_rate), to_stock: !!x.to_stock, by: x.by || 'value' }))); }).catch((e: any) => setErr(e.message)); }, []);
   const parties = useMemo(() => (ledgers || []).filter(l => l.is_active && ['Sundry Debtors', 'Sundry Creditors', 'Cash-in-Hand', 'Bank Accounts'].includes(l.group_name)), [ledgers]);
   const P = parties.find(p => p.name.toLowerCase() === h.party.trim().toLowerCase());
   const itemBy = (n: string) => items?.find(i => i.name.toLowerCase() === n.trim().toLowerCase());
   const chLedgers = useMemo(() => (ledgers || []).filter(l => l.is_active && (S ? ['I', 'E'] : ['E']).includes(l.nature)), [ledgers, S]);
   const chBy = (n: string) => chLedgers.find(l => l.name.toLowerCase() === n.trim().toLowerCase());
-  usePricing(S ? 'sales' : 'purchase', editing ? undefined : P?.id, h.date, lines, setLines, itemBy);
-  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined, cost_centre_id: cc || undefined, salesman_id: S ? sm || undefined : undefined,
+  usePricing(S ? 'sales' : 'purchase', editing || P?.currency ? undefined : P?.id, h.date, lines, setLines, itemBy);
+  // GAP-01: a customer kept in a foreign currency is invoiced in that currency at the day's rate (Currencies and Rates), which can be changed.
+  const cur: string | null = S && P?.currency ? P.currency : null;
+  const [fx, setFx] = useState(''); const fxTyped = useRef(false);
+  useEffect(() => { fxTyped.current = false; }, [cur]);
+  useEffect(() => { if (!cur || fxTyped.current) return; send('GET', `/api/fx/rate/${cur}?date=${h.date}`).then((r: any) => setFx(r.rate ? String(r.rate) : '')).catch(() => {}); }, [cur, h.date]);
+  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, fx_rate: cur ? Number(fx) || undefined : undefined, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined, cost_centre_id: cc || undefined, salesman_id: S ? sm || undefined : undefined,
     lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined, serials: l.serials || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })),
     charges: charges.filter(x => x.ledger || x.amount).map(x => ({ ledger_id: chBy(x.ledger)?.id, amount: Number(x.amount), gst_rate: x.gst === '' ? null : Number(x.gst), to_stock: !S && x.to_stock, by: x.by })) });
@@ -75,11 +80,11 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     <div className="ph"><div><h1>{editing ? `Change ${title} ${editing.number}` : title}</h1><p>{S ? 'Items with GST: CGST and SGST within the state, IGST to other states. Saving posts to the books, opens the bill and reduces stock.' : 'Supplier bill with items and input GST. Saving posts to the books, opens the bill and adds stock at cost.'}</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.kind === 'bill_of_supply' ? 'Bill of supply' : pv.doc.kind === 'export_invoice' ? 'Export invoice' : 'Tax invoice'} · {pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
+        <div className="cd"><h2>{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.kind === 'bill_of_supply' ? 'Bill of supply' : pv.doc.kind === 'export_invoice' ? 'Export invoice' : 'Tax invoice'} · {pv.doc.kind === 'export_invoice' || exportParty ? (P?.gst_treatment === 'sez' ? 'SEZ supply' : 'Export (outside India)') : pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
           <div className="fg">
             <label className="fld"><span>{S ? 'Customer' : 'Supplier'} <i>*</i></span><input className="in" list="nm-parties" value={h.party} onChange={e => setH({ ...h, party: e.target.value })} autoFocus autoComplete="off" />
               {P && <small>{P.gstin || 'Unregistered'}{P.state_code ? ' · state ' + P.state_code : ''}</small>}</label>
-            <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+            <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
             {S && men && men.length > 0 && <label className="fld"><span>Salesman</span><select className="in" value={sm} onChange={e => setSm(e.target.value)} aria-label="Salesman">
               <option value="">From customer or beat</option><option value="none">None</option>{men.filter(m => m.is_active || m.id === sm).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
             {ccs && ccs.length > 0 && <label className="fld"><span>Cost Centre / Job</span><select className="in" value={cc} onChange={e => setCc(e.target.value)} aria-label="Cost centre or job">
@@ -87,7 +92,8 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <label className="fld"><span>{S ? 'Order / Ref. No.' : 'Supplier Bill No.'}{!S && <i> *</i>}</span><input className="in" maxLength={40} value={h.ref_no} onChange={e => setH({ ...h, ref_no: e.target.value })} /></label>
             <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
               {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>
-            <label className="fld"><span>Due Date</span><input className="in" type="date" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
+            <label className="fld"><span>Due Date</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
+            {cur && <label className="fld"><span>Exchange rate ₹ for 1 {cur} <i>*</i></span><input className="in num" inputMode="decimal" value={fx} onChange={e => { fxTyped.current = true; setFx(e.target.value); }} aria-label={`Exchange rate for ${cur}`} title="Rates and charges below are in this currency; the books and GST returns get rupees at this rate" /></label>}
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
           </div></div>
         {editing ? <div className="cd"><div className="foot"><span className="pill warn">Changing {editing.number}: the number stays; books, bill and stock are redone when you save</span><span className="r"></span>
@@ -95,14 +101,14 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
           : <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} />}
         <div className="cd"><h2>Items</h2>
           <div className="fg"><ScanBox onItem={addScanned(setLines)} /></div>
-          <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate ₹</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
+          <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate {cur || '₹'}</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.item.id === it?.id && x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length);
-              return <tr key={i}><td>{i + 1}</td>
+              return <tr key={i} onKeyDown={e => { if (e.altKey && e.key.toLowerCase() === 'g') { const g = (e.currentTarget as HTMLElement).querySelector<HTMLSelectElement>('select[aria-label^="Godown"]'); if (g) { e.preventDefault(); g.focus(); } } }}><td>{i + 1}</td>
                 <td className="lg"><input className="in" list="nm-items" value={l.item} onChange={e => setLine(i, { item: e.target.value })} autoComplete="off" readOnly={!!l.from_doc_id} aria-label={`Item, line ${i + 1}`} />{l.item.trim() && items && !itemBy(l.item) && <small className="bad">No such item: pick from the list</small>}
                   <PriceNote l={l} lines={lines} setLines={setLines} />
                   {!l.from_doc_id && <><BatchFields l={l} it={it} inward={!S} godown={l.godown || undefined} set={p => setLine(i, p)} /><SerialFields l={l} it={it} inward={!S} godown={l.godown || undefined} set={p => setLine(i, p)} /></>}
                   <small>{l.from ? `From ${l.from}${l.left != null ? ' · ' + l.left + ' pending' : ''} · ` : ''}{it ? `${it.hsn ? (it.is_service ? 'SAC ' : 'HSN ') + it.hsn : 'No HSN'}${it.gst_rate != null ? ' · GST ' + it.gst_rate + '%' : ''}` : ''}</small>
-                  {it && !it.is_service && godowns && godowns.length > 1 && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label="Godown"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
+                  {it && !it.is_service && godowns && godowns.length > 1 && <div className="row bw"><select className="in" value={l.godown} onChange={e => setLine(i, { godown: e.target.value })} aria-label={`Godown, line ${i + 1}`} tabIndex={-1} title="Godown (Tab skips it; Alt+G to reach it)"><option value="">{godowns[0]?.name}</option>{godowns.slice(1).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}</td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label={`Quantity, line ${i + 1}`} /></td>
                 <td><select className="in" style={{ minWidth: 76 }} value={l.uqc} onChange={e => setLine(i, { uqc: e.target.value })} disabled={!it}>{it?.units.map((u: any) => <option key={u.uqc} value={u.uqc}>{u.uqc}</option>)}</select></td>
                 <td className="amt"><input className="in num" inputMode="decimal" value={l.rate} onChange={e => setLine(i, { rate: e.target.value, manual: true })} aria-label={`Rate, line ${i + 1}`} /></td>
@@ -134,7 +140,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
       <div className="col view">
         <div className="cd"><h2>Totals</h2><dl className="kv">{t ? <><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{pv.doc.charges ? <><dt>of which charges</dt><dd>{f2(pv.doc.charges.reduce((a: number, x: any) => a + x.taxable, 0))}</dd></> : null}{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}
           {t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}{t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}
-          <dt><b>Total</b></dt><dd><b>{f2(t.total)}</b></dd>{X?.tax ? <><dt>{S ? 'Add TCS' : 'Less TDS'} {X.rate}%</dt><dd>{S ? '' : '−'}{f2(X.tax)}</dd><dt><b>{S ? 'Receivable' : 'Payable'}</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}<dt>Place of supply</dt><dd>{pv.doc.pos}</dd>{pv.doc.due_date && <><dt>Due</dt><dd>{ddmmyyyy(pv.doc.due_date)}</dd></>}</> : <><dt>Totals appear as you add items</dt><dd></dd></>}</dl>
+          <dt><b>Total{pv.doc.fx ? ' ₹' : ''}</b></dt><dd><b>{f2(t.total)}</b></dd>{pv.doc.fx && <><dt><b>Invoice value {pv.doc.fx.currency}</b></dt><dd><b>{f2(pv.doc.fx.total)}</b></dd><dt>Customer owes (at ₹{pv.doc.fx.rate})</dt><dd>₹{f2(pv.doc.fx.inr)}</dd>{pv.doc.fx.igst_refund ? <><dt>IGST refund due</dt><dd>₹{f2(pv.doc.fx.igst_refund)}</dd></> : null}</>}{X?.tax ? <><dt>{S ? 'Add TCS' : 'Less TDS'} {X.rate}%</dt><dd>{S ? '' : '−'}{f2(X.tax)}</dd><dt><b>{S ? 'Receivable' : 'Payable'}</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}<dt>Place of supply</dt><dd>{pv.doc.pos}</dd>{pv.doc.due_date && <><dt>Due</dt><dd>{ddmmyyyy(pv.doc.due_date)}</dd></>}</> : <><dt>Totals appear as you add items</dt><dd></dd></>}</dl>
           {P && <div className="fg one"><label className="fld"><span>{S ? 'TCS' : 'TDS'}</span><select className="in" value={h.tx} onChange={e => setH({ ...h, tx: e.target.value })}>
             <option value="">{(S ? P.tcs_code : P.tds_section) ? 'As on the party: ' + (natures?.find(n => n.key === (S ? P.tcs_code : P.tds_section))?.name || '') : 'As on the party (none set)'}</option><option value="none">None on this {S ? 'invoice' : 'bill'}</option>
             {natures?.filter(n => n.kind === (S ? 'tcs' : 'tds')).map(n => <option key={n.key} value={n.key}>{n.name} · {n.old}</option>)}</select>
@@ -190,6 +196,8 @@ export function InvoicePrint({ go, toast }: Ctx) {
   const [from, to] = S ? [d.supplier, d.party] : [d.party, d.supplier];
   // PLT-10: labels in the customer's language (contact language on the ledger), chosen again on the toolbar.
   const lang = pickLang ?? (S && LANGS[v.party_contact?.language] ? v.party_contact.language : 'en'), L = printLabel(lang);
+  // BUG-18: in the item table the regional word goes under the English one, so long Tamil or Telugu labels do not push the tax columns off the page.
+  const H = (k: Parameters<typeof L>[0]) => { const x = L(k), at = x.indexOf(' / '); return at < 0 ? x : <>{x.slice(0, at)}<br /><span className="inv-rg">{x.slice(at + 3)}</span></>; };
   const headL = lang === 'en' ? head : head === 'Tax Invoice' ? L('tax_invoice') : head === 'Bill of Supply' ? L('bill_of_supply') : head;
   // BUG-02: names and addresses of both sides (Rule 46); old invoices take the party address from the ledger.
   const pAddr = addrOf(d.party?.address || d.party?.city ? d.party : v.party_contact), sAddr = addrOf(d.supplier?.address || {});
@@ -203,7 +211,7 @@ export function InvoicePrint({ go, toast }: Ctx) {
       {v.einvoice && <Irn e={v.einvoice} />}
       <div className="inv-p"><div><span>{S ? L('bill_to') : L('received_by')}</span><b>{to.trade || to.name}</b>{toAddr.map((x, i) => <div key={i}>{x}</div>)}{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>Unregistered</div>}{to.state && <div>State {toSt ? toSt + ', ' : ''}code {to.state}</div>}</div>
         <div><span>{L('place')}</span><b>{d.pos} {v.pos_name}</b>{d.kind !== 'bill_of_supply' && <div>{L('reverse')}: <b>{d.rcm?.total ? L('yes') : L('no_')}</b></div>}{d.due_date && <div>{L('due')} {ddmmyyyy(d.due_date)}</div>}{(v.custom || []).map((x: any) => <div key={x.label}>{x.label}: {x.value === true ? 'Yes' : x.value === false ? 'No' : String(x.value)}</div>)}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
-      <table className="rp inv-l"><thead><tr><th>#</th><th>{L('item')}</th><th>HSN/SAC</th><th className="num">{L('qty')}</th><th className="num">{L('rate')}</th><th className="num">Disc %</th><th className="num">{L('taxable')}</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
+      <table className="rp inv-l"><thead><tr><th>#</th><th>{H('item')}</th><th>HSN/SAC</th><th className="num">{H('qty')}</th><th className="num">{H('rate')}</th><th className="num">Disc %</th><th className="num">{H('taxable')}</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
         <tbody>{v.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{l.description && <small>{l.description}</small>}{l.batches && <small>Batch {l.batches}</small>}</td><td className="code">{l.hsn}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td><td className="num">{l.discount_pct || ''}</td>
           <td className="num">{f2(l.taxable)}</td><td className="num">{d.kind === 'bill_of_supply' ? '—' : l.gst_rate}</td>{intra ? <><td className="num">{f2(l.cgst)}</td><td className="num">{f2(l.sgst)}</td></> : <td className="num">{f2(l.igst)}</td>}</tr>)}
           {(d.charges || []).map((x: any, i: number) => <tr key={'c' + i}><td></td><td>{x.name}</td><td className="code">{x.hsn}</td><td></td><td></td><td></td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody>
@@ -213,7 +221,7 @@ export function InvoicePrint({ go, toast }: Ctx) {
           <tbody>{v.hsnSummary.map((x: any, i: number) => <tr key={i}><td className="code">{x.hsn}</td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}%</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody></table>
           <p><b>{L('words')}:</b> {d.words}</p>{v.bank && <p><b>Bank:</b> {v.bank.name} · A/c {v.bank.acno}{v.bank.ifsc ? ' · IFSC ' + v.bank.ifsc : ''}</p>}{v.upi && <UpiQr upi={v.upi} />}{d.reason && <p><b>Reason:</b> {d.reason}</p>}{d.terms && <p>{d.terms}</p>}</div>
         <dl className="kv inv-tot"><dt>{L('taxable')}</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}{t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}
-          {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : L('total')} ₹</b></dt><dd><b>{f2(t.total)}</b></dd>{d.tcs?.tax ? <><dt>TCS u/s {d.tcs.sec.replace(' Table', '')} @ {d.tcs.rate}%</dt><dd>{f2(d.tcs.tax)}</dd><dt><b>Total receivable ₹</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}</dl></div>
+          {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : L('total')} ₹</b></dt><dd><b>{f2(t.total)}</b></dd>{d.fx && <><dt><b>Invoice value {d.fx.currency}</b></dt><dd><b>{f2(d.fx.total)}</b></dd><dt>Rate used</dt><dd>₹{d.fx.rate} per {d.fx.currency}</dd>{d.fx.igst_refund ? <><dt>Payable by buyer</dt><dd>{d.fx.currency} {f2(d.fx.total)} (IGST {f2(d.fx.igst_refund)} paid by us, refund claimed)</dd></> : null}</>}{d.tcs?.tax ? <><dt>TCS u/s {d.tcs.sec.replace(' Table', '')} @ {d.tcs.rate}%</dt><dd>{f2(d.tcs.tax)}</dd><dt><b>Total receivable ₹</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}</dl></div>
       {S && <div className="inv-s"><div>Certified that the particulars given above are true and correct.{regional(lang, 'certified') && <div>{regional(lang, 'certified')}</div>}</div><div>For {from.trade || from.name}<br /><br /><br />{L('signatory')}</div></div>}
     </div>;
   return <>
@@ -237,7 +245,7 @@ export function StockSummary({ toast }: Ctx) {
   return <>
     <div className="path">Inventory › Stock › <b>Stock Summary</b></div>
     <div className="ph"><div><h1>Stock Summary</h1><p>{data ? <>Closing stock ₹{f2(data.total)} as on {ddmmyyyy(data.to)}{data.negative ? <> · <span className="pill bad">{data.negative} items below zero</span></> : null}{data.belowReorder ? <> · <span className="pill warn">{data.belowReorder} below reorder level</span></> : null}</> : 'Loading…'}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label>
         {data && <ExportMenu run={() => csv('Stock summary ' + to, [['Item', 'Code', 'Unit', 'Quantity', 'Rate', 'Value', 'Method'], ...data.rows.map((r: any) => [r.name, r.code || '', r.uqc, r.qty, r.rate, r.value, r.method])])} />}</div></div>
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">In</th><th className="num">Out</th><th className="num">Closing qty</th><th className="num">Rate ₹</th><th className="num">Value ₹</th></tr></thead><tbody>
       {data?.rows.map((r: any) => [<tr key={r.item_id} className="click" onClick={() => setOpen(open === r.item_id ? '' : r.item_id)}><td>{open === r.item_id ? '▾ ' : '▸ '}{r.name}<small>{r.code ? r.code + ' · ' : ''}{r.method === 'fifo' ? 'FIFO' : r.method === 'weighted_average' ? 'Weighted average' : r.method === 'last_purchase' ? 'Last purchase' : 'Standard'}</small></td>
@@ -254,7 +262,7 @@ export function StockSummary({ toast }: Ctx) {
         <label className="rp-d"><span>Quantity{it ? ' (' + it.uqc + ')' : ''}</span><input className="in num" inputMode="decimal" value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>
         <label className="rp-d"><span>Cost rate ₹</span><input className="in num" inputMode="decimal" value={f.rate} onChange={e => setF({ ...f, rate: e.target.value })} /></label>
         {it?.batches_on && <><label className="rp-d"><span>Batch No. *</span><input className="in" maxLength={40} value={f.batch_no} onChange={e => setF({ ...f, batch_no: e.target.value })} style={{ width: 110 }} /></label>
-          <label className="rp-d"><span>Expiry</span><input className="in" type="date" value={f.expiry_date} onChange={e => setF({ ...f, expiry_date: e.target.value })} /></label></>}
+          <label className="rp-d"><span>Expiry</span><DateInput className="in" value={f.expiry_date} onChange={e => setF({ ...f, expiry_date: e.target.value })} /></label></>}
         {it?.serials_on && <label className="rp-d"><span>Serial Nos. *</span><input className="in" value={f.serials} onChange={e => setF({ ...f, serials: e.target.value })} placeholder="SN1, SN2…" style={{ width: 200 }} /></label>}
         <button className="btn p" onClick={saveOb} disabled={!it}>Save</button></div>
       {ob && ob.length > 0 && <div className="tw"><table className="rp"><thead><tr><th>Item</th><th>Godown</th><th className="num">Quantity</th><th className="num">Value ₹</th></tr></thead><tbody>
@@ -279,7 +287,7 @@ export function Returns({ toast, go, kind }: Ctx & { kind: 'sales' | 'purchase' 
     <div className="cd"><div className="tools rp-bar pad">
       <label className="rp-d" style={{ flex: 1 }}><span>Against {S ? 'invoice' : 'bill'}</span><select className="in" style={{ minWidth: 380 }} value={src} onChange={e => setSrc(e.target.value)}><option value="">Choose…</option>
         {list?.filter(x => x.status === 'posted').map(x => <option key={x.id} value={x.id}>{x.number}{x.ref_no && !S ? ' (' + x.ref_no + ')' : ''} · {ddmmyyyy(x.date)} · {x.party} · ₹{f2(x.total)}</option>)}</select></label>
-      <label className="rp-d"><span>Return date</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+      <label className="rp-d"><span>Return date</span><DateInput className="in" value={date} onChange={e => setDate(e.target.value)} /></label>
       <label className="rp-d" style={{ flex: 1 }}><span>Reason</span><input className="in" maxLength={300} value={reason} onChange={e => setReason(e.target.value)} placeholder="Damaged, wrong item, rate difference…" /></label></div>
       {err && <p className="msg bad">{err}</p>}
       {R && <><p className="pad muted">{R.invoice.party.name} · {R.invoice.party.gstin || 'Unregistered'} · GST notes allowed up to {ddmmyyyy(R.invoice.deadline)}</p>

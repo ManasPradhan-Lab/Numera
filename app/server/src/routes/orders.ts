@@ -129,7 +129,7 @@ async function load(db: Db, c: string, id: string) {
       u.name approved_by_name from trade_doc d join ledger p on p.id = d.party_ledger_id left join app_user u on u.id = d.approved_by where d.id = $1 and d.company_id = $2`, [id, c])).rows[0];
   if (!d) throw new Bad('No such document', 404);
   const done = await doneQty(db, d.id);
-  d.lines = (await db.query(`select l.line_no, l.item_id, i.name item, l.description, l.godown_id, g.name godown, l.qty::float qty, l.uqc, l.rate::float rate, l.discount_pct::float discount_pct,
+  d.lines = (await db.query(`select l.line_no, l.item_id, i.name item, i.hsn, i.is_service, l.description, l.godown_id, g.name godown, l.qty::float qty, l.uqc, l.rate::float rate, l.discount_pct::float discount_pct,
       l.taxable::float taxable, l.gst_rate::float gst_rate, l.tax::float tax, l.from_doc_id, l.from_line_no, f.number from_number
     from trade_doc_line l join item i on i.id = l.item_id left join godown g on g.id = l.godown_id left join trade_doc f on f.id = l.from_doc_id where l.doc_id = $1 order by l.line_no`, [d.id])).rows
     .map((l: any) => ({ ...l, done: r3(done.get(l.line_no) || 0), left: r3(l.qty - (done.get(l.line_no) || 0)) }));
@@ -138,6 +138,10 @@ async function load(db: Db, c: string, id: string) {
       union all select v.id, vt.base_type, v.number, to_char(v.date,'YYYY-MM-DD') from voucher_item vi join voucher v on v.id = vi.voucher_id join voucher_type vt on vt.id = v.voucher_type_id
         where vi.from_doc_id = $1 and v.status <> 'cancelled') x order by x.date`, [d.id])).rows;
   d.state = stateOf(d);
+  // UX-05: state names, place-of-supply name and the party's address for the print.
+  const x = (await db.query(`select (select name from state where code = $1) ps, (select name from state where code = $2) ss, (select name from state where code = $3) pos,
+      (select contact from ledger where id = $4) contact`, [d.doc?.party?.state || null, d.doc?.supplier?.state || null, d.doc?.pos || null, d.party_ledger_id])).rows[0];
+  d.state_names = { party: x.ps, supplier: x.ss }; d.pos_name = x.pos; d.party_contact = x.contact || {};
   return d;
 }
 const stateOf = (d: any) => d.status === 'cancelled' ? 'Cancelled' : REJECTION.has(d.kind) ? 'Posted' : d.status === 'closed' ? 'Short closed' : d.approval === 'pending' ? 'Awaiting approval'
@@ -174,6 +178,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
         if (s) { l.uqc = s.uqc; if (l.rate == null || l.rate === '') l.rate = s.rate; if (l.discount_pct == null || l.discount_pct === '') l.discount_pct = s.discount_pct; if (!l.godown_id) l.godown_id = s.godown_id; }
       }
       const r = await computeInvoice(cl, c, K.side, { ...b, lines: raw, ref_no: b.ref_no || '-' });
+      if (r.party.currency) throw new Bad(`${r.party.name} is kept in ${r.party.currency}; quotations and orders in a foreign currency come later. Raise the sales invoice directly`);
       const links = await checkLinks(cl, c, kind, r.party.id, raw);
       if (REJECTION.has(kind)) {
         const src = kind === 'rejection_in' ? 'delivery challan' : 'goods receipt note';
@@ -221,6 +226,7 @@ export function registerOrders(app: FastifyInstance, db: pg.Pool) {
     const d = await load(db, c, req.params.id);
     if (d.approval === 'approved') throw new Bad(`${d.number} is already approved`, 409);
     if (d.status !== 'open') throw new Bad(`${d.number} is ${d.status}`, 409);
+    if (d.kind === 'purchase_order') { const blk = await vendorBlocked(db, c, d.party_ledger_id); if (blk) throw new Bad(`This vendor is blocked (${blk.blocked_reason}). Unblock it in Vendors (VE01) or cancel the order.`); }
     await db.query(`update trade_doc set approval = 'approved', approved_by = $2, approved_at = now() where id = $1`, [d.id, req.user.id]);
     await audit(db, req, 'trade_doc', d.id, 'approve', { approval: 'pending' }, { approval: 'approved' });
     await db.query(`update approval_request set status = 'approved', decided_at = now(), steps = steps || $2::jsonb where doc_id = $1 and status = 'pending'`,

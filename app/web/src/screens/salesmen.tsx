@@ -2,7 +2,7 @@
 // the day's visit plan, and commission for a period with one-click posting.
 import { useState } from 'react';
 import { Icon } from '../lib/icons';
-import { useLoad, send, Field, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, Field, ddmmyyyy, DateInput } from '../lib/ui';
 import { usePeriod, PeriodBar, csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -35,7 +35,7 @@ export function Salesmen({ toast, go }: Ctx) {
       {tab === 'comm' ? <PeriodBar p={p} setP={setP} onCsv={exp} />
         : <div className="tools">{tab === 'men' && <button className="btn p" onClick={() => { setErr(''); setEd({ name: '', phone: '', commission_pct: '', basis: 'billed' }); }}><Icon k="plus" />New Salesman</button>}
           {tab === 'beats' && <button className="btn p" onClick={() => { setErr(''); setBt({ name: '', salesman_id: '', days: [], customers: [] }); }}><Icon k="plus" />New Beat</button>}
-          {tab === 'plan' && <label className="rp-d"><span>Date</span><input className="in" type="date" value={on} onChange={e => setOn(e.target.value)} /></label>}</div>}</div>
+          {tab === 'plan' && <label className="rp-d"><span>Date</span><DateInput className="in" value={on} onChange={e => setOn(e.target.value)} /></label>}</div>}</div>
     <div className="cd"><div className="tabs">{([['men', 'Salesmen'], ['beats', 'Beats'], ['plan', 'Day Plan'], ['comm', 'Commission']] as const).map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setErr(''); }}>{n}</button>)}</div></div>
 
     {tab === 'men' && <div className={ed ? 'split' : ''}>

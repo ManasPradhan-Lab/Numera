@@ -3,7 +3,7 @@
 // or "not marked". Leave days skip weekly offs and holidays. Leave year = the financial year (April to March).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str, PAN } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, PAN, todayIst } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/;
@@ -173,9 +173,9 @@ export function registerHr(app: FastifyInstance, db: pg.Pool) {
       on conflict (company_id, code) do update set name = excluded.name, paid = excluded.paid, yearly_days = excluded.yearly_days, carry_max = excluded.carry_max, is_active = excluded.is_active`,
       [c, code, str(b.name, 60) || code, b.paid !== false, y, cm, b.is_active !== false]); return { ok: true };
   }));
-  app.get('/api/hr/leave-balance/:employee', h(async (req) => leaveBalance(db, companyOf(req), req.params.employee, isDate(req.query?.on) ? req.query.on : new Date().toISOString().slice(0, 10))));
+  app.get('/api/hr/leave-balance/:employee', h(async (req) => leaveBalance(db, companyOf(req), req.params.employee, isDate(req.query?.on) ? req.query.on : todayIst())));
   app.put('/api/hr/leave-opening/:employee', h(async (req) => {
-    mustEdit(req); const c = companyOf(req); const b: any = req.body || {}; const ys = yearStart(isDate(b.on) ? b.on : new Date().toISOString().slice(0, 10));
+    mustEdit(req); const c = companyOf(req); const b: any = req.body || {}; const ys = yearStart(isDate(b.on) ? b.on : todayIst());
     const t = (await db.query(`select id from leave_type where company_id = $1 and code = $2`, [c, str(b.code, 8).toUpperCase()])).rows[0]; if (!t) throw new Bad('No such leave type');
     if (!(await db.query('select 1 from employee where id = $1 and company_id = $2', [req.params.employee, c])).rowCount) throw new Bad('No such employee', 404);
     await db.query(`insert into leave_opening (employee_id, leave_type_id, year_start, days) values ($1,$2,$3,$4) on conflict (employee_id, leave_type_id, year_start) do update set days = excluded.days`, [req.params.employee, t.id, ys, Number(b.days) || 0]);

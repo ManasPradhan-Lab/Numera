@@ -1,7 +1,7 @@
 // NT01 GST Notices: every notice from the department with its reply due date, who is handling it, and what has happened since:
 // replies, hearings, extensions, the order (appeal due in 3 months), payments and how it ended.
 import { useEffect, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv, plain, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -51,12 +51,12 @@ export function Notices({ toast }: Ctx) {
           {regs && regs.length > 1 && <label className="fld"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{regs.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
           <label className="fld"><span>Form <i>*</i></span><select className="in" value={f.form} onChange={set('form')}>{r.forms.map((x: any) => <option key={x.code} value={x.code}>{x.code === 'OTHER' ? 'Other' : x.code} · {x.name}</option>)}</select></label>
           <label className="fld"><span>Reference No. <i>*</i></span><input className="in code" maxLength={60} value={f.ref_no} onChange={set('ref_no')} /></label>
-          <label className="fld"><span>Notice Date <i>*</i></span><input className="in" type="date" value={f.issued_on} onChange={set('issued_on')} /></label>
-          <label className="fld"><span>Received On</span><input className="in" type="date" value={f.received_on} onChange={set('received_on')} /></label>
-          <label className="fld"><span>Reply Due <i>*</i></span><input className="in" type="date" value={f.due_on} onChange={set('due_on')} /></label>
+          <label className="fld"><span>Notice Date <i>*</i></span><DateInput className="in" value={f.issued_on} onChange={set('issued_on')} /></label>
+          <label className="fld"><span>Received On</span><DateInput className="in" value={f.received_on} onChange={set('received_on')} /></label>
+          <label className="fld"><span>Reply Due <i>*</i></span><DateInput className="in" value={f.due_on} onChange={set('due_on')} /></label>
           <label className="fld"><span>Section</span><input className="in" maxLength={60} placeholder={form?.law} value={f.section} onChange={set('section')} /></label>
-          <label className="fld"><span>Period From</span><input className="in" type="date" value={f.period_from} onChange={set('period_from')} /></label>
-          <label className="fld"><span>Period To</span><input className="in" type="date" value={f.period_to} onChange={set('period_to')} /></label>
+          <label className="fld"><span>Period From</span><DateInput className="in" value={f.period_from} onChange={set('period_from')} /></label>
+          <label className="fld"><span>Period To</span><DateInput className="in" value={f.period_to} onChange={set('period_to')} /></label>
           <label className="fld fl w"><span>What It Is About <i>*</i></span><input className="in" maxLength={500} value={f.subject} onChange={set('subject')} /></label>
           <label className="fld"><span>Tax ₹</span><input className="in num" inputMode="decimal" value={f.tax} onChange={set('tax')} /></label>
           <label className="fld"><span>Interest ₹</span><input className="in num" inputMode="decimal" value={f.interest} onChange={set('interest')} /></label>
@@ -78,9 +78,9 @@ export function Notices({ toast }: Ctx) {
           {sel.status !== 'closed' ? <>
             <div className="fg">
               <label className="fld"><span>What Happened</span><select className="in" value={st.kind} onChange={sset('kind')}>{Object.entries(STEP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-              <label className="fld"><span>On</span><input className="in" type="date" value={st.on_date} onChange={sset('on_date')} /></label>
+              <label className="fld"><span>On</span><DateInput className="in" value={st.on_date} onChange={sset('on_date')} /></label>
               {st.kind !== 'note' && <label className="fld"><span>{st.kind === 'payment' ? 'DRC-03 / CPIN' : st.kind === 'appeal' ? 'APL-01 Ack. No.' : 'Reference'}</span><input className="in code" maxLength={60} value={st.ref_no} onChange={sset('ref_no')} /></label>}
-              {['hearing', 'extension'].includes(st.kind) && <label className="fld"><span>{st.kind === 'hearing' ? 'Hearing Date' : 'New Due Date'}</span><input className="in" type="date" value={st.next_date} onChange={sset('next_date')} /></label>}
+              {['hearing', 'extension'].includes(st.kind) && <label className="fld"><span>{st.kind === 'hearing' ? 'Hearing Date' : 'New Due Date'}</span><DateInput className="in" value={st.next_date} onChange={sset('next_date')} /></label>}
               {st.kind === 'payment' && <label className="fld"><span>Amount ₹</span><input className="in num" inputMode="decimal" value={st.amount} onChange={sset('amount')} /></label>}
               {st.kind === 'order' && ['tax', 'interest', 'penalty'].map(k => <label key={k} className="fld"><span>{k[0].toUpperCase() + k.slice(1)} Confirmed ₹</span><input className="in num" inputMode="decimal" value={st[k]} onChange={sset(k)} /></label>)}
               <label className="fld fl w"><span>Details</span><input className="in" maxLength={2000} value={st.text} onChange={sset('text')} /></label></div>

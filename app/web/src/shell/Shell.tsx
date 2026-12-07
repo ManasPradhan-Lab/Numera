@@ -21,7 +21,7 @@ export const LOGO = <span style={{ display: 'contents' }} dangerouslySetInnerHTM
 
 const SHORTCUTS: [string, string][] = [['Ctrl K', 'Search menus or type a screen code'], ['Enter', 'Next field (Shift+Enter goes back)'], ['Tab', 'Next field or button'],
   ['Ctrl S / Ctrl Enter', 'Save: presses the blue button'], ['Esc', 'Close the open form or menu'], ['↑ ↓', 'Move in lists and grids; Enter opens a row'],
-  ['Alt ← →', 'Switch tabs on a screen'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
+  ['Alt ← →', 'Switch tabs on a screen'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
 export type Me = { name: string; email: string; role: string | null } | null;
 export function Shell({ route, screens, me, onSignOut }: { route: { screen: string; tab?: string }; screens: Record<string, (c: Ctx) => ReactNode>; me?: Me; onSignOut?: () => void }) {
   const current = useMemo(() => Object.values(CODES).find(c => c.screen === route.screen && (!route.tab || c.tab === route.tab)) || CODES.HOME, [route]);
@@ -117,10 +117,10 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   return <>
     <div className="top">
       <button className="hb" aria-label="Menu" onClick={e => { e.stopPropagation(); setMenuOpen(o => !o); }}><Icon k="menu" /></button>
-      <div className="brand">{LOGO}<button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); if (cos.length > 1) setCoOpen(!coOpen); }}><b>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · powered by Numera' : 'powered by Numera'}</small></button>
+      <div className="brand">{LOGO}<button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); setCoOpen(!coOpen); }}><b>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · powered by Numera' : 'powered by Numera'}</small></button>
         {coOpen && <div className="co-dd" role="menu"><div className="dh">Select Company</div>{cos.map(c => <button key={c.id} className={c.id === company?.id ? 'on' : ''}
           onClick={() => { setCoOpen(false); if (c.id !== company?.id) send('POST', '/api/session/company', { company_id: c.id }).then(() => { location.hash = '#/home'; location.reload(); }).catch(e => toast(e.message)); }}>
-          <span>{c.name}<small>{c.fy} · {c.state}</small></span>{c.id === company?.id && <code>Open</code>}</button>)}</div>}</div>
+          <span>{c.name}<small>{c.fy} · {c.state}</small></span>{c.id === company?.id && <code>Open</code>}</button>)}<button onClick={() => { setCoOpen(false); go('NC01'); }}><span>+ New Company<small>Start books for another business</small></span></button></div>}</div>
       <nav className="mods" onMouseLeave={() => { clearTimeout(hov.current); hov.current = window.setTimeout(() => setDd(null), 250); }}>
         {MODULES.map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
           onMouseEnter={e => { const el = e.currentTarget; clearTimeout(hov.current); hov.current = window.setTimeout(() => openDd(m.name, el), 180); }}

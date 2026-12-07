@@ -2,7 +2,7 @@
 // a cost budget and a customer. Reports: Cost Centre Report (CR01) and Job Costing (JB01).
 import { useState } from 'react';
 import { Icon } from '../lib/icons';
-import { useLoad, send, Field } from '../lib/ui';
+import { useLoad, send, Field, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const blank = { id: '', name: '', category_id: '', parent_id: '', is_job: false, job_value: '', job_budget: '', customer: '', starts_on: '', notes: '' };
@@ -45,7 +45,7 @@ export function CostCentres({ toast, go }: Ctx) {
           <Field label="Job" wide><label className="chkl"><input type="checkbox" checked={edit.is_job} onChange={e => setEdit({ ...edit, is_job: e.target.checked })} />This is a job or contract: track its cost against a budget and its billing against the contract value</label></Field>
           {edit.is_job && <>
             <Field label="Customer"><input list="nm-cc-cust" value={edit.customer} onChange={e => setEdit({ ...edit, customer: e.target.value })} /></Field>
-            <Field label="Start date"><input type="date" value={edit.starts_on} onChange={e => setEdit({ ...edit, starts_on: e.target.value })} /></Field>
+            <Field label="Start date"><DateInput value={edit.starts_on} onChange={e => setEdit({ ...edit, starts_on: e.target.value })} /></Field>
             <Field label="Contract value ₹" hint="What the customer pays, before GST"><input inputMode="decimal" value={edit.job_value} onChange={e => setEdit({ ...edit, job_value: e.target.value })} /></Field>
             <Field label="Cost budget ₹"><input inputMode="decimal" value={edit.job_budget} onChange={e => setEdit({ ...edit, job_budget: e.target.value })} /></Field>
             <Field label="Notes" wide><input maxLength={500} value={edit.notes} onChange={e => setEdit({ ...edit, notes: e.target.value })} /></Field></>}

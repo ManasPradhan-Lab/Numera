@@ -146,6 +146,32 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
       where c.id in (select company_id from user_company where user_id = $1) order by c.id = $2 desc, c.created_at`, [req.user!.id, req.user!.company_id])).rows;
   });
 
+  // UX-19 New Company (NC01): an owner adds another company to the same account, e.g. a CA keeping books for many clients.
+  app.post<{ Body: any }>('/api/companies', async (req, reply) => {
+    const u = req.user!; const b: any = req.body || {};
+    if (u.role !== 'owner') return reply.code(403).send({ error: 'Only an owner can create a company' });
+    const name = String(b.name || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+    if (name.length < 2) return reply.code(400).send({ error: 'Enter the company name' });
+    const cons = ['proprietor', 'partnership', 'llp', 'pvt_ltd', 'public_ltd', 'opc', 'huf', 'trust', 'society', 'aop'].includes(b.constitution) ? b.constitution : null;
+    if (!cons) return reply.code(400).send({ error: 'Choose the type of business' });
+    const state = /^\d{2}$/.test(String(b.state)) ? String(b.state) : '';
+    if (!state || !(await db!.query('select 1 from state where code = $1', [state])).rowCount) return reply.code(400).send({ error: 'Choose the state' });
+    const from = String(b.books_from || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || isNaN(Date.parse(from))) return reply.code(400).send({ error: 'Enter the date the books start from' });
+    const industry = ['trade', 'mfg', 'svc', 'retail'].includes(b.industry) ? b.industry : 'trade';
+    if ((await db!.query(`select 1 from company c join user_company uc on uc.company_id = c.id where uc.user_id = $1 and lower(c.name) = lower($2)`, [u.id, name])).rowCount)
+      return reply.code(409).send({ error: 'You already have a company with that name' });
+    const cl = await db!.connect();
+    try {
+      await cl.query('begin');
+      const c = (await cl.query(`select create_company($1,$2,$3,$4,$5,$6) id`, [u.tenant_id, name, cons, state, from, industry])).rows[0].id;
+      await cl.query(`insert into user_company (user_id, company_id, role_id) select $1, $2, id from role where tenant_id is null and code = 'owner'`, [u.id, c]);
+      await cl.query(`insert into audit_log (tenant_id, company_id, user_id, entity, entity_id, action, after) values ($1,$2,$3,'company',$4,'insert',$5)`, [u.tenant_id, c, u.id, String(c), JSON.stringify({ name, constitution: cons, state, books_from: from, industry })]);
+      await cl.query('commit');
+      return { company_id: c, name };
+    } catch (e: any) { await cl.query('rollback').catch(() => {}); return reply.code(400).send({ error: e.message }); } finally { cl.release(); }
+  });
+
   // Switch the company this sign-in works on (Tally's Select Company). The next sign-in opens the last one used.
   app.post<{ Body: { company_id?: string } }>('/api/session/company', async (req, reply) => {
     const id = String(req.body?.company_id || '');

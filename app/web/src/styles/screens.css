@@ -198,6 +198,9 @@ button.lnk{background:none;border:0;padding:0;color:var(--brand-t);cursor:pointe
 .nt-split{grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr)}
 .nt-list td.wr{white-space:normal;min-width:180px}
 @media(max-width:1060px){.nt-split{grid-template-columns:minmax(0,1fr)}}
+/* UX-29: on the notice assistant the figures panel gets most of the width, so all six columns show. */
+.na-split{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+@media(max-width:1060px){.na-split{grid-template-columns:minmax(0,1fr)}}
 /* CAL1 compliance calendar */
 table.rp td.wr{white-space:normal;min-width:220px}
 td.row-act .btn+.btn{margin-inline-start:6px}
@@ -323,6 +326,8 @@ tr.mute td{color:var(--muted)}
 @media print{.ent.rb{display:block}}
 .ent.rb h3{font-size:var(--fs-md);margin-block:10px 6px}
 .con-cos{padding:4px 0 0}
+/* BUG-18: regional labels in invoice item headers wrap under the English label */
+.inv table.inv-l th.num{white-space:normal}.inv .inv-rg{font-weight:400}
 .cd.whatif{border-color:var(--warn)}
 .ent.solo{grid-template-columns:minmax(0,1fr)}.ent.ve{grid-template-columns:minmax(0,1fr) 380px}
 .na-points{margin:4px 0 8px;padding:0 14px 0 32px}.na-points li+li{margin-top:4px}

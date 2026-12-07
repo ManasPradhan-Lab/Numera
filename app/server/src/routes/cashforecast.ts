@@ -3,14 +3,14 @@
 // cash flows not tied to bills (cash sales, salaries, rent...) at their average of the last 12 weeks.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { companyOf, h } from './common.ts';
+import { companyOf, h, todayIst } from './common.ts';
 import { outstanding } from './outstanding.ts';
 import { payInsights } from './payinsights.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const addDays = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 
 export async function groupLedgers(db: Db, c: string, codes: string[]) {

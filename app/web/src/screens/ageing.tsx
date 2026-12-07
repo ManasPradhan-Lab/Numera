@@ -1,6 +1,6 @@
 // AR01 Receivables Ageing, AP01 Payables Ageing. Click a party to see its bills; click a bill to open the party's ledger.
 import { useState } from 'react';
-import { useLoad, ddmmyyyy } from '../lib/ui';
+import { useLoad, ddmmyyyy, DateInput } from '../lib/ui';
 import { plain, inr, csv, ExportMenu } from '../lib/report';
 import { openLedger } from './ledgerreport';
 import type { Ctx } from '../shell/Shell';
@@ -21,7 +21,7 @@ export function Ageing({ go, side }: Ctx & { side: 'receivable' | 'payable' }) {
       <div className="tools rp-bar">
         <div className="tbar"><input placeholder="Search party" value={q} onChange={e => setQ(e.target.value)} /></div>
         <label className="rp-d"><span>Age by</span><select className="in" value={basis} onChange={e => setBasis(e.target.value)}><option value="due">Due date</option><option value="bill">Bill date</option></select></label>
-        <label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+        <label className="rp-d"><span>As on</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label>
         <label className="chkl" style={{ alignSelf: 'center' }}><input type="checkbox" checked={onlyOver} onChange={e => setOnlyOver(e.target.checked)} />Overdue only</label>
         <ExportMenu run={exp} /><button className="btn" onClick={() => print()}>Print</button></div></div>
     {err && <p className="msg bad">{err}</p>}

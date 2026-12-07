@@ -13,7 +13,7 @@ const D = (key: string, label: string, sql: string): Col => ({ key, label, sql, 
 
 export const SOURCES: Record<string, Source> = {
   entries: { name: 'Ledger entries', help: 'Every debit and credit of posted vouchers', where: `v.company_id = $1 and v.status = 'posted' and not v.is_optional`,
-    from: `voucher_line vl join voucher v on v.id = vl.voucher_id join voucher_type vt on vt.id = v.voucher_type_id join ledger l on l.id = vl.ledger_id join account_group g on g.id = l.group_id left join ledger p on p.id = v.party_ledger_id`,
+    from: `voucher_line vl join voucher v on v.id = vl.voucher_id join voucher_type vt on vt.id = v.voucher_type_id join ledger l on l.id = vl.ledger_id left join account_group g on g.id = l.group_id left join ledger p on p.id = v.party_ledger_id`,
     cols: [D('date', 'Date', 'v.date'), T('month', 'Month', `to_char(v.date, 'YYYY-MM')`), T('number', 'Voucher No.', 'v.number'), T('type', 'Voucher Type', 'vt.name'), T('ledger', 'Ledger', 'l.name'), T('group', 'Group', 'g.name'),
       T('party', 'Party', 'p.name'), T('narration', 'Narration', 'coalesce(vl.narration, v.narration)'), N('dr', 'Debit', 'vl.dr'), N('cr', 'Credit', 'vl.cr'), N('net', 'Debit less Credit', 'vl.dr - vl.cr')] },
   invoices: { name: 'Invoices and bills', help: 'Sales invoices, purchase bills, credit and debit notes', where: `v.company_id = $1 and v.doc is not null and v.status = 'posted' and vt.base_type in ('sales','purchase','creditnote','debitnote')`,
@@ -26,7 +26,7 @@ export const SOURCES: Record<string, Source> = {
     cols: [D('date', 'Date', 'v.date'), T('month', 'Month', `to_char(v.date, 'YYYY-MM')`), T('number', 'Number', 'v.number'), T('kind', 'Kind', 'vt.name'), T('party', 'Party', 'p.name'), T('item', 'Item', 'i.name'), T('hsn', 'HSN/SAC', 'vi.hsn'),
       T('godown', 'Godown', 'gd.name'), N('qty', 'Quantity', 'vi.qty'), N('rate', 'Rate', 'vi.rate'), N('taxable', 'Taxable', 'vi.taxable'), N('gst_rate', 'GST %', 'vi.gst_rate'), N('tax', 'Tax', 'vi.cgst + vi.sgst + vi.igst + vi.cess')] },
   ledgers: { name: 'Ledgers', help: 'Accounts with their group, contact and balances', where: `l.company_id = $1`,
-    from: `ledger l join account_group g on g.id = l.group_id left join state s on s.code = l.state_code
+    from: `ledger l left join account_group g on g.id = l.group_id left join state s on s.code = l.state_code
       left join lateral (select coalesce(sum(vl.dr - vl.cr), 0) mv from voucher_line vl join voucher v on v.id = vl.voucher_id where vl.ledger_id = l.id and v.status = 'posted' and not v.is_optional) m on true`,
     cols: [T('name', 'Ledger', 'l.name'), T('group', 'Group', 'g.name'), T('party_type', 'Party Type', 'l.party_type'), T('gstin', 'GSTIN', 'l.gstin'), T('state', 'State', 's.name'), T('city', 'City', `l.contact->>'city'`),
       T('phone', 'Phone', `l.contact->>'phone'`), N('credit_days', 'Credit Days', 'l.credit_days'), N('credit_limit', 'Credit Limit', 'l.credit_limit'), N('opening', 'Opening (Dr +)', 'l.opening_balance'), N('closing', 'Closing (Dr +)', 'l.opening_balance + m.mv')] },
@@ -54,7 +54,7 @@ export async function runReport(db: pg.Pool | pg.PoolClient, c: string, source: 
     if (col.type === 'number') { v = Number(v); if (!Number.isFinite(v as number)) throw new Bad(`${col.label}: give a number`); }
     if (col.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(String(v))) throw new Bad(`${col.label}: give a date`);
     if (f.op === 'has') { args.push('%' + String(v).replace(/[%_\\]/g, m => '\\' + m) + '%'); where.push(`${col.sql}::text ilike $${args.length}`); }
-    else { args.push(v); where.push(`${col.sql} ${op} $${args.length}${col.type === 'date' ? '::date' : col.type === 'number' ? '::numeric' : '::text'}`); }
+    else { args.push(v); where.push(`${col.sql} ${f.op === 'ne' ? 'is distinct from' : op} $${args.length}${col.type === 'date' ? '::date' : col.type === 'number' ? '::numeric' : '::text'}`); }
   }
   if (groups.length) cols = [...groups, ...cols.filter(x => x.type === 'number' && !groups.includes(x))];
   if (groups.length) cols.push({ key: 'count', label: 'Count', sql: '1', type: 'number' });

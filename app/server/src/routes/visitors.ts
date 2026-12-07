@@ -3,11 +3,11 @@
 // Only the last 4 characters of an identity document are kept (never a full Aadhaar number).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const KINDS = ['visitor', 'vehicle', 'material_in', 'material_out'];
 /** The gate register is kept by the front desk (guard role) as well as the office and store. */
 const desk = (req: any) => { if (!['owner', 'accountant', 'store', 'guard'].includes(req.user?.role)) throw new Bad('Your role can view but not change this', 403); };

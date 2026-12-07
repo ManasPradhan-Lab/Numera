@@ -4,12 +4,12 @@
 // the coach picks the day to remind, the channel, and a reminder in the customer's language (contact.language).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, h, mustEdit } from './common.ts';
+import { Bad, companyOf, h, mustEdit, todayIst } from './common.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const r1 = (n: number) => Math.round(n * 10) / 10, r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const addDays = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

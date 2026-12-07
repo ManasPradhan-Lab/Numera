@@ -2,8 +2,9 @@
 // monthly retainer, and profit (billed less the cost of time and costs booked to the project).
 import { useState } from 'react';
 import { Icon } from '../lib/icons';
-import { useLoad, send, Field, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, Field, ddmmyyyy, DateInput } from '../lib/ui';
 import { inr } from '../lib/report';
+import { rupee } from '../lib/api';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number | null) => n == null ? '' : n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -24,7 +25,7 @@ export function Projects({ toast, go }: Ctx) {
   const itemId = (n: string) => items?.find(l => l.name.toLowerCase() === n.trim().toLowerCase())?.id;
   const both = () => { reload(); reP(); };
   const run = async (fn: () => Promise<any>, msg: string) => { try { await fn(); toast(msg); setErr(''); both(); } catch (e: any) { setErr(e.message); toast(e.message); } };
-  const saveP = () => run(async () => { const r = await send('POST', '/api/projects', { ...ed, customer_ledger_id: ed.customer ? ledId(ed.customer) || 'x' : null, item_id: ed.item ? itemId(ed.item) || 'x' : null }); setEd(null); setSel(r.id); }, 'Project saved');
+  const saveP = () => run(async () => { const r = await send('POST', '/api/projects', { ...ed, customer_ledger_id: ed.customer ? ledId(ed.customer) || 'x' : null, item_id: ed.item ? itemId(ed.item) || 'x' : null }); setEd(null); setSel(r.id); if (r.warning) setTimeout(() => toast(r.warning), 1600); }, 'Project saved');
   const saveT = () => run(async () => { await send('POST', `/api/projects/${sel}/tasks`, task); setTask(null); }, 'Task saved');
   const setStatus = (t: any, status: string) => run(() => send('POST', `/api/projects/${sel}/tasks`, { ...t, status }), 'Task updated');
   const preview = async () => { try { setBill(await send('GET' as any, `/api/projects/${sel}/to-bill?upto=${today()}`)); } catch (e: any) { toast(e.message); } };
@@ -57,8 +58,8 @@ export function Projects({ toast, go }: Ctx) {
           {ed.billing === 'hourly' && <Field label="Rate per hour ₹"><input inputMode="decimal" value={ed.hourly_rate ?? ''} onChange={e => setEd({ ...ed, hourly_rate: e.target.value })} /></Field>}
           {ed.billing === 'retainer' && <Field label="Retainer a month ₹"><input inputMode="decimal" value={ed.retainer_amount ?? ''} onChange={e => setEd({ ...ed, retainer_amount: e.target.value })} /></Field>}
           <Field label="Budget hours"><input inputMode="decimal" value={ed.budget_hours ?? ''} onChange={e => setEd({ ...ed, budget_hours: e.target.value })} /></Field>
-          <Field label="Starts"><input type="date" value={ed.starts_on || ''} onChange={e => setEd({ ...ed, starts_on: e.target.value })} /></Field>
-          <Field label="Ends"><input type="date" value={ed.ends_on || ''} onChange={e => setEd({ ...ed, ends_on: e.target.value })} /></Field>
+          <Field label="Starts"><DateInput value={ed.starts_on || ''} onChange={e => setEd({ ...ed, starts_on: e.target.value })} /></Field>
+          <Field label="Ends"><DateInput value={ed.ends_on || ''} onChange={e => setEd({ ...ed, ends_on: e.target.value })} /></Field>
           {ed.id && <Field label="Status"><select value={ed.status} onChange={e => setEd({ ...ed, status: e.target.value })}><option value="open">Open</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select></Field>}</div>
         <div className="fbar"><button className="btn p" onClick={saveP}>Save</button><button className="btn" onClick={() => setEd(null)}>Close</button></div></div>}
 
@@ -66,7 +67,7 @@ export function Projects({ toast, go }: Ctx) {
         <div className="rp-cards"><div className="cd"><span>Hours</span><b>{F.hours}</b>{F.budget_hours && <small className="note">of {F.budget_hours} budgeted</small>}</div>
           <div className="cd"><span>Billed</span><b>₹{f2(F.billed)}</b><small className="note">₹{f2(F.unbilled_value)} not billed yet</small></div>
           <div className="cd"><span>Cost</span><b>₹{f2(F.time_cost + F.other_cost)}</b><small className="note">time ₹{f2(F.time_cost)}, booked ₹{f2(F.other_cost)}</small></div>
-          <div className="cd"><span>Profit</span><b>₹{inr(F.profit)}</b>{F.margin != null && <small className="note">{F.margin}% of billing</small>}</div></div>
+          <div className="cd"><span>Profit</span><b>{rupee(F.profit)}</b>{F.margin != null && <small className="note">{F.margin}% of billing</small>}</div></div>
         <div className="fbar"><button className="btn" onClick={() => setEd({ ...blankP, ...P, customer: P.customer || '', item: P.item || '', hourly_rate: P.hourly_rate ?? '', retainer_amount: P.retainer_amount ?? '', budget_hours: P.budget_hours ?? '', ends_on: P.ends_on || '' })}>Change</button>
           <button className="btn" onClick={() => setTask({ name: '', owner_id: '', status: 'todo', due_on: '', est_hours: '', is_milestone: P.billing === 'milestone', milestone_amount: '' })}>+ Task</button>
           {P.billing !== 'none' && <button className="btn p" onClick={preview}>Bill Now</button>}</div>
@@ -76,7 +77,7 @@ export function Projects({ toast, go }: Ctx) {
           : <p className="note">Nothing to bill yet.</p>}</div>}
         {task && <div className="frm"><Field label="Task" wide><input autoFocus value={task.name} onChange={e => setTask({ ...task, name: e.target.value })} /></Field>
           <Field label="Owner"><select value={task.owner_id || ''} onChange={e => setTask({ ...task, owner_id: e.target.value })}><option value="">None</option>{people?.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></Field>
-          <Field label="Due"><input type="date" value={task.due_on || ''} onChange={e => setTask({ ...task, due_on: e.target.value })} /></Field>
+          <Field label="Due"><DateInput value={task.due_on || ''} onChange={e => setTask({ ...task, due_on: e.target.value })} /></Field>
           <Field label="Estimated hours"><input inputMode="decimal" value={task.est_hours ?? ''} onChange={e => setTask({ ...task, est_hours: e.target.value })} /></Field>
           <Field label="Milestone"><label className="chkl"><input type="checkbox" checked={task.is_milestone} onChange={e => setTask({ ...task, is_milestone: e.target.checked })} />Billed when done</label></Field>
           {task.is_milestone && <Field label="Amount ₹"><input inputMode="decimal" value={task.milestone_amount ?? ''} onChange={e => setTask({ ...task, milestone_amount: e.target.value })} /></Field>}

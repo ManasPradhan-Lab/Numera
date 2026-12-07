@@ -1,7 +1,7 @@
 // TD01 TDS and TCS: what was deducted on bills (section 393) and collected on sales (section 394), each party's year
 // against the limits, and lower or nil deduction certificates (section 395).
 import { useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { usePeriod, PeriodBar, csv, plain, ExportMenu } from '../lib/report';
 import { openInvoicePrint } from './invoice';
 import type { Ctx } from '../shell/Shell';
@@ -63,7 +63,7 @@ export function Tds({ toast, go }: Ctx) {
           {pay && <div className="fg">
             <label className="fld"><span>Month</span><input className="in" value={pay.month} readOnly /></label>
             <label className="fld"><span>Paid From <i>*</i></span><select className="in" value={pay.bank_ledger_id} onChange={e => setPay({ ...pay, bank_ledger_id: e.target.value })}>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-            <label className="fld"><span>Date Paid <i>*</i></span><input className="in" type="date" value={pay.paid_on} onChange={e => setPay({ ...pay, paid_on: e.target.value })} /></label>
+            <label className="fld"><span>Date Paid <i>*</i></span><DateInput className="in" value={pay.paid_on} onChange={e => setPay({ ...pay, paid_on: e.target.value })} /></label>
             <label className="fld"><span>BSR Code <i>*</i></span><input className="in code" maxLength={7} inputMode="numeric" value={pay.bsr_code} onChange={e => setPay({ ...pay, bsr_code: e.target.value })} /></label>
             <label className="fld"><span>Challan Serial <i>*</i></span><input className="in code" maxLength={5} inputMode="numeric" value={pay.challan_no} onChange={e => setPay({ ...pay, challan_no: e.target.value })} /></label>
             <label className="fld"><span>Interest ₹</span><input className="in num" inputMode="decimal" placeholder="Worked out" value={pay.interest} onChange={e => setPay({ ...pay, interest: e.target.value })} /></label>
@@ -102,8 +102,8 @@ export function Tds({ toast, go }: Ctx) {
             <label className="fld fl w"><span>Nature <i>*</i></span><select className="in" value={f.nature} onChange={e => setF({ ...f, nature: e.target.value })}>{natures?.filter(n => n.kind === 'tds').map(n => <option key={n.key} value={n.key}>{n.name}</option>)}</select></label>
             <label className="fld"><span>Certificate No. <i>*</i></span><input className="in code" maxLength={40} value={f.cert_no} onChange={e => setF({ ...f, cert_no: e.target.value })} /></label>
             <label className="fld"><span>Rate % <i>*</i></span><input className="in num" inputMode="decimal" value={f.rate} placeholder="0 for nil" onChange={e => setF({ ...f, rate: e.target.value })} /></label>
-            <label className="fld"><span>Valid From <i>*</i></span><input className="in" type="date" value={f.valid_from} onChange={e => setF({ ...f, valid_from: e.target.value })} /></label>
-            <label className="fld"><span>Valid To <i>*</i></span><input className="in" type="date" value={f.valid_to} onChange={e => setF({ ...f, valid_to: e.target.value })} /></label>
+            <label className="fld"><span>Valid From <i>*</i></span><DateInput className="in" value={f.valid_from} onChange={e => setF({ ...f, valid_from: e.target.value })} /></label>
+            <label className="fld"><span>Valid To <i>*</i></span><DateInput className="in" value={f.valid_to} onChange={e => setF({ ...f, valid_to: e.target.value })} /></label>
             <label className="fld"><span>Amount Covered ₹ <i>*</i></span><input className="in num" inputMode="decimal" value={f.limit_amount} onChange={e => setF({ ...f, limit_amount: e.target.value })} /></label></div>
             {ferr && <ul className="errs"><li>{ferr}</li></ul>}
             <div className="foot"><span className="note">Issued by the assessing officer under section 395 (applied for on Form 128).</span><span className="r"></span><button className="btn p" disabled={!P || !f.cert_no || f.rate === '' || !f.valid_to || !f.limit_amount} onClick={addCert}>Save</button></div></div>

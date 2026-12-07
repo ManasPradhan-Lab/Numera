@@ -3,11 +3,11 @@ import { scope } from '../lib/scope.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { moveStock, ensureBatch, batchStock, serialsInStock, expandKits } from '../lib/stockmove.ts';
-import { Bad, companyOf, mustEdit, audit, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, todayIst } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 
 /** Movements that count: opening stock, and lines of posted, regular vouchers. */
 const LIVE = `(m.voucher_id is null or exists (select 1 from voucher v where v.id = m.voucher_id and v.status = 'posted' and not v.is_optional))`;
@@ -16,11 +16,12 @@ export type StockRow = { item_id: string; name: string; code: string | null; uqc
 
 /** Closing stock on a date, per item, valued by each item's method. Weighted average: inward cost ÷ inward quantity up to the date.
  *  FIFO: the closing quantity is taken from the latest receipts. Last purchase: latest inward rate. Goods going out carry no cost of their own. */
-export async function stockValuation(db: pg.Pool | pg.PoolClient, c: string, asOn: string, godown: string | null = null): Promise<StockRow[]> {
+/** held (ACC-23 what-if): also count stock of held (optional) vouchers, as if they were posted. */
+export async function stockValuation(db: pg.Pool | pg.PoolClient, c: string, asOn: string, godown: string | null = null, held = false): Promise<StockRow[]> {
   const items = (await db.query(`select id, name, code, uqc, valuation_method method, reorder_level::float reorder, purchase_rate::float prate from item where company_id = $1 and not is_service order by name`, [c])).rows;
   if (!items.length) return [];
   const moves = (await db.query(`select m.item_id, m.godown_id, to_char(m.date,'YYYY-MM-DD') date, m.qty::float qty, (m.value + m.landed)::float value, m.kind from stock_move m
-      where m.company_id = $1 and m.date <= $2 and ${LIVE} order by m.date, m.created_at`, [c, asOn])).rows;
+      where m.company_id = $1 and m.date <= $2 and ${held ? LIVE.replace(' and not v.is_optional', '') : LIVE} order by m.date, m.created_at`, [c, asOn])).rows;
   const by = new Map<string, any[]>(); for (const m of moves) { if (!by.has(m.item_id)) by.set(m.item_id, []); by.get(m.item_id)!.push(m); }
   const out: StockRow[] = [];
   for (const it of items) {

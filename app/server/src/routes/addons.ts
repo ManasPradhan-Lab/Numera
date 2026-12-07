@@ -60,6 +60,8 @@ export const CATALOGUE: Manifest[] = [
 ];
 
 const KEY = /^[a-z][a-z0-9_]{1,40}$/;
+/** The key custom-fields gives a field (same rule as customfields.ts save). */
+const fieldKey = (f: { key?: string; label: string }) => String(f.key || f.label).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d)/, 'f_$1').slice(0, 40);
 const FILTER_OPS = ['eq', 'ne', 'has', 'gt', 'ge', 'lt', 'le', 'blank', 'notblank'];
 /** Check a manifest from a file: only the known parts, within limits, every field and report checked again when installed. */
 export function checkManifest(m: any): Manifest {
@@ -99,7 +101,12 @@ export function registerAddons(app: FastifyInstance, db: pg.Pool) {
     try {
       for (const [i, f] of m.fields.entries()) {
         const r = await call(req, 'POST', '/api/custom-fields', { ...f, sort: 100 + i });
-        if (r.status === 409) { made.skipped.push(`${f.label} (${ENTITIES[f.entity].label}): already there`); continue; }
+        if (r.status === 409) {
+          // BUG-20: a field switched off when another add-on was removed is switched on again and becomes this add-on's.
+          const off = (await db.query(`update custom_field set is_active = true where company_id = $1 and entity = $2 and key = $3 and not is_active returning id`, [c, f.entity, fieldKey(f)])).rows[0];
+          if (off) { made.fields.push(off.id); continue; }
+          made.skipped.push(`${f.label} (${ENTITIES[f.entity].label}): already there`); continue;
+        }
         if (r.status !== 200) throw new Bad(`Field "${f.label}": ${r.body.error || 'could not be added'}`, r.status);
         made.fields.push(r.body.id);
       }
@@ -115,10 +122,15 @@ export function registerAddons(app: FastifyInstance, db: pg.Pool) {
     await audit(db, req, 'addon_install', id, 'insert', null, { key: m.key, name: m.name, source, fields: made.fields.length, reports: made.reports.length });
     return { id, ...made };
   };
-  /** Take out what an install made: fields without values are deleted, fields already filled in are switched off (values kept). */
-  const undo = async (c: string, made: { fields?: string[]; reports?: string[] }) => {
+  /** Take out what an install made: fields without values are deleted, fields already filled in are switched off (values kept).
+   *  BUG-20: a field another installed add-on also lists stays, and is handed over to that add-on. */
+  const undo = async (c: string, made: { fields?: string[]; reports?: string[] }, self?: string) => {
     let off = 0;
+    const others = self ? (await db.query('select id, manifest, created from addon_install where company_id = $1 and id <> $2', [c, self])).rows : [];
     for (const f of made.fields || []) {
+      const cf = (await db.query('select entity, key from custom_field where id = $1 and company_id = $2', [f, c])).rows[0];
+      const heir = cf && others.find((o: any) => (o.manifest.fields || []).some((x: Field) => x.entity === cf.entity && fieldKey(x) === cf.key));
+      if (heir) { heir.created.fields = [...(heir.created.fields || []), f]; await db.query('update addon_install set created = $2 where id = $1', [heir.id, JSON.stringify(heir.created)]); continue; }
       const used = (await db.query('select 1 from custom_value where field_id = $1 limit 1', [f])).rowCount;
       if (used) { await db.query('update custom_field set is_active = false where id = $1 and company_id = $2', [f, c]); off++; }
       else await db.query('delete from custom_field where id = $1 and company_id = $2', [f, c]);
@@ -139,7 +151,7 @@ export function registerAddons(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/addons/:id/remove', h(async (req) => {
     mustEdit(req); const c = companyOf(req);
     const a = (await db.query('select * from addon_install where id = $1 and company_id = $2', [req.params.id, c])).rows[0]; if (!a) throw new Bad('No such add-on', 404);
-    const off = await undo(c, a.created);
+    const off = await undo(c, a.created, a.id);
     await db.query('delete from addon_install where id = $1', [a.id]);
     await audit(db, req, 'addon_install', a.id, 'delete', { key: a.addon_key, name: a.name }, { fields_kept_off: off });
     return { ok: true, kept: off };

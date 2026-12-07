@@ -2,14 +2,14 @@
 // each flag says what was seen, why it matters and which entry to open. Nothing is changed.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { companyOf, h } from './common.ts';
+import { companyOf, h, todayIst } from './common.ts';
 import { groupLedgers } from './cashforecast.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 type Flag = { code: string; level: 'error' | 'warn' | 'info'; title: string; detail: string; voucher_id?: string | null; number?: string | null; date?: string | null; amount?: number | null; who?: string | null };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const addDays = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const inr = (n: number) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const dmy = (d: string) => d.split('-').reverse().join('-');

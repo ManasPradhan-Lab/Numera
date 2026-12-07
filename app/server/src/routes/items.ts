@@ -2,7 +2,7 @@
 import { scope } from '../lib/scope.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, str, h, todayIst } from './common.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const numOrNull = (v: unknown, what: string) => { if (v === '' || v == null) return null; const n = Number(v); if (!Number.isFinite(n) || n < 0) throw new Bad(what + ' must be a positive number'); return n; };
@@ -40,7 +40,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
 
   // ---------- items ----------
   app.get('/api/items', h(async (req) => {
-    const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : new Date().toLocaleDateString('en-CA');
+    const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : todayIst();
     return (await db.query(`select i.id, i.code, i.name, i.is_service, i.uqc, i.hsn, i.sale_rate::float sale_rate, i.purchase_rate::float purchase_rate, i.reorder_level::float reorder_level, i.reorder_qty::float reorder_qty, i.min_margin::float min_margin, i.supplier_id, i.warranty_months,
         i.valuation_method, i.batches_on, i.serials_on, i.itc_type, i.rcm, i.is_active, i.group_id, g.name group_name,
         (select gst_rate::float from item_tax t where t.item_id = i.id and t.valid_from <= $2 order by valid_from desc limit 1) gst_rate,
@@ -110,7 +110,7 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
     for (const [k, u] of U) await cl.query('insert into item_unit (item_id, uqc, factor, barcode) values ($1,$2,$3,$4)', [id, k, u.factor, u.barcode]);
     // GST: a new rate is added with its start date; history is kept so old invoices stay right.
     if (b?.gst_rate !== undefined && b?.gst_rate !== '' && b?.gst_rate !== null) {
-      const rate = Number(b.gst_rate); const from = isDate(b?.gst_from) ? b.gst_from : (creating ? '2017-07-01' : new Date().toLocaleDateString('en-CA'));
+      const rate = Number(b.gst_rate); const from = isDate(b?.gst_from) ? b.gst_from : (creating ? '2017-07-01' : todayIst());
       await checkRate(rate, from);
       const cess = Number(b?.cess_rate || 0); if (!(cess >= 0 && cess <= 400)) throw new Bad('Cess rate is not valid');
       await cl.query(`insert into item_tax (item_id, valid_from, gst_rate, cess_rate) values ($1,$2,$3,$4) on conflict (item_id, valid_from) do update set gst_rate = excluded.gst_rate, cess_rate = excluded.cess_rate`, [id, from, rate, cess]);
@@ -144,6 +144,6 @@ export function registerItems(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/items-rate/:id', h(async (req) => {
     const c = companyOf(req);
     if (!(await db.query('select 1 from item where id = $1 and company_id = $2', [req.params.id, c])).rowCount) throw new Bad('No such item', 404);
-    return (await itemRate(db, req.params.id, isDate(req.query?.date) ? req.query.date : new Date().toLocaleDateString('en-CA'))) ?? { gst: null, cess: null };
+    return (await itemRate(db, req.params.id, isDate(req.query?.date) ? req.query.date : todayIst())) ?? { gst: null, cess: null };
   }));
 }

@@ -5,7 +5,7 @@
 // the rate on additions put to use for less than 180 days in the year), with the opening WDV from the last return.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str, num } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, num, todayIst } from './common.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -46,10 +46,10 @@ async function classLedgers(db: Db, c: string, k: any) {
   return { cost, acc };
 }
 
-type A = { id: string; code: string; name: string; class_id: string; cost: number; residual: number; life: number | null; method: string; put_to_use: string; opening_dep: number; disposal_dep: number; status: string; disposed_on: string | null; run_dep: number };
+type A = { id: string; code: string; name: string; class_id: string; cost: number; residual: number; life: number | null; method: string; put_to_use: string; opening_dep: number; disposal_dep: number; status: string; voucher_id?: string | null; disposed_on: string | null; run_dep: number };
 async function loadAssets(db: Db, c: string, where = '', args: unknown[] = []) {
   return (await db.query(`select a.id, a.code, a.name, a.class_id, a.cost::float cost, a.residual::float residual, coalesce(a.life_years, k.life_years)::float life, k.method,
-      to_char(a.put_to_use,'YYYY-MM-DD') put_to_use, a.opening_dep::float opening_dep, a.disposal_dep::float disposal_dep, a.status, to_char(a.disposed_on,'YYYY-MM-DD') disposed_on,
+      to_char(a.put_to_use,'YYYY-MM-DD') put_to_use, a.opening_dep::float opening_dep, a.disposal_dep::float disposal_dep, a.status, a.voucher_id, to_char(a.disposed_on,'YYYY-MM-DD') disposed_on,
       coalesce((select sum((l->>'amount')::numeric) from depreciation_run r, jsonb_array_elements(r.lines) l where r.company_id = a.company_id and r.status = 'posted' and l->>'asset_id' = a.id::text), 0)::float run_dep
     from asset a join asset_class k on k.id = a.class_id where a.company_id = $1 ${where} order by a.code`, [c, ...args])).rows as A[];
 }
@@ -68,6 +68,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
   const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
   const lastRunTo = async (c: string) => (await db.query(`select to_char(max(date_to),'YYYY-MM-DD') d from depreciation_run where company_id = $1 and status = 'posted'`, [c])).rows[0].d as string | null;
+  const booksFrom = async (c: string) => (await db.query(`select to_char(books_from,'YYYY-MM-DD') d from company where id = $1`, [c])).rows[0]?.d as string | null;
   const kindOf = async (c: string, id: unknown) => (await db.query(`select g.code from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2`, [id, c])).rows[0]?.code as string | undefined;
 
   // ---- classes ----
@@ -93,7 +94,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
 
   // ---- register ----
   app.get('/api/assets', h(async (req) => {
-    const c = companyOf(req); await ensureClasses(db, c); const on = isDate(req.query?.on) ? req.query.on : new Date().toISOString().slice(0, 10);
+    const c = companyOf(req); await ensureClasses(db, c); const on = isDate(req.query?.on) ? req.query.on : todayIst();
     const rows = (await db.query(`select a.id, a.code, a.name, k.name class, k.code class_code, a.location, e.name custodian, a.serial_no, to_char(a.put_to_use,'YYYY-MM-DD') put_to_use, a.cost::float cost, a.status, v.number voucher
       from asset a join asset_class k on k.id = a.class_id left join employee e on e.id = a.custodian_id left join voucher v on v.id = a.voucher_id where a.company_id = $1 order by a.code`, [c])).rows;
     const acc = new Map((await loadAssets(db, c)).map(a => [a.id, accOf(a)]));
@@ -143,6 +144,12 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     } else if (mode === 'existing') {
       const v = (await db.query(`select v.id from voucher v where (v.id::text = $1 or v.number = $1) and v.company_id = $2 and v.status = 'posted' order by v.date desc limit 1`, [String(b.pay.voucher_id || b.pay.voucher_number || '').trim(), c])).rows[0]; if (!v) throw new Bad('No posted entry with that number: give the purchase bill or voucher number');
       voucherId = v.id;
+      // The entry must have put this much into fixed asset accounts, less what other assets already took from it.
+      const put = Number((await db.query(`select coalesce(sum(e.dr),0) - coalesce(sum(e.cr),0) n from voucher_line e join ledger l on l.id = e.ledger_id join account_group g on g.id = l.group_id where e.voucher_id = $1 and g.code = 'fa'`, [v.id])).rows[0].n);
+      const used = (await db.query(`select code, cost::float cost from asset where company_id = $1 and voucher_id = $2`, [c, v.id])).rows;
+      const left = r2(put - used.reduce((t: number, x: any) => t + x.cost, 0));
+      if (cost > left + 0.005) throw new Bad(put <= 0 ? 'That entry does not put anything into a fixed asset account: choose the purchase bill or voucher that booked this asset'
+        : `That entry puts ₹${r2(put)} into fixed asset accounts${used.length ? `, of which ₹${r2(put - left)} is already used by ${used.map((x: any) => x.code).join(', ')}` : ''}: ₹${Math.max(left, 0)} is left for this asset`);
     } else if (mode !== 'opening') throw new Bad('Say how it was bought: paid, on credit, already entered, or opening');
     const n = (await db.query(`select coalesce(max(substring(code from 3)::int), 0) + 1 n from asset where company_id = $1 and code ~ '^FA[0-9]+$'`, [c])).rows[0].n;
     const code = str(b.code, 20) || 'FA' + String(n).padStart(4, '0');
@@ -163,7 +170,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     mustEdit(req); const c = companyOf(req); const b: any = req.body || {};
     const a = (await db.query(`select * from asset where id = $1 and company_id = $2`, [req.params.id, c])).rows[0]; if (!a) throw new Bad('No such asset', 404);
     if (a.status !== 'active') throw new Bad('This asset has been sold or scrapped', 409);
-    const date = isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10); const to = str(b.to_location, 80) || a.location; const tc = b.to_custodian === undefined ? a.custodian_id : (b.to_custodian || null);
+    const date = isDate(b.date) ? b.date : todayIst(); const to = str(b.to_location, 80) || a.location; const tc = b.to_custodian === undefined ? a.custodian_id : (b.to_custodian || null);
     if (to === a.location && tc === a.custodian_id) throw new Bad('Give the new location or person');
     await db.query(`insert into asset_move (asset_id, date, from_location, to_location, from_custodian, to_custodian, note, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8)`, [a.id, date, a.location, to, a.custodian_id, tc, str(b.note, 200) || null, req.user?.id]);
     await db.query('update asset set location = $2, custodian_id = $3 where id = $1', [a.id, to, tc]);
@@ -177,8 +184,11 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     if (!isDate(b.date) || b.date < a.put_to_use) throw new Bad('Give the date of sale (on or after it was put to use)');
     const lr = await lastRunTo(c); if (lr && b.date <= lr) throw new Bad(`Depreciation is worked out to ${lr.split('-').reverse().join('-')}: cancel that run, or sell after that date`, 409);
     const sale = num(b.sale_value); if (sale < 0) throw new Bad('Sale value cannot be negative');
-    const from = lr ? addDays(lr, 1) : a.put_to_use; const part = depFor(a, accOf(a), from, addDays(b.date, -1));
+    // With no run yet, depreciation starts when the books start (opening assets carry what came before as opening_dep).
+    const bf = await booksFrom(c); const from = lr ? addDays(lr, 1) : (bf && bf > a.put_to_use ? bf : a.put_to_use); const part = depFor(a, accOf(a), from, addDays(b.date, -1));
     const acc = accOf(a); const k = (await db.query('select * from asset_class where id = $1', [a.class_id])).rows[0]; const L = await classLedgers(db, c, k);
+    // An asset linked to an existing entry leaves the fixed asset ledger that entry debited, when that was not the class ledger.
+    if (a.voucher_id) { const own = (await db.query(`select e.ledger_id from voucher_line e join ledger l on l.id = e.ledger_id join account_group g on g.id = l.group_id where e.voucher_id = $1 and g.code = 'fa' and e.dr > 0 order by (e.ledger_id = $2) desc, e.dr desc limit 1`, [a.voucher_id, L.cost])).rows[0]; if (own) L.cost = own.ledger_id; }
     const dep = await ledgerFor(db, c, 'dep_exp', 'Depreciation', 'ie');
     const lines: any[] = []; let type = 'journal';
     if (sale > 0) {
@@ -209,7 +219,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     return { from, to, rows, total: r2(rows.reduce((s, r) => s + r.amount, 0)) };
   };
   app.get('/api/assets/depreciation', h(async (req) => {
-    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : new Date().toISOString().slice(0, 10);
+    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : todayIst();
     const runs = (await db.query(`select r.id, to_char(r.date_from,'YYYY-MM-DD') date_from, to_char(r.date_to,'YYYY-MM-DD') date_to, r.amount::float amount, jsonb_array_length(r.lines) assets, r.status, v.number voucher
       from depreciation_run r left join voucher v on v.id = r.voucher_id where r.company_id = $1 order by r.date_to desc, r.created_at desc`, [c])).rows;
     let preview: any = null, error: string | null = null; try { preview = await plan(c, to); } catch (e: any) { error = e.message; }
@@ -239,7 +249,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
 
   // ---- fixed asset schedule (Schedule III note): gross block, depreciation, net block by class ----
   app.get('/api/assets/schedule', h(async (req) => {
-    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : new Date().toISOString().slice(0, 10); const from = isDate(req.query?.from) ? req.query.from : yearStartOf(to);
+    const c = companyOf(req); const to = isDate(req.query?.to) ? req.query.to : todayIst(); const from = isDate(req.query?.from) ? req.query.from : yearStartOf(to);
     await ensureClasses(db, c);
     const classes = (await db.query(`select id, code, name from asset_class where company_id = $1 order by sort, name`, [c])).rows;
     const assets = (await db.query(`select a.id, a.class_id, a.cost::float cost, to_char(a.put_to_use,'YYYY-MM-DD') put, to_char(a.bought_on,'YYYY-MM-DD') bought, to_char(a.disposed_on,'YYYY-MM-DD') disposed, a.opening_dep::float opening_dep, a.disposal_dep::float disposal_dep
@@ -288,7 +298,7 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     });
   };
   app.get('/api/assets/itblock', h(async (req) => {
-    const c = companyOf(req); const y = /^\d{4}$/.test(String(req.query?.year || '')) ? String(req.query.year) : yearStartOf(new Date().toISOString().slice(0, 10)).slice(0, 4);
+    const c = companyOf(req); const y = /^\d{4}$/.test(String(req.query?.year || '')) ? String(req.query.year) : yearStartOf(todayIst()).slice(0, 4);
     const ys = y + '-04-01'; const blocks = await blockYear(c, ys);
     const tot: any = { rate: null }; for (const k of ['opening', 'additions_full', 'additions_half', 'sales', 'depreciation', 'short_term_gain', 'short_term_loss', 'closing']) tot[k] = r2(blocks.reduce((s, b) => s + b[k], 0));
     return { year: `${y}-${String(+y.slice(2) + 1).padStart(2, '0')}`, year_start: ys, blocks, total: tot };

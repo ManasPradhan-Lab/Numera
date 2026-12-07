@@ -8,7 +8,7 @@ import { validUntil } from '../server/src/routes/ewaybill.ts';
 let S: Awaited<ReturnType<typeof signedIn>>;
 const id: Record<string, string> = {}; const v: Record<string, any> = {};
 const ok = (r: any) => { assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
 test('gst.ewaybill: validity is a day per 200 km (20 km over-dimensional), ending at midnight IST', () => {
   const start = new Date('2026-12-06T04:30:00Z');   // 10:00 IST

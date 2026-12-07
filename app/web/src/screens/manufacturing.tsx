@@ -1,6 +1,6 @@
 // BOM1 Bill of Materials and PRD1 Production Orders. Production itself is entered on SJ01 Stock Journal, filled from the recipe.
 import { useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy, unknownItems } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, unknownItems, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -85,8 +85,8 @@ export function ProductionOrders({ toast, go }: Ctx) {
         <div className="cd"><h2>New Production Order</h2><div className="fg">
           <label className="fld"><span>Recipe <i>*</i></span><select className="in" value={h.bom} onChange={e => setH({ ...h, bom: e.target.value })}><option value="">Choose…</option>{active.map(b => <option key={b.id} value={b.id}>{b.name} ({b.item})</option>)}</select></label>
           <label className="fld"><span>Quantity to Make <i>*</i></span><input className="in num" inputMode="decimal" value={h.qty} onChange={e => setH({ ...h, qty: e.target.value })} /></label>
-          <label className="fld"><span>Date <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
-          <label className="fld"><span>Due By</span><input className="in" type="date" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} /></label>
+          <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+          <label className="fld"><span>Due By</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} /></label>
         </div>
           {plan && <div className="tw"><table className="rp"><thead><tr><th>Material Needed</th><th className="num">Qty</th><th className="num">In Stock</th><th className="num">Short</th><th className="num">Value ₹</th></tr></thead>
             <tbody>{plan.consume.map((x: any) => <tr key={x.item_id}><td>{x.item}{x.has_bom && <small>has its own recipe</small>}</td><td className="num">{x.qty} {x.uqc}</td><td className="num">{x.in_stock}</td><td className={'num' + (x.short ? ' neg-t' : '')}>{x.short || ''}</td><td className="num">{f2(x.value)}</td></tr>)}
@@ -134,9 +134,9 @@ function WipCard({ o, toast, done }: { o: any; toast: (m: string) => void; done:
       <tbody>{w.rows.map((m: any) => <tr key={m.item_id}><td>{m.item}</td><td className="num">{m.issued || ''}</td><td className="num">{m.returned || ''}</td><td className="num">{m.used || ''}</td>
         <td className="num"><b>{m.in_wip || ''}</b></td><td className="num">{m.to_issue || ''}</td></tr>)}</tbody></table></div>
     {(open || inWip) && <div className="fg">
-      <label className="fld"><span>Date</span><input className="in" type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
+      <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
       {open && inWip && <><label className="fld"><span>Quantity Made</span><input className="in num" inputMode="decimal" placeholder={String(o.pending)} value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>
-        <label className="fld"><span>Labour, Overheads ₹</span><input className="in num" inputMode="decimal" value={f.extra} onChange={e => setF({ ...f, extra: e.target.value })} /></label></>}
+        <label className="fld"><span>Labour, Overheads ₹</span><input className="in num" inputMode="decimal" value={f.extra} onChange={e => setF({ ...f, extra: e.target.value })} aria-describedby="extra-note" /><small id="extra-note" className="note">Adds to the cost of the goods made (AS-2 conversion cost). It books no expense: enter wages, power and other costs as usual, and absorb only what has actually been spent.</small></label></>}
     </div>}
     {err && <ul className="errs"><li>{err}</li></ul>}
     <div className="foot"><span className="r"></span>

@@ -9,8 +9,9 @@ type Db = pg.Pool | pg.PoolClient;
 type TableInfo = { name: string; scope: string; params: 'c'; cols: string[]; skip: string[]; self: string[]; json: string[] };
 export const FORMAT = 'numera-company-backup';
 export const VERSION = 1;
-/** Rows that are not the company's data: sessions, and the backups themselves. */
-const EXCLUDE = new Set(['app_session', 'company_backup', 'sync_key', 'sync_snapshot', 'ai_usage']);
+/** Rows that are not the company's data: sessions, and the backups themselves. Also the owner's consent to share figures in peer
+ *  benchmarks (BUG-28): a restored copy or a split-off company starts without it, so it never joins the pool unasked or twice. */
+const EXCLUDE = new Set(['app_session', 'company_backup', 'sync_key', 'sync_snapshot', 'ai_usage', 'benchmark_consent']);
 /** Inserted last: the lock date would otherwise refuse the vouchers it locks. */
 const LAST = ['company_setting'];
 

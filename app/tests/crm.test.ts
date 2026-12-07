@@ -6,7 +6,7 @@ import { signedIn } from './session.ts';
 let S: Awaited<ReturnType<typeof signedIn>>;
 const id: Record<string, string> = {};
 const ok = (r: any) => { assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 const ago = (n: number) => { const d = new Date(today() + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
 before(async () => {
   S = await signedIn('owner');

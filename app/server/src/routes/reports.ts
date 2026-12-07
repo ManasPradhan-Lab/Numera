@@ -3,7 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { stockValuation } from './stock.ts';
-import { Bad, companyOf, h, str } from './common.ts';
+import { Bad, companyOf, h, str, todayIst } from './common.ts';
 import { registerConsolidation } from './consolidation.ts';
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -43,7 +43,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     ?? (await db.query(`select to_char(starts_on,'YYYY-MM-DD') starts_on, to_char(ends_on,'YYYY-MM-DD') ends_on, label from fiscal_year where company_id = $1 order by starts_on desc limit 1`, [c])).rows[0];
   /** from/to from the query, defaulting to the current financial year up to today. */
   const period = async (c: string, q: any) => {
-    const today = new Date().toLocaleDateString('en-CA');
+    const today = todayIst();
     const to = isDate(q?.to) ? q.to : today; const fy = await fyOf(c, to);
     const from = isDate(q?.from) ? q.from : fy.starts_on;
     if (from > to) throw new Bad('The From date is after the To date');
@@ -72,12 +72,12 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     from trial_balance($1, $2, $3) t join ledger l on l.id = t.ledger_id left join account_group g on g.id = l.group_id`, [c, from, to])).rows;
 
   /** Closing stock: the value entered for the latest date on or before `to` (setting acc.closing_stock), else the stock ledgers' book balance. */
-  const closingStock = async (c: string, to: string, book: number) => {
+  const closingStock = async (c: string, to: string, book: number, held = false) => {
     const v = (await db.query(`select value from company_setting where company_id = $1 and key = 'acc.closing_stock'`, [c])).rows[0]?.value;
     // With items in use, closing stock comes from the stock ledger; a value entered for that very date (say after a physical count) still wins.
     if ((await db.query('select 1 from stock_move where company_id = $1 and date <= $2 limit 1', [c, to])).rowCount) {
       if (v && typeof v === 'object' && v[to] != null) return { value: r2(Number(v[to]) || 0), asOn: to, entered: true, source: 'entered' };
-      const sv = await stockValuation(db, c, to);
+      const sv = await stockValuation(db, c, to, null, held);
       return { value: r2(sv.reduce((a, r) => a + r.value, 0)), asOn: to, entered: false, source: 'stock' };
     }
     if (v && typeof v === 'object') {
@@ -97,7 +97,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
     const stockRows = rows.filter(r => r.schedule3 === 'ca.inventories');
     const openStock = r2(stockRows.reduce((a, r) => a + r.opening, 0));
     const bookClose = r2(stockRows.reduce((a, r) => a + r.closing, 0));
-    const cs = await closingStock(c, to, bookClose);
+    const cs = await closingStock(c, to, bookClose, held);
     const change = r2(bookClose - cs.value);   // opening stock (+ any stock ledger entries) less closing stock
     const income = r2(heads.filter(x => x.income).reduce((a, x) => a + x.amount, 0));
     const expense = r2(heads.filter(x => !x.income).reduce((a, x) => a + x.amount, 0) + change);
@@ -110,7 +110,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
 
   // ---------- Day book ----------
   app.get('/api/reports/daybook', h(async (req) => {
-    const c = companyOf(req); const { from, to } = await period(c, { from: req.query?.from ?? req.query?.to ?? new Date().toLocaleDateString('en-CA'), to: req.query?.to });
+    const c = companyOf(req); const { from, to } = await period(c, { from: req.query?.from ?? req.query?.to ?? todayIst(), to: req.query?.to });
     const type = str(req.query?.type, 20);
     const vs = (await db.query(`
       select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, vt.name type, vt.base_type, v.status, v.is_optional, v.narration, p.name party,
@@ -183,7 +183,7 @@ export function registerReports(app: FastifyInstance, db: pg.Pool) {
 
   // ---------- Balance Sheet ----------
   app.get('/api/reports/balance-sheet', h(async (req) => {
-    const c = companyOf(req); const held = req.query?.held === '1'; const cur: any = await balanceSheet(c, isDate(req.query?.to) ? req.query.to : new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), held);
+    const c = companyOf(req); const held = req.query?.held === '1'; const cur: any = await balanceSheet(c, isDate(req.query?.to) ? req.query.to : todayIst(), held);
     cur.held = held; cur.heldEntries = await heldList(c, cur.fy.starts_on, cur.asOn);
     const pfy = (await db.query(`select to_char(ends_on,'YYYY-MM-DD') e from fiscal_year where company_id = $1 and ends_on < $2::date order by ends_on desc limit 1`, [c, cur.fy.starts_on])).rows[0];
     if (pfy) { const pr: any = await balanceSheet(c, pfy.e); cur.previous = { asOn: pfy.e, ...pack(pr), liabilities: pr.liabilities, assets: pr.assets }; }

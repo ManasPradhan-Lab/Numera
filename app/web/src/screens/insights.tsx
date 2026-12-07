@@ -1,6 +1,6 @@
 // CFC1 Cash Forecast (AI-07), ANM1 Unusual Entries (AI-07) and FG01 Fraud and Mistake Guard (AI-18).
 import { useState } from 'react';
-import { useLoad, ddmmyyyy } from '../lib/ui';
+import { useLoad, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -28,7 +28,7 @@ export function Insights({ tab, go }: Ctx) {
       : t === 'ANM1' ? 'Entries that do not look like the rest of the books: amounts far above what a ledger usually sees, journals between ledgers never paired before, large round-figure journals, an expense jumping in a month, cash limits of income-tax, cash in hand below nil, and entries dated on a Sunday.'
       : 'Signs worth a second look: possible duplicate supplier bills, money paid out and received back with no sale, sales changed after GSTR-1 was filed, changes at odd hours, entries made long after their date, parties sharing a phone, PAN or bank account, and many cancellations by one person.'}</p></div>
       <div className="tools rp-bar">{t === 'CFC1' ? <select className="in" value={weeks} onChange={e => setWeeks(+e.target.value)}>{[4, 8, 13, 26].map(w => <option key={w} value={w}>Next {w} weeks</option>)}</select>
-        : <><input className="in" type="date" value={from} onChange={e => setFrom(e.target.value)} /><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} />
+        : <><DateInput className="in" value={from} onChange={e => setFrom(e.target.value)} /><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} />
           <select className="in" value={lv} onChange={e => setLv(e.target.value)}><option value="">All levels</option>{Object.entries(LV).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select></>}
         <button className="btn" onClick={exp} disabled={t === 'CFC1' ? !f : !g}>Export</button></div></div>
     <div className="cd"><div className="tabs">{Object.entries(TABS).map(([k, n]) => <button key={k} className={k === t ? 'on' : ''} onClick={() => k !== t && go(k)}>{n}</button>)}</div></div>

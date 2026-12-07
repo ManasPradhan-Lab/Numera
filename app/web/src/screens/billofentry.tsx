@@ -2,7 +2,7 @@
 // overseas supplier's bill; IGST is credit shown in GSTR-3B 4(A)(1) Import of goods.
 import { useEffect, useState } from 'react';
 import { Icon } from '../lib/icons';
-import { useLoad, send, Field, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, Field, ddmmyyyy, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -27,7 +27,7 @@ export function BillOfEntry({ toast, go }: Ctx) {
     {f && <div className="cd"><h2>New bill of entry</h2>{err && <p className="msg bad">{err}</p>}
       <div className="frm">
         <Field label="Bill of entry no."><input autoFocus inputMode="numeric" maxLength={8} value={f.be_no} onChange={e => setF({ ...f, be_no: e.target.value })} /></Field>
-        <Field label="Date"><input type="date" value={f.be_date} onChange={e => setF({ ...f, be_date: e.target.value })} /></Field>
+        <Field label="Date"><DateInput value={f.be_date} onChange={e => setF({ ...f, be_date: e.target.value })} /></Field>
         <Field label="Port code" hint="e.g. INNSA1 (Nhava Sheva)"><input maxLength={6} value={f.port_code} onChange={e => setF({ ...f, port_code: e.target.value.toUpperCase() })} /></Field>
         <Field label="Supplier's bill" wide><select value={f.purchase_id} onChange={e => setF({ ...f, purchase_id: e.target.value })}><option value="">None (duty only to the Customs Duty ledger)</option>
           {bills?.map(b => <option key={b.id} value={b.id}>{b.number} ({b.ref_no}) · {b.supplier} · {ddmmyyyy(b.date)} · ₹{f2(b.taxable)}</option>)}</select></Field>

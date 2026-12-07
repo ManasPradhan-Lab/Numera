@@ -12,6 +12,9 @@ const isDate = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v
 const SEE = ['owner', 'accountant', 'ca_reviewer', 'viewer'];
 const OUT = ['cgst_out', 'sgst_out', 'igst_out', 'cess_out'], IN = ['cgst_in', 'sgst_in', 'igst_in', 'cess_in'];
 export const RETURN_WORDS = /\b(RETURN(ED)?|RTN|BOUNCE[D]?|DISHONOU?R(ED)?|INSUFF(ICIENT)?)\b/i;
+// BUG-27: a bounce brings a charges line too, and "return" also appears in refunds and tax-return fees: count only the bounce itself.
+const NOT_A_BOUNCE = /\b(CHGS?|CHARGES?|FEES?|GST|COMM(ISSION)?|PENALTY)\b|\b(INCOME\s+TAX|TAX|GST|IT|ITR)\s+RETURNS?\b|\bRETURN\s+OF\b|\bITR\b/i;
+export const isChequeReturn = (text: string) => RETURN_WORDS.test(text) && !NOT_A_BOUNCE.test(text);
 
 /** The 12 months ending with the month of a date. */
 export function last12(to: string) {
@@ -84,7 +87,7 @@ export function registerLoanPack(app: FastifyInstance, db: pg.Pool) {
       const st = (await db.query(`select description, ref, withdrawal::float w, deposit::float d, to_char(txn_date,'YYYY-MM') m from bank_statement_line where company_id = $1 and ledger_id = $2 and txn_date between $3 and $4`, [c, b.id, from12, to])).rows;
       let bal = before; const mrows = months.map(({ month }) => {
         const x = mv.find((r: any) => r.m === month) || { cr_in: 0, dr_out: 0, n: 0 }; const open = bal; bal = r2(bal + x.cr_in - x.dr_out);
-        return { month, opening: r2(open), credits: r2(x.cr_in), debits: r2(x.dr_out), closing: bal, entries: x.n, returns: st.filter((s: any) => s.m === month && RETURN_WORDS.test(`${s.description} ${s.ref || ''}`)).length };
+        return { month, opening: r2(open), credits: r2(x.cr_in), debits: r2(x.dr_out), closing: bal, entries: x.n, returns: st.filter((s: any) => s.m === month && isChequeReturn(`${s.description} ${s.ref || ''}`)).length };
       });
       const closings = mrows.map(r => r.closing);
       bankOut.push({ id: b.id, name: b.name, account: b.bank?.acno ? '…' + String(b.bank.acno).slice(-4) : null, months: mrows,
@@ -95,9 +98,16 @@ export function registerLoanPack(app: FastifyInstance, db: pg.Pool) {
     // Receivables, payables and the largest customers.
     const ar = await get(req, `/api/reports/outstanding?side=receivable&to=${to}`); const ap = await get(req, `/api/reports/outstanding?side=payable&to=${to}`);
     const ageing = (o: any) => ({ total: o.totals.balance ?? 0, overdue: o.totals.overdue ?? 0, buckets: o.buckets.map(([k, label]: any) => ({ key: k, label, amount: o.totals[k] ?? 0 })), parties: o.parties.length });
-    const top = (await db.query(`select l.name, sum(coalesce((v.doc->'totals'->>'taxable')::numeric, 0))::float amt from voucher v join voucher_type vt on vt.id = v.voucher_type_id join ledger l on l.id = v.party_ledger_id
-      where v.company_id = $1 and v.date between $2 and $3 and v.status = 'posted' and not v.is_optional and vt.base_type = 'sales' group by l.name order by 2 desc limit 5`, [c, from12, to])).rows;
-    const allSales = r2(sales.filter((r: any) => r.t === 'sales').reduce((s: number, r: any) => s + r.amt, 0));
+    // UX-31: largest customers from the sales accounts, voucher by voucher, so sales booked by journal count too (credit notes reduce).
+    const top = (await db.query(`
+      with recursive g(id) as (select id from account_group where company_id = $1 and code = 'sales' union all select a.id from account_group a join g on a.parent_id = g.id),
+      rev as (select bl.voucher_id, sum(bl.cr - bl.dr) amt from book_line bl join ledger l on l.id = bl.ledger_id
+        where bl.company_id = $1 and bl.date between $2 and $3 and l.group_id in (select id from g) group by 1),
+      party as (select distinct on (bl.voucher_id) bl.voucher_id, l.name from book_line bl join ledger l on l.id = bl.ledger_id join account_group ag on ag.id = l.group_id
+        where bl.company_id = $1 and bl.date between $2 and $3 and ag.code = 'sd' and bl.voucher_id in (select voucher_id from rev) order by bl.voucher_id, abs(bl.dr - bl.cr) desc)
+      select p.name, sum(r.amt)::float amt from rev r join party p on p.voucher_id = r.voucher_id join voucher v on v.id = r.voucher_id
+      where v.status = 'posted' and not v.is_optional group by p.name having sum(r.amt) > 0 order by 2 desc limit 5`, [c, from12, to])).rows;
+    const allSales = tradeTotals.sales;
     const customers = top.map((t: any) => ({ name: t.name, sales: r2(t.amt), share: allSales ? r2(t.amt / allSales * 100) : null }));
 
     // Existing borrowings (the balance sheet's borrowing heads, ledger by ledger).

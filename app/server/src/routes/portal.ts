@@ -5,13 +5,13 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { randomBytes, createHash } from 'node:crypto';
-import { Bad, companyOf, mustEdit, audit, h, str, num } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, num, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { pendingBills } from './vouchers.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 import { VENDOR_OPEN } from './vendors.ts';
 export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid', ...VENDOR_OPEN];
@@ -94,9 +94,10 @@ export function registerPortal(app: FastifyInstance, db: pg.Pool) {
       from portal_link p join ledger l on l.id = p.ledger_id left join app_user u on u.id = p.created_by where p.company_id = $1 and ($2::uuid is null or p.ledger_id = $2) order by p.created_at desc limit 300`, [c, lg])).rows;
   }));
   app.post('/api/portal/links', h(async (req) => {
-    mustEdit(req, 'sales'); const c = companyOf(req); const b: any = req.body || {};
-    const l = (await db.query(`select l.id, l.name from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('sd','sc')`, [b.ledger_id, c])).rows[0];
-    if (!l) throw new Bad('Choose a customer');
+    const c = companyOf(req); const b: any = req.body || {};
+    const l = (await db.query(`select l.id, l.name, g.code grp from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('sd','sc')`, [b.ledger_id, c])).rows[0];
+    if (!l) throw new Bad('Choose a customer or supplier');
+    mustEdit(req, l.grp === 'sc' ? 'pur' : 'sales');   // BUG-23: a supplier's link is purchase work (VE01)
     const days = Math.round(Number(b.days ?? 90)); if (!(days >= 1 && days <= 366)) throw new Bad('A link can last 1 to 366 days');
     if (b.replace !== false) await db.query(`update portal_link set revoked_at = now() where company_id = $1 and ledger_id = $2 and revoked_at is null`, [c, l.id]);
     const token = randomBytes(30).toString('base64url');

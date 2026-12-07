@@ -1,7 +1,7 @@
 // The customer's own page (SAL-13), opened from a private link without signing in: what is due, pay by UPI, statement,
 // invoices, and "I have paid". Also PRT1 Customer Portal (make and withdraw links) and PRT2 Payments Reported.
 import { useState, useEffect } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -29,7 +29,7 @@ export function CustomerPortal({ token }: { token: string }) {
         <td className="num">{f2(b.amount)}</td><td className="row-act">{b.upi && <a className="btn t" href={b.upi.link}>Pay by UPI</a>}<button className="btn t" onClick={() => { setMsg(''); setThanks(''); setPay({ bill: b.bill, amount: b.amount, paid_on: new Date().toLocaleDateString('en-CA'), mode: 'upi', utr: '' }); }}>I Have Paid</button></td></tr>)
         : <tr><td colSpan={5} className="empty">Nothing due. Thank you.</td></tr>}</tbody></table></div>
       {pay && <><div className="fg"><label className="fld"><span>Amount ₹</span><input className="in num" inputMode="decimal" value={pay.amount} onChange={e => setPay({ ...pay, amount: e.target.value })} /></label>
-        <label className="fld"><span>Paid On</span><input className="in" type="date" value={pay.paid_on} onChange={e => setPay({ ...pay, paid_on: e.target.value })} /></label>
+        <label className="fld"><span>Paid On</span><DateInput className="in" value={pay.paid_on} onChange={e => setPay({ ...pay, paid_on: e.target.value })} /></label>
         <label className="fld"><span>How</span><select className="in" value={pay.mode} onChange={e => setPay({ ...pay, mode: e.target.value })}>{Object.entries(MODES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>UTR / Cheque No</span><input className="in" value={pay.utr} onChange={e => setPay({ ...pay, utr: e.target.value })} /></label></div>
         {msg && <ul className="errs"><li>{msg}</li></ul>}

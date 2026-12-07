@@ -60,8 +60,8 @@ function Home({ me, go }: { me: Me; go: (t: string) => void }) {
 }
 
 /* ---------- Approve ---------- */
-function Approve({ toast, office }: { toast: (t: string) => void; office: boolean }) {
-  const a = useLoad<any[]>('/api/approvals/mine');
+function Approve({ toast, office, entries = true }: { toast: (t: string) => void; office: boolean; entries?: boolean }) {
+  const a = useLoad<any[]>(entries ? '/api/approvals/mine' : null);
   const l = useLoad<any>('/api/me/leaves');
   const c = useLoad<any[]>('/api/claims?status=submitted');
   const act = async (url: string, body: any, done: () => void, ok: string) => {
@@ -72,11 +72,11 @@ function Approve({ toast, office }: { toast: (t: string) => void; office: boolea
   const btns = (yes: () => void, no: () => void) => <div className="m-btns"><button className="m-btn" onClick={no}>Reject</button><button className="m-btn p" onClick={yes}>Approve</button></div>;
   const claims = (c.data || []).filter(x => x.mine_to_approve || office);
   return <>
-    <Card title="Entries">
+    {entries && <Card title="Entries">
       {a.err ? <Empty>{a.err}</Empty> : !a.data ? null : !a.data.length ? <Empty>No entries waiting.</Empty> : a.data.map(q =>
         <div key={q.id} className="m-item"><Row a={`${q.type_name || q.doc_type} ${q.party ? '· ' + q.party : ''}`} b={'₹ ' + inr(q.amount, 2)} sub={`${ddmmyyyy(q.doc_date)} · by ${q.requested_by_name || ''}`} />
           {btns(() => act(`/api/approvals/${q.id}/decide`, { decision: 'approve' }, a.reload, 'Approved'), () => act(`/api/approvals/${q.id}/decide`, { decision: 'reject', ask: 1 }, a.reload, 'Rejected'))}</div>)}
-    </Card>
+    </Card>}
     <Card title="Team leave">
       {!l.data ? null : !l.data.team.length ? <Empty>No leave requests waiting.</Empty> : l.data.team.map((r: any) =>
         <div key={r.id} className="m-item"><Row a={`${r.employee} · ${r.type_name}`} b={`${r.days} d`} sub={`${ddmmyyyy(r.from_date)}${r.to_date !== r.from_date ? ' to ' + ddmmyyyy(r.to_date) : ''}${r.reason ? ' · ' + r.reason : ''}`} />
@@ -343,9 +343,13 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   const { msg, toast } = useToast();
   const role = me.role || '';
   const go = (t: string) => { location.hash = '#/m/' + t; };
+  const home = useLoad<any>('/api/me/home');
+  // BUG-29: staff who manage a team (any role, the employee role included) get Approve for their team's leave and claims.
+  const teamWaiting = (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) > 0;
+  const entries = !['employee', 'guard'].includes(role);
   const all: Tab[] = [
     { key: 'home', label: 'Home', view: () => <Home me={me} go={go} /> },
-    ...(OFFICE.includes(role) || ['purchase', 'sales'].includes(role) ? [{ key: 'approve', label: 'Approve', view: () => <Approve toast={toast} office={['owner', 'accountant'].includes(role)} /> }] : []),
+    ...(OFFICE.includes(role) || ['purchase', 'sales'].includes(role) || teamWaiting ? [{ key: 'approve', label: 'Approve', view: () => <Approve toast={toast} office={['owner', 'accountant'].includes(role)} entries={entries} /> }] : []),
     ...(['owner', 'accountant', 'sales'].includes(role) ? [{ key: 'add', label: 'Add', view: () => <Add toast={toast} role={role} /> }] : []),
     ...(role === 'sales' || role === 'owner' ? [{ key: 'leads', label: 'Leads', view: () => <Leads toast={toast} /> }] : []),
     ...(['store', 'purchase'].includes(role) ? [{ key: 'stock', label: 'Stock', view: () => <Stock /> }] : []),
@@ -356,7 +360,6 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   // Keep the bottom bar to five tabs: the owner's leads stay on the full screens.
   const tabs = role === 'owner' ? all.filter(t => t.key !== 'leads') : all;
   const cur = tabs.find(t => t.key === tab) || tabs[0];
-  const home = useLoad<any>('/api/me/home');
   const needCo = /company/i.test(home.err || '');
   useEffect(() => { document.documentElement.classList.add('m-on'); return () => document.documentElement.classList.remove('m-on'); }, []);
   return <div className="m-app">

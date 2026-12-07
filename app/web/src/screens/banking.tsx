@@ -1,6 +1,6 @@
 // BR01 Bank Reconciliation, BS01 Import Statement, CH01 Cheque Register, PD01 Post-dated Cheques, CQ01 Cheque Printing.
 import { useEffect, useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { inr, plain, csv, ExportMenu } from '../lib/report';
 import { openVoucher } from './voucher';
 import type { Ctx } from '../shell/Shell';
@@ -38,7 +38,7 @@ export function BankReco({ toast, go }: Ctx) {
   return <>
     <div className="path">Banking › Bank › <b>Bank Reconciliation</b></div>
     <div className="ph"><div><h1>Bank Reconciliation</h1><p>{r ? `${r.ledger.name} · as on ${ddmmyyyy(r.asOn)}` : 'Loading…'}</p></div>
-      <div className="tools rp-bar">{pick}<label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+      <div className="tools rp-bar">{pick}<label className="rp-d"><span>As on</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label>
         <button className="btn" onClick={() => go('BS01')}>Import Statement</button>
         {r && <ExportMenu run={() => csv(`BRS ${r.ledger.name} ${r.asOn}`, [['Balance as per books', '', r.books], ['Add: cheques issued but not presented', '', r.notPresented], ['Less: deposits not yet credited', '', r.notCredited], ['Balance as per bank', '', r.asPerBank], [], ['Date', 'Voucher', 'Particulars', 'Deposit', 'Withdrawal', 'Bank date'], ...r.lines.map((l: any) => [ddmmyyyy(l.date), l.number, l.particulars, l.dr || '', l.cr || '', l.bank_date || ''])])} />}
         <button className="btn" onClick={() => print()}>Print</button></div></div>
@@ -56,7 +56,7 @@ export function BankReco({ toast, go }: Ctx) {
             <td>{ddmmyyyy(l.date)}</td><td className="click" onClick={() => openVoucher(l.voucher_id, l.base_type, go)}>{l.particulars}{l.narration && <small>{l.narration}</small>}</td><td className="code">{l.number}</td>
             <td>{l.instrument_no ? <><span className="code">{l.instrument_no}</span><small>{l.mode?.toUpperCase()}</small></> : ''}</td>
             <td className="num">{plain(l.dr)}</td><td className="num">{plain(l.cr)}</td>
-            <td><input className="in" type="date" style={{ width: 150 }} min={l.date} value={dates[l.id] ?? l.bank_date ?? ''} onChange={e => setDates({ ...dates, [l.id]: e.target.value })} /></td></tr>)}
+            <td><DateInput className="in" style={{ width: 150 }} min={l.date} value={dates[l.id] ?? l.bank_date ?? ''} onChange={e => setDates({ ...dates, [l.id]: e.target.value })} /></td></tr>)}
           {!r.lines.length && <tr><td colSpan={7} className="empty">Everything up to this date is in the bank.</td></tr>}</tbody></table></div>
         <div className="foot"><span className="note">Enter the date each entry appears in the bank statement. Bank dates can be marked even in a locked period; they do not change the accounts.</span><span className="r"></span>
           <button className="btn p" disabled={!changed} onClick={save}>Save {changed || ''} Bank Date{changed === 1 ? '' : 's'}</button></div></div>

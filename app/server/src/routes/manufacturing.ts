@@ -1,13 +1,13 @@
 // MFG-01 Bill of materials (BOM1) and MFG-02 production orders (PRD1). Production is recorded as a stock journal made from a BOM (SJ01, purpose 'production').
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, str, h, todayIst } from './common.ts';
 import { stockValuation } from './stock.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const KIND_NAME: Record<string, string> = { input: 'Input', byproduct: 'By-product', scrap: 'Scrap' };
 
 export async function loadBom(db: Db, c: string, id: string) {

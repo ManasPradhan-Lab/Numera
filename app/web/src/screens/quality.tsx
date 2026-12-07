@@ -1,6 +1,6 @@
 // QC01 Inspections, QCP1 Inspection Plans, QCR1 Rejection Analysis (MFG-07 quality checks).
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { usePeriod, PeriodBar, csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -56,7 +56,7 @@ export function Quality({ tab, go, toast }: Ctx) {
             <td>{r.item}</td><td className="num">{q3(r.qty)} {r.uqc}</td><td className="num">{q3(r.sample)}</td><td className="row-act"><button className="btn t" onClick={() => pick(r)}>Inspect</button></td></tr>)
             : <tr><td colSpan={5} className="empty">{pend ? 'Nothing waiting. Add an inspection plan for an item to start.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
         {sel && <div className="cd"><h2>Inspect {sel.item} · {sel.source_no}</h2><div className="fg">
-          <label className="fld"><span>Date</span><input className="in" type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
+          <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
           <label className="fld"><span>Qty Inspected</span><input className="in num" inputMode="decimal" value={f.qty_inspected} onChange={e => setF({ ...f, qty_inspected: e.target.value })} /></label>
           {sel.parameters.map((p: any) => <label key={p.name} className="fld"><span>{p.name} <small>({lim(p)}{p.unit ? ' ' + p.unit : ''})</small></span>
             {p.check ? <select className="in" value={f.res[p.name] ? 'y' : 'n'} onChange={e => setF({ ...f, res: { ...f.res, [p.name]: e.target.value === 'y' } })}><option value="n">Fail</option><option value="y">Pass</option></select>
@@ -91,9 +91,9 @@ export function Quality({ tab, go, toast }: Ctx) {
       </div>
         <div className="tw"><table className="rp"><thead><tr><th>Parameter</th><th>Pass / Fail</th><th className="num">Min</th><th className="num">Max</th><th>Unit</th></tr></thead>
           <tbody>{plan.parameters.map((p: any, k: number) => { const upd = (x: any) => setPlan({ ...plan, parameters: plan.parameters.map((q: any, j: number) => j === k ? { ...q, ...x } : q) });
-            return <tr key={k}><td><input className="in" value={p.name || ''} onChange={e => upd({ name: e.target.value })} /></td><td><input type="checkbox" checked={!!p.check} onChange={e => upd({ check: e.target.checked })} /></td>
-              <td><input className="in num" disabled={p.check} value={p.min ?? ''} onChange={e => upd({ min: e.target.value })} /></td><td><input className="in num" disabled={p.check} value={p.max ?? ''} onChange={e => upd({ max: e.target.value })} /></td>
-              <td><input className="in" disabled={p.check} value={p.unit || ''} onChange={e => upd({ unit: e.target.value })} /></td></tr>; })}</tbody></table></div>
+            return <tr key={k}><td><input className="in" aria-label={`Parameter name, row ${k + 1}`} placeholder="e.g. Thickness" value={p.name || ''} onChange={e => upd({ name: e.target.value })} /></td><td><input type="checkbox" aria-label={`Pass or fail only, row ${k + 1}`} checked={!!p.check} onChange={e => upd({ check: e.target.checked })} /></td>
+              <td><input className="in num" aria-label={`Minimum, row ${k + 1}`} placeholder="Min" disabled={p.check} value={p.min ?? ''} onChange={e => upd({ min: e.target.value })} /></td><td><input className="in num" aria-label={`Maximum, row ${k + 1}`} placeholder="Max" disabled={p.check} value={p.max ?? ''} onChange={e => upd({ max: e.target.value })} /></td>
+              <td><input className="in" aria-label={`Unit, row ${k + 1}`} placeholder="mm, kg…" disabled={p.check} value={p.unit || ''} onChange={e => upd({ unit: e.target.value })} /></td></tr>; })}</tbody></table></div>
         {err && <ul className="errs"><li>{err}</li></ul>}
         <div className="foot"><button className="btn" onClick={() => setPlan({ ...plan, parameters: [...plan.parameters, {}] })}>Add Parameter</button><span className="r"></span>
           <button className="btn" onClick={() => setPlan(null)}>Back</button><button className="btn p" disabled={!plan.item_id} onClick={savePlan}>Save Plan</button></div></div></div>}

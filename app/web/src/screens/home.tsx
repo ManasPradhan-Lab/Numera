@@ -1,14 +1,14 @@
 // HOME: Dashboard (PLT-05). Sales, purchases, cash, stock and dues at a glance, for this month and the financial year to date.
 // Every figure opens the report it comes from, so the numbers here always match the books.
 import { useEffect, useState } from 'react';
-import { api, inr } from '../lib/api';
+import { api, inr, rupee } from '../lib/api';
 import { Icon } from '../lib/icons';
 import { openLedger } from './ledgerreport';
 import type { Ctx } from '../shell/Shell';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const mon = (m: string) => MON[+m.slice(5, 7) - 1];
-const rs = (n: number) => '₹' + inr(n);
+const rs = (n: number) => rupee(n);
 const trim = (n: number, d: number) => n.toFixed(d).replace(/\.0$/, '');
 /** Short Indian form for axes and tiles: 12.5 L, 1.2 Cr, 45 k. */
 const short = (n: number) => { const a = Math.abs(n), s = n < 0 ? '-' : '';

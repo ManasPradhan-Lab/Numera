@@ -1,6 +1,6 @@
 // FA01 Asset Register, FAC1 Asset Classes, DEP1 Depreciation Run, FAS1 Fixed Asset Schedule, ITB1 Income-tax Depreciation (FA-01/02).
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { inr, plain, csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -48,8 +48,8 @@ function Register({ go, toast }: Ctx) {
       {f && <div className="col view"><div className="cd"><h2>New Asset</h2><div className="fg">
         <label className="fld"><span>Asset name *</span><input className="in" value={f.name} onChange={set('name')} placeholder="Dell Latitude laptop" /></label>
         <label className="fld"><span>Class *</span><select className="in" value={f.class_id} onChange={set('class_id')}>{(classes ?? []).map(x => <option key={x.id} value={x.id}>{x.name}{x.life_years ? ` (${x.life_years} yrs)` : ''}</option>)}</select></label>
-        <label className="fld"><span>Bought on *</span><input className="in" type="date" value={f.bought_on} onChange={set('bought_on')} /></label>
-        <label className="fld"><span>Put to use (blank = same day)</span><input className="in" type="date" value={f.put_to_use} onChange={set('put_to_use')} /></label>
+        <label className="fld"><span>Bought on *</span><DateInput className="in" value={f.bought_on} onChange={set('bought_on')} /></label>
+        <label className="fld"><span>Put to use (blank = same day)</span><DateInput className="in" value={f.put_to_use} onChange={set('put_to_use')} /></label>
         <label className="fld"><span>Cost ₹ * (without GST credit taken)</span><input className="in num" inputMode="decimal" value={f.cost} onChange={set('cost')} /></label>
         <label className="fld"><span>Residual value ₹ (blank = {k?.residual_pct ?? 5}%)</span><input className="in num" inputMode="decimal" value={f.residual} onChange={set('residual')} /></label>
         <label className="fld"><span>Useful life, years (blank = {k?.life_years ?? 'class'})</span><input className="in num" inputMode="decimal" value={f.life_years} onChange={set('life_years')} /></label>
@@ -78,11 +78,11 @@ function Register({ go, toast }: Ctx) {
         {open.moves.length > 0 && <div className="tw"><table className="rp"><thead><tr><th>Moved on</th><th>From</th><th>To</th></tr></thead>
           <tbody>{open.moves.map((m: any, i: number) => <tr key={i}><td>{ddmmyyyy(m.date)}</td><td>{m.from_location}{m.from_custodian && <small>{m.from_custodian}</small>}</td><td>{m.to_location}{m.to_custodian && <small>{m.to_custodian}</small>}</td></tr>)}</tbody></table></div>}
         {open.status === 'active' && !ds && <><h3 className="cd-pad">Move</h3><div className="fg">
-          <label className="fld"><span>Date</span><input className="in" type="date" value={mv.date} onChange={e => setMv({ ...mv, date: e.target.value })} /></label>
+          <label className="fld"><span>Date</span><DateInput className="in" value={mv.date} onChange={e => setMv({ ...mv, date: e.target.value })} /></label>
           <label className="fld"><span>To location</span><input className="in" value={mv.to_location} onChange={e => setMv({ ...mv, to_location: e.target.value })} /></label>
           <label className="fld"><span>With</span><select className="in" value={mv.to_custodian} onChange={e => setMv({ ...mv, to_custodian: e.target.value })}><option value="">Nobody</option>{(emps ?? []).filter(e => e.active).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label></div></>}
         {ds && <><h3 className="cd-pad">Sell or Scrap</h3><div className="fg">
-          <label className="fld"><span>Date</span><input className="in" type="date" value={ds.date} onChange={e => setDs({ ...ds, date: e.target.value })} /></label>
+          <label className="fld"><span>Date</span><DateInput className="in" value={ds.date} onChange={e => setDs({ ...ds, date: e.target.value })} /></label>
           <label className="fld"><span>Sale value ₹ (0 = scrapped)</span><input className="in num" inputMode="decimal" value={ds.sale_value} onChange={e => setDs({ ...ds, sale_value: e.target.value })} /></label>
           {Number(ds.sale_value) > 0 && <label className="fld"><span>Money received in</span><select className="in" value={ds.ledger_id} onChange={e => setDs({ ...ds, ledger_id: e.target.value })}><option value="">Choose…</option>{[...banks, ...(leds ?? []).filter(l => l.group_code === 'sd')].map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}</div>
           <p className="note cd-pad">Depreciation up to the day before is added, the cost and depreciation leave the books, and the difference goes to Profit or Loss on Sale of Assets. Sale to a customer with GST: raise the sales invoice separately and choose the customer here.</p></>}
@@ -125,7 +125,7 @@ function Depreciation({ go, toast }: Ctx) {
   const cancel = async (id: string) => { setMsg(''); try { await send('POST', `/api/assets/depreciation/${id}/cancel`, {}); toast('Run cancelled'); reload(); } catch (e: any) { setMsg(e.message); } };
   return <>
     <div className="ph"><div><h1>Depreciation Run</h1><p>Companies Act depreciation by the day from the last run, as one journal: Depreciation debited, each class's accumulated depreciation credited. Run it monthly, quarterly or at year end.</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>Work out to</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label></div></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>Work out to</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label></div></div>
     <Tabs t="DEP1" go={go} />
     <div className="cd"><h2>{p ? <>From {ddmmyyyy(p.from)} to {ddmmyyyy(p.to)} · ₹{inr(p.total)}</> : 'This period'}</h2>
       {data?.error && <p className="note cd-pad">{data.error}</p>}
@@ -149,8 +149,8 @@ function Schedule({ go }: Ctx) {
   const exp = () => data && csv('Fixed asset schedule', [['Class', ...cols.map(c => c[1])], ...[...data.rows, data.total].map((r: any) => [r.class, ...cols.map(c => r[c[0]])])]);
   return <>
     <div className="ph"><div><h1>Fixed Asset Schedule</h1><p>Gross block, depreciation and net block by class, for the notes to the accounts (Schedule III). {data && <>{ddmmyyyy(data.from)} to {ddmmyyyy(data.to)}</>}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>From</span><input className="in" type="date" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /></label>
-        <label className="rp-d"><span>To</span><input className="in" type="date" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /></label><button className="btn" onClick={exp} disabled={!data}>Export</button><button className="btn" onClick={() => window.print()}>Print</button></div></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>From</span><DateInput className="in" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /></label>
+        <label className="rp-d"><span>To</span><DateInput className="in" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /></label><button className="btn" onClick={exp} disabled={!data}>Export</button><button className="btn" onClick={() => window.print()}>Print</button></div></div>
     <Tabs t="FAS1" go={go} />
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th rowSpan={2}>Class</th><th colSpan={4} className="c">Gross block ₹</th><th colSpan={4} className="c">Depreciation ₹</th><th colSpan={2} className="c">Net block ₹</th></tr>
       <tr>{cols.map(([k, n]) => <th key={k} className="num">{n}</th>)}</tr></thead>

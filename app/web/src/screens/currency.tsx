@@ -1,6 +1,6 @@
 // FX01 Currencies and Rates: daily rates, foreign-currency position and the exchange difference journal (AS 11).
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { inr, plain, money, csv, ExportMenu } from '../lib/report';
 import { openLedger } from './ledgerreport';
 import type { Ctx } from '../shell/Shell';
@@ -19,7 +19,7 @@ export function Currencies({ toast, go }: Ctx) {
   return <>
     <div className="path">Accounting › Currency › <b>Currencies and Rates</b></div>
     <div className="ph"><div><h1>Currencies and Rates</h1><p>Rates are rupees for one unit. A voucher takes the latest rate on or before its date; you can change it on the line.</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>Position as on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+      <div className="tools rp-bar"><label className="rp-d"><span>Position as on</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label>
         {pos && <ExportMenu run={() => csv('Foreign currency position ' + to, [['Ledger', 'Currency', 'Balance in currency', 'Rate', 'Value ₹', 'Books ₹', 'Difference ₹'], ...pos.rows.map((r: any) => [r.name, r.currency, r.fx, r.rate ?? '', r.value ?? '', r.inr, r.diff ?? ''])])} />}
         <button className="btn p" onClick={post} disabled={!pos?.rows.some((r: any) => Math.abs(r.diff || 0) >= 0.01)}>Post Exchange Difference</button></div></div>
     {err && <p className="msg bad" role="alert">{err}</p>}
@@ -33,7 +33,7 @@ export function Currencies({ toast, go }: Ctx) {
     <div className="cd"><h2>Rates</h2>
       <div className="tools rp-bar pad">
         <label className="rp-d"><span>Currency</span><select className="in" value={f.currency} onChange={e => setF({ ...f, currency: e.target.value })}>{curs?.filter(c => c.code !== 'INR').map(c => <option key={c.code} value={c.code}>{c.code} · {c.name}</option>)}</select></label>
-        <label className="rp-d"><span>Date</span><input className="in" type="date" value={f.on_date} onChange={e => setF({ ...f, on_date: e.target.value })} /></label>
+        <label className="rp-d"><span>Date</span><DateInput className="in" value={f.on_date} onChange={e => setF({ ...f, on_date: e.target.value })} /></label>
         <label className="rp-d"><span>Rate ₹</span><input className="in num" inputMode="decimal" value={f.rate} onChange={e => setF({ ...f, rate: e.target.value })} onKeyDown={e => e.key === 'Enter' && add()} /></label>
         <button className="btn" onClick={add} disabled={!f.rate}>Save Rate</button></div>
       <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Currency</th><th className="num">Rate ₹</th><th></th></tr></thead><tbody>

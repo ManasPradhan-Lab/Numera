@@ -135,7 +135,7 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
     req.user = u;
     if (u.api_scope) {   // keys cannot manage keys or users; a read key only reads
       if (!u.role) return reply.code(403).send({ error: 'The user of this key no longer has access to the company' });
-      if (/^\/api\/(integrations|users|auth|session|backups|sync|desktop|split|dsc)/.test(path)) return reply.code(403).send({ error: 'Not available with an API key' });
+      if (/^\/api\/(integrations|users|auth|session|backups|sync|desktop|split|company\/split|dsc|inventory\/access)/.test(path) || /^\/api\/companies$/.test(path) || (path === '/api/period/lock' && req.method !== 'GET')) return reply.code(403).send({ error: 'Not available with an API key' });
       if (u.api_scope === 'read' && req.method !== 'GET') return reply.code(403).send({ error: 'This API key can only read' });
     }
     if (u.company_id && u.role !== 'owner') {

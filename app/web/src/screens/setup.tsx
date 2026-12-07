@@ -1,6 +1,6 @@
 // NS01 Number Series; GS01 GSTINs and Branches. Owner only for changes.
 import { useEffect, useState } from 'react';
-import { useLoad, send, ddmmyyyy, Field } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, Field, DateInput } from '../lib/ui';
 import { gstinProblem } from '../../../shared/gstin';
 import type { Ctx } from '../shell/Shell';
 
@@ -56,7 +56,7 @@ export function Branches({ toast }: Ctx) {
       {g && <div className="frm">
         <Field label="GSTIN" hint={(!g.id && g.gstin.length === 15 && gstinProblem(g.gstin)) || undefined}><input value={g.gstin} disabled={!!g.id} maxLength={15} onChange={e => setG({ ...g, gstin: e.target.value.toUpperCase() })} /></Field>
         <Field label="Registration type"><select value={g.reg_type} onChange={e => setG({ ...g, reg_type: e.target.value })}>{[['regular', 'Regular'], ['composition', 'Composition'], ['sez_unit', 'SEZ unit'], ['casual', 'Casual taxable person'], ['isd', 'Input service distributor']].map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
-        <Field label="Effective from"><input type="date" value={g.valid_from} onChange={e => setG({ ...g, valid_from: e.target.value })} /></Field>
+        <Field label="Effective from"><DateInput value={g.valid_from} onChange={e => setG({ ...g, valid_from: e.target.value })} /></Field>
         <Field label="Returns"><select value={g.return_freq} onChange={e => setG({ ...g, return_freq: e.target.value })}><option value="monthly">Monthly</option><option value="qrmp">Quarterly (QRMP)</option></select></Field>
         <Field label="Trade name"><input value={g.trade_name || ''} onChange={e => setG({ ...g, trade_name: e.target.value })} /></Field>
         <label className="chkl fl"><input type="checkbox" checked={!!g.einvoice_on} onChange={e => setG({ ...g, einvoice_on: e.target.checked })} />e-Invoicing applies</label></div>}

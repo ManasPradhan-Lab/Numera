@@ -36,7 +36,7 @@ export function SupplierPortal({ token }: { token: string }) {
       <div className="foot"><span className="r"></span><button className="btn" onClick={() => setBill(null)}>Back</button><button className="btn p" disabled={busy} onClick={() => sendIt(`/api/portal/s/${token}/bill`, { ...bill, file: undefined }, bill.file, () => setBill(null))}>{busy ? 'Sending…' : 'Send Invoice'}</button></div></div>}
     {d.uploads.length > 0 && <div className="cd"><h2>Invoices You Sent</h2><div className="tw"><table className="rp"><thead><tr><th>Invoice</th><th>Date</th><th className="num">₹</th><th>Sent</th><th>Status</th></tr></thead><tbody>
       {d.uploads.map((u: any) => <tr key={u.id}><td><b>{u.bill_no}</b></td><td>{ddmmyyyy(u.bill_date)}</td><td className="num">{f2(u.amount)}</td><td>{ddmmyyyy(u.sent_on)}</td>
-        <td><span className={'pill ' + UP[u.status][1]}>{UP[u.status][0]}</span>{u.reason && <small>{u.reason}. Please send a corrected copy with the same number.</small>}</td></tr>)}</tbody></table></div></div>}
+        <td><span className={'pill ' + UP[u.status][1]}>{UP[u.status][0]}</span>{u.reason && <small>{u.reason}{u.status === 'rejected' ? '. Please send a corrected copy with the same number.' : ''}</small>}</td></tr>)}</tbody></table></div></div>}
     <div className="cd"><h2>Bills Not Yet Paid</h2><div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Date</th><th>Due</th><th className="num">₹</th></tr></thead><tbody>
       {d.due.length ? d.due.map((b: any) => <tr key={b.bill}><td><b>{b.bill}</b></td><td>{b.date ? ddmmyyyy(b.date) : ''}</td><td>{b.due_date ? ddmmyyyy(b.due_date) : ''}</td><td className="num">{f2(b.amount)}</td></tr>)
         : <tr><td colSpan={4} className="empty">{d.owed > 0 ? 'Bill-wise details are not kept for this account; see the balance above.' : 'Nothing pending.'}</td></tr>}
@@ -122,6 +122,9 @@ function VendorCard({ id, close, toast, changed }: { id: string; close: () => vo
 function VendorBills({ toast, go }: Ctx) {
   const [st, setSt] = useState('new'); const { data, err, reload } = useLoad<any[]>('/api/vendors/uploads' + (st ? '?status=' + st : '')); const [msg, setMsg] = useState(''); const [rej, setRej] = useState<{ id: string; reason: string } | null>(null);
   const act = async (id: string, a: string, body: any = {}, done = 'Done') => { setMsg(''); try { const r = await send('POST', `/api/vendors/uploads/${id}/${a}`, body); toast(done); reload(); return r; } catch (e: any) { setMsg(e.message); } };
+  // UX-27: a booked amount that differs from what the vendor sent is confirmed first.
+  const markBooked = async (id: string) => { setMsg(''); try { await send('POST', `/api/vendors/uploads/${id}/booked`, {}); toast('Marked as booked'); reload(); }
+    catch (e: any) { if (/anyway\?$/.test(e.message) && window.confirm(e.message)) await act(id, 'booked', { accept_difference: true }, 'Marked as booked, with the difference noted'); else setMsg(e.message); } };
   if (err) return <div className="cd empty">{err}</div>;
   return <div>
     <div className="path">Purchase › Masters › <b>Bills from Vendors</b></div>
@@ -135,7 +138,7 @@ function VendorBills({ toast, go }: Ctx) {
         <td><span className={'pill ' + UP[u.status][1]}>{u.status === 'new' ? 'To check' : u.status === 'booked' ? 'Booked ' + (u.voucher_no || '') : 'Returned'}</span>{u.reason && <small>{u.reason}</small>}{u.status === 'new' && u.booked_as && <small>Booked as {u.booked_as}: mark it booked</small>}{u.draft_id && u.status === 'new' && <small>Draft made: see Scan Purchase Bills</small>}</td>
         <td className="row-act"><a className="btn t" href={`/api/vendors/uploads/${u.id}/file`} target="_blank" rel="noreferrer">Open</a>
           {u.status === 'new' && <><button className="btn t" onClick={() => act(u.id, 'read', {}, 'Read into a draft bill: check it in Scan Purchase Bills').then(r => r && go('AIB1'))}>Read with AI</button>
-            <button className="btn t" onClick={() => act(u.id, 'booked', {}, 'Marked as booked')}>Mark Booked</button><button className="btn t" onClick={() => setRej({ id: u.id, reason: '' })}>Return</button></>}
+            <button className="btn t" onClick={() => markBooked(u.id)}>Mark Booked</button><button className="btn t" onClick={() => setRej({ id: u.id, reason: '' })}>Return</button></>}
           {u.status !== 'new' && <button className="btn t" onClick={() => act(u.id, 'reopen', {}, 'Back to check')}>Reopen</button>}</td></tr>)
         : <tr><td colSpan={8} className="empty">{data ? 'Nothing here.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
   </div>;

@@ -14,7 +14,7 @@
 //  - Labour welfare fund by state and month (setting hr.lwf).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { statutoryHooks, monthName, STAT_KIND as KIND, type SlipLine } from './payroll.ts';
 
@@ -143,7 +143,7 @@ export function registerStatutory(app: FastifyInstance, db: pg.Pool) {
     const left = Math.round((d.amount - d.paid) * 100) / 100; if (left <= 0) throw new Bad(`Nothing left to pay for ${KIND[k].name}, ${monthName(b.month)}`, 409);
     const bank = (await db.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('bank','cash','bod')`, [b.bank_ledger_id, c])).rows[0];
     if (!bank) throw new Bad('Choose the bank account the challan is paid from');
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date)) ? b.date : new Date().toISOString().slice(0, 10);
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date)) ? b.date : todayIst();
     const pay = await ledgerFor(c, KIND[k].ledger, KIND[k].label, 'cl');
     const topup = k === 'pf' && !d.paid ? st.pf.totals.admin_min_topup : 0;
     const lines: any[] = [{ ledger_id: pay, dr: left - topup }]; if (topup) lines.push({ ledger_id: await ledgerFor(c, 'er_pf', 'Employer PF and EDLI', 'ie'), dr: topup }); lines.push({ ledger_id: bank.id, cr: left });

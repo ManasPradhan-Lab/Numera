@@ -265,7 +265,7 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
       where v.company_id = $1 and ($2::date is null or v.date >= $2) and ($3::date is null or v.date <= $3)
         and ($4 = '' or vt.base_type = $4 or vt.code = $4) and ($5 = '' or v.status = $5)
         and ($6 = '' or coalesce(v.number,'') ilike '%'||$6||'%' or coalesce(v.narration,'') ilike '%'||$6||'%' or coalesce(p.name,'') ilike '%'||$6||'%')
-      order by v.date desc, v.created_at desc limit 500`,
+      order by ${q.recent ? 'v.updated_at desc' : 'v.date desc, v.created_at desc'} limit 500`,   // UX-18: recent=1 lists by entry time, so a back-dated voucher just saved shows first
       [c, isDate(q.from) ? q.from : null, isDate(q.to) ? q.to : null, str(q.type, 20), str(q.status, 12), str(q.q, 60)])).rows;
   }));
 

@@ -22,7 +22,7 @@ async function checkUrl(u: string) {
   let url: URL; try { url = new URL(u); } catch { throw new Bad('Give the full address, like https://example.com/numera-hook'); }
   if (url.protocol !== 'https:' && !(allowPrivate && url.protocol === 'http:')) throw new Bad('Webhook address must start with https://');
   if (url.username || url.password) throw new Bad('Put no user name or password in the address; use the signing secret');
-  const ips = isIP(url.hostname) ? [url.hostname] : (await lookup(url.hostname, { all: true }).catch(() => [])).map(a => a.address);
+  const host = url.hostname.replace(/^\[|\]$/g, ''); const ips = isIP(host) ? [host] : (await lookup(host, { all: true }).catch(() => [])).map(a => a.address);
   if (!ips.length) throw new Bad(`${url.hostname} could not be found`);
   if (!allowPrivate && ips.some(privateIp)) throw new Bad('Webhook address points inside a private network; it must be a public address');
   return url.toString();

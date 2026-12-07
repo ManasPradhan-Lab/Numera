@@ -2,14 +2,14 @@
 // Built on the bills of materials, production orders and production entries (stock journals made from a BOM).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, h } from './common.ts';
+import { Bad, companyOf, h, todayIst } from './common.ts';
 import { stockValuation } from './stock.ts';
 import { loadBom, explode, loadOrder } from './manufacturing.ts';
 import { pendingLines } from './orders.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100, r3 = (n: number) => Math.round(n * 1000) / 1000;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 type Db = pg.Pool | pg.PoolClient;
 
 const entries = (db: Db, c: string, from: string, to: string) => db.query(`select d.id, d.number, to_char(d.date,'YYYY-MM-DD') date, d.lines, coalesce(d.extra_cost, 0)::float extra, d.bom_id

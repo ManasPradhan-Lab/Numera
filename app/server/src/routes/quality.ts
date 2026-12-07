@@ -2,11 +2,11 @@
 // inspections with results against the plan, rejected quantity moved to the Rejected Stock godown, and rejection rates.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, h, mustEdit, audit } from './common.ts';
+import { Bad, companyOf, h, mustEdit, audit, todayIst } from './common.ts';
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 type Db = pg.Pool | pg.PoolClient;
 const LIVE = `(m.voucher_id is null or exists (select 1 from voucher v where v.id = m.voucher_id and v.status = 'posted' and not v.is_optional))`;
 

@@ -2,7 +2,7 @@
 // customer and gets a quotation from here; when that quotation becomes a sales order or invoice the lead is won.
 import { useState } from 'react';
 import { Icon } from '../lib/icons';
-import { useLoad, send, Field, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, Field, ddmmyyyy, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -54,7 +54,7 @@ export function Leads({ toast, go }: Ctx) {
           <Field label="Needs" wide><input value={ed.need || ''} onChange={e => setEd({ ...ed, need: e.target.value })} /></Field>
           <Field label="Expected value ₹"><input inputMode="decimal" value={ed.value ?? ''} onChange={e => setEd({ ...ed, value: e.target.value })} /></Field>
           <Field label="Salesman"><select value={ed.salesman_id || ''} onChange={e => setEd({ ...ed, salesman_id: e.target.value })}><option value="">None</option>{men?.filter(m => m.is_active).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
-          <Field label="Next follow-up"><input type="date" value={ed.next_follow_up || ''} onChange={e => setEd({ ...ed, next_follow_up: e.target.value })} /></Field></div>
+          <Field label="Next follow-up"><DateInput value={ed.next_follow_up || ''} onChange={e => setEd({ ...ed, next_follow_up: e.target.value })} /></Field></div>
         <div className="fbar"><button className="btn p" onClick={saveLead}>Save</button><button className="btn" onClick={() => setEd(null)}>Close</button></div></div>}
 
       {!ed && sel && L && <div className="cd"><h2>{L.firm || L.name} <span className={'pill ' + PILL[L.stage]}>{SN[L.stage]}</span></h2>{err && <p className="msg bad">{err}</p>}
@@ -77,7 +77,7 @@ export function Leads({ toast, go }: Ctx) {
           <div className="fbar"><button className="btn t" onClick={() => setQuote([...quote, { item: '', qty: '1', rate: '' }])}>+ Add Line</button><span className="r"></span><button className="btn p" onClick={makeQuote}>Save Quotation</button><button className="btn" onClick={() => setQuote(null)}>Close</button></div></div>}
         {!['won', 'lost'].includes(L.stage) && <div className="frm"><Field label="Note a call, visit or message" wide><span className="row"><select className="in" value={act.kind} onChange={e => setAct({ ...act, kind: e.target.value })} aria-label="Kind">{KINDS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
           <input className="in" placeholder="What was discussed" value={act.text} onChange={e => setAct({ ...act, text: e.target.value })} /></span></Field>
-          <Field label="Next follow-up"><input type="date" value={act.next} onChange={e => setAct({ ...act, next: e.target.value })} /></Field>
+          <Field label="Next follow-up"><DateInput value={act.next} onChange={e => setAct({ ...act, next: e.target.value })} /></Field>
           <Field label=" "><button className="btn p" disabled={!act.text.trim()} onClick={addAct}>Add</button></Field></div>}
         <ul className="ls">{L.activities.map((a: any) => <li key={a.id}><span className="code">{new Date(a.at).toLocaleDateString('en-IN')}</span><span><b>{a.kind === 'stage' ? 'Stage' : KINDS.find(k => k[0] === a.kind)?.[1]}</b> {a.text}</span><span className="r note">{a.by_name || ''}</span></li>)}
           {!L.activities.length && <li className="note">Nothing noted yet. Next follow-up: {L.next_follow_up ? ddmmyyyy(L.next_follow_up) : 'not set'}.</li>}</ul>

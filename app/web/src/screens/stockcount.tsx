@@ -1,6 +1,6 @@
 // PS01 Physical Stock: count sheet for a godown, differences posted as stock adjustments. RO01 Reorder: what to buy, turned into purchase orders.
 import { useMemo, useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -33,7 +33,7 @@ export function PhysicalStock({ toast }: Ctx) {
     <div className="ent">
       <div className="col view">
         <div className="cd"><h2>Count</h2><div className="fg">
-          <label className="fld"><span>Counted On <i>*</i></span><input className="in" type="date" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
+          <label className="fld"><span>Counted On <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
           <label className="fld"><span>Godown <i>*</i></span><select className="in" value={g} onChange={e => { setH({ ...h, godown: e.target.value }); setCounted({}); }}>{godowns?.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
           <label className="fld"><span>Find Item</span><input className="in" value={h.q} onChange={e => setH({ ...h, q: e.target.value })} placeholder="Name or code" /></label>
           <label className="fld"><span>Note</span><input className="in" maxLength={300} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} placeholder="Counted by…" /></label>
@@ -90,7 +90,7 @@ export function Expiry(_: Ctx) {
   return <div>
     <div className="path">Inventory › Stock › <b>Expiry</b></div>
     <div className="ph"><div><h1>Expiry</h1><p>{data ? <>Batches with stock that expire within {data.days} days of {ddmmyyyy(data.date)}: ₹{f2(data.value)} at cost{data.expired ? <> · <span className="pill bad">{data.expired} already expired</span></> : null}</> : 'Loading…'}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><DateInput className="in" value={date} onChange={e => setDate(e.target.value)} /></label>
         <label className="rp-d"><span>Within days</span><input className="in num" inputMode="numeric" value={days} onChange={e => setDays(e.target.value)} style={{ width: 70 }} /></label>
         {data && <button className="btn" onClick={() => csv(`expiry-${date}.csv`, [['Item', 'Batch', 'Godown', 'Expiry', 'Days left', 'Qty', 'Value'], ...data.rows.map((r: any) => [r.item, r.batch_no, r.godown, r.expiry_date, r.days_left, r.qty, r.value])])}>Excel</button>}</div></div>
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th>Batch</th><th>Godown</th><th>Expiry</th><th className="num">Days Left</th><th className="num">Qty</th><th className="num">Value ₹</th></tr></thead>
@@ -107,7 +107,7 @@ export function StockAgeing(_: Ctx) {
   return <div>
     <div className="path">Inventory › Stock › <b>Stock Ageing</b></div>
     <div className="ph"><div><h1>Stock Ageing</h1><p>{data ? <>Closing stock ₹{f2(data.value)} on {ddmmyyyy(data.date)}, aged by when it came in (latest receipts are taken to be in stock). Over 90 days: ₹{f2(data.totals[3] + data.totals[4])}</> : 'Loading…'}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><DateInput className="in" value={date} onChange={e => setDate(e.target.value)} /></label>
         {data && <button className="btn" onClick={() => csv(`stock-ageing-${date}.csv`, [['Item', 'Qty', 'Value', ...data.labels.map((l: string) => l + ' days'), 'Oldest (days)'], ...data.rows.map((r: any) => [r.name, r.qty, r.value, ...r.buckets.map((b: any) => b.value), r.oldest])])}>Excel</button>}</div></div>
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Value ₹</th>{data?.labels.map((l: string) => <th key={l} className="num">{l} days</th>)}<th className="num">Oldest</th></tr></thead>
       <tbody>{data?.rows.map((r: any) => <tr key={r.item_id}><td>{r.name}</td><td className="num">{r.qty} {r.uqc}</td><td className="num">{f2(r.value)}</td>
@@ -124,8 +124,8 @@ export function StockMovement(_: Ctx) {
   return <div>
     <div className="path">Inventory › Stock › <b>Stock Movement</b></div>
     <div className="ph"><div><h1>Stock Movement</h1><p>{data ? <>Goods out (sales, challans, consumption, returns to suppliers) over {data.days} days. Turns = quantity out ÷ average stock. Non-moving stock ₹{f2(data.value.non)}, slow ₹{f2(data.value.slow)}.</> : 'Loading…'}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>From</span><input className="in" type="date" value={from || data?.from || ''} onChange={e => setFrom(e.target.value)} /></label>
-        <label className="rp-d"><span>To</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+      <div className="tools rp-bar"><label className="rp-d"><span>From</span><DateInput className="in" value={from || data?.from || ''} onChange={e => setFrom(e.target.value)} /></label>
+        <label className="rp-d"><span>To</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label>
         {data && <button className="btn" onClick={() => csv(`stock-movement-${data.from}-${data.to}.csv`, [['Item', 'Class', 'Opening', 'Out', 'Closing', 'Value', 'Turns', 'Cover days', 'Last sale', 'Days since sale'], ...data.rows.map((r: any) => [r.name, r.class, r.opening, r.out, r.closing, r.value, r.turns ?? '', r.cover_days ?? '', r.last_sale ?? '', r.days_since_sale ?? ''])])}>Excel</button>}</div></div>
     {data && <div className="rp-cards"><div className="cd"><span>Fast</span><b>₹{f2(data.value.fast)}</b></div><div className="cd"><span>Medium</span><b>₹{f2(data.value.medium)}</b></div><div className="cd"><span>Slow</span><b>₹{f2(data.value.slow)}</b></div><div className="cd"><span>Non-moving</span><b>₹{f2(data.value.non)}</b></div></div>}
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Item</th><th>Class</th><th className="num">Opening</th><th className="num">Out</th><th className="num">Closing</th><th className="num">Value ₹</th><th className="num">Turns</th><th className="num">Cover (days)</th><th>Last Sale</th></tr></thead>

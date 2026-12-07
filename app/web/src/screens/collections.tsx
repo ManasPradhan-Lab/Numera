@@ -1,6 +1,6 @@
 // CD01 Collections: what customers owe, what is overdue, days sales outstanding, money in, promises to pay and who to follow up today.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { inr } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -19,7 +19,7 @@ export function Collections({ toast, go }: Ctx) {
   return <div>
     <div className="path">Reports › Outstanding › <b>Collections</b></div>
     <div className="ph"><div><h1>Collections</h1><p>{d ? <>Money owed by customers on {ddmmyyyy(d.to)}, who to follow up and what they promised. {d.actionsToday ? <span className="pill warn">{d.actionsToday} to follow up</span> : <span className="pill ok">Nothing to follow up today</span>}</> : 'Loading…'}</p></div>
-      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+      <div className="tools rp-bar"><label className="rp-d"><span>As on</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label>
         <button className="btn" onClick={() => go('RM01')}>Payment Reminders</button></div></div>
     {d && <div className="rp-cards">
       <div className="cd"><span>Receivable</span><b>₹{inr(d.receivable)}</b></div>
@@ -30,7 +30,7 @@ export function Collections({ toast, go }: Ctx) {
     </div>}
     <div className="cd-stack">
         {pr && <div className="cd"><h2>Promise from {pr.name}</h2><div className="fg">
-          <label className="fld"><span>Pay By <i>*</i></span><input className="in" type="date" value={f.pay_by} onChange={e => setF({ ...f, pay_by: e.target.value })} /></label>
+          <label className="fld"><span>Pay By <i>*</i></span><DateInput className="in" value={f.pay_by} onChange={e => setF({ ...f, pay_by: e.target.value })} /></label>
           <label className="fld"><span>Amount ₹ <i>*</i></span><input className="in num" inputMode="decimal" value={f.amount} onChange={e => setF({ ...f, amount: e.target.value })} /></label>
           <label className="fld"><span>Note</span><input className="in" maxLength={300} placeholder="Who promised, how" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div>
           {err && <ul className="errs"><li>{err}</li></ul>}

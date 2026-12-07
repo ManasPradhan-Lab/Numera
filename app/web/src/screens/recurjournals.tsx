@@ -1,7 +1,7 @@
 // RE01 Recurring and Deferred Entries (ACC-12): journals posted on a schedule, and prepaid expenses or income received
 // in advance spread over months.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { openVoucher } from './voucher';
 import type { Ctx } from '../shell/Shell';
 
@@ -34,14 +34,14 @@ export function RecurJournals({ toast, go }: Ctx) {
             <label className="fld"><span>Voucher</span><select className="in" value={f.type} onChange={set('type')}><option value="journal">Journal</option><option value="payment">Payment</option><option value="receipt">Receipt</option></select></label>
             <label className="fld"><span>How Often</span><select className="in" value={f.frequency} onChange={set('frequency')}>{Object.entries(FREQ).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
             <label className="fld"><span>Number of Times</span><input className="in" inputMode="numeric" value={f.total_runs} onChange={set('total_runs')} placeholder="Until stopped" /></label>
-            <label className="fld"><span>End Date</span><input className="in" type="date" value={f.end_date} onChange={set('end_date')} /></label></> : <>
+            <label className="fld"><span>End Date</span><DateInput className="in" value={f.end_date} onChange={set('end_date')} /></label></> : <>
             <label className="fld"><span>Kind</span><select className="in" value={f.side} onChange={set('side')}><option value="expense">Prepaid expense</option><option value="revenue">Income received in advance</option></select></label>
             <label className="fld"><span>Amount ₹ <i>*</i></span><input className="in num" inputMode="decimal" value={f.total} onChange={set('total')} /></label>
             <label className="fld"><span>Over Months <i>*</i></span><input className="in" inputMode="numeric" value={f.months} onChange={set('months')} /></label>
             <label className="fld"><span>{f.side === 'expense' ? 'Prepaid Ledger (asset)' : 'Advance Ledger (liability)'} <i>*</i></span><select className="in" value={f.bs_ledger_id} onChange={set('bs_ledger_id')}><option value="">Choose…</option>{opts(leds)}</select></label>
             <label className="fld"><span>{f.side === 'expense' ? 'Expense Ledger' : 'Income Ledger'} <i>*</i></span><select className="in" value={f.pl_ledger_id} onChange={set('pl_ledger_id')}><option value="">Choose…</option>{opts(leds)}</select></label></>}
           <label className="fld"><span>Day of Month</span><input className="in" inputMode="numeric" value={f.day} onChange={set('day')} /></label>
-          <label className="fld"><span>Starts <i>*</i></span><input className="in" type="date" value={f.start_date} onChange={set('start_date')} /></label>
+          <label className="fld"><span>Starts <i>*</i></span><DateInput className="in" value={f.start_date} onChange={set('start_date')} /></label>
           <label className="fld fl w"><span>Narration</span><input className="in" maxLength={300} value={f.narration} onChange={set('narration')} /></label>
         </div>
         {kind === 'recurring' && <div className="tw"><table className="lines"><thead><tr><th>Ledger</th><th className="num">Dr ₹</th><th className="num">Cr ₹</th></tr></thead>

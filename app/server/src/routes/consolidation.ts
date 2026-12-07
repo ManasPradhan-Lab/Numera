@@ -46,19 +46,28 @@ export function registerConsolidation(app: FastifyInstance, db: pg.Pool, f: Fns)
           coalesce(sum(case when g.schedule3 = 'pl.purchases' then bl.dr - bl.cr else 0 end), 0)::float purchases
         from book_line bl join voucher v on v.id = bl.voucher_id join ledger l on l.id = bl.ledger_id join account_group g on g.id = l.group_id
         where bl.company_id = $1 and bl.date between $2 and $3 and v.party_ledger_id = any($4::uuid[]) and (bl.reverse_on is null or bl.reverse_on > $3)`, [a.id, a.from, asOn, lids])).rows[0];
-      pairs.push({ from: a.id, to: b.id, ledgers: ls.map(l => l.name), balance: r2(bal), sales: r2(tr.sales), purchases: r2(tr.purchases) });
+      pairs.push({ from: a.id, to: b.id, ids: lids, ledgers: ls.map(l => l.name), balance: r2(bal), sales: r2(tr.sales), purchases: r2(tr.purchases) });
     }
     const pair = (x: string, y: string) => pairs.find(p => p.from === x && p.to === y);
     const elim: any[] = []; const adj: Record<string, Record<string, number>> = {}; // company -> head key -> amount to take off
     const take = (c: string, k: string, v: number) => { (adj[c] ??= {})[k] = r2((adj[c][k] || 0) + v); };
+    // BUG-19: a balance leaves the head its ledgers actually sit in (a loan to a group company is not a trade receivable).
+    const spread = (c: string, ids: string[], side: 'A' | 'L', amount: number) => {
+      let left = amount; const bs = each.find(e => e.id === c)!.bs;
+      for (const hd of bs.heads.filter((x: any) => x.side === side)) for (const l of hd.ledgers || []) {
+        if (left <= 0) break; if (!ids.includes(l.id) || !(l.amount > 0)) continue;
+        const t = r2(Math.min(left, l.amount)); take(c, side + ':' + hd.key, t); left = r2(left - t);
+      }
+      if (left > 0) take(c, side === 'A' ? 'A:tr' : 'L:tp', left);
+    };
     for (let i = 0; i < cos.length; i++) for (let j = i + 1; j < cos.length; j++) {
       const A = cos[i], B = cos[j], ab = pair(A.id, B.id), ba = pair(B.id, A.id);
       if (!ab && !ba) continue;
       // Balances: A's debit on B (receivable) against B's credit on A (payable), and the other way round.
       const aDr = Math.max(ab?.balance || 0, 0), bCr = Math.max(-(ba?.balance || 0), 0), bDr = Math.max(ba?.balance || 0, 0), aCr = Math.max(-(ab?.balance || 0), 0);
       const m1 = r2(Math.min(aDr, bCr)), m2 = r2(Math.min(bDr, aCr));
-      if (m1) { take(A.id, 'A:tr', m1); take(B.id, 'L:tp', m1); }
-      if (m2) { take(B.id, 'A:tr', m2); take(A.id, 'L:tp', m2); }
+      if (m1) { spread(A.id, ab!.ids, 'A', m1); spread(B.id, ba!.ids, 'L', m1); }
+      if (m2) { spread(B.id, ba!.ids, 'A', m2); spread(A.id, ab!.ids, 'L', m2); }
       // Trading: A's sales to B against B's purchases from A, and the other way round.
       const s1 = r2(Math.min(ab?.sales || 0, ba?.purchases || 0)), s2 = r2(Math.min(ba?.sales || 0, ab?.purchases || 0));
       if (s1) { take(A.id, 'P:rev', s1); take(B.id, 'P:pur', s1); }

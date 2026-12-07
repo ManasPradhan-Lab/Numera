@@ -1,6 +1,6 @@
 // EM01 Employees, AT01 Attendance and LV01 Leave (HR-01). The month's attendance totals (paid days, loss of pay, overtime) feed payroll.
 import { useState } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -81,7 +81,7 @@ function Attendance({ go, toast }: Ctx) {
         <td className="num">{r.totals.present}</td><td className="num">{r.totals.paid_leave || ''}</td><td className="num">{r.totals.lop || ''}</td><td className="num"><b>{r.totals.paid_days}</b></td><td className="num">{r.totals.ot_hours || ''}</td></tr>)
         : <tr><td colSpan={m.days.length + 6} className="empty">No employees in service this month.</td></tr>}</tbody></table></div>
       <p className="note">{Object.keys(m.holidays).length ? 'Holidays: ' + Object.entries(m.holidays).map(([d, n]) => `${ddmmyyyy(d)} ${n}`).join(', ') : 'No holidays this month.'}</p>
-      <div className="fg hr-hol"><label className="fld"><span>Holiday Date</span><input className="in" type="date" value={hol.date} onChange={e => setHol({ ...hol, date: e.target.value })} /></label>
+      <div className="fg hr-hol"><label className="fld"><span>Holiday Date</span><DateInput className="in" value={hol.date} onChange={e => setHol({ ...hol, date: e.target.value })} /></label>
         <label className="fld"><span>Holiday Name (blank removes it)</span><input className="in" value={hol.name} onChange={e => setHol({ ...hol, name: e.target.value })} /></label>
         <div className="fld"><span>&nbsp;</span><button className="btn" onClick={addHol} disabled={!hol.date}>Save Holiday</button></div></div></div>}
   </>;
@@ -108,8 +108,8 @@ function Leave({ go, toast }: Ctx) {
       <div className="col view"><div className="cd"><h2>Apply for Leave</h2><div className="fg">
         <label className="fld"><span>Employee</span><select className="in" value={f.employee_id} onChange={e => setF({ ...f, employee_id: e.target.value })}><option value="">Choose…</option>{(emps ?? []).filter(e => e.active).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
         <label className="fld"><span>Leave Type</span><select className="in" value={f.type} onChange={e => setF({ ...f, type: e.target.value })}>{(types ?? []).filter(x => x.is_active).map(x => <option key={x.code} value={x.code}>{x.name}</option>)}</select></label>
-        <label className="fld"><span>From</span><input className="in" type="date" value={f.from_date} onChange={e => setF({ ...f, from_date: e.target.value, to_date: f.to_date < e.target.value ? e.target.value : f.to_date })} /></label>
-        <label className="fld"><span>To</span><input className="in" type="date" value={f.to_date} disabled={f.half_day} onChange={e => setF({ ...f, to_date: e.target.value })} /></label>
+        <label className="fld"><span>From</span><DateInput className="in" value={f.from_date} onChange={e => setF({ ...f, from_date: e.target.value, to_date: f.to_date < e.target.value ? e.target.value : f.to_date })} /></label>
+        <label className="fld"><span>To</span><DateInput className="in" value={f.to_date} disabled={f.half_day} onChange={e => setF({ ...f, to_date: e.target.value })} /></label>
         <label className="fld"><span>Half Day</span><div className="hr-dow"><label><input type="checkbox" checked={f.half_day} onChange={e => setF({ ...f, half_day: e.target.checked, to_date: f.from_date })} />Only half a day</label></div></label>
         <label className="fld"><span>Reason</span><input className="in" value={f.reason} onChange={e => setF({ ...f, reason: e.target.value })} /></label>
       </div>{msg && <ul className="errs"><li>{msg}</li></ul>}

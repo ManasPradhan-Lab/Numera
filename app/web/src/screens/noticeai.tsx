@@ -42,7 +42,7 @@ export function NoticeAssistant({ toast }: Ctx) {
     <div className="ph"><div><h1>Notice Assistant</h1><p>Read a copy of a GST notice, see what your books and returns show for its period, and get a reply drafted for your CA to check. Nothing is filed from here.</p></div>
       <div className="tools"><label className="btn">{busy === 'read' ? 'Reading…' : 'Read a Notice Copy'}<input type="file" hidden accept="image/*,application/pdf" disabled={!!busy} onChange={e => { read(e.target.files?.[0]); e.target.value = ''; }} /></label></div></div>
     {msg && <ul className="errs"><li>{msg}</li></ul>}
-    <div className="cd-stack"><div className="split nt-split">
+    <div className="cd-stack"><div className="split nt-split na-split">
       <div className="cd"><h2>Open Notices</h2>
         {live.length ? <div className="tw"><table className="rp"><thead><tr><th>Notice</th><th>About</th><th>Where It Stands</th></tr></thead>
           <tbody>{live.map((n: any) => <tr key={n.id} className={'click' + (n.id === selId ? ' on' : '')} onClick={() => { setSelId(n.id); setPaper(null); setNotes(''); }}>

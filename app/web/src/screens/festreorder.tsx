@@ -1,6 +1,6 @@
 // FR01 Festival-aware Reorder and FCL1 Festival Calendar (AI-17).
 import { useState, useEffect } from 'react';
-import { useLoad, send, ddmmyyyy } from '../lib/ui';
+import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -68,8 +68,8 @@ export function FestReorder({ tab, go, toast }: Ctx) {
       {ed && <div className="col view"><div className="cd"><h2>{ed.id ? 'Change Event' : 'New Event'}</h2><div className="fg">
         <label className="fld"><span>Name</span><input className="in" value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} /></label>
         <label className="fld"><span>Kind</span><select className="in" value={ed.kind} onChange={e => setEd({ ...ed, kind: e.target.value })}>{Object.entries(KIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
-        <label className="fld"><span>From</span><input className="in" type="date" value={ed.starts_on} onChange={e => setEd({ ...ed, starts_on: e.target.value })} /></label>
-        <label className="fld"><span>To</span><input className="in" type="date" value={ed.ends_on} onChange={e => setEd({ ...ed, ends_on: e.target.value })} /></label>
+        <label className="fld"><span>From</span><DateInput className="in" value={ed.starts_on} onChange={e => setEd({ ...ed, starts_on: e.target.value })} /></label>
+        <label className="fld"><span>To</span><DateInput className="in" value={ed.ends_on} onChange={e => setEd({ ...ed, ends_on: e.target.value })} /></label>
         <label className="fld"><span>Buying Starts (days before)</span><input className="in num" inputMode="numeric" value={ed.lead_days} onChange={e => setEd({ ...ed, lead_days: e.target.value })} /></label>
         <label className="fld"><span>Lift (×, only if no history)</span><input className="in num" inputMode="decimal" value={ed.uplift} onChange={e => setEd({ ...ed, uplift: e.target.value })} /></label>
         <label className="chkl fl"><input type="checkbox" checked={ed.is_active} onChange={e => setEd({ ...ed, is_active: e.target.checked })} />Active</label>

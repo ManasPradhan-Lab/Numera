@@ -17,12 +17,12 @@ const tax4 = (x: any) => r2(Number(x?.iamt || 0) + Number(x?.camt || 0) + Number
 const CHECKERS = ['owner', 'accountant', 'ca_reviewer'];
 export const MAX_MONTHS = 24;
 
-/** Months from one date to another (YYYY-MM), at most MAX_MONTHS. */
+/** Months from one date to another (YYYY-MM), at most MAX_MONTHS: the latest ones (UX-30), as the recent months matter most. */
 export function monthsOf(from: string | null, to: string | null) {
   if (!isDate(from) || !isDate(to) || to! < from!) return [];
   const out: string[] = []; let [y, m] = from!.split('-').map(Number); const end = to!.slice(0, 7);
-  while (out.length < MAX_MONTHS) { const k = `${y}-${String(m).padStart(2, '0')}`; out.push(k); if (k >= end) break; m++; if (m > 12) { m = 1; y++; } }
-  return out;
+  while (out.length < 1200) { const k = `${y}-${String(m).padStart(2, '0')}`; out.push(k); if (k >= end) break; m++; if (m > 12) { m = 1; y++; } }
+  return out.slice(-MAX_MONTHS);
 }
 
 const READ_SYS = `You read notices, letters and orders from the Indian GST department (CBIC / state tax) for an accounting app.
@@ -66,10 +66,16 @@ const DRAFT_SCHEMA = {
 
 /** The figures from the books and returns for a notice: no AI, so the CA can check every number the draft uses. */
 export async function evidence(db: Db, c: string, n: any, read: any = null) {
-  const months = monthsOf(n.period_from, n.period_to);
+  // UX-30: months before the GSTIN was registered have no returns: start the figures at its registration.
+  const reg = n.gstin ? (await db.query(`select to_char(valid_from,'YYYY-MM-DD') f from gst_registration where company_id = $1 and gstin = $2`, [c, n.gstin])).rows[0]?.f : null;
+  const start = reg && isDate(n.period_from) && reg > n.period_from ? reg : n.period_from;
+  const months = monthsOf(start, n.period_to);
   const rows: any[] = []; const mismatches: any[] = []; const notes: string[] = [];
   if (!months.length) notes.push('The notice has no period: add Period From and To on NT01 to bring in the return figures.');
-  else if (n.period_to.slice(0, 7) > months[months.length - 1]) notes.push(`Only the first ${MAX_MONTHS} months are shown.`);
+  else {
+    if (start !== n.period_from) notes.push(`The notice period starts before the GSTIN was registered (${start.split('-').reverse().join('-')}): figures start from registration.`);
+    if (start.slice(0, 7) < months[0]) notes.push(`Only the latest ${MAX_MONTHS} months are shown (from ${months[0]}).`);
+  }
   for (const m of months) {
     try {
       const b = await gstr3b(db, c, { gstin: n.gstin, period: m });
@@ -99,10 +105,12 @@ export async function evidence(db: Db, c: string, n: any, read: any = null) {
   const named: any[] = [];
   for (const x of (read?.invoices || []).slice(0, 30)) {
     const no = str(x.number, 60), g = str(x.gstin, 15).toUpperCase(); if (!no && !g) continue;
+    // BUG-24: every parameter is used in the SQL, so a notice naming only a number or only a GSTIN works (an unused $n has no type in PostgreSQL).
     const found = (await db.query(`select v.id, v.number, v.ref_no, to_char(v.date,'YYYY-MM-DD') date, vt.base_type kind, l.name party, l.gstin, v.status, coalesce((v.doc->'totals'->>'total')::float, 0) total
         from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join ledger l on l.id = v.party_ledger_id
-        where v.company_id = $1 and ((${no ? `upper(v.number) = upper($2) or upper(coalesce(v.ref_no,'')) = upper($2)` : 'false'}) or (${g ? `l.gstin = $3 and ($4::date is null or v.date between $4 and $5)` : 'false'}))
-        order by v.date limit 10`, [c, no || null, g || null, n.period_from, n.period_to || n.period_from])).rows;
+        where v.company_id = $1 and (($2::text is not null and (upper(v.number) = upper($2::text) or upper(coalesce(v.ref_no,'')) = upper($2::text)))
+          or ($3::text is not null and l.gstin = $3::text and ($4::date is null or v.date between $4::date and $5::date)))
+        order by v.date limit 10`, [c, no || null, g || null, n.period_from || null, n.period_to || n.period_from || null])).rows;
     named.push({ asked: { number: no || null, gstin: g || null }, found });
   }
   const paid = (n.steps || []).filter((s: any) => s.kind === 'payment').map((s: any) => ({ on: s.on_date, ref: s.ref_no, amount: s.amount }));
@@ -162,7 +170,8 @@ export function registerNoticeAi(app: FastifyInstance, db: pg.Pool) {
     try { const c = companyOf(req);
       const p = (await db.query(`select mime, data, file_name from gst_notice_paper where company_id = $1 and id = $2`, [c, req.params.id])).rows[0];
       if (!p) return reply.code(404).send({ error: 'Not found' });
-      return reply.header('content-type', p.mime).header('content-disposition', `inline; filename="${String(p.file_name || 'notice').replace(/[^\w.\- ]/g, '')}"`).send(p.data);
+      return reply.header('content-type', p.mime).header('content-disposition', `inline; filename="${String(p.file_name || 'notice').replace(/[^\w.\- ]/g, '')}"`)
+        .header('x-content-type-options', 'nosniff').header('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox").send(p.data);
     } catch (e: any) { return reply.code(e.code || 400).send({ error: e.message }); }
   });
 

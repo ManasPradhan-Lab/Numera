@@ -3,12 +3,12 @@
 // is costed at each person's hourly cost (Staff Rates); it is not an entry in the books, but counts in the project's profit.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { costByCentre } from './jobcosting.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayIst();
 const nn = (v: unknown) => v === '' || v == null ? null : r2(Number(v));
 // a billed line whose invoice was cancelled is unbilled again
 const UNBILLED = (col: string) => `(${col} is null or exists (select 1 from voucher bv where bv.id = ${col} and bv.status = 'cancelled'))`;
@@ -40,8 +40,10 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
   };
 
   // ---------- people and their hourly cost ----------
-  app.get('/api/people', h(async (req) => (await db.query(`select u.id, u.name, ro.code role, sr.cost_rate::float cost_rate from user_company uc join app_user u on u.id = uc.user_id join role ro on ro.id = uc.role_id
-    left join staff_rate sr on sr.user_id = u.id and sr.company_id = uc.company_id where uc.company_id = $1 order by u.name`, [companyOf(req)])).rows));
+  // BUG-30: the cost of an hour is pay data: only the owner, accountant and CA reviewer see it (others get the names for timesheets).
+  app.get('/api/people', h(async (req) => { const pay = ['owner', 'accountant', 'ca_reviewer'].includes(req.user?.role);
+    return (await db.query(`select u.id, u.name, ro.code role, case when $2 then sr.cost_rate::float end cost_rate from user_company uc join app_user u on u.id = uc.user_id join role ro on ro.id = uc.role_id
+    left join staff_rate sr on sr.user_id = u.id and sr.company_id = uc.company_id where uc.company_id = $1 order by u.name`, [companyOf(req), pay])).rows; }));
   app.put('/api/people/:id/rate', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const rate = r2(Number(req.body?.cost_rate)); if (!(rate >= 0)) throw new Bad('Give the cost of an hour');
     if (!(await db.query('select 1 from user_company where user_id = $1 and company_id = $2', [req.params.id, c])).rowCount) throw new Bad('No such person', 404);
@@ -101,7 +103,10 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
       r = (await db.query(`insert into project (company_id, name, customer_ledger_id, billing, item_id, hourly_rate, retainer_amount, budget_hours, starts_on, ends_on, status, notes, cost_centre_id)
         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`, [c, ...vals, cc])).rows[0];
     }
-    await audit(db, req, 'project', r.id, b.id ? 'update' : 'insert', null, { name, billing }); return proj(c, r.id);
+    await audit(db, req, 'project', r.id, b.id ? 'update' : 'insert', null, { name, billing });
+    // UX-20: a retainer and a recurring invoice schedule for the same customer would bill twice.
+    const dup = billing === 'retainer' && cust ? (await db.query(`select name from recurring_invoice where company_id = $1 and party_ledger_id = $2 and status = 'active' limit 1`, [c, cust])).rows[0] : null;
+    return { ...(await proj(c, r.id)), warning: dup ? `This customer also has the recurring invoice schedule "${dup.name}": check you are not billing twice` : null };
   }));
 
   // ---------- tasks ----------
