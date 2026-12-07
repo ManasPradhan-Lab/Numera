@@ -177,6 +177,16 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     await audit(db, req, 'asset', a.id, 'update', { location: a.location }, { location: to }); return { ok: true };
   }));
   // Sale or scrapping: depreciation up to the day before, then the asset leaves the books with profit or loss.
+  // Remove an asset entered by mistake: only while it was never depreciated, moved or sold; its purchase entry can be cancelled after.
+  app.delete('/api/assets/:id', h(async (req: any) => {
+    mustEdit(req); const c = companyOf(req); const why = str(req.body?.reason ?? req.query?.reason, 200); if (!why) throw new Bad('Give the reason');
+    const [a] = await loadAssets(db, c, 'and a.id = $2', [req.params.id]); if (!a) throw new Bad('No such asset', 404);
+    if (a.status !== 'active') throw new Bad('A sold or scrapped asset stays on the register', 409);
+    if ((await db.query(`select 1 from capex_capitalisation k where k.voucher_id = $1`, [a.voucher_id ?? null]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('This asset came from a capex project: undo the capitalisation in Capex Projects', 409);
+    const dep = (await db.query(`select 1 from depreciation_run r, jsonb_array_elements(r.lines) l where r.company_id = $1 and r.status = 'posted' and l->>'asset_id' = $2 limit 1`, [c, a.id])).rowCount;
+    if (dep) throw new Bad('Depreciation has been run on this asset: cancel those runs first', 409);
+    if ((await db.query(`select 1 from asset_move where asset_id = $1 limit 1`, [a.id])).rowCount) throw new Bad('The asset has been moved: it stays on the register', 409);
+    await db.query(`delete from asset where id = $1`, [a.id]); await audit(db, req, 'asset', a.id, 'delete', { code: a.code, name: a.name, cost: a.cost }, { reason: why }); return { ok: true }; }));
   app.post('/api/assets/:id/dispose', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const b: any = req.body || {};
     const [a] = await loadAssets(db, c, 'and a.id = $2', [req.params.id]); if (!a) throw new Bad('No such asset', 404);

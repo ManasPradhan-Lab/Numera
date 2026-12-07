@@ -177,6 +177,8 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
     if (!d) throw new Bad('No such document', 404);
     if (d.status === 'cancelled') throw new Bad('Already cancelled', 409);
     const reason = String(req.body?.reason || '').trim().slice(0, 300); if (!reason) throw new Bad('Give a reason for cancelling');
+    const fe = (await db.query(`select number from floor_entry where stock_doc_id = $1 and status = 'posted' limit 1`, [d.id]).catch(() => ({ rows: [] }))).rows[0];
+    if (fe) throw new Bad(`${d.number} was booked by floor entry ${fe.number}: cancel the floor entry in Floor Entry instead`, 409);
     const cl = await db.connect();
     try {
       await cl.query('begin');
