@@ -117,7 +117,10 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const sn = current.code !== 'HOME' || route.screen === 'home' ? current.code : Object.values(CODES).find(c => c.screen === route.screen)?.code || route.screen.toUpperCase();
   const [snTab, setSnTab] = useState('');
   useEffect(() => { const m = document.querySelector('.wrap > main'); if (!m) return;
-    const f = () => setSnTab([...m.querySelectorAll('.tabs button.on[data-sn]')].map(b => b.getAttribute('data-sn')).join(' '));
+    // A box drawn more than once (in a loop, or a helper used twice) gets .1, .2 ... after its number so each one can be quoted.
+    const f = () => { setSnTab([...m.querySelectorAll('.tabs button.on[data-sn]')].map(b => b.getAttribute('data-sn')).join(' '));
+      const by: Record<string, Element[]> = {}; m.querySelectorAll('h2[data-sn]').forEach(h => (by[h.getAttribute('data-sn')!] ||= []).push(h));
+      for (const hs of Object.values(by)) hs.forEach((h, i) => { const k = hs.length > 1 ? '.' + (i + 1) : ''; if ((h.getAttribute('data-snk') || '') !== k) k ? h.setAttribute('data-snk', k) : h.removeAttribute('data-snk'); }); };
     f(); const o = new MutationObserver(f); o.observe(m, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); return () => o.disconnect(); }, [route]);
 
   return <>

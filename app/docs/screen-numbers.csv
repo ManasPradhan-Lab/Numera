@@ -185,7 +185,7 @@ ITC1-1,Box,Accounting,GST Returns,ITC1,Credit by Type,only sometimes,itc.tsx:23
 G901,Screen,Accounting,GST Returns,G901,GSTR-9 Annual,menu or Ctrl K,
 G901-1,Box,Accounting,GST Returns,G901,‹title›,always,gstr9.tsx:9
 G901-2,Box,Accounting,GST Returns,G901,Table 9: Tax Paid,only sometimes,gstr9.tsx:40
-G901-3,Box,Accounting,GST Returns,G901,‹t› (one box for each),only sometimes,gstr9.tsx:43
+G901-3,Box,Accounting,GST Returns,G901,"‹t› (one box for each: .1, .2 ...)",only sometimes,gstr9.tsx:43
 IT04,Screen,Accounting,GST Returns,IT04,ITC-04 Job Work,menu or Ctrl K,
 IT04-1,Form or pop-up,Accounting,GST Returns,IT04,Delivery Challan to Job Worker / Goods Received for Job Work,when opened,jobwork.tsx:66
 IT04-2,Form or pop-up,Accounting,GST Returns,IT04,Receive from Job Worker / Return to Principal· ‹number›,when opened,jobwork.tsx:82
@@ -205,7 +205,7 @@ GQ01-T3,Tab,Accounting,GST Returns,GQ01,Review (…),,gstchecks.tsx:24
 GQ01-T4,Tab,Accounting,GST Returns,GQ01,Masters,,gstchecks.tsx:24
 GQ01-T5,Tab,Accounting,GST Returns,GQ01,Entries,,gstchecks.tsx:24
 GQ01-T6,Tab,Accounting,GST Returns,GQ01,Notices,,gstchecks.tsx:24
-GQ01-1,Box,Accounting,GST Returns,GQ01,‹title› (one box for each),only sometimes,gstchecks.tsx:29
+GQ01-1,Box,Accounting,GST Returns,GQ01,"‹title› (one box for each: .1, .2 ...)",only sometimes,gstchecks.tsx:29
 PF01,Screen,Accounting,GST Returns,PF01,Pre-filing Audit,menu or Ctrl K,
 PF01-T1,Tab,Accounting,GST Returns,PF01,GSTR-1,,prefiling.tsx:28
 PF01-T2,Tab,Accounting,GST Returns,PF01,GSTR-3B,,prefiling.tsx:28
@@ -355,7 +355,7 @@ SM01-T3,Tab,Sales,Masters,SM01,Day Plan,,salesmen.tsx:39
 SM01-T4,Tab,Sales,Masters,SM01,Commission,,salesmen.tsx:39
 SM01-1,Form or pop-up,Sales,Masters,SM01,‹name› / New salesman,when opened,salesmen.tsx:46
 SM01-2,Form or pop-up,Sales,Masters,SM01,‹name› / New beat,when opened,salesmen.tsx:60
-SM01-3,Box,Sales,Masters,SM01,‹name› (one box for each),only sometimes,salesmen.tsx:69
+SM01-3,Box,Sales,Masters,SM01,"‹name› (one box for each: .1, .2 ...)",only sometimes,salesmen.tsx:69
 PL02,Screen,Sales,Masters,PL02,Price Lists,menu or Ctrl K,
 PL02-1,Box,Sales,Masters,PL02,No price list yet,always,prices.tsx:53
 PL02-2,Box,Sales,Masters,PL02,Lists,always,prices.tsx:69
@@ -526,7 +526,7 @@ PS01-2,Box,Inventory,Stock,PS01,Items in ‹gname›,always,stockcount.tsx:41
 PS01-3,Box,Inventory,Stock,PS01,Counts,always,stockcount.tsx:54
 PS01-4,Form or pop-up,Inventory,Stock,PS01,Cancel ‹number›,when opened,stockcount.tsx:58
 RO01,Screen,Inventory,Stock,RO01,Reorder,menu or Ctrl K,
-RO01-1,Form or pop-up,Inventory,Stock,RO01,… (one box for each),when opened,stockcount.tsx:78
+RO01-1,Form or pop-up,Inventory,Stock,RO01,"… (one box for each: .1, .2 ...)",when opened,stockcount.tsx:78
 FR01,Screen,Inventory,Stock,FR01,Festival Reorder,menu or Ctrl K,
 FR01-1,Box,Inventory,Stock,FR01,‹name›,only sometimes,festreorder.tsx:54
 FCL1,Screen,Inventory,Stock,FCL1,Festival Calendar,menu or Ctrl K,
@@ -535,7 +535,7 @@ EX02,Screen,Inventory,Stock,EX02,Expiry,menu or Ctrl K,
 SA02,Screen,Inventory,Stock,SA02,Stock Ageing,menu or Ctrl K,
 MV01,Screen,Inventory,Stock,MV01,Stock Movement,menu or Ctrl K,
 SN01,Screen,Inventory,Stock,SN01,Serial Numbers,menu or Ctrl K,
-SN01-1,Box,Inventory,Stock,SN01,· ‹item› (one box for each),always,serials.tsx:22
+SN01-1,Box,Inventory,Stock,SN01,"· ‹item› (one box for each: .1, .2 ...)",always,serials.tsx:22
 BL01,Screen,Inventory,Stock,BL01,Barcode Labels,menu or Ctrl K,
 VR01,Screen,Inventory,Gate,VR01,Visitor Register,menu or Ctrl K,
 VR01-1,Box,Inventory,Gate,VR01,Check In / New Gate Entry,always,visitors.tsx:31
@@ -579,7 +579,7 @@ QCP1,Screen,Production,Quality,QCP1,Inspection Plans,menu or Ctrl K,
 QCP1-1,Form or pop-up,Production,Quality,QCP1,Plans,when opened,quality.tsx:80
 QCP1-2,Form or pop-up,Production,Quality,QCP1,Inspection Plan,when opened,quality.tsx:86
 QCR1,Screen,Production,Quality,QCR1,Rejection Analysis,menu or Ctrl K,
-QCR1-1,Box,Production,Quality,QCR1,By Supplier / By Item (one box for each),only sometimes,quality.tsx:105
+QCR1-1,Box,Production,Quality,QCR1,"By Supplier / By Item (one box for each: .1, .2 ...)",only sometimes,quality.tsx:105
 MCH1,Screen,Production,Maintenance,MCH1,Machines,menu or Ctrl K,
 MCH1-1,Form or pop-up,Production,Maintenance,MCH1,‹name› / New Machine,when opened,maintenance.tsx:52
 MCH1-2,Form or pop-up,Production,Maintenance,MCH1,‹code› ‹name›,when opened,maintenance.tsx:66
@@ -606,7 +606,7 @@ RC01-1,Form or pop-up,HRMS,Hiring,RC01,‹title› / New Opening,when opened,hrm
 RC02,Screen,HRMS,Hiring,RC02,Candidates,menu or Ctrl K,
 RC02-1,Form or pop-up,HRMS,Hiring,RC02,‹name› / Add Candidate,when opened,hrms.tsx:200
 OB01,Screen,HRMS,Hiring,OB01,Onboarding,menu or Ctrl K,
-OB01-1,Form or pop-up,HRMS,Hiring,OB01,‹name› (one box for each),when opened,hrms.tsx:228
+OB01-1,Form or pop-up,HRMS,Hiring,OB01,"‹name› (one box for each: .1, .2 ...)",when opened,hrms.tsx:228
 AT01,Screen,HRMS,Time and Leave,AT01,Attendance,menu or Ctrl K,
 LV01,Screen,HRMS,Time and Leave,LV01,Leave,menu or Ctrl K,
 LV01-1,Box,HRMS,Time and Leave,LV01,Apply for Leave,always,hr.tsx:108
@@ -651,7 +651,7 @@ ASK1-2,Box,Reports,Ask,ASK1,Drafts,always,ai.tsx:44
 ASK1-3,Box,Reports,Ask,ASK1,Bill … from … / Invoice draft / Page: …,always,ai.tsx:74
 ASK1-4,Box,Reports,Ask,ASK1,Read a bill,always,ai.tsx:119
 ASK1-5,Box,Reports,Ask,ASK1,Trusted suppliers,always,ai.tsx:121
-ASK1-6,Box,Reports,Ask,ASK1,‹question› (one box for each),always,ai.tsx:174
+ASK1-6,Box,Reports,Ask,ASK1,"‹question› (one box for each: .1, .2 ...)",always,ai.tsx:174
 ASK1-7,Box,Reports,Ask,ASK1,Asked before,only sometimes,ai.tsx:175
 DB01,Screen,Reports,Books,DB01,Day Book,menu or Ctrl K,
 LR01,Screen,Reports,Books,LR01,Ledger,menu or Ctrl K,
@@ -688,8 +688,8 @@ LRP1-4,Form or pop-up,Reports,Financial,LRP1,Balance Sheet as on …,when opened
 LRP1-5,Form or pop-up,Reports,Financial,LRP1,"Profit and Loss, … to …",when opened,loanpack.tsx:55
 LRP1-6,Form or pop-up,Reports,Financial,LRP1,Key Ratios,when opened,loanpack.tsx:61
 LRP1-7,Form or pop-up,Reports,Financial,LRP1,"Sales, Purchases and GST, Last 12 Months",when opened,loanpack.tsx:64
-LRP1-8,Form or pop-up,Reports,Financial,LRP1,‹name› (a/c …) (one box for each),when opened,loanpack.tsx:70
-LRP1-9,Form or pop-up,Reports,Financial,LRP1,‹t› as on … (one box for each),when opened,loanpack.tsx:77
+LRP1-8,Form or pop-up,Reports,Financial,LRP1,"‹name› (a/c …) (one box for each: .1, .2 ...)",when opened,loanpack.tsx:70
+LRP1-9,Form or pop-up,Reports,Financial,LRP1,"‹t› as on … (one box for each: .1, .2 ...)",when opened,loanpack.tsx:77
 LRP1-10,Form or pop-up,Reports,Financial,LRP1,"Largest Customers, 12 Months",when opened,loanpack.tsx:82
 LRP1-11,Form or pop-up,Reports,Financial,LRP1,Existing Borrowings,when opened,loanpack.tsx:84
 RB01,Screen,Reports,Custom,RB01,Report Builder,menu or Ctrl K,
@@ -710,7 +710,7 @@ IN01-T2,Tab,Reports,Outstanding,IN01,To MSME Suppliers,,interest.tsx:21
 LP01,Screen,Reports,Outstanding,LP01,Late-payer Insights,menu or Ctrl K,
 LP01-1,Box,Reports,Outstanding,LP01,‹name›,only sometimes,payinsights.tsx:39
 CCH1,Screen,Reports,Outstanding,CCH1,Collection Coach,menu or Ctrl K,
-CCH1-1,Form or pop-up,Reports,Outstanding,CCH1,‹name› (one box for each),when opened,payinsights.tsx:49
+CCH1-1,Form or pop-up,Reports,Outstanding,CCH1,"‹name› (one box for each: .1, .2 ...)",when opened,payinsights.tsx:49
 CP01,Screen,Settings,Setup,CP01,Company Profile,menu or Ctrl K,
 CP01-1,Form or pop-up,Settings,Setup,CP01,‹name›,when opened,setup.tsx:89
 NC01,Screen,Settings,Setup,NC01,New Company,menu or Ctrl K,

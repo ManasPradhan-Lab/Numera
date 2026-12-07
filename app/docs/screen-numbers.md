@@ -5,6 +5,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 - **Screen**: its code, e.g. `EM01`. Shown at the left of the status bar at the bottom of every screen.
 - **Tab** inside a screen: `EM01-T2`. The status bar shows the open tab's number instead of the screen's.
 - **Box** (a panel, side form, pop-up or detail view): `EM01-3`. Shown in grey just before the box title.
+- A box drawn more than once on a screen (one per table, bank or month) gets .1, .2 ... after its number, in the order shown: `G901-1.3`.
 - A box used by several screens takes the code of the screen you are on (the Voucher form reads `PV01-2` on Payment Voucher, `JV01-2` on Journal).
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
@@ -207,7 +208,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `G901` | Screen | **GSTR-9 Annual** (GST Returns) | menu or Ctrl K |  |
 | `G901-1` | Box | ‹title› | always | gstr9.tsx:9 |
 | `G901-2` | Box | Table 9: Tax Paid | only sometimes | gstr9.tsx:40 |
-| `G901-3` | Box | ‹t› (one box for each) | only sometimes | gstr9.tsx:43 |
+| `G901-3` | Box | ‹t› (one box for each: .1, .2 ...) | only sometimes | gstr9.tsx:43 |
 | `IT04` | Screen | **ITC-04 Job Work** (GST Returns) | menu or Ctrl K |  |
 | `IT04-1` | Form or pop-up | Delivery Challan to Job Worker / Goods Received for Job Work | when opened | jobwork.tsx:66 |
 | `IT04-2` | Form or pop-up | Receive from Job Worker / Return to Principal· ‹number› | when opened | jobwork.tsx:82 |
@@ -227,7 +228,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `GQ01-T4` | Tab | Masters |  | gstchecks.tsx:24 |
 | `GQ01-T5` | Tab | Entries |  | gstchecks.tsx:24 |
 | `GQ01-T6` | Tab | Notices |  | gstchecks.tsx:24 |
-| `GQ01-1` | Box | ‹title› (one box for each) | only sometimes | gstchecks.tsx:29 |
+| `GQ01-1` | Box | ‹title› (one box for each: .1, .2 ...) | only sometimes | gstchecks.tsx:29 |
 | `PF01` | Screen | **Pre-filing Audit** (GST Returns) | menu or Ctrl K |  |
 | `PF01-T1` | Tab | GSTR-1 |  | prefiling.tsx:28 |
 | `PF01-T2` | Tab | GSTR-3B |  | prefiling.tsx:28 |
@@ -387,7 +388,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SM01-T4` | Tab | Commission |  | salesmen.tsx:39 |
 | `SM01-1` | Form or pop-up | ‹name› / New salesman | when opened | salesmen.tsx:46 |
 | `SM01-2` | Form or pop-up | ‹name› / New beat | when opened | salesmen.tsx:60 |
-| `SM01-3` | Box | ‹name› (one box for each) | only sometimes | salesmen.tsx:69 |
+| `SM01-3` | Box | ‹name› (one box for each: .1, .2 ...) | only sometimes | salesmen.tsx:69 |
 | `PL02` | Screen | **Price Lists** (Masters) | menu or Ctrl K |  |
 | `PL02-1` | Box | No price list yet | always | prices.tsx:53 |
 | `PL02-2` | Box | Lists | always | prices.tsx:69 |
@@ -568,7 +569,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PS01-3` | Box | Counts | always | stockcount.tsx:54 |
 | `PS01-4` | Form or pop-up | Cancel ‹number› | when opened | stockcount.tsx:58 |
 | `RO01` | Screen | **Reorder** (Stock) | menu or Ctrl K |  |
-| `RO01-1` | Form or pop-up | … (one box for each) | when opened | stockcount.tsx:78 |
+| `RO01-1` | Form or pop-up | … (one box for each: .1, .2 ...) | when opened | stockcount.tsx:78 |
 | `FR01` | Screen | **Festival Reorder** (Stock) | menu or Ctrl K |  |
 | `FR01-1` | Box | ‹name› | only sometimes | festreorder.tsx:54 |
 | `FCL1` | Screen | **Festival Calendar** (Stock) | menu or Ctrl K |  |
@@ -577,7 +578,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SA02` | Screen | **Stock Ageing** (Stock) | menu or Ctrl K |  |
 | `MV01` | Screen | **Stock Movement** (Stock) | menu or Ctrl K |  |
 | `SN01` | Screen | **Serial Numbers** (Stock) | menu or Ctrl K |  |
-| `SN01-1` | Box | · ‹item› (one box for each) | always | serials.tsx:22 |
+| `SN01-1` | Box | · ‹item› (one box for each: .1, .2 ...) | always | serials.tsx:22 |
 | `BL01` | Screen | **Barcode Labels** (Stock) | menu or Ctrl K |  |
 | `VR01` | Screen | **Visitor Register** (Gate) | menu or Ctrl K |  |
 | `VR01-1` | Box | Check In / New Gate Entry | always | visitors.tsx:31 |
@@ -626,7 +627,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `QCP1-1` | Form or pop-up | Plans | when opened | quality.tsx:80 |
 | `QCP1-2` | Form or pop-up | Inspection Plan | when opened | quality.tsx:86 |
 | `QCR1` | Screen | **Rejection Analysis** (Quality) | menu or Ctrl K |  |
-| `QCR1-1` | Box | By Supplier / By Item (one box for each) | only sometimes | quality.tsx:105 |
+| `QCR1-1` | Box | By Supplier / By Item (one box for each: .1, .2 ...) | only sometimes | quality.tsx:105 |
 | `MCH1` | Screen | **Machines** (Maintenance) | menu or Ctrl K |  |
 | `MCH1-1` | Form or pop-up | ‹name› / New Machine | when opened | maintenance.tsx:52 |
 | `MCH1-2` | Form or pop-up | ‹code› ‹name› | when opened | maintenance.tsx:66 |
@@ -658,7 +659,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RC02` | Screen | **Candidates** (Hiring) | menu or Ctrl K |  |
 | `RC02-1` | Form or pop-up | ‹name› / Add Candidate | when opened | hrms.tsx:200 |
 | `OB01` | Screen | **Onboarding** (Hiring) | menu or Ctrl K |  |
-| `OB01-1` | Form or pop-up | ‹name› (one box for each) | when opened | hrms.tsx:228 |
+| `OB01-1` | Form or pop-up | ‹name› (one box for each: .1, .2 ...) | when opened | hrms.tsx:228 |
 | `AT01` | Screen | **Attendance** (Time and Leave) | menu or Ctrl K |  |
 | `LV01` | Screen | **Leave** (Time and Leave) | menu or Ctrl K |  |
 | `LV01-1` | Box | Apply for Leave | always | hr.tsx:108 |
@@ -708,7 +709,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `ASK1-3` | Box | Bill … from … / Invoice draft / Page: … | always | ai.tsx:74 |
 | `ASK1-4` | Box | Read a bill | always | ai.tsx:119 |
 | `ASK1-5` | Box | Trusted suppliers | always | ai.tsx:121 |
-| `ASK1-6` | Box | ‹question› (one box for each) | always | ai.tsx:174 |
+| `ASK1-6` | Box | ‹question› (one box for each: .1, .2 ...) | always | ai.tsx:174 |
 | `ASK1-7` | Box | Asked before | only sometimes | ai.tsx:175 |
 | `DB01` | Screen | **Day Book** (Books) | menu or Ctrl K |  |
 | `LR01` | Screen | **Ledger** (Books) | menu or Ctrl K |  |
@@ -745,8 +746,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `LRP1-5` | Form or pop-up | Profit and Loss, … to … | when opened | loanpack.tsx:55 |
 | `LRP1-6` | Form or pop-up | Key Ratios | when opened | loanpack.tsx:61 |
 | `LRP1-7` | Form or pop-up | Sales, Purchases and GST, Last 12 Months | when opened | loanpack.tsx:64 |
-| `LRP1-8` | Form or pop-up | ‹name› (a/c …) (one box for each) | when opened | loanpack.tsx:70 |
-| `LRP1-9` | Form or pop-up | ‹t› as on … (one box for each) | when opened | loanpack.tsx:77 |
+| `LRP1-8` | Form or pop-up | ‹name› (a/c …) (one box for each: .1, .2 ...) | when opened | loanpack.tsx:70 |
+| `LRP1-9` | Form or pop-up | ‹t› as on … (one box for each: .1, .2 ...) | when opened | loanpack.tsx:77 |
 | `LRP1-10` | Form or pop-up | Largest Customers, 12 Months | when opened | loanpack.tsx:82 |
 | `LRP1-11` | Form or pop-up | Existing Borrowings | when opened | loanpack.tsx:84 |
 | `RB01` | Screen | **Report Builder** (Custom) | menu or Ctrl K |  |
@@ -767,7 +768,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `LP01` | Screen | **Late-payer Insights** (Outstanding) | menu or Ctrl K |  |
 | `LP01-1` | Box | ‹name› | only sometimes | payinsights.tsx:39 |
 | `CCH1` | Screen | **Collection Coach** (Outstanding) | menu or Ctrl K |  |
-| `CCH1-1` | Form or pop-up | ‹name› (one box for each) | when opened | payinsights.tsx:49 |
+| `CCH1-1` | Form or pop-up | ‹name› (one box for each: .1, .2 ...) | when opened | payinsights.tsx:49 |
 
 ## Settings
 

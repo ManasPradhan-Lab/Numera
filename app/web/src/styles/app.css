@@ -183,7 +183,7 @@ tr.click:focus{outline:2px solid var(--brand);outline-offset:-2px;background:var
 /* Screen numbers (docs/screen-numbers.md): screen code at the left of the status bar; each box's number before its title. Tokens only. */
 footer .sn{font:600 var(--fs-xs) var(--font-mono);color:var(--ink);background:var(--soft);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:1px 6px;letter-spacing:.02em}
 h2[data-sn]::before,[data-snf]::before{font:500 var(--fs-xs) var(--font-mono);color:var(--muted);background:var(--soft);border-radius:var(--r-sm);padding:1px 5px;margin-inline-end:6px;white-space:nowrap;flex:none}
-h2[data-sn]::before{content:var(--sn) "-" attr(data-sn)}
+h2[data-sn]::before{content:var(--sn) "-" attr(data-sn) attr(data-snk)}
 [data-snf]::before{content:attr(data-snf)}
 .res[data-snf]::before{display:block;width:max-content;margin:2px 4px 4px auto}
 @media print{h2[data-sn]::before,[data-snf]::before{display:none}}

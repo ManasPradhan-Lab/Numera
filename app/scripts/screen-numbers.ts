@@ -195,7 +195,7 @@ export function rows(boxes: Box[], tabs: TabSite[]): Row[] {
       else { const off = +(t.sn.match(/\+\s*(\d+)\)/)?.[1] || 1); t.labels.forEach((l, k) => out.push({ no: `${c}-T${k + off}`, kind: 'Tab', module: i.module, group: i.group, screen: c, title: l, when: '', source: `${t.file}:${t.line}` })); }
     }
     for (const b of boxes.filter(b => b.codes.includes(c)).sort((a, b) => +a.sn! - +b.sn!))
-      out.push({ no: `${c}-${b.sn}`, kind: b.when === 'form' ? 'Form or pop-up' : 'Box', module: i.module, group: i.group, screen: c, title: b.title + (b.repeat ? ' (one box for each)' : ''), when: b.when === 'form' ? 'when opened' : b.when === 'box' ? 'only sometimes' : 'always', source: `${b.file}:${b.line}` });
+      out.push({ no: `${c}-${b.sn}`, kind: b.when === 'form' ? 'Form or pop-up' : 'Box', module: i.module, group: i.group, screen: c, title: b.title + (b.repeat ? ' (one box for each: .1, .2 ...)' : ''), when: b.when === 'form' ? 'when opened' : b.when === 'box' ? 'only sometimes' : 'always', source: `${b.file}:${b.line}` });
   }
   for (const [no, where, title] of SHELL_AND_PHONE) out.push({ no, kind: no.includes('-') && !/-T\d/.test(no) ? 'Form or pop-up' : no.includes('-T') ? 'Tab' : 'Screen', module: where === 'Phone app' ? 'Phone app (#/m)' : 'Every screen', group: where, screen: no.split('-')[0], title, when: '', source: where === 'Phone app' ? 'mobile.tsx' : 'shell/Shell.tsx' });
   return out;
@@ -207,6 +207,7 @@ function writeDocs(r: Row[]) {
     '- **Screen**: its code, e.g. `EM01`. Shown at the left of the status bar at the bottom of every screen.',
     '- **Tab** inside a screen: `EM01-T2`. The status bar shows the open tab\'s number instead of the screen\'s.',
     '- **Box** (a panel, side form, pop-up or detail view): `EM01-3`. Shown in grey just before the box title.',
+    '- A box drawn more than once on a screen (one per table, bank or month) gets .1, .2 ... after its number, in the order shown: `G901-1.3`.',
     '- A box used by several screens takes the code of the screen you are on (the Voucher form reads `PV01-2` on Payment Voucher, `JV01-2` on Journal).', '',
     'This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.', '',
     `${r.filter(x => x.kind === 'Screen').length} screens, ${r.filter(x => x.kind === 'Tab').length} tabs, ${r.filter(x => x.kind !== 'Screen' && x.kind !== 'Tab').length} boxes, forms and pop-ups.`, ''];
