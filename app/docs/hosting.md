@@ -5,7 +5,7 @@ For demos only, with the demo company and no real books. Both services are free 
 | Part | Service | Free limits (checked Dec 2026) |
 |---|---|---|
 | Web app (Node, serves screens + API) | Render free web service | 512 MB RAM, sleeps after 15 min idle (first visit then takes about 1 min), 750 hours/month |
-| Database (PostgreSQL) | Neon free | 0.5–1 GB storage per project, sleeps after 5 min idle (wakes in about 1 s), no expiry |
+| Database (PostgreSQL) | Neon free | 1 GB storage per project, sleeps after 5 min idle (wakes in about 1 s), no expiry |
 
 Why Neon and not Render's own Postgres: Render's free database is deleted 30 days after it is made. Neon's free database does not expire.
 
