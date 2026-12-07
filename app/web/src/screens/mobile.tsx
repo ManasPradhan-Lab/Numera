@@ -42,11 +42,11 @@ function Home({ me, go }: { me: Me; go: (t: string) => void }) {
   const d = useLoad<any>(office ? '/api/dashboard' : null);
   const w = h.data?.waiting || {};
   const items = [
-    w.approvals ? { n: w.approvals, t: 'entries to approve', tab: 'approve' } : null,
-    w.leaves ? { n: w.leaves, t: 'leave requests from your team', tab: 'approve' } : null,
-    w.claims ? { n: w.claims, t: 'expense claims to approve', tab: 'approve' } : null,
-    w.attendance ? { n: w.attendance, t: 'attendance corrections from your team', tab: 'approve' } : null,
-    w.visitors ? { n: w.visitors, t: 'visitors inside now', tab: 'gate' } : null,
+    w.approvals ? { n: w.approvals, t: w.approvals === 1 ? 'entry to approve' : 'entries to approve', tab: 'approve' } : null,
+    w.leaves ? { n: w.leaves, t: w.leaves === 1 ? 'leave request from your team' : 'leave requests from your team', tab: 'approve' } : null,
+    w.claims ? { n: w.claims, t: w.claims === 1 ? 'expense claim to approve' : 'expense claims to approve', tab: 'approve' } : null,
+    w.attendance ? { n: w.attendance, t: w.attendance === 1 ? 'attendance correction from your team' : 'attendance corrections from your team', tab: 'approve' } : null,
+    w.visitors ? { n: w.visitors, t: w.visitors === 1 ? 'visitor inside now' : 'visitors inside now', tab: 'gate' } : null,
   ].filter(Boolean) as { n: number; t: string; tab: string }[];
   return <>
     <Card title={`Hello, ${me.name.split(' ')[0]}`}>
@@ -342,7 +342,7 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
   </Card>;
   if (view === 'resign') return <Card sn="MME1-8" push title="Resign" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
     <p className="m-sub">Your notice period comes from your grade. HR accepts the resignation and confirms your last day; until then you can withdraw it.</p>
-    <L label="Resignation Date"><input type="date" value={rf.resign_on} onChange={x => setRf({ ...rf, resign_on: x.target.value })} /></L>
+    <L label="Resignation Date"><input type="date" value={rf.resign_on} min={today()} onChange={x => setRf({ ...rf, resign_on: x.target.value })} /></L>
     <L label="Reason"><input value={rf.reason} onChange={x => setRf({ ...rf, reason: x.target.value })} /></L>
     <label className="m-check"><input type="checkbox" checked={rf.sure} onChange={x => setRf({ ...rf, sure: x.target.checked })} /> I want to resign</label>
     <button className="m-btn p wide" disabled={!rf.sure} onClick={resign}>Send Resignation</button>

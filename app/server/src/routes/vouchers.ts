@@ -341,6 +341,9 @@ export function registerVouchers(app: FastifyInstance, db: pg.Pool) {
     if (pk) throw new Bad(pk.status === 'dispatched' ? `The goods on ${old.number} left with pick list ${pk.number}; make a sales return (credit note) when they come back instead of cancelling` : `Goods for ${old.number} are already picked on ${pk.number}; cancel the pick list in Warehouse first (it puts them back in their bins)`, 409);
     const fa = (await db.query(`select a.code, a.name, exists (select 1 from capex_capitalisation k where k.voucher_id = a.voucher_id) capex from asset a where a.voucher_id = $1 and a.status = 'active' order by a.code`, [old.id]).catch(() => ({ rows: [] }))).rows;
     if (fa.length) throw new Bad(`${old.number} put ${fa.map((a: any) => `${a.code} ${a.name}`).join(', ')} on the fixed asset register; ${fa[0].capex ? 'undo the capitalisation in Capex Projects' : 'remove the asset in Fixed Assets'} first`, 409);
+    // a closed capex project's CWIP is settled: taking a bill out of it would leave the closed project with a negative balance
+    const cp = (await db.query(`select p.number, p.name, p.status from capex_project p join voucher_line vl on vl.ledger_id = p.ledger_id where vl.voucher_id = $1 and p.status in ('closed','cancelled') limit 1`, [old.id]).catch(() => ({ rows: [] }))).rows[0];
+    if (cp) throw new Bad(`${old.number} is booked to capex project ${cp.number} ${cp.name}, which is ${cp.status}; correct it by a journal instead of cancelling`, 409);
     await tx(async cl => {
       await cl.query(`update voucher set status = 'cancelled', narration = trim(coalesce(narration,'') || ' [Cancelled: ' || $2 || ']'), updated_at = now() where id = $1`, [old.id, reason]);
       await audit(cl, req, 'voucher', old.id, 'cancel', { status: old.status }, { status: 'cancelled', reason });
