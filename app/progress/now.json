@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T16:00:00Z",
+ "updatedAt": "2026-12-07T18:40:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -85,8 +85,8 @@
    "state": "doing"
   },
   {
-   "text": "Next: deeper HRMS",
-   "state": "todo"
+   "text": "Deeper HRMS: organisation, attendance corrections, training and skills, letters, assets, exits, analytics (HR-12 to 17)",
+   "state": "done"
   }
  ]
 }

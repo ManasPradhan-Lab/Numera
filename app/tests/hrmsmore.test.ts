@@ -25,8 +25,8 @@ async function as(role: string, name: string) {
 before(async () => {
   S = await signedIn('owner', 'pvt_ltd', '2026-04-01');
   U.meena = await as('employee', 'Meena Iyer'); U.ravi = await as('employee', 'Ravi Kumar');
-  id.meena = ok(await S.call('POST', '/api/hr/employees', { name: 'Meena Iyer', doj: '2022-04-01', gender: 'F', dob: '1988-05-10', department: 'Sales', designation: 'Sales Manager', pf_on: false, esi_on: false, user_id: U.meena.id })).id;
-  id.ravi = ok(await S.call('POST', '/api/hr/employees', { name: 'Ravi Kumar', doj: '2025-06-01', gender: 'M', dob: '1999-01-20', department: 'Sales', designation: 'Sales Executive', pf_on: false, esi_on: false, user_id: U.ravi.id, manager_id: id.meena })).id;
+  id.meena = ok(await S.call('POST', '/api/hr/employees', { name: 'Meena Iyer', doj: '2022-04-01', gender: 'female', dob: '1988-05-10', department: 'Sales', designation: 'Sales Manager', pf_on: false, esi_on: false, user_id: U.meena.id })).id;
+  id.ravi = ok(await S.call('POST', '/api/hr/employees', { name: 'Ravi Kumar', doj: '2025-06-01', gender: 'male', dob: '1999-01-20', department: 'Sales', designation: 'Sales Executive', pf_on: false, esi_on: false, user_id: U.ravi.id, manager_id: id.meena })).id;
   id.amit = ok(await S.call('POST', '/api/hr/employees', { name: 'Amit Shah', doj: '2026-05-01', department: 'Stores', designation: 'Storekeeper', pf_on: false, esi_on: false })).id;
 });
 after(async () => { await S.done(); });
@@ -158,7 +158,7 @@ test('hrms.analytics: headcount, joiners, leavers, bands and departments; office
   assert.equal(a.early_leavers, 0); assert.equal(a.months.length, 12);
   assert.deepEqual(a.departments.map((d: any) => [d.department, d.headcount, d.left]).sort(), [['Sales', 1, 1], ['Stores', 1, 0]]);
   assert.equal(a.exit_reasons[0].reason, 'resignation');
-  assert.equal(a.gender.find((g: any) => g.gender === 'F').n, 1); assert.equal(a.age_unknown, 1);
+  assert.equal(a.gender.find((g: any) => g.gender === 'Female').n, 1); assert.equal(a.age_unknown, 1);
   assert.equal((await U.meena.call('GET', '/api/hrms/analytics')).status, 403);
   assert.equal((await U.meena.call('GET', '/api/hrms/org/departments')).status, 403);
 });

@@ -53,10 +53,10 @@ export const MODULES: Module[] = [
     { name: 'Maintenance', items: [i('MCH1', 'Machines', 'maintenance', 'MCH1'), i('PMS1', 'Preventive Maintenance', 'maintenance', 'PMS1'), i('BRK1', 'Breakdowns and Jobs', 'maintenance', 'BRK1'), i('SPR1', 'Spares and Downtime', 'maintenance', 'SPR1')] },
     { name: 'Shop Floor', items: [i('SFE1', 'Floor Entry', 'shopfloor', 'SFE1'), i('OEE1', 'Machine Efficiency (OEE)', 'shopfloor', 'OEE1')] }] },
   { name: 'HRMS', groups: [
-    { name: 'People', items: [i('EM01', 'Employees', 'hr', 'EM01'), i('FNF1', 'Full and Final', 'hrms', 'FNF1')] },
+    { name: 'People', items: [i('EM01', 'Employees', 'hr', 'EM01'), i('ORG1', 'Organisation', 'hrmsmore', 'ORG1'), i('ORC1', 'Positions and Org Chart', 'hrmsmore', 'ORC1'), i('HLT1', 'HR Letters', 'hrmsmore', 'HLT1'), i('EAS1', 'Assets with People', 'hrmsmore', 'EAS1'), i('EXT1', 'Exits and Clearance', 'hrmsmore', 'EXT1'), i('FNF1', 'Full and Final', 'hrms', 'FNF1'), i('HRA1', 'HR Analytics', 'hrmsmore', 'HRA1')] },
     { name: 'Hiring', items: [i('RC01', 'Job Openings', 'hrms', 'RC01'), i('RC02', 'Candidates', 'hrms', 'RC02'), i('OB01', 'Onboarding', 'hrms', 'OB01')] },
-    { name: 'Time and Leave', items: [i('AT01', 'Attendance', 'hr', 'AT01'), i('LV01', 'Leave', 'hr', 'LV01'), i('BIO1', 'Device Attendance', 'hrms', 'BIO1'), i('SH01', 'Shifts', 'hrms', 'SH01'), i('RS01', 'Shift Roster', 'hrms', 'RS01')] },
-    { name: 'Performance', items: [i('APR1', 'Appraisals', 'hrms', 'APR1')] },
+    { name: 'Time and Leave', items: [i('AT01', 'Attendance', 'hr', 'AT01'), i('LV01', 'Leave', 'hr', 'LV01'), i('BIO1', 'Device Attendance', 'hrms', 'BIO1'), i('SH01', 'Shifts', 'hrms', 'SH01'), i('RS01', 'Shift Roster', 'hrms', 'RS01'), i('ATR1', 'Attendance Corrections', 'hrmsmore', 'ATR1')] },
+    { name: 'Performance', items: [i('APR1', 'Appraisals', 'hrms', 'APR1'), i('TRG1', 'Training', 'hrmsmore', 'TRG1'), i('SKL1', 'Skills Matrix', 'hrmsmore', 'SKL1')] },
     { name: 'Payroll', items: [i('PY01', 'Run Payroll', 'payroll', 'PY01'), i('SST1', 'Salary Structures', 'payroll', 'SST1'), i('PHD1', 'Pay Heads', 'payroll', 'PHD1'), i('PSL1', 'Payslips', 'payroll', 'PSL1'), i('LN01', 'Loans and Advances', 'payroll', 'LN01'), i('GRT1', 'Gratuity', 'payroll', 'GRT1')] },
     { name: 'Statutory', items: [i('STA1', 'PF, ESI and PT', 'payroll', 'STA1'), i('TAX1', 'Income Tax on Salary', 'payroll', 'TAX1'), i('F130', 'Form 130 (TDS Certificate)', 'payroll', 'F130'), i('F138', 'Form 138 (Quarterly TDS)', 'payroll', 'F138')] },
     { name: 'Claims', items: [i('EC01', 'Expense Claims', 'claims')] }] },

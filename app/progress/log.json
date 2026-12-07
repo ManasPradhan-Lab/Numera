@@ -768,5 +768,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Supplier compliance and risk (VMS-02): documents expired, expiring and missing; renewals asked of the supplier and uploaded from its portal login; yearly re-KYC; GSTIN status; risk rating with reasons; approved vendor list by category; a blocked supplier cannot be paid."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Deeper HRMS (HR-12 to 17): organisation with grades and sanctioned posts, org chart; attendance corrections asked from the phone and approved by the manager; training with skills matrix and mandatory compliance; HR letters from templates; company items with people; exits with notice, clearance and exit interview; HR analytics."
  }
 ]
