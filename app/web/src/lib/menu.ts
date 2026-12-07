@@ -60,7 +60,7 @@ export const MODULES: Module[] = [
     { name: 'Performance', items: [i('APR1', 'Appraisals', 'hrms', 'APR1')] },
     { name: 'Payroll', items: [i('PY01', 'Run Payroll', 'payroll', 'PY01'), i('SST1', 'Salary Structures', 'payroll', 'SST1'), i('PHD1', 'Pay Heads', 'payroll', 'PHD1'), i('PSL1', 'Payslips', 'payroll', 'PSL1'), i('LN01', 'Loans and Advances', 'payroll', 'LN01'), i('GRT1', 'Gratuity', 'payroll', 'GRT1')] },
     { name: 'Statutory', items: [i('STA1', 'PF, ESI and PT', 'payroll', 'STA1'), i('TAX1', 'Income Tax on Salary', 'payroll', 'TAX1'), i('F130', 'Form 130 (TDS Certificate)', 'payroll', 'F130'), i('F138', 'Form 138 (Quarterly TDS)', 'payroll', 'F138')] },
-    { name: 'Claims', items: [i('EC01', 'Expense Claims', 'claims')] }] },
+    { name: 'Claims', items: [i('EC01', 'Expense Claims', 'claims'), i('TRV1', 'Trips', 'travel', 'TRV1'), i('TPL1', 'Travel Policy', 'travel', 'TPL1')] }] },
   { name: 'Reports', groups: [
     { name: 'Ask', items: [i('ASK1', 'Ask Your Books', 'aitools', 'ASK1')] },
     { name: 'Books', items: [i('DB01', 'Day Book', 'daybook'), i('LR01', 'Ledger', 'ledgerreport'), i('EX01', 'Exceptions', 'exceptions'), i('ANM1', 'Unusual Entries', 'insights', 'ANM1'), i('FG01', 'Fraud and Mistake Guard', 'insights', 'FG01')] },

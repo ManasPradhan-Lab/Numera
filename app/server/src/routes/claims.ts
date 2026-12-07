@@ -8,6 +8,7 @@ import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { statutoryHooks, type SlipLine } from './payroll.ts';
 import { approvalRule, requestApproval } from './approvals.ts';
+import { settleTripAdvance } from './travel.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -17,8 +18,9 @@ const OFFICE = ['owner', 'accountant'];
 
 /** Posted claims to be repaid with salary: a reimbursement line on the payslip. */
 export async function claimLines(db: Db, c: string, emp: any, month: string): Promise<SlipLine[]> {
-  const rows = (await db.query(`select x.id, x.number, x.total::float from expense_claim x join voucher v on v.id = x.voucher_id
-    where x.employee_id = $1 and x.status = 'posted' and x.pay_mode = 'salary' and v.date <= $2 order by x.number`, [emp.id, monthEnd(month)])).rows;
+  // HR-31: what is left after a trip advance is set off
+  const rows = (await db.query(`select x.id, x.number, (x.total - x.advance_adjusted)::float total from expense_claim x join voucher v on v.id = x.voucher_id
+    where x.employee_id = $1 and x.status = 'posted' and x.pay_mode = 'salary' and v.date <= $2 and x.total - x.advance_adjusted > 0 order by x.number`, [emp.id, monthEnd(month)])).rows;
   return rows.map((r: any) => ({ code: 'REIMB', name: `Reimbursement ${r.number}`, kind: 'earning' as const, full: r.total, amount: r.total, taxable: false, pf_wage: false, esi_wage: false, auto: true, ref: r.id }));
 }
 statutoryHooks.push((db, c, emp, month) => claimLines(db, c, emp, month));
@@ -34,7 +36,8 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
       from expense_claim x join employee e on e.id = x.employee_id left join app_user u on u.id = x.decided_by left join voucher v on v.id = x.voucher_id left join voucher pv on pv.id = x.pay_voucher_id left join payroll_run pr on pr.id = x.pay_run_id
       where x.id = $1 and x.company_id = $2`, [id, c])).rows[0];
     if (!x) throw new Bad('No such claim', 404);
-    x.lines = (await db.query(`select l.line_no, to_char(l.date,'YYYY-MM-DD') date, l.ledger_id, g.name ledger, l.amount::float amount, l.bill_no, l.note from expense_claim_line l join ledger g on g.id = l.ledger_id where l.claim_id = $1 order by l.line_no`, [id])).rows;
+    x.advance_adjusted = Number(x.advance_adjusted); x.payable = Math.round((x.total - x.advance_adjusted) * 100) / 100;
+    x.lines = (await db.query(`select l.line_no, to_char(l.date,'YYYY-MM-DD') date, l.ledger_id, g.name ledger, l.amount::float amount, l.bill_no, l.note, l.km::float km, l.vehicle, l.over_policy, l.allowance from expense_claim_line l join ledger g on g.id = l.ledger_id where l.claim_id = $1 order by l.line_no`, [id])).rows;
     x.receipts = (await db.query(`select id, line_no, name, mime, size from expense_receipt where claim_id = $1 order by created_at`, [id])).rows;
     return x;
   };
@@ -49,7 +52,8 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
       const amt = Math.round(Number(l.amount) * 100) / 100; if (!(amt > 0)) throw new Bad(`Line ${i + 1}: give the amount`);
       const led = (await cl.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.nature = 'E'`, [l.ledger_id, c])).rows[0];
       if (!led) throw new Bad(`Line ${i + 1}: choose what it was for (an expense head)`);
-      await cl.query(`insert into expense_claim_line (claim_id, line_no, date, ledger_id, amount, bill_no, note) values ($1,$2,$3,$4,$5,$6,$7)`, [id, i + 1, l.date, led.id, amt, str(l.bill_no, 40) || null, str(l.note, 200) || null]);
+      await cl.query(`insert into expense_claim_line (claim_id, line_no, date, ledger_id, amount, bill_no, note, km, vehicle, over_policy, allowance) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [id, i + 1, l.date, led.id, amt, str(l.bill_no, 40) || null, str(l.note, 200) || null, Number(l.km) > 0 ? Number(l.km) : null, ['two', 'four'].includes(l.vehicle) ? l.vehicle : null, str(l.over_policy, 200) || null, l.allowance === true]);
       total += amt;
     }
     await cl.query('update expense_claim set total = $2 where id = $1', [id, Math.round(total * 100) / 100]);
@@ -75,8 +79,13 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
     const cl = await db.connect();
     try { await cl.query('begin');
       const n = Number((await cl.query(`select count(*) n from expense_claim where company_id = $1`, [c])).rows[0].n) + 1;
-      const id = (await cl.query(`insert into expense_claim (company_id, employee_id, number, title, pay_mode, created_by) values ($1,$2,$3,$4,$5,$6) returning id`,
-        [c, e.id, 'EC/' + String(n).padStart(4, '0'), title, b.pay_mode === 'salary' ? 'salary' : 'bank', req.user.id])).rows[0].id;
+      // HR-31: a claim for an approved trip of the same employee (one claim per trip)
+      let trip: string | null = null;
+      if (b.trip_id) { const t = (await cl.query(`select id, status from trip where id = $1 and company_id = $2 and employee_id = $3`, [b.trip_id, c, e.id])).rows[0];
+        if (!t) throw new Bad('Choose a trip of this employee'); if (t.status !== 'approved') throw new Bad(t.status === 'claimed' ? 'This trip already has a claim' : 'The trip must be approved first', 409); trip = t.id; }
+      const id = (await cl.query(`insert into expense_claim (company_id, employee_id, number, title, pay_mode, created_by, trip_id) values ($1,$2,$3,$4,$5,$6,$7) returning id`,
+        [c, e.id, 'EC/' + String(n).padStart(4, '0'), title, b.pay_mode === 'salary' ? 'salary' : 'bank', req.user.id, trip])).rows[0].id;
+      if (trip) await cl.query(`update trip set status = 'claimed' where id = $1`, [trip]);
       await saveLines(cl, c, id, Array.isArray(b.lines) ? b.lines : [], e.doj); await cl.query('commit');
       await audit(db, req, 'expense_claim', id, 'insert', null, { employee: e.name, title }); return load(c, id);
     } catch (x) { await cl.query('rollback'); throw x; } finally { cl.release(); }
@@ -117,7 +126,7 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
     if (act === 'submit') {
       if (!canSee(req, x, self)) throw new Bad('No such claim', 404); if (!['draft', 'rejected'].includes(x.status)) throw new Bad(`This claim is already ${x.status}`, 409);
       const limit = Number(await setting(db, c, 'hr.claim_receipt_above')) || 0;
-      const missing = x.lines.filter((l: any) => l.amount > limit && !x.receipts.some((r: any) => r.line_no === l.line_no));
+      const missing = x.lines.filter((l: any) => l.amount > limit && !l.allowance && !(l.km > 0) && !x.receipts.some((r: any) => r.line_no === l.line_no));
       if (missing.length) throw new Bad(`Attach the bill for line ${missing.map((l: any) => l.line_no).join(', ')} (above ₹${limit})`, 422);
       await set('submitted', ', submitted_at = now(), reason = null');
       // PLT-32: a claim at or above a rule's amount waits in Approvals (AQ01) for the rule's approvers.
@@ -137,19 +146,23 @@ export function registerClaims(app: FastifyInstance, db: pg.Pool) {
       const date = isDate(b.date) ? b.date : todayIst();
       const v = await call(req, '/api/vouchers', { type: 'journal', date, narration: `Expense claim ${x.number} of ${x.employee}: ${x.title}`, lines: [...[...by].map(([ledger_id, a]) => ({ ledger_id, dr: Math.round(a * 100) / 100 })), { ledger_id: pay, cr: x.total }] });
       await set('posted', ', voucher_id = $3', [v.id]);
+      if (x.trip_id) await settleTripAdvance(db, req, c, { ...x, voucher_id: v.id }, date, call);
     } else if (act === 'pay') {
       mustEdit(req); if (x.status !== 'posted') throw new Bad(x.status === 'paid' ? 'Already paid' : 'Book the claim first', 409);
       if (x.pay_mode === 'salary') throw new Bad('This claim is repaid with salary', 409);
       const bank = (await db.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('bank','cash','bod')`, [b.bank_ledger_id, c])).rows[0];
       if (!bank) throw new Bad('Choose the bank or cash account');
       const pay = await ledgerFor(c, 'emp_reimb', 'Employee Reimbursements Payable', 'cl');
-      const v = await call(req, '/api/vouchers', { type: 'payment', date: isDate(b.date) ? b.date : todayIst(), narration: `Expense claim ${x.number} repaid to ${x.employee}`, lines: [{ ledger_id: pay, dr: x.total }, { ledger_id: bank.id, cr: x.total }] });
+      const due = Math.round((x.total - x.advance_adjusted) * 100) / 100; if (!(due > 0)) throw new Bad('Nothing to repay: the trip advance covered it', 409);
+      const v = await call(req, '/api/vouchers', { type: 'payment', date: isDate(b.date) ? b.date : todayIst(), narration: `Expense claim ${x.number} repaid to ${x.employee}`, lines: [{ ledger_id: pay, dr: due }, { ledger_id: bank.id, cr: due }] });
       await set('paid', ', pay_voucher_id = $3', [v.id]);
     } else if (act === 'cancel') {
       if (['paid', 'cancelled'].includes(x.status)) throw new Bad(`This claim is ${x.status}`, 409);
-      if (x.status === 'posted') { mustEdit(req); await call(req, `/api/vouchers/${x.voucher_id}/cancel`, { reason: `Claim ${x.number} cancelled` }); }
+      if (x.status === 'posted') { mustEdit(req); await call(req, `/api/vouchers/${x.voucher_id}/cancel`, { reason: `Claim ${x.number} cancelled` });
+        if (x.adjust_voucher_id) await call(req, `/api/vouchers/${x.adjust_voucher_id}/cancel`, { reason: `Claim ${x.number} cancelled` }); }
       else if (!(office || x.employee_id === self || x.created_by === req.user.id)) throw new Bad('No such claim', 404);
-      await set('cancelled');
+      await set('cancelled', ', advance_adjusted = 0');
+      if (x.trip_id) await db.query(`update trip set status = 'approved', recover_amount = 0 where id = $1 and status in ('claimed','settled','to_recover')`, [x.trip_id]);
     } else throw new Bad('Unknown action', 404);
     await audit(db, req, 'expense_claim', x.id, act === 'approve' || act === 'post' ? 'post' : act === 'reject' || act === 'cancel' ? 'cancel' : 'update', { status: x.status }, { action: act });
     return load(c, x.id);
