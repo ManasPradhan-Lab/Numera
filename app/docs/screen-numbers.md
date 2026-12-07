@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-302 screens, 87 tabs, 813 boxes, forms and pop-ups.
+303 screens, 87 tabs, 819 boxes, forms and pop-ups.
 
 
 ## Home
@@ -684,6 +684,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VTN1-4` | Box | Price Comparison | only sometimes | vms.tsx:364 |
 | `VTN1-5` | Form or pop-up | Questions from Bidders | when opened | vms.tsx:372 |
 | `VTN1-6` | Form or pop-up | Corrigenda | when opened | vms.tsx:374 |
+| `VEA1` | Screen | **Reverse Auctions** (Tenders and Auctions) | menu or Ctrl K |  |
+| `VEA1-1` | Form or pop-up | New Auction | when opened | vms.tsx:408 |
+| `VEA1-2` | Form or pop-up | ‹number›: ‹title› | when opened | vms.tsx:425 |
+| `VEA1-3` | Form or pop-up | Ranking | when opened | vms.tsx:429 |
+| `VEA1-4` | Form or pop-up | Bid History | when opened | vms.tsx:432 |
 | `VE01` | Screen | **Vendors** (Vendor Master) | menu or Ctrl K |  |
 | `VE01-1` | Box | ‹name› | always | vendors.tsx:95 |
 | `VE01-2` | Box | Documents | always | vendors.tsx:109 |
@@ -1205,25 +1210,27 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VSP1-4` | Form or pop-up | Dispatch Against ‹number› | when opened | vendorportal.tsx:214 |
 | `VSP1-5` | Box | Purchase Orders | always | vendorportal.tsx:220 |
 | `VSP1-6` | Form or pop-up | Dispatch Notices | when opened | vendorportal.tsx:227 |
-| `VSP1-7` | Form or pop-up | Send an Invoice | when opened | vendorportal.tsx:318 |
-| `VSP1-8` | Box | Bills in Our Books | always | vendorportal.tsx:323 |
-| `VSP1-9` | Box | Invoices You Sent | always | vendorportal.tsx:327 |
-| `VSP1-10` | Box | Payments and Remittance Advice | always | vendorportal.tsx:332 |
-| `VSP1-11` | Box | Please Confirm Your Balance (one box for each: .1, .2 ...) | always | vendorportal.tsx:343 |
-| `VSP1-12` | Form or pop-up | Ask a Question | when opened | vendorportal.tsx:358 |
-| `VSP1-13` | Form or pop-up | ‹number›· ‹subject› | when opened | vendorportal.tsx:362 |
-| `VSP1-14` | Form or pop-up | Change … | when opened | vendorportal.tsx:386 |
-| `VSP1-15` | Box | Details With Us | always | vendorportal.tsx:394 |
-| `VSP1-16` | Box | Changes Asked | only sometimes | vendorportal.tsx:398 |
-| `VSP1-17` | Form or pop-up | Your Team's Logins | when opened | vendorportal.tsx:399 |
-| `VSP1-18` | Box | Documents Asked | always | vendorportal.tsx:374 |
-| `VSP1-19` | Box | Documents With Us | always | vendorportal.tsx:378 |
+| `VSP1-7` | Form or pop-up | Send an Invoice | when opened | vendorportal.tsx:347 |
+| `VSP1-8` | Box | Bills in Our Books | always | vendorportal.tsx:352 |
+| `VSP1-9` | Box | Invoices You Sent | always | vendorportal.tsx:356 |
+| `VSP1-10` | Box | Payments and Remittance Advice | always | vendorportal.tsx:361 |
+| `VSP1-11` | Box | Please Confirm Your Balance (one box for each: .1, .2 ...) | always | vendorportal.tsx:372 |
+| `VSP1-12` | Form or pop-up | Ask a Question | when opened | vendorportal.tsx:387 |
+| `VSP1-13` | Form or pop-up | ‹number›· ‹subject› | when opened | vendorportal.tsx:391 |
+| `VSP1-14` | Form or pop-up | Change … | when opened | vendorportal.tsx:415 |
+| `VSP1-15` | Box | Details With Us | always | vendorportal.tsx:423 |
+| `VSP1-16` | Box | Changes Asked | only sometimes | vendorportal.tsx:427 |
+| `VSP1-17` | Form or pop-up | Your Team's Logins | when opened | vendorportal.tsx:428 |
+| `VSP1-18` | Box | Documents Asked | always | vendorportal.tsx:403 |
+| `VSP1-19` | Box | Documents With Us | always | vendorportal.tsx:407 |
 | `VSP1-20` | Box | Orders You Can Bill | always | vendorportal.tsx:245 |
 | `VSP1-21` | Form or pop-up | Invoice on … / Send an E-invoice | when opened | vendorportal.tsx:250 |
 | `VSP1-22` | Box | Invoices Raised Here | always | vendorportal.tsx:261 |
 | `VSP1-23` | Box | Tenders for You | always | vendorportal.tsx:282 |
 | `VSP1-24` | Form or pop-up | ‹number›: ‹title› | when opened | vendorportal.tsx:288 |
 | `VSP1-25` | Form or pop-up | Questions | when opened | vendorportal.tsx:307 |
+| `VSP1-26` | Box | Auctions for You | always | vendorportal.tsx:323 |
+| `VSP1-27` | Form or pop-up | ‹number›: ‹title› | when opened | vendorportal.tsx:327 |
 | `DAA1` | Screen | **Dealer Application (applicant's page)** (Portals) | Open the application link made in DAP1 |  |
 | `DAA1-1` | Box | Your Firm | always | dealerplus.tsx:222 |
 | `DAA1-2` | Box | Bank Account for Refunds and Schemes | always | dealerplus.tsx:227 |
@@ -1233,21 +1240,21 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `ENQ1` | Screen | **Campaign enquiry form** (Portals) | Open the link made by Form Link in CPN1 |  |
 | `ENQ1-1` | Form or pop-up | Your Enquiry | when opened | crmplus.tsx:206 |
 | `SRG1` | Screen | **Supplier Registration (supplier's page)** (Portals) | Open the registration or invite link made in VRL1 |  |
-| `SRG1-1` | Box | Your Firm | always | vms.tsx:397 |
-| `SRG1-2` | Box | Tax and MSME | always | vms.tsx:401 |
-| `SRG1-3` | Box | What You Supply | always | vms.tsx:403 |
-| `SRG1-4` | Box | Bank Account for Payments | always | vms.tsx:406 |
-| `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:408 |
-| `SRG1-6` | Box | Declarations | always | vms.tsx:411 |
-| `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:424 |
+| `SRG1-1` | Box | Your Firm | always | vms.tsx:455 |
+| `SRG1-2` | Box | Tax and MSME | always | vms.tsx:459 |
+| `SRG1-3` | Box | What You Supply | always | vms.tsx:461 |
+| `SRG1-4` | Box | Bank Account for Payments | always | vms.tsx:464 |
+| `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:466 |
+| `SRG1-6` | Box | Declarations | always | vms.tsx:469 |
+| `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:482 |
 | `SRS1` | Screen | **Supplier Application Status (supplier's page)** (Portals) | Open the status link shown after registering |  |
-| `SRS1-1` | Box | Your Firm | always | vms.tsx:397 |
-| `SRS1-2` | Box | Tax and MSME | always | vms.tsx:401 |
-| `SRS1-3` | Box | What You Supply | always | vms.tsx:403 |
-| `SRS1-4` | Box | Bank Account for Payments | always | vms.tsx:406 |
-| `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:408 |
-| `SRS1-6` | Box | Declarations | always | vms.tsx:411 |
-| `SRS1-7` | Box | Status | always | vms.tsx:441 |
+| `SRS1-1` | Box | Your Firm | always | vms.tsx:455 |
+| `SRS1-2` | Box | Tax and MSME | always | vms.tsx:459 |
+| `SRS1-3` | Box | What You Supply | always | vms.tsx:461 |
+| `SRS1-4` | Box | Bank Account for Payments | always | vms.tsx:464 |
+| `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:466 |
+| `SRS1-6` | Box | Declarations | always | vms.tsx:469 |
+| `SRS1-7` | Box | Status | always | vms.tsx:499 |
 
 ## Every screen
 
