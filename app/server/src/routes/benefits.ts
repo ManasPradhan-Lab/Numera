@@ -5,6 +5,7 @@
 // (1 year for fixed-term employees under the Code on Social Security; earlier on death or disablement); limit Rs 20 lakh.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { statutoryHooks, monthName, type SlipLine } from './payroll.ts';
 
@@ -66,8 +67,7 @@ export async function gratuityOf(db: Db, empId: string, on: string) {
 export function registerBenefits(app: FastifyInstance, db: pg.Pool) {
   const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
-  const ledgerFor = async (c: string, code: string, name: string, group: string) => (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+  const ledgerFor = async (c: string, code: string, name: string, group: string) => sysLedger(db, c, code, name, group);
   const bankOf = async (c: string, id: unknown) => { const b = (await db.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('bank','cash','bod')`, [id, c])).rows[0]; if (!b) throw new Bad('Choose the bank or cash account'); return b.id; };
 
   // ---- loans and advances ----

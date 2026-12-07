@@ -5,6 +5,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { randomBytes, createHash } from 'node:crypto';
+import { sysLedger } from './gst.ts';
 import { Bad, audit, companyOf, h, mustEdit, str, todayIst } from './common.ts';
 import { quote } from './prices.ts';
 import { pendingBills } from './vouchers.ts';
@@ -241,8 +242,7 @@ export function registerDealers(app: FastifyInstance, db: pg.Pool) {
     if (act === 'reject') { if (k.status !== 'claimed') throw new Bad(`The claim is ${k.status}`, 409); const why = str(b.note, 300); if (!why) throw new Bad('Give the reason');
       await db.query(`update dealer_claim set status = 'rejected', note = $2 where id = $1`, [k.id, why]); await audit(db, req, 'dealer_claim', k.id, 'update', { status: k.status }, { status: 'rejected' }); return { ok: true }; }
     if (act === 'settle') { mustEdit(req, 'acc'); if (k.status !== 'approved') throw new Bad('Approve the claim first', 409); const date = isDate(b.date) ? b.date : todayIst();
-      const exp = (await db.query(`select id from ledger where company_id = $1 and system_code = 'dealer_scheme'`, [c])).rows[0]?.id
-        ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, 'dealer_scheme', 'Dealer Scheme Discounts' from account_group where company_id = $1 and code = 'ie' returning id`, [c])).rows[0].id;
+      const exp = await sysLedger(db, c, 'dealer_scheme', 'Dealer Scheme Discounts', 'ie');
       const v = await call(req, 'POST', '/api/vouchers', { type: 'journal', date, narration: `Financial credit note for ${k.number}, scheme ${k.scheme_code} ${k.scheme} (no GST adjustment)`, lines: [{ ledger_id: exp, dr: k.approved }, { ledger_id: k.ledger_id, cr: k.approved }] });
       await db.query(`update dealer_claim set status = 'settled', voucher_id = $2 where id = $1`, [k.id, v.id]); await audit(db, req, 'dealer_claim', k.id, 'update', { status: 'approved' }, { status: 'settled', voucher: v.number }); return { voucher: v.number }; }
     throw new Bad('Unknown action', 404); }));

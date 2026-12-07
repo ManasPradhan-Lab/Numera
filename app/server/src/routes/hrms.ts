@@ -12,6 +12,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import ExcelJS from 'exceljs';
+import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { monthAttendance, leaveBalance } from './hr.ts';
 import { calcSlip, structureOn, components, statKind, EMPLOYER_EXP, monthName } from './payroll.ts';
@@ -118,8 +119,7 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
   const call = async (req: any, method: string, url: string, payload?: any) => {
     const x = await app.inject({ method: method as any, url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const j = x.body ? JSON.parse(x.body) : null; if (x.statusCode !== 200) throw new Bad(j?.error || `Failed (${x.statusCode})`, x.statusCode); return j; };
-  const ledgerFor = async (c: string, code: string, name: string, group: string) => (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+  const ledgerFor = async (c: string, code: string, name: string, group: string) => sysLedger(db, c, code, name, group);
   const empOf = async (c: string, id: any) => { const e = (await db.query(`select id, code, name, department, designation, weekly_off, shift_id, device_id, manager_id, to_char(doj,'YYYY-MM-DD') doj, to_char(dol,'YYYY-MM-DD') dol from employee where id = $1 and company_id = $2`, [id, c]).catch(() => ({ rows: [] }))).rows[0]; if (!e) throw new Bad('No such employee', 404); return e; };
 
   // ---------- HR-08 shifts and roster ----------

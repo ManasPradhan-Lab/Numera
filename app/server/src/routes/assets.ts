@@ -5,6 +5,7 @@
 // the rate on additions put to use for less than 180 days in the year), with the opening WDV from the last return.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, num, todayIst } from './common.ts';
 
 type Db = pg.Pool | pg.PoolClient;
@@ -36,8 +37,7 @@ async function ensureClasses(db: Db, c: string) {
   let n = 0; for (const [code, name, life, it] of CLASSES)
     await db.query(`insert into asset_class (company_id, code, name, life_years, it_rate, sort) values ($1,$2,$3,$4,$5,$6) on conflict do nothing`, [c, code, name, life, it, ++n]);
 }
-const ledgerFor = async (db: Db, c: string, code: string, name: string, group: string) => (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-  ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+const ledgerFor = async (db: Db, c: string, code: string, name: string, group: string) => sysLedger(db, c, code, name, group);
 /** The class's cost and accumulated-depreciation ledgers (both under Fixed Assets), made on first use. */
 async function classLedgers(db: Db, c: string, k: any) {
   let cost = k.ledger_id, acc = k.acc_ledger_id;
