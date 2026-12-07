@@ -783,5 +783,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Three-way match and payment hold (VMS-04): every purchase bill line matched to its PO rate and quantity and to GRN receipts, with tolerances; exceptions held for payment; payments against held bills refused; release by owner or accountant with a note."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Tenders (VMS-05): sealed single and two-envelope tenders bid from the vendor portal; EMD with MSE exemption; questions and corrigenda to all bidders; opening by two people after the opening time; technical then price evaluation; L1 award straight to a purchase order."
  }
 ]

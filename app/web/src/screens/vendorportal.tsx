@@ -167,7 +167,7 @@ export function VendorInvite({ token }: { token: string }) {
         <div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Set Password</button></div></div>}</div>;
 }
 
-const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
+const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', tenders: 'Tenders', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
 export function VendorApp() {
   const [me, setMe] = useState<any>(undefined); const [tab, setTab] = useState('home');
   const check = () => vget('/api/vp/me').then(setMe, () => setMe(null));
@@ -178,7 +178,7 @@ export function VendorApp() {
   return <div className="pt-wrap">
     <div className="pt-head"><div><span>Vendor portal of {me.company}</span><h1>{me.supplier}</h1><p>Signed in as {me.name} ({me.email})</p></div><div className="tools"><button className="btn" onClick={out}>Sign Out</button></div></div>
     <div className="cd"><div className="tabs">{Object.entries(VTABS).map(([k, n]) => <button key={k} className={k === tab ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div></div>
-    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
+    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'tenders' && <VTenders />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
   </div>;
 }
 function VendorLogin({ onDone }: { onDone: () => void }) {
@@ -262,6 +262,52 @@ function VInvoices() {
       <tbody>{sent.length ? sent.map((u: any) => <tr key={u.number}><td>{u.invoice_no}<small>{ddmmyyyy(u.invoice_date)} · our ref {u.number}{u.einvoice ? ' · e-invoice' : ''}</small></td><td>{u.po ?? ''}</td><td className="num">{amt(u.total)}</td>
         <td><Pill s={u.status} />{u.bill ? <small>bill {u.bill}</small> : null}{u.reason ? <small className="neg-t">{u.reason}</small> : null}</td></tr>)
         : <tr><td colSpan={4} className="empty">None yet.</td></tr>}</tbody></table></div></div></>;
+}
+// VMS-05: tenders this supplier is invited to: details, questions, corrigenda, sealed bid (technical answers, prices, EMD), result.
+const TSTAGE: Record<string, string> = { bidding: 'Taking bids', closed: 'Bids closed', to_open: 'Bids closed', tech_open: 'Being evaluated', opened: 'Being evaluated', awarded: 'Decided', cancelled: 'Cancelled' };
+const TRES: Record<string, [string, string]> = { awarded: ['Awarded to you', 'ok'], not_awarded: ['Not awarded', 'mute'], disqualified: ['Not qualified', 'bad'], cancelled: ['Cancelled', 'mute'] };
+function VTenders() {
+  const { d: list, reload } = useV<any[]>('/api/vp/tenders'); const [t, setT] = useState<any>(null); const [f, setF] = useState<any>(null); const [file, setFile] = useState<File | null>(null);
+  const [q, setQ] = useState(''); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
+  const open = async (id: string) => { setMsg(''); setDone(''); try { const x = await vget(`/api/vp/tenders/${id}`); setT(x); const b = x.bid;
+    setF({ answers: x.criteria.map((_: any, i: number) => b.tech?.answers?.[i] ?? ''), note: b.tech?.note ?? '', rates: x.lines.map((_: any, i: number) => String(b.commercial?.lines?.[i]?.rate ?? '')), lead: x.lines.map((_: any, i: number) => String(b.commercial?.lines?.[i]?.lead_days ?? '')),
+      freight: String(b.commercial?.freight ?? ''), payment_days: String(b.commercial?.payment_days ?? ''), valid_until: b.commercial?.valid_until ?? '', cnote: b.commercial?.note ?? '', emd_ref: b.emd_ref ?? '' }); } catch (e: any) { setMsg(e.message); } };
+  const doit = async (fn: () => Promise<any>, text: (r: any) => string) => { setMsg(''); try { const r = await fn(); setDone(text(r)); reload(); await open(t.id); } catch (e: any) { setMsg(e.message); } };
+  const submit = () => doit(async () => vpost(`/api/vp/tenders/${t.id}/bid`, { tech: { answers: f.answers, note: f.note }, emd_ref: f.emd_ref,
+    commercial: { lines: t.lines.map((_: any, i: number) => ({ rate: f.rates[i], lead_days: f.lead[i] })), freight: f.freight, payment_days: f.payment_days, valid_until: f.valid_until, note: f.cnote },
+    ...(file ? { file: await asData(file), name: file.name } : {}) }), r => `Bid sealed at ${r.submitted_at}. Receipt: ${r.bid_hash}`);
+  if (!list) return null;
+  const bidding = t?.stage === 'bidding';
+  return <>
+    <div className="cd"><h2 data-sn="23">Tenders for You</h2><div className="tw"><table className="rp"><thead><tr><th>Tender</th><th>Bids Close</th><th>Your Bid</th><th>Status</th></tr></thead>
+      <tbody>{list.length ? list.map(x => <tr key={x.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(x.id)} onClick={() => open(x.id)}><td>{x.title}<small>{x.number}</small></td><td>{x.bid_due}</td>
+        <td>{x.bid_status === 'submitted' ? <span className="pill ok">Sent {x.submitted_at}</span> : <span className="pill mute">{x.bid_status === 'invited' ? 'Not sent' : x.bid_status === 'declined' ? 'Declined' : 'Withdrawn'}</span>}</td>
+        <td>{x.result ? <span className={'pill ' + TRES[x.result][1]}>{TRES[x.result][0]}</span> : TSTAGE[x.stage] ?? x.stage}</td></tr>)
+        : <tr><td colSpan={4} className="empty">No tender for you just now.</td></tr>}</tbody></table></div></div>
+    {done && <div className="cd note ok wr">{done}</div>}
+    {t && f && <div className="cd"><h2 data-sn="24">{t.number}: {t.title}</h2>
+      <p className="note">{t.kind === 'single' ? 'Single envelope (price only)' : 'Two-envelope: your technical answers are read first; your prices are opened only if you qualify'} · bids close {t.bid_due}{t.emd_amount ? ` · EMD ₹${amt(t.emd_amount)}${t.bid.emd_status === 'exempt' ? ' (you are exempt as a micro or small enterprise)' : ''}` : ''}</p>
+      {t.scope ? <p className="note wr">{t.scope}</p> : null}{t.terms ? <p className="note wr">Terms: {t.terms}</p> : null}
+      {t.notices.map((n: any, i: number) => <p key={i} className="note warn wr">Corrigendum {n.at}: {n.text}{n.new_due ? ` (bids now close ${n.new_due})` : ''}</p>)}
+      {t.result ? <p className="note"><span className={'pill ' + TRES[t.result][1]}>{TRES[t.result][0]}</span>{t.bid.tech_note ? ` ${t.bid.tech_note}` : ''}</p> : null}
+      {t.bid.bid_hash ? <p className="note wr">Your bid was sealed {t.bid.submitted_at}. Receipt {t.bid.bid_hash}</p> : null}
+      {t.criteria.length ? <div className="fg">{t.criteria.map((c: string, i: number) => <label key={i} className="fld wide"><span>{c}</span><input className="in" disabled={!bidding} value={f.answers[i]} onChange={e => setF({ ...f, answers: f.answers.map((a: string, j: number) => j === i ? e.target.value : a) })} /></label>)}
+        <label className="fld wide"><span>Technical Documents (PDF, up to 5 MB)</span><input className="in" type="file" disabled={!bidding} accept="application/pdf,image/*" onChange={e => setFile(e.target.files?.[0] ?? null)} /></label></div> : null}
+      <div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Your Rate ₹</th><th className="num">Delivery Days</th></tr></thead>
+        <tbody>{t.lines.map((l: any, i: number) => <tr key={i}><td>{l.item}<small>{l.spec ?? ''}</small></td><td className="num">{l.qty} {l.uqc}</td>
+          <td><input className="in num" aria-label={'rate ' + l.item} inputMode="decimal" disabled={!bidding} value={f.rates[i]} onChange={e => setF({ ...f, rates: f.rates.map((x: string, j: number) => j === i ? e.target.value : x) })} /></td>
+          <td><input className="in num" aria-label={'days ' + l.item} inputMode="numeric" disabled={!bidding} value={f.lead[i]} onChange={e => setF({ ...f, lead: f.lead.map((x: string, j: number) => j === i ? e.target.value : x) })} /></td></tr>)}</tbody></table></div>
+      <div className="fg"><label className="fld"><span>Freight ₹</span><input className="in num" inputMode="decimal" disabled={!bidding} value={f.freight} onChange={e => setF({ ...f, freight: e.target.value })} /></label>
+        <label className="fld"><span>Credit Days</span><input className="in num" inputMode="numeric" disabled={!bidding} value={f.payment_days} onChange={e => setF({ ...f, payment_days: e.target.value })} /></label>
+        <label className="fld"><span>Price Valid Till</span><input className="in" type="date" disabled={!bidding} value={f.valid_until} onChange={e => setF({ ...f, valid_until: e.target.value })} /></label>
+        {t.bid.emd_status === 'due' || t.bid.emd_ref ? <label className="fld"><span>EMD UTR / DD No</span><input className="in" disabled={!bidding} value={f.emd_ref} onChange={e => setF({ ...f, emd_ref: e.target.value })} /></label> : null}
+        <label className="fld wide"><span>Note</span><input className="in" disabled={!bidding} value={f.cnote} onChange={e => setF({ ...f, cnote: e.target.value })} /></label></div><Err msg={msg} />
+      {bidding && <div className="foot"><span className="r"></span>{t.bid.status === 'submitted' ? <button className="btn" onClick={() => doit(() => vpost(`/api/vp/tenders/${t.id}/withdraw`, {}), () => 'Bid withdrawn')}>Withdraw Bid</button>
+        : <button className="btn" onClick={() => doit(() => vpost(`/api/vp/tenders/${t.id}/decline`, {}), () => 'You have declined this tender')}>Decline</button>}<button className="btn p" onClick={submit}>{t.bid.status === 'submitted' ? 'Replace Bid' : 'Seal and Send Bid'}</button></div>}
+      <h2 data-sn="25">Questions</h2>{t.queries.length ? <div className="tw"><table className="rp"><tbody>{t.queries.map((x: any) => <tr key={x.id}><td className="wr">{x.question}{x.mine ? <small>your question</small> : null}</td><td className="wr">{x.answer ?? <small>not answered yet</small>}</td></tr>)}</tbody></table></div> : <p className="note">Answers to any bidder's question show here for all.</p>}
+      {bidding && <><div className="fg"><label className="fld wide"><span>Ask a Question</span><input className="in" value={q} onChange={e => setQ(e.target.value)} /></label></div>
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => doit(async () => { await vpost(`/api/vp/tenders/${t.id}/query`, { question: q }); setQ(''); }, () => 'Question sent')}>Send Question</button></div></>}
+    </div>}</>;
 }
 function VBills() {
   const { d, reload } = useV<any>('/api/vp/bills'); const [f, setF] = useState<any>(null); const [file, setFile] = useState<File | null>(null); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
