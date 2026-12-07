@@ -26,7 +26,7 @@ function Now({ now }: { now: any }) {
   const done = steps.filter(s => s.state === 'done').length;
   const doing = steps.find(s => s.state === 'doing');
   return <div className="cd now">
-    <h2><span className="pulse" />Working on now: {now.task}<span className="note" style={{ marginInlineStart: 'auto' }}>started {hm(now.startedAt)} · updated {ago(now.updatedAt)}</span></h2>
+    <h2 data-sn="1"><span className="pulse" />Working on now: {now.task}<span className="note" style={{ marginInlineStart: 'auto' }}>started {hm(now.startedAt)} · updated {ago(now.updatedAt)}</span></h2>
     <div className="nowb">
       <div><Meter p={steps.length ? Math.round(done / steps.length * 100) : 0} /><small className="note">{done} of {steps.length} steps done{doing ? ' · now: ' + doing.text : ''}</small></div>
       <ol>{steps.map((s, i) => <li key={i} className={s.state}><span className={'chk ' + (s.state === 'done' ? 'ok' : 'no')}>{s.state === 'done' ? '✓' : s.state === 'doing' ? '●' : i + 1}</span>{s.text}</li>)}</ol>
@@ -88,12 +88,12 @@ export function Progress({ toast }: Ctx) {
 
     <Now now={P.now} />
 
-    <div className="cd"><h2>Progress by module<span className="note" style={{ marginInlineStart: 'auto' }}>% of all planned features built · click a module to filter the grid</span></h2>
+    <div className="cd"><h2 data-sn="2">Progress by module<span className="note" style={{ marginInlineStart: 'auto' }}>% of all planned features built · click a module to filter the grid</span></h2>
       <div className="mods">{menuMods.map(m => { const p1 = avg(m.fs.filter(x => x.phase === 1)), all = avg(m.fs);
         return <button key={m.name} className={'modc' + (f.mod === m.name ? ' on' : '')} onClick={() => setF({ ...f, mod: f.mod === m.name ? '' : m.name })}>
           <span>{m.name}</span><b>{all}%</b><Meter p={all} /><small className="note">Phase 1: {p1}% · {m.fs.length} features</small></button>; })}</div></div>
 
-    <div className="cd"><h2>Feature progress grid<span className="note" style={{ marginInlineStart: 'auto' }}>A step counts only when the app proves it: table exists, route answers, screen file present, tests pass</span></h2>
+    <div className="cd"><h2 data-sn="3">Feature progress grid<span className="note" style={{ marginInlineStart: 'auto' }}>A step counts only when the app proves it: table exists, route answers, screen file present, tests pass</span></h2>
       <div className="flt">
         <select value={f.phase} onChange={e => setF({ ...f, phase: e.target.value })}><option value="">All phases</option><option value="1">Phase 1</option><option value="2">Phase 2</option><option value="3">Phase 3</option><option value="4">Phase 4</option></select>
         <select value={f.mod} onChange={e => setF({ ...f, mod: e.target.value })}><option value="">All modules</option>{menuMods.map(m => <option key={m.name}>{m.name}</option>)}</select>
@@ -113,16 +113,16 @@ export function Progress({ toast }: Ctx) {
       <div className="lg">{P.steps.map((x: any) => <span key={x.key}><b>{x.label}</b> {x.weight}%</span>)}<span><span className="st ok">✓</span>proved</span><span><span className="st part">…</span>started, something missing</span><span><span className="st no">·</span>not started</span></div>
     </div>
 
-    <h2 className="sec">Details behind the numbers</h2>
+    <h2 data-sn="4" className="sec">Details behind the numbers</h2>
     <div className="g">
-      <div className="col"><div className="cd"><h2>Stages<span className="note" style={{ marginInlineStart: 'auto' }}>Click a stage to filter the features</span></h2>
+      <div className="col"><div className="cd"><h2 data-sn="5">Stages<span className="note" style={{ marginInlineStart: 'auto' }}>Click a stage to filter the features</span></h2>
         {P.stages.map((x: any) => <div key={x.id} className={'stg' + (stageSel === x.id ? ' on' : '')} style={{ cursor: 'pointer' }}
           onClick={() => { const n = stageSel === x.id ? null : x.id; setStageSel(n); if (n && !x.foundation) setF({ ...f, phase: String(x.phase) }); }}>
           <div><b>{x.name}</b><small>{x.goal}</small></div><Meter p={x.pct} /><em>{x.pct}%</em>
           <span className="cnt">{x.foundation ? `${x.done} of ${x.total} checks` : `${x.started} started · ${x.done} done · ${x.total} features`}</span></div>)}</div></div>
     </div>
 
-    <div className="cd"><h2>Screen designs<span className="note" style={{ marginInlineStart: 'auto' }}>Designed and approved before they are built</span></h2>
+    <div className="cd"><h2 data-sn="6">Screen designs<span className="note" style={{ marginInlineStart: 'auto' }}>Designed and approved before they are built</span></h2>
       <div className="tw"><table><thead><tr><th>Screen</th><th>Status</th><th>Date</th><th>Note</th></tr></thead><tbody>
         {(P.design || []).map((d: any) => { const [c, t] = L[d.status] || ['', d.status];
           return <tr key={d.screen}><td className="wr"><b>{/^https:\/\//.test(d.link || '') ? <a href={d.link} target="_blank" rel="noopener">{d.screen}</a> : d.screen}</b></td>
@@ -130,10 +130,10 @@ export function Progress({ toast }: Ctx) {
       </tbody></table></div></div>
 
     <div className="g">
-      <div className="col"><div className="cd"><h2>Stage 0: Foundation checklist</h2><ul className="ls">
+      <div className="col"><div className="cd"><h2 data-sn="7">Stage 0: Foundation checklist</h2><ul className="ls">
         {P.foundation.map((x: any) => <li key={x.label}><span className={'chk ' + (x.done ? 'ok' : 'no')}>{x.done ? '✓' : '·'}</span><span>{x.label}</span><span className="r note">{x.detail}</span></li>)}</ul></div></div>
       <div className="col">
-        <div className="cd"><h2>Database (live)</h2><dl className="kv">{P.db.ok ? <>
+        <div className="cd"><h2 data-sn="8">Database (live)</h2><dl className="kv">{P.db.ok ? <>
           <dt>Status</dt><dd><span className="pill ok">Connected</span></dd><dt>PostgreSQL</dt><dd>{String(P.db.version).split(' ')[0]}</dd>
           <dt>Size</dt><dd>{P.db.size}</dd><dt>Tables</dt><dd>{P.db.tables}</dd><dt>Functions / triggers</dt><dd>{P.db.functions} / {P.db.triggers}</dd>
           <dt>Migrations</dt><dd>{P.db.migrations.map((m: any) => <div key={m.file}><code className="code">{m.file}</code></div>)}</dd>
@@ -141,15 +141,15 @@ export function Progress({ toast }: Ctx) {
           <dt>Account groups / voucher types</dt><dd>{P.db.counts.groups} / {P.db.counts.vtypes}</dd>
           <dt>Companies / ledgers / vouchers</dt><dd>{P.db.counts.companies} / {P.db.counts.ledgers} / {P.db.counts.vouchers}</dd>
         </> : <><dt>Status</dt><dd><span className="pill bad">Not connected</span></dd><dt>Error</dt><dd>{P.db.error}</dd></>}</dl></div>
-        <div className="cd"><h2>Automated tests</h2><ul className="ls">{tests.length ? tests.map(t => <li key={t.name}><span className={'chk ' + (t.ok ? 'ok' : 'no')}>{t.ok ? '✓' : '✗'}</span>
+        <div className="cd"><h2 data-sn="9">Automated tests</h2><ul className="ls">{tests.length ? tests.map(t => <li key={t.name}><span className={'chk ' + (t.ok ? 'ok' : 'no')}>{t.ok ? '✓' : '✗'}</span>
           <span>{t.name}{!t.ok && <><br /><small className="note">{t.error}</small></>}</span>{t.ms > 0 && <span className="r note">{t.ms} ms</span>}</li>) : <li className="empty">No test run yet. Run npm test.</li>}</ul></div>
       </div>
     </div>
 
     <div className="g">
-      <div className="col"><div className="cd"><h2>Build log</h2><ul className="ls">{P.log.map((x: any, i: number) => { const d = new Date(x.date);
+      <div className="col"><div className="cd"><h2 data-sn="10">Build log</h2><ul className="ls">{P.log.map((x: any, i: number) => { const d = new Date(x.date);
         return <li key={i}><span className="dt">{d.getDate()}<small>{d.toLocaleString('en-GB', { month: 'short' })}</small></span><span>{x.text}</span><span className="r pill info">{x.stage}</span></li>; })}</ul></div></div>
-      <div className="col"><div className="cd"><h2>Code written</h2><dl className="kv">
+      <div className="col"><div className="cd"><h2 data-sn="11">Code written</h2><dl className="kv">
         {Object.entries(P.code as Record<string, { files: number; lines: number }>).map(([k, v]) => <div key={k} style={{ display: 'contents' }}><dt>{k[0].toUpperCase() + k.slice(1)}</dt><dd>{v.files} files · {v.lines.toLocaleString('en-IN')} lines</dd></div>)}
         <dt><b>Total</b></dt><dd><b>{Object.values(P.code as Record<string, { lines: number }>).reduce((a, x) => a + x.lines, 0).toLocaleString('en-IN')} lines</b></dd><dt>API routes</dt><dd>{P.routes.length}</dd></dl></div></div>
     </div>

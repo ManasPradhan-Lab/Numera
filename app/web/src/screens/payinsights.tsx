@@ -36,7 +36,7 @@ export function PayInsights({ tab, go, toast }: Ctx) {
           <td><span className={'pill ' + CLS[y.class][1]}>{CLS[y.class][0]}</span></td><td className="num">{y.score ?? ''}</td><td className="num">{y.avg_late ?? ''}</td><td className="num">{y.late_share == null ? '' : y.late_share + '%'}</td>
           <td>{y.trend === 'worse' ? <span className="pill warn">Getting slower</span> : y.trend === 'better' ? <span className="pill ok">Improving</span> : y.trend ? 'Steady' : ''}</td><td className="num">{f2(y.open_amount)}</td></tr>)
           : <tr><td colSpan={7} className="empty">No customer bills yet.</td></tr>}</tbody></table></div></div></div>
-        {x && <div className="col view"><div className="cd"><h2>{x.name}</h2><dl className="kv"><dt>Usually pays</dt><dd>{x.avg_late == null ? 'Not known yet' : x.avg_late <= 0 ? 'On or before the due date' : `${Math.round(x.avg_late)} days after due`}</dd>
+        {x && <div className="col view"><div className="cd"><h2 data-sn="1">{x.name}</h2><dl className="kv"><dt>Usually pays</dt><dd>{x.avg_late == null ? 'Not known yet' : x.avg_late <= 0 ? 'On or before the due date' : `${Math.round(x.avg_late)} days after due`}</dd>
           <dt>Bills paid over 30 days late</dt><dd>{x.very_late_share ?? 0}%</dd><dt>Usual day</dt><dd>{x.best_weekday ?? '—'}{x.best_part_text ? `, ${x.best_part_text}` : ''}</dd><dt>Usually pays by</dt><dd>{MODE[x.mode] ?? '—'}</dd><dt>Credit days</dt><dd>{x.credit_days}</dd></dl>
           <div className="tw"><table className="rp"><thead><tr><th>Open Bill</th><th>Due</th><th className="num">₹</th><th>Expected</th></tr></thead>
             <tbody>{x.open.length ? x.open.map((b: any) => <tr key={b.bill}><td>{b.bill}<small>{ddmmyyyy(b.date)}</small></td><td>{ddmmyyyy(b.due)}{b.overdue > 0 && <small>{b.overdue} days overdue</small>}</td><td className="num">{f2(b.amount)}</td>
@@ -46,7 +46,7 @@ export function PayInsights({ tab, go, toast }: Ctx) {
 
     {t === 'CCH1' && c && <>
       <div className="rp-cards"><div className="cd"><span>Remind today</span><b>{c.today}</b></div><div className="cd"><span>Customers with open bills</span><b>{c.rows.length}</b></div></div>
-      <div className="cd-stack">{c.rows.length ? c.rows.map((y: any) => <div className="cd" key={y.ledger_id}><h2>{y.name}<span className={'pill ' + CLS[y.class][1]} style={{ marginInlineStart: 8 }}>{CLS[y.class][0]}</span></h2>
+      <div className="cd-stack">{c.rows.length ? c.rows.map((y: any) => <div className="cd" key={y.ledger_id}><h2 data-sn="1">{y.name}<span className={'pill ' + CLS[y.class][1]} style={{ marginInlineStart: 8 }}>{CLS[y.class][0]}</span></h2>
         <dl className="kv"><dt>Remind on</dt><dd><b>{ddmmyyyy(y.plan.remind_on)}</b>{y.plan.remind_on <= c.on ? ' (today)' : ''}</dd><dt>How</dt><dd>{CH[y.plan.channel]}{y.phone ? ` · ${y.phone}` : y.email ? ` · ${y.email}` : ''}</dd>
           <dt>Ask for</dt><dd>₹{f2(y.plan.amount)} by {ddmmyyyy(y.plan.pay_by)}</dd><dt>Why</dt><dd>{y.plan.why}</dd></dl>
         <div className="fg one"><label className="fld"><span>Message ({y.plan.tone === 'firm' ? 'firm' : 'friendly'}) in <select className="in" value={y.plan.language} onChange={e => lang(y.ledger_id, e.target.value)}>{Object.entries(c.languages).map(([k, n]) => <option key={k} value={k}>{n as string}</option>)}</select></span>

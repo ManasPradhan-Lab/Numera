@@ -77,19 +77,19 @@ export function StockJournal({ toast }: Ctx) {
     <div className="ph"><div><h1>Stock Journal</h1><p>Turn materials into other goods (making, repacking, assembly), or record goods used up (own use, samples, damage). Goods produced carry the cost of what went into them plus any extra cost. No accounting entry: the stock value moves between items.</p></div></div>
     <div className="ent">
       <div className="col view">
-        {!!boms?.length && <div className="cd"><h2>From a Recipe{mk.number && <span className="pill info" style={{ marginInlineStart: 8 }}>For {mk.number}</span>}</h2><div className="fg">
+        {!!boms?.length && <div className="cd"><h2 data-sn="1">From a Recipe{mk.number && <span className="pill info" style={{ marginInlineStart: 8 }}>For {mk.number}</span>}</h2><div className="fg">
           <label className="fld"><span>Bill of Materials</span><select className="in" value={mk.bom} disabled={!!mk.order} onChange={e => setMk({ ...mk, bom: e.target.value })}><option value="">None (enter lines by hand)</option>{boms.filter(b => b.is_active).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
           <label className="fld"><span>Quantity to Make</span><input className="in num" inputMode="decimal" value={mk.qty} onChange={e => setMk({ ...mk, qty: e.target.value })} /></label>
           <div className="fld"><span>&nbsp;</span><button className="btn" disabled={!mk.bom || !(Number(mk.qty) > 0)} onClick={() => fill(mk.bom, Number(mk.qty))}>Fill Lines</button></div>
         </div><p className="note">Fills the materials (with wastage) and the goods made. Change the quantities to what was actually used and made.</p></div>}
-        <div className="cd"><h2>Details</h2><div className="fg">
+        <div className="cd"><h2 data-sn="2">Details</h2><div className="fg">
           <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
           <label className="fld"><span>Consumed From</span><select className="in" value={outG} onChange={e => setH({ ...h, out_g: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="fld"><span>Produced Into</span><select className="in" value={inG} onChange={e => setH({ ...h, in_g: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="fld"><span>Note {!made.length && <i>*</i>}</span><input className="in" maxLength={300} placeholder={made.length ? '' : 'Why the goods were used up'} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></label>
         </div></div>
-        <div className="cd"><h2>Consumed (goes out of stock)</h2>{table('out', outs, setOut, i => setOuts(outs.filter((_, k) => k !== i)))}</div>
-        <div className="cd"><h2>Produced (comes into stock)</h2>{table('in', ins, setIn, i => setIns(ins.filter((_, k) => k !== i)))}
+        <div className="cd"><h2 data-sn="3">Consumed (goes out of stock)</h2>{table('out', outs, setOut, i => setOuts(outs.filter((_, k) => k !== i)))}</div>
+        <div className="cd"><h2 data-sn="4">Produced (comes into stock)</h2>{table('in', ins, setIn, i => setIns(ins.filter((_, k) => k !== i)))}
           <div className="fg"><label className="fld"><span>Extra Cost ₹</span><input className="in num" inputMode="decimal" value={h.extra} disabled={!made.length} onChange={e => setH({ ...h, extra: e.target.value })} title="Labour, power or other cost of making, already booked as an expense" /></label></div>
           <p className="note">Leave this table empty to record consumption only. Cost share is worked out from purchase rates (or quantities) unless you give it for every line.</p>
           {err && <ul className="errs"><li>{err}</li></ul>}
@@ -97,15 +97,15 @@ export function StockJournal({ toast }: Ctx) {
         </div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>Stock Journals</h2><ul className="ls">{list?.length ? list.slice(0, 15).map(x =>
+        <div className="cd"><h2 data-sn="5">Stock Journals</h2><ul className="ls">{list?.length ? list.slice(0, 15).map(x =>
           <li key={x.id}><button onClick={() => setOpen(open?.id === x.id ? null : x)}><span className="code">{x.number}</span>
             <span>{x.purpose === 'production' ? 'Production' + (x.production_order ? ' · ' + x.production_order : '') : x.purpose === 'conversion' ? 'Conversion' : 'Consumption'}<small>{ddmmyyyy(x.date)} · ₹{f2(x.lines.filter((l: any) => l.side === 'consume').reduce((a: number, l: any) => a + l.value, 0))}{x.status === 'cancelled' ? ' · Cancelled' : ''}</small></span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
-        {open && <div className="cd"><h2>{open.number}</h2><p className="note">{open.narration}{open.status === 'cancelled' ? ` · Cancelled: ${open.cancel_reason}` : ''}</p>
+        {open && <div className="cd"><h2 data-sn="6">{open.number}</h2><p className="note">{open.narration}{open.status === 'cancelled' ? ` · Cancelled: ${open.cancel_reason}` : ''}</p>
           <div className="tw"><table className="rp"><tbody>{open.lines.map((l: any) => <tr key={l.line_no}><td>{l.item}<small>{l.side === 'consume' ? 'Out' : 'In'} · {l.qty} {l.uqc}</small></td><td className="num">{f2(l.value)}</td></tr>)}
             {open.extra_cost ? <tr><td>Extra cost</td><td className="num">{f2(open.extra_cost)}</td></tr> : null}</tbody></table></div>
           {open.status === 'posted' && <div className="foot"><span className="r"></span><button className="btn" onClick={() => setCancelling(open)}>Cancel Journal</button></div>}</div>}
-        {cancelling && <div className="cd"><h2>Cancel {cancelling.number}</h2><div className="fg one"><label className="fld"><span>Reason <i>*</i></span><input className="in" autoFocus value={reason} onChange={e => setReason(e.target.value)} /></label></div>
+        {cancelling && <div className="cd"><h2 data-sn="7">Cancel {cancelling.number}</h2><div className="fg one"><label className="fld"><span>Reason <i>*</i></span><input className="in" autoFocus value={reason} onChange={e => setReason(e.target.value)} /></label></div>
           <div className="foot"><span className="r"></span><button className="btn" onClick={() => setCancelling(null)}>Keep It</button><button className="btn p" disabled={!reason.trim()} onClick={cancel}>Cancel Journal</button></div></div>}
       </div>
     </div>

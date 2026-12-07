@@ -28,7 +28,7 @@ export function Compliance({ toast, go }: Ctx) {
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Overdue</span><b className={r.counts.overdue ? 'neg-t' : ''}>{r.counts.overdue}</b></div><div className="cd"><span>Due within 7 days</span><b>{r.counts.due_soon}</b></div>
         <div className="cd"><span>Upcoming</span><b>{r.counts.upcoming}</b></div><div className="cd"><span>Done</span><b>{r.counts.done}</b></div></div>
-      <div className="cd"><div className="tabs">{[['', 'All'], ['GST', 'GST'], ['TDS', 'TDS and TCS'], ['Income tax', 'Income Tax'], ['Notice', 'Notices']].map(([k, n]) => <button key={k} className={area === k ? 'on' : ''} onClick={() => setArea(k)}>{n}</button>)}</div>
+      <div className="cd"><div className="tabs">{[['', 'All'], ['GST', 'GST'], ['TDS', 'TDS and TCS'], ['Income tax', 'Income Tax'], ['Notice', 'Notices']].map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={area === k ? 'on' : ''} onClick={() => setArea(k)}>{n}</button>)}</div>
         <div className="foot"><label className="chkl"><input type="checkbox" checked={hideDone} onChange={e => setHideDone(e.target.checked)} />Hide done</label></div>
         {rows.length ? <div className="tw"><table className="rp"><thead><tr><th>Due</th><th>Filing</th><th>Details</th><th>Status</th><th>Done</th><th></th></tr></thead>
           <tbody>{rows.map((x: any) => { const m = month(x.date); const head = m !== last; last = m; return [

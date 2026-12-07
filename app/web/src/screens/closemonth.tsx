@@ -36,7 +36,7 @@ export function CloseMonth({ toast, go }: Ctx) {
       <div className="rp-cards"><div className="cd"><span>{monthName(month)}</span><b>{r.status === 'closed' ? 'Closed' : 'Open'}</b></div>
         <div className="cd"><span>Done</span><b>{r.counts.done}</b></div><div className="cd"><span>To do</span><b className={r.counts.todo ? 'neg-t' : ''}>{r.counts.todo}</b></div><div className="cd"><span>To check</span><b>{r.counts.warn}</b></div></div>
       <div className="split nt-split">
-        <div className="cd"><h2>Checklist</h2>
+        <div className="cd"><h2 data-sn="1">Checklist</h2>
           <div className="tw"><table className="rp"><thead><tr><th>Step</th><th>Where It Stands</th><th>State</th><th></th></tr></thead>
             <tbody>{areas.map(a => [<tr key={a} className="grp"><td colSpan={4}><b>{a}</b></td></tr>,
               ...r.tasks.filter((t: any) => t.area === a).map((t: any) => <tr key={t.key}>
@@ -52,7 +52,7 @@ export function CloseMonth({ toast, go }: Ctx) {
             : <p className="note cd-pad">Closed{r.closed_by ? ` by ${r.closed_by}` : ''} on {r.closed_at}. Entries up to {r.to.split('-').reverse().join('-')} are locked (PC02).</p>}
         </div>
 
-        <div className="cd"><h2>Close Note</h2>
+        <div className="cd"><h2 data-sn="2">Close Note</h2>
           {memoNow ? <div className="cd-pad"><p><b>{memoNow.headline}</b></p>
             {memoNow.open?.length > 0 && <><h3>Still Open</h3><ol className="na-points">{memoNow.open.map((o: any, i: number) => <li key={i}><b>{o.step}</b> ({o.who}): {o.why}</li>)}</ol></>}
             {memoNow.done?.length > 0 && <><h3>Done</h3><ul className="na-points">{memoNow.done.map((d: string, i: number) => <li key={i}>{d}</li>)}</ul></>}

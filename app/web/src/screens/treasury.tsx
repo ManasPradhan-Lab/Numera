@@ -26,7 +26,7 @@ function Summary() {
   const { data: s } = useLoad<any>('/api/treasury/summary'); if (!s) return null;
   return <>
     <section className="kp">{[['Borrowed', s.borrowed], ['Unused Limits', s.available], ['LCs and Guarantees Open', s.lc_open + s.bg_open], ['Deposits and Investments', s.value]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>₹{amt(v as number) || '0'}</b></div>)}</section>
-    {s.due.length > 0 && <div className="cd"><h2>Due in the Next 30 Days</h2><div className="tw"><table className="rp"><tbody>{s.due.map((d: any, i: number) => <tr key={i}><td>{ddmmyyyy(d.date)}</td><td>{d.text}</td><td className="num">{amt(d.amount)}</td></tr>)}</tbody></table></div></div>}
+    {s.due.length > 0 && <div className="cd"><h2 data-sn="1">Due in the Next 30 Days</h2><div className="tw"><table className="rp"><tbody>{s.due.map((d: any, i: number) => <tr key={i}><td>{ddmmyyyy(d.date)}</td><td>{d.text}</td><td className="num">{amt(d.amount)}</td></tr>)}</tbody></table></div></div>}
   </>;
 }
 
@@ -51,9 +51,9 @@ function Loans({ go, toast }: Ctx) {
         <td className="num">{amt(l.outstanding)}</td><td className="num">{l.available != null ? amt(l.available) : ''}</td><td>{l.next_due ? `${ddmmyyyy(l.next_due.date)} · ₹${amt(l.next_due.emi)}` : l.renewal_due ? `Renewal ${ddmmyyyy(l.renewal_due)}` : ''}</td>
         <td><span className={'pill ' + (l.status === 'closed' ? 'mute' : l.available != null && l.available <= 0 ? 'bad' : 'ok')}>{l.status === 'closed' ? 'Closed' : l.available != null && l.available <= 0 ? 'Limit used' : 'Active'}</span></td></tr>)
         : <tr><td colSpan={8} className="empty">{list ? 'No borrowings yet. Add a term loan or a cash credit limit with New Borrowing.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
-      {cov?.rows?.length > 0 && <div className="cd"><h2>Covenants from the Sanction Letters</h2><div className="tw"><table className="rp"><thead><tr><th>Lender</th><th>Ratio</th><th className="num">Required</th><th className="num">Now</th><th>Status</th></tr></thead>
+      {cov?.rows?.length > 0 && <div className="cd"><h2 data-sn="2">Covenants from the Sanction Letters</h2><div className="tw"><table className="rp"><thead><tr><th>Lender</th><th>Ratio</th><th className="num">Required</th><th className="num">Now</th><th>Status</th></tr></thead>
         <tbody>{cov.rows.map((r: any, i: number) => <tr key={i}><td>{r.lender}</td><td>{r.name}</td><td className="num">{r.kind === 'min' ? 'at least' : 'at most'} {r.value}</td><td className="num">{r.actual ?? '—'}</td><td><span className={'pill ' + (r.ok == null ? 'mute' : r.ok ? 'ok' : 'bad')}>{r.ok == null ? 'No data' : r.ok ? 'Met' : 'Breached'}</span></td></tr>)}</tbody></table></div></div>}</div>
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? f.lender : 'New Borrowing'}</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="3">{f.id ? f.lender : 'New Borrowing'}</h2><div className="fg">
         <label className="fld"><span>Kind</span><select className="in" autoFocus value={f.kind} onChange={e => set('kind', e.target.value)}>{Object.entries(KIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         {fld('lender', 'Lender')}{fld('account_no', 'Loan Account No.')}{fld('sanction', running ? 'Limit' : 'Sanctioned Amount', { inputMode: 'decimal' })}{fld('rate', 'Interest Rate % a Year', { inputMode: 'decimal' })}
         <label className="fld"><span>Rate Type</span><select className="in" value={f.rate_type} onChange={e => set('rate_type', e.target.value)}><option value="floating">Floating</option><option value="fixed">Fixed</option></select></label>
@@ -72,7 +72,7 @@ function Loans({ go, toast }: Ctx) {
         {f.id && <label className="fld"><span>Status</span><select className="in" value={f.status} onChange={e => set('status', e.target.value)}><option value="active">Active</option><option value="closed">Closed</option></select></label>}</div>
         <p className="note">{f.id ? '' : 'A ledger for the loan is made under Secured Loans (or Bank OD for cash credit and overdraft).'}</p><Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
-      {cur && !f && <div className="col view"><div className="cd"><h2>{cur.lender} <small>{cur.label} · {cur.ledger}</small></h2>
+      {cur && !f && <div className="col view"><div className="cd"><h2 data-sn="4">{cur.lender} <small>{cur.label} · {cur.ledger}</small></h2>
         <p className="note">Sanction ₹{amt(cur.sanction)} at {cur.rate}% ({cur.rate_type}) · outstanding ₹{amt(cur.outstanding)}{cur.available != null ? ` · available ₹${amt(cur.available)}` : ''} · interest this year ₹{amt(cur.interest_fy) || '0'}{cur.security ? ' · ' + cur.security : ''}</p>
         <div className="fg"><label className="fld"><span>Bank Account</span><select className="in" value={pay.bank} onChange={e => setPay({ ...pay, bank: e.target.value })}><option value="">Choose…</option>{banks.filter(b => b.id !== cur.ledger_id).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
           <label className="fld"><span>Date</span><DateInput className="in" value={pay.date} onChange={e => setPay({ ...pay, date: e.target.value })} /></label>
@@ -108,9 +108,9 @@ function Dp({ go, toast }: Ctx) {
     <Tabs t="DP01" go={go} />
     {!lims.length && list && <div className="cd empty">Add a cash credit, overdraft or working capital limit on Loans and Limits first.</div>}
     {err && <div className="cd empty">{err}</div>}
-    <div className="ent"><div className="col view">{dp && <div className="cd"><h2>Stock and Book Debts Statement, {ddmmyyyy(on)}</h2><table className="rp dp-t"><tbody>{rows.map(([l, v, b], i) => <tr key={i} className={b ? 'tot' : ''}><td>{l}</td><td className="num">{typeof v === 'number' ? (v < 0 ? `(${amt(-v)})` : amt(v) || '0.00') : v}</td></tr>)}</tbody></table>
+    <div className="ent"><div className="col view">{dp && <div className="cd"><h2 data-sn="1">Stock and Book Debts Statement, {ddmmyyyy(on)}</h2><table className="rp dp-t"><tbody>{rows.map(([l, v, b], i) => <tr key={i} className={b ? 'tot' : ''}><td>{l}</td><td className="num">{typeof v === 'number' ? (v < 0 ? `(${amt(-v)})` : amt(v) || '0.00') : v}</td></tr>)}</tbody></table>
       {dp.excess > 0 && <p className="note"><span className="pill bad">Over drawn</span> The account is ₹{amt(dp.excess)} above the drawing power: bring it down or the bank may charge penal interest.</p>}</div>}</div>
-      <div className="col view"><div className="cd"><h2>Statements</h2><div className="tw"><table className="rp"><thead><tr><th>As On</th><th>Lender</th><th className="num">Drawing Power</th><th>Status</th><th></th></tr></thead>
+      <div className="col view"><div className="cd"><h2 data-sn="2">Statements</h2><div className="tw"><table className="rp"><thead><tr><th>As On</th><th>Lender</th><th className="num">Drawing Power</th><th>Status</th><th></th></tr></thead>
         <tbody>{sts?.length ? sts.map(s => <tr key={s.id}><td>{ddmmyyyy(s.as_on)}</td><td>{s.lender}</td><td className="num">{amt(s.drawing_power)}</td><td><span className={'pill ' + (s.status === 'submitted' ? 'ok' : 'warn')}>{s.status === 'submitted' ? 'Submitted ' + ddmmyyyy(s.submitted_on) : 'Draft'}</span></td>
           <td>{s.status === 'draft' && <button className="btn" onClick={() => submit(s.id)}>Mark Submitted</button>}</td></tr>) : <tr><td colSpan={5} className="empty">{sts ? 'No statements saved yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div></div>
   </>;
@@ -134,7 +134,7 @@ function Instruments({ go, toast }: Ctx) {
       <tbody>{list?.length ? list.map(x => <tr key={x.id} className="click" onClick={() => { setMsg(''); setF(null); setCur(x); }}><td><b>{x.number}</b></td><td>{x.kind === 'lc' ? 'LC' : 'Guarantee'}</td><td>{x.beneficiary}<small>{x.purpose ?? ''}</small></td><td>{x.bank}</td>
         <td className="num">{x.currency !== 'INR' ? x.currency + ' ' : ''}{amt(x.amount)}</td><td className="num">{amt(x.margin)}</td><td>{ddmmyyyy(x.expiry)}{x.status === 'open' && x.days_left <= 30 ? <small className="bad">{x.days_left < 0 ? 'past expiry' : x.days_left + ' days left'}</small> : null}</td>
         <td><span className={'pill ' + IST[x.status][1]}>{IST[x.status][0]}</span></td></tr>) : <tr><td colSpan={8} className="empty">{list ? 'No LCs or guarantees yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>New LC or Guarantee</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New LC or Guarantee</h2><div className="fg">
         <label className="fld"><span>Kind</span><select className="in" autoFocus value={f.kind} onChange={e => set('kind', e.target.value)}><option value="bg">Bank guarantee</option><option value="lc">Letter of credit</option></select></label>
         <label className="fld"><span>Bank</span><select className="in" value={f.bank_ledger_id} onChange={e => set('bank_ledger_id', e.target.value)}><option value="">Choose…</option>{banks.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
         {fld('number', 'Number')}{fld('beneficiary', 'Beneficiary')}
@@ -145,7 +145,7 @@ function Instruments({ go, toast }: Ctx) {
         <label className="fld"><span>Claim Period Ends</span><DateInput className="in" value={f.claim_until} onChange={e => set('claim_until', e.target.value)} /></label>
         {fld('margin_pct', 'Margin %', { inputMode: 'decimal' })}{fld('commission', 'Bank Commission', { inputMode: 'decimal' })}</div><Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
-      {cur && <div className="col view"><div className="cd"><h2>{cur.kind === 'lc' ? 'LC' : 'Guarantee'} {cur.number}</h2>
+      {cur && <div className="col view"><div className="cd"><h2 data-sn="2">{cur.kind === 'lc' ? 'LC' : 'Guarantee'} {cur.number}</h2>
         <p className="note">{cur.beneficiary} · {cur.bank} · ₹{amt(cur.amount)} · issued {ddmmyyyy(cur.issued_on)} · expires {ddmmyyyy(cur.expiry)}{cur.claim_until ? ` · claims until ${ddmmyyyy(cur.claim_until)}` : ''} · margin ₹{amt(cur.margin) || '0'}{cur.margin_voucher ? ` (${cur.margin_voucher})` : ''}{cur.release_voucher ? ` · closed by ${cur.release_voucher}` : ''}</p>
         {cur.status === 'open' && <div className="fg"><label className="fld"><span>How It Ended</span><select className="in" value={cl.status} onChange={e => setCl({ ...cl, status: e.target.value })}><option value="expired">Expired</option><option value="utilised">Utilised (LC paid)</option><option value="closed">Returned and closed</option><option value="invoked">Invoked by the beneficiary</option></select></label>
           <label className="fld"><span>Date</span><DateInput className="in" value={cl.date} onChange={e => setCl({ ...cl, date: e.target.value })} /></label>
@@ -174,7 +174,7 @@ function Investments({ go, toast }: Ctx) {
       <tbody>{list?.length ? list.map(i => <tr key={i.id} className="click" onClick={() => { setMsg(''); setF(null); setCur(i); }}><td><b>{i.name}</b><small>{[i.ref_no, i.lien ? 'lien: ' + i.lien : ''].filter(Boolean).join(' · ')}</small></td><td>{i.label}</td><td className="num">{amt(i.amount)}</td><td className="num">{i.rate != null ? i.rate + '%' : ''}</td>
         <td>{ddmmyyyy(i.maturity_date)}{i.status === 'open' && i.days_to_maturity != null && i.days_to_maturity <= 30 ? <small>{i.days_to_maturity < 0 ? 'matured' : i.days_to_maturity + ' days'}</small> : null}</td><td className="num">{amt(i.value)}</td><td className="num">{amt(i.at_maturity)}</td>
         <td><span className={'pill ' + (i.status === 'open' ? 'info' : 'mute')}>{i.status === 'open' ? 'Open' : i.status === 'matured' ? 'Matured' : 'Closed'}</span></td></tr>) : <tr><td colSpan={8} className="empty">{list ? 'No deposits or investments yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>New Investment</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Investment</h2><div className="fg">
         <label className="fld"><span>Kind</span><select className="in" autoFocus value={f.kind} onChange={e => set('kind', e.target.value)}>{Object.entries(IKIND).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         {fld('name', f.kind === 'fd' ? 'Bank' : 'Fund, Issuer or Company')}{fld('ref_no', f.kind === 'fd' ? 'FD Receipt No.' : 'Folio / Reference')}{fld('amount', 'Amount Invested', { inputMode: 'decimal' })}
         <label className="fld"><span>Invested On</span><DateInput className="in" value={f.start_date} onChange={e => set('start_date', e.target.value)} /></label>
@@ -186,7 +186,7 @@ function Investments({ go, toast }: Ctx) {
         <label className="fld"><span>Paid From</span><select className="in" value={f.bank_ledger_id} onChange={e => set('bank_ledger_id', e.target.value)}><option value="">Already in the books</option>{banks.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
         {!f.bank_ledger_id && <label className="fld"><span>Ledger It Is In</span><select className="in" value={f.ledger_id ?? ''} onChange={e => set('ledger_id', e.target.value)}><option value="">Choose…</option>{holds.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}</div><Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
-      {cur && <div className="col view"><div className="cd"><h2>{cur.name} <small>{cur.label}{cur.ref_no ? ' · ' + cur.ref_no : ''}</small></h2>
+      {cur && <div className="col view"><div className="cd"><h2 data-sn="2">{cur.name} <small>{cur.label}{cur.ref_no ? ' · ' + cur.ref_no : ''}</small></h2>
         <p className="note">₹{amt(cur.amount)} from {ddmmyyyy(cur.start_date)}{cur.maturity_date ? ` to ${ddmmyyyy(cur.maturity_date)}` : ''}{cur.rate != null ? ` at ${cur.rate}%` : ''} · value now ₹{amt(cur.value)}{cur.at_maturity ? ` · at maturity ₹${amt(cur.at_maturity)}` : ''} · interest accrued ₹{amt(cur.accrued) || '0'}{cur.accrued_to ? ` to ${ddmmyyyy(cur.accrued_to)}` : ''}</p>
         {cur.status === 'open' && <div className="fg">
           {curDep && <label className="fld"><span>Accrue Interest Up To</span><DateInput className="in" value={x.to} onChange={e => setX({ ...x, to: e.target.value })} /></label>}

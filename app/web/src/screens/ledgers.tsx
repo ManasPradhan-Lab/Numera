@@ -64,7 +64,7 @@ export function Ledgers({ toast, tab }: Ctx) {
           <td><b>{r.name}</b>{r.alias && <small className="note"> · {r.alias}</small>}{r.system_code && <> <span className="pill">Numera</span></>}</td>
           <td>{r.group_name || 'Primary'}</td><td className="code">{r.gstin}</td><td className="num">{drcr(r.opening)}</td><td className="num">{drcr(r.closing)}</td><td className="num">{r.entries || ''}</td></tr>)}
           {rows && !shown.length && <tr><td colSpan={6} className="empty">No ledgers match.</td></tr>}</tbody></table></div></div>
-      {edit && <div className="cd"><h2>{edit.id ? 'Edit ledger' : 'New ledger'}<span className="note" style={{ marginInlineStart: 'auto' }}><kbd className="k">Ctrl S</kbd> save · <kbd className="k">Esc</kbd> close</span></h2>
+      {edit && <div className="cd"><h2 data-sn="1">{edit.id ? 'Edit ledger' : 'New ledger'}<span className="note" style={{ marginInlineStart: 'auto' }}><kbd className="k">Ctrl S</kbd> save · <kbd className="k">Esc</kbd> close</span></h2>
         {err && <p className="msg bad" role="alert">{err}</p>}
         <div className="frm">
           <Field label="Name" wide><input autoFocus value={edit.name} onChange={set('name')} disabled={!!edit.system_code} /></Field>

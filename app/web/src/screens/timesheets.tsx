@@ -26,7 +26,7 @@ export function Timesheets({ toast, go }: Ctx) {
     <div className="ph"><div><h1>Timesheets</h1><p>Hours worked on each project. Billable hours are billed from <button className="lnk" onClick={() => go('PJ01')}>Projects</button>; billed time cannot be changed unless the invoice is cancelled.</p></div>
       <div className="tools rp-bar"><button className="btn" onClick={() => setWk(addDays(wk, -7))}>‹ Week</button><span className="pill info">{ddmmyyyy(wk)} to {ddmmyyyy(to)}</span><button className="btn" onClick={() => setWk(addDays(wk, 7))}>Week ›</button>
         <label className="chkl"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} />Everyone</label><button className="btn" onClick={exp} disabled={!rows?.length}>Export</button></div></div>
-    <div className="cd"><h2>Log time</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Project</th><th>Task</th><th className="num">Hours</th><th>Note</th><th>Billable</th><th></th></tr></thead>
+    <div className="cd"><h2 data-sn="1">Log time</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Project</th><th>Task</th><th className="num">Hours</th><th>Note</th><th>Billable</th><th></th></tr></thead>
       <tbody><tr><td><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} aria-label="Date" /></td>
         <td><select className="in" value={f.project_id} onChange={e => setF({ ...f, project_id: e.target.value, task_id: '' })} aria-label="Project"><option value="">Choose…</option>{open.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></td>
         <td><select className="in" value={f.task_id} onChange={e => setF({ ...f, task_id: e.target.value })} aria-label="Task"><option value="">General</option>{P?.tasks?.filter((t: any) => t.status !== 'done').map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></td>
@@ -35,7 +35,7 @@ export function Timesheets({ toast, go }: Ctx) {
         <td><input type="checkbox" checked={f.billable} onChange={e => setF({ ...f, billable: e.target.checked })} aria-label="Billable" /></td>
         <td><button className="btn p" disabled={!f.project_id || !f.hours} onClick={add}>Add</button></td></tr></tbody></table></div>
       {!open.length && <p className="note">No open projects. <button className="lnk" onClick={() => go('PJ01')}>Make one</button>.</p>}</div>
-    <div className="cd"><h2>This week · {total} hours</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th>{all && <th>Person</th>}<th>Project</th><th>Task</th><th className="num">Hours</th><th>Note</th><th></th></tr></thead>
+    <div className="cd"><h2 data-sn="2">This week · {total} hours</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th>{all && <th>Person</th>}<th>Project</th><th>Task</th><th className="num">Hours</th><th>Note</th><th></th></tr></thead>
       <tbody>{days.map(d => { const rs = (rows || []).filter(r => r.date === d); return rs.length ? rs.map((r, i) => <tr key={r.id}><td>{i === 0 ? ddmmyyyy(d) : ''}</td>{all && <td>{r.person}</td>}<td>{r.project}</td><td>{r.task || 'General'}</td>
         <td className="num">{r.hours}{!r.billable && <small>not billable</small>}</td><td>{r.note || ''}</td><td>{r.billed ? <span className="pill ok">Billed</span> : <button className="del" onClick={() => del(r.id)} title="Remove">✕</button>}</td></tr>)
         : <tr key={d}><td>{ddmmyyyy(d)}</td><td colSpan={all ? 6 : 5} className="note">No time</td></tr>; })}</tbody></table></div></div>

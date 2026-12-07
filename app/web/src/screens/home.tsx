@@ -89,21 +89,21 @@ export function Home({ go }: Ctx) {
           <span className="note">In {short(d.year.moneyIn)}, out {short(d.year.moneyOut)}</span></button>
       </section>
       <div className="g"><div className="col">
-        <div className="cd"><h2>Sales and Purchases by Month<button className="btn t" onClick={() => go('PL01')}>Profit and Loss</button></h2><MonthChart months={d.months} /></div>
-        <div className="cd"><h2>Top Customers This Year<button className="btn t" onClick={() => go('AR01')}>Receivables</button></h2>
+        <div className="cd"><h2 data-sn="1">Sales and Purchases by Month<button className="btn t" onClick={() => go('PL01')}>Profit and Loss</button></h2><MonthChart months={d.months} /></div>
+        <div className="cd"><h2 data-sn="2">Top Customers This Year<button className="btn t" onClick={() => go('AR01')}>Receivables</button></h2>
           {d.topCustomers.length ? <table className="rp"><tbody>{d.topCustomers.map((p: any) => <tr key={p.id} className="click" onClick={() => openLedger(p.id, go)}>
             <td>{p.name}</td><td className="num">{rs(p.amount)}</td><td className="num note">{d.year.sales ? Math.round(p.amount / d.year.sales * 100) : 0}%</td></tr>)}</tbody></table>
             : <p className="cd-pad note">No sales yet this year.</p>}</div>
-        <div className="cd"><h2>Top Items This Year<button className="btn t" onClick={() => go('ST01')}>Stock Summary</button></h2>
+        <div className="cd"><h2 data-sn="3">Top Items This Year<button className="btn t" onClick={() => go('ST01')}>Stock Summary</button></h2>
           {d.topItems.length ? <table className="rp"><thead><tr><th>Item</th><th className="num">Quantity</th><th className="num">Sold (before GST)</th></tr></thead>
             <tbody>{d.topItems.map((i: any) => <tr key={i.id}><td>{i.name}</td><td className="num">{inr(i.qty, i.qty % 1 ? 2 : 0)} {i.uqc}</td><td className="num">{rs(i.amount)}</td></tr>)}</tbody></table>
             : <p className="cd-pad note">No item sales yet this year.</p>}</div>
       </div><div className="col">
-        <div className="cd"><h2>Cash and Bank<button className="btn t" onClick={() => go('BR01')}>Reconcile</button></h2><ul className="ls">
+        <div className="cd"><h2 data-sn="4">Cash and Bank<button className="btn t" onClick={() => go('BR01')}>Reconcile</button></h2><ul className="ls">
           {d.cash.ledgers.map((l: any) => <li key={l.id}><button onClick={() => openLedger(l.id, go)}>{l.name}</button><span className="r num">{rs(l.balance)}</span></li>)}
           {!d.cash.ledgers.length && <li className="note">No cash or bank balance.</li>}</ul></div>
-        {d.receivable && <div className="cd"><h2>Customers Owe, by Age<button className="btn t" onClick={() => go('CD01')}>Collections</button></h2><Ageing d={d.receivable} /></div>}
-        {d.payable && <div className="cd"><h2>We Owe Suppliers, by Age<button className="btn t" onClick={() => go('AP01')}>Payables</button></h2><Ageing d={d.payable} /></div>}
+        {d.receivable && <div className="cd"><h2 data-sn="5">Customers Owe, by Age<button className="btn t" onClick={() => go('CD01')}>Collections</button></h2><Ageing d={d.receivable} /></div>}
+        {d.payable && <div className="cd"><h2 data-sn="6">We Owe Suppliers, by Age<button className="btn t" onClick={() => go('AP01')}>Payables</button></h2><Ageing d={d.payable} /></div>}
       </div></div>
     </>}
   </>;

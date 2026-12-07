@@ -15,7 +15,7 @@ export function MyClients({ toast }: Ctx) {
     <div className="path">Settings › Practice › <b>My Clients</b></div>
     <div className="ph"><div><h1>My Clients</h1><p>Every company you can open with this login, whichever business it belongs to: returns overdue or due in the next 7 days, entries held for approval, the last entry and the lock date. Press Open (or Enter on a row) to work in that company.</p></div>
       <div className="tools rp-bar"><input className="in" placeholder="Find a client or GSTIN" value={q} onChange={e => setQ(e.target.value)} style={{ width: 220 }} /></div></div>
-    {data?.invites.length > 0 && <div className="cd"><h2>Invitations</h2><div className="tw"><table className="rp"><tbody>{data.invites.map((i: any) => <tr key={i.id}>
+    {data?.invites.length > 0 && <div className="cd"><h2 data-sn="1">Invitations</h2><div className="tw"><table className="rp"><tbody>{data.invites.map((i: any) => <tr key={i.id}>
       <td><b>{i.company}</b><small>{i.invited_by ? `from ${i.invited_by}, ` : ''}{i.on_date}</small></td><td>as {i.role}</td>
       <td className="row-act"><button className="btn" onClick={() => answer(i.id, 'decline')}>Decline</button><button className="btn p" onClick={() => answer(i.id, 'accept')}>Accept</button></td></tr>)}</tbody></table></div></div>}
     {T && <div className="rp-cards"><div className="cd"><span>Clients</span><b>{T.clients}</b></div><div className="cd"><span>With returns overdue</span><b className={T.overdue ? 'bad' : ''}>{T.overdue}</b></div>
@@ -49,9 +49,9 @@ export function CompanyUsers({ toast, company }: Ctx) {
         <td className="row-act">{u.status === 'locked' && !u.outside && <button className="btn t" onClick={() => go(() => send('PUT', '/api/users/' + u.id, { unlock: true }), `${u.name} unlocked`)}>Unlock</button>}
           {u.id !== data.me && <button className="btn t" onClick={() => go(() => send('DELETE', '/api/users/' + u.id), `${u.name} can no longer open this company`)}>Remove</button>}</td></tr>)
         ?? <tr><td colSpan={6} className="empty">Loading…</td></tr>}</tbody></table></div></div>
-    {data?.invites.length > 0 && <div className="cd"><h2>Waiting to Accept</h2><div className="tw"><table className="rp"><tbody>{data.invites.map((i: any) => <tr key={i.id}><td>{i.email}</td><td>{i.role_name}</td><td>invited {i.on_date}</td>
+    {data?.invites.length > 0 && <div className="cd"><h2 data-sn="1">Waiting to Accept</h2><div className="tw"><table className="rp"><tbody>{data.invites.map((i: any) => <tr key={i.id}><td>{i.email}</td><td>{i.role_name}</td><td>invited {i.on_date}</td>
       <td className="row-act"><button className="btn t" onClick={() => go(() => send('DELETE', '/api/users/invites/' + i.id), 'Invitation cancelled')}>Cancel</button></td></tr>)}</tbody></table></div></div>}
-    <div className="cd"><h2>Give Access</h2><div className="fg">
+    <div className="cd"><h2 data-sn="2">Give Access</h2><div className="fg">
       <label className="fld"><span>E-mail</span><input className="in" type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
       <label className="fld"><span>Role</span><select className="in" value={f.role} onChange={e => setF({ ...f, role: e.target.value })}>{roles.map((r: any) => <option key={r.code} value={r.code}>{r.name}</option>)}</select></label>
       <label className="fld"><span>Name (new login only)</span><input className="in" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>

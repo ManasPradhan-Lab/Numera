@@ -34,14 +34,14 @@ export function Boms({ toast }: Ctx) {
     <div className="ph"><div><h1>Bill of Materials</h1><p>The recipe for a product: what goes in for a batch, with normal wastage, and the by-products or scrap that come out at a set value. Production entries and orders are filled from it.</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>{edit ? 'Edit ' + h.name : 'New Bill of Materials'}</h2><div className="fg">
+        <div className="cd"><h2 data-sn="1">{edit ? 'Edit ' + h.name : 'New Bill of Materials'}</h2><div className="fg">
           <label className="fld"><span>Name <i>*</i></span><input className="in" maxLength={80} value={h.name} onChange={e => setH({ ...h, name: e.target.value })} autoFocus /></label>
           <label className="fld"><span>Product <i>*</i></span><input className="in" list="nm-bom-items" value={h.item} onChange={e => setH({ ...h, item: e.target.value, name: h.name || e.target.value })} autoComplete="off" /></label>
           <label className="fld"><span>Batch Makes <i>*</i></span><input className="in num" inputMode="decimal" value={h.out} onChange={e => setH({ ...h, out: e.target.value })} />{P && <small>{P.uqc}</small>}</label>
           <label className="chkl"><input type="checkbox" checked={h.def} onChange={e => setH({ ...h, def: e.target.checked })} />Default recipe for this product</label>
           {edit && <label className="chkl"><input type="checkbox" checked={h.active} onChange={e => setH({ ...h, active: e.target.checked })} />Active</label>}
         </div></div>
-        <div className="cd"><h2>Inputs and Outputs</h2>
+        <div className="cd"><h2 data-sn="2">Inputs and Outputs</h2>
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Type</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty per Batch</th><th>Unit</th><th className="num">Wastage %</th><th className="num">Set Rate ₹</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); return <tr key={i}><td>{i + 1}</td>
               <td><select className="in" value={l.kind} onChange={e => setLine(i, { kind: e.target.value })} aria-label={`Type, line ${i + 1}`}>{KINDS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></td>
@@ -57,7 +57,7 @@ export function Boms({ toast }: Ctx) {
         </div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>Recipes</h2><ul className="ls">{list?.length ? list.map(b => <li key={b.id}><button onClick={() => open(b)}><span>{b.name}<small>{b.output_qty} {b.uqc} of {b.item}{b.is_default ? ' · default' : ''}{b.is_active ? '' : ' · inactive'}</small></span><span className="r num">{f2(b.unit_cost)}</span></button></li>)
+        <div className="cd"><h2 data-sn="3">Recipes</h2><ul className="ls">{list?.length ? list.map(b => <li key={b.id}><button onClick={() => open(b)}><span>{b.name}<small>{b.output_qty} {b.uqc} of {b.item}{b.is_default ? ' · default' : ''}{b.is_active ? '' : ' · inactive'}</small></span><span className="r num">{f2(b.unit_cost)}</span></button></li>)
           : <li className="note">None yet.</li>}</ul></div>
       </div>
     </div>
@@ -82,7 +82,7 @@ export function ProductionOrders({ toast, go }: Ctx) {
     <div className="ph"><div><h1>Production Orders</h1><p>Plan how much of a product to make from its recipe. Each production entry made against the order issues materials and brings in the goods; the order shows what is made, what is pending and the materials still to issue.</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>New Production Order</h2><div className="fg">
+        <div className="cd"><h2 data-sn="1">New Production Order</h2><div className="fg">
           <label className="fld"><span>Recipe <i>*</i></span><select className="in" value={h.bom} onChange={e => setH({ ...h, bom: e.target.value })}><option value="">Choose…</option>{active.map(b => <option key={b.id} value={b.id}>{b.name} ({b.item})</option>)}</select></label>
           <label className="fld"><span>Quantity to Make <i>*</i></span><input className="in num" inputMode="decimal" value={h.qty} onChange={e => setH({ ...h, qty: e.target.value })} /></label>
           <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
@@ -94,7 +94,7 @@ export function ProductionOrders({ toast, go }: Ctx) {
           {err && <ul className="errs"><li>{err}</li></ul>}
           <div className="foot">{plan?.short ? <span className="pill warn">{plan.short} material{plan.short > 1 ? 's' : ''} short</span> : null}<span className="r"></span><button className="btn p" onClick={create} disabled={!h.bom || !(Number(h.qty) > 0)}>Save Order</button></div>
         </div>
-        {o && <div className="cd"><h2>{o.number} · {o.item}<span className={'pill ' + stateCls(o.state)} style={{ marginInlineStart: 8 }}>{o.state}</span></h2>
+        {o && <div className="cd"><h2 data-sn="2">{o.number} · {o.item}<span className={'pill ' + stateCls(o.state)} style={{ marginInlineStart: 8 }}>{o.state}</span></h2>
           <dl className="kv"><dt>Recipe</dt><dd>{o.bom}</dd><dt>To make</dt><dd>{o.qty} {o.uqc}</dd><dt>Made</dt><dd>{o.produced} {o.uqc}</dd><dt>Pending</dt><dd>{o.pending} {o.uqc}</dd>
             {o.unit_cost != null && <><dt>Actual cost per unit</dt><dd>₹{f2(o.unit_cost)}</dd></>}{o.due_date && <><dt>Due by</dt><dd>{ddmmyyyy(o.due_date)}</dd></>}{o.close_reason && <><dt>Reason</dt><dd>{o.close_reason}</dd></>}</dl>
           <div className="tw"><table className="rp"><thead><tr><th>Material</th><th className="num">Planned</th><th className="num">Issued</th><th className="num">Still to Issue</th></tr></thead>
@@ -108,7 +108,7 @@ export function ProductionOrders({ toast, go }: Ctx) {
         </div>}
       </div>
       <div className="col view">
-        <div className="cd"><h2>Orders</h2><ul className="ls">{list?.length ? list.map(x => <li key={x.id}><button onClick={() => { setSel(x.id); setAsk(null); }}><span className="code">{x.number}</span>
+        <div className="cd"><h2 data-sn="3">Orders</h2><ul className="ls">{list?.length ? list.map(x => <li key={x.id}><button onClick={() => { setSel(x.id); setAsk(null); }}><span className="code">{x.number}</span>
           <span>{x.item}<small>{x.produced} of {x.qty} {x.uqc} · <span className={'pill ' + stateCls(x.state)}>{x.state}</span></small></span></button></li>) : <li className="note">None yet.</li>}</ul></div>
       </div>
     </div>

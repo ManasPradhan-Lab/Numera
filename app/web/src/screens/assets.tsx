@@ -47,7 +47,7 @@ function Register({ go, toast }: Ctx) {
         <td>{r.location}{r.custodian && <small>with {r.custodian}</small>}</td><td>{ddmmyyyy(r.put_to_use)}</td><td className="num">{plain(r.cost)}</td><td className="num">{plain(r.acc_dep)}</td><td className="num">{r.status === 'active' ? plain(r.book_value) : <span className="pill mute">Sold</span>}</td></tr>)
         : <tr><td colSpan={7} className="empty">{data ? 'No assets yet. Add the first with New Asset.' : 'Loading…'}</td></tr>}</tbody>
       {data?.rows.length > 0 && <tfoot><tr className="tot"><td colSpan={4}>In use</td><td className="num">{inr(data.totals.cost)}</td><td className="num">{inr(data.totals.acc_dep)}</td><td className="num">{inr(data.totals.book_value)}</td></tr></tfoot>}</table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>New Asset</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Asset</h2><div className="fg">
         <label className="fld"><span>Asset name *</span><input className="in" value={f.name} onChange={set('name')} placeholder="Dell Latitude laptop" /></label>
         <label className="fld"><span>Class *</span><select className="in" value={f.class_id} onChange={set('class_id')}>{(classes ?? []).map(x => <option key={x.id} value={x.id}>{x.name}{x.life_years ? ` (${x.life_years} yrs)` : ''}</option>)}</select></label>
         <label className="fld"><span>Bought on *</span><DateInput className="in" value={f.bought_on} onChange={set('bought_on')} /></label>
@@ -68,7 +68,7 @@ function Register({ go, toast }: Ctx) {
         <p className="note cd-pad">{f.how === 'bank' || f.how === 'party' ? 'A payment or journal is entered: the asset ledger of the class is debited.' : f.how === 'existing' ? 'The asset is linked to the entry that already recorded it; no new entry.' : 'No entry: the cost and depreciation are already in the opening balances of the class ledgers.'}</p>
         {msg && <ul className="errs"><li>{msg}</li></ul>}
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save Asset</button></div></div></div>}
-      {open && <div className="col view"><div className="cd"><h2>{open.code} · {open.name}</h2>
+      {open && <div className="col view"><div className="cd"><h2 data-sn="2">{open.code} · {open.name}</h2>
         <dl className="kv"><dt>Class</dt><dd>{open.class} · {open.life ? `${open.life} years, ${open.method === 'wdv' ? 'written-down value' : 'straight line'}` : 'not depreciated'}</dd>
           <dt>Status</dt><dd>{open.status === 'active' ? <span className="pill ok">In use</span> : <span className="pill mute">{open.sale_value ? 'Sold' : 'Scrapped'} on {ddmmyyyy(open.disposed_on)}</span>}</dd>
           <dt>Bought</dt><dd>{ddmmyyyy(open.bought_on)}{open.supplier ? ' from ' + open.supplier : ''}{open.voucher ? ` · ${open.voucher}` : ' · opening'}</dd><dt>Put to use</dt><dd>{ddmmyyyy(open.put_to_use)}</dd>
@@ -107,7 +107,7 @@ function Classes({ go, toast }: Ctx) {
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Class</th><th className="num">Life (years)</th><th>Method</th><th className="num">Residual %</th><th className="num">Income-tax rate %</th><th className="num">Assets</th></tr></thead>
       <tbody>{data?.map(k => <tr key={k.id} className="click" onClick={() => { setMsg(''); setF({ ...k, life_years: k.life_years ?? '', it_rate: k.it_rate ?? '' }); }}><td><b className="code">{k.code}</b> {k.name}{k.ledger && <small>{k.ledger}</small>}</td>
         <td className="num">{k.life_years ?? 'Not depreciated'}</td><td>{k.method === 'wdv' ? 'Written-down value' : 'Straight line'}</td><td className="num">{k.residual_pct}</td><td className="num">{k.it_rate ?? '—'}</td><td className="num">{k.assets || ''}</td></tr>)}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? f.name : 'New Class'}</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.name : 'New Class'}</h2><div className="fg">
         <label className="fld"><span>Name *</span><input className="in" value={f.name} onChange={set('name')} /></label>
         {!f.id && <label className="fld"><span>Code (blank = from name)</span><input className="in" value={f.code} onChange={set('code')} maxLength={8} /></label>}
         <label className="fld"><span>Useful life, years (blank = not depreciated)</span><input className="in num" inputMode="decimal" value={f.life_years} onChange={set('life_years')} /></label>
@@ -129,7 +129,7 @@ function Depreciation({ go, toast }: Ctx) {
     <div className="ph"><div><h1>Depreciation Run</h1><p>Companies Act depreciation by the day from the last run, as one journal: Depreciation debited, each class's accumulated depreciation credited. Run it monthly, quarterly or at year end.</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>Work out to</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label></div></div>
     <Tabs t="DEP1" go={go} />
-    <div className="cd"><h2>{p ? <>From {ddmmyyyy(p.from)} to {ddmmyyyy(p.to)} · ₹{inr(p.total)}</> : 'This period'}</h2>
+    <div className="cd"><h2 data-sn="1">{p ? <>From {ddmmyyyy(p.from)} to {ddmmyyyy(p.to)} · ₹{inr(p.total)}</> : 'This period'}</h2>
       {data?.error && <p className="note cd-pad">{data.error}</p>}
       {p && <div className="tw"><table className="rp"><thead><tr><th>Asset</th><th>Method</th><th className="num">Cost ₹</th><th className="num">Depreciation so far ₹</th><th className="num">This run ₹</th></tr></thead>
         <tbody>{p.rows.length ? p.rows.map((r: any) => <tr key={r.asset_id}><td><b className="code">{r.code}</b> {r.name}</td><td>{r.method === 'wdv' ? 'WDV' : 'Straight line'}, {r.life} yrs</td><td className="num">{plain(r.cost)}</td><td className="num">{plain(r.acc_before)}</td><td className="num">{plain(r.amount)}</td></tr>)
@@ -137,7 +137,7 @@ function Depreciation({ go, toast }: Ctx) {
         {p.rows.length > 0 && <tfoot><tr className="tot"><td colSpan={4}>Total</td><td className="num">{inr(p.total)}</td></tr></tfoot>}</table></div>}
       {msg && <ul className="errs"><li>{msg}</li></ul>}
       <div className="foot"><span className="r"></span><button className="btn p" onClick={post} disabled={!p?.total}>Post Depreciation</button></div></div>
-    <div className="cd"><h2>Runs</h2><div className="tw"><table className="rp"><thead><tr><th>Period</th><th>Entry</th><th className="num">Assets</th><th className="num">Amount ₹</th><th>Status</th><th></th></tr></thead>
+    <div className="cd"><h2 data-sn="2">Runs</h2><div className="tw"><table className="rp"><thead><tr><th>Period</th><th>Entry</th><th className="num">Assets</th><th className="num">Amount ₹</th><th>Status</th><th></th></tr></thead>
       <tbody>{data?.runs.length ? data.runs.map((r: any) => <tr key={r.id} className={r.status === 'cancelled' ? 'mute' : ''}><td>{ddmmyyyy(r.date_from)} to {ddmmyyyy(r.date_to)}</td><td>{r.voucher}</td><td className="num">{r.assets}</td><td className="num">{plain(r.amount)}</td>
         <td><span className={'pill ' + (r.status === 'posted' ? 'ok' : 'mute')}>{r.status === 'posted' ? 'Posted' : 'Cancelled'}</span></td><td className="row-act">{latest?.id === r.id && <button className="btn t" onClick={() => cancel(r.id)}>Cancel</button>}</td></tr>)
         : <tr><td colSpan={6} className="empty">{data ? 'No runs yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div>

@@ -36,7 +36,7 @@ export function Tds({ toast, go }: Ctx) {
     <div className="ph"><div><h1>TDS and TCS</h1><p>TDS is worked out on each supplier’s bill from the nature set on the party (LD01), on the value before GST, with the yearly limits, the higher rate without a PAN and any lower deduction certificate. TCS is added to sales invoices for the goods in section 394. Rates are those for tax year 2026-27 under the Income-tax Act 2025.</p></div>
       {tab === 'register' && <PeriodBar p={p} setP={setP} onCsv={exp}><label className="rp-d"><span>Show</span><select className="in" value={kind} onChange={e => setKind(e.target.value)}><option value="">TDS and TCS</option><option value="tds">TDS</option><option value="tcs">TCS</option></select></label></PeriodBar>}</div>
     <div className="cd-stack">
-      <div className="cd"><div className="tabs">{[['register', 'Register'], ['deposits', 'Deposits'], ['statement', 'Quarterly Statement'], ['limits', 'Party Limits'], ['certs', 'Lower Deduction Certificates']].map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div>
+      <div className="cd"><div className="tabs">{[['register', 'Register'], ['deposits', 'Deposits'], ['statement', 'Quarterly Statement'], ['limits', 'Party Limits'], ['certs', 'Lower Deduction Certificates']].map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div>
         {tab === 'register' && <>{err && <p className="note cd-pad">{err}</p>}
           {r && <><div className="rp-cards cd-pad"><div className="cd"><span>TDS deducted</span><b>₹{plain(r.tds) || '0'}</b></div><div className="cd"><span>TCS collected</span><b>₹{plain(r.tcs) || '0'}</b></div>
             <div className="cd"><span>Entries without PAN</span><b className={r.no_pan ? 'neg-t' : ''}>{r.no_pan}</b></div></div>
@@ -97,7 +97,7 @@ export function Tds({ toast, go }: Ctx) {
             <tbody>{certs.map(x => <tr key={x.id}><td className="code">{x.cert_no}</td><td>{x.party}<small>{natures?.find(n => n.key === x.nature)?.name}</small></td><td className="num">{x.rate}%</td>
               <td>{ddmmyyyy(x.valid_from)}<small>to {ddmmyyyy(x.valid_to)}</small></td><td className="num">{plain(x.limit_amount)}</td><td className="num">{plain(x.used) || '0'}</td>
               <td>{!x.used && <button className="btn t" onClick={() => delCert(x)}>Remove</button>}</td></tr>)}</tbody></table></div> : <p className="note cd-pad">No certificates entered.</p>}</div>
-          <div className="cd"><h2>Add Certificate</h2><div className="fg">
+          <div className="cd"><h2 data-sn="1">Add Certificate</h2><div className="fg">
             <label className="fld fl w"><span>Party <i>*</i></span><input className="in" list="nm-tds-parties" value={f.party} onChange={e => setF({ ...f, party: e.target.value })} autoComplete="off" />{P && <small className="code">{P.pan}</small>}</label>
             <label className="fld fl w"><span>Nature <i>*</i></span><select className="in" value={f.nature} onChange={e => setF({ ...f, nature: e.target.value })}>{natures?.filter(n => n.kind === 'tds').map(n => <option key={n.key} value={n.key}>{n.name}</option>)}</select></label>
             <label className="fld"><span>Certificate No. <i>*</i></span><input className="in code" maxLength={40} value={f.cert_no} onChange={e => setF({ ...f, cert_no: e.target.value })} /></label>

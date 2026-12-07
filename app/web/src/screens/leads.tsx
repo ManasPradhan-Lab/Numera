@@ -35,7 +35,7 @@ export function Leads({ toast, go }: Ctx) {
     <div className="ph"><div><h1>Leads</h1><p>Enquiries and their follow-ups. Note every call or visit with the next date; missed follow-ups show in the bell. Quote from the lead; it is won when the quotation becomes an order or invoice. See the <button className="lnk" onClick={() => go('PP01')}>Sales Pipeline</button>.</p></div>
       <div className="tools"><input className="in" placeholder="Search name, firm, phone" value={q} onChange={e => setQ(e.target.value)} aria-label="Search leads" />
         <button className="btn p" onClick={() => { setErr(''); setEd({ ...blank }); setSel(''); }}><Icon k="plus" />New Lead</button></div></div>
-    <div className="cd"><div className="tabs"><button className={!stage ? 'on' : ''} onClick={() => setStage('')}>All</button>{STAGES.map(([k, n]) => <button key={k} className={stage === k ? 'on' : ''} onClick={() => setStage(k)}>{n}</button>)}</div></div>
+    <div className="cd"><div className="tabs"><button data-sn="T1" className={!stage ? 'on' : ''} onClick={() => setStage('')}>All</button>{STAGES.map(([k, n], ti) => <button data-sn={'T' + (ti + 2)} key={k} className={stage === k ? 'on' : ''} onClick={() => setStage(k)}>{n}</button>)}</div></div>
     <div className={ed || sel ? 'split' : ''}>
       <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Lead</th><th>Stage</th><th className="num">Value ₹</th><th>Follow-up</th><th>Source</th></tr></thead>
         <tbody>{leads?.length ? leads.map(l => <tr key={l.id} className={'click' + (l.id === sel ? ' on' : '')} onClick={() => { setEd(null); setErr(''); setSel(l.id); setQuote(null); setLost(null); }}>
@@ -44,7 +44,7 @@ export function Leads({ toast, go }: Ctx) {
           <td>{l.next_follow_up ? <span className={l.next_follow_up < today() ? 'pill bad' : l.next_follow_up === today() ? 'pill warn' : ''}>{ddmmyyyy(l.next_follow_up)}</span> : ''}</td><td>{l.source || ''}</td></tr>)
           : <tr><td colSpan={5} className="empty">No leads here yet.</td></tr>}</tbody></table></div></div>
 
-      {ed && <div className="cd"><h2>{ed.id ? 'Change lead' : 'New lead'}</h2>{err && <p className="msg bad">{err}</p>}
+      {ed && <div className="cd"><h2 data-sn="1">{ed.id ? 'Change lead' : 'New lead'}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="frm"><Field label="Contact name"><input autoFocus value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} /></Field>
           <Field label="Firm"><input value={ed.firm || ''} onChange={e => setEd({ ...ed, firm: e.target.value })} /></Field>
           <Field label="Phone"><input value={ed.phone || ''} onChange={e => setEd({ ...ed, phone: e.target.value })} /></Field>
@@ -57,7 +57,7 @@ export function Leads({ toast, go }: Ctx) {
           <Field label="Next follow-up"><DateInput value={ed.next_follow_up || ''} onChange={e => setEd({ ...ed, next_follow_up: e.target.value })} /></Field></div>
         <div className="fbar"><button className="btn p" onClick={saveLead}>Save</button><button className="btn" onClick={() => setEd(null)}>Close</button></div></div>}
 
-      {!ed && sel && L && <div className="cd"><h2>{L.firm || L.name} <span className={'pill ' + PILL[L.stage]}>{SN[L.stage]}</span></h2>{err && <p className="msg bad">{err}</p>}
+      {!ed && sel && L && <div className="cd"><h2 data-sn="2">{L.firm || L.name} <span className={'pill ' + PILL[L.stage]}>{SN[L.stage]}</span></h2>{err && <p className="msg bad">{err}</p>}
         <dl className="kv"><dt>Contact</dt><dd>{[L.name, L.phone, L.email, L.city].filter(Boolean).join(' · ')}</dd><dt>Needs</dt><dd>{L.need || '—'}</dd>
           <dt>Value</dt><dd>{L.value ? '₹' + f2(L.value) : '—'}</dd><dt>Source</dt><dd>{L.source || '—'}</dd><dt>Salesman</dt><dd>{L.salesman || '—'}</dd>
           <dt>Customer</dt><dd>{L.customer || '—'}</dd><dt>Quotation</dt><dd>{L.quote_no ? <button className="lnk" onClick={() => go('QT01')}>{L.quote_no}</button> : '—'}</dd>
@@ -70,7 +70,7 @@ export function Leads({ toast, go }: Ctx) {
           {['won', 'lost'].includes(L.stage) && <button className="btn t" onClick={() => toStage('contacted')}>Reopen</button>}</div>
         {lost != null && <div className="foot"><span>Why was it lost?</span><input className="in" list="nm-lead-lost" autoFocus value={lost} onChange={e => setLost(e.target.value)} /><span className="r"></span>
           <button className="btn" onClick={() => setLost(null)}>Keep</button><button className="btn p" disabled={!lost.trim()} onClick={() => toStage('lost', lost)}>Mark Lost</button></div>}
-        {quote && <div className="cd-pad"><h2>Quotation lines</h2><table className="rp"><thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Rate ₹</th></tr></thead>
+        {quote && <div className="cd-pad"><h2 data-sn="3">Quotation lines</h2><table className="rp"><thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Rate ₹</th></tr></thead>
           <tbody>{quote.map((l, i) => <tr key={i}><td><input className="in" list="nm-lead-items" value={l.item} onChange={e => setQuote(quote.map((x, k) => k === i ? { ...x, item: e.target.value } : x))} aria-label="Item" /></td>
             <td><input className="in num" inputMode="decimal" value={l.qty} onChange={e => setQuote(quote.map((x, k) => k === i ? { ...x, qty: e.target.value } : x))} aria-label="Quantity" /></td>
             <td><input className="in num" inputMode="decimal" value={l.rate} onChange={e => setQuote(quote.map((x, k) => k === i ? { ...x, rate: e.target.value } : x))} aria-label="Rate" /></td></tr>)}</tbody></table>

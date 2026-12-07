@@ -63,7 +63,7 @@ export function JobWork({ tab, go, toast }: Ctx) {
 
     {t !== 'IT04' && <div className="ent">
       <div className="col view">
-        {form && <div className="cd"><h2>{t === 'JW01' ? 'Delivery Challan to Job Worker' : 'Goods Received for Job Work'}</h2><div className="fg">
+        {form && <div className="cd"><h2 data-sn="1">{t === 'JW01' ? 'Delivery Challan to Job Worker' : 'Goods Received for Job Work'}</h2><div className="fg">
           <label className="fld"><span>{t === 'JW01' ? 'Job Worker' : 'Principal'} <i>*</i></span><select className="in" value={form.party_id} onChange={e => setForm({ ...form, party_id: e.target.value })}><option value="">Choose…</option>{parties.map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
           <label className="fld"><span>Date</span><DateInput className="in" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></label>
           <label className="fld"><span>Nature of Job Work</span><input className="in" value={form.nature} onChange={e => setForm({ ...form, nature: e.target.value })} /></label>
@@ -79,7 +79,7 @@ export function JobWork({ tab, go, toast }: Ctx) {
           {err && <ul className="errs"><li>{err}</li></ul>}
           <div className="foot"><button className="btn" onClick={() => setForm({ ...form, lines: [...form.lines, {}] })}>Add Line</button><span className="r"></span><button className="btn" onClick={() => setForm(null)}>Back</button><button className="btn p" disabled={!form.party_id} onClick={saveForm}>Save</button></div></div>}
 
-        {rec && <div className="cd"><h2>{t === 'JW01' ? 'Receive from Job Worker' : 'Return to Principal'} · {rec.doc.number}</h2><div className="fg">
+        {rec && <div className="cd"><h2 data-sn="2">{t === 'JW01' ? 'Receive from Job Worker' : 'Return to Principal'} · {rec.doc.number}</h2><div className="fg">
           <label className="fld"><span>Date</span><DateInput className="in" value={rec.date} onChange={e => setRec({ ...rec, date: e.target.value })} /></label>
           {t === 'JW01' && <><label className="fld"><span>Job Worker’s Challan No</span><input className="in" value={rec.their_no} onChange={e => setRec({ ...rec, their_no: e.target.value })} /></label>
             <label className="fld"><span>Their Challan Date</span><DateInput className="in" value={rec.their_date} onChange={e => setRec({ ...rec, their_date: e.target.value })} /></label>
@@ -96,7 +96,7 @@ export function JobWork({ tab, go, toast }: Ctx) {
           {err && <ul className="errs"><li>{err}</li></ul>}
           <div className="foot">{t === 'JW01' && <button className="btn" onClick={() => setRec({ ...rec, made: [...rec.made, {}] })}>Add Item Made</button>}<span className="r"></span><button className="btn" onClick={() => setRec(null)}>Back</button><button className="btn p" onClick={saveRec}>Save</button></div></div>}
       </div>
-      <div className="col view"><div className="cd"><h2>{t === 'JW01' ? 'Challans' : 'Goods Held'}</h2><div className="tw"><table className="rp"><thead><tr><th>Number</th><th>Goods</th><th>State</th><th></th></tr></thead>
+      <div className="col view"><div className="cd"><h2 data-sn="3">{t === 'JW01' ? 'Challans' : 'Goods Held'}</h2><div className="tw"><table className="rp"><thead><tr><th>Number</th><th>Goods</th><th>State</th><th></th></tr></thead>
         <tbody>{list?.length ? [...list].reverse().map((d: any) => <tr key={d.id}><td><b>{d.number}</b><small>{ddmmyyyy(d.date)} · {d.party}{d.due && d.state !== 'Settled' ? ` · due ${ddmmyyyy(d.due)}` : ''}</small></td>
           <td>{d.lines.map((l: any) => `${l.item || l.description}: ${q3(l.balance)} of ${q3(l.qty)} ${l.uqc}`).join('; ')}</td>
           <td><span className={'pill ' + (d.overdue ? 'bad' : pill(d.state))}>{d.overdue ? 'Overdue: deemed supply' : d.state}</span></td>
@@ -111,13 +111,13 @@ export function JobWork({ tab, go, toast }: Ctx) {
       <div className="rp-cards"><div className="cd"><span>Period ({r4.frequency})</span><b>{r4.label}</b></div><div className="cd"><span>Due by</span><b>{ddmmyyyy(r4.due)}</b></div>
         <div className="cd"><span>Overdue with job workers</span><b>{r4.overdue.length}</b></div></div>
       {r4.missing_gstin.length > 0 && <div className="cd"><p className="note cd-pad">Job worker GSTIN missing on {r4.missing_gstin.join(', ')}. Add it in the ledger (state is enough if unregistered).</p></div>}
-      <div className="cd"><h2>Table 4: Sent to Job Workers</h2><div className="tw"><table className="rp"><thead><tr><th>Challan</th><th>Job Worker GSTIN</th><th>Goods</th><th className="num">Qty</th><th className="num">Taxable Value ₹</th><th>Type</th></tr></thead>
+      <div className="cd"><h2 data-sn="4">Table 4: Sent to Job Workers</h2><div className="tw"><table className="rp"><thead><tr><th>Challan</th><th>Job Worker GSTIN</th><th>Goods</th><th className="num">Qty</th><th className="num">Taxable Value ₹</th><th>Type</th></tr></thead>
         <tbody>{r4.table4.length ? r4.table4.map((x: any, k: number) => <tr key={k}><td><b>{x.challan_no}</b><small>{ddmmyyyy(x.challan_date)}</small></td><td>{x.gstin || <span className="pill warn">State {x.state || '?'}</span>}</td><td>{x.item}</td>
           <td className="num">{q3(x.qty)} {x.uqc}</td><td className="num">{f2(x.value)}</td><td>{x.goods_type === 'capital' ? 'Capital goods' : 'Inputs'}</td></tr>) : <tr><td colSpan={6} className="empty">Nothing sent in this period.</td></tr>}</tbody></table></div></div>
-      <div className="cd"><h2>Table 5A: Received Back</h2><div className="tw"><table className="rp"><thead><tr><th>Original Challan</th><th>Job Worker’s Challan</th><th>Goods</th><th className="num">Qty</th><th className="num">Waste</th><th>Nature</th></tr></thead>
+      <div className="cd"><h2 data-sn="5">Table 5A: Received Back</h2><div className="tw"><table className="rp"><thead><tr><th>Original Challan</th><th>Job Worker’s Challan</th><th>Goods</th><th className="num">Qty</th><th className="num">Waste</th><th>Nature</th></tr></thead>
         <tbody>{r4.table5a.length ? r4.table5a.map((x: any, k: number) => <tr key={k}><td><b>{x.challan_no}</b><small>{ddmmyyyy(x.challan_date)}</small></td><td>{x.jw_challan_no || x.receipt_no}<small>{ddmmyyyy(x.jw_challan_date || x.receipt_date)}</small></td>
           <td>{x.item}</td><td className="num">{q3(x.qty)} {x.uqc}</td><td className="num">{x.waste ? q3(x.waste) : ''}</td><td>{x.nature}</td></tr>) : <tr><td colSpan={6} className="empty">Nothing received in this period.</td></tr>}</tbody></table></div></div>
-      {r4.overdue.length > 0 && <div className="cd"><h2>Overdue: Treat as Supply</h2><div className="tw"><table className="rp"><thead><tr><th>Challan</th><th>Job Worker</th><th>Goods</th><th className="num">Still There</th><th className="num">Value ₹</th><th>Due Was</th></tr></thead>
+      {r4.overdue.length > 0 && <div className="cd"><h2 data-sn="6">Overdue: Treat as Supply</h2><div className="tw"><table className="rp"><thead><tr><th>Challan</th><th>Job Worker</th><th>Goods</th><th className="num">Still There</th><th className="num">Value ₹</th><th>Due Was</th></tr></thead>
         <tbody>{r4.overdue.map((x: any, k: number) => <tr key={k}><td><b>{x.challan_no}</b><small>{ddmmyyyy(x.date)}</small></td><td>{x.party}</td><td>{x.item}</td><td className="num">{q3(x.balance)} {x.uqc}</td><td className="num">{f2(x.value)}</td><td>{ddmmyyyy(x.due)}</td></tr>)}</tbody></table></div>
         <p className="note">Raise a tax invoice dated the day the goods were sent and pay tax with interest, then receive the goods as returned when they come back.</p></div>}
     </div>}

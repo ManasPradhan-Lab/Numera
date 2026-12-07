@@ -55,12 +55,12 @@ function Vault({ go, toast }: Ctx) {
         <td>{d.party ?? ''}{d.ref_no ? <small className="mono">{d.ref_no}</small> : null}</td><td>{d.expires_on ? ddmmyyyy(d.expires_on) : ''}{d.days_left != null ? <small className={d.days_left < 0 ? 'neg-t' : ''}>{left(d)}</small> : null}</td>
         <td>v{d.version}{d.approval ? <small>{d.approval.number} {STATE[d.approval.status]?.[0].toLowerCase()}</small> : null}</td><td><Pill s={d.state} /></td></tr>)
         : <tr><td colSpan={6} className="empty">{list ? (q || st || cat ? 'Nothing matches.' : 'No documents yet. Add one with New Document.') : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · {sel.title}</h2>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.number} · {sel.title}</h2>
         <p className="note">{CAT[sel.category]}{sel.party ? ` with ${sel.party}` : ''}{sel.ref_no ? `, ref. ${sel.ref_no}` : ''}. {sel.issued_on ? `Issued ${ddmmyyyy(sel.issued_on)}. ` : ''}{sel.expires_on ? `Expires ${ddmmyyyy(sel.expires_on)} (${left(sel)}), reminder ${sel.remind_days} days before.` : 'No expiry.'}{sel.renewal_owner ? ` Renewal by ${sel.renewal_owner}.` : ''}{sel.confidential ? ' Confidential: owners, accountants and the uploader only.' : ''}</p>
         {sel.note && <p className="note" style={{ whiteSpace: 'pre-wrap' }}>{sel.note}</p>}
         <div className="tw"><table className="rp"><thead><tr><th>Version</th><th>File</th><th>Uploaded</th><th>Fingerprint</th></tr></thead><tbody>{sel.versions.map((v: any) => <tr key={v.version}><td>v{v.version}</td>
           <td className="wr"><a href={fileUrl(sel.id, v.version)} target="_blank" rel="noreferrer">{v.file_name}</a><small>{kb(v.size)}{v.note ? ` · ${v.note}` : ''}</small></td><td>{v.uploaded_at ? `${ddmmyyyy(v.uploaded_at.slice(0, 10))} ${v.uploaded_at.slice(11)}` : ''}<small>{v.uploaded_by ?? ''}</small></td><td className="mono">{v.sha256.slice(0, 12)}…</td></tr>)}</tbody></table></div>
-        {sel.approvals.length ? <><h2>Approvals</h2><div className="tw"><table className="rp"><thead><tr><th>Approval</th><th>Route</th><th>State</th></tr></thead><tbody>{sel.approvals.map((a: any) => <tr key={a.id}><td className="mono">{a.number}<small>v{a.version}</small></td>
+        {sel.approvals.length ? <><h2 data-sn="2">Approvals</h2><div className="tw"><table className="rp"><thead><tr><th>Approval</th><th>Route</th><th>State</th></tr></thead><tbody>{sel.approvals.map((a: any) => <tr key={a.id}><td className="mono">{a.number}<small>v{a.version}</small></td>
           <td className="wr">{a.steps.map((s: any) => `${s.name}${s.decision ? ` (${s.decision}${s.at ? ' ' + stampTxt(s.at) : ''})` : ''}`).join(' → ')}</td><td><Pill s={a.status} /></td></tr>)}</tbody></table></div></> : null}
         {mode === 'version' && <div className="fg"><label className="fld wide"><span>New File</span><FilePick onFile={(v, e) => { setX({ ...x, file: v }); if (e) setMsg(e); }} /></label>
           <label className="fld"><span>Issued On</span><DateInput className="in" value={x.issued_on ?? sel.issued_on ?? ''} onChange={e => setX({ ...x, issued_on: e.target.value })} /></label>
@@ -82,7 +82,7 @@ function Vault({ go, toast }: Ctx) {
           {mode === 'approve' && <button className="btn p" onClick={() => run(() => send('POST', `/api/documents/${sel.id}/approvals`, { approvers: x.approvers.filter(Boolean), purpose: x.purpose }), r => `${r.number} sent to ${r.next}`)}>Send</button>}
           {mode === 'archive' && <button className="btn p" onClick={() => run(() => send('POST', `/api/documents/${sel.id}/archive`, { reason: x.reason }), () => `${sel.number} archived`, true)}>Archive</button>}
           {!mode && <a className="btn p" href={fileUrl(sel.id, sel.version)} target="_blank" rel="noreferrer">Open File</a>}</div></div></div>}
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? `Edit ${f.number}` : 'New Document'}</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="3">{f.id ? `Edit ${f.number}` : 'New Document'}</h2><div className="fg">
         <label className="fld wide"><span>Title</span><input className="in" autoFocus value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
         <label className="fld"><span>Category</span><select className="in" value={f.category} onChange={e => setF({ ...f, category: e.target.value })}>{Object.entries(CAT).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>Party or Issued By</span><input className="in" value={f.party} onChange={e => setF({ ...f, party: e.target.value })} /></label>
@@ -116,7 +116,7 @@ function Approvals({ go, toast }: Ctx) {
       <tbody>{list?.length ? list.map(a => <tr key={a.id} className="click" onClick={() => { setMsg(''); setNote(''); setSel(a); }}><td className="mono">{a.number}</td><td>{a.doc_number} {a.title}<small>v{a.version}{a.purpose ? ` · ${a.purpose}` : ''}</small></td>
         <td>{a.requested_by}<small>{a.requested_at ? `${ddmmyyyy(a.requested_at.slice(0, 10))} ${a.requested_at.slice(11)}` : ''}</small></td><td>{a.waiting_on ?? ''}{a.my_turn ? <small className="neg-t">your turn</small> : null}</td><td><Pill s={a.status} /></td></tr>)
         : <tr><td colSpan={5} className="empty">{list ? (mine ? 'Nothing is waiting for you.' : 'No approvals yet. Send one from the Document Vault.') : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · {sel.title}</h2>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="4">{sel.number} · {sel.title}</h2>
         <p className="note">{sel.doc_number}, version {sel.version}. Sent by {sel.requested_by}{sel.purpose ? ` for: ${sel.purpose}` : ''}.</p>
         <div className="tw"><table className="rp"><thead><tr><th>#</th><th>Approver</th><th>Decision</th><th>Note</th></tr></thead><tbody>{sel.steps.map((s: any, i: number) => <tr key={i}><td>{i + 1}</td><td>{s.name}</td>
           <td>{s.decision ? <><Pill s={s.decision} /><small>{stampTxt(s.at)}</small></> : sel.status === 'pending' && i === sel.step ? 'Waiting' : ''}</td><td className="wr">{s.note ?? ''}</td></tr>)}</tbody></table></div>

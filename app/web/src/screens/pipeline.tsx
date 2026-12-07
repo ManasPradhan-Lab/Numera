@@ -18,16 +18,16 @@ export function Pipeline({ go }: Ctx) {
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Open pipeline</span><b>₹{f0(r.open_value)}</b></div><div className="cd"><span>Win rate</span><b>{r.win_rate != null ? r.win_rate + '%' : '—'}</b><small className="note">won ÷ (won + lost)</small></div>
         <div className="cd"><span>Follow-ups missed</span><b>{r.overdue.length}</b></div><div className="cd"><span>Follow-ups today</span><b>{r.today.length}</b></div></div>
-      <div className="cd"><h2>By stage</h2><div className="tw"><table className="rp"><thead><tr><th>Stage</th><th className="num">Leads</th><th className="num">Value ₹</th><th></th></tr></thead>
+      <div className="cd"><h2 data-sn="1">By stage</h2><div className="tw"><table className="rp"><thead><tr><th>Stage</th><th className="num">Leads</th><th className="num">Value ₹</th><th></th></tr></thead>
         <tbody>{r.stages.map((s: any) => <tr key={s.stage}><td><b>{s.name}</b></td><td className="num">{s.n}</td><td className="num">{f0(s.value)}</td>
           <td><progress max={max} value={s.n} aria-label={`${s.name}: ${s.n} leads`} /></td></tr>)}</tbody></table></div></div>
-      {(r.overdue.length > 0 || r.today.length > 0) && <div className="cd"><h2>Follow-ups due</h2><div className="tw"><table className="rp"><thead><tr><th>Lead</th><th>Phone</th><th>Stage</th><th>Due</th><th>Salesman</th></tr></thead>
+      {(r.overdue.length > 0 || r.today.length > 0) && <div className="cd"><h2 data-sn="2">Follow-ups due</h2><div className="tw"><table className="rp"><thead><tr><th>Lead</th><th>Phone</th><th>Stage</th><th>Due</th><th>Salesman</th></tr></thead>
         <tbody>{[...r.overdue, ...r.today].map((x: any) => <tr key={x.id} className="click" onClick={() => go('LE01')}><td><b>{x.firm || x.name}</b></td><td>{x.phone || ''}</td><td>{x.stage}</td>
           <td><span className={'pill ' + (r.overdue.includes(x) ? 'bad' : 'warn')}>{ddmmyyyy(x.next_follow_up)}</span></td><td>{x.salesman || ''}</td></tr>)}</tbody></table></div></div>}
       <div className="rp-cards">
-        <div className="cd"><h2>Sources</h2><table className="rp"><thead><tr><th>Source</th><th className="num">Leads</th><th className="num">Won</th><th className="num">Won ₹</th></tr></thead>
+        <div className="cd"><h2 data-sn="3">Sources</h2><table className="rp"><thead><tr><th>Source</th><th className="num">Leads</th><th className="num">Won</th><th className="num">Won ₹</th></tr></thead>
           <tbody>{r.sources.length ? r.sources.map((s: any) => <tr key={s.source}><td>{s.source}</td><td className="num">{s.n}</td><td className="num">{s.won}</td><td className="num">{f0(s.value)}</td></tr>) : <tr><td colSpan={4} className="empty">No leads.</td></tr>}</tbody></table></div>
-        <div className="cd"><h2>Why deals were lost</h2><table className="rp"><thead><tr><th>Reason</th><th className="num">Leads</th></tr></thead>
+        <div className="cd"><h2 data-sn="4">Why deals were lost</h2><table className="rp"><thead><tr><th>Reason</th><th className="num">Leads</th></tr></thead>
           <tbody>{r.reasons.length ? r.reasons.map((s: any) => <tr key={s.reason}><td>{s.reason}</td><td className="num">{s.n}</td></tr>) : <tr><td colSpan={2} className="empty">None lost.</td></tr>}</tbody></table></div></div>
     </div>}
   </div>;

@@ -35,7 +35,7 @@ export function Projects({ toast, go }: Ctx) {
     <div className="path">Sales › Projects › <b>Projects</b></div>
     <div className="ph"><div><h1>Projects</h1><p>Tasks, milestones and time for each client project, billed by the hour, by milestone or as a monthly retainer. Profit counts the cost of time (Staff Rates) and costs booked to the project. Log time in <button className="lnk" onClick={() => go('TS01')}>Timesheets</button>.</p></div>
       <div className="tools">{tab === 'list' && <button className="btn p" onClick={() => { setErr(''); setEd({ ...blankP }); setSel(''); }}><Icon k="plus" />New Project</button>}</div></div>
-    <div className="cd"><div className="tabs"><button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>Projects</button><button className={tab === 'rates' ? 'on' : ''} onClick={() => setTab('rates')}>Staff Rates</button></div></div>
+    <div className="cd"><div className="tabs"><button data-sn="T1" className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>Projects</button><button data-sn="T2" className={tab === 'rates' ? 'on' : ''} onClick={() => setTab('rates')}>Staff Rates</button></div></div>
 
     {tab === 'rates' && <div className="cd"><p className="note cd-pad">The cost of an hour of each person's time (salary and overheads ÷ working hours). Used for project profit; it makes no entry in the books.</p>
       <div className="tw"><table className="rp"><thead><tr><th>Person</th><th>Role</th><th className="num">Cost of an Hour ₹</th></tr></thead>
@@ -50,7 +50,7 @@ export function Projects({ toast, go }: Ctx) {
           <td className="num">{f2(p.billed)}</td><td className="num">{f2(p.unbilled_value)}</td><td className="num">{inr(p.profit)}</td></tr>)
           : <tr><td colSpan={6} className="empty">No projects yet.</td></tr>}</tbody></table></div></div>
 
-      {ed && <div className="cd"><h2>{ed.id ? 'Change project' : 'New project'}</h2>{err && <p className="msg bad">{err}</p>}
+      {ed && <div className="cd"><h2 data-sn="1">{ed.id ? 'Change project' : 'New project'}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="frm"><Field label="Name" wide><input autoFocus value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} /></Field>
           <Field label="Customer"><input list="nm-pj-led" value={ed.customer} onChange={e => setEd({ ...ed, customer: e.target.value })} /></Field>
           <Field label="Billing"><select value={ed.billing} onChange={e => setEd({ ...ed, billing: e.target.value })}>{Object.entries(BILL).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
@@ -63,7 +63,7 @@ export function Projects({ toast, go }: Ctx) {
           {ed.id && <Field label="Status"><select value={ed.status} onChange={e => setEd({ ...ed, status: e.target.value })}><option value="open">Open</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select></Field>}</div>
         <div className="fbar"><button className="btn p" onClick={saveP}>Save</button><button className="btn" onClick={() => setEd(null)}>Close</button></div></div>}
 
-      {!ed && sel && P && <div className="cd"><h2>{P.name}</h2>{err && <p className="msg bad">{err}</p>}
+      {!ed && sel && P && <div className="cd"><h2 data-sn="2">{P.name}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="rp-cards"><div className="cd"><span>Hours</span><b>{F.hours}</b>{F.budget_hours && <small className="note">of {F.budget_hours} budgeted</small>}</div>
           <div className="cd"><span>Billed</span><b>₹{f2(F.billed)}</b><small className="note">₹{f2(F.unbilled_value)} not billed yet</small></div>
           <div className="cd"><span>Cost</span><b>₹{f2(F.time_cost + F.other_cost)}</b><small className="note">time ₹{f2(F.time_cost)}, booked ₹{f2(F.other_cost)}</small></div>
@@ -88,7 +88,7 @@ export function Projects({ toast, go }: Ctx) {
             <td>{t.due_on ? <span className={t.status !== 'done' && t.due_on < today() ? 'pill bad' : ''}>{ddmmyyyy(t.due_on)}</span> : ''}</td><td className="num">{t.hours}{t.est_hours ? ` / ${t.est_hours}` : ''}</td>
             <td><select className="in" value={t.status} disabled={!!t.billed} onChange={e => setStatus(t, e.target.value)} aria-label={`Status of ${t.name}`}>{Object.entries(ST).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></td></tr>)
             : <tr><td colSpan={5} className="empty">No tasks yet.</td></tr>}</tbody></table></div>
-        <h2>Time and invoices</h2>
+        <h2 data-sn="3">Time and invoices</h2>
         <ul className="ls">{P.time.slice(0, 12).map((s: any) => <li key={s.id}><span className="code">{ddmmyyyy(s.date)}</span><span>{s.person} · {s.hours} h{s.task ? ' · ' + s.task : ''}{s.note ? ' · ' + s.note : ''}{!s.billable ? ' · not billable' : ''}</span><span className="r note">{s.billed || ''}</span></li>)}
           {P.bills.map((b: any) => <li key={b.id}><span className="code">{b.number}</span><span>{ddmmyyyy(b.date)}{b.status === 'cancelled' ? ' · cancelled' : ''}</span><span className="r num">₹{f2(b.total)}</span></li>)}
           {!P.time.length && !P.bills.length && <li className="note">No time or invoices yet.</li>}</ul>

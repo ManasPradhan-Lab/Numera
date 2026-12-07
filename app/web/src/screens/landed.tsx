@@ -33,7 +33,7 @@ export function LandedCost({ toast }: Ctx) {
     <div className="ph"><div><h1>Landed Cost</h1><p>Add freight, duty, clearing or loading to the cost of goods bought. Book the cost first (transporter's bill, payment or journal to an expense ledger); this adds it to the stock value of the bills chosen. No accounting entry.</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>Cost</h2><div className="fg">
+        <div className="cd"><h2 data-sn="1">Cost</h2><div className="fg">
           <label className="fld"><span>Date <i>*</i></span><DateInput className="in" value={h.date} onChange={e => setH({ ...h, date: e.target.value })} /></label>
           <label className="fld"><span>Booked On</span><select className="in" value={h.src} onChange={e => chooseSrc(e.target.value)}><option value="">Not linked</option>
             {sources?.map(s => <option key={s.id} value={s.id}>{s.number} · {ddmmyyyy(s.date)}{s.party ? ' · ' + s.party : ''} · ₹{f2(s.cost - s.used)} left</option>)}</select></label>
@@ -41,14 +41,14 @@ export function LandedCost({ toast }: Ctx) {
           <label className="fld"><span>Split By</span><select className="in" value={h.basis} onChange={e => setH({ ...h, basis: e.target.value })}><option value="value">Value of goods</option><option value="qty">Quantity</option><option value="manual">Amounts I type</option></select></label>
           <label className="fld fl w"><span>Description</span><input className="in" maxLength={200} placeholder="Freight, LR number…" value={h.description} onChange={e => setH({ ...h, description: e.target.value })} /></label>
         </div></div>
-        <div className="cd"><h2>Purchase Bills</h2>
+        <div className="cd"><h2 data-sn="2">Purchase Bills</h2>
           <div className="fg"><label className="fld"><span>Bills From</span><DateInput className="in" value={h.from || bl?.from || ''} onChange={e => setH({ ...h, from: e.target.value })} /></label>
             <label className="fld"><span>To</span><DateInput className="in" value={h.to} onChange={e => setH({ ...h, to: e.target.value })} /></label></div>
           <div className="tw"><table className="rp"><thead><tr><th></th><th>Bill</th><th>Date</th><th>Supplier</th><th className="num">Goods ₹</th><th className="num">Landed So Far ₹</th></tr></thead>
             <tbody>{bl?.bills.map((b: any) => <tr key={b.id} className={picked.includes(b.id) ? 'on' : ''}><td><input type="checkbox" aria-label={`Choose ${b.number}`} checked={picked.includes(b.id)} onChange={e => setPicked(e.target.checked ? [...picked, b.id] : picked.filter(x => x !== b.id))} /></td>
               <td className="code">{b.number}<small>{b.ref_no}</small></td><td>{ddmmyyyy(b.date)}</td><td>{b.party}</td><td className="num">{f2(b.taxable)}</td><td className="num">{b.landed ? f2(b.landed) : ''}</td></tr>)}
               {bl && !bl.bills.length && <tr><td colSpan={6} className="empty">No purchase bills with stock items in these dates.</td></tr>}</tbody></table></div></div>
-        {lines.length > 0 && <div className="cd"><h2>Split</h2>
+        {lines.length > 0 && <div className="cd"><h2 data-sn="3">Split</h2>
           <div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Item</th><th className="num">Qty</th><th className="num">Goods ₹</th><th className="num">Cost Added ₹</th><th className="num">New Rate ₹</th></tr></thead>
             <tbody>{lines.map((l: any, k: number) => <tr key={l.voucher_id + l.line_no}><td className="code">{l.bill}</td><td>{l.item}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.taxable)}</td>
               <td className="num">{h.basis === 'manual' ? <input className="in num" inputMode="decimal" style={{ width: 100 }} value={manual[l.voucher_id + ':' + l.line_no] || ''} onChange={e => setManual({ ...manual, [l.voucher_id + ':' + l.line_no]: e.target.value })} aria-label={`Cost for ${l.item}`} /> : f2(split[k])}</td>
@@ -57,11 +57,11 @@ export function LandedCost({ toast }: Ctx) {
           <div className="foot"><span className="r">Split ₹{f2(total)} of ₹{f2(amount)}</span><button className="btn p" onClick={save} disabled={!ready}>Save Landed Cost</button></div></div>}
       </div>
       <div className="col view">
-        <div className="cd"><h2>Landed Cost Entries</h2><ul className="ls">{list?.length ? list.slice(0, 15).map(x =>
+        <div className="cd"><h2 data-sn="4">Landed Cost Entries</h2><ul className="ls">{list?.length ? list.slice(0, 15).map(x =>
           <li key={x.id}><button onClick={() => x.status === 'posted' && setCancelling(x)} title={x.status === 'posted' ? 'Click to cancel' : x.cancel_reason}><span className="code">{x.number}</span>
             <span>{x.description}<small>{ddmmyyyy(x.date)} · ₹{f2(x.amount)} on {[...new Set(x.lines.map((l: any) => l.bill))].join(', ')}{x.source ? ' · from ' + x.source : ''}{x.status === 'cancelled' ? ' · Cancelled' : ''}</small></span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
-        {cancelling && <div className="cd"><h2>Cancel {cancelling.number}</h2><div className="fg one"><label className="fld"><span>Reason <i>*</i></span><input className="in" autoFocus value={reason} onChange={e => setReason(e.target.value)} /></label></div>
+        {cancelling && <div className="cd"><h2 data-sn="5">Cancel {cancelling.number}</h2><div className="fg one"><label className="fld"><span>Reason <i>*</i></span><input className="in" autoFocus value={reason} onChange={e => setReason(e.target.value)} /></label></div>
           <div className="foot"><span className="r"></span><button className="btn" onClick={() => setCancelling(null)}>Keep It</button><button className="btn p" disabled={!reason.trim()} onClick={cancel}>Cancel Entry</button></div></div>}
       </div>
     </div>
