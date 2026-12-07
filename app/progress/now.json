@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T03:05:00Z",
+ "updatedAt": "2026-12-07T03:25:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -10,11 +10,11 @@
   },
   {
    "text": "Treasury: loans, limits, drawing power, LCs, BGs, deposits (TRY-01 to 04)",
-   "state": "doing"
+   "state": "done"
   },
   {
    "text": "Exports and imports (EXM-01 to 04)",
-   "state": "todo"
+   "state": "doing"
   },
   {
    "text": "Plant maintenance (PM-01 to 03)",

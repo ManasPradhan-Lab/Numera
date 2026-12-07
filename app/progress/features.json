@@ -4182,10 +4182,26 @@
    "desc": "Term loans, cash credit and overdraft limits with sanction terms, interest, repayment schedule and covenants",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "borrowing"
+    ],
+    "api": [
+     "GET /api/treasury/loans",
+     "POST /api/treasury/loans",
+     "PUT /api/treasury/loans/:id",
+     "GET /api/treasury/loans/:id",
+     "POST /api/treasury/loans/:id/disburse",
+     "POST /api/treasury/loans/:id/repay",
+     "POST /api/treasury/loans/:id/interest",
+     "GET /api/treasury/covenants",
+     "GET /api/treasury/summary"
+    ],
+    "screen": [
+     "treasury"
+    ],
+    "tests": [
+     "treasury"
+    ]
    }
   },
   {
@@ -4195,10 +4211,21 @@
    "desc": "Monthly stock and debtors statement for the bank and the drawing power it gives",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "dp_statement"
+    ],
+    "api": [
+     "GET /api/treasury/dp",
+     "GET /api/treasury/dp-statements",
+     "POST /api/treasury/dp-statements",
+     "POST /api/treasury/dp-statements/:id/submit"
+    ],
+    "screen": [
+     "treasury"
+    ],
+    "tests": [
+     "treasury"
+    ]
    }
   },
   {
@@ -4208,10 +4235,20 @@
    "desc": "LCs and BGs with margin money, expiry, charges and claims",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "lc_bg"
+    ],
+    "api": [
+     "GET /api/treasury/instruments",
+     "POST /api/treasury/instruments",
+     "POST /api/treasury/instruments/:id/close"
+    ],
+    "screen": [
+     "treasury"
+    ],
+    "tests": [
+     "treasury"
+    ]
    }
   },
   {
@@ -4221,10 +4258,23 @@
    "desc": "Fixed deposits, mutual funds and other investments with interest accrual and maturity alerts",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "investment",
+     "investment_accrual"
+    ],
+    "api": [
+     "GET /api/treasury/investments",
+     "POST /api/treasury/investments",
+     "PUT /api/treasury/investments/:id/nav",
+     "POST /api/treasury/investments/:id/accrue",
+     "POST /api/treasury/investments/:id/close"
+    ],
+    "screen": [
+     "treasury"
+    ],
+    "tests": [
+     "treasury"
+    ]
    }
   },
   {

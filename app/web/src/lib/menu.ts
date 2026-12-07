@@ -18,7 +18,7 @@ export const MODULES: Module[] = [
     { name: 'Tax Compliance', items: [i('CAL1', 'Compliance Calendar', 'compliance'), i('RD01', 'Compliance Radar', 'radar'), i('NT01', 'GST Notices', 'notices'), i('NTA1', 'Notice Assistant', 'noticeai')] },
     { name: 'TDS and TCS', items: [i('TD01', 'TDS and TCS', 'tds')] }] },
   { name: 'Finance', groups: [
-    { name: 'Treasury', items: [i('TL01', 'Loans and Limits'), i('DP01', 'Drawing Power'), i('LG01', 'LCs and Guarantees'), i('FD01', 'Deposits and Investments')] },
+    { name: 'Treasury', items: [i('TL01', 'Loans and Limits', 'treasury', 'TL01'), i('DP01', 'Drawing Power', 'treasury', 'DP01'), i('LG01', 'LCs and Guarantees', 'treasury', 'LG01'), i('FD01', 'FDs and Investments', 'treasury', 'FD01')] },
     { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing'), i('PPF1', 'Plant and Product Profit'), i('MIS1', 'Board MIS Pack')] },
     { name: 'Capex', items: [i('CPX1', 'Capex Projects')] },
     { name: 'Internal Audit', items: [i('RCM1', 'Risks and Controls'), i('CRO1', 'CARO 2020 Checklist'), i('SOD1', 'Duties Check'), i('AUQ1', 'Audit Queries')] },
