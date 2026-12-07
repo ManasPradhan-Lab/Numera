@@ -79,6 +79,7 @@ export function registerVendorPortal(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/vp/invite/:token', h(async (req) => { const r = await inviteOf(req.params.token); const pw = String(req.body?.password || '');
     const bad = passwordProblem(pw, 10); if (bad) throw new Bad(bad);
     await db.query(`update vendor_login set password_hash = $2, invite_hash = null, invite_expires = null, failed = 0, locked_until = null where id = $1`, [r.id, await hashPassword(pw)]);
+    await db.query(`update vendor_session set revoked_at = now() where login_id = $1 and revoked_at is null`, [r.id]);   // BUG-80: a new password ends every old sign-in
     await log(r.company_id, 'vendor_login', r.id, 'update', { password: 'set from invitation' }); return { ok: true, email: r.email }; }));
   const invite = async (id: string) => { const tok = randomBytes(24).toString('base64url');
     await db.query(`update vendor_login set invite_hash = $2, invite_expires = now() + interval '7 days' where id = $1`, [id, sha(tok)]); return { invite_path: `#/vendor-invite/${tok}`, invite_token: tok }; };
@@ -270,18 +271,24 @@ export function registerVendorPortal(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/vendor-asns', h(async (req) => asnOf(companyOf(req), undefined, ['sent', 'received', 'cancelled'].includes(req.query?.status) ? req.query.status : undefined)));
   app.post('/api/vendor-asns/:id/receive', h(async (req) => { mustEdit(req, 'pur'); const c = companyOf(req); const a = (await asnOf(c, req.params.id).catch(() => []))[0]; if (!a) throw new Bad('No dispatch notice like that', 404);
     if (a.status !== 'sent') throw new Bad(`The notice is ${a.status}`, 409); const b: any = req.body || {};
+    const on = isDate(b.date) ? b.date : todayIst();   // BUG-82: goods arrive on or after the day they were sent, and not in the future
+    if (on < a.ship_date) throw new Bad(`The goods were sent on ${a.ship_date}: they cannot be received before that`);
+    if (on > todayIst()) throw new Bad('The receipt date is in the future');
     const open = (await pendingLines(db, c, 'goods_receipt', a.ledger_id)).filter((p: any) => p.doc_id === a.po_id);
     const lines = a.lines.map((l: any) => { const p = open.find((o: any) => o.line_no === l.line_no); if (!p) return null; const got = b.qty?.[l.line_no] != null && b.qty[l.line_no] !== '' ? r3(+b.qty[l.line_no]) : l.qty;
       return got > 0 ? { item_id: l.item_id, qty: Math.min(got, p.left), uqc: p.uqc, rate: p.rate, discount_pct: p.discount_pct, godown_id: b.godown_id || p.godown_id || undefined, from_doc_id: a.po_id, from_line_no: l.line_no } : null; }).filter(Boolean);
     if (!lines.length) throw new Bad('Nothing on this notice is still to be received against the order');
-    const g = await call(req, 'POST', '/api/orders', { kind: 'goods_receipt', date: isDate(b.date) ? b.date : todayIst(), party_id: a.ledger_id, ref_no: a.invoice_no || a.number, narration: `Received against ${a.number}${a.vehicle_no ? ', vehicle ' + a.vehicle_no : ''}${a.lr_no ? ', LR ' + a.lr_no : ''}`, lines });
+    const g = await call(req, 'POST', '/api/orders', { kind: 'goods_receipt', date: on, party_id: a.ledger_id, ref_no: a.invoice_no || a.number, narration: `Received against ${a.number}${a.vehicle_no ? ', vehicle ' + a.vehicle_no : ''}${a.lr_no ? ', LR ' + a.lr_no : ''}`, lines });
     await db.query(`update vendor_asn set status = 'received', grn_id = $2 where id = $1`, [a.id, g.id]); await audit(db, req, 'vendor_asn', a.id, 'update', { status: 'sent' }, { status: 'received', grn: g.number }); return { grn: g.number, grn_id: g.id }; }));
   app.get('/api/vendor-queries', h(async (req) => queries(companyOf(req))));
   app.post('/api/vendor-queries/:id/reply', h(async (req) => { mustEdit(req, 'pur'); const c = companyOf(req); const q = (await queries(c, undefined, req.params.id).catch(() => []))[0]; if (!q) throw new Bad('No query like that', 404);
     const b: any = req.body || {}; const text = str(b.text, 2000); if (!text && !b.close) throw new Bad('Write the answer');
     await db.query(`update vendor_query set status = $2, messages = messages || $3::jsonb, updated_at = now() where id = $1`, [q.id, b.close ? 'closed' : 'answered', JSON.stringify(text ? [say('buyer', req.user?.name || 'Accounts', text)] : [])]);
     await audit(db, req, 'vendor_query', q.id, 'update', { status: q.status }, { status: b.close ? 'closed' : 'answered' }); return { ok: true }; }));
-  app.get('/api/vendor-changes', h(async (req) => changes(companyOf(req))));
+  // BUG-81: a supplier's new bank account and cancelled cheque are for the people who approve bank changes (owner, accountant).
+  const seesBank = (req: any) => ['owner', 'accountant'].includes(req.user?.role);
+  app.get('/api/vendor-changes', h(async (req) => { const all = await changes(companyOf(req)); if (seesBank(req)) return all;
+    return all.map((k: any) => k.kind === 'bank' ? { ...k, data: { ...k.data, acno: '••••' + String(k.data?.acno ?? '').slice(-4) }, before: k.before?.bank ? { bank: { ...k.before.bank, acno: k.before.bank.acno ? '••••' + String(k.before.bank.acno).slice(-4) : '' } } : k.before } : k); }));
   app.post('/api/vendor-changes/:id/:act', h(async (req) => { const c = companyOf(req); mustEdit(req, 'acc'); const k = (await changes(c, undefined, req.params.id).catch(() => []))[0]; if (!k) throw new Bad('No request like that', 404);
     if (k.status !== 'pending') throw new Bad(`Already ${k.status}`, 409); const act = req.params.act;
     if (act === 'reject') { const why = str(req.body?.reason, 300); if (!why) throw new Bad('Give the reason');
@@ -295,7 +302,7 @@ export function registerVendorPortal(app: FastifyInstance, db: pg.Pool) {
     if (k.kind === 'bank' && k.doc_id) await db.query(`update vendor_doc set verified = true where id = $1`, [k.doc_id]);
     await db.query(`update vendor_change set status = 'approved', before = $2, decided_by = $3, decided_at = now() where id = $1`, [k.id, JSON.stringify(k.kind === 'bank' ? { bank: l.bank } : k.kind === 'contact' ? { contact: l.contact } : { msme_type: l.msme_type, udyam_no: l.udyam_no }), req.user?.id ?? null]);
     await audit(db, req, 'ledger', k.ledger_id, 'update', { [k.kind]: 'before' }, { [k.kind]: 'changed on supplier request', request: k.id }); return { ok: true }; }));
-  app.get('/api/vendor-changes/:id/doc', h(async (req, reply) => { const c = companyOf(req); const d = (await db.query(`select d.file_name, d.mime, d.data from vendor_change k join vendor_doc d on d.id = k.doc_id where k.id = $1 and k.company_id = $2`, [req.params.id, c]).catch(() => ({ rows: [] }))).rows[0];
+  app.get('/api/vendor-changes/:id/doc', h(async (req, reply) => { const c = companyOf(req); if (!seesBank(req)) throw new Bad('Only the owner or accountant can see the bank document', 403); const d = (await db.query(`select d.file_name, d.mime, d.data from vendor_change k join vendor_doc d on d.id = k.doc_id where k.id = $1 and k.company_id = $2`, [req.params.id, c]).catch(() => ({ rows: [] }))).rows[0];
     if (!d) throw new Bad('No document', 404); reply.header('content-type', d.mime).header('content-disposition', `inline; filename="${d.file_name}"`).header('x-content-type-options', 'nosniff'); return reply.send(d.data); }));
   app.get('/api/vendor-confirmations', h(async (req) => { const c = companyOf(req);
     return (await db.query(`select k.id, k.ledger_id, l.name supplier, to_char(k.as_on,'YYYY-MM-DD') as_on, k.our_balance::float our_balance, k.status, k.their_balance::float their_balance, k.note, to_char(k.responded_at at time zone 'Asia/Kolkata','YYYY-MM-DD') responded_on,

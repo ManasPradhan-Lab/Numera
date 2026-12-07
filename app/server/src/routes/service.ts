@@ -108,7 +108,7 @@ export function registerService(app: FastifyInstance, db: pg.Pool) {
       order by s.item_id, s.serial_no, v.date desc on conflict do nothing`, [c]);
     if (r.rowCount) await audit(db, req, 'warranty', 'pull', 'insert', null, { registered: r.rowCount }); return { registered: r.rowCount ?? 0 }; }));
   app.post('/api/service/warranties', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const b: any = req.body || {}; const it = await item(c, b.item_id); if (!it) throw new Bad('Choose the item');
-    const serial = str(b.serial_no)?.toUpperCase(); if (!serial) throw new Bad('Give the serial number'); const cu = b.customer_id ? await customer(c, b.customer_id) : null; if (!isDate(b.sold_on)) throw new Bad('Give the date of sale or installation');
+    const serial = str(b.serial_no)?.toUpperCase(); if (!serial) throw new Bad('Give the serial number'); const cu = b.customer_id ? await customer(c, b.customer_id) : null; if (!isDate(b.sold_on)) throw new Bad('Give the date of sale or installation'); if (b.sold_on > todayIst()) throw new Bad('The date of sale cannot be in the future');
     const months = Math.round(+(b.months ?? it.warranty_months ?? 0)); if (!(months > 0 && months <= 240)) throw new Bad('Give the warranty in months');
     const r = (await db.query(`insert into warranty (company_id, item_id, serial_no, customer_id, sold_on, months, ends_on, source, note) values ($1,$2,$3,$4,$5,$6,(($5::date + make_interval(months => $6::int))::date - 1),'manual',$7) returning id`,
       [c, it.id, serial, cu?.id ?? null, b.sold_on, months, str(b.note) || null]).catch(e => { if (e.code === '23505') throw new Bad(`${it.name} ${serial} already has a warranty`, 409); throw e; })).rows[0];
@@ -141,7 +141,7 @@ export function registerService(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/service/tickets/:id', h(async (req) => ticketOf(companyOf(req), req.params.id)));
   app.post('/api/service/tickets', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const b: any = req.body || {}; const cu = await customer(c, b.customer_id); const it = await item(c, b.item_id);
     const problem = str(b.problem); if (!problem) throw new Bad(b.kind === 'visit' ? 'Say what the visit is for' : 'Describe the problem');
-    const kind = ['breakdown', 'installation', 'visit', 'warranty'].includes(b.kind) ? b.kind : 'breakdown'; const serial = str(b.serial_no)?.toUpperCase() || null; const opened = isStamp(b.opened_at) ? stamp(b.opened_at) : nowIst();
+    const kind = ['breakdown', 'installation', 'visit', 'warranty'].includes(b.kind) ? b.kind : 'breakdown'; const serial = str(b.serial_no)?.toUpperCase() || null; const opened = isStamp(b.opened_at) ? stamp(b.opened_at) : nowIst(); if (opened > nowIst()) throw new Bad('The call cannot be logged in the future');
     let cv: any = await coverFor(c, cu.id, it?.id ?? null, serial, opened.slice(0, 10));
     if (b.contract_id) { const k = await contractOf(c, b.contract_id); if (k.customer_id !== cu.id) throw new Bad(`${k.number} is not ${cu.name}'s contract`); if (k.status === 'cancelled' || opened.slice(0, 10) < k.from_date || opened.slice(0, 10) > k.to_date) throw new Bad(`${k.number} is not in force on the date`);
       cv = { cover: 'amc', warranty_id: null, contract_id: k.id, response_hours: k.response_hours }; }
@@ -212,7 +212,7 @@ export function registerService(app: FastifyInstance, db: pg.Pool) {
   const complaintOf = async (c: string, id: string) => { const p = (await complaints(c, id).catch(() => []))[0]; if (!p) throw new Bad('No complaint like that', 404); return p; };
   app.get('/api/service/complaints', h(async (req) => complaints(companyOf(req))));
   app.post('/api/service/complaints', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const b: any = req.body || {}; const cu = await customer(c, b.customer_id); const it = await item(c, b.item_id);
-    const desc = str(b.description); if (!desc) throw new Bad('Describe the complaint'); const on = isDate(b.received_on) ? b.received_on : todayIst();
+    const desc = str(b.description); if (!desc) throw new Bad('Describe the complaint'); const on = isDate(b.received_on) ? b.received_on : todayIst(); if (on > todayIst()) throw new Bad('The complaint cannot be received in the future'); if (isDate(b.target_on) && b.target_on < on) throw new Bad('The target date cannot be before the complaint was received');
     if (b.ticket_id) await ticketOf(c, b.ticket_id);
     const r = await next(c, 'complaint', 'CC/', async n => (await db.query(`insert into complaint (company_id, number, customer_id, received_on, item_id, batch_or_serial, ticket_id, category, severity, description, containment, owner, target_on)
       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning id`, [c, n, cu.id, on, it?.id ?? null, str(b.batch_or_serial) || null, b.ticket_id || null, ['quality', 'delivery', 'billing', 'service', 'other'].includes(b.category) ? b.category : 'quality',
@@ -221,7 +221,7 @@ export function registerService(app: FastifyInstance, db: pg.Pool) {
   // Investigation: containment, five whys, root cause, corrective and preventive action, owner and target; status moves on as it fills.
   app.put('/api/service/complaints/:id', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const p = await complaintOf(c, req.params.id); const b: any = req.body || {};
     if (p.status === 'closed') throw new Bad('The complaint is closed'); const why = (Array.isArray(b.why) ? b.why : p.why).map((x: any) => str(x)).filter(Boolean).slice(0, 5);
-    const v = (k: string) => k in b ? str(b[k]) || null : p[k]; const target = 'target_on' in b ? (isDate(b.target_on) ? b.target_on : null) : p.target_on;
+    const v = (k: string) => k in b ? str(b[k]) || null : p[k]; const target = 'target_on' in b ? (isDate(b.target_on) ? b.target_on : null) : p.target_on; if (target && target < p.received_on) throw new Bad('The target date cannot be before the complaint was received');
     const status = v('corrective') || v('preventive') ? 'action' : v('root_cause') || why.length || v('containment') ? 'investigating' : 'open';
     await db.query(`update complaint set containment = $2, root_cause = $3, why = $4, corrective = $5, preventive = $6, owner = $7, target_on = $8, status = $9, severity = $10 where id = $1`,
       [p.id, v('containment'), v('root_cause'), JSON.stringify(why), v('corrective'), v('preventive'), v('owner'), target, status, ['minor', 'major', 'critical'].includes(b.severity) ? b.severity : p.severity]);

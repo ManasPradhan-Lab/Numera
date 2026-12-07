@@ -67,10 +67,11 @@ export function registerTreasury(app: FastifyInstance, db: pg.Pool) {
   const loanOut = async (c: string, r: any, on = todayIst()) => {
     const out = r2(-(await balance(c, r.ledger_id, on)));
     const sch = r.kind === 'term_loan' || r.kind === 'vehicle_loan' || r.kind === 'wcdl' || r.kind === 'other' ? schedule(r) : [];
-    const next = sch.find(x => x.date >= on && x.emi > 0) ?? null; const due = sch.filter(x => x.date <= on).slice(-1)[0];
+    const next0 = sch.find(x => x.date >= on && x.emi > 0) ?? null; const next = next0 ? (await dueOn(c, r, next0.date)) ?? next0 : null; const due = sch.filter(x => x.date <= on).slice(-1)[0];
     const fyStart = on.slice(5) >= '04-01' ? on.slice(0, 4) + '-04-01' : (+on.slice(0, 4) - 1) + '-04-01';
     const interest = +(await db.query(`select coalesce(sum(b.dr - b.cr),0)::float x from book_line b where b.company_id = $2 and b.ledger_id = $3 and b.date between $4 and $5
-        and exists (select 1 from voucher_line vl where vl.voucher_id = b.voucher_id and vl.ledger_id = $1)`,
+        and (exists (select 1 from voucher_line vl where vl.voucher_id = b.voucher_id and vl.ledger_id = $1)
+          or b.voucher_id::text in (select value from jsonb_each_text(coalesce((select interest_runs from borrowing where ledger_id = $1 and company_id = $2 limit 1), '{}'::jsonb))))`,
       [r.ledger_id, c, await ledgerFor(c, 'int_borrow', 'Interest on Borrowings', 'ie'), fyStart, on])).rows[0].x;
     return { ...r, sanction: +r.sanction, rate: +r.rate, margin_stock: +r.margin_stock, margin_debtors: +r.margin_debtors, label: KINDS[r.kind][0], outstanding: out,
       available: RUNNING.includes(r.kind) ? r2(Math.max(0, +r.sanction - out)) : null, used_pct: +r.sanction ? Math.round(out / +r.sanction * 100) : 0,
@@ -122,20 +123,34 @@ export function registerTreasury(app: FastifyInstance, db: pg.Pool) {
   // EMI or instalment paid: principal to the loan, interest to Interest on Borrowings.
   app.post('/api/treasury/loans/:id/repay', h(async (req) => { mustEdit(req); const c = companyOf(req); const r = await loanOf(c, req.params.id); const b: any = req.body || {};
     const bank = await bankOf(c, b.bank_ledger_id); const date = isDate(b.date) ? b.date : todayIst();
-    const row = schedule(r).find(x => x.date.slice(0, 7) === date.slice(0, 7));
+    const row = await dueOn(c, r, date);
     const principal = r2(b.principal != null && b.principal !== '' ? Number(b.principal) : row?.principal ?? 0), interest = r2(b.interest != null && b.interest !== '' ? Number(b.interest) : row?.interest ?? 0);
     if (!(principal >= 0 && interest >= 0) || principal + interest <= 0) throw new Bad('Give the principal and interest paid');
     if (principal > r2(-(await balance(c, r.ledger_id, date))) + 0.5) throw new Bad('The principal is more than the loan outstanding');
     const lines = [principal ? { ledger_id: r.ledger_id, dr: principal } : null, interest ? { ledger_id: await ledgerFor(c, 'int_borrow', 'Interest on Borrowings', 'ie'), dr: interest } : null, { ledger_id: bank, cr: r2(principal + interest) }].filter(Boolean);
     const v = await call(req, 'POST', '/api/vouchers', { type: 'payment', date, narration: `${KINDS[r.kind][0]} instalment to ${r.lender}: principal ₹${principal.toLocaleString('en-IN')}, interest ₹${interest.toLocaleString('en-IN')}`, lines });
+    // Kept with the borrowing, so an interest-only instalment (no line on the loan) still counts as its interest (BUG-41).
+    await db.query(`update borrowing set interest_runs = coalesce(interest_runs, '{}'::jsonb) || jsonb_build_object($2::text, $3::text) where id = $1`, [r.id, 'pay:' + v.id, v.id]);
     await audit(db, req, 'borrowing', r.id, 'update', null, { repaid: principal, interest, voucher: v.number }); return { voucher_id: v.id, number: v.number, principal, interest }; }));
+  /** The instalment due in a month, on what is actually owed: a loan drawn only in part pays interest and EMI on the part drawn (BUG-42). */
+  async function dueOn(c: string, r: any, date: string) {
+    const row = schedule(r).find(x => x.date.slice(0, 7) === date.slice(0, 7)); if (!row) return null;
+    const owed = r2(-(await balance(c, r.ledger_id, addDays(date, -1)))); if (!(owed > 0) || Math.abs(owed - row.opening) < 1) return row;
+    const rate = +r.rate / 1200, interest = r2(owed * rate), k = Math.max(1, (r.tenure_months || 0) - row.n + 1), mor = row.n <= (r.moratorium_months || 0);
+    const emi = rate ? owed * rate * (1 + rate) ** k / ((1 + rate) ** k - 1) : owed / k;
+    const principal = mor ? 0 : k === 1 ? owed : r.repayment === 'emi' ? r2(emi - interest) : r.repayment === 'equal_principal' ? r2(owed / k) : 0;
+    return { ...row, opening: owed, interest, principal, emi: r2(interest + principal), closing: r2(owed - principal) };
+  }
   // Interest on a cash credit / overdraft for a month, on the daily debit balance.
   app.get('/api/treasury/loans/:id/interest', h(async (req) => { const c = companyOf(req); const r = await loanOf(c, req.params.id); return ccInterest(c, r, String(req.query?.month || '')); }));
   const ccInterest = async (c: string, r: any, month: string) => {
     if (!RUNNING.includes(r.kind)) throw new Bad('Interest by daily balance is for cash credit and overdraft accounts'); if (!/^\d{4}-\d{2}$/.test(month)) throw new Bad('Give the month as YYYY-MM');
     const from = month + '-01', to = monthEnd(month); const open = -(await balance(c, r.ledger_id, addDays(from, -1)));
     const moves = (await db.query(`select to_char(date,'YYYY-MM-DD') date, sum(cr - dr)::float amount from book_line where ledger_id = $1 and date between $2 and $3 and not exists (select 1 from borrowing x where x.id = $4 and x.interest_runs ->> $5 = voucher_id::text) group by date`, [r.ledger_id, from, to, r.id, month])).rows;
-    return { month, from, to, opening: r2(open), rate: +r.rate, interest: dailyInterest(open, moves, from, to, +r.rate), booked: r.interest_runs?.[month] ?? null };
+    // A journal that was cancelled does not count as booked, so the month can be booked again (BUG-40).
+    const run = r.interest_runs?.[month] ?? null;
+    const booked = run && (await db.query(`select 1 from voucher where id = $1 and status <> 'cancelled'`, [run])).rowCount ? run : null;
+    return { month, from, to, opening: r2(open), rate: +r.rate, interest: dailyInterest(open, moves, from, to, +r.rate), booked };
   };
   app.post('/api/treasury/loans/:id/interest', h(async (req) => { mustEdit(req); const c = companyOf(req); const r = await loanOf(c, req.params.id); const month = String(req.body?.month || '');
     const x = await ccInterest(c, r, month); if (x.booked) throw new Bad(`Interest for ${month} is already booked`, 409); if (!(x.interest > 0)) throw new Bad('No interest: the account was not in debit that month');
@@ -234,7 +249,15 @@ export function registerTreasury(app: FastifyInstance, db: pg.Pool) {
     const rate = b.rate === '' || b.rate == null ? null : Number(b.rate); if (rate != null && !(rate >= 0 && rate <= 40)) throw new Bad('Rate is 0 to 40%'); if (b.kind === 'fd' && rate == null) throw new Bad('Give the interest rate');
     const comp = ['simple', 'monthly', 'quarterly', 'half_yearly', 'yearly'].includes(b.compounding) ? b.compounding : 'quarterly', payout = ['cumulative', 'monthly', 'quarterly', 'yearly'].includes(b.payout) ? b.payout : 'cumulative';
     const units = Number(b.units) > 0 ? Number(b.units) : null; const ref = str(b.ref_no, 40) || null;
-    const ledger = await newLedger(c, `${IKIND[b.kind][0]} ${name}${ref ? ' ' + ref.slice(-6) : ''}`, IKIND[b.kind][1]);
+    // Already in the books: use the ledger it is in. A new empty ledger would book the whole amount as income at maturity (BUG-43).
+    let ledger: string;
+    if (!b.bank_ledger_id) { const g = b.ledger_id && await groupOf(c, b.ledger_id); if (!g || !['dep', 'inv', 'ca', 'la'].includes(g.code)) throw new Bad('Choose the bank it is paid from, or the ledger it is already in');
+      if ((await db.query(`select 1 from investment where ledger_id = $1 and status = 'open'`, [b.ledger_id])).rowCount) throw new Bad('That ledger already belongs to an open investment', 409);
+      ledger = b.ledger_id; }
+    else {   // a second lot of the same fund gets its own ledger, "(2)" and so on, rather than a refusal it cannot get round
+      const base = `${IKIND[b.kind][0]} ${name}${ref ? ' ' + ref.slice(-6) : ''}`; let n = 1;
+      while (n < 50 && (await db.query(`select 1 from ledger where company_id = $1 and lower(name) = lower($2)`, [c, n === 1 ? base : `${base} (${n})`])).rowCount) n++;
+      ledger = await newLedger(c, n === 1 ? base : `${base} (${n})`, IKIND[b.kind][1]); }
     const id = (await db.query(`insert into investment (company_id, kind, name, ref_no, ledger_id, amount, start_date, maturity_date, rate, compounding, payout, units, nav, nav_on, lien)
       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning id`, [c, b.kind, name, ref, ledger, amount, b.start_date, mat, rate, comp, payout, units, units ? r2(amount / units * 10000) / 10000 : null, units ? b.start_date : null, str(b.lien, 200) || null])).rows[0].id;
     let v: any = null; if (b.bank_ledger_id) { const bank = await bankOf(c, b.bank_ledger_id);

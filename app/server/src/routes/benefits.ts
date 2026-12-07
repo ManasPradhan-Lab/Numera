@@ -5,6 +5,7 @@
 // (1 year for fixed-term employees under the Code on Social Security; earlier on death or disablement); limit Rs 20 lakh.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { statutoryHooks, monthName, type SlipLine } from './payroll.ts';
 
@@ -18,8 +19,11 @@ export const GRATUITY_LIMIT = 2000000;
 async function recovered(db: Db, loanIds: string[]) {
   if (!loanIds.length) return new Map<string, number>();
   const r = (await db.query(`select x->>'ref' id, sum((x->>'amount')::numeric)::float amt from payslip s join payroll_run p on p.id = s.run_id, jsonb_array_elements(s.lines) x
-    where p.status = 'posted' and x->>'code' = 'LOAN' and x->>'ref' = any($1) group by 1`, [loanIds])).rows;
-  return new Map(r.map((x: any) => [x.id, x.amt]));
+    where p.status = 'posted' and x->>'code' = 'LOAN' and x->>'ref' = any($1) group by 1
+    union all   -- recovered in a posted full and final settlement (instalment on the final slip plus the rest)
+    select l->>'id', sum((l->>'amount')::numeric)::float from exit_settlement s, jsonb_array_elements(s.lines) x, jsonb_array_elements(x->'loans') l
+    where s.status in ('posted','paid') and x->>'code' = 'LOAN_REC' and l->>'id' = any($1) group by 1`, [loanIds])).rows;
+  const m = new Map<string, number>(); for (const x of r) m.set(x.id, (m.get(x.id) ?? 0) + x.amt); return m;
 }
 
 /** Loan instalments and NPS lines for a payslip. */
@@ -63,8 +67,7 @@ export async function gratuityOf(db: Db, empId: string, on: string) {
 export function registerBenefits(app: FastifyInstance, db: pg.Pool) {
   const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
-  const ledgerFor = async (c: string, code: string, name: string, group: string) => (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+  const ledgerFor = async (c: string, code: string, name: string, group: string) => sysLedger(db, c, code, name, group);
   const bankOf = async (c: string, id: unknown) => { const b = (await db.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.id = $1 and l.company_id = $2 and g.code in ('bank','cash','bod')`, [id, c])).rows[0]; if (!b) throw new Bad('Choose the bank or cash account'); return b.id; };
 
   // ---- loans and advances ----

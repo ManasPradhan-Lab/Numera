@@ -153,7 +153,7 @@ export function registerCosting(app: FastifyInstance, db: pg.Pool) {
     const old = await packOf(c, month); if (old?.status === 'final') throw new Bad('The pack for this month is final and cannot change', 409);
     const figures = await build(req, c, month, req.body?.budget_id || old?.budget_id || null);
     await db.query(`insert into mis_pack (company_id, month, budget_id, figures, commentary) values ($1,$2,$3,$4,$5) on conflict (company_id, month) do update set budget_id = excluded.budget_id, figures = excluded.figures, commentary = excluded.commentary`,
-      [c, month, figures.budget?.id ?? null, JSON.stringify(figures), str(req.body?.commentary) ?? old?.commentary ?? null]);
+      [c, month, figures.budget?.id ?? null, JSON.stringify(figures), req.body?.commentary === undefined ? old?.commentary ?? null : str(req.body.commentary) || null]);
     await audit(db, req, 'mis_pack', month, old ? 'update' : 'insert', null, { month }); return { ok: true }; }));
   app.post('/api/costing/mis/:month/final', h(async (req) => { mustEdit(req); const c = companyOf(req); const p = await packOf(c, req.params.month); if (!p) throw new Bad('Save the pack first');
     if (p.status === 'final') throw new Bad('Already final', 409); if (!str(p.commentary)) throw new Bad('Write the commentary before making the pack final');

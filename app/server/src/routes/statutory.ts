@@ -14,6 +14,7 @@
 //  - Labour welfare fund by state and month (setting hr.lwf).
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { setting } from './settings.ts';
 import { statutoryHooks, monthName, STAT_KIND as KIND, type SlipLine } from './payroll.ts';
@@ -79,7 +80,8 @@ export async function statutoryLines(db: Db, c: string, emp: any, month: string,
     const covered = Number(earlier.n) > 0 ? !!earlier.covered : forCover <= ESI_LIMIT;
     if (covered && esiWage > 0) {
       const daily = emp.totals?.paid_days ? esiWage / emp.totals.paid_days : esiWage / 30;
-      L('ESI', 'ESI (0.75%)', 'deduction', daily <= ESI_LOW_DAILY ? 0 : up(esiWage * 0.0075)); L('ESI_ER', 'Employer: ESI (3.25%)', 'employer', up(esiWage * 0.0325), esiWage);
+      const low = daily <= ESI_LOW_DAILY;   // average daily wage up to ₹176: no employee share, the employer still pays
+      L('ESI', 'ESI (0.75%)', 'deduction', low ? 0 : up(esiWage * 0.0075)); L('ESI_ER', low ? `Employer: ESI (3.25%; no employee share, daily wage ₹${Math.round(daily)} is up to ₹${ESI_LOW_DAILY})` : 'Employer: ESI (3.25%)', 'employer', up(esiWage * 0.0325), esiWage);
     }
   }
   // Professional tax
@@ -126,8 +128,7 @@ export async function statements(db: Db, c: string, month: string) {
 export function registerStatutory(app: FastifyInstance, db: pg.Pool) {
   const call = async (req: any, url: string, payload: any) => { const x = await app.inject({ method: 'POST', url, payload, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const body = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(body.error || 'Could not save', x.statusCode); return body; };
-  const ledgerFor = async (c: string, code: string, name: string, group: string) => (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+  const ledgerFor = async (c: string, code: string, name: string, group: string) => sysLedger(db, c, code, name, group);
 
   app.get('/api/payroll/statutory', h(async (req) => { const m = req.query?.month; if (!isMonth(m)) throw new Bad('Month as YYYY-MM'); return statements(db, companyOf(req), m); }));
   app.get('/api/payroll/statutory/rules', h(async (req) => {

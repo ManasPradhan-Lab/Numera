@@ -4,6 +4,7 @@ import './styles/app.css';
 import './styles/screens.css';
 import './styles/mobile.css';
 import { MobileApp } from './screens/mobile';
+import { offlineMe } from './lib/phone';
 import { AuditTrail, ChangePassword } from './screens/audittrail';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -101,6 +102,7 @@ import { NoticeAssistant } from './screens/noticeai';
 import { CloseMonth } from './screens/closemonth';
 import { LoanPack } from './screens/loanpack';
 import { Benchmarks } from './screens/benchmarks';
+import { CaReview } from './screens/careview';
 import { Integrations } from './screens/integrations';
 import { SplitCompany } from './screens/split';
 import { NewCompany } from './screens/newcompany';
@@ -122,6 +124,8 @@ import { BankReco, ImportStatement, Cheques, PostDated, ChequePrint } from './sc
 import { Ageing } from './screens/ageing';
 import { Exceptions } from './screens/exceptions';
 import { NumberSeries, Branches, CompanyProfile } from './screens/setup';
+import { MailScreens } from './screens/mail';
+import { PrintTemplates } from './screens/printtemplates';
 import { snapshot, startLive } from './lib/api';
 
 const screens: Record<string, (c: Ctx) => React.ReactNode> = {
@@ -139,18 +143,29 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   benchmarks: c => <Benchmarks {...c} />,
   audittrail: c => <AuditTrail {...c} />,
   changepassword: c => <ChangePassword {...c} />,
+  careview: c => <CaReview {...c} />,
+  mail: c => <MailScreens {...c} />,
+  printtemplates: c => <PrintTemplates {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
+
+// A session that ends (30 minutes idle, signed out elsewhere, server restarted) makes every /api call answer 401:
+// go back to the sign-in page instead of leaving each screen showing "401".
+if (typeof window !== 'undefined' && !(window as any).__nm401) { (window as any).__nm401 = true; const real = window.fetch.bind(window);
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => { const r = await real(input, init);
+    if (r.status === 401) { const u = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.href);
+      if (u.origin === location.origin && u.pathname.startsWith('/api/') && !/^\/api\/(auth|portal|vp|first-run|health)/.test(u.pathname)) dispatchEvent(new Event('nm-signed-out')); }
+    return r; }; }
 
 function App() {
   const [route, setRoute] = useState(parse);
   // The published copy has no server: it shows embedded data without sign-in.
   const [me, setMe] = useState<Me | undefined>(snapshot() ? null : undefined);
-  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe(false as any));
-  useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check(); return () => removeEventListener('hashchange', f); }, []);
-  // Sign-in ended (12 hours, or idle time-out): any screen call answered 401 goes back to the sign-in page instead of showing the error.
-  useEffect(() => { const orig = window.fetch; window.fetch = async (...a: Parameters<typeof fetch>) => { const r = await orig(...a); const u = typeof a[0] === 'string' ? a[0] : a[0] instanceof Request ? a[0].url : String(a[0]);
-    if (r.status === 401 && /\/api\//.test(u) && !/\/api\/(auth|portal|vp)\//.test(u)) setMe(m => m ? false as any : m); return r; }; return () => { window.fetch = orig; }; }, []);
+  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe((offlineMe() || false) as any));   // EDN-03: no signal = open the phone app as the last person
+  const [expired, setExpired] = useState(false);
+  useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check();
+    const out = () => { setExpired(true); setMe(false as any); }; addEventListener('nm-signed-out', out);
+    return () => { removeEventListener('hashchange', f); removeEventListener('nm-signed-out', out); }; }, []);
   if (route.screen === 'portal' && route.tab) return <CustomerPortal token={route.tab} />;
   if (route.screen === 'supplier' && route.tab) return <SupplierPortal token={route.tab} />;
   if (route.screen === 'rfq' && route.tab) return <RfqQuote token={route.tab} />;
@@ -160,7 +175,7 @@ function App() {
   if (route.screen === 'vendor') return <VendorApp />;
   if (route.screen === 'vendor-invite' && route.tab) return <VendorInvite token={route.tab} />;
   if (me === undefined) return null;
-  if ((me as any) === false) return <Login onDone={check} />;
+  if ((me as any) === false) return <Login expired={expired} onDone={() => { setExpired(false); check(); }} />;
   const signOut = () => fetch('/api/auth/logout', { method: 'POST' }).then(() => setMe(false as any));
   // The phone app: at #/m, for staff and guard logins always, and on a phone's first screen.
   const phone = me && (route.screen === 'm' || ['employee', 'guard'].includes(me.role || '') || (route.screen === 'home' && !location.hash && matchMedia('(max-width: 640px)').matches));

@@ -86,6 +86,5 @@ export function registerComposition(app: FastifyInstance, db: pg.Pool) {
 }
 
 async function compLedger(db: Db, c: string) {
-  return (await db.query(`select id from ledger where company_id = $1 and system_code = 'comp_tax'`, [c])).rows[0]?.id
-    ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, 'comp_tax', 'Composition Tax' from account_group where company_id = $1 and code = 'ie' returning id`, [c])).rows[0].id;
+  return await sysLedger(db, c, 'comp_tax', 'Composition Tax', 'ie');
 }
