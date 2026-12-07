@@ -46,3 +46,16 @@ test('con.access: a company the user cannot see is refused; one company alone is
   const r = await S.call('GET', `/api/reports/consolidated?companies=${S.company},${B}`); assert.equal(r.status, 403); assert.match(r.body.error, /Beta Traders/);
   await S.db.query(`update user_company set role_id = (select id from role where tenant_id is null and code='owner') where user_id = $1 and company_id = $2`, [S.user, B]);
 });
+
+test('con.unrealised: profit still in the buyer\'s stock comes out of stock and reserves (UX-24)', async () => {
+  const base = (await S.call('GET', `/api/reports/consolidated?companies=${S.company},${B}&to=2026-06-30`)).body;
+  assert.equal(base.unrealised.lines.length, 1); assert.equal(base.unrealised.estimate, 0);   // Beta holds no stock: nothing unearned
+  const r = await S.call('GET', `/api/reports/consolidated?companies=${S.company},${B}&to=2026-06-30&upr=200`);
+  assert.equal(r.status, 200, JSON.stringify(r.body)); const x = r.body;
+  assert.deepEqual([x.unrealised.used, x.unrealised.given, x.pl.unrealised], [200, true, 200]);
+  const invt = x.heads.find((h: any) => h.key === 'invt'), res = x.heads.find((h: any) => h.key === 'reserves');
+  const was = (k: string) => base.heads.find((h: any) => h.key === k);
+  assert.equal(invt.elim, was('invt').elim + 200); assert.equal(res.elim, was('reserves').elim + 200);
+  assert.equal(x.pl.profit, base.pl.profit - 200); assert.equal(x.difference, 0);
+  assert.equal((await S.call('GET', `/api/reports/consolidated?companies=${S.company},${B}&to=2026-06-30&upr=-5`)).status, 400);
+});

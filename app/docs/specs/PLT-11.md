@@ -19,3 +19,10 @@ as on a date, with each company's figures, what was taken out, and the group tot
 
 ## Files
 server/src/routes/consolidation.ts (registered from reports.ts), web/src/screens/consolidation.tsx, tests/consolidation.test.ts.
+
+## Changes from the test runs
+- UX-24: Profit still held in group stock is taken out, as AS 21 asks. A group company may sell goods to another group company that still holds them at the date. The seller's profit on those goods is taken out of the group's inventories and reserves, and out of the group profit.
+  - The estimate for each sale is: amount sold × share of the buyer's purchases still in its stock (closing stock ÷ purchases, at most all) × the seller's gross margin.
+  - The accountant can type their own figure on the screen (`?upr=`). It is then shared out among the sales in the same proportions.
+  - The working is shown under the Profit and Loss.
+- UX-25: Amounts taken out are shown in brackets.

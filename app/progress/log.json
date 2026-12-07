@@ -643,5 +643,10 @@
   "date": "2026-12-07",
   "stage": "S4",
   "text": "Test-run suggestions UX-32 and UX-33 (Peer Benchmarks): peer marks are shown rounded (whole percent, 5 days, 0.1x) so a small group cannot be read off them, and the anonymous pool is refreshed daily for consenting companies, without anyone opening the screen."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "S4",
+  "text": "Testing thread's fixes merged into main with Manas's go-ahead (326 tests pass). Group Accounts: profit on goods one group company sold to another and still in stock is taken out of inventories, reserves and group profit (estimated from the seller's margin and the buyer's stock, or the accountant's own figure) (UX-24); amounts taken out shown in brackets (UX-25). Peer Benchmarks: old figures of companies that stopped sharing are cleared daily (UX-34)."
  }
 ]

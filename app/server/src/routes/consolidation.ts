@@ -77,6 +77,30 @@ export function registerConsolidation(app: FastifyInstance, db: pg.Pool, f: Fns)
         ledgersInA: ab?.ledgers || [], ledgersInB: ba?.ledgers || [] });
     }
 
+    // UX-24 (AS 21): profit a group company made on goods still in another group company's closing stock is not yet earned
+    // by the group. Estimate per sale: amount sold x share of the buyer's purchases still in its stock (closing stock / purchases,
+    // at most all) x the seller's gross margin. The accountant can replace the total (?upr=), shared out in the same proportions.
+    const plOf = (c: string) => each.find(e => e.id === c)!.bs.pl;
+    const headAmt = (pl: any, k: string) => pl.heads.find((x: any) => x.key === k)?.amount || 0;
+    const uLines: any[] = [];
+    for (const p of pairs) {
+      const back = pair(p.to, p.from); const sold = r2(Math.min(p.sales || 0, back?.purchases || 0)); if (!(sold > 0)) continue;
+      const S = plOf(p.from), B = plOf(p.to); const rev = headAmt(S, 'rev'), bPur = headAmt(B, 'pur');
+      const margin = rev > 0 ? Math.max(0, (S.grossProfit || 0) / rev) : 0; const held = bPur > 0 ? Math.min(1, Math.max(0, (B.stock?.closing || 0) / bPur)) : 0;
+      uLines.push({ seller: p.from, buyer: p.to, sold, marginPct: r2(margin * 100), heldPct: r2(held * 100), amount: r2(sold * held * margin) });
+    }
+    const estimate = r2(uLines.reduce((a, x) => a + x.amount, 0));
+    const given = req.query?.upr !== undefined && req.query.upr !== '' ? Number(req.query.upr) : null;
+    if (given !== null && !(given >= 0)) throw new Bad('Give the unrealised profit as an amount of 0 or more');
+    if (given !== null && given > 0 && !uLines.length) throw new Bad('There are no sales between these companies to hold unrealised profit');
+    const used = given ?? estimate;
+    for (const x of uLines) {
+      x.used = r2(estimate > 0 ? used * x.amount / estimate : used / uLines.length);
+      if (x.used) { take(x.buyer, 'A:invt', x.used); take(x.seller, 'L:reserves', x.used); }
+      x.seller = cos.find(c => c.id === x.seller)!.name; x.buyer = cos.find(c => c.id === x.buyer)!.name;
+    }
+    const usedTotal = r2(uLines.reduce((a, x) => a + x.used, 0));
+
     // Combine head by head; per-company figures, eliminations and the group total side by side.
     const heads = each[0].bs.heads.map((hd: any) => {
       const per = each.map(e => r2(e.bs.heads.find((x: any) => x.key === hd.key)?.amount || 0));
@@ -94,8 +118,9 @@ export function registerConsolidation(app: FastifyInstance, db: pg.Pool, f: Fns)
     const assets = r2(heads.filter((x: any) => x.side === 'A').reduce((a: number, x: any) => a + x.total, 0));
     return { asOn, companies: each.map(e => ({ id: e.id, name: e.name, from: e.from, profit: e.bs.profit, assets: e.bs.assets, liabilities: e.bs.liabilities, difference: e.bs.difference })),
       heads, liabilities, assets, difference: r2(assets - liabilities),
-      pl: { heads: plHeads, stockChange: each.map(e => e.bs.pl.stock.change), income: sum('income'), expense: sum('expense'), profit: sum('profit'),
+      pl: { heads: plHeads, stockChange: each.map(e => e.bs.pl.stock.change), income: sum('income'), expense: sum('expense'), profit: r2(sum('profit') - usedTotal), unrealised: usedTotal,
         otherIncome: each.map(e => r2(e.bs.pl.income - e.bs.pl.heads.filter((x: any) => x.income).reduce((a: number, x: any) => a + x.amount, 0))) },
+      unrealised: { estimate, used: usedTotal, given: given !== null, lines: uLines },
       eliminations: elim, unmatched: pairs.filter(p => !pair(p.to, p.from)).map(p => ({ in: cos.find(c => c.id === p.from)!.name, party: cos.find(c => c.id === p.to)!.name, balance: p.balance })) };
   }));
 }

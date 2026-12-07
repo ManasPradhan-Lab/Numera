@@ -2,7 +2,7 @@
  "task": "Phase 3: platform",
  "stage": "S4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-06T20:50:00Z",
+ "updatedAt": "2026-12-07T02:05:00Z",
  "steps": [
   {
    "text": "Payroll HR-01 to HR-06",
@@ -37,8 +37,8 @@
    "state": "done"
   },
   {
-   "text": "Suggestions from the test runs (UX items)",
-   "state": "doing"
+   "text": "Test-run suggestions (UX-24 to 34) and the testing thread's fixes merged",
+   "state": "done"
   }
  ]
 }
