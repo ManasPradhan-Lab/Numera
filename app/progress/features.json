@@ -3546,7 +3546,9 @@
      "gate_entry",
      "leave_request",
      "payslip",
-     "role"
+     "role",
+     "push_subscription",
+     "client_request"
     ],
     "api": [
      "GET /api/me/home",
@@ -3554,13 +3556,18 @@
      "GET /api/me/payslips",
      "GET /api/me/payslips/:id",
      "GET /api/me/leaves",
-     "GET /api/me/expense-heads"
+     "GET /api/me/expense-heads",
+     "GET /api/push/key",
+     "POST /api/push/subscribe",
+     "POST /api/push/unsubscribe",
+     "POST /api/push/test"
     ],
     "screen": [
      "mobile"
     ],
     "tests": [
-     "me:"
+     "me:",
+     "phone."
     ]
    }
   },

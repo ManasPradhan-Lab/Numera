@@ -4,6 +4,7 @@ import './styles/app.css';
 import './styles/screens.css';
 import './styles/mobile.css';
 import { MobileApp } from './screens/mobile';
+import { offlineMe } from './lib/phone';
 import { AuditTrail, ChangePassword } from './screens/audittrail';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -129,7 +130,7 @@ function App() {
   const [route, setRoute] = useState(parse);
   // The published copy has no server: it shows embedded data without sign-in.
   const [me, setMe] = useState<Me | undefined>(snapshot() ? null : undefined);
-  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe(false as any));
+  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe((offlineMe() || false) as any));   // EDN-03: no signal = open the phone app as the last person
   useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check(); return () => removeEventListener('hashchange', f); }, []);
   if (route.screen === 'portal' && route.tab) return <CustomerPortal token={route.tab} />;
   if (route.screen === 'supplier' && route.tab) return <SupplierPortal token={route.tab} />;

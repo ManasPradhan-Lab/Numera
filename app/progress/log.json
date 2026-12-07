@@ -658,5 +658,10 @@
   "date": "2026-12-07",
   "stage": "S4",
   "text": "HRMS menu: Banking and GST moved inside Accounting; new HRMS menu. Built HR-07 biometric attendance import (attlog, punch list, In/Out report; late, half day, overtime, night shifts), HR-08 shifts and weekly roster, HR-09 full and final settlement (last salary, leave encashment, gratuity, notice and loan recovery; journal and payment), HR-10 recruitment and onboarding, HR-11 appraisals with increment to salary. 8 new tests."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "S4",
+  "text": "Phone app feels native (EDN-02 part 2): splash, sliding screens, pull to refresh, swipe between tabs, tab icons; entries made without signal kept on the phone and sent by themselves later (never saved twice: x-numera-key); last figures shown offline with their time; push notifications with the server's own free VAPID keys (leave, claims, entries to approve, decisions, payslips); install button and home-screen shortcuts. 4 new tests."
  }
 ]
