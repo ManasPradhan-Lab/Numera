@@ -19,6 +19,8 @@ import { fileOf } from './vendors.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 export const VCOOKIE = 'nm_vsid';
+/** The signed-in supplier of a vendor-portal request (set when the portal routes register), for other vendor features (server/src/vms/). */
+export let vpSession: (req: FastifyRequest) => Promise<{ login_id: string; company_id: string; ledger_id: string; name: string; email: string; is_admin: boolean; company: string; supplier: string }> = async () => { throw new Bad('Vendor portal not ready', 503); };
 export const VP_OPEN = ['/api/vp/login', '/api/vp/logout', '/api/vp/me', '/api/vp/invite/:token', '/api/vp/home', '/api/vp/orders', '/api/vp/orders/:id/ack', '/api/vp/asn', '/api/vp/asn/:id/cancel',
   '/api/vp/bills', '/api/vp/payments', '/api/vp/statement', '/api/vp/queries', '/api/vp/queries/:id/reply', '/api/vp/changes', '/api/vp/confirmations', '/api/vp/confirmations/:id', '/api/vp/users', '/api/vp/users/:id'];
 const isDate = (v: any): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
@@ -55,6 +57,7 @@ export function registerVendorPortal(app: FastifyInstance, db: pg.Pool) {
       where s.token_hash = $1 and s.revoked_at is null and s.expires_at > now() and s.last_seen_at > now() - make_interval(mins => $2) and v.id = s.login_id and v.status = 'active'
       returning v.id login_id, v.company_id, v.ledger_id, v.name, v.email, v.is_admin, c.name company, l.name supplier, l.msme_type msme, l.credit_days, l.opening_balance::float ob, l.is_bill_wise bill_wise`, [sha(tok), IDLE_MIN])).rows[0];
     if (!r) throw new Bad('Your sign-in has ended. Please sign in again.', 401); return r; };
+  vpSession = vendorOf;
   const loginsOf = async (email: string) => (await db.query(`select v.id, v.company_id, c.name company, l.name supplier, v.password_hash, v.failed, v.locked_until > now() locked from vendor_login v join company c on c.id = v.company_id join ledger l on l.id = v.ledger_id
     where lower(v.email) = $1 and v.status = 'active' and v.password_hash is not null order by c.name`, [email])).rows;
   app.post('/api/vp/login', async (req: any, reply: FastifyReply) => { const b: any = req.body || {}; const email = str(b.email, 200).toLowerCase(), pw = String(b.password || '');

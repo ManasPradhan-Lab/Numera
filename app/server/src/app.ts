@@ -117,6 +117,7 @@ import { registerVendorPortal } from './routes/vendorportal.ts';
 import { registerDealerMore } from './routes/dealerplus.ts';
 import { registerVmsOnboarding } from './vms/onboarding.ts';
 import { registerCrmMore } from './routes/crmplus.ts';
+import { registerVmsCompliance } from './vms/compliance.ts';
 import { registerLogistics } from './routes/logistics.ts';
 import { registerService } from './routes/service.ts';
 import { registerPrintTemplates } from './routes/printtemplates.ts';
@@ -159,6 +160,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerDealerMore(app, db);
   if (db) registerVmsOnboarding(app, db);
   if (db) registerCrmMore(app, db);
+  if (db) registerVmsCompliance(app, db);
   if (db) registerMigrate(app, db);
   if (db) registerApprovalsMore(app, db, { scheduler: opts.scheduler });
 

@@ -763,5 +763,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Vendor management started: benchmark of 61 features against SAP Ariba, Coupa, Zycus, Procol, Kissflow, Zoho and Tally; new top-level Vendors menu; supplier registration and onboarding (VMS-01) with open and invite links, GSTIN/PAN/Udyam/bank checks, duplicates, code of conduct, step approvals by different people and approval into ledger, documents and portal login."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Supplier compliance and risk (VMS-02): documents expired, expiring and missing; renewals asked of the supplier and uploaded from its portal login; yearly re-KYC; GSTIN status; risk rating with reasons; approved vendor list by category; a blocked supplier cannot be paid."
  }
 ]
