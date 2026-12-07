@@ -64,7 +64,8 @@ export function registerHrmsMore(app: FastifyInstance, db: pg.Pool) {
     from org_department d left join org_department p on p.id = d.parent_id left join employee e on e.id = d.head_id left join cost_centre cc on cc.id = d.cost_centre_id where d.company_id = $1 order by d.code`, [c, todayIst()])).rows;
   app.get('/api/hrms/org/departments', h(async (req) => depts(companyOf(req))));
   const cleanDept = async (c: string, b: any, id?: string) => { const code = str(b.code, 20).toUpperCase(), name = str(b.name, 80); if (!code || !name) throw new Bad('Give the code and name');
-    const parent = b.parent_id || null; if (parent) { if (parent === id) throw new Bad('A department cannot sit under itself'); if (!(await db.query(`select 1 from org_department where id = $1 and company_id = $2`, [parent, c]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('Choose the department above it'); }
+    const parent = b.parent_id || null; if (parent) { if (parent === id) throw new Bad('A department cannot sit under itself');
+      if (id) { let up: string | null = parent; for (let k = 0; up && k < 50; k++) { up = (await db.query(`select parent_id from org_department where id = $1 and company_id = $2`, [up, c]).catch(() => ({ rows: [] }))).rows[0]?.parent_id ?? null; if (up === id) throw new Bad('That department sits under this one: it cannot also be above it'); } } if (!(await db.query(`select 1 from org_department where id = $1 and company_id = $2`, [parent, c]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('Choose the department above it'); }
     const head = b.head_id || null; if (head) await empOf(c, head);
     const cc = b.cost_centre_id || null; if (cc && !(await db.query(`select 1 from cost_centre where id = $1 and company_id = $2`, [cc, c]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('Choose a cost centre of this company');
     return { code, name, parent, head, cc }; };
@@ -195,14 +196,18 @@ export function registerHrmsMore(app: FastifyInstance, db: pg.Pool) {
     if (req.params.act === 'cancel') { await db.query(`update training set status = 'cancelled' where id = $1`, [t.id]); await audit(db, req, 'training', t.id, 'update', { status: 'planned' }, { status: 'cancelled' }); return { ok: true }; }
     if (req.params.act !== 'done') throw new Bad('Unknown action', 404); if (t.starts_on > todayIst()) throw new Bad('The training is still ahead');
     const res = new Map<string, any>((Array.isArray(b.results) ? b.results : []).map((x: any) => [x.employee_id, x])); if (!t.seats.length) throw new Bad('Nobody was invited');
-    let passed = 0;
-    for (const s of t.seats) { const x: any = res.get(s.employee_id) ?? {}; const att = x.attended !== false; const score = x.score === '' || x.score == null ? null : +x.score; if (score != null && !(score >= 0 && score <= 100)) throw new Bad('Score is 0 to 100');
-      const fb = x.feedback ? Math.round(+x.feedback) : null; if (fb != null && !(fb >= 1 && fb <= 5)) throw new Bad('Feedback is 1 to 5');
-      await db.query(`update training_seat set attended = $3, score = $4, feedback = $5 where training_id = $1 and employee_id = $2`, [t.id, s.employee_id, att, att ? score : null, att ? fb : null]);
-      if (att && t.skill_id && (score == null || score >= (+b.pass_score || 50))) { passed++;
-        await db.query(`insert into employee_skill (employee_id, skill_id, level, certified_till) values ($1,$2,$3,$4) on conflict (employee_id, skill_id) do update set level = greatest(employee_skill.level, excluded.level), certified_till = coalesce(excluded.certified_till, employee_skill.certified_till)`,
+    const pass = b.pass_score === '' || b.pass_score == null ? 50 : Number(b.pass_score); if (!(pass >= 0 && pass <= 100)) throw new Bad('Pass score is 0 to 100');
+    // check every seat first, then save them together: a bad row saves nothing and raises no skill
+    const rows = t.seats.map((s: any) => { const x: any = res.get(s.employee_id) ?? {}; const att = x.attended !== false; const score = x.score === '' || x.score == null ? null : Number(x.score); if (score != null && !(score >= 0 && score <= 100)) throw new Bad(`Score is 0 to 100 (${s.name})`);
+      const fb = x.feedback ? Math.round(Number(x.feedback)) : null; if (fb != null && !(fb >= 1 && fb <= 5)) throw new Bad(`Feedback is 1 to 5 (${s.name})`); return { s, att, score, fb }; });
+    let passed = 0; const cl = await db.connect();
+    try { await cl.query('begin');
+    for (const { s, att, score, fb } of rows) {
+      await cl.query(`update training_seat set attended = $3, score = $4, feedback = $5 where training_id = $1 and employee_id = $2`, [t.id, s.employee_id, att, att ? score : null, att ? fb : null]);
+      if (att && t.skill_id && (score == null || score >= pass)) { passed++;
+        await cl.query(`insert into employee_skill (employee_id, skill_id, level, certified_till) values ($1,$2,$3,$4) on conflict (employee_id, skill_id) do update set level = greatest(employee_skill.level, excluded.level), certified_till = coalesce(excluded.certified_till, employee_skill.certified_till)`,
           [s.employee_id, t.skill_id, t.skill_level, t.valid_months ? addMonths(t.starts_on, t.valid_months) : null]); } }
-    await db.query(`update training set status = 'done' where id = $1`, [t.id]); await audit(db, req, 'training', t.id, 'update', { status: 'planned' }, { status: 'done', skills_raised: passed }); return { skills_raised: passed }; }));
+    await cl.query(`update training set status = 'done' where id = $1`, [t.id]); await cl.query('commit'); } catch (e) { await cl.query('rollback'); throw e; } finally { cl.release(); } await audit(db, req, 'training', t.id, 'update', { status: 'planned' }, { status: 'done', skills_raised: passed }); return { skills_raised: passed }; }));
   app.get('/api/hrms/training-compliance', h(async (req) => { const c = companyOf(req); const on = isDate(req.query?.on) ? req.query.on : todayIst();
     const mand = (await db.query(`select distinct on (lower(title)) title, departments, valid_months from training where company_id = $1 and mandatory and status <> 'cancelled' order by lower(title), starts_on desc`, [c])).rows;
     const es = (await db.query(`select id, code, name, department from employee where company_id = $1 and (dol is null or dol >= $2) and doj <= $2 order by code`, [c, on])).rows; const out: any[] = [];
@@ -262,7 +267,7 @@ export function registerHrmsMore(app: FastifyInstance, db: pg.Pool) {
     await audit(db, req, 'emp_asset', r.id, 'insert', null, { employee: e.code, kind: b.kind, description: d }); return { id: r.id }; }));
   app.post('/api/hrms/emp-assets/:id/return', h(async (req) => { mustEdit(req); const c = companyOf(req); const a = (await assets(c)).find((x: any) => x.id === req.params.id); if (!a) throw new Bad('No asset like that', 404); if (a.returned_on) throw new Bad('Already returned', 409);
     const b: any = req.body || {}; const on = isDate(b.returned_on) ? b.returned_on : todayIst(); if (on < a.issued_on) throw new Bad('Returned before it was given?'); const cond = ['good', 'damaged', 'lost'].includes(b.condition) ? b.condition : 'good';
-    const rec = cond === 'good' ? 0 : r2(b.recover === '' || b.recover == null ? a.value : +b.recover); if (rec < 0) throw new Bad('Recovery cannot be negative');
+    const rec = cond === 'good' ? 0 : r2(b.recover === '' || b.recover == null ? a.value : Number(b.recover)); if (!(rec >= 0)) throw new Bad('Recovery is an amount, not negative');
     await db.query(`update emp_asset set returned_on = $2, condition = $3, recover = $4, note = coalesce($5, note) where id = $1`, [a.id, on, cond, rec, str(b.note, 200) || null]);
     await db.query(`update exit_clearance set status = 'cleared', at = now(), by_user = $2, note = $3 where asset_id = $1 and status = 'pending'`, [a.id, req.user?.id ?? null, cond === 'good' ? 'Returned' : `${cond === 'lost' ? 'Lost' : 'Damaged'}: recover ₹${rec}`]);
     await audit(db, req, 'emp_asset', a.id, 'update', null, { returned_on: on, condition: cond, recover: rec }); return { ok: true }; }));
@@ -276,7 +281,7 @@ export function registerHrmsMore(app: FastifyInstance, db: pg.Pool) {
   const exitOf = async (c: string, id: string) => { const x = (await exits(c, { id }).catch(() => []))[0]; if (!x) throw new Bad('No exit like that', 404); return x; };
   const raise = async (c: string, e: any, b: any, source: string) => { if (e.dol) throw new Bad(`${e.name} has already left`, 409);
     const kind = ['resignation', 'termination', 'retirement', 'contract_end', 'absconding'].includes(b.kind) ? b.kind : 'resignation';
-    const on = isDate(b.resign_on) ? b.resign_on : todayIst(); if (on > addDays(todayIst(), 31)) throw new Bad('The date is too far ahead'); if (on < e.doj) throw new Bad('The date is before joining');
+    const on = isDate(b.resign_on) ? b.resign_on : todayIst(); if (on > addDays(todayIst(), 31)) throw new Bad('The date is too far ahead'); if (source === 'self' && on < todayIst()) throw new Bad('A resignation cannot be dated back: ask HR'); if (on < e.doj) throw new Bad('The date is before joining');
     const nd = b.notice_days === '' || b.notice_days == null || source === 'self' ? (kind === 'resignation' ? e.notice_days ?? 30 : 0) : Math.round(+b.notice_days); if (!(nd >= 0 && nd <= 180)) throw new Bad('Notice is 0 to 180 days');
     const reason = str(b.reason, 500); if (!reason && kind !== 'contract_end' && kind !== 'retirement') throw new Bad('Give the reason');
     const ld = lastDay(on, nd);
@@ -311,7 +316,7 @@ export function registerHrmsMore(app: FastifyInstance, db: pg.Pool) {
       await audit(db, req, 'exit_case', x.id, 'update', { status: 'raised' }, { status: 'accepted', last_day: ld, buyout_days: buy }); return { last_day: ld }; }
     if (act === 'withdraw') { if (!['raised', 'accepted'].includes(x.status)) throw new Bad(`The exit is ${x.status}`, 409); await db.query(`update exit_case set status = 'withdrawn' where id = $1`, [x.id]); await db.query(`delete from exit_clearance where exit_id = $1`, [x.id]);
       await audit(db, req, 'exit_case', x.id, 'update', { status: x.status }, { status: 'withdrawn' }); return { ok: true }; }
-    if (act === 'interview') { const ans = b.answers && typeof b.answers === 'object' ? Object.fromEntries(Object.entries(b.answers).slice(0, 20).map(([k, v]) => [str(k, 60), str(v, 1000)])) : null; if (!ans) throw new Bad('Write the answers');
+    if (act === 'interview') { if (x.status === 'withdrawn') throw new Bad('The exit is withdrawn', 409); const ans = b.answers && typeof b.answers === 'object' ? Object.fromEntries(Object.entries(b.answers).slice(0, 20).map(([k, v]) => [str(k, 60), str(v, 1000)])) : null; if (!ans) throw new Bad('Write the answers');
       await db.query(`update exit_case set interview = $2 where id = $1`, [x.id, JSON.stringify({ ...ans, on: todayIst() })]);
       await db.query(`update exit_clearance set status = 'cleared', at = now(), by_user = $2 where exit_id = $1 and area = 'hr' and item = 'Exit interview done' and status = 'pending'`, [x.id, req.user?.id ?? null]); return { ok: true }; }
     if (act === 'clear') { if (x.status !== 'accepted') throw new Bad(x.status === 'raised' ? 'Accept the exit first' : `The exit is ${x.status}`, 409);

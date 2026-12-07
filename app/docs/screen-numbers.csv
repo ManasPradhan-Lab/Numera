@@ -498,6 +498,17 @@ DRT1-2,Form or pop-up,Sales,Dealers,DRT1,Note a Dealer Return,when opened,dealer
 DPN1,Screen,Sales,Dealers,DPN1,Dealer Payments,menu or Ctrl K,
 DPN1-1,Form or pop-up,Sales,Dealers,DPN1,‹number›· ‹dealer›,when opened,dealerplus.tsx:191
 DPN1-2,Form or pop-up,Sales,Dealers,DPN1,Note a Dealer Payment,when opened,dealerplus.tsx:197
+VAN1,Screen,Sales,Field Sales,VAN1,Salesmen and Vans,menu or Ctrl K,
+VAN1-1,Form or pop-up,Sales,Field Sales,VAN1,Salesmen,when opened,vansales.tsx:54
+VAN1-2,Form or pop-up,Sales,Field Sales,VAN1,Beats and Visiting Order,when opened,vansales.tsx:57
+VAN1-3,Form or pop-up,Sales,Field Sales,VAN1,‹name›,when opened,vansales.tsx:60
+VAN1-4,Form or pop-up,Sales,Field Sales,VAN1,Visiting Order· ‹name›,when opened,vansales.tsx:65
+VAN2,Screen,Sales,Field Sales,VAN2,Van Load and Day-end,menu or Ctrl K,
+VAN2-1,Form or pop-up,Sales,Field Sales,VAN2,Load a Van,when opened,vansales.tsx:76
+VAN2-2,Form or pop-up,Sales,Field Sales,VAN2,‹number›· ‹salesman›· …,when opened,vansales.tsx:86
+VAN3,Screen,Sales,Field Sales,VAN3,Beat Calls,menu or Ctrl K,
+VAN3-1,Box,Sales,Field Sales,VAN3,By Salesman,only sometimes,vansales.tsx:103
+VAN3-2,Box,Sales,Field Sales,VAN3,Calls,only sometimes,vansales.tsx:107
 AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
 AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
 AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
@@ -623,6 +634,13 @@ VMT1-1,Form or pop-up,Vendors,Invoices,VMT1,Match Settings,when opened,vms.tsx:2
 VMT1-2,Form or pop-up,Vendors,Invoices,VMT1,‹number›: ‹supplier›,when opened,vms.tsx:275
 VMT1-3,Form or pop-up,Vendors,Invoices,VMT1,Payment Hold,when opened,vms.tsx:281
 VPH1,Screen,Vendors,Invoices,VPH1,Payment Holds,menu or Ctrl K,
+VTN1,Screen,Vendors,Tenders and Auctions,VTN1,Tenders,menu or Ctrl K,
+VTN1-1,Form or pop-up,Vendors,Tenders and Auctions,VTN1,New Tender,when opened,vms.tsx:335
+VTN1-2,Form or pop-up,Vendors,Tenders and Auctions,VTN1,‹number›: ‹title›,when opened,vms.tsx:352
+VTN1-3,Form or pop-up,Vendors,Tenders and Auctions,VTN1,Bidders,when opened,vms.tsx:357
+VTN1-4,Box,Vendors,Tenders and Auctions,VTN1,Price Comparison,only sometimes,vms.tsx:364
+VTN1-5,Form or pop-up,Vendors,Tenders and Auctions,VTN1,Questions from Bidders,when opened,vms.tsx:372
+VTN1-6,Form or pop-up,Vendors,Tenders and Auctions,VTN1,Corrigenda,when opened,vms.tsx:374
 VE01,Screen,Vendors,Vendor Master,VE01,Vendors,menu or Ctrl K,
 VE01-1,Box,Vendors,Vendor Master,VE01,‹name›,always,vendors.tsx:95
 VE01-2,Box,Vendors,Vendor Master,VE01,Documents,always,vendors.tsx:109
@@ -1103,22 +1121,25 @@ VSP1-3,Form or pop-up,Outside the menus,Portals,VSP1,Order ‹number›,when ope
 VSP1-4,Form or pop-up,Outside the menus,Portals,VSP1,Dispatch Against ‹number›,when opened,vendorportal.tsx:214
 VSP1-5,Box,Outside the menus,Portals,VSP1,Purchase Orders,always,vendorportal.tsx:220
 VSP1-6,Form or pop-up,Outside the menus,Portals,VSP1,Dispatch Notices,when opened,vendorportal.tsx:227
-VSP1-7,Form or pop-up,Outside the menus,Portals,VSP1,Send an Invoice,when opened,vendorportal.tsx:272
-VSP1-8,Box,Outside the menus,Portals,VSP1,Bills in Our Books,always,vendorportal.tsx:277
-VSP1-9,Box,Outside the menus,Portals,VSP1,Invoices You Sent,always,vendorportal.tsx:281
-VSP1-10,Box,Outside the menus,Portals,VSP1,Payments and Remittance Advice,always,vendorportal.tsx:286
-VSP1-11,Box,Outside the menus,Portals,VSP1,"Please Confirm Your Balance (one box for each: .1, .2 ...)",always,vendorportal.tsx:297
-VSP1-12,Form or pop-up,Outside the menus,Portals,VSP1,Ask a Question,when opened,vendorportal.tsx:312
-VSP1-13,Form or pop-up,Outside the menus,Portals,VSP1,‹number›· ‹subject›,when opened,vendorportal.tsx:316
-VSP1-14,Form or pop-up,Outside the menus,Portals,VSP1,Change …,when opened,vendorportal.tsx:340
-VSP1-15,Box,Outside the menus,Portals,VSP1,Details With Us,always,vendorportal.tsx:348
-VSP1-16,Box,Outside the menus,Portals,VSP1,Changes Asked,only sometimes,vendorportal.tsx:352
-VSP1-17,Form or pop-up,Outside the menus,Portals,VSP1,Your Team's Logins,when opened,vendorportal.tsx:353
-VSP1-18,Box,Outside the menus,Portals,VSP1,Documents Asked,always,vendorportal.tsx:328
-VSP1-19,Box,Outside the menus,Portals,VSP1,Documents With Us,always,vendorportal.tsx:332
+VSP1-7,Form or pop-up,Outside the menus,Portals,VSP1,Send an Invoice,when opened,vendorportal.tsx:318
+VSP1-8,Box,Outside the menus,Portals,VSP1,Bills in Our Books,always,vendorportal.tsx:323
+VSP1-9,Box,Outside the menus,Portals,VSP1,Invoices You Sent,always,vendorportal.tsx:327
+VSP1-10,Box,Outside the menus,Portals,VSP1,Payments and Remittance Advice,always,vendorportal.tsx:332
+VSP1-11,Box,Outside the menus,Portals,VSP1,"Please Confirm Your Balance (one box for each: .1, .2 ...)",always,vendorportal.tsx:343
+VSP1-12,Form or pop-up,Outside the menus,Portals,VSP1,Ask a Question,when opened,vendorportal.tsx:358
+VSP1-13,Form or pop-up,Outside the menus,Portals,VSP1,‹number›· ‹subject›,when opened,vendorportal.tsx:362
+VSP1-14,Form or pop-up,Outside the menus,Portals,VSP1,Change …,when opened,vendorportal.tsx:386
+VSP1-15,Box,Outside the menus,Portals,VSP1,Details With Us,always,vendorportal.tsx:394
+VSP1-16,Box,Outside the menus,Portals,VSP1,Changes Asked,only sometimes,vendorportal.tsx:398
+VSP1-17,Form or pop-up,Outside the menus,Portals,VSP1,Your Team's Logins,when opened,vendorportal.tsx:399
+VSP1-18,Box,Outside the menus,Portals,VSP1,Documents Asked,always,vendorportal.tsx:374
+VSP1-19,Box,Outside the menus,Portals,VSP1,Documents With Us,always,vendorportal.tsx:378
 VSP1-20,Box,Outside the menus,Portals,VSP1,Orders You Can Bill,always,vendorportal.tsx:245
 VSP1-21,Form or pop-up,Outside the menus,Portals,VSP1,Invoice on … / Send an E-invoice,when opened,vendorportal.tsx:250
 VSP1-22,Box,Outside the menus,Portals,VSP1,Invoices Raised Here,always,vendorportal.tsx:261
+VSP1-23,Box,Outside the menus,Portals,VSP1,Tenders for You,always,vendorportal.tsx:282
+VSP1-24,Form or pop-up,Outside the menus,Portals,VSP1,‹number›: ‹title›,when opened,vendorportal.tsx:288
+VSP1-25,Form or pop-up,Outside the menus,Portals,VSP1,Questions,when opened,vendorportal.tsx:307
 DAA1,Screen,Outside the menus,Portals,DAA1,Dealer Application (applicant's page),Open the application link made in DAP1,
 DAA1-1,Box,Outside the menus,Portals,DAA1,Your Firm,always,dealerplus.tsx:222
 DAA1-2,Box,Outside the menus,Portals,DAA1,Bank Account for Refunds and Schemes,always,dealerplus.tsx:227
@@ -1128,21 +1149,21 @@ VIN1-1,Form or pop-up,Outside the menus,Portals,VIN1,Set Your Password,when open
 ENQ1,Screen,Outside the menus,Portals,ENQ1,Campaign enquiry form,Open the link made by Form Link in CPN1,
 ENQ1-1,Form or pop-up,Outside the menus,Portals,ENQ1,Your Enquiry,when opened,crmplus.tsx:206
 SRG1,Screen,Outside the menus,Portals,SRG1,Supplier Registration (supplier's page),Open the registration or invite link made in VRL1,
-SRG1-1,Box,Outside the menus,Portals,SRG1,Your Firm,always,vms.tsx:318
-SRG1-2,Box,Outside the menus,Portals,SRG1,Tax and MSME,always,vms.tsx:322
-SRG1-3,Box,Outside the menus,Portals,SRG1,What You Supply,always,vms.tsx:324
-SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.tsx:327
-SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:329
-SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:332
-SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:345
+SRG1-1,Box,Outside the menus,Portals,SRG1,Your Firm,always,vms.tsx:397
+SRG1-2,Box,Outside the menus,Portals,SRG1,Tax and MSME,always,vms.tsx:401
+SRG1-3,Box,Outside the menus,Portals,SRG1,What You Supply,always,vms.tsx:403
+SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.tsx:406
+SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:408
+SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:411
+SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:424
 SRS1,Screen,Outside the menus,Portals,SRS1,Supplier Application Status (supplier's page),Open the status link shown after registering,
-SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:318
-SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:322
-SRS1-3,Box,Outside the menus,Portals,SRS1,What You Supply,always,vms.tsx:324
-SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.tsx:327
-SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:329
-SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:332
-SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:362
+SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:397
+SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:401
+SRS1-3,Box,Outside the menus,Portals,SRS1,What You Supply,always,vms.tsx:403
+SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.tsx:406
+SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:408
+SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:411
+SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:441
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx

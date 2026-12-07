@@ -5900,6 +5900,44 @@
    }
   },
   {
+   "id": "VMS-05",
+   "module": "Vendor management",
+   "name": "Tenders",
+   "desc": "Single and two-envelope sealed tenders bid from the vendor portal; invite by name or approved category; EMD with MSE exemption; questions and corrigenda to all bidders; opening by one to three people after the opening time; technical then price evaluation; L1 with credit-adjusted cost; award to PO",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_tender",
+     "vms_tender_bidder",
+     "vms_tender_query",
+     "vms_tender_notice"
+    ],
+    "api": [
+     "GET /api/vms/tenders",
+     "POST /api/vms/tenders",
+     "GET /api/vms/tenders/:id",
+     "PUT /api/vms/tenders/:id",
+     "POST /api/vms/tenders/:id/publish",
+     "POST /api/vms/tenders/:id/notice",
+     "POST /api/vms/tenders/:id/open",
+     "POST /api/vms/tenders/:id/bidders/:bid/evaluate",
+     "POST /api/vms/tenders/:id/bidders/:bid/emd",
+     "POST /api/vms/tenders/:id/award",
+     "GET /api/vp/tenders",
+     "GET /api/vp/tenders/:id",
+     "POST /api/vp/tenders/:id/bid",
+     "POST /api/vp/tenders/:id/query"
+    ],
+    "screen": [
+     "vms",
+     "vendorportal"
+    ],
+    "tests": [
+     "vms05"
+    ]
+   }
+  },
+  {
    "id": "HR-31",
    "module": "Payroll and HR",
    "name": "Travel and expense: trips, advances, allowances, claims into payroll",
@@ -5925,6 +5963,39 @@
     ],
     "tests": [
      "travel."
+    ]
+   }
+  },
+  {
+   "id": "SAL-31",
+   "module": "Sales and billing",
+   "name": "Field and van sales: beats, outlet calls, van stock, collections on mobile",
+   "desc": "Salesman login and van godown, beat visiting order, check-in with location, order, van invoice, collection against oldest bills, no-order reasons, van load and day-end cash, strike rate",
+   "phase": 2,
+   "evidence": {
+    "db": [
+     "beat_call",
+     "van_day"
+    ],
+    "api": [
+     "GET /api/van/salesmen",
+     "PUT /api/van/salesmen/:id",
+     "PUT /api/van/beats/:id/sequence",
+     "GET /api/van/today",
+     "GET /api/van/calls",
+     "POST /api/van/calls",
+     "POST /api/van/calls/:id/:action",
+     "GET /api/van/days",
+     "POST /api/van/days",
+     "POST /api/van/days/:id/close",
+     "GET /api/van/performance"
+    ],
+    "screen": [
+     "vansales",
+     "mobile"
+    ],
+    "tests": [
+     "van."
     ]
    }
   }
