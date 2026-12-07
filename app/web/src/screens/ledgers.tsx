@@ -8,7 +8,7 @@ import { gstinProblem } from '../../../shared/gstin';
 import { LANGS } from '../lib/printlang';
 
 type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
-const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', interest_rate: '', interest_grace: '', phone: '', email: '', address: '', city: '', pin: '', acno: '', ifsc: '', msme_type: '', udyam_no: '', currency: '', opening_fx: '', tds_section: '', tcs_code: '' };
+const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', interest_rate: '', interest_grace: '', phone: '', email: '', address: '', city: '', pin: '', acno: '', ifsc: '', msme_type: '', msme_activity: '', udyam_no: '', currency: '', opening_fx: '', tds_section: '', tcs_code: '' };
 
 export function Ledgers({ toast, tab }: Ctx) {
   // UX-08: Customers (CU01) and Vendors (VE01) open this screen filtered to Sundry Debtors / Sundry Creditors.
@@ -101,6 +101,7 @@ export function Ledgers({ toast, tab }: Ctx) {
             <Field label="Language"><select value={edit.language || 'en'} onChange={set('language')}>{Object.entries(LANGS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
             <Field label="Email"><input value={edit.email} onChange={set('email')} /></Field>
             <Field label="MSME (Udyam) status" hint="Micro and small suppliers must be paid within 45 days"><select value={edit.msme_type} onChange={set('msme_type')}><option value="">Not MSME / not known</option><option value="micro">Micro</option><option value="small">Small</option><option value="medium">Medium</option></select></Field>
+            {edit.msme_type && <Field label="Udyam registered for" hint="Traders are outside the 45-day rule"><select value={edit.msme_activity || ''} onChange={set('msme_activity')}><option value="">Manufacturing or services</option><option value="manufacturing">Manufacturing</option><option value="services">Services</option><option value="trading">Trading (rule does not apply)</option></select></Field>}
             {edit.msme_type && <Field label="Udyam registration no."><input value={edit.udyam_no} onChange={e => setEdit({ ...edit, udyam_no: e.target.value.toUpperCase() })} placeholder="UDYAM-MH-26-0012345" maxLength={19} /></Field>}
             <label className="chkl fl w"><input type="checkbox" checked={edit.is_bill_wise} onChange={set('is_bill_wise')} />Keep bill-by-bill details (for ageing and pending bills)</label>
           </>}

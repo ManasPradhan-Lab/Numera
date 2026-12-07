@@ -26,7 +26,7 @@ export async function outstanding(db: pg.Pool | pg.PoolClient, c: string, q: any
     const books = (await db.query(`select to_char(books_from,'YYYY-MM-DD') d from company where id = $1`, [c])).rows[0].d;
     const parties = (await db.query(`
       with recursive g(id) as (select id from account_group where company_id = $1 and code = $2 union all select a.id from account_group a join g on a.parent_id = g.id)
-      select l.id, l.name, l.gstin, l.is_bill_wise, l.credit_days, l.msme_type, l.opening_balance::float ob, l.contact
+      select l.id, l.name, l.gstin, l.is_bill_wise, l.credit_days, l.msme_type, l.msme_activity, l.udyam_no, l.opening_balance::float ob, l.contact
       from ledger l where l.company_id = $1 and l.group_id in (select id from g) order by l.name`, [c, side === 'receivable' ? 'sd' : 'sc'])).rows;
     if (!parties.length) return { side, asOn, basis, buckets: BUCKETS, parties: [], totals: {} };
     const ids = parties.map((p: any) => p.id);
@@ -71,9 +71,10 @@ export async function outstanding(db: pg.Pool | pg.PoolClient, c: string, q: any
       const buckets: Record<string, number> = Object.fromEntries(BUCKETS.map(([k]) => [k, 0]));
       for (const it of items) buckets[it.bucket] = r2(buckets[it.bucket] + it.amount);
       // MSME: micro and small suppliers must be paid within the agreed days, at most 45 (15 when nothing is agreed).
-      const limit = side === 'payable' && ['micro', 'small'].includes(p.msme_type) ? Math.min(p.credit_days ?? 15, 45) : null;
+      // PUR-21: a trader's Udyam registration does not bring the 45-day rule (Udyam for retail and wholesale trade is for priority lending only).
+      const limit = side === 'payable' && ['micro', 'small'].includes(p.msme_type) && p.msme_activity !== 'trading' ? Math.min(p.credit_days ?? 15, 45) : null;
       const msmeOver = limit == null ? 0 : r2(items.filter(i => daysBetween(i.date, asOn) > limit).reduce((a, i) => a + i.amount, 0));
-      return { id: p.id, name: p.name, gstin: p.gstin, phone: p.contact?.phone || null, creditDays: p.credit_days, msme: p.msme_type, msmeLimit: limit, msmeOver,
+      return { id: p.id, name: p.name, gstin: p.gstin, phone: p.contact?.phone || null, creditDays: p.credit_days, msme: p.msme_type, msmeActivity: p.msme_activity, udyam: p.udyam_no, msmeLimit: limit, msmeOver,
         balance: bal, onAccount: r2(onAccount), buckets, overdue: r2(items.filter(i => i.days > 0).reduce((a, i) => a + i.amount, 0)), items: items.sort((a, b) => a.date.localeCompare(b.date)) };
     }).filter((p: any) => Math.abs(p.balance) > 0.004 || p.items.length);
     const totals: Record<string, number> = { balance: 0, onAccount: 0, overdue: 0, msmeOver: 0, ...Object.fromEntries(BUCKETS.map(([k]) => [k, 0])) };
