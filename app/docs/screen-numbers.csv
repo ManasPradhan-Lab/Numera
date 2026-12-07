@@ -944,6 +944,17 @@ RB01-2,Box,Reports,Custom,RB01,"1 row / … rows (first 5,000: add a filter for 
 CAR1,Screen,Reports,Review,CAR1,CA Review Checklist,menu or Ctrl K,
 CAR1-1,Form or pop-up,Reports,Review,CAR1,‹title›,when opened,careview.tsx:56
 CAR1-2,Form or pop-up,Reports,Review,CAR1,Add Check,when opened,careview.tsx:75
+AUT1,Screen,Reports,Review,AUT1,Audit Trail Report,menu or Ctrl K,
+AUT1-1,Form or pop-up,Reports,Review,AUT1,Statement for the Auditor,when opened,auditreport.tsx:38
+AUT1-2,Form or pop-up,Reports,Review,AUT1,By Record and Action,when opened,auditreport.tsx:39
+AUT1-3,Form or pop-up,Reports,Review,AUT1,By User,when opened,auditreport.tsx:41
+AUT1-4,Form or pop-up,Reports,Review,AUT1,Integrity,when opened,auditreport.tsx:43
+AUT2,Screen,Reports,Review,AUT2,Entries Changed,menu or Ctrl K,
+AUT2-5,Form or pop-up,Reports,Review,AUT2,"Entries Changed, Cancelled or Deleted",when opened,auditreport.tsx:48
+AUT3,Screen,Reports,Review,AUT3,Masters and Settings Changed,menu or Ctrl K,
+AUT3-6,Box,Reports,Review,AUT3,Master and Setting Changes,only sometimes,auditreport.tsx:52
+AUT4,Screen,Reports,Review,AUT4,Entered Late,menu or Ctrl K,
+AUT4-7,Box,Reports,Review,AUT4,Entered More Than ‹late days› Days After Their Date,only sometimes,auditreport.tsx:56
 AR01,Screen,Reports,Outstanding,AR01,Receivables Ageing,menu or Ctrl K,
 AP01,Screen,Reports,Outstanding,AP01,Payables Ageing,menu or Ctrl K,
 RM01,Screen,Reports,Outstanding,RM01,Payment Reminders,menu or Ctrl K,

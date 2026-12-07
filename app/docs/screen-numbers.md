@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-297 screens, 87 tabs, 797 boxes, forms and pop-ups.
+301 screens, 87 tabs, 804 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1007,6 +1007,17 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CAR1` | Screen | **CA Review Checklist** (Review) | menu or Ctrl K |  |
 | `CAR1-1` | Form or pop-up | ‹title› | when opened | careview.tsx:56 |
 | `CAR1-2` | Form or pop-up | Add Check | when opened | careview.tsx:75 |
+| `AUT1` | Screen | **Audit Trail Report** (Review) | menu or Ctrl K |  |
+| `AUT1-1` | Form or pop-up | Statement for the Auditor | when opened | auditreport.tsx:38 |
+| `AUT1-2` | Form or pop-up | By Record and Action | when opened | auditreport.tsx:39 |
+| `AUT1-3` | Form or pop-up | By User | when opened | auditreport.tsx:41 |
+| `AUT1-4` | Form or pop-up | Integrity | when opened | auditreport.tsx:43 |
+| `AUT2` | Screen | **Entries Changed** (Review) | menu or Ctrl K |  |
+| `AUT2-5` | Form or pop-up | Entries Changed, Cancelled or Deleted | when opened | auditreport.tsx:48 |
+| `AUT3` | Screen | **Masters and Settings Changed** (Review) | menu or Ctrl K |  |
+| `AUT3-6` | Box | Master and Setting Changes | only sometimes | auditreport.tsx:52 |
+| `AUT4` | Screen | **Entered Late** (Review) | menu or Ctrl K |  |
+| `AUT4-7` | Box | Entered More Than ‹late days› Days After Their Date | only sometimes | auditreport.tsx:56 |
 | `AR01` | Screen | **Receivables Ageing** (Outstanding) | menu or Ctrl K |  |
 | `AP01` | Screen | **Payables Ageing** (Outstanding) | menu or Ctrl K |  |
 | `RM01` | Screen | **Payment Reminders** (Outstanding) | menu or Ctrl K |  |
