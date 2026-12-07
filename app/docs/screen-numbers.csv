@@ -272,10 +272,19 @@ MIS1-1,Form or pop-up,Finance,Costing and MIS,MIS1,Management Information: …,w
 MIS1-2,Form or pop-up,Finance,Costing and MIS,MIS1,Management Commentary,when opened,costing.tsx:143
 MIS1-3,Box,Finance,Costing and MIS,MIS1,Saved Packs,only sometimes,costing.tsx:147
 CPX1,Screen,Finance,Capex,CPX1,Capex Projects,not built yet,
-RCM1,Screen,Finance,Internal Audit,RCM1,Risks and Controls,not built yet,
-CRO1,Screen,Finance,Internal Audit,CRO1,CARO 2020 Checklist,not built yet,
-SOD1,Screen,Finance,Internal Audit,SOD1,Duties Check,not built yet,
-AUQ1,Screen,Finance,Internal Audit,AUQ1,Audit Queries,not built yet,
+RCM1,Screen,Finance,Internal Audit,RCM1,Risks and Controls,menu or Ctrl K,
+RCM1-1,Form or pop-up,Finance,Internal Audit,RCM1,‹code›· ‹process›,when opened,internalaudit.tsx:49
+RCM1-2,Form or pop-up,Finance,Internal Audit,RCM1,Record a Test,when opened,internalaudit.tsx:51
+RCM1-3,Form or pop-up,Finance,Internal Audit,RCM1,Edit … / New Control,when opened,internalaudit.tsx:61
+CRO1,Screen,Finance,Internal Audit,CRO1,CARO 2020 Checklist,menu or Ctrl K,
+CRO1-1,Form or pop-up,Finance,Internal Audit,CRO1,‹clause›· ‹subject›,when opened,internalaudit.tsx:96
+SOD1,Screen,Finance,Internal Audit,SOD1,Duties Check,menu or Ctrl K,
+SOD1-1,Box,Finance,Internal Audit,SOD1,Users and Their Powers,always,internalaudit.tsx:115
+SOD1-2,Box,Finance,Internal Audit,SOD1,What Happened in the Period,always,internalaudit.tsx:119
+AUQ1,Screen,Finance,Internal Audit,AUQ1,Audit Queries,menu or Ctrl K,
+AUQ1-1,Form or pop-up,Finance,Internal Audit,AUQ1,New Query,when opened,internalaudit.tsx:141
+AUQ1-2,Form or pop-up,Finance,Internal Audit,AUQ1,‹number›· ‹area›,when opened,internalaudit.tsx:151
+AUQ1-3,Box,Finance,Internal Audit,AUQ1,Answer,only sometimes,internalaudit.tsx:153
 MTG1,Screen,Finance,Secretarial,MTG1,Meetings and Minutes,not built yet,
 REG1,Screen,Finance,Secretarial,REG1,Statutory Registers,not built yet,
 MCA1,Screen,Finance,Secretarial,MCA1,MCA Filings,not built yet,
@@ -471,10 +480,21 @@ VUP1-1,Box,Purchase,Masters,VUP1,‹name›,always,vendors.tsx:95
 VUP1-2,Box,Purchase,Masters,VUP1,Documents,always,vendors.tsx:109
 VUP1-3,Box,Purchase,Masters,VUP1,Vendor's Own Page,always,vendors.tsx:116
 VUP1-4,Form or pop-up,Purchase,Masters,VUP1,Return the Invoice,when opened,vendors.tsx:134
-RFQ1,Screen,Purchase,Sourcing,RFQ1,Requests for Quotation,not built yet,
-QCS1,Screen,Purchase,Sourcing,QCS1,Quote Comparison,not built yet,
-RCT1,Screen,Purchase,Sourcing,RCT1,Rate Contracts,not built yet,
-VCN1,Screen,Purchase,Sourcing,VCN1,Vendor Contracts,not built yet,
+RFQ1,Screen,Purchase,Sourcing,RFQ1,Requests for Quotation,menu or Ctrl K,
+RFQ1-1,Form or pop-up,Purchase,Sourcing,RFQ1,Send These Links,when opened,sourcing.tsx:50
+RFQ1-2,Form or pop-up,Purchase,Sourcing,RFQ1,New RFQ,when opened,sourcing.tsx:52
+RFQ1-3,Form or pop-up,Purchase,Sourcing,RFQ1,Suppliers to Ask,when opened,sourcing.tsx:61
+QCS1,Screen,Purchase,Sourcing,QCS1,Quote Comparison,menu or Ctrl K,
+QCS1-1,Form or pop-up,Purchase,Sourcing,QCS1,‹number› ‹title›,when opened,sourcing.tsx:80
+QCS1-2,Form or pop-up,Purchase,Sourcing,QCS1,Award,when opened,sourcing.tsx:87
+QCS1-3,Form or pop-up,Purchase,Sourcing,QCS1,Suppliers,when opened,sourcing.tsx:94
+QCS1-4,Form or pop-up,Purchase,Sourcing,QCS1,Quote from ‹name›,when opened,sourcing.tsx:100
+RCT1,Screen,Purchase,Sourcing,RCT1,Rate Contracts,menu or Ctrl K,
+RCT1-1,Box,Purchase,Sourcing,RCT1,Bought Above Contract Rate,always,sourcing.tsx:124
+RCT1-2,Form or pop-up,Purchase,Sourcing,RCT1,New Rate Contract,when opened,sourcing.tsx:128
+RCT1-3,Form or pop-up,Purchase,Sourcing,RCT1,‹number›,when opened,sourcing.tsx:136
+VCN1,Screen,Purchase,Sourcing,VCN1,Vendor Contracts,menu or Ctrl K,
+VCN1-1,Form or pop-up,Purchase,Sourcing,VCN1,‹title› / New Contract,when opened,sourcing.tsx:160
 SS01,Screen,Purchase,Checks,SS01,Supplier Scores,menu or Ctrl K,
 IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
@@ -805,6 +825,9 @@ SPT1-4,Box,Outside the menus,Portals,SPT1,Purchase Orders,always,vendors.tsx:44
 SPT1-5,Box,Outside the menus,Portals,SPT1,Bills Booked by ‹company›,always,vendors.tsx:47
 SPT1-6,Box,Outside the menus,Portals,SPT1,Payments Made to You,always,vendors.tsx:49
 SPT1-7,Box,Outside the menus,Portals,SPT1,Your Documents,always,vendors.tsx:51
+SQT1,Screen,Outside the menus,Portals,SQT1,Supplier's Quote Page (RFQ link),Open a supplier quote link from RFQ1,
+SQT1-1,Box,Outside the menus,Portals,SQT1,Terms,only sometimes,sourcing.tsx:192
+SQT1-2,Box,Outside the menus,Portals,SQT1,Your Rates (before GST),always,sourcing.tsx:193
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx

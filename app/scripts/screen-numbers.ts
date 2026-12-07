@@ -22,8 +22,9 @@ export const EXTRA: Record<string, { title: string; module: string; group: strin
   LGN1: { title: 'Sign In and First-time Setup', module: 'Outside the menus', group: 'Sign in', how: 'Open Numera when signed out' },
   CPT1: { title: 'Customer Portal (customer\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open a portal link from PRT1' },
   SPT1: { title: 'Supplier Portal (supplier\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open a vendor\'s own page link from VE01' },
+  SQT1: { title: 'Supplier\'s Quote Page (RFQ link)', module: 'Outside the menus', group: 'Portals', how: 'Open a supplier quote link from RFQ1' },
 };
-const ROOTS_EXTRA: Record<string, string> = { Login: 'LGN1', FirstRun: 'LGN1', CustomerPortal: 'CPT1', SupplierPortal: 'SPT1' };
+const ROOTS_EXTRA: Record<string, string> = { Login: 'LGN1', FirstRun: 'LGN1', CustomerPortal: 'CPT1', SupplierPortal: 'SPT1', RfqQuote: 'SQT1' };
 const SKIP_FILES = new Set(['mobile.tsx']); // the phone app numbers its own tabs and forms (M-codes, see SHELL_AND_PHONE)
 // Fixed numbers outside screens/ (top bar pop-ups, phone app). Kept here so the list is complete.
 export const SHELL_AND_PHONE: [string, string, string][] = [
@@ -156,7 +157,7 @@ export function problems(boxes: Box[], tabs: TabSite[]) {
     const at = `${b.file}:${b.line}`;
     if (!b.sn) { out.push(`${at} box "${b.title}" has no screen number: run npx tsx scripts/screen-numbers.ts`); continue; }
     if (!/^[1-9]\d*$/.test(b.sn)) out.push(`${at} box number "${b.sn}" should be a plain number`);
-    if (!b.codes.length) out.push(`${at} box "${b.title}" is not reached from any screen in main.tsx`);
+    if (!b.codes.length) out.push(`${at} box "${b.title}" is not reached from any screen in main.tsx (a page outside the menus: add it to EXTRA and ROOTS_EXTRA in scripts/screen-numbers.ts)`);
     for (const c of b.codes) { const k = c + '-' + b.sn, was = seen.get(k); if (was && was !== at) out.push(`${at} ${k} is also used at ${was}`); else seen.set(k, at); }
   }
   for (const t of tabs) if (/^T\d+$/.test(t.sn)) for (const c of t.codes) { const k = c + '-' + t.sn, was = seen.get(k); if (was) out.push(`${t.file}:${t.line} ${k} is also used at ${was}`); else seen.set(k, `${t.file}:${t.line}`); }
