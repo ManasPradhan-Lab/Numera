@@ -185,9 +185,13 @@ export function registerStock(app: FastifyInstance, db: pg.Pool) {
       await cl.query('delete from stock_move where stock_doc_id = $1', [d.id]);
       await checkNegative(cl, c, ins, d.date);
       // Spares issued to a maintenance job: the cancelled journal's spares and cost come off the job.
-      await cl.query(`update maint_job j set spares = coalesce((select jsonb_agg(x) from jsonb_array_elements(j.spares) x where x->>'journal' <> $2), '[]'),
-          spares_cost = coalesce((select sum((x->>'value')::numeric) from jsonb_array_elements(j.spares) x where x->>'journal' <> $2), 0), stock_doc_ids = array_remove(j.stock_doc_ids, $1::uuid)
+      await cl.query(`update maint_job j set spares = coalesce((select jsonb_agg(x) from jsonb_array_elements(j.spares) x where x->>'journal' is distinct from $2), '[]'),
+          spares_cost = coalesce((select sum((x->>'value')::numeric) from jsonb_array_elements(j.spares) x where x->>'journal' is distinct from $2), 0), stock_doc_ids = array_remove(j.stock_doc_ids, $1::uuid)
         where $1::uuid = any(j.stock_doc_ids)`, [d.id, d.number]);
+      // Same for spares used on a service ticket (warranty/AMC); spares waiting to be billed have no journal and stay.
+      await cl.query(`update service_ticket t set spares = coalesce((select jsonb_agg(x) from jsonb_array_elements(t.spares) x where x->>'journal' is distinct from $2), '[]'),
+          spares_cost = coalesce((select sum((x->>'value')::numeric) from jsonb_array_elements(t.spares) x where x->>'journal' is distinct from $2), 0), stock_doc_ids = array_remove(t.stock_doc_ids, $1::uuid)
+        where $1::uuid = any(t.stock_doc_ids)`, [d.id, d.number]);
       await audit(cl, req, 'stock_doc', d.id, 'cancel', { status: 'posted' }, { status: 'cancelled', reason });
       await cl.query('commit');
     } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }

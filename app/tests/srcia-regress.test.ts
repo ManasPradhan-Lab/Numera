@@ -48,3 +48,10 @@ test('BUG-59: control test not in the future, CARO year must be a real year, rep
   ok(await S.call('PUT', '/api/audit/caro/3(i)', { fy: '2026-27', status: 'ok' }));
   assert.equal((await S.call('POST', '/api/audit/queries', { area: 'Purchases', query: 'Why?', due_on: add(today, -3) })).status, 400);
 });
+
+test('Contract quantity limit counts only orders placed under the contract', async () => {
+  const k = ok(await S.call('POST', '/api/sourcing/contracts', { ledger_id: id.b, from_date: today, to_date: add(today, 30), lines: [{ item_id: id.box, rate: 41, max_qty: 50 }] }));
+  ok(await S.call('POST', '/api/orders', { kind: 'purchase_order', date: today, party_id: id.b, lines: [{ item_id: id.box, qty: 100, rate: 44 }] }));   // a spot order outside the contract
+  ok(await S.call('POST', `/api/sourcing/contracts/${k.id}/order`, { lines: [{ item_id: id.box, qty: 30 }] }));
+  assert.equal((await S.call('POST', `/api/sourcing/contracts/${k.id}/order`, { lines: [{ item_id: id.box, qty: 30 }] })).status, 400);   // 20 left
+});

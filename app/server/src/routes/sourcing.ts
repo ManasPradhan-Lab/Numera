@@ -121,7 +121,7 @@ export function registerSourcing(app: FastifyInstance, db: pg.Pool) {
     return { ok: true, status: 'quoted' }; }));
 
   // ---------- SRC-03 rate contracts ----------
-  const contracts = async (c: string) => (await db.query(`select k.id, k.number, k.ledger_id, l.name supplier, to_char(k.from_date,'YYYY-MM-DD') from_date, to_char(k.to_date,'YYYY-MM-DD') to_date, k.lines, k.status, k.note, q.number rfq
+  const contracts = async (c: string) => (await db.query(`select k.id, k.number, k.ledger_id, l.name supplier, to_char(k.from_date,'YYYY-MM-DD') from_date, to_char(k.to_date,'YYYY-MM-DD') to_date, k.lines, k.status, k.note, k.rfq_id, q.number rfq
       from rate_contract k join ledger l on l.id = k.ledger_id left join rfq q on q.id = k.rfq_id where k.company_id = $1 order by k.to_date desc`, [c])).rows.map((k: any) => { const left = days(todayIst(), k.to_date);
       return { ...k, days_left: left, state: k.status === 'cancelled' ? 'cancelled' : k.from_date > todayIst() ? 'upcoming' : left < 0 ? 'expired' : left <= 30 ? 'expiring' : 'active' }; });
   async function makeContract(req: any, c: string, b: any) { const { s, lines } = await checkContract(c, b);
@@ -152,7 +152,7 @@ export function registerSourcing(app: FastifyInstance, db: pg.Pool) {
     const date = isDate(req.body?.date) ? req.body.date : todayIst(); if (k.status !== 'active' || date < k.from_date || date > k.to_date) throw new Bad(`${k.number} is not in force on that date`);
     const want = (Array.isArray(req.body?.lines) ? req.body.lines : []).filter((l: any) => +l?.qty > 0); if (!want.length) throw new Bad('Give the quantities to order');
     const lines = []; for (const w of want) { const l = k.lines.find((x: any) => x.item_id === w.item_id); if (!l) throw new Bad('That item is not in the contract');
-      if (l.max_qty) { const done = +(await db.query(`select coalesce(sum(dl.qty * dl.factor),0)::float q from trade_doc d join trade_doc_line dl on dl.doc_id = d.id where d.company_id = $1 and d.kind = 'purchase_order' and d.party_ledger_id = $2 and dl.item_id = $3 and d.date between $4 and $5 and d.status <> 'cancelled'`, [c, k.ledger_id, l.item_id, k.from_date, k.to_date])).rows[0].q;
+      if (l.max_qty) { const done = +(await db.query(`select coalesce(sum(dl.qty * dl.factor),0)::float q from trade_doc d join trade_doc_line dl on dl.doc_id = d.id where d.company_id = $1 and d.kind = 'purchase_order' and d.party_ledger_id = $2 and dl.item_id = $3 and d.date between $4 and $5 and d.status <> 'cancelled' and (d.narration = $6 or d.id = (select order_id from rfq where id = $7))`, [c, k.ledger_id, l.item_id, k.from_date, k.to_date, `Under rate contract ${k.number}`, k.rfq_id ?? null])).rows[0].q;
         if (done + +w.qty > l.max_qty + 1e-6) throw new Bad(done >= l.max_qty ? `${l.item}: the ${l.max_qty} ${l.uqc} under ${k.number} are all ordered already` : `${l.item}: only ${r2(l.max_qty - done)} ${l.uqc} left under ${k.number}`); }
       lines.push({ item_id: l.item_id, qty: +w.qty, rate: l.rate }); }
     const po = await call(req, 'POST', '/api/orders', { kind: 'purchase_order', date, party_id: k.ledger_id, narration: `Under rate contract ${k.number}`, lines });

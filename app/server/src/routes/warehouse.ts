@@ -26,8 +26,11 @@ export function registerWarehouse(app: FastifyInstance, db: pg.Pool) {
   const godownOf = async (c: string, id: any) => { const g = id ? (await db.query(`select id, name from godown where id = $1 and company_id = $2`, [id, c]).catch(() => ({ rows: [] }))).rows[0]
       : (await db.query(`select id, name from godown where company_id = $1 and not is_wip and not is_rejected and job_ledger_id is null order by parent_id nulls first, name limit 1`, [c])).rows[0];
     if (!g) throw new Bad('Choose the godown'); return g; };
-  const binStock = async (c: string, godown: string, item?: string) => (await db.query(`select m.bin_id, b.code bin, m.item_id, i.name item, sum(m.qty)::float qty, to_char(min(m.at) filter (where m.qty > 0),'YYYY-MM-DD"T"HH24:MI') since
-      from bin_move m join bin b on b.id = m.bin_id join item i on i.id = m.item_id where m.company_id = $1 and b.godown_id = $2 ${item ? 'and m.item_id = $3' : ''} group by 1, 2, 3, 4 having sum(m.qty) <> 0 order by b.code, i.name`, item ? [c, godown, item] : [c, godown])).rows
+  const binStock = async (c: string, godown: string, item?: string) => (await db.query(`with m as (select m.*, sum(m.qty) over (partition by m.bin_id, m.item_id order by m.at, m.id) run from bin_move m join bin b on b.id = m.bin_id where m.company_id = $1 and b.godown_id = $2 ${item ? 'and m.item_id = $3' : ''}),
+        z as (select bin_id, item_id, max(id) last_zero from m where run <= 0 group by 1, 2)
+      -- FIFO date = first put-away since the bin last ran empty for this item, not the bin's first ever put-away.
+      select m.bin_id, b.code bin, m.item_id, i.name item, sum(m.qty)::float qty, to_char(min(m.at) filter (where m.qty > 0 and (z.last_zero is null or m.id > z.last_zero)),'YYYY-MM-DD"T"HH24:MI') since
+      from m join bin b on b.id = m.bin_id join item i on i.id = m.item_id left join z on z.bin_id = m.bin_id and z.item_id = m.item_id group by 1, 2, 3, 4 having sum(m.qty) <> 0 order by b.code, i.name`, item ? [c, godown, item] : [c, godown])).rows
     .map((r: any) => ({ ...r, qty: r3(r.qty), since: r.since ?? '' }));
   const move = (c: string, bin: string, item: string, qty: number, kind: string, ref: string | null, by: string, client: pg.Pool | pg.PoolClient = db) =>
     client.query(`insert into bin_move (company_id, bin_id, item_id, qty, kind, ref, at, by_user) values ($1,$2,$3,$4,$5,$6,$7,$8)`, [c, bin, item, r3(qty), kind, ref, nowIst(), by]);
@@ -57,7 +60,7 @@ export function registerWarehouse(app: FastifyInstance, db: pg.Pool) {
   const position = async (c: string, godown: string) => {
     const onHand = (await db.query(`select m.item_id, i.name item, i.code, i.uqc, sum(m.qty)::float qty from stock_move m join item i on i.id = m.item_id where m.company_id = $1 and m.godown_id = $2 group by 1, 2, 3, 4`, [c, godown])).rows;
     const st = await binStock(c, godown);
-    const held = (await db.query(`select l->>'item_id' item_id, sum((l->>'qty')::numeric)::float qty from pick_list p, jsonb_array_elements(p.lines) l where p.company_id = $1 and p.godown_id = $2 and p.status = 'open' and p.voucher_id is not null group by 1`, [c, godown])).rows;
+    const held = (await db.query(`select l->>'item_id' item_id, sum((l->>'qty')::numeric)::float qty from pick_list p join voucher v on v.id = p.voucher_id and v.status = 'posted', jsonb_array_elements(p.lines) l where p.company_id = $1 and p.godown_id = $2 and p.status = 'open' group by 1`, [c, godown])).rows;
     // Picked for a sales order but not yet billed or sent on a challan: out of the bins, still in the godown's stock.
     const out = (await db.query(`with picked as (select p.trade_doc_id, l->>'item_id' item_id, sum((x->>'qty')::numeric) qty from pick_list p, jsonb_array_elements(p.lines) l, jsonb_array_elements(coalesce(l->'picked','[]')) x
           where p.company_id = $1 and p.godown_id = $2 and p.trade_doc_id is not null and p.status in ('picked','packed','dispatched') group by 1, 2),
