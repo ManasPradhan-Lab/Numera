@@ -741,6 +741,11 @@
  },
  {
   "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Vendor portal with its own sign-in built (VPT-01 to 04): supplier logins, PO acceptance and dispatch notices received into goods receipts, bills with TDS and MSME due dates, remittance advice, statement and balance confirmation, queries, and bank changes approved by the buyer."
+ },
+ {
+  "date": "2026-12-07",
   "stage": "S4",
   "text": "Phone app feels native (EDN-02 part 2): splash, sliding screens, pull to refresh, swipe between tabs, tab icons; entries made without signal kept on the phone and sent by themselves later (never saved twice: x-numera-key); last figures shown offline with their time; push notifications with the server's own free VAPID keys (leave, claims, entries to approve, decisions, payslips); install button and home-screen shortcuts. 4 new tests."
  }
