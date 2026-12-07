@@ -798,5 +798,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Reverse e-auctions (VMS-06): suppliers bid the lot down live from the vendor portal with ceiling, minimum decrement, rank-only view and auto-extension against sniping; bids kept unchangeable; can follow a tender; award at the winner's last rates to a PO."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "CA Review Checklist (CAR1): 22 more checks a CA signs off, one per module (PF/ESI returns, salary TDS, gratuity, F&F and exit, late rule; invoices, credit limits, three-way match, MSME 43B(h); stock valuation, BOM, job work ITC-04; cash credit and drawing power, deposits, standard costs, CWIP, CARO, MCA calendar; exports, dealer claims, supplier portal), tied to their features."
  }
 ]

@@ -2,6 +2,7 @@
 // roles enforced, own checks can be added and removed, export for the progress page.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { signedIn } from './session.ts';
 import { CHECKS } from '../server/src/routes/careview.ts';
 
@@ -20,6 +21,8 @@ const as = async (role: string) => {
 
 test('careview: built-in checks seeded once, keys unique, screens are menu codes', async () => {
   assert.equal(new Set(CHECKS.map(c => c.key)).size, CHECKS.length);
+  const feats = new Set(JSON.parse(readFileSync(new URL('../progress/features.json', import.meta.url), 'utf8')).features.map((f: any) => f.id));
+  for (const k of CHECKS) if (k.feature_id) assert.ok(feats.has(k.feature_id), k.key + ' ' + k.feature_id);
   const { CODES } = await import('../web/src/lib/menu.ts');
   for (const c of CHECKS) assert.ok(CODES[c.screen], `${c.key}: unknown screen ${c.screen}`);
   const a = ok(await O.call('GET', '/api/ca-review')); const b = ok(await O.call('GET', '/api/ca-review'));
