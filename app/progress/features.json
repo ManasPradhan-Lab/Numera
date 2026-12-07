@@ -5723,6 +5723,35 @@
      "vms03"
     ]
    }
+  },
+  {
+   "id": "VMS-04",
+   "module": "Vendor management",
+   "name": "Three-way match and payment hold",
+   "desc": "Each purchase bill line matched to its PO (rate, quantity ordered) and GRNs (quantity received) with tolerances; exceptions put the bill on payment hold; a payment against a held bill is refused; release by owner/accountant with a note; holds by hand released by another person",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_match_setting",
+     "vms_bill_match",
+     "vms_payment_hold"
+    ],
+    "api": [
+     "GET /api/vms/match/settings",
+     "PUT /api/vms/match/settings",
+     "GET /api/vms/match",
+     "GET /api/vms/match/:id",
+     "GET /api/vms/holds",
+     "POST /api/vms/holds",
+     "POST /api/vms/holds/:id/release"
+    ],
+    "screen": [
+     "vms"
+    ],
+    "tests": [
+     "vms04"
+    ]
+   }
   }
  ]
 }
