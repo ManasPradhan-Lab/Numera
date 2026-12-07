@@ -24,7 +24,7 @@ export function Consolidation(_: Ctx) {
     <div className="path no-print">Reports › Financial › <b>Group Accounts</b></div>
     <div className="ph"><div><h1>Group Accounts</h1><p>One Balance Sheet and Profit and Loss for several companies you look after. Sales, purchases and balances between the companies are taken out, where both books agree on the amount; the rest is listed to reconcile. Nothing is posted in any company.</p></div>
       <div className="tools rp-bar"><button className="btn" onClick={exp} disabled={!r}>Export</button><button className="btn" onClick={() => window.print()} disabled={!r}>Print</button></div></div>
-    <div className="cd no-print"><div className="fg">
+    <div className="cd no-print"><div className="fg con-form">
       <div className="fld"><span>Companies</span><div className="rb-cols con-cos">{cos?.map(c => <label key={c.id} className={'chip' + (pick.includes(c.id) ? ' on' : '')} title={c.can ? '' : 'Your role in this company cannot see its accounts'}>
         <input type="checkbox" checked={pick.includes(c.id)} disabled={!c.can} onChange={() => flip(c.id)} /> {c.name}</label>)}</div></div>
       <label className="fld"><span>As on</span><input className="in" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>

@@ -326,6 +326,7 @@ tr.mute td{color:var(--muted)}
 @media print{.ent.rb{display:block}}
 .ent.rb h3{font-size:var(--fs-md);margin-block:10px 6px}
 .con-cos{padding:4px 0 0}
+.con-form{align-items:start}.con-form > .fld{justify-content:flex-start}
 /* BUG-18: regional labels in invoice item headers wrap under the English label */
 .inv table.inv-l th.num{white-space:normal}.inv .inv-rg{font-weight:400}
 .cd.whatif{border-color:var(--warn)}
