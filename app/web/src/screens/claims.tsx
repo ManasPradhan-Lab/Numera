@@ -52,16 +52,17 @@ export function Claims({ toast }: Ctx) {
         <dl className="kv"><dt>Employee</dt><dd>{open.employee}</dd><dt>Status</dt><dd><span className={'pill ' + ST[open.status][1]}>{ST[open.status][0]}</span></dd><dt>Repay</dt><dd>{open.pay_mode === 'salary' ? 'With salary' + (open.pay_month ? ` (${open.pay_month})` : '') : 'From the bank'}</dd>
           {open.decided_name && <><dt>Decided by</dt><dd>{open.decided_name}{open.reason ? `: ${open.reason}` : ''}</dd></>}{open.voucher && <><dt>Booked</dt><dd>{open.voucher}</dd></>}{open.pay_voucher && <><dt>Paid</dt><dd>{open.pay_voucher}</dd></>}</dl>
         <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>For</th><th>Bill No</th><th className="num">Amount</th><th>Bills</th></tr></thead>
-          <tbody>{open.lines.map((l: any) => <tr key={l.line_no}><td>{ddmmyyyy(l.date)}</td><td>{l.ledger}</td><td>{l.bill_no ?? ''}</td><td className="num">{rs(l.amount)}</td>
+          <tbody>{open.lines.map((l: any) => <tr key={l.line_no}><td>{ddmmyyyy(l.date)}</td><td>{l.ledger}{l.note && <small>{l.note}</small>}{l.over_policy && <small className="bad">Above policy: {l.over_policy}</small>}</td><td>{l.bill_no ?? ''}</td><td className="num">{rs(l.amount)}</td>
             <td>{open.receipts.filter((r: any) => r.line_no === l.line_no).map((r: any) => <a key={r.id} href={`/api/claims/${open.id}/receipts/${r.id}`} target="_blank" rel="noreferrer">{r.name} </a>)}
               {['draft', 'rejected', 'submitted'].includes(open.status) && <input type="file" accept="image/*,application/pdf" onChange={e => attach(l.line_no, e.target.files?.[0])} />}</td></tr>)}</tbody>
-          <tfoot><tr><td colSpan={3}>Total</td><td className="num">{rs(open.total)}</td><td /></tr></tfoot></table></div>
+          <tfoot><tr><td colSpan={3}>Total</td><td className="num">{rs(open.total)}</td><td /></tr>
+            {open.advance_adjusted > 0 && <><tr><td colSpan={3}>Less trip advance set off</td><td className="num">{rs(open.advance_adjusted)}</td><td /></tr><tr><td colSpan={3}>Still to repay</td><td className="num">{rs(open.payable)}</td><td /></tr></>}</tfoot></table></div>
         {msg && <ul className="errs"><li>{msg}</li></ul>}
         <div className="foot"><span className="r"></span>
           {['draft', 'rejected'].includes(open.status) && <button className="btn p" onClick={() => act('submit')}>Submit</button>}
           {open.status === 'submitted' && <><button className="btn" onClick={() => { const r = window.prompt('Why is it rejected?'); if (r) act('reject', { reason: r }); }}>Reject</button><button className="btn p" onClick={() => act('approve')}>Approve</button></>}
           {open.status === 'approved' && <button className="btn p" onClick={() => act('post', { date: today() })}>Book in Accounts</button>}
-          {open.status === 'posted' && open.pay_mode === 'bank' && <><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Pay from…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select><button className="btn p" disabled={!bank} onClick={() => act('pay', { bank_ledger_id: bank, date: today() })}>Repay</button></>}
+          {open.status === 'posted' && open.pay_mode === 'bank' && open.payable > 0 && <><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Pay from…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select><button className="btn p" disabled={!bank} onClick={() => act('pay', { bank_ledger_id: bank, date: today() })}>Repay</button></>}
           {!['paid', 'cancelled'].includes(open.status) && <button className="btn" onClick={() => act('cancel')}>Cancel Claim</button>}
           <button className="btn" onClick={() => setOpen(null)}>Close</button></div></div></div>}</div>
   </div>;

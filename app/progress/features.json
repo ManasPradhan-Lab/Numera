@@ -5752,6 +5752,35 @@
      "vms04"
     ]
    }
+  },
+  {
+   "id": "HR-31",
+   "module": "Payroll and HR",
+   "name": "Travel and expense: trips, advances, allowances, claims into payroll",
+   "desc": "Travel policy by grade, trip request and approval from the phone, advance from the bank, trip claim with daily allowance, kilometres and receipt photos, advance set off, recovery through salary",
+   "phase": 3,
+   "evidence": {
+    "db": [
+     "travel_policy",
+     "trip"
+    ],
+    "api": [
+     "GET /api/travel/policy",
+     "PUT /api/travel/policy",
+     "GET /api/me/travel",
+     "GET /api/trips",
+     "GET /api/trips/:id",
+     "POST /api/trips",
+     "POST /api/trips/:id/:action"
+    ],
+    "screen": [
+     "travel",
+     "mobile"
+    ],
+    "tests": [
+     "travel."
+    ]
+   }
   }
  ]
 }

@@ -9,7 +9,7 @@ const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const NEXT: Record<string, string> = { '': 'P', P: 'A', A: 'H', H: 'L', L: '', WO: 'P', HO: 'P' };
 const LST: Record<string, [string, string]> = { pending: ['Waiting', 'warn'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'], cancelled: ['Cancelled', 'mute'] };
 const today = () => new Date().toLocaleDateString('en-CA');
-const blank = () => ({ nps_pran: '', nps_er_pct: 0, nps_ee_pct: 0, fixed_term: false, name: '', code: '', doj: today(), department: '', designation: '', gender: '', dob: '', phone: '', email: '', pan: '', uan: '', esic_no: '', aadhaar_last4: '', pf_on: true, esi_on: true, pt_state: '', manager_id: '', weekly_off: [0], bank: { acno: '', ifsc: '', name: '' }, dol: '' });
+const blank = () => ({ nps_pran: '', nps_er_pct: 0, nps_ee_pct: 0, fixed_term: false, name: '', code: '', doj: today(), department: '', designation: '', travel_grade: '', gender: '', dob: '', phone: '', email: '', pan: '', uan: '', esic_no: '', aadhaar_last4: '', pf_on: true, esi_on: true, pt_state: '', manager_id: '', weekly_off: [0], bank: { acno: '', ifsc: '', name: '' }, dol: '' });
 
 export function HrScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'EM01';
@@ -40,7 +40,7 @@ function Employees({ go, toast }: Ctx) {
         : <tr><td colSpan={7} className="empty">{rows ? 'No employees yet. Add the first one with New Employee.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.name : 'New Employee'}</h2><div className="fg">
         {fld('name', 'Name')}{fld('code', 'Code (blank = next number)')}{fld('doj', 'Date of Joining', { type: 'date' })}{fld('dol', 'Date of Leaving', { type: 'date' })}
-        {fld('department', 'Department')}{fld('designation', 'Designation')}
+        {fld('department', 'Department')}{fld('designation', 'Designation')}{fld('travel_grade', 'Travel grade')}
         <label className="fld"><span>Manager</span><select className="in" value={f.manager_id ?? ''} onChange={e => set('manager_id', e.target.value)}><option value="">None</option>{(rows ?? []).filter(r => r.id !== f.id).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
         <label className="fld"><span>Gender</span><select className="in" value={f.gender ?? ''} onChange={e => set('gender', e.target.value)}><option value="">—</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></label>
         {fld('dob', 'Date of Birth', { type: 'date' })}{fld('phone', 'Mobile', { inputMode: 'tel' })}{fld('email', 'Email')}

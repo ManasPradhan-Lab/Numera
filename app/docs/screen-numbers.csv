@@ -829,6 +829,12 @@ F138-1,Box,HRMS,Statutory,F138,Deposits,only sometimes,payroll.tsx:271
 EC01,Screen,HRMS,Claims,EC01,Expense Claims,menu or Ctrl K,
 EC01-1,Form or pop-up,HRMS,Claims,EC01,New Claim,when opened,claims.tsx:38
 EC01-2,Form or pop-up,HRMS,Claims,EC01,‹number›· ‹title›,when opened,claims.tsx:51
+TRV1,Screen,HRMS,Claims,TRV1,Trips,menu or Ctrl K,
+TRV1-2,Form or pop-up,HRMS,Claims,TRV1,New Trip,when opened,travel.tsx:63
+TRV1-3,Form or pop-up,HRMS,Claims,TRV1,‹number›· ‹from city› to ‹to city›,when opened,travel.tsx:76
+TRV1-4,Form or pop-up,HRMS,Claims,TRV1,Claim for ‹number›,when opened,travel.tsx:93
+TPL1,Screen,HRMS,Claims,TPL1,Travel Policy,menu or Ctrl K,
+TPL1-1,Form or pop-up,HRMS,Claims,TPL1,Allowances and Limits by Grade,when opened,travel.tsx:49
 ASK1,Screen,Reports,Ask,ASK1,Ask Your Books,menu or Ctrl K,
 ASK1-1,Box,Reports,Ask,ASK1,AI is not available yet,always,ai.tsx:36
 ASK1-2,Box,Reports,Ask,ASK1,Drafts,always,ai.tsx:44
