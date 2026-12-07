@@ -42,6 +42,7 @@ import { registerSearch } from './routes/search.ts';
 import { registerViews } from './routes/views.ts';
 import { registerDashboard } from './routes/dashboard.ts';
 import { registerImports } from './routes/imports.ts';
+import { registerMigrate } from './routes/migrate.ts';
 import { registerBackups } from './routes/backups.ts';
 import { registerExports } from './routes/exports.ts';
 import { registerHsn } from './routes/hsn.ts';
@@ -155,6 +156,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerVendorPortal(app, db);
   if (db) registerDealerMore(app, db);
   if (db) registerCrmMore(app, db);
+  if (db) registerMigrate(app, db);
 
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });

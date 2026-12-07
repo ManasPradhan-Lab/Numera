@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-269 screens, 87 tabs, 688 boxes, forms and pop-ups.
+270 screens, 87 tabs, 692 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1020,6 +1020,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `IMP1-1` | Box | What to Import | always | imports.tsx:53 |
 | `IMP1-2` | Box | Result / Preview … | only sometimes | imports.tsx:62 |
 | `IMP1-3` | Box | Earlier Imports | always | imports.tsx:71 |
+| `MIG1` | Screen | **Move from Tally or Busy** (Setup) | menu or Ctrl K |  |
+| `MIG1-1` | Box | From Which Software | always | migrate.tsx:49 |
+| `MIG1-2` | Box | What Will Come In | only sometimes | migrate.tsx:60 |
+| `MIG1-3` | Box | Result / Vouchers … | only sometimes | migrate.tsx:73 |
+| `MIG1-4` | Box | Earlier Moves | always | migrate.tsx:83 |
 | `EXP1` | Screen | **Export Data** (Setup) | menu or Ctrl K |  |
 | `EXP1-1` | Box | What to Export | always | exports.tsx:25 |
 | `BK01` | Screen | **Backup and Restore** (Setup) | menu or Ctrl K |  |
