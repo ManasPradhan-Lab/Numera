@@ -1,5 +1,5 @@
 // VPT-01..04 Vendor portal.
-// Buyer side (Purchase › Vendor Portal): VPL1 Portal Logins, VPO1 Order Acceptance, ASN1 Dispatch Notices, VQ01 Vendor Queries,
+// Buyer side (Vendors › Vendor Portal): VPL1 Portal Logins, VPO1 Order Acceptance, ASN1 Dispatch Notices, VQ01 Vendor Queries,
 // VCR1 Change Requests, BCF1 Balance Confirmations.
 // Supplier side: VendorApp at #/vendor (own sign-in) and VendorInvite at #/vendor-invite/<token> (set the password).
 import { useEffect, useState } from 'react';
@@ -24,7 +24,7 @@ const Thread = ({ m }: { m: any[] }) => <div className="tw"><table className="rp
 export function VendorPortalScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VPL1';
   return <div>
-    <div className="path">Purchase › Vendor Portal › <b>{TABS[t]}</b></div>
+    <div className="path">Vendors › Vendor Portal › <b>{TABS[t]}</b></div>
     {t === 'VPL1' && <Logins {...c} />}{t === 'VPO1' && <Acks {...c} />}{t === 'ASN1' && <Asns {...c} />}{t === 'VQ01' && <Queries {...c} />}{t === 'VCR1' && <Changes {...c} />}{t === 'BCF1' && <Confirms {...c} />}
   </div>;
 }
@@ -167,7 +167,7 @@ export function VendorInvite({ token }: { token: string }) {
         <div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Set Password</button></div></div>}</div>;
 }
 
-const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', details: 'My Details' };
+const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
 export function VendorApp() {
   const [me, setMe] = useState<any>(undefined); const [tab, setTab] = useState('home');
   const check = () => vget('/api/vp/me').then(setMe, () => setMe(null));
@@ -178,7 +178,7 @@ export function VendorApp() {
   return <div className="pt-wrap">
     <div className="pt-head"><div><span>Vendor portal of {me.company}</span><h1>{me.supplier}</h1><p>Signed in as {me.name} ({me.email})</p></div><div className="tools"><button className="btn" onClick={out}>Sign Out</button></div></div>
     <div className="cd"><div className="tabs">{Object.entries(VTABS).map(([k, n]) => <button key={k} className={k === tab ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div></div>
-    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'details' && <VDetails me={me} />}
+    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
   </div>;
 }
 function VendorLogin({ onDone }: { onDone: () => void }) {
@@ -282,6 +282,19 @@ function VQueries() {
         {sel.status !== 'closed' && <button className="btn p" onClick={() => run(() => vpost(`/api/vp/queries/${sel.id}/reply`, { text }))}>Send Reply</button>}</div></div>}
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Query</th><th>Subject</th><th>Updated</th><th>Status</th></tr></thead><tbody>{d.length ? d.map(q => <tr key={q.id} className="click" onClick={() => { setMsg(''); setF(null); setText(''); setSel(q); }}><td className="mono">{q.number}</td><td>{q.subject}<small>{ABOUT[q.about]}{q.ref ? ' · ' + q.ref : ''}</small></td><td>{q.updated}</td><td><Pill s={q.status} /></td></tr>)
       : <tr><td colSpan={4} className="empty">No queries yet.</td></tr>}</tbody></table></div></div></>;
+}
+// VMS-02: documents the buyer asks for (renewals), uploaded here.
+function VDocs() {
+  const { d, reload } = useV<any>('/api/vp/doc-requests'); const [files, setFiles] = useState<Record<string, File | null>>({}); const [exp, setExp] = useState<Record<string, string>>({}); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
+  const up = async (r: any) => { setMsg(''); setDone(''); try { const f = files[r.id]; if (!f) throw new Error('Choose the file first'); await vpost(`/api/vp/doc-requests/${r.id}`, { name: f.name, file: await asData(f), expires_on: exp[r.id] || null }); setDone(`${d.kinds[r.kind]} sent. Thank you.`); reload(); } catch (e: any) { setMsg(e.message); } };
+  if (!d) return null;
+  return <>
+    <div className="cd"><h2 data-sn="18">Documents Asked</h2>{d.requests.length ? <div className="tw"><table className="rp grid"><tbody>{d.requests.map((r: any) => <tr key={r.id}><td>{d.kinds[r.kind]}<small>{r.note ?? ''} · asked {ddmmyyyy(r.asked_on)}</small></td>
+      <td><input className="in" type="file" aria-label={'file ' + d.kinds[r.kind]} accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => setFiles({ ...files, [r.id]: e.target.files?.[0] ?? null })} /></td>
+      <td><input className="in" type="date" aria-label={'valid till ' + d.kinds[r.kind]} value={exp[r.id] ?? ''} onChange={e => setExp({ ...exp, [r.id]: e.target.value })} /></td><td><button className="btn p" onClick={() => up(r)}>Send</button></td></tr>)}</tbody></table></div>
+      : <p className="note">Nothing asked just now.</p>}{done && <p className="note">{done}</p>}<Err msg={msg} /></div>
+    <div className="cd"><h2 data-sn="19">Documents With Us</h2><div className="tw"><table className="rp"><tbody>{d.docs.map((x: any, i: number) => <tr key={i}><td>{d.kinds[x.kind] ?? x.kind}<small>{x.file_name}</small></td><td>{x.expires_on ? `valid till ${ddmmyyyy(x.expires_on)}` : ''}</td><td>{x.verified ? <span className="pill ok">Verified</span> : <small>being checked</small>}</td></tr>)}</tbody></table></div></div>
+  </>;
 }
 function VDetails({ me }: { me: any }) {
   const { d, reload } = useV<any>('/api/vp/changes'); const { d: users, reload: reloadU } = useV<any[]>('/api/vp/users'); const [f, setF] = useState<any>(null); const [file, setFile] = useState<File | null>(null); const [u, setU] = useState<any>(null); const [link, setLink] = useState(''); const [msg, setMsg] = useState('');
