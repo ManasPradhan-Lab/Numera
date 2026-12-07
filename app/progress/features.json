@@ -5971,6 +5971,36 @@
    }
   },
   {
+   "id": "VMS-07",
+   "module": "Vendor management",
+   "name": "Payment runs",
+   "desc": "Proposal of supplier bills due (MSME at most 45 days and first, overdue, due), held bills and blocked suppliers out, advances set off, cash limit; maker-checker approval makes one payment per supplier and the e-payment batch; supplier sees scheduled payments in the portal",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_pay_run",
+     "vms_pay_run_line"
+    ],
+    "api": [
+     "POST /api/vms/pay-runs/propose",
+     "GET /api/vms/pay-runs",
+     "POST /api/vms/pay-runs",
+     "GET /api/vms/pay-runs/:id",
+     "PUT /api/vms/pay-runs/:id/lines/:line",
+     "POST /api/vms/pay-runs/:id/approve",
+     "POST /api/vms/pay-runs/:id/cancel",
+     "GET /api/vp/scheduled-payments"
+    ],
+    "screen": [
+     "vms",
+     "vendorportal"
+    ],
+    "tests": [
+     "vms07"
+    ]
+   }
+  },
+  {
    "id": "HR-31",
    "module": "Payroll and HR",
    "name": "Travel and expense: trips, advances, allowances, claims into payroll",

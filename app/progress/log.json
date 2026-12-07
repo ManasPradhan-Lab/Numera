@@ -793,5 +793,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Reverse e-auctions (VMS-06): suppliers bid the lot down live from the vendor portal with ceiling, minimum decrement, rank-only view and auto-extension against sniping; bids kept unchangeable; can follow a tender; award at the winner's last rates to a PO."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Payment runs (VMS-07): proposal of supplier bills with MSME first (45-day rule), held and blocked out, advances set off and a cash limit; a second person approves, which makes one payment per supplier and the bank e-payment file; suppliers see scheduled payments in their portal."
  }
 ]

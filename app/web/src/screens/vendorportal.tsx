@@ -357,13 +357,16 @@ function VBills() {
       : <tr><td className="empty">None sent through the portal.</td></tr>}</tbody></table></div></div></>;
 }
 function VPayments() {
-  const { d } = useV<any[]>('/api/vp/payments'); const [open, setOpen] = useState<string | null>(null); if (!d) return null;
-  return <div className="cd"><h2 data-sn="10">Payments and Remittance Advice</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Voucher</th><th className="num">Amount</th><th>Bank Reference</th><th></th></tr></thead>
+  const { d } = useV<any[]>('/api/vp/payments'); const { d: sch } = useV<any[]>('/api/vp/scheduled-payments'); const [open, setOpen] = useState<string | null>(null); if (!d) return null;
+  return <>{sch?.length ? <div className="cd"><h2 data-sn="28">Payments Scheduled</h2><div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Pay Date</th><th className="num">Amount</th><th>Status</th></tr></thead>
+    <tbody>{sch.map((x: any, i: number) => <tr key={i}><td>{x.bill_name}{x.advance ? <small>₹{amt(x.advance)} set off from your advance</small> : null}</td><td>{ddmmyyyy(x.date)}</td><td className="num">{amt(x.amount)}</td>
+      <td>{x.status === 'paid' ? <span className="pill ok">Paid{x.utr ? ` · UTR ${x.utr}` : ''}</span> : x.status === 'failed' ? <span className="pill bad">Returned by bank</span> : x.status === 'approval' ? <span className="pill mute">Being approved</span> : <span className="pill warn">With the bank</span>}</td></tr>)}</tbody></table></div></div> : null}
+  <div className="cd"><h2 data-sn="10">Payments and Remittance Advice</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Voucher</th><th className="num">Amount</th><th>Bank Reference</th><th></th></tr></thead>
     <tbody>{d.length ? d.flatMap((p: any) => [<tr key={p.id}><td>{ddmmyyyy(p.date)}</td><td className="mono">{p.number}</td><td className="num">{amt(p.amount)}</td><td>{p.utr ? `${String(p.mode).toUpperCase()} UTR ${p.utr}` : p.bank_status ? STATE[p.bank_status]?.[0] ?? p.bank_status : ''}</td>
       <td><button className="btn" onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? 'Hide' : 'Bills Paid'}</button></td></tr>,
       open === p.id && <tr key={p.id + 'x'}><td colSpan={5}><table className="rp"><thead><tr><th>Bill</th><th className="num">Paid Now</th><th className="num">TDS on the Bill</th></tr></thead><tbody>{p.bills.map((b: any) => <tr key={b.bill}><td>{b.bill}</td><td className="num">{amt(b.amount)}</td><td className="num">{amt(b.tds)}</td></tr>)}
         {p.on_account > 0 && <tr><td>On account (advance)</td><td className="num">{amt(p.on_account)}</td><td></td></tr>}</tbody></table></td></tr>])
-      : <tr><td colSpan={5} className="empty">No payments in the last year.</td></tr>}</tbody></table></div></div>;
+      : <tr><td colSpan={5} className="empty">No payments in the last year.</td></tr>}</tbody></table></div></div></>;
 }
 function VStatement() {
   const [p, setP] = useState({ from: (() => { const x = new Date(); x.setDate(x.getDate() - 90); return x.toLocaleDateString('en-CA'); })(), to: today() });
