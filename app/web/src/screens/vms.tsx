@@ -1,13 +1,13 @@
 // Vendors menu (vendor management, VMS-xx). Onboarding: VON1 Supplier Applications (checks, step approvals), VRL1 Registration
-// Links and Settings. Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
+// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
-  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'] };
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -23,7 +23,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -180,6 +180,61 @@ function Avl({ go }: Ctx) {
       <tbody>{g.suppliers.length ? g.suppliers.map((s: any) => <tr key={s.id}><td>{s.name}</td><td className="mono">{s.gstin ?? ''}</td><td>{s.msme_type ? MSME[s.msme_type] : ''}</td><td><Risk r={s.rating} /></td><td>{s.grade === 'none' ? '' : s.grade}</td><td className="num">{amt(s.spend_12m)}</td><td>{ddmmyyyy(s.kyc_due)}</td></tr>)
         : <tr><td colSpan={7} className="empty">No approved supplier for {g.category} yet.</td></tr>}</tbody></table></div></div>)}
   </>;
+}
+
+// ---------- VIN2 (VMS-03) ----------
+const INV: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], booked: ['Booked', 'ok'], rejected: ['Rejected', 'bad'] };
+const SRC: Record<string, string> = { portal_po: 'Portal, from PO', portal_einv: 'Portal e-invoice', buyer_einv: 'Imported e-invoice' };
+function Invoices({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any>('/api/vms/invoices'); const { data: items } = useLoad<any[]>('/api/items'); const { data: sup } = useLoad<any>('/api/vms/compliance');
+  const [sel, setSel] = useState<any>(null); const [show, setShow] = useState('submitted'); const [q, setQ] = useState(''); const [msg, setMsg] = useState('');
+  const [map, setMap] = useState<Record<string, string>>({}); const [why, setWhy] = useState(''); const [date, setDate] = useState(''); const [imp, setImp] = useState<any>(null);
+  const open = async (id: string) => { setMsg(''); setWhy(''); setMap({}); setDate(''); setImp(null); try { setSel(await send('GET', `/api/vms/invoices/${id}`)); } catch (e: any) { toast(e.message); } };
+  const act = async (fn: () => Promise<any>, done: string) => { setMsg(''); try { const r = await fn(); toast(typeof done === 'string' && r?.bill ? `${done}: ${r.bill}` : done); reload(); await open(sel.id); } catch (e: any) { setMsg(e.message); } };
+  const book = (override: boolean) => act(() => send('POST', `/api/vms/invoices/${sel.id}/book`, { override, items: map, date: date || undefined }), 'Bill made');
+  const all: any[] = data?.invoices ?? [];
+  const rows = all.filter(i => (show === 'all' || i.status === show) && (!q || `${i.supplier} ${i.invoice_no} ${i.number} ${i.po ?? ''}`.toLowerCase().includes(q.toLowerCase())));
+  const exp = () => csv('Supplier Invoices', [['Ref', 'Supplier', 'GSTIN', 'Invoice no', 'Date', 'PO', 'Source', 'IRN', 'Taxable', 'Tax', 'Total', 'Flags', 'Status', 'Bill', 'Reason'],
+    ...all.map(i => [i.number, i.supplier, i.supplier_gstin ?? '', i.invoice_no, i.invoice_date, i.po ?? '', SRC[i.source], i.irn ?? '', i.taxable, i.tax, i.total, i.flags, i.status, i.bill ?? '', i.reason ?? ''])]);
+  const readIt = async () => { setMsg(''); try { const r = await send('POST', '/api/vms/invoices/read', { einvoice: imp.text }); setImp({ ...imp, read: r, ledger_id: r.supplier?.id ?? imp.ledger_id }); } catch (e: any) { setMsg(e.message); } };
+  const importIt = async () => { setMsg(''); try { const r = await send('POST', '/api/vms/invoices/import', { einvoice: imp.text, ledger_id: imp.ledger_id || undefined }); toast(`Imported as ${r.number}`); reload(); await open(r.id); } catch (e: any) { setMsg(e.message); } };
+  const c = data?.counts; const bad = sel ? sel.checks.filter((x: any) => !x.ok && x.key !== 'dup') : [];
+  return <>
+    <Head title="Supplier Invoices" text="Invoices suppliers raise from their purchase orders or send as e-invoices on the vendor portal, and e-invoices you import from an e-mail. Each one is checked (our GSTIN, the supplier's GSTIN, the IRN, totals, tax split, PO lines, duplicates) before you book it into a purchase bill. Bills take the received quantity from the GRN first, then the PO."
+      tools={<><input className="in" placeholder="Find supplier, invoice, PO" aria-label="find" value={q} onChange={e => setQ(e.target.value)} />
+        <select className="in" aria-label="show" value={show} onChange={e => setShow(e.target.value)}>{[['submitted', 'Waiting'], ['booked', 'Booked'], ['rejected', 'Rejected'], ['all', 'All']].map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        <button className="btn" onClick={exp} disabled={!data}>Export</button><button className="btn p" onClick={() => { setSel(null); setMsg(''); setImp({ text: '', ledger_id: '' }); }}>Import E-invoice</button></>} />
+    <Tabs t="VIN2" go={go} />
+    {c && <section className="kp">{[['Waiting to Book', c.waiting], ['Amount Waiting ₹', amt(c.amount) || '0'], ['E-invoices Waiting', c.einv]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Supplier Invoice</th><th>Supplier</th><th>Checks</th><th className="num">Total ₹</th><th>Status</th></tr></thead>
+      <tbody>{rows.length ? rows.map(i => <tr key={i.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(i.id)} onClick={() => open(i.id)}><td>{i.invoice_no}<small>{ddmmyyyy(i.invoice_date)} · {i.number}{i.po ? ` · ${i.po}` : ''}</small></td>
+        <td>{i.supplier}<small>{SRC[i.source]}{i.irn ? ' · IRN' : ''}</small></td><td>{i.flags ? <span className="pill warn">{i.flags} to look at</span> : <span className="pill ok">All fine</span>}</td><td className="num">{amt(i.total)}</td>
+        <td><span className={'pill ' + INV[i.status][1]}>{INV[i.status][0]}</span>{i.bill ? <small>{i.bill}</small> : null}</td></tr>)
+        : <tr><td colSpan={5} className="empty">{data ? 'No supplier invoice here.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {imp && <div className="col view"><div className="cd"><h2 data-sn="1">Import E-invoice</h2><p className="note">Paste the e-invoice JSON the supplier e-mailed (or the text of its signed QR code), or choose the JSON file. The supplier is found from the seller GSTIN.</p>
+        <div className="fg"><label className="fld wide"><span>E-invoice JSON or Signed QR</span><textarea className="in" rows={5} value={imp.text} onChange={e => setImp({ ...imp, text: e.target.value, read: null })} /></label>
+          <label className="fld"><span>JSON File</span><input className="in" type="file" accept=".json,application/json" onChange={async e => { const f = e.target.files?.[0]; if (f) setImp({ ...imp, text: await f.text(), read: null }); }} /></label>
+          <label className="fld"><span>Supplier</span><select className="in" value={imp.ledger_id} onChange={e => setImp({ ...imp, ledger_id: e.target.value })}><option value="">From the seller GSTIN</option>{(sup?.suppliers ?? []).map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label></div>
+        {imp.read && <div className="tw"><table className="rp"><tbody><tr><td>Invoice</td><td>{imp.read.doc_no} of {ddmmyyyy(imp.read.doc_date)}</td></tr><tr><td>Seller</td><td className="wr">{imp.read.seller_gstin}{imp.read.supplier ? ` · ${imp.read.supplier.name}` : ' · not a supplier with us'}</td></tr>
+          <tr><td>Buyer</td><td>{imp.read.buyer_gstin}</td></tr><tr><td>Total</td><td>₹{amt(imp.read.total)}</td></tr><tr><td>IRN</td><td className="mono wr">{imp.read.irn}</td></tr></tbody></table></div>}
+        <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => setImp(null)}>Close</button><button className="btn" onClick={readIt} disabled={!imp.text.trim()}>Read</button><button className="btn p" onClick={importIt} disabled={!imp.text.trim()}>Import</button></div></div></div>}
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="2">{sel.supplier}: {sel.invoice_no}</h2>
+        <p className="note">{sel.number} · {SRC[sel.source]} · dated {ddmmyyyy(sel.invoice_date)} · received {ddmmyyyy(sel.received_on)}{sel.po ? ` · PO ${sel.po}` : ''} · <span className={'pill ' + INV[sel.status][1]}>{INV[sel.status][0]}</span>{sel.bill ? ` as ${sel.bill}` : ''}{sel.reason ? ` · ${sel.reason}` : ''}</p>
+        {sel.irn ? <p className="note mono wr">IRN {sel.irn}{sel.ack_no ? ` · Ack ${sel.ack_no}` : ''}</p> : null}
+        <h2 data-sn="3">Checks</h2><div className="tw"><table className="rp"><tbody>{sel.checks.map((x: any) => <tr key={x.key}><td>{x.ok ? <span className="pill ok">OK</span> : <span className="pill bad">Look</span>}</td><td className="wr">{x.text}</td></tr>)}</tbody></table></div>
+        <h2 data-sn="4">Lines</h2><div className="tw"><table className="rp grid"><thead><tr><th>Line</th><th>Our Item</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Taxable</th><th className="num">GST</th></tr></thead>
+          <tbody>{sel.lines.map((l: any, k: number) => <tr key={k}><td>{l.description}<small>{l.hsn}{l.po_line_no ? ` · PO line ${l.po_line_no}` : ''}</small></td>
+            <td>{l.item_id ? <small>from the PO</small> : sel.status === 'submitted' ? <select className="in" aria-label={'item ' + (k + 1)} value={map[k] ?? ''} onChange={e => setMap({ ...map, [k]: e.target.value })}><option value="">Choose item</option>{(items ?? []).map((it: any) => <option key={it.id} value={it.id}>{it.name}</option>)}</select> : null}</td>
+            <td className="num">{l.qty} {l.uqc}</td><td className="num">{amt(l.rate)}</td><td className="num">{amt(l.taxable)}</td><td className="num">{amt(l.tax)}<small>{l.gst_rate}%</small></td></tr>)}
+            <tr><td colSpan={4}><b>Total</b></td><td className="num">{amt(sel.taxable)}</td><td className="num"><b>₹{amt(sel.total)}</b></td></tr></tbody></table></div>
+        {sel.file_name ? <p className="note"><a className="btn" href={`/api/vms/invoices/${sel.id}/file`} target="_blank" rel="noreferrer">Open {sel.file_name}</a></p> : null}
+        {sel.status === 'submitted' && <><div className="fg"><label className="fld"><span>Bill Date</span><input className="in" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+          <label className="fld wide"><span>Reason to Reject (the supplier sees it)</span><input className="in" value={why} onChange={e => setWhy(e.target.value)} /></label></div><Err msg={msg} />
+          <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button><button className="btn" onClick={() => act(() => send('POST', `/api/vms/invoices/${sel.id}/reject`, { reason: why }), 'Rejected')}>Reject</button>
+            {bad.length ? <button className="btn p" onClick={() => book(true)}>Book Anyway</button> : <button className="btn p" onClick={() => book(false)}>Book Purchase Bill</button>}</div></>}
+        {sel.status !== 'submitted' && <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button></div>}
+      </div></div>}
+    </div></>;
 }
 
 // ---------- public: registration and status ----------

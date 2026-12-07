@@ -5665,6 +5665,37 @@
      "vms02"
     ]
    }
+  },
+  {
+   "id": "VMS-03",
+   "module": "Vendor management",
+   "name": "Supplier invoice integration",
+   "desc": "Supplier raises its invoice from an open PO on the vendor portal (PO flip) or sends its e-invoice JSON / signed QR; buyer imports e-mailed e-invoices; checks on our GSTIN, seller GSTIN, IRN, totals, tax split, PO lines and duplicates; booked into a purchase bill taking the GRN quantity first, then the PO",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_invoice"
+    ],
+    "api": [
+     "GET /api/vp/invoiceable",
+     "GET /api/vp/invoices",
+     "POST /api/vp/invoices",
+     "GET /api/vms/invoices",
+     "GET /api/vms/invoices/:id",
+     "GET /api/vms/invoices/:id/file",
+     "POST /api/vms/invoices/read",
+     "POST /api/vms/invoices/import",
+     "POST /api/vms/invoices/:id/reject",
+     "POST /api/vms/invoices/:id/book"
+    ],
+    "screen": [
+     "vms",
+     "vendorportal"
+    ],
+    "tests": [
+     "vms03"
+    ]
+   }
   }
  ]
 }
