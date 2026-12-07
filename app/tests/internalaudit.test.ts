@@ -78,8 +78,9 @@ test('ia.duties: role conflicts and what users actually did', async () => {
 test('ia.queries: raised by the auditor, answered by accounts, closed or sent back; overdue counted', async () => {
   assert.equal((await U.view.call('POST', '/api/audit/queries', { area: 'Payables', query: 'x' })).status, 403);
   assert.equal((await S.call('POST', '/api/audit/queries', { area: 'Payables' })).status, 400);
-  const q = ok(await S.call('POST', '/api/audit/queries', { area: 'Payables', ref: 'New Vendor Ia', query: 'Give the KYC documents for this new vendor', priority: 'high', due_on: '2026-11-30' }));
+  const q = ok(await S.call('POST', '/api/audit/queries', { area: 'Payables', ref: 'New Vendor Ia', query: 'Give the KYC documents for this new vendor', priority: 'high', due_on: new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 10) }));
   assert.equal(q.number, 'AQ/0001');
+  await S.db.query(`update audit_query set due_on = '2026-11-30' where id = $1`, [q.id]);   // a reply-by date that has since passed
   const q2 = ok(await S.call('POST', '/api/audit/queries', { area: 'Statutory', query: 'Why is May TDS unpaid?' })); assert.equal(q2.number, 'AQ/0002');
   let s = ok(await S.call('GET', '/api/audit/summary')); assert.equal(s.queries_open, 2); assert.equal(s.queries_overdue, 1);
   assert.equal((await U.acc.call('POST', `/api/audit/queries/${q.id}/answer`, {})).status, 400);

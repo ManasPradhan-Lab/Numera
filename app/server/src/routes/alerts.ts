@@ -66,6 +66,14 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     const pn = await get('/api/portal/notices?status=new');
     if (pn?.length) add({ code: 'portal_payments', level: 'info', area: 'Sales', title: `${pn.length} payment${pn.length > 1 ? 's' : ''} reported by customers on the portal`, detail: pn.slice(0, 3).map((x: any) => `${x.party} ₹${x.amount}`).join(', '), count: pn.length, go: 'PRT2' });
 
+    // DOC-01/02: documents expired or inside their reminder window; documents waiting for this user's sign-off.
+    const ds = await get('/api/documents/summary/all');
+    if (ds) {
+      add({ code: 'doc_expired', level: 'error', area: 'Documents', title: `${ds.expired} document${ds.expired > 1 ? 's' : ''} expired`, detail: ds.soon.filter((d: any) => d.days_left < 0).slice(0, 3).map((d: any) => d.title).join(', '), count: ds.expired, go: 'DOC1' });
+      add({ code: 'doc_expiring', level: 'warn', area: 'Documents', title: `${ds.expiring} document${ds.expiring > 1 ? 's' : ''} to renew soon`, detail: ds.soon.filter((d: any) => d.days_left >= 0).slice(0, 3).map((d: any) => `${d.title} by ${d.expires_on.split('-').reverse().join('-')}`).join(', '), count: ds.expiring, go: 'DOC1' });
+      add({ code: 'doc_signoff', level: 'warn', area: 'Documents', title: `${ds.my_turn} document${ds.my_turn > 1 ? 's' : ''} waiting for your sign-off`, detail: 'See Document Approvals', count: ds.my_turn, go: 'DOC2' });
+    }
+
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };
     const alerts = out.map(a => ({ ...a, snoozed_until: snoozed.get(a.code) || null })).sort((a, b) => order[a.level] - order[b.level]);

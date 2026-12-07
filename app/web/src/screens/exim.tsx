@@ -38,6 +38,7 @@ function ShippingBills({ go, toast }: Ctx) {
   const set = (k: string, v: any) => setF({ ...f, [k]: v });
   const open = (r: any) => { setMsg(''); setPk(null); setL(null); setInv(r); setF(blankSb(r)); };
   const save = async () => { setMsg(''); try { const r = await send('POST', '/api/exim/shipping-bills', f); toast(`Shipping bill ${f.sb_no} saved · proceeds due by ${ddmmyyyy(r.realise_by)}`); setF(null); reload(); } catch (x: any) { setMsg(x.message); } };
+  const del = async () => { if (!window.confirm(`Remove shipping bill ${inv.sb_no} from ${inv.number}?`)) return; setMsg(''); try { await send('DELETE', `/api/exim/shipping-bills/${inv.id}`); toast(`Shipping bill ${inv.sb_no} removed`); setF(null); setInv(null); reload(); } catch (x: any) { setMsg(x.message); } };
   const saveLut = async () => { setMsg(''); try { const r = await send('POST', '/api/exim/lut', l); toast(`LUT for ${r.fy} saved`); setL(null); relut(); } catch (x: any) { setMsg(x.message); } };
   const fld = (k: string, label: string, p: any = {}) => <label className="fld"><span>{label}</span><input className="in" value={f[k] ?? ''} onChange={e => set(k, e.target.value)} {...p} /></label>;
   const pset = (i: number, k: string, v: any) => set('packages', f.packages.map((x: any, j: number) => j === i ? { ...x, [k]: v } : x));
@@ -68,13 +69,13 @@ function ShippingBills({ go, toast }: Ctx) {
         {fld('fob_fc', `FOB Value (${inv.currency})`, { inputMode: 'decimal' })}{fld('exch_rate', 'Customs Exchange Rate', { inputMode: 'decimal' })}
         <label className="fld"><span>Incentive Claimed</span><select className="in" value={f.scheme} onChange={e => set('scheme', e.target.value)}>{Object.entries(SCHEME).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         {['rodtep', 'both'].includes(f.scheme) && fld('rodtep_pct', 'RoDTEP Rate % of FOB', { inputMode: 'decimal' })}{['drawback', 'both'].includes(f.scheme) && fld('drawback_pct', 'Drawback Rate % of FOB', { inputMode: 'decimal' })}
-        <label className="fld"><span>Against Licence</span><select className="in" value={f.licence_id} onChange={e => set('licence_id', e.target.value)}><option value="">None</option>{(lics ?? []).filter(x => x.status === 'open').map(x => <option key={x.id} value={x.id}>{x.kind === 'epcg' ? 'EPCG' : 'Advance'} {x.number}</option>)}</select></label>
+        <label className="fld"><span>Against Licence</span><select className="in" value={f.licence_id} onChange={e => set('licence_id', e.target.value)}><option value="">None</option>{(lics ?? []).filter(x => x.status === 'open' || x.id === inv?.licence_id).map(x => <option key={x.id} value={x.id}>{x.kind === 'epcg' ? 'EPCG' : 'Advance'} {x.number}</option>)}</select></label>
         <label className="fld wide"><span>Certificate of Origin</span><input className="in" value={f.origin} onChange={e => set('origin', e.target.value)} placeholder="Number and issuing body" /></label></div>
         <h2 data-sn="4">Packing List</h2><div className="tw"><table className="rp grid"><thead><tr><th>Marks and Nos.</th><th>Description</th><th className="num">Qty</th><th className="num">Net kg</th><th className="num">Gross kg</th><th>Size</th></tr></thead>
           <tbody>{f.packages.map((p: any, i: number) => <tr key={i}>{['marks', 'description', 'qty', 'net_kg', 'gross_kg', 'size'].map(k => <td key={k}><input className="in" aria-label={k} value={p[k] ?? ''} onChange={e => pset(i, k, e.target.value)} /></td>)}</tr>)}</tbody></table></div>
         <button className="btn" onClick={() => set('packages', [...f.packages, { marks: '', description: '', qty: '', net_kg: '', gross_kg: '', size: '' }])}>Add Package Line</button>
         {inv.id && <p className="note">FOB ₹{amt(inv.fob_inr)} · proceeds due by {ddmmyyyy(inv.realise_by)} · EDPMS {inv.edpms_status}</p>}<Err msg={msg} />
-        <div className="foot">{inv.id && <button className="btn" onClick={() => setPk(inv)}>Packing List</button>}<span className="r"></span><button className="btn" onClick={() => { setF(null); setInv(null); }}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}</div>
+        <div className="foot">{inv.id && <button className="btn" onClick={() => setPk(inv)}>Packing List</button>}{inv.id && <button className="btn" onClick={del}>Remove</button>}<span className="r"></span><button className="btn" onClick={() => { setF(null); setInv(null); }}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}</div>
   </>;
 }
 

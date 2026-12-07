@@ -34,10 +34,10 @@ function Device({ go, toast, tabs }: P) {
   const pick = async (f?: File) => { setPv(null); setMsg(''); if (!f) return; if (f.size > 8 * 1024 * 1024) { setMsg('The file is over 8 MB: export a shorter period from the device'); return; }
     try { const b = /\.xlsx$/i.test(f.name) ? { name: f.name, file: await b64(f) } : { name: f.name, text: await f.text() }; setFile(b); setPv(await send('POST', '/api/hrms/punches/preview', b)); } catch (x: any) { setMsg(x.message); } };
   const run = async () => { if (!file) return; setMsg(''); try { const r = await send('POST', '/api/hrms/punches/import', { ...file, overwrite: over });
-    toast(`${r.days_marked} days marked from ${r.punches} punches` + (r.days_kept ? `, ${r.days_kept} kept as marked` : '')); setFile(null); setPv(null); reload(); reloadDay(); } catch (x: any) { setMsg(x.message); } };
+    toast(`${r.days_marked} days marked from ${r.punches} punches` + (r.absent_days ? ` (${r.absent_days} absent: no punch)` : '') + (r.days_kept ? `, ${r.days_kept} kept as marked` : '')); setFile(null); setPv(null); reload(); reloadDay(); } catch (x: any) { setMsg(x.message); } };
   const exp = () => reg && csv('Device attendance ' + day, [['Code', 'Name', 'Status', 'In', 'Out', 'Worked', 'Late (min)', 'OT hours', 'Punches', 'Note'], ...reg.rows.map((r: any) => [r.code, r.name, r.status ?? '', r.in_time ?? '', r.out_time ?? '', hm(r.worked_min), r.late_min ?? '', r.ot_hours ?? '', r.punches, r.note ?? ''])]);
   return <>
-    <div className="ph"><div><h1>Device Attendance</h1><p>Load the punch file from the biometric or card machine: the device log (attlog.dat or .txt), a punch list, or a daily In/Out report in CSV or Excel. Employees are matched by the device number set on Shifts, or else by their employee code. Each day is marked present, half day or absent from the hours worked in their shift, with late coming and overtime. Days marked by hand and approved leave are kept unless you choose to replace them.</p></div>
+    <div className="ph"><div><h1>Device Attendance</h1><p>Load the punch file from the biometric or card machine: the device log (attlog.dat or .txt), a punch list, or a daily In/Out report in CSV or Excel. Employees are matched by the device number set on Shifts, or else by their employee code. Each day is marked present, half day or absent from the hours worked in their shift, with late coming and overtime. Working days with no punch at all are marked absent. Days marked by hand and approved leave are kept unless you choose to replace them.</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>Day</span><DateInput className="in" value={day} onChange={e => setDay(e.target.value)} /></label><button className="btn" onClick={exp} disabled={!reg}>Export</button></div></div>
     <Tabs t="BIO1" tabs={tabs} go={go} />
     <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">Load a Punch File</h2><div className="fg">
@@ -78,7 +78,7 @@ function Shifts({ go, toast, tabs }: P) {
           <td><input className="in" defaultValue={e.device_id ?? ''} key={e.device_id ?? ''} placeholder="As on the machine" onBlur={x => x.target.value !== (e.device_id ?? '') && setStaff(e.id, { device_id: x.target.value })} /></td>
           <td>{e.weekly_off.map((d: number) => DOW[d]).join(', ')}</td></tr>)}</tbody></table></div></div></div>
       {f && <div className="col view"><div className="cd"><h2 data-sn="2">{f.id ? `${f.code} ${f.name}` : 'New Shift'}</h2><div className="fg">
-        {fld('code', 'Code (up to 6)', { maxLength: 6 })}{fld('name', 'Name')}{fld('starts', 'Starts', { type: 'time' })}{fld('ends', 'Ends', { type: 'time' })}
+        {fld('code', 'Code (up to 6)', { maxLength: 6, autoFocus: true })}{fld('name', 'Name')}{fld('starts', 'Starts', { type: 'time' })}{fld('ends', 'Ends', { type: 'time' })}
         {fld('break_min', 'Break (minutes)', { inputMode: 'numeric' })}{fld('grace_min', 'Grace for Late (minutes)', { inputMode: 'numeric' })}{fld('full_hours', 'Hours for a Full Day', { inputMode: 'decimal' })}{fld('half_hours', 'Hours for a Half Day', { inputMode: 'decimal' })}
         {fld('ot_after_min', 'Overtime After (minutes over a full day)', { inputMode: 'numeric' })}
         <label className="fld"><span>Status</span><div className="hr-dow"><label><input type="checkbox" checked={f.is_active} onChange={e => set('is_active', e.target.checked)} />In use</label></div></label></div>
@@ -132,7 +132,7 @@ function Exits({ toast }: Ctx) {
       <tbody>{list?.length ? list.map(x => <tr key={x.id} className="click" onClick={() => openOne(x.id)}><td><b>{x.name}</b><small>{x.code}</small></td><td>{ddmmyyyy(x.last_day)}</td><td className="num">{amt(x.total)}</td><td>{x.voucher ?? ''}</td><td>{x.pay_voucher ?? ''}</td><td><span className={'pill ' + ST[x.status]}>{x.status[0].toUpperCase() + x.status.slice(1)}</span></td></tr>)
         : <tr><td colSpan={6} className="empty">{list ? 'No settlements yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Settlement</h2><div className="fg">
-        <label className="fld"><span>Employee</span><select className="in" value={f.employee_id} onChange={e => set('employee_id', e.target.value)}><option value="">Choose…</option>{(staff ?? []).filter(e => e.active).map(e => <option key={e.id} value={e.id}>{e.code} {e.name}</option>)}</select></label>
+        <label className="fld"><span>Employee</span><select className="in" autoFocus value={f.employee_id} onChange={e => set('employee_id', e.target.value)}><option value="">Choose…</option>{(staff ?? []).filter(e => e.active).map(e => <option key={e.id} value={e.id}>{e.code} {e.name}</option>)}</select></label>
         <label className="fld"><span>Resigned On</span><DateInput className="in" value={f.resign_date} onChange={e => set('resign_date', e.target.value)} /></label>
         <label className="fld"><span>Last Working Day</span><DateInput className="in" value={f.last_day} onChange={e => set('last_day', e.target.value)} /></label>
         <label className="fld"><span>Reason</span><input className="in" value={f.reason} onChange={e => set('reason', e.target.value)} /></label>
@@ -169,7 +169,7 @@ function Openings({ go, toast, tabs }: P) {
       <tbody>{list?.length ? list.map(o => <tr key={o.id} className="click" onClick={() => { setMsg(''); setF({ ...o, department: o.department ?? '', description: o.description ?? '' }); }}><td><b>{o.title}</b></td><td>{o.department ?? ''}</td><td className="num">{o.openings}</td><td className="num">{o.candidates}</td><td className="num">{o.joined}</td><td><span className={'pill ' + OST[o.status][1]}>{OST[o.status][0]}</span></td></tr>)
         : <tr><td colSpan={6} className="empty">{list ? 'No openings yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.title : 'New Opening'}</h2><div className="fg">
-        <label className="fld"><span>Job Title</span><input className="in" value={f.title} onChange={e => set('title', e.target.value)} /></label>
+        <label className="fld"><span>Job Title</span><input className="in" autoFocus value={f.title} onChange={e => set('title', e.target.value)} /></label>
         <label className="fld"><span>Department</span><input className="in" value={f.department} onChange={e => set('department', e.target.value)} /></label>
         <label className="fld"><span>Number of Openings</span><input className="in" inputMode="numeric" value={f.openings} onChange={e => set('openings', e.target.value)} /></label>
         <label className="fld"><span>Status</span><select className="in" value={f.status} onChange={e => set('status', e.target.value)}>{Object.entries(OST).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select></label>
@@ -199,7 +199,7 @@ function Candidates({ go, toast, tabs }: P) {
         : <tr><td colSpan={6} className="empty">{list ? 'No candidates yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.name : 'Add Candidate'}</h2>{!f.id ? <div className="fg">
         <label className="fld"><span>Opening</span><select className="in" value={f.opening_id} onChange={e => set('opening_id', e.target.value)}><option value="">None</option>{(opens ?? []).filter(o => o.status === 'open').map(o => <option key={o.id} value={o.id}>{o.title}</option>)}</select></label>
-        <label className="fld"><span>Name</span><input className="in" value={f.name} onChange={e => set('name', e.target.value)} /></label>
+        <label className="fld"><span>Name</span><input className="in" autoFocus={!f.id} value={f.name} onChange={e => set('name', e.target.value)} /></label>
         <label className="fld"><span>Mobile</span><input className="in" inputMode="tel" value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
         <label className="fld"><span>E-mail</span><input className="in" value={f.email} onChange={e => set('email', e.target.value)} /></label>
         <label className="fld"><span>Source</span><input className="in" list="rc-src" value={f.source} onChange={e => set('source', e.target.value)} /><datalist id="rc-src"><option value="Referral" /><option value="Job portal" /><option value="Walk-in" /><option value="Consultant" /><option value="Campus" /></datalist></label>
@@ -255,7 +255,7 @@ function Appraisals({ toast }: Ctx) {
         <td><b>{x.name}</b><small>{x.code}{x.designation ? ' · ' + x.designation : ''}</small></td><td>{x.reviewer ?? 'Owner'}</td><td className="num">{x.goals.length}</td><td className="num">{x.rating ?? ''}</td><td className="num">{x.increment_pct ? x.increment_pct + '%' : ''}{x.structure_id ? ' ✓' : ''}</td><td><span className={'pill ' + AST[x.status][1]}>{AST[x.status][0]}</span></td></tr>)
         : <tr><td colSpan={6} className="empty">{cycles?.length === 0 ? 'No review cycles yet. Start one with New Review Cycle.' : cyc ? 'No one in this cycle.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       {nc && <div className="col view"><div className="cd"><h2 data-sn="1">New Review Cycle</h2><div className="fg">
-        <label className="fld"><span>Name</span><input className="in" value={nc.name} onChange={e => setNc({ ...nc, name: e.target.value })} /></label>
+        <label className="fld"><span>Name</span><input className="in" autoFocus value={nc.name} onChange={e => setNc({ ...nc, name: e.target.value })} /></label>
         <label className="fld"><span>Period From</span><DateInput className="in" value={nc.period_from} onChange={e => setNc({ ...nc, period_from: e.target.value })} /></label>
         <label className="fld"><span>Period To</span><DateInput className="in" value={nc.period_to} onChange={e => setNc({ ...nc, period_to: e.target.value })} /></label></div>
         <p className="note">A review is made for everyone in service during the period.</p><Err msg={msg} />

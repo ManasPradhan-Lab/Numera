@@ -15,7 +15,8 @@ const today = () => todayIst();
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 import { VENDOR_OPEN } from './vendors.ts';
 import { RFQ_OPEN } from './sourcing.ts';
-export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid', ...VENDOR_OPEN, ...RFQ_OPEN];
+import { DEALER_OPEN } from './dealers.ts';
+export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid', ...VENDOR_OPEN, ...RFQ_OPEN, ...DEALER_OPEN];
 
 export function registerPortal(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, method: string, url: string, payload?: any) => {

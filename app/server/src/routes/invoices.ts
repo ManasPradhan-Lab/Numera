@@ -1,4 +1,5 @@
 // SI01 Sales invoice and PI01 Purchase bill with items: GST split by place of supply, round off, posting to the books, stock movement.
+import { sysLedger as gstSysLedger } from './gst.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { moveStock } from '../lib/stockmove.ts';
@@ -30,9 +31,7 @@ async function supplier(db: pg.Pool | pg.PoolClient, c: string, branchId: string
   const co = (await db.query('select name, legal_name, state_code, address, phone, email from company where id = $1', [c])).rows[0];
   return { gstin: r?.gstin ?? null, state: r?.state_code ?? co.state_code, regType: r?.reg_type ?? 'unregistered', name: r?.legal_name || co.legal_name || co.name, trade: co.name, address: co.address, phone: co.phone, email: co.email };
 }
-const sysLedger = async (db: pg.Pool | pg.PoolClient, c: string, code: string, name: string, group = 'dt') =>
-  (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-  ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+const sysLedger = (db: pg.Pool | pg.PoolClient, c: string, code: string, name: string, group = 'dt') => gstSysLedger(db, c, code, name, group);
 
 /** Work out every line, the tax split and the accounting lines. Nothing is written here. */
 export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kind: Kind, b: any) {

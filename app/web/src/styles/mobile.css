@@ -60,3 +60,49 @@ html.m-on body { display: block; overflow: auto; }
 .m-tabs button.on { color: var(--brand-t); font-weight: 600; box-shadow: inset 0 3px 0 var(--brand); }
 .m-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--h-bar) + 16px + env(safe-area-inset-bottom)); z-index: 9; max-width: 90vw;
   background: var(--bar); color: var(--on-dark); padding: 10px 16px; border-radius: var(--r-md); box-shadow: var(--shadow-pop); font-size: var(--fs-sm); }
+
+/* EDN-03: feels like an app. Taps without the grey flash, no text selection on bars, our own pull to refresh instead of the browser's. */
+html.m-on { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
+html.m-on body { overscroll-behavior-y: contain; }
+.m-top, .m-tabs, .m-seg, .m-btn, .m-chip { -webkit-user-select: none; user-select: none; }
+.m-btn, .m-tabs button, .m-tap { touch-action: manipulation; }
+.m-btn:active { transform: scale(.98); }
+.m-top .m-chip { flex: none; border: 0; font: inherit; font-size: var(--fs-xs); text-transform: none; }
+.m-chip.m-off { background: var(--bar-field); color: var(--bar-dim); }
+.m-chip.m-wait { background: var(--warn-s); color: var(--warn); cursor: pointer; }
+
+/* Tab bar with icons, and a dot when something waits. */
+.m-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-xs); }
+.m-tabs button:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.m-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m-dot { position: absolute; top: 8px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--bad); }
+
+/* Screens slide in from the side of the tab they come from; a screen opened inside a tab comes in from the right. */
+@keyframes m-from-r { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes m-from-l { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+.m-main { animation: m-fade .18s ease-out; }
+.m-main.m-in-r { animation: m-from-r .22s cubic-bezier(.2,.8,.2,1); }
+.m-main.m-in-l { animation: m-from-l .22s cubic-bezier(.2,.8,.2,1); }
+.m-push { animation: m-from-r .24s cubic-bezier(.2,.8,.2,1); }
+
+/* Pull to refresh. */
+.m-pull { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; transition: height .2s ease-out; }
+.m-spin { width: 22px; height: 22px; margin-bottom: 8px; border-radius: var(--r-pill); border: 2.5px solid var(--line-strong); border-top-color: var(--brand); }
+.m-spin.ready { border-color: var(--brand); border-top-color: transparent; }
+.m-stale { background: var(--warn-s); color: var(--warn); font-size: var(--fs-xs); text-align: center; padding: 4px 12px; }
+
+/* Splash while the app opens. */
+.m-splash { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: var(--bar); color: var(--on-dark); transition: opacity .26s ease-out; }
+.m-splash.out { opacity: 0; pointer-events: none; }
+.m-splash-logo { width: 72px; height: 72px; border-radius: var(--r-md); animation: m-pop .5s cubic-bezier(.2,.8,.2,1); }
+.m-splash-name { font-size: var(--fs-h1); font-weight: 700; letter-spacing: .02em; }
+.m-splash-co { font-size: var(--fs-sm); color: var(--bar-dim); }
+@keyframes m-pop { from { transform: scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+.m-toast { animation: m-fade .18s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-main, .m-main.m-in-r, .m-main.m-in-l, .m-push, .m-splash-logo, .m-toast { animation: none; }
+  .m-pull, .m-splash { transition: none; }
+}

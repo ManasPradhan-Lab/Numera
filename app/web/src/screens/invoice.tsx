@@ -7,6 +7,7 @@ import { inr, plain, csv, ExportMenu } from '../lib/report';
 import { openVoucher } from './voucher';
 import { MOVE_KIND } from '../lib/stockkinds';
 import { LANGS, printLabel, regional } from '../lib/printlang';
+import { DEFAULT_LAYOUT, type Layout } from '../../../shared/printlayout';
 import QRCode from 'qrcode';
 import type { Ctx } from '../shell/Shell';
 import { PullPanel, PriceNote, BatchFields, SerialFields, ScanBox, addScanned, usePricing, type PL } from './orders';
@@ -170,65 +171,119 @@ function UpiQr({ upi }: { upi: any }) {
   useEffect(() => { QRCode.toString(upi.link, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(setSvg).catch(() => setSvg('')); }, [upi.link]);
   return <div className="upi"><div className="upi-qr" dangerouslySetInnerHTML={{ __html: svg }} /><div><b>Scan to pay ₹{f2(upi.amount)}</b><div>UPI {upi.id}</div><small>{upi.name}</small></div></div>;
 }
-/** SAL-10: send the invoice details on WhatsApp or email from this device (the customer's number and email come from their ledger). */
-function ShareButtons({ v }: { v: any }) {
+/** SAL-10: WhatsApp opens a chat with the invoice details (wa.me link: nothing paid; the share is logged). Email opens the
+ * sending panel when the mail server is set up (ML01), else the device's email app. */
+function ShareButtons({ v, toast }: { v: any; toast: (m: string) => void }) {
   const t = v.doc.totals; const from = v.doc.supplier;
   const msg = `Dear ${v.doc.party.name},\nInvoice ${v.number} dated ${ddmmyyyy(v.date)} for ₹${f2(t.total)} from ${from.trade || from.name}.` + (v.due_amount > 0 ? `\nAmount due: ₹${f2(v.due_amount)}${v.doc.due_date ? ' by ' + ddmmyyyy(v.doc.due_date) : ''}.` : '') + (v.upi ? `\nPay by UPI to ${v.upi.id}.` : '') + '\nThank you.';
   const phone = String(v.contact?.phone || '').replace(/\D/g, ''); const wa = phone ? (phone.length === 10 ? '91' + phone : phone) : '';
-  return <><a className="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" title={wa ? 'Opens WhatsApp with the message to ' + phone : 'No phone on the customer ledger; choose the chat in WhatsApp'}>WhatsApp</a>
-    <a className="btn" href={`mailto:${v.contact?.email || ''}?subject=${encodeURIComponent(`Invoice ${v.number} from ${from.trade || from.name}`)}&body=${encodeURIComponent(msg)}`} title={v.contact?.email ? 'Opens your email app' : 'No email on the customer ledger'}>Email</a></>;
+  const logWa = () => { send('POST', '/api/mail/share', { kind: 'invoice', voucher_id: v.id, to: wa }).catch(e => toast(e.message)); };
+  const open = () => window.dispatchEvent(new CustomEvent('nm-mail-open'));
+  return <><a className="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" onClick={logWa} title={wa ? 'Opens WhatsApp with the message to ' + phone : 'No phone on the customer ledger; choose the chat in WhatsApp'}>WhatsApp</a>
+    <button className="btn" onClick={open} title="Email the invoice with its PDF (Alt+M)">Email</button>
+    <a className="btn" href={`mailto:${v.contact?.email || ''}?subject=${encodeURIComponent(`Invoice ${v.number} from ${from.trade || from.name}`)}&body=${encodeURIComponent(msg)}`} title={v.contact?.email ? 'Opens your own email app' : 'No email on the customer ledger'}>Email App</a></>;
+}
+
+/** SAL-10: send the invoice by email from Numera with the PDF attached; shows what was sent before. */
+function MailPanel({ v, toast }: { v: any; toast: (m: string) => void }) {
+  const [on, setOn] = useState(false); const { data: p, reload } = useLoad<any>(on ? `/api/mail/invoice/${v.id}` : null);
+  const [f, setF] = useState<any>(null); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
+  useEffect(() => { const o = () => setOn(true); const k = (e: KeyboardEvent) => { if (e.altKey && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); setOn(true); } };
+    addEventListener('nm-mail-open', o); addEventListener('keydown', k); return () => { removeEventListener('nm-mail-open', o); removeEventListener('keydown', k); }; }, []);
+  useEffect(() => { if (p && !f) setF({ to: p.to, cc: '', subject: p.subject, body: p.body }); }, [p]);
+  if (!on) return null;
+  const close = () => { setOn(false); setF(null); setMsg(''); };
+  const go = async () => { setBusy(true); setMsg(''); try { await send('POST', `/api/mail/invoice/${v.id}`, f); toast(`Invoice ${v.number} emailed to ${f.to}`); reload(); close(); } catch (e: any) { setMsg(e.message); reload(); } finally { setBusy(false); } };
+  return <div className="cd no-print mail-panel"><h2>Email Invoice {v.number}</h2>
+    {p && !p.configured ? <><p className="note cd-pad">The mail server is not set up yet. The owner sets it once in Settings › Setup › Email Settings (ML01); until then use Email App.</p><div className="foot esc"><span className="r"></span><button className="btn" onClick={close}>Close</button></div></>
+    : !f ? <p className="note cd-pad">Loading…</p> : <>
+      <div className="fg"><label className="fld"><span>To</span><input className="in" value={f.to} onChange={e => setF({ ...f, to: e.target.value })} placeholder="customer@example.com" autoFocus /></label>
+        <label className="fld"><span>Copy to</span><input className="in" value={f.cc} onChange={e => setF({ ...f, cc: e.target.value })} /></label></div>
+      <div className="fg one"><label className="fld"><span>Subject</span><input className="in" value={f.subject} maxLength={250} onChange={e => setF({ ...f, subject: e.target.value })} /></label>
+        <label className="fld"><span>Message{p.attach_pdf ? ' (the invoice PDF is attached)' : ''}</span><textarea className="in" rows={7} value={f.body} onChange={e => setF({ ...f, body: e.target.value })} /></label></div>
+      {msg && <ul className="errs"><li>{msg}</li></ul>}
+      {p.log.length > 0 && <table className="rp"><thead><tr><th>Sent</th><th>By</th><th>To</th><th>Status</th></tr></thead><tbody>{p.log.map((x: any) => <tr key={x.id}><td>{x.at}</td><td>{x.channel === 'whatsapp' ? 'WhatsApp' : x.auto ? 'Automatic' : 'Email'}<small>{x.by}</small></td><td>{x.to_addr}</td><td><span className={'pill ' + (x.status === 'failed' ? 'bad' : 'ok')}>{x.status === 'failed' ? 'Failed' : x.status === 'shared' ? 'Shared' : 'Sent'}</span>{x.error && <small>{x.error}</small>}</td></tr>)}</tbody></table>}
+      <div className="foot esc"><span className="r"></span><button className="btn" onClick={close}>Close</button><button className="btn p" disabled={busy || !f.to} onClick={go}>{busy ? 'Sending…' : 'Send Email'}</button></div></>}
+  </div>;
 }
 
 const COPIES = ['Original for Recipient', 'Duplicate for Transporter', 'Triplicate for Supplier'], ALL3 = 'All three copies';
 /** Address lines from a company address {line1, line2, city, pin} or a ledger contact {address, city, pin}. */
 const addrOf = (x: any) => [x?.line1 || x?.address, x?.line2, [x?.city, x?.pin].filter(Boolean).join(' - ')].filter(Boolean) as string[];
 
-export function InvoicePrint({ go, toast }: Ctx) {
-  const id = sessionStorage.getItem(PRINT_KEY);
-  const { data: v, err } = useLoad<any>(id ? '/api/invoices/' + id : null);
-  const [copy, setCopy] = useState(COPIES[0]);
-  const [pickLang, setLang] = useState<string | null>(null);
-  if (!id) return <div className="cd empty">Open an invoice from the Sales Invoice or Purchase Bill screen.</div>;
-  if (err) return <div className="cd empty">{err}</div>;
-  if (!v) return <div className="cd empty">Loading…</div>;
+/** SAL-11: the template an invoice prints with (layout + where its pictures are). Purchase bills keep the standard look. */
+export type PrintTpl = { id: string | null; layout: Layout; has_logo?: boolean; has_signature?: boolean; v?: number };
+const STD: PrintTpl = { id: null, layout: DEFAULT_LAYOUT };
+const imgUrl = (t: PrintTpl, which: 'logo' | 'signature') => t.id && (which === 'logo' ? t.has_logo : t.has_signature) ? `/api/print-templates/${t.id}/${which}${t.v ? '?v=' + t.v : ''}` : '';
+
+/** One printed sheet of an invoice, in the chosen template. Used by IP01 and by the PT01 designer preview. */
+export function InvoiceSheet({ v, tpl = STD, lang = 'en', label = null }: { v: any; tpl?: PrintTpl; lang?: string; label?: string | null }) {
   const d = v.doc, t = d.totals, S = v.kind === 'sales' || v.kind === 'creditnote'; const intra = d.intra;
-  const head = d.kind === 'credit_note' ? 'Credit Note' : d.kind === 'debit_note' ? 'Debit Note' : d.kind === 'bill_of_supply' ? 'Bill of Supply' : d.kind === 'export_invoice' ? (d.lut ? 'Export Invoice (supply under LUT without payment of IGST)' : 'Export Invoice (with payment of IGST)') : S ? 'Tax Invoice' : 'Purchase Bill';
-  const [from, to] = S ? [d.supplier, d.party] : [d.party, d.supplier];
-  // PLT-10: labels in the customer's language (contact language on the ledger), chosen again on the toolbar.
-  const lang = pickLang ?? (S && LANGS[v.party_contact?.language] ? v.party_contact.language : 'en'), L = printLabel(lang);
+  const T = S ? tpl.layout : DEFAULT_LAYOUT, show = T.show; const logo = S && show.logo ? imgUrl(tpl, 'logo') : '', sign = S && show.signature ? imgUrl(tpl, 'signature') : '';
+  const head = docTitle(v); const L = printLabel(lang);
   // BUG-18: in the item table the regional word goes under the English one, so long Tamil or Telugu labels do not push the tax columns off the page.
   const H = (k: Parameters<typeof L>[0]) => { const x = L(k), at = x.indexOf(' / '); return at < 0 ? x : <>{x.slice(0, at)}<br /><span className="inv-rg">{x.slice(at + 3)}</span></>; };
   const headL = lang === 'en' ? head : head === 'Tax Invoice' ? L('tax_invoice') : head === 'Bill of Supply' ? L('bill_of_supply') : head;
+  const [from, to] = S ? [d.supplier, d.party] : [d.party, d.supplier];
   // BUG-02: names and addresses of both sides (Rule 46); old invoices take the party address from the ledger.
   const pAddr = addrOf(d.party?.address || d.party?.city ? d.party : v.party_contact), sAddr = addrOf(d.supplier?.address || {});
   const [fromAddr, toAddr] = S ? [sAddr, pAddr] : [pAddr, sAddr];
   const sn = v.state_names || {}; const [fromSt, toSt] = S ? [sn.supplier, sn.party] : [sn.party, sn.supplier];
+  const disc = show.disc_col || v.lines.some((l: any) => l.discount_pct); const terms = d.terms || (S ? T.terms : '');
+  const blank = <td></td>;
+  return <div className={`inv pt-${T.accent} pt-f-${T.font} pt-s-${T.size} pt-p-${T.paper}`} key={label || 'one'}>
+    {logo && T.logo_pos === 'centre' && <div className="inv-logo c"><img src={logo} alt="" /></div>}
+    <div className="inv-h"><div className="inv-from">{logo && T.logo_pos === 'left' && <img className="inv-logo" src={logo} alt="" />}<div><b className="inv-co">{from.trade || from.name}</b>{S && show.tagline && T.tagline && <div className="inv-tag">{T.tagline}</div>}{from.trade && from.name && from.trade !== from.name && <div>{from.name}</div>}{fromAddr.map((x, i) => <div key={i}>{x}</div>)}{(!S || show.contact) && (from.phone || from.email) && <div>{[from.phone, from.email].filter(Boolean).join(' · ')}</div>}{from.gstin && <div>GSTIN {from.gstin}</div>}{from.state && <div>State {fromSt ? fromSt + ', ' : ''}code {from.state}</div>}</div></div>
+      <div className="inv-t">{logo && T.logo_pos === 'right' && <img className="inv-logo" src={logo} alt="" />}{label && <div className="inv-copy">{label}</div>}<b className="inv-title">{headL}</b>{d.kind === 'bill_of_supply' && <div className="inv-decl">Composition taxable person, not eligible to collect tax on supplies</div>}<div>{L('no')} <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>{L('date')} {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
+    {v.einvoice && <Irn e={v.einvoice} />}
+    <div className="inv-p"><div><span>{S ? L('bill_to') : L('received_by')}</span><b>{to.trade || to.name}</b>{toAddr.map((x, i) => <div key={i}>{x}</div>)}{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>Unregistered</div>}{to.state && <div>State {toSt ? toSt + ', ' : ''}code {to.state}</div>}</div>
+      <div><span>{L('place')}</span><b>{d.pos} {v.pos_name}</b>{d.kind !== 'bill_of_supply' && <div>{L('reverse')}: <b>{d.rcm?.total ? L('yes') : L('no_')}</b></div>}{d.due_date && <div>{L('due')} {ddmmyyyy(d.due_date)}</div>}{show.custom && (v.custom || []).map((x: any) => <div key={x.label}>{x.label}: {x.value === true ? 'Yes' : x.value === false ? 'No' : String(x.value)}</div>)}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
+    <table className="rp inv-l"><thead><tr><th>#</th><th>{H('item')}</th><th>HSN/SAC</th><th className="num">{H('qty')}</th><th className="num">{H('rate')}</th>{disc && <th className="num">Disc %</th>}<th className="num">{H('taxable')}</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
+      <tbody>{v.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{show.description && l.description && <small>{l.description}</small>}{show.batches && l.batches && <small>Batch {l.batches}</small>}</td><td className="code">{l.hsn}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td>{disc && <td className="num">{l.discount_pct || ''}</td>}
+        <td className="num">{f2(l.taxable)}</td><td className="num">{d.kind === 'bill_of_supply' ? '—' : l.gst_rate}</td>{intra ? <><td className="num">{f2(l.cgst)}</td><td className="num">{f2(l.sgst)}</td></> : <td className="num">{f2(l.igst)}</td>}</tr>)}
+        {(d.charges || []).map((x: any, i: number) => <tr key={'c' + i}><td></td><td>{x.name}</td><td className="code">{x.hsn}</td><td></td><td></td>{disc && blank}<td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody>
+      <tfoot><tr className="tot"><td></td><td colSpan={disc ? 5 : 4}>Total</td><td className="num">{f2(t.taxable)}</td><td></td>{intra ? <><td className="num">{f2(t.cgst)}</td><td className="num">{f2(t.sgst)}</td></> : <td className="num">{f2(t.igst)}</td>}</tr></tfoot></table>
+    <div className="inv-f">
+      <div>{show.hsn_summary && <table className="rp inv-hsn"><thead><tr><th>HSN/SAC</th><th className="num">Taxable</th><th className="num">Rate</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
+        <tbody>{v.hsnSummary.map((x: any, i: number) => <tr key={i}><td className="code">{x.hsn}</td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}%</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody></table>}
+        {show.words && <p><b>{L('words')}:</b> {d.words}</p>}{show.bank && v.bank && <p><b>Bank:</b> {v.bank.name} · A/c {v.bank.acno}{v.bank.ifsc ? ' · IFSC ' + v.bank.ifsc : ''}</p>}{show.upi && v.upi && <UpiQr upi={v.upi} />}{d.reason && <p><b>Reason:</b> {d.reason}</p>}{show.terms && terms && <p className="inv-terms">{terms}</p>}</div>
+      <dl className="kv inv-tot"><dt>{L('taxable')}</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}{t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}
+        {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : L('total')} ₹</b></dt><dd><b>{f2(t.total)}</b></dd>{d.fx && <><dt><b>Invoice value {d.fx.currency}</b></dt><dd><b>{f2(d.fx.total)}</b></dd><dt>Rate used</dt><dd>₹{d.fx.rate} per {d.fx.currency}</dd>{d.fx.igst_refund ? <><dt>Payable by buyer</dt><dd>{d.fx.currency} {f2(d.fx.total)} (IGST {f2(d.fx.igst_refund)} paid by us, refund claimed)</dd></> : null}</>}{d.tcs?.tax ? <><dt>TCS u/s {d.tcs.sec.replace(' Table', '')} @ {d.tcs.rate}%</dt><dd>{f2(d.tcs.tax)}</dd><dt><b>Total receivable ₹</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}</dl></div>
+    {S && <div className="inv-s"><div>{show.certified && <>Certified that the particulars given above are true and correct.{regional(lang, 'certified') && <div>{regional(lang, 'certified')}</div>}</>}</div>
+      <div>For {from.trade || from.name}{sign ? <div className="inv-sign"><img src={sign} alt="" /></div> : <><br /><br /><br /></>}{T.signatory && <div><b>{T.signatory}</b>{T.designation ? ', ' + T.designation : ''}</div>}{L('signatory')}</div></div>}
+    {S && show.footer && T.footer && <div className="inv-foot">{T.footer}</div>}
+  </div>;
+}
+
+const docTitle = (v: any) => { const d = v.doc, S = v.kind === 'sales' || v.kind === 'creditnote';
+  return d.kind === 'credit_note' ? 'Credit Note' : d.kind === 'debit_note' ? 'Debit Note' : d.kind === 'bill_of_supply' ? 'Bill of Supply' : d.kind === 'export_invoice' ? (d.lut ? 'Export Invoice (supply under LUT without payment of IGST)' : 'Export Invoice (with payment of IGST)') : S ? 'Tax Invoice' : 'Purchase Bill'; };
+
+export function InvoicePrint({ go, toast }: Ctx) {
+  const id = sessionStorage.getItem(PRINT_KEY);
+  const { data: v, err } = useLoad<any>(id ? '/api/invoices/' + id : null);
+  const { data: forTpl } = useLoad<any>(id ? '/api/print-templates/for/' + id : null);
+  const { data: tpls } = useLoad<any>('/api/print-templates');
+  const [copy, setCopy] = useState<string | null>(null);
+  const [pickLang, setLang] = useState<string | null>(null);
+  const [pickTpl, setTpl] = useState('');
+  if (!id) return <div className="cd empty">Open an invoice from the Sales Invoice or Purchase Bill screen.</div>;
+  if (err) return <div className="cd empty">{err}</div>;
+  if (!v) return <div className="cd empty">Loading…</div>;
+  const d = v.doc, S = v.kind === 'sales' || v.kind === 'creditnote';
+  const tpl: PrintTpl = (pickTpl && tpls?.templates.find((x: any) => x.id === pickTpl)) || forTpl || STD;
+  // PLT-10: labels in the customer's language (contact language on the ledger), chosen again on the toolbar.
+  const lang = pickLang ?? (S && LANGS[v.party_contact?.language] ? v.party_contact.language : 'en');
   const marked = S && !d.against; // BUG-03, Rule 48: Original / Duplicate / Triplicate on invoices
-  const sheet = (label: string | null) =>
-    <div className="inv" key={label || 'one'}>
-      <div className="inv-h"><div><b className="inv-co">{from.trade || from.name}</b>{from.trade && from.name && from.trade !== from.name && <div>{from.name}</div>}{fromAddr.map((x, i) => <div key={i}>{x}</div>)}{(from.phone || from.email) && <div>{[from.phone, from.email].filter(Boolean).join(' · ')}</div>}{from.gstin && <div>GSTIN {from.gstin}</div>}{from.state && <div>State {fromSt ? fromSt + ', ' : ''}code {from.state}</div>}</div>
-        <div className="inv-t">{label && <div className="inv-copy">{label}</div>}<b>{headL}</b>{d.kind === 'bill_of_supply' && <div className="inv-decl">Composition taxable person, not eligible to collect tax on supplies</div>}<div>{L('no')} <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>{L('date')} {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
-      {v.einvoice && <Irn e={v.einvoice} />}
-      <div className="inv-p"><div><span>{S ? L('bill_to') : L('received_by')}</span><b>{to.trade || to.name}</b>{toAddr.map((x, i) => <div key={i}>{x}</div>)}{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>Unregistered</div>}{to.state && <div>State {toSt ? toSt + ', ' : ''}code {to.state}</div>}</div>
-        <div><span>{L('place')}</span><b>{d.pos} {v.pos_name}</b>{d.kind !== 'bill_of_supply' && <div>{L('reverse')}: <b>{d.rcm?.total ? L('yes') : L('no_')}</b></div>}{d.due_date && <div>{L('due')} {ddmmyyyy(d.due_date)}</div>}{(v.custom || []).map((x: any) => <div key={x.label}>{x.label}: {x.value === true ? 'Yes' : x.value === false ? 'No' : String(x.value)}</div>)}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
-      <table className="rp inv-l"><thead><tr><th>#</th><th>{H('item')}</th><th>HSN/SAC</th><th className="num">{H('qty')}</th><th className="num">{H('rate')}</th><th className="num">Disc %</th><th className="num">{H('taxable')}</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
-        <tbody>{v.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{l.description && <small>{l.description}</small>}{l.batches && <small>Batch {l.batches}</small>}</td><td className="code">{l.hsn}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td><td className="num">{l.discount_pct || ''}</td>
-          <td className="num">{f2(l.taxable)}</td><td className="num">{d.kind === 'bill_of_supply' ? '—' : l.gst_rate}</td>{intra ? <><td className="num">{f2(l.cgst)}</td><td className="num">{f2(l.sgst)}</td></> : <td className="num">{f2(l.igst)}</td>}</tr>)}
-          {(d.charges || []).map((x: any, i: number) => <tr key={'c' + i}><td></td><td>{x.name}</td><td className="code">{x.hsn}</td><td></td><td></td><td></td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody>
-        <tfoot><tr className="tot"><td></td><td colSpan={5}>Total</td><td className="num">{f2(t.taxable)}</td><td></td>{intra ? <><td className="num">{f2(t.cgst)}</td><td className="num">{f2(t.sgst)}</td></> : <td className="num">{f2(t.igst)}</td>}</tr></tfoot></table>
-      <div className="inv-f">
-        <div><table className="rp inv-hsn"><thead><tr><th>HSN/SAC</th><th className="num">Taxable</th><th className="num">Rate</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
-          <tbody>{v.hsnSummary.map((x: any, i: number) => <tr key={i}><td className="code">{x.hsn}</td><td className="num">{f2(x.taxable)}</td><td className="num">{x.gst_rate}%</td>{intra ? <><td className="num">{f2(x.cgst)}</td><td className="num">{f2(x.sgst)}</td></> : <td className="num">{f2(x.igst)}</td>}</tr>)}</tbody></table>
-          <p><b>{L('words')}:</b> {d.words}</p>{v.bank && <p><b>Bank:</b> {v.bank.name} · A/c {v.bank.acno}{v.bank.ifsc ? ' · IFSC ' + v.bank.ifsc : ''}</p>}{v.upi && <UpiQr upi={v.upi} />}{d.reason && <p><b>Reason:</b> {d.reason}</p>}{d.terms && <p>{d.terms}</p>}</div>
-        <dl className="kv inv-tot"><dt>{L('taxable')}</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}{t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}
-          {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : L('total')} ₹</b></dt><dd><b>{f2(t.total)}</b></dd>{d.fx && <><dt><b>Invoice value {d.fx.currency}</b></dt><dd><b>{f2(d.fx.total)}</b></dd><dt>Rate used</dt><dd>₹{d.fx.rate} per {d.fx.currency}</dd>{d.fx.igst_refund ? <><dt>Payable by buyer</dt><dd>{d.fx.currency} {f2(d.fx.total)} (IGST {f2(d.fx.igst_refund)} paid by us, refund claimed)</dd></> : null}</>}{d.tcs?.tax ? <><dt>TCS u/s {d.tcs.sec.replace(' Table', '')} @ {d.tcs.rate}%</dt><dd>{f2(d.tcs.tax)}</dd><dt><b>Total receivable ₹</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}</dl></div>
-      {S && <div className="inv-s"><div>Certified that the particulars given above are true and correct.{regional(lang, 'certified') && <div>{regional(lang, 'certified')}</div>}</div><div>For {from.trade || from.name}<br /><br /><br />{L('signatory')}</div></div>}
-    </div>;
+  const cp = copy ?? (S && tpl.layout.copies === 'three' ? ALL3 : COPIES[0]);
+  const sheet = (label: string | null) => <InvoiceSheet key={label || 'one'} v={v} tpl={tpl} lang={lang} label={label} />;
   return <>
     <div className="path no-print">{S ? 'Sales' : 'Purchase'} › <b>{v.number}</b></div>
-    <div className="ph no-print"><div><h1>{head} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
-      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button>{['sales', 'creditnote', 'debitnote'].includes(v.kind) && <PdfButtons v={v} toast={toast} />}{S && <select className="in" aria-label="Print language" title="Print language" value={lang} onChange={e => setLang(e.target.value)}>{Object.entries(LANGS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}{marked && <select className="in" aria-label="Copy" value={copy} onChange={e => setCopy(e.target.value)}>{[...COPIES, ALL3].map(x => <option key={x}>{x}</option>)}</select>}<button className="btn p" onClick={() => window.print()}>Print</button></div></div>
-    {marked ? (copy === ALL3 ? COPIES.map(sheet) : sheet(copy)) : sheet(null)}
+    <div className="ph no-print"><div><h1>{docTitle(v)} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
+      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} toast={toast} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button>{['sales', 'creditnote', 'debitnote'].includes(v.kind) && <PdfButtons v={v} toast={toast} template={tpl.id} />}
+        {S && tpls?.templates.length > 0 && <select className="in" aria-label="Print template" title="Print template (PT01)" value={tpl.id || ''} onChange={e => setTpl(e.target.value)}>{!tpl.id && <option value="">Standard</option>}{tpls.templates.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+        {S && <select className="in" aria-label="Print language" title="Print language" value={lang} onChange={e => setLang(e.target.value)}>{Object.entries(LANGS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}{marked && <select className="in" aria-label="Copy" value={cp} onChange={e => setCopy(e.target.value)}>{[...COPIES, ALL3].map(x => <option key={x}>{x}</option>)}</select>}<button className="btn p" onClick={() => window.print()}>Print</button></div></div>
+    {S && v.kind === 'sales' && v.status === 'posted' && <MailPanel v={v} toast={toast} />}
+    <div className={`pt-paper pt-p-${S ? tpl.layout.paper : 'a4'}`}>{marked ? (cp === ALL3 ? COPIES.map(sheet) : sheet(cp)) : sheet(null)}</div>
   </>;
 }
 

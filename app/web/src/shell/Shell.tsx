@@ -21,7 +21,7 @@ export const LOGO = <span style={{ display: 'contents' }} dangerouslySetInnerHTM
 
 const SHORTCUTS: [string, string][] = [['Ctrl K', 'Search menus or type a screen code'], ['Enter', 'Next field (Shift+Enter goes back)'], ['Tab', 'Next field or button'],
   ['Ctrl S / Ctrl Enter', 'Save: presses the blue button'], ['Esc', 'Close the open form or menu'], ['↑ ↓', 'Move in lists and grids; Enter opens a row'],
-  ['Alt ← →', 'Switch tabs on a screen'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
+  ['Alt ← →', 'Switch tabs on a screen'], ['Alt M', 'Email the open invoice'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
 export type Me = { name: string; email: string; role: string | null } | null;
 export function Shell({ route, screens, me, onSignOut }: { route: { screen: string; tab?: string }; screens: Record<string, (c: Ctx) => ReactNode>; me?: Me; onSignOut?: () => void }) {
   const current = useMemo(() => Object.values(CODES).find(c => c.screen === route.screen && (!route.tab || c.tab === route.tab)) || CODES.HOME, [route]);
@@ -49,7 +49,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const go = (code: string) => {
     setDd(null); setQ('');
     const it = CODES[code]; if (!it) { toast(`No screen called ${code}`); return; }
-    if (!it.screen || !screens[it.screen]) { toast(`${code} · ${it.title}: not built yet. See Build Progress (BP01) for when.`); return; }
+    if (!it.screen || !screens[it.screen]) { toast(`${code} · ${it.title}: coming soon.`); return; }
     location.hash = hashFor(it);
   };
 
@@ -65,7 +65,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       for (const m of MODULES.slice(1)) { const fs = moduleFeatures(m.name, p.features); out[m.name] = { p1: avg(fs.filter((f: any) => f.phase === 1)), all: avg(fs), n: fs.length }; }
       setPct(out);
     }).catch(() => {});
-    loadPct(); const pt = snapshot() ? 0 : window.setInterval(loadPct, 30000);
+    if (snapshot()) loadPct(); const pt = 0;
     stamp(); const offLive = onLive(() => { stamp(); loadPct(); }); const off = () => { offLive(); clearInterval(pt); };
     const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); qRef.current?.focus(); } else if (e.key === 'Escape') { setDd(null); setMenuOpen(false); setHelp(false); }
       // UX-09: F1 (or ? outside a field) shows the keyboard shortcuts
@@ -166,8 +166,8 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       {mod === 'Home' ? <>
         <h3>Home</h3>
         <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />{tr('Dashboard')}</button>
-        {sideItem(CODES.BP01)}
-        <h6>Favourites</h6>{['BP01', 'LD01', 'GR01', 'CC01', 'CO01'].map(c => sideItem(CODES[c]))}
+        {snapshot() && sideItem(CODES.BP01)}
+        <h6>Favourites</h6>{['LD01', 'GR01', 'CC01', 'CO01'].map(c => sideItem(CODES[c]))}
         {recent.length > 0 && <><h6>Recently Opened</h6>{recent.map(c => sideItem(CODES[c]))}</>}
         <div className="sep" /><h6>Modules</h6>
         {MODULES.slice(1).map(m => {

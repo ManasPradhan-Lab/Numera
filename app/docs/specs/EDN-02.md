@@ -48,3 +48,15 @@ tests/selfservice.test.ts (4):
 - Leave applied by the employee and approved by their manager, with the home summary counts.
 - Claim heads by name only, ledgers closed to staff, and a claim sent shows as waiting for the manager.
 - The guard checks a visitor in and out and cannot read invoices.
+
+## Part 2: feels like an app (7 Dec 2026)
+- Splash with the Numera mark and company name each time the app is opened, until the first figures are in (at most 1.5 s).
+- Screens slide in from the side of the tab they come from; screens opened inside a tab (payslip, leave form, lead) slide in from the right. Off when the phone asks for less motion.
+- Pull down at the top to refresh; swipe left or right to change tab; tap the open tab to refresh. Tab bar has icons and a dot when something waits. Light vibration on Android.
+- Keyboard: Alt+Left/Right change tab, Left/Right/Home/End on the tab bar, Alt+R refreshes.
+- No signal: receipts, payments, sale invoices, leave, leads, gate check-in/out and expense claims (with photos) are kept on the phone (IndexedDB) and sent by themselves when the signal is back (online, app to the front, background sync, every minute). The top bar shows "offline" and "n waiting"; Waiting to Send lists them with Send Now and Remove. Every request carries `x-numera-key`; the server keeps the first answer (table client_request), so an entry sent twice is saved once. A refused entry keeps the server's reason. Sign-out warns if entries are waiting.
+- Figures last seen are shown at once, then refreshed; without signal they stay, marked "figures from <time>". The app opens without signal as the last person signed in on that phone.
+- Push notifications: standard Web Push with this server's own VAPID key pair (table push_vapid, made on first use; no paid service). Me > This Phone turns them on, sends a test, or off. Sent to: the manager on a leave request; the person when leave is decided; the manager (or owner and accountant) on a claim sent; the person when a claim is approved, rejected or paid; the approvers when an entry needs approval; the maker when it is decided; each person with a login when payroll is posted. Only known push services are accepted (Google, Mozilla, Apple, Microsoft). On iPhone, notifications need the app added to the Home Screen (iOS 16.4+).
+- Install: "Install Numera as an App" on Android/desktop Chrome; Share > Add to Home Screen steps on iPhone. Manifest has shortcuts (Approve, Add Entry, Leave and Payslips).
+
+Files: web/src/lib/phone.ts, server/src/routes/phone.ts, db/migrations/250_phone_app.sql, tests/phone.test.ts (4).

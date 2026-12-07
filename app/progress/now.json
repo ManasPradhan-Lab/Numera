@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T04:40:00Z",
+ "updatedAt": "2026-12-07T05:55:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -33,12 +33,40 @@
    "state": "done"
   },
   {
-   "text": "Service, logistics, warehouse, secretarial, documents, shop floor, capex; dealers after the Fundflo notes",
-   "state": "doing"
+   "text": "Service and warranty: AMC, warranty, tickets, complaints and CAPA (SVC-01 to 04)",
+   "state": "done"
+  },
+  {
+   "text": "Logistics: transporters, dispatch planning, proof of delivery, freight bills (LOG-01 to 03)",
+   "state": "done"
+  },
+  {
+   "text": "Warehouse: bins, put-away, pick lists, scan-to-pack (WMS-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Company secretarial: meetings, minutes, registers, MCA calendar (CS-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Documents: vault, versions, expiry, approvals (DOC-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Shop floor: floor entry and OEE (SFC-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Capex projects with CWIP and capitalisation (CPX-01)",
+   "state": "done"
   },
   {
    "text": "CA review packs into the CA checklist",
    "state": "todo"
+  },
+  {
+   "text": "Dealers and distributors: ordering, secondary sales, schemes, field visits (DMS-01 to 04)",
+   "state": "done"
   }
  ]
 }

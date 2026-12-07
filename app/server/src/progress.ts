@@ -49,7 +49,7 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
 
   // ---- per feature
   const routeSet = new Set(routes);
-  const testMatch = (prefix: string) => tests.results.filter(t => t.name.startsWith(prefix + ':') || t.name.startsWith(prefix + ' '));
+  const testMatch = (prefix: string) => tests.results.filter(t => t.name.startsWith(prefix + ':') || t.name.startsWith(prefix + ' ') || t.name.startsWith(prefix + '.'));
   const feats = reg.features.map(f => {
     const ev = f.evidence || {};
     const st: Record<string, { done: boolean; detail: string[]; missing: string[] }> = {};

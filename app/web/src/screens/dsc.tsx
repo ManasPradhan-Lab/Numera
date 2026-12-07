@@ -7,10 +7,10 @@ import type { Ctx } from '../shell/Shell';
 const toB64 = (f: File) => new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = bad; r.readAsDataURL(f); });
 const save = (name: string, b64: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'application/pdf' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 
-export function PdfButtons({ v, toast }: { v: any; toast: (m: string) => void }) {
+export function PdfButtons({ v, toast, template }: { v: any; toast: (m: string) => void; template?: string | null }) {
   const [ask, setAsk] = useState(false); const [pw, setPw] = useState(''); const [busy, setBusy] = useState(false);
   const get = async (sign: boolean) => {
-    setBusy(true); try { const r = await send('POST', `/api/invoices/${v.id}/pdf`, sign ? { sign: true, password: pw } : {}); save(r.name, r.pdf); if (sign) { toast(`Signed by ${r.signer}`); setAsk(false); setPw(''); } }
+    setBusy(true); try { const r = await send('POST', `/api/invoices/${v.id}/pdf`, sign ? { sign: true, password: pw, template } : { template }); save(r.name, r.pdf); if (sign) { toast(`Signed by ${r.signer}`); setAsk(false); setPw(''); } }
     catch (e: any) { toast(e.message); } finally { setBusy(false); }
   };
   return <>{ask ? <><input className="in" type="password" placeholder="Certificate password" value={pw} onChange={e => setPw(e.target.value)} onKeyDown={e => e.key === 'Enter' && get(true)} autoFocus />
