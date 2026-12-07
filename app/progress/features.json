@@ -6001,6 +6001,36 @@
    }
   },
   {
+   "id": "VMS-08",
+   "module": "Vendor management",
+   "name": "Early-payment discounts",
+   "desc": "Dynamic discounting: supplier asks in the portal to be paid a bill early for a discount at the buyer's yearly rate for the days gained; held and blocked never offered; approval pays bill less discount, books discount income, e-payment batch; monthly budget; decline with reason",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_epd_setting",
+     "vms_epd_request"
+    ],
+    "api": [
+     "GET /api/vms/early-pay/settings",
+     "PUT /api/vms/early-pay/settings",
+     "GET /api/vms/early-pay",
+     "POST /api/vms/early-pay/:id/approve",
+     "POST /api/vms/early-pay/:id/decline",
+     "GET /api/vp/early-pay",
+     "POST /api/vp/early-pay",
+     "POST /api/vp/early-pay/:id/cancel"
+    ],
+    "screen": [
+     "vms",
+     "vendorportal"
+    ],
+    "tests": [
+     "vms08"
+    ]
+   }
+  },
+  {
    "id": "HR-31",
    "module": "Payroll and HR",
    "name": "Travel and expense: trips, advances, allowances, claims into payroll",

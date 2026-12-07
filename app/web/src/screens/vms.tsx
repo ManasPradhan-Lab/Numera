@@ -1,13 +1,13 @@
 // Vendors menu (vendor management, VMS-xx). Onboarding: VON1 Supplier Applications (checks, step approvals), VRL1 Registration
-// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). VPR1 Payment Runs (VMS-07). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
+// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). VPR1 Payment Runs (VMS-07). VED1 Early Payment Discounts (VMS-08). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
-  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'], VPR1: ['Payment Runs', 'Payables'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'], Payables: ['VPR1'] };
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'], VPR1: ['Payment Runs', 'Payables'], VED1: ['Early Payment Discounts', 'Payables'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'], Payables: ['VPR1', 'VED1'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -23,7 +23,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}{t === 'VPR1' && <PayRuns {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}{t === 'VPR1' && <PayRuns {...c} />}{t === 'VED1' && <EarlyPay {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -486,6 +486,40 @@ function PayRuns({ go, toast }: Ctx) {
             <button className="btn p" onClick={approve}>Approve and Make Payments</button></>}
           {sel?.batch && <a className="btn" href="#/epay/EPB1">E-payment Batches</a>}</div>
       </div></div>}
+    </div></>;
+}
+
+// ---------- VED1 (VMS-08) ----------
+const EPS: Record<string, [string, string]> = { requested: ['Asked', 'warn'], paid: ['Paid early', 'ok'], declined: ['Declined', 'bad'], cancelled: ['Withdrawn', 'mute'] };
+function EarlyPay({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any>('/api/vms/early-pay'); const { data: banks } = useLoad<any[]>('/api/bank/ledgers'); const { data: leds } = useLoad<any[]>('/api/ledgers');
+  const [set, setSet] = useState<any>(null); const [why, setWhy] = useState<Record<string, string>>({}); const [msg, setMsg] = useState(''); const [show, setShow] = useState('requested');
+  useEffect(() => { if (data && !set) setSet({ ...data.settings, monthly_budget: data.settings.monthly_budget ?? '', bank_ledger_id: data.settings.bank_ledger_id ?? '', discount_ledger_id: data.settings.discount_ledger_id ?? '' }); }, [data]);
+  const act = async (fn: () => Promise<any>, done: string | ((r: any) => string)) => { setMsg(''); try { const r = await fn(); toast(typeof done === 'string' ? done : done(r)); reload(); } catch (e: any) { setMsg(e.message); } };
+  const rows = (data?.requests ?? []).filter((r: any) => show === 'all' || r.status === show); const s = data?.summary;
+  const income = (leds ?? []).filter((l: any) => ['ii', 'di'].includes(l.group_code) || l.nature === 'I');
+  const exp = () => csv('Early Payment Discounts', [['Supplier', 'Bill', 'Due', 'Amount', 'Pay on', 'Days early', 'Rate %', 'Discount', 'Status', 'Voucher', 'Reason'], ...(data?.requests ?? []).map((r: any) => [r.supplier, r.bill_name, r.due_date, r.amount, r.pay_on, r.days_early, r.apr, r.discount, r.status, r.voucher ?? '', r.reason ?? ''])]);
+  return <>
+    <Head title="Early Payment Discounts" text="Let suppliers ask to be paid a bill before it is due, for a discount worked out at your yearly rate for the days gained. Approving pays the bill less the discount from your bank (with the e-payment file) and books the discount as income. Bills on payment hold and blocked suppliers are never offered."
+      tools={<><select className="in" aria-label="show" value={show} onChange={e => setShow(e.target.value)}><option value="requested">Asked</option><option value="paid">Paid early</option><option value="declined">Declined</option><option value="all">All</option></select><button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="VED1" go={go} />
+    {s && <section className="kp">{[['Waiting', s.waiting], ['Paid Early ₹', amt(s.paid_early) || '0'], ['Discount Earned ₹', amt(s.discount) || '0'], ['Average Days Early', s.avg_days], ...(s.budget_left != null ? [['Budget Left This Month ₹', amt(s.budget_left) || '0']] : [])].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp grid"><thead><tr><th>Supplier / Bill</th><th>Due</th><th>Pay On</th><th className="num">Bill ₹</th><th className="num">Discount ₹</th><th>Status</th><th></th></tr></thead>
+      <tbody>{rows.length ? rows.map((r: any) => <tr key={r.id}><td>{r.supplier}<small>{r.bill_name}{r.msme_type ? ` · ${r.msme_type}` : ''}</small></td><td>{ddmmyyyy(r.due_date)}</td><td>{ddmmyyyy(r.pay_on)}<small>{r.days_early} days early</small></td><td className="num">{amt(r.amount)}</td>
+        <td className="num">{amt(r.discount)}<small>{r.apr}% a year</small></td><td><span className={'pill ' + EPS[r.status][1]}>{EPS[r.status][0]}</span>{r.voucher ? <small>{r.voucher}</small> : null}{r.reason ? <small className="wr">{r.reason}</small> : null}</td>
+        <td>{r.status === 'requested' && <><button className="btn p" onClick={() => act(() => send('POST', `/api/vms/early-pay/${r.id}/approve`, {}), (x: any) => `Paid ₹${amt(x.net)} (discount ₹${amt(x.discount)}) by ${x.voucher}${x.batch ? `, batch ${x.batch}` : ''}`)}>Pay Early</button>
+          <input className="in" aria-label={'reason ' + r.bill_name} placeholder="Reason to decline" value={why[r.id] ?? ''} onChange={e => setWhy({ ...why, [r.id]: e.target.value })} /><button className="btn" onClick={() => act(() => send('POST', `/api/vms/early-pay/${r.id}/decline`, { reason: why[r.id] ?? '' }), 'Declined')}>Decline</button></>}</td></tr>)
+        : <tr><td colSpan={7} className="empty">{data ? 'Nothing here.' : 'Loading…'}</td></tr>}</tbody></table></div><Err msg={msg} /></div></div>
+      {set && <div className="col view"><div className="cd"><h2 data-sn="1">Offer to Suppliers</h2><div className="fg">
+        <label className="fld chkl"><input type="checkbox" checked={set.active} onChange={e => setSet({ ...set, active: e.target.checked })} /> <span>Offer early payment in the vendor portal</span></label>
+        <label className="fld"><span>Yearly Rate %</span><input className="in num" inputMode="decimal" value={set.apr} onChange={e => setSet({ ...set, apr: e.target.value })} /></label>
+        <label className="fld"><span>At Least Days Early</span><input className="in num" inputMode="numeric" value={set.min_days} onChange={e => setSet({ ...set, min_days: e.target.value })} /></label>
+        <label className="fld"><span>Monthly Budget ₹ (Optional)</span><input className="in num" inputMode="decimal" value={set.monthly_budget} onChange={e => setSet({ ...set, monthly_budget: e.target.value })} /></label>
+        <label className="fld"><span>Pay From</span><select className="in" value={set.bank_ledger_id} onChange={e => setSet({ ...set, bank_ledger_id: e.target.value })}><option value="">Choose bank</option>{(banks ?? []).map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+        <label className="fld"><span>Mode</span><select className="in" value={set.mode} onChange={e => setSet({ ...set, mode: e.target.value })}><option value="neft">NEFT</option><option value="rtgs">RTGS</option><option value="imps">IMPS</option></select></label>
+        <label className="fld"><span>Book Discount To</span><select className="in" value={set.discount_ledger_id} onChange={e => setSet({ ...set, discount_ledger_id: e.target.value })}><option value="">Early Payment Discount (made when first used)</option>{income.map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
+        <p className="note">Example: a ₹1,00,000 bill paid 40 days early at 18% a year gives a discount of ₹1,973. GST on the bill is not reduced unless the supplier issues a GST credit note.</p>
+        <div className="foot"><span className="r"></span><button className="btn p" onClick={() => act(() => send('PUT', '/api/vms/early-pay/settings', set), 'Saved')}>Save</button></div></div></div>}
     </div></>;
 }
 
