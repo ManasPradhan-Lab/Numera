@@ -38,7 +38,7 @@ export const SHELL_AND_PHONE: [string, string, string][] = [
   ['TOP1-1', 'Top bar', 'Search results (Ctrl K)'], ['TOP1-2', 'Top bar', 'Keyboard Shortcuts (F1)'], ['TOP1-3', 'Top bar', 'Alerts (bell)'], ['TOP1-4', 'Side panel', 'Select Company (switch company)'],
   ['MHM1', 'Phone app', 'Home tab'], ['MAP1', 'Phone app', 'Approve tab'], ['MAD1', 'Phone app', 'Add tab'], ['MAD1-T1', 'Phone app', 'Add: Sale'], ['MAD1-T2', 'Phone app', 'Add: Money In'],
   ['MAD1-T3', 'Phone app', 'Add: Money Out'], ['MAD1-T4', 'Phone app', 'Add: Bill Photo'], ['MLD1', 'Phone app', 'Leads tab'], ['MST1', 'Phone app', 'Stock tab'], ['MGT1', 'Phone app', 'Gate tab'],
-  ['MAK1', 'Phone app', 'Ask tab'], ['MME1', 'Phone app', 'Me tab'], ['MME1-1', 'Phone app', 'Apply for Leave'], ['MME1-2', 'Phone app', 'Payslip'], ['MME1-3', 'Phone app', 'New Expense Claim'],
+  ['MAK1', 'Phone app', 'Ask tab'], ['MME1', 'Phone app', 'Me tab'], ['MME1-1', 'Phone app', 'Apply for Leave'], ['MME1-2', 'Phone app', 'Payslip'], ['MME1-3', 'Phone app', 'New Expense Claim'], ['MME1-4', 'Phone app', 'New Trip'], ['MME1-5', 'Phone app', 'Claim for Trip'], ['MME1-6', 'Phone app', 'Correct Attendance'], ['MME1-7', 'Phone app', 'Letter'], ['MME1-8', 'Phone app', 'Resign'], ['MME1-9', 'Phone app', 'My Resignation'],
   ['MCO1', 'Phone app', 'Choose Company'],
 ];
 

@@ -618,6 +618,11 @@ VIN2-1,Form or pop-up,Vendors,Invoices,VIN2,Import E-invoice,when opened,vms.tsx
 VIN2-2,Form or pop-up,Vendors,Invoices,VIN2,‹supplier›: ‹invoice no›,when opened,vms.tsx:221
 VIN2-3,Form or pop-up,Vendors,Invoices,VIN2,Checks,when opened,vms.tsx:224
 VIN2-4,Form or pop-up,Vendors,Invoices,VIN2,Lines,when opened,vms.tsx:225
+VMT1,Screen,Vendors,Invoices,VMT1,Three-Way Match,menu or Ctrl K,
+VMT1-1,Form or pop-up,Vendors,Invoices,VMT1,Match Settings,when opened,vms.tsx:268
+VMT1-2,Form or pop-up,Vendors,Invoices,VMT1,‹number›: ‹supplier›,when opened,vms.tsx:275
+VMT1-3,Form or pop-up,Vendors,Invoices,VMT1,Payment Hold,when opened,vms.tsx:281
+VPH1,Screen,Vendors,Invoices,VPH1,Payment Holds,menu or Ctrl K,
 VE01,Screen,Vendors,Vendor Master,VE01,Vendors,menu or Ctrl K,
 VE01-1,Box,Vendors,Vendor Master,VE01,‹name›,always,vendors.tsx:95
 VE01-2,Box,Vendors,Vendor Master,VE01,Documents,always,vendors.tsx:109
@@ -1123,21 +1128,21 @@ VIN1-1,Form or pop-up,Outside the menus,Portals,VIN1,Set Your Password,when open
 ENQ1,Screen,Outside the menus,Portals,ENQ1,Campaign enquiry form,Open the link made by Form Link in CPN1,
 ENQ1-1,Form or pop-up,Outside the menus,Portals,ENQ1,Your Enquiry,when opened,crmplus.tsx:206
 SRG1,Screen,Outside the menus,Portals,SRG1,Supplier Registration (supplier's page),Open the registration or invite link made in VRL1,
-SRG1-1,Box,Outside the menus,Portals,SRG1,Your Firm,always,vms.tsx:250
-SRG1-2,Box,Outside the menus,Portals,SRG1,Tax and MSME,always,vms.tsx:254
-SRG1-3,Box,Outside the menus,Portals,SRG1,What You Supply,always,vms.tsx:256
-SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.tsx:259
-SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:261
-SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:264
-SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:277
+SRG1-1,Box,Outside the menus,Portals,SRG1,Your Firm,always,vms.tsx:318
+SRG1-2,Box,Outside the menus,Portals,SRG1,Tax and MSME,always,vms.tsx:322
+SRG1-3,Box,Outside the menus,Portals,SRG1,What You Supply,always,vms.tsx:324
+SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.tsx:327
+SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:329
+SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:332
+SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:345
 SRS1,Screen,Outside the menus,Portals,SRS1,Supplier Application Status (supplier's page),Open the status link shown after registering,
-SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:250
-SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:254
-SRS1-3,Box,Outside the menus,Portals,SRS1,What You Supply,always,vms.tsx:256
-SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.tsx:259
-SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:261
-SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:264
-SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:294
+SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:318
+SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:322
+SRS1-3,Box,Outside the menus,Portals,SRS1,What You Supply,always,vms.tsx:324
+SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.tsx:327
+SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:329
+SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:332
+SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:362
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx
@@ -1157,4 +1162,10 @@ MME1,Screen,Phone app (#/m),Phone app,MME1,Me tab,,mobile.tsx
 MME1-1,Form or pop-up,Phone app (#/m),Phone app,MME1,Apply for Leave,,mobile.tsx
 MME1-2,Form or pop-up,Phone app (#/m),Phone app,MME1,Payslip,,mobile.tsx
 MME1-3,Form or pop-up,Phone app (#/m),Phone app,MME1,New Expense Claim,,mobile.tsx
+MME1-4,Form or pop-up,Phone app (#/m),Phone app,MME1,New Trip,,mobile.tsx
+MME1-5,Form or pop-up,Phone app (#/m),Phone app,MME1,Claim for Trip,,mobile.tsx
+MME1-6,Form or pop-up,Phone app (#/m),Phone app,MME1,Correct Attendance,,mobile.tsx
+MME1-7,Form or pop-up,Phone app (#/m),Phone app,MME1,Letter,,mobile.tsx
+MME1-8,Form or pop-up,Phone app (#/m),Phone app,MME1,Resign,,mobile.tsx
+MME1-9,Form or pop-up,Phone app (#/m),Phone app,MME1,My Resignation,,mobile.tsx
 MCO1,Screen,Phone app (#/m),Phone app,MCO1,Choose Company,,mobile.tsx
