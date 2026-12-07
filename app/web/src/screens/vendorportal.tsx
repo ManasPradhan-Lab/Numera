@@ -167,7 +167,7 @@ export function VendorInvite({ token }: { token: string }) {
         <div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Set Password</button></div></div>}</div>;
 }
 
-const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', tenders: 'Tenders', auctions: 'Auctions', early: 'Get Paid Early', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
+const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', tenders: 'Tenders', auctions: 'Auctions', early: 'Get Paid Early', perf: 'My Performance', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
 export function VendorApp() {
   const [me, setMe] = useState<any>(undefined); const [tab, setTab] = useState('home');
   const check = () => vget('/api/vp/me').then(setMe, () => setMe(null));
@@ -178,7 +178,7 @@ export function VendorApp() {
   return <div className="pt-wrap">
     <div className="pt-head"><div><span>Vendor portal of {me.company}</span><h1>{me.supplier}</h1><p>Signed in as {me.name} ({me.email})</p></div><div className="tools"><button className="btn" onClick={out}>Sign Out</button></div></div>
     <div className="cd"><div className="tabs">{Object.entries(VTABS).map(([k, n]) => <button key={k} className={k === tab ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div></div>
-    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'tenders' && <VTenders />}{tab === 'auctions' && <VAuctions />}{tab === 'early' && <VEarly />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
+    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'tenders' && <VTenders />}{tab === 'auctions' && <VAuctions />}{tab === 'early' && <VEarly />}{tab === 'perf' && <VPerf />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
   </div>;
 }
 function VendorLogin({ onDone }: { onDone: () => void }) {
@@ -192,8 +192,10 @@ function VendorLogin({ onDone }: { onDone: () => void }) {
 }
 const useV = <T,>(url: string) => { const [d, setD] = useState<T | null>(null); const [n, setN] = useState(0); useEffect(() => { vget(url).then(setD, () => setD(null)); }, [url, n]); return { d, reload: () => setN(n + 1) }; };
 function VHome({ go }: { go: (t: string) => void }) {
-  const { d } = useV<any>('/api/vp/home'); if (!d) return null;
-  return <><section className="kp">{[['We Owe You', rs(d.owed)], ['Overdue', rs(d.overdue)], ['Next Due', d.next_due ? `${rs(d.next_due.pending)} on ${ddmmyyyy(d.next_due.due_on)}` : 'Nothing'], ['Orders to Accept · Ship', `${d.to_accept} · ${d.to_ship}`]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>
+  const { d } = useV<any>('/api/vp/home'); const { d: ann, reload } = useV<any[]>('/api/vp/announcements'); if (!d) return null;
+  const read = (a: any) => { if (!a.read) vpost(`/api/vp/announcements/${a.id}/read`, {}).then(reload, () => undefined); };
+  return <>{ann?.length ? <div className="cd"><h2 data-sn="33">Announcements</h2><div className="tw"><table className="rp"><tbody>{ann.map((a: any) => <tr key={a.id} className="click" tabIndex={0} onClick={() => read(a)} onKeyDown={e => e.key === 'Enter' && read(a)}>
+      <td className="wr"><b>{a.title}</b>{a.read ? null : <> <span className="pill warn">New</span></>}<small>{a.body}</small></td><td>{ddmmyyyy(a.from_on)}</td></tr>)}</tbody></table></div><p className="note">Click a notice to mark it read.</p></div> : null}<section className="kp">{[['We Owe You', rs(d.owed)], ['Overdue', rs(d.overdue)], ['Next Due', d.next_due ? `${rs(d.next_due.pending)} on ${ddmmyyyy(d.next_due.due_on)}` : 'Nothing'], ['Orders to Accept · Ship', `${d.to_accept} · ${d.to_ship}`]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>
     <div className="cd"><h2 data-sn="2">To Do</h2><div className="tw"><table className="rp"><tbody>
       {d.to_accept > 0 && <tr className="click" onClick={() => go('orders')}><td>{d.to_accept} order(s) to accept or decline</td></tr>}
       {d.to_ship > 0 && <tr className="click" onClick={() => go('orders')}><td>{d.to_ship} order(s) with goods still to send: tell us when you dispatch</td></tr>}
@@ -355,6 +357,28 @@ function VEarly() {
       {done && <p className="note ok">{done}</p>}<Err msg={msg} /></div>
     {d.requests.length ? <div className="cd"><h2 data-sn="30">Your Requests</h2><div className="tw"><table className="rp"><tbody>{d.requests.map((r: any) => <tr key={r.id}><td>{r.bill_name}<small>asked {ddmmyyyy(r.asked_on)}</small></td><td>{ddmmyyyy(r.pay_on)}</td><td className="num">₹{amt(r.amount - r.discount)}<small>discount ₹{amt(r.discount)}</small></td>
       <td><span className={'pill ' + ERS[r.status][1]}>{ERS[r.status][0]}</span>{r.reason ? <small>{r.reason}</small> : null}</td><td>{r.status === 'requested' ? <button className="btn" onClick={() => cancel(r)}>Withdraw</button> : null}</td></tr>)}</tbody></table></div></div> : null}
+  </>;
+}
+const SCS: Record<string, [string, string]> = { open: ['Your answer needed', 'warn'], responded: ['Answered, being checked', 'ok'], closed: ['Closed', 'mute'] };
+function VPerf() {
+  const { d, reload } = useV<any>('/api/vp/performance'); const [f, setF] = useState<any>(null); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
+  const answer = async () => { setMsg(''); try { await vpost(`/api/vp/scars/${f.id}/respond`, f); setDone(`Your answer on ${f.number} has reached us`); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  if (!d) return null; const s = d.score; const p = (v: number | null) => v == null ? 'No data' : v + '%';
+  return <>
+    <div className="cd"><h2 data-sn="31">My Performance</h2><p className="note">Your score for {ddmmyyyy(d.from)} to {ddmmyyyy(d.to)}, worked out from our purchase orders, goods receipts, inspections and bills. Grade A is 85 and above.</p>
+      {s ? <section className="kp">{[['Grade', s.grade ?? '—'], ['Score', s.score ?? '—'], ['On Time', p(s.on_time)], ['In Full', p(s.in_full)], ['Quality', p(s.quality)], ['Price as Agreed', p(s.price)], ['Tenders Answered', p(s.response)]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>
+        : <p className="empty">Nothing to score yet.</p>}</div>
+    {done && <div className="cd note ok">{done}</div>}
+    <div className="cd"><h2 data-sn="32">Corrective Action Requests</h2><div className="tw"><table className="rp"><thead><tr><th>Request</th><th>Problem</th><th>Your Answer</th><th>Status</th><th></th></tr></thead>
+      <tbody>{d.scars.length ? d.scars.map((r: any) => <tr key={r.id}><td>{r.number}<small>{ddmmyyyy(r.raised_on)}{r.ref ? ` · ${r.ref}` : ''}</small></td><td className="wr">{r.title}<small>{r.issue}</small>{r.status === 'open' && r.rounds ? <small className="neg-t">Sent back: {r.close_note}</small> : null}</td>
+        <td className="wr">{r.root_cause ? <>{r.root_cause}<small>{r.action}</small></> : ''}</td><td><span className={'pill ' + SCS[r.status][1]}>{SCS[r.status][0]}</span>{r.status === 'open' ? <small>by {ddmmyyyy(r.due_on)}</small> : null}</td>
+        <td>{r.status === 'open' && <button className="btn p" onClick={() => { setMsg(''); setDone(''); setF({ id: r.id, number: r.number, root_cause: r.root_cause ?? '', action: r.action ?? '', action_by: r.action_by ?? today() }); }}>Answer</button>}</td></tr>)
+        : <tr><td colSpan={5} className="empty">No request from us.</td></tr>}</tbody></table></div>
+      {f && <><div className="fg"><label className="fld wide"><span>Root Cause</span><textarea className="in" rows={3} value={f.root_cause} onChange={e => setF({ ...f, root_cause: e.target.value })} autoFocus /></label>
+        <label className="fld wide"><span>Corrective Action</span><textarea className="in" rows={3} value={f.action} onChange={e => setF({ ...f, action: e.target.value })} /></label>
+        <label className="fld"><span>Done By</span><input className="in" type="date" value={f.action_by} onChange={e => setF({ ...f, action_by: e.target.value })} /></label></div><Err msg={msg} />
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={answer}>Send Answer</button></div></>}</div>
+    {d.debit_notes.length ? <div className="cd"><h2 data-sn="34">Debit Notes</h2><div className="tw"><table className="rp"><tbody>{d.debit_notes.map((n: any) => <tr key={n.number}><td>{n.number}<small>{ddmmyyyy(n.date)}{n.ref_no ? ` · ${n.ref_no}` : ''}</small></td><td className="wr">{n.narration ?? ''}</td><td className="num">₹{amt(n.amount)}</td></tr>)}</tbody></table></div></div> : null}
   </>;
 }
 function VBills() {

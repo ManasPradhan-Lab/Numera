@@ -813,5 +813,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Early-payment discounts (VMS-08): suppliers ask in their portal to be paid a bill early for a discount at the buyer's yearly rate; one click pays the bill less the discount, books the discount as income and adds it to the bank e-payment file; monthly budget."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Supplier performance (VMS-09): a scorecard for each supplier from our own POs, receipts, inspections, bills and tenders (on time, in full, quality, price, response, grade A to D); corrective action requests the supplier answers in its portal; announcements to suppliers by category."
  }
 ]

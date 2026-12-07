@@ -1,13 +1,14 @@
 // Vendors menu (vendor management, VMS-xx). Onboarding: VON1 Supplier Applications (checks, step approvals), VRL1 Registration
-// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). VPR1 Payment Runs (VMS-07). VED1 Early Payment Discounts (VMS-08). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
+// Links and Settings. VCP1/VAL1 compliance (VMS-02). VIN2 Supplier Invoices (VMS-03). VMT1 Three-Way Match, VPH1 Payment Holds (VMS-04). VTN1 Tenders (VMS-05). VEA1 Reverse Auctions (VMS-06). VPR1 Payment Runs (VMS-07). VED1 Early Payment Discounts (VMS-08). VSS1 Supplier Scorecard, VSC1 Corrective Actions, VSN1 Supplier Announcements (VMS-09). Public pages: SupplierRegister at #/supplier-register/<token>, SupplierApplication at #/supplier-application/<token>.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, [string, string]> = { VON1: ['Supplier Applications', 'Supplier Onboarding'], VRL1: ['Registration Links and Settings', 'Supplier Onboarding'],
-  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'], VPR1: ['Payment Runs', 'Payables'], VED1: ['Early Payment Discounts', 'Payables'] };
-const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'], Payables: ['VPR1', 'VED1'] };
+  VCP1: ['Supplier Compliance', 'Compliance and Risk'], VAL1: ['Approved Vendor List', 'Compliance and Risk'], VIN2: ['Supplier Invoices', 'Invoices'], VMT1: ['Three-Way Match', 'Invoices'], VPH1: ['Payment Holds', 'Invoices'], VTN1: ['Tenders', 'Tenders and Auctions'], VEA1: ['Reverse Auctions', 'Tenders and Auctions'], VPR1: ['Payment Runs', 'Payables'], VED1: ['Early Payment Discounts', 'Payables'],
+  VSS1: ['Supplier Scorecard', 'Performance'], VSC1: ['Corrective Actions', 'Performance'], VSN1: ['Supplier Announcements', 'Performance'] };
+const GROUP_TABS: Record<string, string[]> = { 'Supplier Onboarding': ['VON1', 'VRL1'], 'Compliance and Risk': ['VCP1', 'VAL1'], Invoices: ['VIN2', 'VMT1', 'VPH1'], 'Tenders and Auctions': ['VTN1', 'VEA1'], Payables: ['VPR1', 'VED1'], Performance: ['VSS1', 'VSC1', 'VSN1'] };
 const STATE: Record<string, [string, string]> = { submitted: ['Waiting', 'warn'], returned: ['Sent back', 'mute'], approved: ['Approved', 'ok'], rejected: ['Rejected', 'bad'] };
 const DOCS: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque', msme: 'Udyam certificate', iso: 'ISO / quality', other: 'Other' };
 const MSME: Record<string, string> = { micro: 'Micro', small: 'Small', medium: 'Medium' };
@@ -23,7 +24,7 @@ export function VmsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'VON1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Vendors › {grp} › <b>{name}</b></div>
-    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}{t === 'VPR1' && <PayRuns {...c} />}{t === 'VED1' && <EarlyPay {...c} />}
+    {t === 'VON1' && <Applications {...c} />}{t === 'VRL1' && <Links {...c} />}{t === 'VCP1' && <Compliance {...c} />}{t === 'VAL1' && <Avl {...c} />}{t === 'VIN2' && <Invoices {...c} />}{t === 'VMT1' && <Match {...c} />}{t === 'VPH1' && <Holds {...c} />}{t === 'VTN1' && <Tenders {...c} />}{t === 'VEA1' && <Auctions {...c} />}{t === 'VPR1' && <PayRuns {...c} />}{t === 'VED1' && <EarlyPay {...c} />}{t === 'VSS1' && <Scorecard {...c} />}{t === 'VSC1' && <Scars {...c} />}{t === 'VSN1' && <Announcements {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -520,6 +521,86 @@ function EarlyPay({ go, toast }: Ctx) {
         <label className="fld"><span>Book Discount To</span><select className="in" value={set.discount_ledger_id} onChange={e => setSet({ ...set, discount_ledger_id: e.target.value })}><option value="">Early Payment Discount (made when first used)</option>{income.map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
         <p className="note">Example: a ₹1,00,000 bill paid 40 days early at 18% a year gives a discount of ₹1,973. GST on the bill is not reduced unless the supplier issues a GST credit note.</p>
         <div className="foot"><span className="r"></span><button className="btn p" onClick={() => act(() => send('PUT', '/api/vms/early-pay/settings', set), 'Saved')}>Save</button></div></div></div>}
+    </div></>;
+}
+
+// ---------- VSS1, VSC1, VSN1 (VMS-09) ----------
+const GRADE: Record<string, string> = { A: 'ok', B: 'ok', C: 'warn', D: 'bad' };
+const Grade = ({ g }: { g: string | null }) => g ? <span className={'pill ' + GRADE[g]}>{g}</span> : <span className="pill mute">No data</span>;
+const pc = (v: number | null) => v == null ? '' : v + '%';
+const SCS: Record<string, [string, string]> = { open: ['Waiting for supplier', 'warn'], responded: ['Answered', 'ok'], closed: ['Closed', 'mute'] };
+const yearAgo = () => new Date(Date.now() - 365 * 864e5).toLocaleDateString('en-CA');
+function Scorecard({ go, toast }: Ctx) {
+  const [p, setP] = useState({ from: yearAgo(), to: new Date().toLocaleDateString('en-CA') }); const { data } = useLoad<any>(`/api/vms/performance?from=${p.from}&to=${p.to}`);
+  const [sel, setSel] = useState(''); const { data: d, reload } = useLoad<any>(sel ? `/api/vms/performance/${sel}?from=${p.from}&to=${p.to}` : null);
+  const [f, setF] = useState<any>(null); const [msg, setMsg] = useState('');
+  const raise = async () => { setMsg(''); try { const r = await send('POST', '/api/vms/scars', { ...f, ledger_id: sel }); toast(`${r.number} sent to the supplier`); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const rows: any[] = data?.suppliers ?? []; const c = data?.counts;
+  const exp = () => csv('Supplier Scorecard', [['Supplier', 'MSME', 'Grade', 'Score', 'On time %', 'In full %', 'Quality %', 'Price %', 'Response %', 'Deliveries', 'Open corrective actions'], ...rows.map(r => [r.name, r.msme_type ?? '', r.grade ?? '', r.score ?? '', r.on_time ?? '', r.in_full ?? '', r.quality ?? '', r.price ?? '', r.response ?? '', r.deliveries.total, r.open_scars])]);
+  return <>
+    <Head title="Supplier Scorecard" text="Each supplier scored from your own records: deliveries on time against the PO date (30), PO lines received in full by that date (20), quantity accepted at receipt inspection (30), bills at the PO rate (10) and tenders or RFQs answered (10). A measure with no data is left out. Grade A 85+, B 70+, C 50+, else D. Suppliers see their own score in the vendor portal."
+      tools={<><input className="in" type="date" aria-label="from" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /><input className="in" type="date" aria-label="to" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /><button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="VSS1" go={go} />
+    {c && <section className="kp">{[['Grade A', c.A], ['Grade B', c.B], ['Grade C', c.C], ['Grade D', c.D], ['Open Corrective Actions', c.open_scars]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp grid"><thead><tr><th>Supplier</th><th>Grade</th><th className="num">Score</th><th className="num">On Time</th><th className="num">In Full</th><th className="num">Quality</th><th className="num">Price</th><th className="num">Response</th></tr></thead>
+      <tbody>{rows.length ? rows.map(r => <tr key={r.ledger_id} className={r.ledger_id === sel ? 'sel' : ''} tabIndex={0} onClick={() => setSel(r.ledger_id)} onKeyDown={e => e.key === 'Enter' && setSel(r.ledger_id)}>
+        <td>{r.name}<small>{r.deliveries.total} deliveries{r.msme_type ? ` · ${r.msme_type}` : ''}{r.open_scars ? ` · ${r.open_scars} open corrective action` : ''}</small></td><td><Grade g={r.grade} /></td><td className="num">{r.score ?? ''}</td>
+        <td className="num">{pc(r.on_time)}</td><td className="num">{pc(r.in_full)}</td><td className="num">{pc(r.quality)}</td><td className="num">{pc(r.price)}</td><td className="num">{pc(r.response)}</td></tr>)
+        : <tr><td colSpan={8} className="empty">{data ? 'No purchase orders, receipts, inspections, bills or tenders in this period.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {d && <div className="col view"><div className="cd"><h2 data-sn="1">{d.name}</h2>
+        <p><Grade g={d.grade} /> {d.score != null ? `Score ${d.score} from ${d.measured.length} measures` : 'Nothing to score yet'}</p>
+        <h3>Late Deliveries</h3>{d.late.length ? <table className="rp"><tbody>{d.late.map((l: any) => <tr key={l.grn + l.po}><td>{l.grn}<small>{ddmmyyyy(l.date)}</small></td><td>{l.po}<small>due {ddmmyyyy(l.due)}</small></td><td className="num">{l.days_late} days late</td></tr>)}</tbody></table> : <p className="note">None.</p>}
+        <h3>Rejected at Inspection</h3>{d.rejects.length ? <table className="rp"><tbody>{d.rejects.map((q: any) => <tr key={q.number}><td>{q.number}<small>{ddmmyyyy(q.date)}</small></td><td>{q.item}<small>{q.reason ?? ''}</small></td><td className="num">{q.rejected} of {q.inspected}</td></tr>)}</tbody></table> : <p className="note">None.</p>}
+        <h3>Corrective Actions</h3>{d.scars.length ? <table className="rp"><tbody>{d.scars.map((s: any) => <tr key={s.id}><td>{s.number}<small>{s.title}</small></td><td><span className={'pill ' + SCS[s.status][1]}>{SCS[s.status][0]}</span></td></tr>)}</tbody></table> : <p className="note">None.</p>}
+        {f ? <><div className="fg">
+          <label className="fld"><span>Title</span><input className="in" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} autoFocus /></label>
+          <label className="fld"><span>About</span><select className="in" value={f.source} onChange={e => setF({ ...f, source: e.target.value })}><option value="quality">Quality</option><option value="delivery">Delivery</option><option value="price">Price</option><option value="manual">Other</option></select></label>
+          <label className="fld"><span>Reference</span><input className="in" placeholder="GRN, inspection or PO number" value={f.ref} onChange={e => setF({ ...f, ref: e.target.value })} /></label>
+          <label className="fld"><span>Reply By</span><input className="in" type="date" value={f.due_on} onChange={e => setF({ ...f, due_on: e.target.value })} /></label>
+          <label className="fld wide"><span>What Went Wrong</span><textarea className="in" rows={3} value={f.issue} onChange={e => setF({ ...f, issue: e.target.value })} /></label></div><Err msg={msg} />
+          <div className="foot"><button className="btn" onClick={() => setF(null)}>Cancel</button><span className="r"></span><button className="btn p" onClick={raise}>Send to Supplier</button></div></>
+          : <div className="foot"><span className="r"></span><button className="btn p" onClick={() => setF({ title: '', source: d.rejects.length ? 'quality' : d.late.length ? 'delivery' : 'manual', ref: d.rejects[0]?.number ?? d.late[0]?.grn ?? '', due_on: new Date(Date.now() + 14 * 864e5).toLocaleDateString('en-CA'), issue: '' })}>Ask for Corrective Action</button></div>}
+      </div></div>}
+    </div></>;
+}
+function Scars({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any[]>('/api/vms/scars'); const [show, setShow] = useState('responded'); const [note, setNote] = useState<Record<string, string>>({}); const [msg, setMsg] = useState('');
+  const act = async (s: any, what: 'close' | 'reopen') => { setMsg(''); try { await send('POST', `/api/vms/scars/${s.id}/${what}`, { note: note[s.id] ?? '' }); toast(what === 'close' ? `${s.number} closed` : `${s.number} sent back to the supplier`); reload(); } catch (e: any) { setMsg(e.message); } };
+  const rows = (data ?? []).filter(s => show === 'all' || s.status === show);
+  const exp = () => data && csv('Corrective Actions', [['Number', 'Supplier', 'Title', 'About', 'Reference', 'Raised', 'Reply by', 'Status', 'Root cause', 'Action', 'Action by', 'Rounds', 'Note'], ...data.map(s => [s.number, s.supplier, s.title, s.source, s.ref ?? '', s.raised_on, s.due_on, s.status, s.root_cause ?? '', s.action ?? '', s.action_by ?? '', s.rounds, s.close_note ?? ''])]);
+  return <>
+    <Head title="Corrective Actions" text="Corrective action requests (SCAR) sent to suppliers for late, short or rejected supplies. The supplier answers from the vendor portal with the root cause and the action. Close it once you have checked the fix, or send it back with what is still missing. Raise one from the Supplier Scorecard."
+      tools={<><select className="in" aria-label="show" value={show} onChange={e => setShow(e.target.value)}><option value="responded">Answered</option><option value="open">Waiting for supplier</option><option value="closed">Closed</option><option value="all">All</option></select><button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="VSC1" go={go} />
+    <div className="cd"><div className="tw"><table className="rp grid"><thead><tr><th>Request</th><th>Supplier</th><th>Problem</th><th>Supplier's Answer</th><th>Status</th><th></th></tr></thead>
+      <tbody>{rows.length ? rows.map(s => <tr key={s.id}><td>{s.number}<small>{ddmmyyyy(s.raised_on)}{s.ref ? ` · ${s.ref}` : ''}</small></td><td>{s.supplier}</td><td className="wr">{s.title}<small>{s.issue}</small></td>
+        <td className="wr">{s.root_cause ? <>{s.root_cause}<small>{s.action}{s.action_by ? ` · by ${ddmmyyyy(s.action_by)}` : ''}</small></> : ''}</td>
+        <td><span className={'pill ' + SCS[s.status][1]}>{SCS[s.status][0]}</span><small>{s.status === 'open' ? `reply by ${ddmmyyyy(s.due_on)}${s.overdue ? ' · overdue' : ''}` : ''}{s.rounds ? ` · sent back ${s.rounds}×` : ''}</small>{s.status === 'closed' && s.close_note ? <small className="wr">{s.close_note}</small> : null}</td>
+        <td>{s.status === 'responded' && <><input className="in" aria-label={'note ' + s.number} placeholder="How it was checked, or what is missing" value={note[s.id] ?? ''} onChange={e => setNote({ ...note, [s.id]: e.target.value })} onKeyDown={e => e.key === 'Enter' && act(s, 'close')} />
+          <button className="btn p" onClick={() => act(s, 'close')}>Close</button><button className="btn" onClick={() => act(s, 'reopen')}>Send Back</button></>}</td></tr>)
+        : <tr><td colSpan={6} className="empty">{data ? 'Nothing here.' : 'Loading…'}</td></tr>}</tbody></table></div><Err msg={msg} /></div>
+  </>;
+}
+function Announcements({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any[]>('/api/vms/announcements'); const { data: set } = useLoad<any>('/api/vms/settings');
+  const blankA = () => ({ title: '', body: '', category: '', from_on: new Date().toLocaleDateString('en-CA'), to_on: new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-CA') });
+  const [f, setF] = useState<any>(blankA); const [msg, setMsg] = useState('');
+  const save = async () => { setMsg(''); try { await send('POST', '/api/vms/announcements', f); toast('Shown to suppliers in the vendor portal'); setF(blankA()); reload(); } catch (e: any) { setMsg(e.message); } };
+  const end = async (a: any) => { try { await send('POST', `/api/vms/announcements/${a.id}/end`, {}); toast('Taken down'); reload(); } catch (e: any) { toast(e.message); } };
+  return <>
+    <Head title="Supplier Announcements" text="Notices shown on the vendor portal home page: shutdowns, new drawings or specifications, policy changes. Send to all suppliers or only to those approved in one category. You see how many suppliers have read each one." />
+    <Tabs t="VSN1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp grid"><thead><tr><th>Announcement</th><th>For</th><th>Shown</th><th className="num">Read By</th><th></th></tr></thead>
+      <tbody>{data?.length ? data.map(a => <tr key={a.id}><td className="wr">{a.title}<small>{a.body}</small></td><td>{a.category ?? 'All suppliers'}</td><td>{ddmmyyyy(a.from_on)} to {ddmmyyyy(a.to_on)}<small>{a.live ? 'showing now' : ''}</small></td><td className="num">{a.reads}</td>
+        <td>{a.live && <button className="btn" onClick={() => end(a)}>Take Down</button>}</td></tr>)
+        : <tr><td colSpan={5} className="empty">{data ? 'No announcement yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      <div className="col view"><div className="cd"><h2 data-sn="1">New Announcement</h2><div className="fg">
+        <label className="fld wide"><span>Title</span><input className="in" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
+        <label className="fld wide"><span>Message</span><textarea className="in" rows={4} value={f.body} onChange={e => setF({ ...f, body: e.target.value })} /></label>
+        <label className="fld"><span>For</span><select className="in" value={f.category} onChange={e => setF({ ...f, category: e.target.value })}><option value="">All suppliers</option>{(set?.categories ?? []).map((c: string) => <option key={c} value={c}>{c}</option>)}</select></label>
+        <label className="fld"><span>From</span><input className="in" type="date" value={f.from_on} onChange={e => setF({ ...f, from_on: e.target.value })} /></label>
+        <label className="fld"><span>To</span><input className="in" type="date" value={f.to_on} onChange={e => setF({ ...f, to_on: e.target.value })} /></label></div><Err msg={msg} />
+        <div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Publish</button></div></div></div>
     </div></>;
 }
 
