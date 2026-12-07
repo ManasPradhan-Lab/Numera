@@ -4418,10 +4418,22 @@
    "desc": "Machines and equipment with specs, location, warranty and history",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "machine",
+     "machine_reading"
+    ],
+    "api": [
+     "GET /api/maintenance/machines",
+     "POST /api/maintenance/machines",
+     "PUT /api/maintenance/machines/:id",
+     "POST /api/maintenance/machines/:id/reading"
+    ],
+    "screen": [
+     "maintenance"
+    ],
+    "tests": [
+     "maint"
+    ]
    }
   },
   {
@@ -4431,10 +4443,21 @@
    "desc": "Schedules by days or running hours, checklists and due alerts",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "pm_plan"
+    ],
+    "api": [
+     "GET /api/maintenance/plans",
+     "POST /api/maintenance/plans",
+     "PUT /api/maintenance/plans/:id",
+     "POST /api/maintenance/jobs"
+    ],
+    "screen": [
+     "maintenance"
+    ],
+    "tests": [
+     "maint"
+    ]
    }
   },
   {
@@ -4444,10 +4467,20 @@
    "desc": "Breakdown tickets, spares issued from stock, repair cost and downtime analysis",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "maint_job"
+    ],
+    "api": [
+     "POST /api/maintenance/jobs/:id/spares",
+     "POST /api/maintenance/jobs/:id/close",
+     "GET /api/maintenance/analysis"
+    ],
+    "screen": [
+     "maintenance"
+    ],
+    "tests": [
+     "maint"
+    ]
    }
   },
   {
@@ -4457,10 +4490,21 @@
    "desc": "Standard cost per product; material, labour and overhead variances against actual",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "std_cost"
+    ],
+    "api": [
+     "GET /api/costing/standards",
+     "POST /api/costing/standards",
+     "POST /api/costing/standards/preview",
+     "GET /api/costing/variance"
+    ],
+    "screen": [
+     "costing"
+    ],
+    "tests": [
+     "cost"
+    ]
    }
   },
   {
@@ -4470,10 +4514,18 @@
    "desc": "Profit by plant, product, customer and channel after allocations",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "std_cost"
+    ],
+    "api": [
+     "GET /api/costing/profitability"
+    ],
+    "screen": [
+     "costing"
+    ],
+    "tests": [
+     "cost"
+    ]
    }
   },
   {
@@ -4483,10 +4535,21 @@
    "desc": "Monthly management pack: results against budget, cash, working capital, KPIs and commentary",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "mis_pack"
+    ],
+    "api": [
+     "GET /api/costing/mis/:month",
+     "POST /api/costing/mis/:month",
+     "POST /api/costing/mis/:month/final",
+     "POST /api/costing/mis/:month/draft-commentary"
+    ],
+    "screen": [
+     "costing"
+    ],
+    "tests": [
+     "cost"
+    ]
    }
   },
   {
