@@ -348,7 +348,15 @@ tr.mute td{color:var(--muted)}
 .ap-goals .in{width:100%}
 .ap-goals .in.num{width:var(--w-qty);text-align:right}
 .in.chg{background:var(--brand-soft);border-color:var(--brand)}
-
+/* Treasury: repayment schedule, drawing power statement */
+.sched{max-height:360px;overflow:auto;margin-top:8px}
+.sched tr.past td{color:var(--muted)}
+.dp-t tr.tot td{font-weight:600;border-top:1px solid var(--line-strong)}
+/* CST-03 board MIS pack: commentary keeps its paragraphs; the typed text prints in place of the text box */
+.mis-c{white-space:pre-wrap}
+.print-only{display:none}
+@media print{.print-only{display:block}}
+.inv.mis .ent{gap:12px}
 /* SAL-11 invoice print templates: colour, font, size, paper, logo, signature, footer */
 .inv{--pt:var(--pt-ink)}
 .inv.pt-blue{--pt:var(--pt-blue)}.inv.pt-green{--pt:var(--pt-green)}.inv.pt-maroon{--pt:var(--pt-maroon)}.inv.pt-teal{--pt:var(--pt-teal)}.inv.pt-grey{--pt:var(--pt-grey)}

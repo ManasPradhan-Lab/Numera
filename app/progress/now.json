@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T03:05:00Z",
+ "updatedAt": "2026-12-07T05:55:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -10,27 +10,63 @@
   },
   {
    "text": "Treasury: loans, limits, drawing power, LCs, BGs, deposits (TRY-01 to 04)",
-   "state": "doing"
+   "state": "done"
   },
   {
    "text": "Exports and imports (EXM-01 to 04)",
-   "state": "todo"
+   "state": "done"
   },
   {
    "text": "Plant maintenance (PM-01 to 03)",
-   "state": "todo"
+   "state": "done"
   },
   {
    "text": "Costing and MIS (CST-01 to 03)",
-   "state": "todo"
+   "state": "done"
   },
   {
-   "text": "Sourcing, internal audit, dealers, service, logistics, warehouse, secretarial, documents, shop floor, capex",
-   "state": "todo"
+   "text": "Sourcing: RFQs, quote comparison, rate and vendor contracts (SRC-01 to 03)",
+   "state": "done"
+  },
+  {
+   "text": "Internal audit: controls, CARO 2020, duties check, audit queries (IA-01 to 03)",
+   "state": "done"
+  },
+  {
+   "text": "Service and warranty: AMC, warranty, tickets, complaints and CAPA (SVC-01 to 04)",
+   "state": "done"
+  },
+  {
+   "text": "Logistics: transporters, dispatch planning, proof of delivery, freight bills (LOG-01 to 03)",
+   "state": "done"
+  },
+  {
+   "text": "Warehouse: bins, put-away, pick lists, scan-to-pack (WMS-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Company secretarial: meetings, minutes, registers, MCA calendar (CS-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Documents: vault, versions, expiry, approvals (DOC-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Shop floor: floor entry and OEE (SFC-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Capex projects with CWIP and capitalisation (CPX-01)",
+   "state": "done"
   },
   {
    "text": "CA review packs into the CA checklist",
    "state": "todo"
+  },
+  {
+   "text": "Dealers and distributors: ordering, secondary sales, schemes, field visits (DMS-01 to 04)",
+   "state": "done"
   }
  ]
 }

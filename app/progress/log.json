@@ -663,5 +663,85 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Phase 4 planned (Manas): 40 features for a company of about Rs 300 crore: treasury, exports and imports, sourcing, plant maintenance, costing and MIS, internal audit, dealer management, service and warranty, logistics, warehouse operations, company secretarial, documents, shop floor and capex. Menu reorganised: new Finance and Production menus; Dealers, Service and Exports under Sales; Sourcing under Purchase; Warehouse and Logistics under Inventory. Planned screens show 'Soon'."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Treasury built (TRY-01 to 04): bank loans and limits with repayment schedules, EMIs, cash credit interest on daily balances and covenant checks; drawing power statement for the bank; LCs and guarantees with margin money; fixed deposits and investments with interest accrual and maturity. Also fixed toolbar date boxes that were squeezed on every screen."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Exports and imports built (EXM-01 to 04): LUT for the year; shipping bills on export invoices with port, LEO date, FOB at the customs rate, packing list print and 9-month realisation date; RoDTEP and duty drawback booked as income and tracked to bank or customs duty; export proceeds with IRM and e-BRC for EDPMS and import payments for IDPMS; Advance Authorisation and EPCG licences with export obligation filled from linked shipping bills."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Plant maintenance built (PM-01 to 03): machine register with specs, warranty, criticality and hour meter; preventive plans by days or running hours with checklists and due list; breakdown jobs with spares issued from stock, cause and action, labour and outside repair cost; downtime analysis with MTBF, MTTR, availability, causes and spares used."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Costing and MIS built (CST-01 to 03): standard cost per product from the bill of materials with labour and overhead, and price, usage and conversion variances on every production entry; profit by product, customer, plant and channel with direct and indirect expenses spread by revenue; monthly board MIS pack with budget and last-year comparison, position, ratios, trend, top customers and commentary (AI draft), frozen when final."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Sourcing built (SRC-01 to 03): RFQs to several suppliers who quote online through a private link (or staff enter quotes); side-by-side comparison of rates, landed cost and credit terms with L1 ranking; award makes the purchase order (reason needed if not L1) and can fix a rate contract; orders under rate contracts with quantity limits and a check for buying above contract rates; vendor contracts with notice-period alerts, renewal and end."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Internal audit built (IA-01 to 03): risk and control matrix with a starting library of 17 controls, control tests with results and remediation, and six checks Numera runs on the books; CARO 2020 checklist for all 21 clauses with evidence from the books (stock counts, statutory dues over six months, borrowings, cash losses and more); duties check of role conflicts and what users actually did; audit queries raised, answered, closed or sent back."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Service and warranty built (SVC-01 to 04): AMC contracts billed by instalment with preventive visit plans and renewal; serial-wise warranty registered from sales; service tickets that work out warranty, AMC or chargeable cover and response time, issue spares at cost or bill them, and close with customer sign-off; engineer and product analysis; complaints with five whys, root cause and CAPA."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Logistics built (LOG-01 to 03): transporters with freight rates by destination and vehicle; dispatch planning of invoices and challans not yet sent, loaded within vehicle capacity, priced from the rates and stopped for missing e-way bills; proof of delivery per drop with receiver, time and photo, and shortage claims; freight bills checked against rates and claims before approval."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Warehouse built (WMS-01 to 02): bins inside each godown with put-away of stock not yet in a bin, moves and capacity; pick lists for sales orders and invoices with oldest-first bin suggestions and short-pick notes; scan-to-pack by item code, box barcode or serial into packages, packing list, and dispatch confirmation linked to the Logistics trip."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Company secretarial built (CS-01 to 02): directors and KMP with DIN and KYC year; board, committee and general meetings with notice and quorum checks, resolutions, minutes signed within 30 days and the year's board meeting checks; registers of members, charges, related-party contracts and loans; MCA filing calendar (AOC-4, MGT-7/7A, ADT-1, DPT-3, MSME-1, DIR-3 KYC, DIR-12, CHG-1/4, MGT-14, LLP Form 8/11) with SRN records."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Progress page now counts dotted test names (exim.calc, cost.standard...): Exports, Sourcing, Maintenance, Costing and Internal audit features show their tests. New Excel export of all features (npm run features:xlsx)."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Documents built (DOC-01 to 02): vault of contracts, licences, certificates and policies with every version kept and fingerprinted, expiry reminders on Alerts, confidential documents; approval routes signed off in turn, tied to the exact file approved, stopped by a new version."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Shop floor built (SFC-01 to 02): output, rejections and stoppages by machine and shift, booked as production against the order; OEE (availability x performance x quality) by machine, shift, item and day with stoppage and rejection Paretos."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Capex projects built (CPX-01): budget by head, spend from each project's own capital work-in-progress ledger, capitalisation into fixed assets by class, CWIP as its own balance sheet line."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Dealers and distributors built (DMS-01 to 04): dealer orders from a private link, salesmen and the office, checked against credit and approved into sales orders; secondary sales and stock at dealers; target schemes with claims settled by credit note; field visits with beat compliance. Also: an expired sign-in now goes back to the sign-in page."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "S4",
+  "text": "Phone app feels native (EDN-02 part 2): splash, sliding screens, pull to refresh, swipe between tabs, tab icons; entries made without signal kept on the phone and sent by themselves later (never saved twice: x-numera-key); last figures shown offline with their time; push notifications with the server's own free VAPID keys (leave, claims, entries to approve, decisions, payslips); install button and home-screen shortcuts. 4 new tests."
  }
 ]

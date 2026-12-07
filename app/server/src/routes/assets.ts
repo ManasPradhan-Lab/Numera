@@ -5,6 +5,7 @@
 // the rate on additions put to use for less than 180 days in the year), with the opening WDV from the last return.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, num, todayIst } from './common.ts';
 
 type Db = pg.Pool | pg.PoolClient;
@@ -36,8 +37,7 @@ async function ensureClasses(db: Db, c: string) {
   let n = 0; for (const [code, name, life, it] of CLASSES)
     await db.query(`insert into asset_class (company_id, code, name, life_years, it_rate, sort) values ($1,$2,$3,$4,$5,$6) on conflict do nothing`, [c, code, name, life, it, ++n]);
 }
-const ledgerFor = async (db: Db, c: string, code: string, name: string, group: string) => (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id
-  ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+const ledgerFor = async (db: Db, c: string, code: string, name: string, group: string) => sysLedger(db, c, code, name, group);
 /** The class's cost and accumulated-depreciation ledgers (both under Fixed Assets), made on first use. */
 async function classLedgers(db: Db, c: string, k: any) {
   let cost = k.ledger_id, acc = k.acc_ledger_id;
@@ -177,6 +177,16 @@ export function registerAssets(app: FastifyInstance, db: pg.Pool) {
     await audit(db, req, 'asset', a.id, 'update', { location: a.location }, { location: to }); return { ok: true };
   }));
   // Sale or scrapping: depreciation up to the day before, then the asset leaves the books with profit or loss.
+  // Remove an asset entered by mistake: only while it was never depreciated, moved or sold; its purchase entry can be cancelled after.
+  app.delete('/api/assets/:id', h(async (req: any) => {
+    mustEdit(req); const c = companyOf(req); const why = str(req.body?.reason ?? req.query?.reason, 200); if (!why) throw new Bad('Give the reason');
+    const [a] = await loadAssets(db, c, 'and a.id = $2', [req.params.id]); if (!a) throw new Bad('No such asset', 404);
+    if (a.status !== 'active') throw new Bad('A sold or scrapped asset stays on the register', 409);
+    if ((await db.query(`select 1 from capex_capitalisation k where k.voucher_id = $1`, [a.voucher_id ?? null]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Bad('This asset came from a capex project: undo the capitalisation in Capex Projects', 409);
+    const dep = (await db.query(`select 1 from depreciation_run r, jsonb_array_elements(r.lines) l where r.company_id = $1 and r.status = 'posted' and l->>'asset_id' = $2 limit 1`, [c, a.id])).rowCount;
+    if (dep) throw new Bad('Depreciation has been run on this asset: cancel those runs first', 409);
+    if ((await db.query(`select 1 from asset_move where asset_id = $1 limit 1`, [a.id])).rowCount) throw new Bad('The asset has been moved: it stays on the register', 409);
+    await db.query(`delete from asset where id = $1`, [a.id]); await audit(db, req, 'asset', a.id, 'delete', { code: a.code, name: a.name, cost: a.cost }, { reason: why }); return { ok: true }; }));
   app.post('/api/assets/:id/dispose', h(async (req) => {
     mustEdit(req); const c = companyOf(req); const b: any = req.body || {};
     const [a] = await loadAssets(db, c, 'and a.id = $2', [req.params.id]); if (!a) throw new Bad('No such asset', 404);

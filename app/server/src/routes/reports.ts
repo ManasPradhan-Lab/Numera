@@ -19,6 +19,7 @@ export const BS_HEADS = [
   { side: 'L', sec: 'Current liabilities', key: 'ocl', label: 'Other current liabilities', codes: ['cl', 'cl.other'] },
   { side: 'L', sec: 'Current liabilities', key: 'stp', label: 'Short-term provisions', codes: ['cl.provisions'] },
   { side: 'A', sec: 'Non-current assets', key: 'ppe', label: 'Property, plant and equipment', codes: ['nca.ppe'] },
+  { side: 'A', sec: 'Non-current assets', key: 'cwip', label: 'Capital work-in-progress', codes: ['nca.cwip'] },
   { side: 'A', sec: 'Non-current assets', key: 'nci', label: 'Non-current investments', codes: ['nca.investments'] },
   { side: 'A', sec: 'Non-current assets', key: 'onca', label: 'Other non-current assets', codes: ['nca.other', 'nca'] },
   { side: 'A', sec: 'Current assets', key: 'invt', label: 'Inventories', codes: ['ca.inventories'] },
