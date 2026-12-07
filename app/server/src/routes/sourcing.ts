@@ -94,11 +94,14 @@ export function registerSourcing(app: FastifyInstance, db: pg.Pool) {
     if (r.comparison.best && r.comparison.best !== v.id && !note) throw new Bad('This is not the lowest quote: give the reason for choosing it');
     const lines = r.lines.map((l: any, i: number) => ({ item_id: l.item_id, qty: l.qty, rate: v.quote.lines[i]?.rate })).filter((l: any) => l.rate != null);
     const date = isDate(b.date) ? b.date : todayIst(); const lead = Math.max(0, ...v.quote.lines.map((l: any) => l.lead_days ?? 0));
+    if (date < r.date) throw new Bad('The order cannot be dated before the RFQ');
+    if (v.quote.valid_until && date > v.quote.valid_until) throw new Bad(`${v.name}'s quote was valid till ${v.quote.valid_until.split('-').reverse().join('-')}: ask for a fresh quote`);
+    const kb = isDate(b.contract_to) ? { ledger_id: v.ledger_id, from_date: date, to_date: b.contract_to, rfq_id: r.id, lines: r.lines.map((l: any, i: number) => ({ item_id: l.item_id, rate: v.quote.lines[i]?.rate, max_qty: null })).filter((l: any) => l.rate != null), note: `From ${r.number}` } : null;
+    if (kb) { if (b.contract_to <= date) throw new Bad('The rate contract must end after the order date'); await checkContract(c, kb); }
     const po = await call(req, 'POST', '/api/orders', { kind: 'purchase_order', date, party_id: v.ledger_id, due_date: lead ? new Date(Date.parse(date) + lead * 864e5).toISOString().slice(0, 10) : undefined,
       narration: `Against ${r.number} ${r.title}${v.quote.freight ? `; freight ₹${v.quote.freight}` : ''}${v.quote.payment_days ? `; credit ${v.quote.payment_days} days` : ''}`.slice(0, 300), lines });
     let contract: any = null;
-    if (isDate(b.contract_to)) { if (b.contract_to <= date) throw new Bad('The rate contract must end after today');
-      contract = await makeContract(req, c, { ledger_id: v.ledger_id, from_date: date, to_date: b.contract_to, rfq_id: r.id, lines: r.lines.map((l: any, i: number) => ({ item_id: l.item_id, rate: v.quote.lines[i]?.rate, max_qty: null })).filter((l: any) => l.rate != null), note: `From ${r.number}` }); }
+    if (kb) contract = await makeContract(req, c, kb);
     await db.query(`update rfq set status = 'awarded', awarded_to = $2, order_id = $3, award_note = $4 where id = $1`, [r.id, v.ledger_id, po.id, note || null]);
     await audit(db, req, 'rfq', r.id, 'update', { status: 'open' }, { status: 'awarded', to: v.name, landed: row.landed, order: po.number }); return { order_id: po.id, order: po.number, contract: contract?.number ?? null }; }));
 
@@ -121,15 +124,19 @@ export function registerSourcing(app: FastifyInstance, db: pg.Pool) {
   const contracts = async (c: string) => (await db.query(`select k.id, k.number, k.ledger_id, l.name supplier, to_char(k.from_date,'YYYY-MM-DD') from_date, to_char(k.to_date,'YYYY-MM-DD') to_date, k.lines, k.status, k.note, q.number rfq
       from rate_contract k join ledger l on l.id = k.ledger_id left join rfq q on q.id = k.rfq_id where k.company_id = $1 order by k.to_date desc`, [c])).rows.map((k: any) => { const left = days(todayIst(), k.to_date);
       return { ...k, days_left: left, state: k.status === 'cancelled' ? 'cancelled' : k.from_date > todayIst() ? 'upcoming' : left < 0 ? 'expired' : left <= 30 ? 'expiring' : 'active' }; });
-  async function makeContract(req: any, c: string, b: any) {
-    const s = await supplier(c, b.ledger_id); if (!isDate(b.from_date) || !isDate(b.to_date) || b.to_date < b.from_date) throw new Bad('Give the period of the contract');
-    const lines = (await items(c, b.lines, 'the contract')).map((l: any, i: number) => { const rate = +l.rate; if (!(rate > 0)) throw new Bad(`Line ${i + 1}: give the agreed rate`); return { item_id: l.item_id, item: l.item, uqc: l.uqc, rate: r2(rate), max_qty: l.max_qty ? +l.max_qty : null }; });
-    const clash = (await db.query(`select k.number from rate_contract k, jsonb_array_elements(k.lines) x where k.company_id = $1 and k.ledger_id = $2 and k.status = 'active' and k.from_date <= $4 and k.to_date >= $3 and x->>'item_id' = any($5) limit 1`,
-      [c, s.id, b.from_date, b.to_date, lines.map(l => l.item_id)])).rows[0]; if (clash) throw new Bad(`${clash.number} already fixes a rate for one of these items in that period`, 409);
+  async function makeContract(req: any, c: string, b: any) { const { s, lines } = await checkContract(c, b);
     let id = '', number = ''; for (let k = 0; !id && k < 4; k++) { number = await nextNo(c, 'rate_contract', 'RC/');
       id = (await db.query(`insert into rate_contract (company_id, ledger_id, number, from_date, to_date, lines, rfq_id, note) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`, [c, s.id, number, b.from_date, b.to_date, JSON.stringify(lines), b.rfq_id || null, str(b.note) || null])
         .catch(e => { if (e.code === '23505') return { rows: [{ id: '' }] }; throw e; })).rows[0].id; }
     await audit(db, req, 'rate_contract', id, 'insert', null, { number, supplier: s.name, to: b.to_date }); return { id, number };
+  }
+  /** Everything a new rate contract is checked for, before anything is saved (an award checks it before making the order). */
+  async function checkContract(c: string, b: any) {
+    const s = await supplier(c, b.ledger_id); if (!isDate(b.from_date) || !isDate(b.to_date) || b.to_date < b.from_date) throw new Bad('Give the period of the contract');
+    const lines = (await items(c, b.lines, 'the contract')).map((l: any, i: number) => { const rate = +l.rate; if (!(rate > 0)) throw new Bad(`Line ${i + 1}: give the agreed rate`); return { item_id: l.item_id, item: l.item, uqc: l.uqc, rate: r2(rate), max_qty: l.max_qty ? +l.max_qty : null }; }).map((l: any, i: number) => { if (l.max_qty != null && !(l.max_qty > 0)) throw new Bad(`Line ${i + 1}: the quantity limit must be more than nil`); return l; });
+    const clash = (await db.query(`select k.number from rate_contract k, jsonb_array_elements(k.lines) x where k.company_id = $1 and k.ledger_id = $2 and k.status = 'active' and k.from_date <= $4 and k.to_date >= $3 and x->>'item_id' = any($5) limit 1`,
+      [c, s.id, b.from_date, b.to_date, lines.map(l => l.item_id)])).rows[0]; if (clash) throw new Bad(`${clash.number} already fixes a rate for one of these items in that period`, 409);
+    return { s, lines };
   }
   app.get('/api/sourcing/contracts', h(async (req) => contracts(companyOf(req))));
   app.post('/api/sourcing/contracts', h(async (req) => { mustEdit(req, 'pur'); return makeContract(req, companyOf(req), req.body || {}); }));
@@ -146,7 +153,7 @@ export function registerSourcing(app: FastifyInstance, db: pg.Pool) {
     const want = (Array.isArray(req.body?.lines) ? req.body.lines : []).filter((l: any) => +l?.qty > 0); if (!want.length) throw new Bad('Give the quantities to order');
     const lines = []; for (const w of want) { const l = k.lines.find((x: any) => x.item_id === w.item_id); if (!l) throw new Bad('That item is not in the contract');
       if (l.max_qty) { const done = +(await db.query(`select coalesce(sum(dl.qty * dl.factor),0)::float q from trade_doc d join trade_doc_line dl on dl.doc_id = d.id where d.company_id = $1 and d.kind = 'purchase_order' and d.party_ledger_id = $2 and dl.item_id = $3 and d.date between $4 and $5 and d.status <> 'cancelled'`, [c, k.ledger_id, l.item_id, k.from_date, k.to_date])).rows[0].q;
-        if (done + +w.qty > l.max_qty + 1e-6) throw new Bad(`${l.item}: only ${l.max_qty - done} ${l.uqc} left under ${k.number}`); }
+        if (done + +w.qty > l.max_qty + 1e-6) throw new Bad(done >= l.max_qty ? `${l.item}: the ${l.max_qty} ${l.uqc} under ${k.number} are all ordered already` : `${l.item}: only ${r2(l.max_qty - done)} ${l.uqc} left under ${k.number}`); }
       lines.push({ item_id: l.item_id, qty: +w.qty, rate: l.rate }); }
     const po = await call(req, 'POST', '/api/orders', { kind: 'purchase_order', date, party_id: k.ledger_id, narration: `Under rate contract ${k.number}`, lines });
     return { order_id: po.id, order: po.number }; }));
@@ -154,6 +161,7 @@ export function registerSourcing(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/sourcing/leakage', h(async (req) => { const c = companyOf(req); const q: any = req.query || {}; const to = isDate(q.to) ? q.to : todayIst(); const from = isDate(q.from) ? q.from : to.slice(0, 8) + '01';
     const rows = (await db.query(`with k as (select k.number, k.ledger_id, k.from_date, k.to_date, x->>'item_id' item_id, (x->>'rate')::numeric rate from rate_contract k, jsonb_array_elements(k.lines) x where k.company_id = $1 and k.status = 'active'),
       b as (select 'Purchase order' doc, d.number, d.date, d.party_ledger_id party, dl.item_id::text item_id, dl.qty * dl.factor qty, dl.rate / dl.factor rate from trade_doc d join trade_doc_line dl on dl.doc_id = d.id where d.company_id = $1 and d.kind = 'purchase_order' and d.status <> 'cancelled' and d.date between $2 and $3
+          and not exists (select 1 from voucher_item bi join voucher bv on bv.id = bi.voucher_id where bi.from_doc_id = d.id and bi.from_line_no = dl.line_no and bv.status = 'posted')   -- billed: the bill line counts instead
         union all select 'Purchase bill', v.number, v.date, v.party_ledger_id, vi.item_id::text, vi.qty * vi.factor, vi.rate / vi.factor from voucher v join voucher_type vt on vt.id = v.voucher_type_id join voucher_item vi on vi.voucher_id = v.id where v.company_id = $1 and vt.base_type = 'purchase' and v.status = 'posted' and v.date between $2 and $3)
       select b.doc, b.number, to_char(b.date,'YYYY-MM-DD') date, l.name supplier, i.name item, b.qty::float qty, round(b.rate, 2)::float rate, k.number contract, k.rate::float contract_rate, round((b.rate - k.rate) * b.qty, 2)::float extra
       from b join k on k.ledger_id = b.party and k.item_id = b.item_id and b.date between k.from_date and k.to_date join ledger l on l.id = b.party join item i on i.id = b.item_id::uuid where b.rate > k.rate + 0.005 order by extra desc`, [c, from, to])).rows;
