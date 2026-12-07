@@ -169,13 +169,20 @@ export function registerTreasury(app: FastifyInstance, db: pg.Pool) {
   const drawingPower = async (c: string, r: any, on: string) => {
     if (!RUNNING.includes(r.kind) && r.kind !== 'wcdl') throw new Bad('Drawing power is for cash credit, overdraft and working capital limits');
     const stock = r2((await stockValuation(db, c, on)).reduce((a, x) => a + (x.value || 0), 0));
-    const pay = await outstanding(db, c, { side: 'payable', to: on }); const creditors = r2(Math.max(0, pay.totals.balance ? Math.abs(pay.totals.balance) : 0));
+    // UX-41: creditors are trade payables for goods only (suppliers whose vouchers brought stock in); expense and capital creditors are left out.
+    const goods = new Set((await db.query(`select distinct vl.ledger_id from stock_move m join voucher v on v.id = m.voucher_id join voucher_line vl on vl.voucher_id = v.id
+      where m.company_id = $1 and m.qty > 0 and v.status = 'posted' and v.date <= $2`, [c, on])).rows.map((x: any) => x.ledger_id));
+    const pay = await outstanding(db, c, { side: 'payable', to: on });
+    const goodsPay = (pay.parties as any[]).filter(p => goods.has(p.id)); const creditors = r2(Math.max(0, goodsPay.reduce((a, p) => a + p.balance, 0)));
+    const otherCreditors = r2(Math.max(0, (pay.parties as any[]).filter(p => !goods.has(p.id)).reduce((a, p) => a + p.balance, 0)));
     const rec = await outstanding(db, c, { side: 'receivable', to: on, basis: 'bill' });
     let total = 0, eligible = 0; const ages: Record<string, number> = { upto: 0, over: 0 };
     for (const p of rec.parties as any[]) for (const it of p.items) { if (it.amount <= 0) continue; total += it.amount; const age = days(it.date, on); if (age <= r.debtor_days) { eligible += it.amount; ages.upto += it.amount; } else ages.over += it.amount; }
+    // UX-41: advances received from customers (credit balances) come off eligible debtors.
+    const advances = r2((rec.parties as any[]).reduce((a, p) => a + Math.max(0, -p.balance), 0)); eligible = Math.max(0, eligible - advances);
     const paidStock = r2(Math.max(0, stock - creditors)); const dpStock = r2(paidStock * (1 - +r.margin_stock / 100)), dpDebtors = r2(eligible * (1 - +r.margin_debtors / 100));
     const dp = r2(dpStock + dpDebtors); const limit = +r.sanction; const out = r2(-(await balance(c, r.ledger_id, on))); const allowed = r2(Math.min(dp, limit));
-    return { borrowing_id: r.id, lender: r.lender, as_on: on, stock, creditors, paid_stock: paidStock, margin_stock: +r.margin_stock, dp_stock: dpStock,
+    return { borrowing_id: r.id, lender: r.lender, as_on: on, stock, creditors, other_creditors: otherCreditors, customer_advances: advances, paid_stock: paidStock, margin_stock: +r.margin_stock, dp_stock: dpStock,
       debtors_total: r2(total), debtor_days: r.debtor_days, debtors_eligible: r2(eligible), debtors_older: r2(ages.over), margin_debtors: +r.margin_debtors, dp_debtors: dpDebtors,
       drawing_power: dp, limit, allowed, outstanding: out, headroom: r2(allowed - out), excess: r2(Math.max(0, out - allowed)) };
   };

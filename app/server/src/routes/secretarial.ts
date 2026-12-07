@@ -198,8 +198,15 @@ export function registerSecretarial(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/cs/calendar', h(async (req) => { const c = companyOf(req); const fy = /^\d{4}-\d{2}$/.test(req.query?.fy || '') ? req.query.fy : fyOf(monthsBack(todayIst(), 9)); return { fy, ...(await calendar(c, fy)) }; }));
   app.post('/api/cs/filings', h(async (req) => { mustEdit(req); const c = companyOf(req); const b: any = req.body || {}; const key = str(b.key), form = str(b.form); if (!key || !form) throw new Bad('Choose the filing');
     if (!isDate(b.filed_on)) throw new Bad('Give the date filed'); if (b.filed_on > todayIst()) throw new Bad('The filing date cannot be ahead'); const srn = str(b.srn)?.toUpperCase() || null; if (srn && !/^[A-Z][0-9A-Z]{7,11}$/.test(srn)) throw new Bad('SRN looks wrong (a letter then 8 to 11 letters or digits)');
+    // UX-44: only a filing the calendar asks for; UX-43: an event-based form cannot be filed before its event.
+    const base = fyOf(monthsBack(todayIst(), 9)); const shift = (f: string, n: number) => `${+f.slice(0, 4) + n}-${String((+f.slice(0, 4) + n + 1) % 100).padStart(2, '0')}`;
+    const tail = /\|(\d{4}-\d{2})$/.exec(key)?.[1]; let item: any = null;
+    for (const f of [...new Set([tail, base, shift(base, -1), shift(base, 1)].filter(Boolean) as string[])]) { item = (await calendar(c, f)).items.find((i: any) => i.key === key); if (item) break; }
+    if (!item || item.form !== form) throw new Bad('That filing is not in the MCA calendar: choose it from the calendar');
+    const EVENT_DAYS: Record<string, [number, string]> = { 'ADT-1': [15, 'the AGM that appointed the auditor'], 'MGT-14': [30, 'the resolution'] };
+    const ev = EVENT_DAYS[form]; if (ev && b.filed_on < addDays(item.due_on, -ev[0])) throw new Bad(`${form} cannot be filed before ${ev[1]} (${addDays(item.due_on, -ev[0]).split('-').reverse().join('-')})`);
     const r = (await db.query(`insert into cs_filing (company_id, key, form, due_on, filed_on, srn, fee, note) values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict (company_id, key) do update set filed_on = excluded.filed_on, srn = excluded.srn, fee = excluded.fee, note = excluded.note returning id`,
-      [c, key, form, isDate(b.due_on) ? b.due_on : null, b.filed_on, srn, +b.fee > 0 ? +b.fee : null, str(b.note) || null])).rows[0];
+      [c, key, form, item.due_on, b.filed_on, srn, +b.fee > 0 ? +b.fee : null, str(b.note) || null])).rows[0];
     await audit(db, req, 'cs_filing', r.id, 'insert', null, { key, srn }); return { id: r.id }; }));
   app.delete('/api/cs/filings/:id', h(async (req) => { mustEdit(req); const c = companyOf(req); const r = await db.query(`delete from cs_filing where id = $1 and company_id = $2 returning key`, [req.params.id, c]).catch(() => ({ rowCount: 0, rows: [] }));
     if (!r.rowCount) throw new Bad('No filing like that', 404); await audit(db, req, 'cs_filing', req.params.id, 'delete', { key: r.rows[0].key }, null); return { ok: true }; }));
