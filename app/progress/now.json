@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T04:40:00Z",
+ "updatedAt": "2026-12-07T05:15:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -33,7 +33,23 @@
    "state": "done"
   },
   {
-   "text": "Service, logistics, warehouse, secretarial, documents, shop floor, capex; dealers after the Fundflo notes",
+   "text": "Service and warranty: AMC, warranty, tickets, complaints and CAPA (SVC-01 to 04)",
+   "state": "done"
+  },
+  {
+   "text": "Logistics: transporters, dispatch planning, proof of delivery, freight bills (LOG-01 to 03)",
+   "state": "done"
+  },
+  {
+   "text": "Warehouse: bins, put-away, pick lists, scan-to-pack (WMS-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Company secretarial: meetings, minutes, registers, MCA calendar (CS-01 to 02)",
+   "state": "done"
+  },
+  {
+   "text": "Documents, shop floor, capex; dealers after the Fundflo notes",
    "state": "doing"
   },
   {

@@ -693,5 +693,30 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Internal audit built (IA-01 to 03): risk and control matrix with a starting library of 17 controls, control tests with results and remediation, and six checks Numera runs on the books; CARO 2020 checklist for all 21 clauses with evidence from the books (stock counts, statutory dues over six months, borrowings, cash losses and more); duties check of role conflicts and what users actually did; audit queries raised, answered, closed or sent back."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Service and warranty built (SVC-01 to 04): AMC contracts billed by instalment with preventive visit plans and renewal; serial-wise warranty registered from sales; service tickets that work out warranty, AMC or chargeable cover and response time, issue spares at cost or bill them, and close with customer sign-off; engineer and product analysis; complaints with five whys, root cause and CAPA."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Logistics built (LOG-01 to 03): transporters with freight rates by destination and vehicle; dispatch planning of invoices and challans not yet sent, loaded within vehicle capacity, priced from the rates and stopped for missing e-way bills; proof of delivery per drop with receiver, time and photo, and shortage claims; freight bills checked against rates and claims before approval."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Warehouse built (WMS-01 to 02): bins inside each godown with put-away of stock not yet in a bin, moves and capacity; pick lists for sales orders and invoices with oldest-first bin suggestions and short-pick notes; scan-to-pack by item code, box barcode or serial into packages, packing list, and dispatch confirmation linked to the Logistics trip."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Company secretarial built (CS-01 to 02): directors and KMP with DIN and KYC year; board, committee and general meetings with notice and quorum checks, resolutions, minutes signed within 30 days and the year's board meeting checks; registers of members, charges, related-party contracts and loans; MCA filing calendar (AOC-4, MGT-7/7A, ADT-1, DPT-3, MSME-1, DIR-3 KYC, DIR-12, CHG-1/4, MGT-14, LLP Form 8/11) with SRN records."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Progress page now counts dotted test names (exim.calc, cost.standard...): Exports, Sourcing, Maintenance, Costing and Internal audit features show their tests. New Excel export of all features (npm run features:xlsx)."
  }
 ]
