@@ -80,7 +80,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     <div className="ph"><div><h1>{editing ? `Change ${title} ${editing.number}` : title}</h1><p>{S ? 'Items with GST: CGST and SGST within the state, IGST to other states. Saving posts to the books, opens the bill and reduces stock.' : 'Supplier bill with items and input GST. Saving posts to the books, opens the bill and adds stock at cost.'}</p></div></div>
     <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.kind === 'bill_of_supply' ? 'Bill of supply' : pv.doc.kind === 'export_invoice' ? 'Export invoice' : 'Tax invoice'} · {pv.doc.kind === 'export_invoice' || exportParty ? (P?.gst_treatment === 'sez' ? 'SEZ supply' : 'Export (outside India)') : pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
+        <div className="cd"><h2 data-sn="1">{S ? 'Customer' : 'Supplier'} and Details{pv && <span className="pill info" style={{ marginInlineStart: 8 }}>{pv.doc.kind === 'bill_of_supply' ? 'Bill of supply' : pv.doc.kind === 'export_invoice' ? 'Export invoice' : 'Tax invoice'} · {pv.doc.kind === 'export_invoice' || exportParty ? (P?.gst_treatment === 'sez' ? 'SEZ supply' : 'Export (outside India)') : pv.doc.intra ? 'Within state' : 'Other state'}</span>}</h2>
           <div className="fg">
             <label className="fld"><span>{S ? 'Customer' : 'Supplier'} <i>*</i></span><input className="in" list="nm-parties" value={h.party} onChange={e => setH({ ...h, party: e.target.value })} autoFocus autoComplete="off" />
               {P && <small>{P.gstin || 'Unregistered'}{P.state_code ? ' · state ' + P.state_code : ''}</small>}</label>
@@ -99,7 +99,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
         {editing ? <div className="cd"><div className="foot"><span className="pill warn">Changing {editing.number}: the number stays; books, bill and stock are redone when you save</span><span className="r"></span>
           <button className="btn" onClick={() => { setEditing(null); setSm(''); setCc(''); setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false }); }}>Stop Changing</button></div></div>
           : <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} />}
-        <div className="cd"><h2>Items</h2>
+        <div className="cd"><h2 data-sn="2">Items</h2>
           <div className="fg"><ScanBox onItem={addScanned(setLines)} /></div>
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate {cur || '₹'}</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
             <tbody>{lines.map((l, i) => { const it = itemBy(l.item); const pl = pv?.lines.find((x: any) => x.item.id === it?.id && x.line_no === lines.slice(0, i + 1).filter(y => itemBy(y.item)).length);
@@ -135,17 +135,17 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <button className="btn" onClick={() => save(false)} disabled={!pv}>Save · Ctrl+S</button><button className="btn p" onClick={() => save(true)} disabled={!pv}>Save and Print</button></div>
         </div>
         {editing && <CustomFields key={editing.id} entity="voucher" id={editing.id} toast={toast} />}
-        <div className="cd"><h2>Narration</h2><div className="fg one"><textarea className="in" maxLength={1000} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></div></div>
+        <div className="cd"><h2 data-sn="3">Narration</h2><div className="fg one"><textarea className="in" maxLength={1000} value={h.narration} onChange={e => setH({ ...h, narration: e.target.value })} /></div></div>
       </div>
       <div className="col view">
-        <div className="cd"><h2>Totals</h2><dl className="kv">{t ? <><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{pv.doc.charges ? <><dt>of which charges</dt><dd>{f2(pv.doc.charges.reduce((a: number, x: any) => a + x.taxable, 0))}</dd></> : null}{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}
+        <div className="cd"><h2 data-sn="4">Totals</h2><dl className="kv">{t ? <><dt>Taxable value</dt><dd>{f2(t.taxable)}</dd>{pv.doc.charges ? <><dt>of which charges</dt><dd>{f2(pv.doc.charges.reduce((a: number, x: any) => a + x.taxable, 0))}</dd></> : null}{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}
           {t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}{t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}
           <dt><b>Total{pv.doc.fx ? ' ₹' : ''}</b></dt><dd><b>{f2(t.total)}</b></dd>{pv.doc.fx && <><dt><b>Invoice value {pv.doc.fx.currency}</b></dt><dd><b>{f2(pv.doc.fx.total)}</b></dd><dt>Customer owes (at ₹{pv.doc.fx.rate})</dt><dd>₹{f2(pv.doc.fx.inr)}</dd>{pv.doc.fx.igst_refund ? <><dt>IGST refund due</dt><dd>₹{f2(pv.doc.fx.igst_refund)}</dd></> : null}</>}{X?.tax ? <><dt>{S ? 'Add TCS' : 'Less TDS'} {X.rate}%</dt><dd>{S ? '' : '−'}{f2(X.tax)}</dd><dt><b>{S ? 'Receivable' : 'Payable'}</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}<dt>Place of supply</dt><dd>{pv.doc.pos}</dd>{pv.doc.due_date && <><dt>Due</dt><dd>{ddmmyyyy(pv.doc.due_date)}</dd></>}</> : <><dt>Totals appear as you add items</dt><dd></dd></>}</dl>
           {P && <div className="fg one"><label className="fld"><span>{S ? 'TCS' : 'TDS'}</span><select className="in" value={h.tx} onChange={e => setH({ ...h, tx: e.target.value })}>
             <option value="">{(S ? P.tcs_code : P.tds_section) ? 'As on the party: ' + (natures?.find(n => n.key === (S ? P.tcs_code : P.tds_section))?.name || '') : 'As on the party (none set)'}</option><option value="none">None on this {S ? 'invoice' : 'bill'}</option>
             {natures?.filter(n => n.kind === (S ? 'tcs' : 'tds')).map(n => <option key={n.key} value={n.key}>{n.name} · {n.old}</option>)}</select>
             {X && <small>{X.sec} · code {X.pay_code}{X.note ? ' · ' + X.note : ''}</small>}</label></div>}</div>
-        <div className="cd"><h2>Recent {title}s</h2><ul className="ls">{list?.length ? list.slice(0, 8).map(x =>
+        <div className="cd"><h2 data-sn="5">Recent {title}s</h2><ul className="ls">{list?.length ? list.slice(0, 8).map(x =>
           <li key={x.id}><button onClick={() => openInvoicePrint(x.id, go)}><span className="code">{x.number}</span><span>{x.party}</span><span className="r num">{x.status === 'cancelled' ? 'Cancelled' : f2(x.total)}</span></button></li>)
           : <li className="note">None saved yet.</li>}</ul></div>
       </div>
@@ -256,7 +256,7 @@ export function StockSummary({ toast }: Ctx) {
           {led.rows.map((m: any, i: number) => <tr key={i}><td>{ddmmyyyy(m.date)}</td><td>{m.number}<small>{MOVE_KIND[m.kind] || m.kind}</small></td><td>{m.party}</td><td>{m.godown}</td><td className="num">{m.qty > 0 ? m.qty : ''}</td><td className="num">{m.qty < 0 ? -m.qty : ''}</td><td className="num">{m.balance}</td></tr>)}</tbody></table></td></tr>])}
       {data && !data.rows.length && <tr><td colSpan={6} className="empty">No stock yet. Enter opening stock below, or a purchase bill (PI01).</td></tr>}</tbody>
       {data?.rows.length > 0 && <tfoot><tr className="tot"><td colSpan={5}>Total closing stock</td><td className="num">{inr(data.total)}</td></tr></tfoot>}</table></div></div>
-    <div className="cd"><h2>Opening Stock</h2>{err && <p className="msg bad">{err}</p>}
+    <div className="cd"><h2 data-sn="1">Opening Stock</h2>{err && <p className="msg bad">{err}</p>}
       <div className="tools rp-bar pad"><label className="rp-d"><span>Item</span><input className="in" list="nm-st-items" value={f.item} onChange={e => setF({ ...f, item: e.target.value })} style={{ width: 240 }} /></label>
         <label className="rp-d"><span>Godown</span><select className="in" value={f.godown_id} onChange={e => setF({ ...f, godown_id: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
         <label className="rp-d"><span>Quantity{it ? ' (' + it.uqc + ')' : ''}</span><input className="in num" inputMode="decimal" value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>

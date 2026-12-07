@@ -174,9 +174,16 @@ textarea.in{height:auto;min-height:54px;padding:6px 9px;resize:vertical;font-fam
 /* keyboard: a focused list row shows like the selected row */
 tr.click:focus{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
 .hr-att td.c button:focus{outline:2px solid var(--brand)}
-.keys-k{padding:8px 14px;margin:0}.keys-k>div{display:flex;gap:12px;padding:4px 0}.keys-k dt{width:150px;flex:none}.keys-k kbd{font-family:var(--font-mono);font-size:var(--fs-xs);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:1px 6px;background:var(--soft)}
+.keys-k{display:block;padding:8px 14px;margin:0}.keys-k>div{display:flex;gap:12px;padding:4px 0}.keys-k dt{width:150px;flex:none}.keys-k kbd{font-family:var(--font-mono);font-size:var(--fs-xs);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:1px 6px;background:var(--soft)}
 /* UX-07 DateInput: dd-mm-yyyy text box with a calendar button; the browser's own date box only opens the picker */
 .dt{position:relative;display:flex;align-items:center;min-width:0}.fld>span.dt{font-size:inherit;color:inherit;font-weight:inherit}
 .dt>input[type=text]{flex:1;min-width:0;padding-right:26px}.dt>input[aria-invalid]{border-color:var(--bad)}
 .dt-cal{position:absolute;right:4px;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:0 4px;font-size:var(--fs-sm)}
 .dt-pick{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+/* Screen numbers (docs/screen-numbers.md): screen code at the left of the status bar; each box's number before its title. Tokens only. */
+footer .sn{font:600 var(--fs-xs) var(--font-mono);color:var(--ink);background:var(--soft);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:1px 6px;letter-spacing:.02em}
+h2[data-sn]::before,[data-snf]::before{font:500 var(--fs-xs) var(--font-mono);color:var(--muted);background:var(--soft);border-radius:var(--r-sm);padding:1px 5px;margin-inline-end:6px;white-space:nowrap;flex:none}
+h2[data-sn]::before{content:var(--sn) "-" attr(data-sn)}
+[data-snf]::before{content:attr(data-snf)}
+.res[data-snf]::before{display:block;width:max-content;margin:2px 4px 4px auto}
+@media print{h2[data-sn]::before,[data-snf]::before{display:none}}

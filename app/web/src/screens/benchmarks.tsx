@@ -24,7 +24,7 @@ export function Benchmarks({ toast }: Ctx) {
       <div className="rp-cards"><div className="cd"><span>Your Group</span><b>{r.industry}</b></div><div className="cd"><span>Turnover Band</span><b>{r.band}</b></div>
         <div className="cd"><span>Year</span><b>{r.fy}</b></div><div className="cd"><span>Similar Businesses</span><b>{r.consent ? r.peers : '—'}</b></div></div>
       <div className="split nt-split">
-        <div className="cd"><h2>Your Figures and Peers</h2>
+        <div className="cd"><h2 data-sn="1">Your Figures and Peers</h2>
           <div className="tw"><table className="rp"><thead><tr><th>Figure</th><th className="num">You</th><th className="num">Middle Half of Peers</th><th className="num">Median</th><th>Where You Stand</th></tr></thead>
             <tbody>{r.rows.map((x: any) => <tr key={x.key}><td className="wr">{x.name}<small>{x.note}</small></td><td className="num">{fmt(x.you, x.unit)}</td>
               <td className="num">{x.n ? `${fmt(x.p25, x.unit)} to ${fmt(x.p75, x.unit)}` : '—'}{x.n ? <small>{x.scope} · {x.n} businesses</small> : null}</td><td className="num">{x.n ? fmt(x.median, x.unit) : '—'}</td>
@@ -32,7 +32,7 @@ export function Benchmarks({ toast }: Ctx) {
           {!r.usable && <p className="note cd-pad">This year has no sales yet or under 28 days: your figures are not added to the pool until it does.</p>}
           {r.days < 180 && <p className="note cd-pad">Only {r.days} days into the year: days figures settle as the year goes on.</p>}
         </div>
-        <div className="cd"><h2>Sharing</h2>
+        <div className="cd"><h2 data-sn="2">Sharing</h2>
           {r.consent ? <p className="cd-pad">Shared since {r.consent.given_on.split('-').reverse().join('-')}{r.consent.given_by ? ` (${r.consent.given_by})` : ''}. What goes into the pool: industry, turnover band, year and the eight figures on the left, under a key that cannot be traced back to you. No names, GSTIN or amounts. A figure is shown only when at least {r.min_peers} other businesses have it.</p>
             : <p className="cd-pad">To compare, the owner agrees to add this company’s figures to the anonymous pool: industry, turnover band, year and the eight figures on the left. No names, GSTIN or amounts are shared, and they can be removed at any time.</p>}
           <div className="foot"><span className="r"></span>{r.consent ? <button className="btn" disabled={!!busy} onClick={() => consent(false)}>Stop Sharing</button> : <button className="btn p" disabled={!!busy} onClick={() => consent(true)}>Share and Compare</button>}</div>

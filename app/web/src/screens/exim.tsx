@@ -54,15 +54,15 @@ function ShippingBills({ go, toast }: Ctx) {
         <td>{r.sb_no ? <>{r.sb_no}<small>{r.port_code} · {ddmmyyyy(r.sb_date)}</small></> : <span className="pill warn">Not entered</span>}</td><td className="num">{r.fob_inr ? amt(r.fob_inr) : ''}</td><td>{r.realise_by ? ddmmyyyy(r.realise_by) : ''}</td>
         <td className="num">{r.id ? fc(r.currency, r.pending_fc) : ''}</td><td>{r.id ? <Pill s={r.state} /> : ''}</td></tr>)
         : <tr><td colSpan={8} className="empty">{list ? 'No export invoices yet. Make a sales invoice to an overseas customer (Sales › Sales Invoice) and it shows here.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
-      {lut?.luts?.length > 0 && <div className="cd"><h2>Letters of Undertaking</h2><div className="tw"><table className="rp"><thead><tr><th>Year</th><th>ARN</th><th>Filed On</th><th>Valid</th></tr></thead>
+      {lut?.luts?.length > 0 && <div className="cd"><h2 data-sn="1">Letters of Undertaking</h2><div className="tw"><table className="rp"><thead><tr><th>Year</th><th>ARN</th><th>Filed On</th><th>Valid</th></tr></thead>
         <tbody>{lut.luts.map((x: any) => <tr key={x.id}><td>{x.fy}</td><td className="mono">{x.arn}</td><td>{ddmmyyyy(x.filed_on)}</td><td>{ddmmyyyy(x.valid_from)} to {ddmmyyyy(x.valid_to)}</td></tr>)}</tbody></table></div></div>}</div>
-      {l && <div className="col view"><div className="cd"><h2>Letter of Undertaking</h2><div className="fg">
+      {l && <div className="col view"><div className="cd"><h2 data-sn="2">Letter of Undertaking</h2><div className="fg">
         <label className="fld"><span>Financial Year</span><input className="in" value={l.fy} placeholder="2026-27" onChange={e => setL({ ...l, fy: e.target.value })} /></label>
         <label className="fld"><span>ARN</span><input className="in" value={l.arn} onChange={e => setL({ ...l, arn: e.target.value })} /></label>
         <label className="fld"><span>Filed On</span><DateInput className="in" value={l.filed_on} onChange={e => setL({ ...l, filed_on: e.target.value })} /></label></div>
         <p className="note">Valid from 1 April to 31 March of the year unless you change it.</p><Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setL(null)}>Close</button><button className="btn p" onClick={saveLut}>Save</button></div></div></div>}
-      {f && inv && <div className="col view"><div className="cd"><h2>{inv.number} <small>{inv.party} · {fc(inv.currency, inv.invoice_fc)}</small></h2><div className="fg">
+      {f && inv && <div className="col view"><div className="cd"><h2 data-sn="3">{inv.number} <small>{inv.party} · {fc(inv.currency, inv.invoice_fc)}</small></h2><div className="fg">
         {fld('sb_no', 'Shipping Bill No.')}<label className="fld"><span>Shipping Bill Date</span><DateInput className="in" value={f.sb_date} onChange={e => set('sb_date', e.target.value)} /></label>
         {fld('port_code', 'Port Code', { placeholder: 'INNSA1', maxLength: 6 })}<label className="fld"><span>Let Export Order Date</span><DateInput className="in" value={f.leo_date} onChange={e => set('leo_date', e.target.value)} /></label>
         {fld('fob_fc', `FOB Value (${inv.currency})`, { inputMode: 'decimal' })}{fld('exch_rate', 'Customs Exchange Rate', { inputMode: 'decimal' })}
@@ -70,7 +70,7 @@ function ShippingBills({ go, toast }: Ctx) {
         {['rodtep', 'both'].includes(f.scheme) && fld('rodtep_pct', 'RoDTEP Rate % of FOB', { inputMode: 'decimal' })}{['drawback', 'both'].includes(f.scheme) && fld('drawback_pct', 'Drawback Rate % of FOB', { inputMode: 'decimal' })}
         <label className="fld"><span>Against Licence</span><select className="in" value={f.licence_id} onChange={e => set('licence_id', e.target.value)}><option value="">None</option>{(lics ?? []).filter(x => x.status === 'open').map(x => <option key={x.id} value={x.id}>{x.kind === 'epcg' ? 'EPCG' : 'Advance'} {x.number}</option>)}</select></label>
         <label className="fld wide"><span>Certificate of Origin</span><input className="in" value={f.origin} onChange={e => set('origin', e.target.value)} placeholder="Number and issuing body" /></label></div>
-        <h2>Packing List</h2><div className="tw"><table className="rp grid"><thead><tr><th>Marks and Nos.</th><th>Description</th><th className="num">Qty</th><th className="num">Net kg</th><th className="num">Gross kg</th><th>Size</th></tr></thead>
+        <h2 data-sn="4">Packing List</h2><div className="tw"><table className="rp grid"><thead><tr><th>Marks and Nos.</th><th>Description</th><th className="num">Qty</th><th className="num">Net kg</th><th className="num">Gross kg</th><th>Size</th></tr></thead>
           <tbody>{f.packages.map((p: any, i: number) => <tr key={i}>{['marks', 'description', 'qty', 'net_kg', 'gross_kg', 'size'].map(k => <td key={k}><input className="in" aria-label={k} value={p[k] ?? ''} onChange={e => pset(i, k, e.target.value)} /></td>)}</tr>)}</tbody></table></div>
         <button className="btn" onClick={() => set('packages', [...f.packages, { marks: '', description: '', qty: '', net_kg: '', gross_kg: '', size: '' }])}>Add Package Line</button>
         {inv.id && <p className="note">FOB ₹{amt(inv.fob_inr)} · proceeds due by {ddmmyyyy(inv.realise_by)} · EDPMS {inv.edpms_status}</p>}<Err msg={msg} />
@@ -82,7 +82,7 @@ function PackingList({ r, close }: { r: any; close: () => void }) {
   const t = (k: string) => r.packages.reduce((a: number, p: any) => a + (+p[k] || 0), 0);
   return <>
     <div className="ph no-print"><div><h1>Packing List</h1><p>Print or save as PDF to send with the shipping documents.</p></div><div className="tools rp-bar"><button className="btn" onClick={close}>Close</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
-    <div className="inv pk"><h2>Packing List</h2>
+    <div className="inv pk"><h2 data-sn="5">Packing List</h2>
       <p>Invoice <b>{r.number}</b> dated {ddmmyyyy(r.date)} · Buyer <b>{r.party}</b></p>
       <p>Shipping bill {r.sb_no} dated {ddmmyyyy(r.sb_date)} · Port {r.port_code}{r.origin ? ` · Certificate of origin ${r.origin}` : ''}</p>
       <table className="rp"><thead><tr><th>Marks and Nos.</th><th>Description of Goods</th><th className="num">Qty</th><th className="num">Net Weight (kg)</th><th className="num">Gross Weight (kg)</th><th>Size</th></tr></thead>
@@ -109,7 +109,7 @@ function Incentives({ go, toast }: Ctx) {
         <td><b>{r.sb_no}</b><small>{r.port_code} · {ddmmyyyy(r.sb_date)}</small></td><td>{r.party}</td><td className="num">{amt(r.fob_inr)}</td><td className="num">{amt(r.rodtep_amount)}</td><td className="num">{amt(r.rodtep_received)}</td>
         <td className="num">{amt(r.drawback_amount)}</td><td className="num">{amt(r.drawback_received)}</td><td><span className={'pill ' + (r.incentive_voucher_id ? 'ok' : 'warn')}>{r.incentive_voucher_id ? 'Booked' : 'To book'}</span></td></tr>)
         : <tr><td colSpan={8} className="empty">{data ? 'No shipping bill claims an incentive yet. Choose RoDTEP or drawback on the shipping bill.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {cur && <div className="col view"><div className="cd"><h2>{cur.sb_no} <small>{cur.party} · {SCHEME[cur.scheme]}</small></h2>
+      {cur && <div className="col view"><div className="cd"><h2 data-sn="1">{cur.sb_no} <small>{cur.party} · {SCHEME[cur.scheme]}</small></h2>
         <p className="note">RoDTEP ₹{amt(cur.rodtep_amount) || '0'} at {cur.rodtep_pct}% · drawback ₹{amt(cur.drawback_amount) || '0'} at {cur.drawback_pct}% of FOB ₹{amt(cur.fob_inr)}</p>
         {cur.incentive_voucher_id && <div className="fg">
           <label className="fld"><span>What Came In</span><select className="in" value={p.kind} onChange={e => setP({ ...p, kind: e.target.value })}>{cur.drawback_amount > 0 && <option value="drawback">Drawback paid into bank</option>}{cur.rodtep_amount > 0 && <option value="rodtep">RoDTEP scrip used for customs duty</option>}</select></label>
@@ -147,7 +147,7 @@ function Payments({ go, toast }: Ctx) {
         <tbody>{im?.length ? im.map(r => <tr key={r.id} className="click" onClick={() => pick(r)}><td><b>{r.be_no}</b><small>{r.port_code} · {ddmmyyyy(r.be_date)}</small></td><td>{r.supplier ?? ''}</td><td className="num">{r.invoice_fc ? fc(r.currency, r.invoice_fc) : ''}</td><td className="num">{r.invoice_fc ? fc(r.currency, r.paid_fc) : ''}</td>
           <td className="num">{r.invoice_fc ? fc(r.currency, r.pending_fc) : ''}</td><td>{r.pay_by ? ddmmyyyy(r.pay_by) : ''}</td><td><Pill s={r.state} /></td></tr>)
           : <tr><td colSpan={7} className="empty">{im ? 'No bills of entry yet. Enter imports on Purchase › Bill of Entry.' : 'Loading…'}</td></tr>}</tbody></table>}</div></div></div>
-      {cur && side === 'exports' && <div className="col view"><div className="cd"><h2>{cur.sb_no} <small>{cur.party} · {fc(cur.currency, cur.pending_fc)} still to come</small></h2>
+      {cur && side === 'exports' && <div className="col view"><div className="cd"><h2 data-sn="1">{cur.sb_no} <small>{cur.party} · {fc(cur.currency, cur.pending_fc)} still to come</small></h2>
         {cur.realised.length > 0 && <div className="tw"><table className="rp"><thead><tr><th>Date</th><th className="num">Amount</th><th className="num">₹</th><th>IRM</th><th>BRC</th></tr></thead>
           <tbody>{cur.realised.map((x: any, i: number) => <tr key={i}><td>{ddmmyyyy(x.date)}</td><td className="num">{fc(cur.currency, x.amount_fc)}</td><td className="num">{x.inr ? amt(x.inr) : ''}</td><td className="mono">{x.irm}</td><td className="mono">{x.brc ?? ''}</td></tr>)}</tbody></table></div>}
         {cur.state !== 'realised' && <div className="fg"><label className="fld"><span>Date Received</span><DateInput className="in" value={p.date} onChange={e => setP({ ...p, date: e.target.value })} /></label>
@@ -157,7 +157,7 @@ function Payments({ go, toast }: Ctx) {
         <div className="foot">{cur.state !== 'realised' && <button className="btn" disabled={!p.ext} onClick={() => run(async () => { await send('POST', `/api/exim/shipping-bills/${cur.id}/edpms`, { status: 'extension', realise_by: p.ext }); return 'Extension noted'; })}>Note Extension</button>}
           <span className="r"></span><button className="btn" onClick={() => setCur(null)}>Close</button>
           {cur.state !== 'realised' && <button className="btn p" onClick={() => run(async () => { const r = await send('POST', `/api/exim/shipping-bills/${cur.id}/realise`, { date: p.date, amount_fc: p.amount_fc, inr: p.inr, irm: p.irm, brc: p.brc }); return r.state === 'realised' ? 'Fully realised: EDPMS closed' : `Entered · ${cur.currency} ${r.pending_fc} still to come`; })}>Enter Receipt</button>}</div></div></div>}
-      {cur && side === 'imports' && <div className="col view"><div className="cd"><h2>{cur.be_no} <small>{cur.supplier ?? ''} · assessable ₹{amt(cur.assessable)}</small></h2>
+      {cur && side === 'imports' && <div className="col view"><div className="cd"><h2 data-sn="2">{cur.be_no} <small>{cur.supplier ?? ''} · assessable ₹{amt(cur.assessable)}</small></h2>
         <div className="fg">{fl('currency', 'Currency', { maxLength: 3 })}{fl('invoice_fc', 'Supplier Invoice Value', { inputMode: 'decimal' })}
           <label className="fld"><span>Pay By (blank = 6 months)</span><DateInput className="in" value={p.pay_by} onChange={e => setP({ ...p, pay_by: e.target.value })} /></label></div>
         {cur.payments.length > 0 && <div className="tw"><table className="rp"><thead><tr><th>Date</th><th className="num">Amount</th><th className="num">₹</th><th>Reference</th></tr></thead>
@@ -189,7 +189,7 @@ function Licences({ go, toast }: Ctx) {
       <tbody>{list?.length ? list.map(x => <tr key={x.id} className="click" onClick={() => { setMsg(''); setF(null); setCur(x); }}><td><b>{x.number}</b><small>{x.kind === 'epcg' ? 'EPCG' : 'Advance Authorisation'}</small></td><td>{ddmmyyyy(x.issued_on)}</td>
         <td className="num">{amt(x.duty_saved)}</td><td className="num">{amt(x.obligation)}</td><td className="num">{amt(x.fulfilled)}</td><td className="num">{x.fulfilled_pct}%</td><td>{ddmmyyyy(x.obligation_until)}</td><td><Pill s={x.state} /></td></tr>)
         : <tr><td colSpan={8} className="empty">{list ? 'No licences yet. Add one with New Licence.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>New Licence</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Licence</h2><div className="fg">
         <label className="fld"><span>Kind</span><select className="in" value={f.kind} onChange={e => set('kind', e.target.value)}><option value="advance">Advance Authorisation</option><option value="epcg">EPCG</option></select></label>
         {fld('number', 'Authorisation No.')}<label className="fld"><span>Issued On</span><DateInput className="in" value={f.issued_on} onChange={e => set('issued_on', e.target.value)} /></label>
         {fld('duty_saved', f.kind === 'epcg' ? 'Duty Saved on Capital Goods' : 'Duty Saved (or add with each import)', { inputMode: 'decimal' })}
@@ -199,10 +199,10 @@ function Licences({ go, toast }: Ctx) {
         <label className="fld wide"><span>Note</span><input className="in" value={f.note} onChange={e => set('note', e.target.value)} /></label></div>
         <p className="note">Blank dates follow the Foreign Trade Policy: imports within 12 months (EPCG 24), exports within 18 months (EPCG 6 years).</p><Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
-      {cur && !f && <div className="col view"><div className="cd"><h2>{cur.number} <small>{cur.kind === 'epcg' ? 'EPCG' : 'Advance Authorisation'} · {cur.fulfilled_pct}% met</small></h2>
+      {cur && !f && <div className="col view"><div className="cd"><h2 data-sn="2">{cur.number} <small>{cur.kind === 'epcg' ? 'EPCG' : 'Advance Authorisation'} · {cur.fulfilled_pct}% met</small></h2>
         <p className="note">Export ₹{amt(cur.obligation)} by {ddmmyyyy(cur.obligation_until)} · exported ₹{amt(cur.fulfilled) || '0'} · shortfall ₹{amt(cur.shortfall) || '0'}{cur.days_left >= 0 && cur.status === 'open' ? ` · ${cur.days_left} days left` : ''}</p>
-        {cur.exports.length > 0 && <><h2>Exports Against It</h2><div className="tw"><table className="rp"><thead><tr><th>Shipping Bill</th><th>Date</th><th className="num">FOB (₹)</th></tr></thead><tbody>{cur.exports.map((s: any) => <tr key={s.id}><td>{s.sb_no}</td><td>{ddmmyyyy(s.sb_date)}</td><td className="num">{amt(s.fob_inr)}</td></tr>)}</tbody></table></div></>}
-        {cur.imports.length > 0 && <><h2>Duty-Free Imports</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Bill of Entry</th><th>Item</th><th className="num">Value</th><th className="num">Duty Saved</th></tr></thead><tbody>{cur.imports.map((s: any, i: number) => <tr key={i}><td>{ddmmyyyy(s.date)}</td><td>{s.be_no}</td><td>{s.item}</td><td className="num">{amt(s.value)}</td><td className="num">{amt(s.duty_saved)}</td></tr>)}</tbody></table></div></>}
+        {cur.exports.length > 0 && <><h2 data-sn="3">Exports Against It</h2><div className="tw"><table className="rp"><thead><tr><th>Shipping Bill</th><th>Date</th><th className="num">FOB (₹)</th></tr></thead><tbody>{cur.exports.map((s: any) => <tr key={s.id}><td>{s.sb_no}</td><td>{ddmmyyyy(s.sb_date)}</td><td className="num">{amt(s.fob_inr)}</td></tr>)}</tbody></table></div></>}
+        {cur.imports.length > 0 && <><h2 data-sn="4">Duty-Free Imports</h2><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Bill of Entry</th><th>Item</th><th className="num">Value</th><th className="num">Duty Saved</th></tr></thead><tbody>{cur.imports.map((s: any, i: number) => <tr key={i}><td>{ddmmyyyy(s.date)}</td><td>{s.be_no}</td><td>{s.item}</td><td className="num">{amt(s.value)}</td><td className="num">{amt(s.duty_saved)}</td></tr>)}</tbody></table></div></>}
         {cur.status === 'open' && <div className="fg"><label className="fld"><span>Import Date</span><DateInput className="in" value={im.date} onChange={e => setIm({ ...im, date: e.target.value })} /></label>
           {([['be_no', 'Bill of Entry No.'], ['item', 'Item'], ['value', 'Value (₹)'], ['duty_saved', 'Duty Saved (₹)']] as [string, string][]).map(([k, n]) => <label key={k} className="fld"><span>{n}</span><input className="in" value={im[k]} onChange={e => setIm({ ...im, [k]: e.target.value })} /></label>)}</div>}
         <Err msg={msg} />

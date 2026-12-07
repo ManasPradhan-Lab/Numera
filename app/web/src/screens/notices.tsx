@@ -38,8 +38,8 @@ export function Notices({ toast }: Ctx) {
       <div className="rp-cards"><div className="cd"><span>Open notices</span><b>{r.counts.open}</b></div><div className="cd"><span>Overdue</span><b className={r.counts.overdue ? 'neg-t' : ''}>{r.counts.overdue}</b></div>
         <div className="cd"><span>Due within 7 days</span><b>{r.counts.due7}</b></div><div className="cd"><span>Demand not yet paid</span><b>₹{plain(r.demand_open) || '0'}</b></div></div>
       <div className="split nt-split">
-        <div className="cd"><div className="tabs">{[['live', `Open (${r.counts.open})`], ['urgent', `Due soon or overdue (${r.counts.overdue + r.counts.due7})`], ['closed', `Closed (${r.counts.closed})`], ['all', 'All']].map(([k, n]) =>
-          <button key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{n}</button>)}</div>
+        <div className="cd"><div className="tabs">{[['live', `Open (${r.counts.open})`], ['urgent', `Due soon or overdue (${r.counts.overdue + r.counts.due7})`], ['closed', `Closed (${r.counts.closed})`], ['all', 'All']].map(([k, n], ti) =>
+          <button data-sn={'T' + (ti + 1)} key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{n}</button>)}</div>
           {rows.length ? <div className="tw"><table className="rp nt-list"><thead><tr><th>Notice</th><th>About</th><th>Due</th><th>Where It Stands</th><th className="num">Demand ₹</th></tr></thead>
             <tbody>{rows.map((n: any) => <tr key={n.id} className={'click' + (n.id === selId ? ' on' : '')} onClick={() => setSelId(n.id)}>
               <td className="code">{n.form}<small>{n.ref_no}</small></td><td className="wr">{n.subject}{n.owner_name && <small>With {n.owner_name}</small>}</td>
@@ -47,7 +47,7 @@ export function Notices({ toast }: Ctx) {
               <td className="num">{plain(n.balance)}</td></tr>)}</tbody></table></div>
             : <p className="note cd-pad">{r.notices.length ? 'None here.' : 'No notices logged. Good.'}</p>}</div>
 
-        {!sel ? <div className="cd"><h2>Log a Notice</h2><div className="fg">
+        {!sel ? <div className="cd"><h2 data-sn="1">Log a Notice</h2><div className="fg">
           {regs && regs.length > 1 && <label className="fld"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{regs.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
           <label className="fld"><span>Form <i>*</i></span><select className="in" value={f.form} onChange={set('form')}>{r.forms.map((x: any) => <option key={x.code} value={x.code}>{x.code === 'OTHER' ? 'Other' : x.code} · {x.name}</option>)}</select></label>
           <label className="fld"><span>Reference No. <i>*</i></span><input className="in code" maxLength={60} value={f.ref_no} onChange={set('ref_no')} /></label>
@@ -67,7 +67,7 @@ export function Notices({ toast }: Ctx) {
           {ferr && <ul className="errs"><li>{ferr}</li></ul>}
           <div className="foot"><span className="r"></span><button className="btn p" disabled={!f.ref_no.trim() || !f.subject.trim()} onClick={save}>Save Notice</button></div></div>
 
-        : <div className="cd"><h2>{sel.form} {sel.ref_no} <span className={'pill ' + cls(sel)}>{STATUS[sel.status]}</span></h2>
+        : <div className="cd"><h2 data-sn="2">{sel.form} {sel.ref_no} <span className={'pill ' + cls(sel)}>{STATUS[sel.status]}</span></h2>
           <div className="nt-sum"><p><b>{sel.subject}</b></p>
             <p className="note">{sel.form_name}{sel.law ? ' · ' + sel.law : ''} · {sel.gstin} · dated {ddmmyyyy(sel.issued_on)}{sel.period_from ? ` · period ${ddmmyyyy(sel.period_from)} to ${ddmmyyyy(sel.period_to)}` : ''}{sel.owner_name ? ' · with ' + sel.owner_name : ''}</p>
             <p>{sel.state}{sel.status !== 'closed' ? ` · ${sel.status === 'order' ? 'appeal' : 'reply'} due ${ddmmyyyy(sel.due_on)}` : ''}{sel.demand ? ` · demand ₹${plain(sel.demand)}, paid ₹${plain(sel.paid) || '0'}` : ''}</p>

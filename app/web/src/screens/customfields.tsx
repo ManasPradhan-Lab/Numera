@@ -32,7 +32,7 @@ export function CustomFieldsScreen({ tab, go, toast }: Ctx) {
           <td>{TYPE[f.type]}{f.type === 'choice' && <small>{f.options.join(', ')}</small>}</td><td className="num">{f.used}</td><td>{f.is_active ? <span className="pill ok">On</span> : <span className="pill">Off</span>}</td>
           <td className="row-act"><button className="btn t" onClick={() => { setErr(''); setEd({ ...f, options: f.options.join(', ') }); }}>Edit</button><button className="btn t" onClick={() => del(f)}>{f.used ? 'Remove with Values' : 'Remove'}</button></td></tr>)
           : <tr><td colSpan={6} className="empty">No fields yet.</td></tr>}</tbody></table></div></div></div>
-      {ed && <div className="col view"><div className="cd"><h2>{ed.id ? 'Change Field' : 'New Field'}</h2><div className="fg">
+      {ed && <div className="col view"><div className="cd"><h2 data-sn="1">{ed.id ? 'Change Field' : 'New Field'}</h2><div className="fg">
         <label className="fld"><span>On</span><select className="in" value={ed.entity} disabled={!!ed.id} onChange={e => setEd({ ...ed, entity: e.target.value })}>{Object.entries(ENT).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>Name <i>*</i></span><input className="in" value={ed.label} onChange={e => setEd({ ...ed, label: e.target.value })} /></label>
         <label className="fld"><span>Kind</span><select className="in" value={ed.type} onChange={e => setEd({ ...ed, type: e.target.value })}>{Object.entries(TYPE).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>

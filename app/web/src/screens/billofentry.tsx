@@ -24,7 +24,7 @@ export function BillOfEntry({ toast, go }: Ctx) {
     <div className="path">Purchase › Documents › <b>Bill of Entry</b></div>
     <div className="ph"><div><h1>Bill of Entry</h1><p>Customs duty (BCD and Social Welfare Surcharge) and IGST paid on imported goods. Duty is added to the stock value of the supplier's bill; IGST is credit in GSTR-3B 4(A)(1). Enter the supplier's bill first in <button className="lnk" onClick={() => go('PI01')}>Purchase Bill</button>.</p></div>
       <div className="tools"><button className="btn p" onClick={() => { setErr(''); setPv(null); setF(blank()); }}><Icon k="plus" />New Bill of Entry</button></div></div>
-    {f && <div className="cd"><h2>New bill of entry</h2>{err && <p className="msg bad">{err}</p>}
+    {f && <div className="cd"><h2 data-sn="1">New bill of entry</h2>{err && <p className="msg bad">{err}</p>}
       <div className="frm">
         <Field label="Bill of entry no."><input autoFocus inputMode="numeric" maxLength={8} value={f.be_no} onChange={e => setF({ ...f, be_no: e.target.value })} /></Field>
         <Field label="Date"><DateInput value={f.be_date} onChange={e => setF({ ...f, be_date: e.target.value })} /></Field>

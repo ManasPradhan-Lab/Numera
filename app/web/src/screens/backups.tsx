@@ -22,15 +22,15 @@ export function Backups({ toast, go, company }: Ctx) {
     <div className="ph"><div><h1>Backup and Restore</h1><p>{company?.name}: a backup is made every day on its own. Restoring never overwrites these books: it adds a copy of the company beside them.</p></div>
       <div className="tools"><button className="btn" onClick={() => go('CO01')}>Backup Settings</button><button className="btn p" disabled={!!busy} onClick={now}>{busy === 'now' ? 'Backing Up…' : 'Back Up Now'}</button></div></div>
     {msg && <p className="err-line">{msg}</p>}
-    {done && <div className="cd"><h2>Restored</h2><p className="cd-pad">{done.name} was added with {done.rows.toLocaleString('en-IN')} records from the backup of {when(done.made_at)}. The books you were in are unchanged.</p>
+    {done && <div className="cd"><h2 data-sn="1">Restored</h2><p className="cd-pad">{done.name} was added with {done.rows.toLocaleString('en-IN')} records from the backup of {when(done.made_at)}. The books you were in are unchanged.</p>
       <p className="cd-pad"><button className="btn" onClick={() => open(done.company_id)}>Open {done.name}</button></p></div>}
-    <div className="cd"><h2>Backups of This Company</h2>
+    <div className="cd"><h2 data-sn="2">Backups of This Company</h2>
       {err ? <p className="cd-pad note">{err}</p> : !list ? <p className="cd-pad note">Loading…</p> : !list.length ? <p className="cd-pad note">No backup yet. The first automatic backup is made within the hour, or press Back Up Now.</p>
         : <div className="tw"><table className="rp"><thead><tr><th>Made On</th><th>Kind</th><th>By</th><th className="num">Records</th><th className="num">Size</th><th /></tr></thead>
           <tbody>{list.map(b => <tr key={b.id}><td>{when(b.created_at)}</td><td>{KIND[b.kind]}</td><td>{b.by || 'Numera'}</td><td className="num">{b.rows.toLocaleString('en-IN')}</td><td className="num">{size(b.bytes)}</td>
             <td className="row-act"><a className="btn t" href={`/api/backups/${b.id}/download`}>Download</a><button className="btn t" disabled={!!busy} onClick={() => restore({ backup_id: b.id })}>Restore as Copy</button>
               {b.kind !== 'auto' && <button className="btn t" disabled={!!busy} onClick={() => remove(b.id)}>Remove</button>}</td></tr>)}</tbody></table></div>}</div>
-    <div className="cd"><h2>Restore From a File</h2><div className="imp-f">
+    <div className="cd"><h2 data-sn="3">Restore From a File</h2><div className="imp-f">
       <p className="note">Choose a .numera-backup file downloaded earlier from this account. It is added as a new company; switch to it from the company name at the top left.</p>
       <div className="imp-row"><label className="btn">{file ? 'Choose Another File' : 'Choose Backup File'}<input type="file" accept=".numera-backup,.gz" hidden onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setFile({ name: f.name, content: await b64(f) }); }} /></label>
         {file && <span className="code">{file.name}</span>}</div>

@@ -43,29 +43,29 @@ function Standards({ go, toast }: Ctx) {
       .map(([l, x]) => <div key={l as string}><small>{l}</small><b>{(x as number) < 0 ? `(₹${amt(-(x as number))})` : `₹${amt(x as number) || '0'}`}</b></div>)}</section>}
     {err && <div className="cd empty">{err}</div>}
     <div className="ent"><div className="col view">
-      <div className="cd"><h2>Production Against Standard</h2><div className="tw"><table className="rp"><thead><tr><th>Entry</th><th>Products</th><th className="num">Standard</th><th className="num">Actual</th><th className="num">Price</th><th className="num">Usage</th><th className="num">Conversion</th><th className="num">Total</th></tr></thead>
+      <div className="cd"><h2 data-sn="1">Production Against Standard</h2><div className="tw"><table className="rp"><thead><tr><th>Entry</th><th>Products</th><th className="num">Standard</th><th className="num">Actual</th><th className="num">Price</th><th className="num">Usage</th><th className="num">Conversion</th><th className="num">Total</th></tr></thead>
         <tbody>{v?.rows?.length ? v.rows.map((r: any) => <tr key={r.id} className="click" onClick={() => { setF(null); setCur(r); }}><td className="mono">{r.number}<small>{ddmmyyyy(r.date)}</small></td><td>{r.products}</td><td className="num">{amt(r.total_std)}</td><td className="num">{amt(r.total_actual)}</td>
           <td className="num"><Var v={r.price} /></td><td className="num"><Var v={r.usage} /></td><td className="num"><Var v={r.conversion} /></td><td className="num"><b><Var v={r.total} /></b></td></tr>)
           : <tr><td colSpan={8} className="empty">{v ? 'No production with a standard cost in the period.' : 'Loading…'}</td></tr>}</tbody></table></div>
         {v?.no_standard?.length > 0 && <p className="note">No standard yet for: {v.no_standard.join(', ')}.</p>}</div>
-      <div className="cd"><h2>Standard Costs</h2><div className="tw"><table className="rp"><thead><tr><th>Product</th><th>From</th><th className="num">Material</th><th className="num">Labour</th><th className="num">Overhead</th><th className="num">Total a Unit</th></tr></thead>
+      <div className="cd"><h2 data-sn="2">Standard Costs</h2><div className="tw"><table className="rp"><thead><tr><th>Product</th><th>From</th><th className="num">Material</th><th className="num">Labour</th><th className="num">Overhead</th><th className="num">Total a Unit</th></tr></thead>
         <tbody>{st?.current?.length ? st.current.map((s: any) => <tr key={s.id} className="click" onClick={() => { setMsg(''); setCur(null); setF({ item_id: s.item_id, from_date: today(), labour: s.labour, overhead: s.overhead, note: s.note ?? '', lines: s.lines }); }}><td><b>{s.item}</b><small>per {s.uqc}</small></td><td>{ddmmyyyy(s.from_date)}</td>
           <td className="num">{s.material.toFixed(2)}</td><td className="num">{s.labour.toFixed(2)}</td><td className="num">{s.overhead.toFixed(2)}</td><td className="num"><b>{s.total.toFixed(2)}</b></td></tr>)
           : <tr><td colSpan={6} className="empty">{st ? 'No standard costs yet. Set one with Set Standard.' : 'Loading…'}</td></tr>}</tbody></table></div>
         {st?.without?.length > 0 && <p className="note">Products with a bill of materials but no standard: {st.without.map((w: any) => w.name).join(', ')}.</p>}</div></div>
-      {f && <div className="col view"><div className="cd"><h2>Standard Cost</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="3">Standard Cost</h2><div className="fg">
         <label className="fld"><span>Product</span><select className="in" autoFocus value={f.item_id} onChange={e => set('item_id', e.target.value)}>{goods.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
         <label className="fld"><span>From</span><DateInput className="in" value={f.from_date} onChange={e => set('from_date', e.target.value)} /></label>
         <label className="fld"><span>Labour a Unit (₹)</span><input className="in" inputMode="decimal" value={f.labour} onChange={e => set('labour', e.target.value)} /></label>
         <label className="fld"><span>Overhead a Unit (₹)</span><input className="in" inputMode="decimal" value={f.overhead} onChange={e => set('overhead', e.target.value)} /></label></div>
-        <h2>Materials for One Unit</h2><div className="tw"><table className="rp grid"><thead><tr><th>Material</th><th className="num">Qty</th><th className="num">Standard Rate</th><th className="num">Amount</th></tr></thead>
+        <h2 data-sn="4">Materials for One Unit</h2><div className="tw"><table className="rp grid"><thead><tr><th>Material</th><th className="num">Qty</th><th className="num">Standard Rate</th><th className="num">Amount</th></tr></thead>
           <tbody>{f.lines.map((l: any, i: number) => <tr key={i}><td><select className="in" aria-label="material" value={l.item_id} onChange={e => lset(i, 'item_id', e.target.value)}><option value="">Choose…</option>{goods.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></td>
             <td><input className="in" aria-label="qty" value={l.qty} onChange={e => lset(i, 'qty', e.target.value)} /></td><td><input className="in" aria-label="rate" value={l.rate} onChange={e => lset(i, 'rate', e.target.value)} /></td><td className="num">{((+l.qty || 0) * (+l.rate || 0)).toFixed(2)}</td></tr>)}
             <tr className="tot"><td colSpan={3}>Material a unit</td><td className="num">{mat.toFixed(2)}</td></tr></tbody></table></div>
         <div className="fg"><div className="fld"><span>&nbsp;</span><button className="btn" onClick={bom} disabled={!f.item_id}>Take from Bill of Materials</button></div><div className="fld"><span>&nbsp;</span><button className="btn" onClick={() => set('lines', [...f.lines, { item_id: '', qty: '', rate: '' }])}>Add Material</button></div></div>
         <p className="note">Left empty, materials are taken from the product's bill of materials at the BOM rate, else the purchase rate, else stock value on the date.</p><Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
-      {cur && !f && <div className="col view"><div className="cd"><h2>{cur.number} <small>{ddmmyyyy(cur.date)} · {cur.products}</small></h2>
+      {cur && !f && <div className="col view"><div className="cd"><h2 data-sn="5">{cur.number} <small>{ddmmyyyy(cur.date)} · {cur.products}</small></h2>
         <div className="tw"><table className="rp"><thead><tr><th>Material</th><th className="num">Std Qty</th><th className="num">Actual Qty</th><th className="num">Std Rate</th><th className="num">Actual Value</th><th className="num">Price</th><th className="num">Usage</th></tr></thead>
           <tbody>{cur.lines.map((l: any) => <tr key={l.item_id}><td>{l.item}</td><td className="num">{l.std_qty}</td><td className="num">{l.actual_qty}</td><td className="num">{l.std_rate}</td><td className="num">{amt(l.actual_value)}</td><td className="num"><Var v={l.price} /></td><td className="num"><Var v={l.usage} /></td></tr>)}
             <tr><td colSpan={4}>Labour and overhead (standard {amt(cur.conversion_std)})</td><td className="num">{amt(cur.conversion_actual)}</td><td></td><td className="num"><Var v={cur.conversion} /></td></tr>
@@ -117,7 +117,7 @@ function Mis({ go, toast }: Ctx) {
     <Tabs t="MIS1" go={go} />
     {err && <div className="cd empty">{err}</div>}<Err msg={msg} />
     {f && <div className="inv mis">
-      <h2>Management Information: {new Date(month + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</h2>
+      <h2 data-sn="1">Management Information: {new Date(month + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</h2>
       <p className="note">{f.fy} · {fin ? 'final' : m.saved ? 'draft saved' : 'not saved yet'} · figures as on {ddmmyyyy(f.made_on)}</p>
       <div className="tw"><table className="rp"><thead><tr><th>Results (₹)</th><th className="num">Month</th><th className="num">Same Month Last Year</th><th className="num">Year to Date</th><th className="num">Last Year to Date</th></tr></thead>
         <tbody>{row('Revenue from operations', A(f.month_pl.revenue), A(f.previous_year_month?.revenue), A(f.ytd_pl.revenue), A(f.previous_ytd?.revenue))}
@@ -140,10 +140,10 @@ function Mis({ go, toast }: Ctx) {
         <tbody>{f.trend.map((t: any) => <tr key={t.month}><td>{new Date(t.month + '-01').toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</td><td className="num">{A(t.revenue)}</td><td className="num">{A(t.profit)}</td></tr>)}</tbody></table></div></div>
         <div className="col view"><div className="tw"><table className="rp"><thead><tr><th>Top Customers This Month</th><th className="num">Revenue</th></tr></thead>
           <tbody>{f.top_customers.length ? f.top_customers.map((t: any) => <tr key={t.name}><td>{t.name}</td><td className="num">{A(t.revenue)}</td></tr>) : <tr><td colSpan={2} className="empty">No sales this month.</td></tr>}</tbody></table></div></div></div>
-      <h2>Management Commentary</h2>
+      <h2 data-sn="2">Management Commentary</h2>
       {fin ? <p className="mis-c">{m.commentary}</p> : <><textarea className="in no-print" rows={7} value={com} onChange={e => setText(e.target.value)} placeholder="Results, margins, cash, what the board should note…" />
         <p className="mis-c print-only">{com}</p><div className="no-print"><button className="btn" onClick={ai} disabled={busy}>{busy ? 'Writing…' : 'Draft with AI'}</button></div></>}
     </div>}
-    {packs && packs.length > 0 && <div className="cd no-print"><h2>Saved Packs</h2><div className="tw"><table className="rp"><tbody>{packs.map(p => <tr key={p.month} className="click" onClick={() => { setMonth(p.month); setText(null); setFresh(0); }}><td>{p.month}</td><td>{p.status === 'final' ? 'Final' : 'Draft'}</td><td>{ddmmyyyy(p.made_on)}</td></tr>)}</tbody></table></div></div>}
+    {packs && packs.length > 0 && <div className="cd no-print"><h2 data-sn="3">Saved Packs</h2><div className="tw"><table className="rp"><tbody>{packs.map(p => <tr key={p.month} className="click" onClick={() => { setMonth(p.month); setText(null); setFresh(0); }}><td>{p.month}</td><td>{p.status === 'final' ? 'Final' : 'Draft'}</td><td>{ddmmyyyy(p.made_on)}</td></tr>)}</tbody></table></div></div>}
   </>;
 }

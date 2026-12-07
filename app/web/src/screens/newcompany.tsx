@@ -22,9 +22,9 @@ export function NewCompany({ toast }: Ctx) {
   return <div>
     <div className="path">Settings › Setup › <b>New Company</b></div>
     <div className="ph"><div><h1>New Company</h1><p>Start books for another business or client. It gets the standard chart of accounts, voucher types, number series and settings; you are its owner. Switch between companies from the company name at the top left.</p></div></div>
-    {done ? <div className="cd"><h2>{done.name} is ready</h2><p className="cd-pad">Next: add its GSTIN (GSTINs and Branches), opening balances (Ledgers) and items.</p>
+    {done ? <div className="cd"><h2 data-sn="1">{done.name} is ready</h2><p className="cd-pad">Next: add its GSTIN (GSTINs and Branches), opening balances (Ledgers) and items.</p>
       <div className="foot"><span className="r"></span><button className="btn p" onClick={open}>Open {done.name}</button></div></div>
-    : <div className="cd"><h2>Company details</h2><div className="fg">
+    : <div className="cd"><h2 data-sn="2">Company details</h2><div className="fg">
       <label className="fld"><span>Company name <i>*</i></span><input className="in" autoFocus maxLength={120} value={f.name} onChange={set('name')} /></label>
       <label className="fld"><span>Type of business <i>*</i></span><select className="in" value={f.constitution} onChange={set('constitution')}>{CONS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
       <label className="fld"><span>State <i>*</i></span><select className="in" value={f.state} onChange={set('state')}>{states.filter(s => !['96', '97', '99'].includes(s.code)).map(s => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>

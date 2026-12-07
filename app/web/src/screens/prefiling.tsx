@@ -25,7 +25,7 @@ export function PreFiling({ toast, go }: Ctx) {
     <div className="path">GST › Returns › <b>Pre-filing Audit</b></div>
     <div className="ph"><div><h1>Pre-filing Audit</h1><p>Run this before filing GSTR-1 or GSTR-3B. It brings together the GST checks and checks every invoice of the month: the rate against the rate in force for its HSN, the IRN, gaps in numbers, entries made after last month's return, GSTR-2B for credit, and a comparison with last month.</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>Month</span><input className="in" type="month" value={period} onChange={e => e.target.value && setPeriod(e.target.value)} /></label><ExportMenu run={exp} disabled={!r} /></div></div>
-    <div className="cd"><div className="tabs">{([['gstr1', 'GSTR-1'], ['gstr3b', 'GSTR-3B']] as const).map(([k, n]) => <button key={k} className={ret === k ? 'on' : ''} onClick={() => setRet(k)}>{n}</button>)}</div></div>
+    <div className="cd"><div className="tabs">{([['gstr1', 'GSTR-1'], ['gstr3b', 'GSTR-3B']] as const).map(([k, n], ti) => <button data-sn={'T' + (ti + 1)} key={k} className={ret === k ? 'on' : ''} onClick={() => setRet(k)}>{n}</button>)}</div></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
       <div className="rp-cards"><div className="cd"><span>Verdict for {ret === 'gstr1' ? 'GSTR-1' : 'GSTR-3B'} · {r.period}</span><b><span className={'pill ' + v[1]}>{v[0]}</span></b><small className="note">{v[2]}</small></div>

@@ -36,7 +36,7 @@ export function Approvals({ tab, go, toast }: Ctx) {
             {q.steps.length > 0 && <small>{q.steps.map((s: any) => `${s.name || 'Owner'}: ${s.decision}${s.note ? ` (${s.note})` : ''}`).join('; ')}</small>}</td>
           <td className="row-act"><button className="btn t" onClick={() => open(q)}>Open</button>{q.can_decide && <button className="btn t" onClick={() => { setSel(q); setNote(''); setErr(''); }}>Decide</button>}</td></tr>)
           : <tr><td colSpan={6} className="empty">{list ? 'Nothing here.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2>{sel.number} · ₹{f2(sel.amount)}</h2><dl className="kv"><dt>Entry</dt><dd>{sel.type_name}</dd><dt>Party</dt><dd>{sel.party}</dd><dt>Asked by</dt><dd>{sel.requested_by_name}</dd><dt>Why held</dt><dd>{sel.reason}</dd></dl>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.number} · ₹{f2(sel.amount)}</h2><dl className="kv"><dt>Entry</dt><dd>{sel.type_name}</dd><dt>Party</dt><dd>{sel.party}</dd><dt>Asked by</dt><dd>{sel.requested_by_name}</dd><dt>Why held</dt><dd>{sel.reason}</dd></dl>
         <div className="fg one"><label className="fld"><span>Note (needed to reject)</span><input className="in" value={note} onChange={e => setNote(e.target.value)} /></label></div>
         {err && <ul className="errs"><li>{err}</li></ul>}
         <div className="foot"><button className="btn" onClick={() => setSel(null)}>Back</button><span className="r"></span><button className="btn" onClick={() => decide('reject')}>Reject</button><button className="btn p" onClick={() => decide('approve')}>Approve</button></div></div></div>}
@@ -48,7 +48,7 @@ export function Approvals({ tab, go, toast }: Ctx) {
           <td>{r.is_active ? <span className="pill ok">Yes</span> : <span className="pill">No</span>}</td>
           <td className="row-act"><button className="btn t" onClick={() => { setErr(''); setEd({ ...r }); }}>Edit</button><button className="btn t" onClick={() => delRule(r)}>Remove</button></td></tr>)
           : <tr><td colSpan={5} className="empty">No rules: nothing waits for approval (except purchase orders above the limit in Company Settings).</td></tr>}</tbody></table></div></div></div>
-      {ed && <div className="col view"><div className="cd"><h2>{ed.id ? 'Change Rule' : 'New Rule'}</h2><div className="fg">
+      {ed && <div className="col view"><div className="cd"><h2 data-sn="1">{ed.id ? 'Change Rule' : 'New Rule'}</h2><div className="fg">
         <label className="fld"><span>Entry</span><select className="in" value={ed.doc_type} onChange={e => setEd({ ...ed, doc_type: e.target.value })}>{Object.entries(TYPES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <label className="fld"><span>From Amount ₹</span><input className="in num" inputMode="decimal" value={ed.min_amount ?? ''} onChange={e => setEd({ ...ed, min_amount: e.target.value })} /></label>
         {ed.doc_type === 'sales_discount' && <label className="fld"><span>From Discount %</span><input className="in num" inputMode="decimal" value={ed.min_discount_pct ?? ''} onChange={e => setEd({ ...ed, min_discount_pct: e.target.value })} /></label>}

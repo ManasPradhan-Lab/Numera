@@ -6,7 +6,7 @@ import type { Ctx } from '../shell/Shell';
 
 const ACTION: Record<string, string> = { lock: 'Lock date', closing_stock: 'Closing stock', year_close: 'Year closed' };
 function History({ rows }: { rows: any[] }) {
-  return <div className="cd"><h2>Changes</h2><div className="tw"><table className="rp"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Before</th><th>After</th></tr></thead><tbody>
+  return <div className="cd"><h2 data-sn="1">Changes</h2><div className="tw"><table className="rp"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Before</th><th>After</th></tr></thead><tbody>
     {rows.map((h, i) => <tr key={i}><td>{new Date(h.at).toLocaleString('en-IN')}</td><td>{h.by_name}</td><td>{ACTION[h.action] || h.action}</td>
       <td className="note">{h.before ? Object.values(h.before).filter(v => v != null).join(' · ') || '—' : '—'}</td><td>{h.after ? Object.values(h.after).filter(v => v != null).join(' · ') || '—' : '—'}</td></tr>)}
     {!rows.length && <tr><td colSpan={5} className="empty">No changes yet.</td></tr>}</tbody></table></div></div>;
@@ -23,12 +23,12 @@ export function LockPeriod({ toast }: Ctx) {
     {err && <p className="msg bad" role="alert">{err}</p>}
     {data && <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>Lock Date{data.lockDate ? <span className="pill warn" style={{ marginInlineStart: 8 }}>Locked up to {ddmmyyyy(data.lockDate)}</span> : <span className="pill info" style={{ marginInlineStart: 8 }}>Not locked</span>}</h2>
+        <div className="cd"><h2 data-sn="2">Lock Date{data.lockDate ? <span className="pill warn" style={{ marginInlineStart: 8 }}>Locked up to {ddmmyyyy(data.lockDate)}</span> : <span className="pill info" style={{ marginInlineStart: 8 }}>Not locked</span>}</h2>
           <div className="fg"><label className="fld"><span>Lock books up to and including</span><DateInput className="in" value={lockVal} onChange={e => setLock(e.target.value)} /></label></div>
           <div className="foot"><span className="note">Vouchers dated on or before this date cannot be added, changed, cancelled or deleted. Only the owner can move it back.</span><span className="r"></span>
             {data.lockDate && <button className="btn" onClick={() => run(() => send('PUT', '/api/period/lock', { lock_date: '' }), 'Lock removed')}>Remove Lock</button>}
             <button className="btn p" disabled={!lockVal || lockVal === data.lockDate} onClick={() => run(() => send('PUT', '/api/period/lock', { lock_date: lockVal }), `Locked up to ${ddmmyyyy(lockVal)}`)}>Lock</button></div></div>
-        <div className="cd"><h2>Closing Stock by Date</h2>
+        <div className="cd"><h2 data-sn="3">Closing Stock by Date</h2>
           <div className="tw"><table className="rp"><thead><tr><th>Valued on</th><th className="num">Closing stock ₹</th><th></th></tr></thead><tbody>
             {data.closingStock.map((s: any) => <tr key={s.date}><td>{ddmmyyyy(s.date)}</td><td className="num">{inr(s.value)}</td>
               <td className="num">{(!data.lockDate || s.date > data.lockDate) && <button className="btn t" onClick={() => run(() => send('PUT', '/api/period/closing-stock', { date: s.date, value: null }), 'Removed')}>Remove</button>}</td></tr>)}
@@ -57,10 +57,10 @@ export function YearEnd({ toast, go }: Ctx) {
     {err && <p className="msg bad" role="alert">{err}</p>}
     {data && <div className="ent">
       <div className="col view">
-        <div className="cd"><h2>Financial Years</h2><div className="tw"><table className="rp"><thead><tr><th>Year</th><th>From</th><th>To</th><th className="num">Vouchers</th><th>Status</th></tr></thead><tbody>
+        <div className="cd"><h2 data-sn="2">Financial Years</h2><div className="tw"><table className="rp"><thead><tr><th>Year</th><th>From</th><th>To</th><th className="num">Vouchers</th><th>Status</th></tr></thead><tbody>
           {data.years.map((y: any) => <tr key={y.id} className={'click' + (y.id === fyId ? ' sel' : '')} onClick={() => y.status === 'open' && setPick(y.id)}><td><b>{y.label}</b></td><td>{ddmmyyyy(y.starts_on)}</td><td>{ddmmyyyy(y.ends_on)}</td><td className="num">{y.vouchers}</td>
             <td><span className={'pill ' + (y.status === 'open' ? 'ok' : 'info')}>{y.status === 'open' ? 'Open' : 'Closed'}</span></td></tr>)}</tbody></table></div></div>
-        {chk && <div className="cd"><h2>Before closing {chk.fy.label}</h2><div className="tw"><table className="rp"><tbody>
+        {chk && <div className="cd"><h2 data-sn="3">Before closing {chk.fy.label}</h2><div className="tw"><table className="rp"><tbody>
           {chk.checks.map((c: any) => <tr key={c.key}><td style={{ width: 28 }}>{c.ok ? <span className="pill ok">✓</span> : <span className={'pill ' + (c.block ? 'bad' : 'warn')}>{c.block ? '✕' : '!'}</span>}</td>
             <td><b>{c.label}</b><small>{c.detail}</small></td><td className="num">{c.key === 'stock' && !c.ok && <button className="btn t" onClick={() => go('PC02')}>Enter closing stock</button>}
               {c.key === 'drafts' && !c.ok && <button className="btn t" onClick={() => go('DB01')}>Open Day Book</button>}</td></tr>)}</tbody></table></div>

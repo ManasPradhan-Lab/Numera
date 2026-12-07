@@ -31,13 +31,13 @@ export function Ewaybill({ toast }: Ctx) {
       <PeriodBar p={p} setP={setP} onCsv={exp} /></div>
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
-      <div className="cd"><div className="tabs">{[['Pending', `To generate (${r.counts.pending})`], ['open', `Open (${r.counts.active + r.counts.partb + r.counts.expired})`], ['', `All (${r.counts.all})`]].map(([k, n]) =>
-        <button key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
+      <div className="cd"><div className="tabs">{[['Pending', `To generate (${r.counts.pending})`], ['open', `Open (${r.counts.active + r.counts.partb + r.counts.expired})`], ['', `All (${r.counts.all})`]].map(([k, n], ti) =>
+        <button data-sn={'T' + (ti + 1)} key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)}>{n}</button>)}</div>
         <div className="tw"><table className="rp"><thead><tr><th>Document</th><th>Party</th><th className="num">Value ₹</th><th>Status</th><th>EWB No.</th><th>Valid Until</th></tr></thead>
           <tbody>{rows.map((x: any) => <tr key={x.id} className="click" onClick={() => setSel(x)}><td className="code">{x.number}<small>{x.src === 'voucher' ? 'Invoice' : 'Delivery challan'} · {ddmmyyyy(x.date)}</small></td>
             <td>{x.party}</td><td className="num">{plain(x.total)}</td><td><span className={'pill ' + CLS[x.state]}>{x.state}</span></td><td className="code">{x.ewb?.ewb_no}</td><td>{x.ewb?.valid_ist}{x.ewb?.vehicle_no && <small className="code">{x.ewb.vehicle_no}</small>}</td></tr>)}
             {!rows.length && <tr><td colSpan={6} className="empty">Nothing here for this period.</td></tr>}</tbody></table></div></div>
-      {sel && chk && <div className="cd"><h2>{sel.number} · {sel.party}{cur && <span className="pill ok">EWB {cur.ewb_no}</span>}</h2>
+      {sel && chk && <div className="cd"><h2 data-sn="1">{sel.number} · {sel.party}{cur && <span className="pill ok">EWB {cur.ewb_no}</span>}</h2>
         {!cur && t && <>
           <div className="frm">
             <label className="fl"><span>Reason for transport</span><select value={t.sub_type || chk.json.subSupplyType} onChange={set('sub_type')}>{SUB.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>

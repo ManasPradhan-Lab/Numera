@@ -34,7 +34,7 @@ export function Qrmp({ toast, go }: Ctx) {
     {regs && !q.length && <div className="cd empty">None of this company’s GSTINs files quarterly. A GSTIN that opts into QRMP is marked Quarterly on GS01; monthly filers use G101 and G3B1.</div>}
     {err && <div className="cd empty">{err}</div>}
     {r && <div className="cd-stack">
-      <div className="cd"><h2>Months 1 and 2</h2>
+      <div className="cd"><h2 data-sn="1">Months 1 and 2</h2>
         <div className="tw"><table className="rp"><thead><tr><th>Month</th><th>IFF (B2B)</th><th className="num">Fixed Sum ₹</th><th className="num">Self-assessed ₹</th><th>Deposited</th><th></th></tr></thead>
           <tbody>{r.monthly.map((x: any) => <tr key={x.month}><td><b>{MONTH(x.month)}</b><small>PMT-06 due {ddmmyyyy(x.pmt06.due)}</small></td>
             <td>{x.iff.invoices} invoices, {x.iff.notes} notes · ₹{f2(x.iff.value)}{x.iff.over_limit && <> <span className="pill warn">Over ₹50 lakh: report in GSTR-1</span></>}<small>Due {ddmmyyyy(x.iff.due)} · <button className="lnk" onClick={() => download(`/api/gst/gstr1/json?period=${x.month}&gstin=${g}`, toast)}>JSON</button></small></td>
@@ -50,7 +50,7 @@ export function Qrmp({ toast, go }: Ctx) {
           {H.map(([, h, n]) => <label key={h} className="fl"><span>{n} ₹</span><input inputMode="decimal" value={pay[h]} onChange={e => setPay({ ...pay, [h]: e.target.value })} /></label>)}
           <div className="fbar w"><button className="btn p" onClick={deposit}>Save Deposit</button><button className="btn" onClick={() => setPay(null)}>Close</button></div></div>}
       </div>
-      <div className="cd"><h2>Quarter: GSTR-1 and GSTR-3B{r.gstr3b.posted && <span className="pill info">Set-off posted: {r.gstr3b.posted.number}</span>}{r.gstr3b.blockers.length > 0 && <span className="pill bad">{r.gstr3b.blockers.join('; ')}</span>}</h2>
+      <div className="cd"><h2 data-sn="2">Quarter: GSTR-1 and GSTR-3B{r.gstr3b.posted && <span className="pill info">Set-off posted: {r.gstr3b.posted.number}</span>}{r.gstr3b.blockers.length > 0 && <span className="pill bad">{r.gstr3b.blockers.join('; ')}</span>}</h2>
         <div className="tw"><table className="rp"><thead><tr><th></th>{H.map(([k, , n]) => <th key={k} className="num">{n}</th>)}<th className="num">Total ₹</th></tr></thead>
           <tbody>{[['Tax payable in cash for the quarter', r.gstr3b.cash, r.gstr3b.cash_total], ['Less: PMT-06 deposits', r.gstr3b.deposits, r.gstr3b.deposits_total], ['Balance to pay with GSTR-3B', r.gstr3b.balance, r.gstr3b.balance_total], ['Deposits left over (claim refund or keep)', r.gstr3b.excess, r.gstr3b.excess_total]].map(([n, x, t]: any) =>
             <tr key={n}><td>{n}</td>{H.map(([k]) => <td key={k} className="num">{plain(x[k])}</td>)}<td className="num">{plain(t)}</td></tr>)}</tbody></table></div>

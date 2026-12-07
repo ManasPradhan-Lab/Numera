@@ -28,7 +28,7 @@ export function HeldSwitch({ on, set, n }: { on: boolean; set: (v: boolean) => v
 }
 export function HeldList({ r, go, extra }: { r: any; go: (c: string) => void; extra?: React.ReactNode }) {
   if (!r?.heldEntries?.length) return null;
-  return <div className={'cd' + (r.held ? ' whatif' : '')}><h2>{r.held ? 'What-if: these held entries are included above' : `${r.heldEntries.length} held entr${r.heldEntries.length === 1 ? 'y is' : 'ies are'} not included`}</h2>{extra}
+  return <div className={'cd' + (r.held ? ' whatif' : '')}><h2 data-sn="1">{r.held ? 'What-if: these held entries are included above' : `${r.heldEntries.length} held entr${r.heldEntries.length === 1 ? 'y is' : 'ies are'} not included`}</h2>{extra}
     <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>No.</th><th>Type</th><th>Party / narration</th><th className="num">Amount ₹</th></tr></thead><tbody>
       {r.heldEntries.map((v: any) => <tr key={v.id} className="click" onClick={() => openVoucher(v.id, v.base_type, go)}><td>{ddmmyyyy(v.date)}</td><td className="code">{v.number}</td><td>{v.type}</td><td>{v.party || v.narration || ''}</td><td className="num">{inr(v.amount)}</td></tr>)}
     </tbody></table></div><p className="note cd-pad">Held entries are optional vouchers and entries waiting for approval. Post or approve them to make them part of the books.</p></div>;
@@ -154,13 +154,13 @@ export function FundsFlow({}: Ctx) {
     {r && <>
       <div className="rp-cards"><div className="cd"><span>Sources of funds</span><b>{inr(r.totalSources)}</b></div><div className="cd"><span>Uses of funds</span><b>{inr(r.totalUses)}</b></div>
         <div className="cd"><span>Change in working capital</span><b>{inr(W.change)}</b></div></div>
-      <div className="cd"><h2>Sources and uses of funds</h2><div className="tw"><table className="rp"><thead><tr><th>Particulars</th><th className="num">Amount ₹</th></tr></thead><tbody>
+      <div className="cd"><h2 data-sn="1">Sources and uses of funds</h2><div className="tw"><table className="rp"><thead><tr><th>Particulars</th><th className="num">Amount ₹</th></tr></thead><tbody>
         <tr className="sec"><td colSpan={2}>Sources of funds</td></tr><Rows ls={r.sources} k="s" />
         <tr className="tot"><td>Total sources</td><td className="num">{inr(r.totalSources)}</td></tr>
         <tr className="sec"><td colSpan={2}>Uses of funds</td></tr><Rows ls={r.uses} k="u" />
         <tr className="tot"><td>Total uses</td><td className="num">{inr(r.totalUses)}</td></tr>
         <tr className="big"><td>Net {r.net >= 0 ? 'increase' : 'decrease'} in working capital</td><td className="num">{inr(r.net)}</td></tr></tbody></table></div></div>
-      <div className="cd"><h2>Schedule of changes in working capital</h2><div className="tw"><table className="rp"><thead><tr><th>Particulars</th><th className="num">Opening ₹</th><th className="num">Closing ₹</th><th className="num">Increase / (decrease) ₹</th></tr></thead><tbody>
+      <div className="cd"><h2 data-sn="2">Schedule of changes in working capital</h2><div className="tw"><table className="rp"><thead><tr><th>Particulars</th><th className="num">Opening ₹</th><th className="num">Closing ₹</th><th className="num">Increase / (decrease) ₹</th></tr></thead><tbody>
         <tr className="sec"><td colSpan={4}>Current assets</td></tr>
         {W.currentAssets.map((x: any) => <tr key={x.label}><td className="sub">{x.label}</td><td className="num">{inr(x.opening)}</td><td className="num">{inr(x.closing)}</td><td className="num">{inr(x.closing - x.opening)}</td></tr>)}
         <tr className="sec"><td colSpan={4}>Less: current liabilities</td></tr>

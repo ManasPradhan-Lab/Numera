@@ -30,7 +30,7 @@ export function Kits({ toast, go }: Ctx) {
           <td className="num">{k.margin != null ? <span className={'pill ' + (k.margin < 0 ? 'bad' : 'ok')}>{k.margin}%</span> : ''}</td>
           <td className="num">{k.can_make}{k.components.length > 0 && <small>{k.can_make ? 'Limited by ' : 'Out of '}{k.short.join(', ')}</small>}</td></tr>)
           : <tr><td colSpan={6} className="empty">No kits yet.</td></tr>}</tbody></table></div></div>
-      {ed && <div className="cd"><h2>{ed.id ? ed.name : 'New kit'}</h2>{err && <p className="msg bad">{err}</p>}
+      {ed && <div className="cd"><h2 data-sn="1">{ed.id ? ed.name : 'New kit'}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="frm">{!ed.id && <Field label="Kit item" wide><input autoFocus list="nm-kit-items" value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} /></Field>}
           <Field label="Add component" wide><span className="row"><input className="in" list="nm-kit-items" placeholder="Item" value={add.name} onChange={e => setAdd({ ...add, name: e.target.value })} />
             <input className="in num" inputMode="decimal" placeholder="Qty" value={add.qty} onChange={e => setAdd({ ...add, qty: e.target.value })} aria-label="Quantity per kit" /><button className="btn" onClick={addComp}>Add</button></span></Field></div>

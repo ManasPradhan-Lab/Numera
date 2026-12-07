@@ -6,7 +6,7 @@ import type { Ctx } from '../shell/Shell';
 
 const H = [['txval', 'Taxable'], ['iamt', 'IGST'], ['camt', 'CGST'], ['samt', 'SGST'], ['csamt', 'Cess']] as const;
 const fyNow = () => { const d = new Date(); const y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; };
-const Tbl = ({ title, rows, noTax }: { title: string; rows: any[]; noTax?: boolean }) => <div className="cd"><h2>{title}</h2>
+const Tbl = ({ title, rows, noTax }: { title: string; rows: any[]; noTax?: boolean }) => <div className="cd"><h2 data-sn="1">{title}</h2>
   <div className="tw"><table className="rp"><thead><tr><th>Pt.</th><th>Details</th>{(noTax ? H.slice(0, 1) : H).map(([k, n]) => <th key={k} className="num">{n} ₹</th>)}</tr></thead>
     <tbody>{rows.map((x: any, i: number) => <tr key={i} className={/N$|O$|J$/.test(x.no) ? 'tot' : undefined}><td>{x.no}</td><td>{x.name}</td>{(noTax ? H.slice(0, 1) : H).map(([k]) => <td key={k} className="num">{plain(x[k])}</td>)}</tr>)}</tbody></table></div></div>;
 
@@ -37,10 +37,10 @@ export function Gstr9(_: Ctx) {
       <Tbl title="Table 6: Input tax credit availed" rows={r.t6} />
       <Tbl title="Table 7: Input tax credit reversed and ineligible" rows={r.t7} />
       <Tbl title="Table 8: Other ITC information (GSTR-2B)" rows={r.t8} />
-      <div className="cd"><h2>Table 9: Tax Paid</h2><div className="tw"><table className="rp"><thead><tr><th>Head</th><th className="num">Tax payable ₹</th><th className="num">Settled in set-offs ₹</th><th className="num">Paid by ITC of this head ₹</th></tr></thead>
+      <div className="cd"><h2 data-sn="2">Table 9: Tax Paid</h2><div className="tw"><table className="rp"><thead><tr><th>Head</th><th className="num">Tax payable ₹</th><th className="num">Settled in set-offs ₹</th><th className="num">Paid by ITC of this head ₹</th></tr></thead>
         <tbody>{r.t9.map((x: any) => <tr key={x.head}><td>{x.head}</td><td className="num">{plain(x.payable)}</td><td className="num">{plain(x.settled)}</td><td className="num">{plain(x.itc_used)}</td></tr>)}</tbody></table></div>
         <p className="note">Cash paid through GST Payable and the electronic cash ledger: ₹{plain(r.cash_paid) || '0'}. Credit of one head can pay another (Rule 88A), so the ITC column is the credit used from that head.</p></div>
-      {[['Table 17: HSN Summary of Outward Supplies', r.t17], ['Table 18: HSN Summary of Inward Supplies', r.t18]].map(([t, rows]: any) => <div key={t} className="cd"><h2>{t}</h2>
+      {[['Table 17: HSN Summary of Outward Supplies', r.t17], ['Table 18: HSN Summary of Inward Supplies', r.t18]].map(([t, rows]: any) => <div key={t} className="cd"><h2 data-sn="3">{t}</h2>
         <div className="tw"><table className="rp"><thead><tr><th>HSN</th><th>UQC</th><th className="num">Qty</th><th className="num">Rate %</th>{H.map(([k, n]) => <th key={k} className="num">{n} ₹</th>)}</tr></thead>
           <tbody>{rows.map((x: any, i: number) => <tr key={i}><td className="code">{x.hsn}</td><td>{x.uqc}</td><td className="num">{x.qty}</td><td className="num">{x.rt}</td>{H.map(([k]) => <td key={k} className="num">{plain(x[k])}</td>)}</tr>)}
             {!rows.length && <tr><td colSpan={9} className="empty">None in this year.</td></tr>}</tbody></table></div></div>)}

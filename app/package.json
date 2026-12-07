@@ -16,6 +16,7 @@
     "test": "node --import tsx --test --test-reporter=./scripts/test-reporter.mjs tests/*.test.ts",
     "progress": "tsx scripts/progress.ts",
     "progress:snapshot": "vite build --mode snapshot && tsx scripts/progress.ts --snapshot",
+    "screens:number": "tsx scripts/screen-numbers.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json",
     "desktop": "tsx server/src/desktop.ts"
   },

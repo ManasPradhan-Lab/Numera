@@ -22,7 +22,7 @@ export function Groups({ toast }: Ctx) {
         <tbody>{data?.map(g => <tr key={g.id} className={'click' + (edit?.id === g.id ? ' sel' : '')} onClick={() => { setErr(''); setEdit({ id: g.id, name: g.name, parent_id: g.parent_id, is_fixed: g.is_fixed }); }}>
           <td>{g.parent ? <span style={{ paddingInlineStart: 14 }}>{g.name}</span> : <b>{g.name}</b>}{!g.is_fixed && <> <span className="pill info">Yours</span></>}</td>
           <td>{g.parent || 'Primary'}</td><td>{N[g.nature]}</td><td>{g.affects_gross ? 'Yes' : ''}</td><td className="code">{g.schedule3}</td><td className="num">{g.ledgers || ''}</td></tr>)}</tbody></table></div></div>
-      {edit && <div className="cd"><h2>{edit.id ? 'Group' : 'New sub-group'}</h2>{err && <p className="msg bad">{err}</p>}
+      {edit && <div className="cd"><h2 data-sn="1">{edit.id ? 'Group' : 'New sub-group'}</h2>{err && <p className="msg bad">{err}</p>}
         <div className="frm"><Field label="Name" wide><input autoFocus value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} /></Field>
           {!edit.id && <Field label="Under" wide><select value={edit.parent_id} onChange={e => setEdit({ ...edit, parent_id: e.target.value })}><option value="">Choose…</option>{data?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field>}
           {edit.is_fixed && <p className="note fl w">Fixed group: you can rename it, not delete it.</p>}</div>

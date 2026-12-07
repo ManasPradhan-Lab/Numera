@@ -40,17 +40,17 @@ function Device({ go, toast, tabs }: P) {
     <div className="ph"><div><h1>Device Attendance</h1><p>Load the punch file from the biometric or card machine: the device log (attlog.dat or .txt), a punch list, or a daily In/Out report in CSV or Excel. Employees are matched by the device number set on Shifts, or else by their employee code. Each day is marked present, half day or absent from the hours worked in their shift, with late coming and overtime. Days marked by hand and approved leave are kept unless you choose to replace them.</p></div>
       <div className="tools rp-bar"><label className="rp-d"><span>Day</span><DateInput className="in" value={day} onChange={e => setDay(e.target.value)} /></label><button className="btn" onClick={exp} disabled={!reg}>Export</button></div></div>
     <Tabs t="BIO1" tabs={tabs} go={go} />
-    <div className="ent"><div className="col view"><div className="cd"><h2>Load a Punch File</h2><div className="fg">
+    <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">Load a Punch File</h2><div className="fg">
       <label className="fld"><span>File (.dat, .txt, .csv, .xlsx)</span><input className="in" type="file" accept=".dat,.txt,.csv,.tsv,.xlsx" onChange={e => pick(e.target.files?.[0])} /></label>
       <label className="fld"><span>Days Already Marked by Hand</span><div className="hr-dow"><label><input type="checkbox" checked={over} onChange={e => setOver(e.target.checked)} />Replace them with the device</label></div></label></div>
       {pv && <div className="note"><b>{pv.format}</b>: {pv.punches} punches from {ddmmyyyy(pv.from)} to {ddmmyyyy(pv.to)}; {pv.matched} matched to {pv.employees} employees{pv.skipped ? `; ${pv.skipped} lines skipped` : ''}.
         {pv.unknown.length > 0 && <> Not matched: {pv.unknown.slice(0, 12).map((u: any) => `${u.id} (${u.punches})`).join(', ')}{pv.unknown.length > 12 ? '…' : ''}. Give these device numbers to employees on Shifts.</>}</div>}
       <Err msg={msg} />
       <div className="foot"><span className="r"></span><button className="btn p" onClick={run} disabled={!pv || !pv.matched}>Import and Mark Attendance</button></div></div>
-      <div className="cd"><h2>Recent Imports</h2><div className="tw"><table className="rp"><thead><tr><th>When</th><th>File</th><th>Format</th><th>Period</th><th className="num">Punches</th><th className="num">New</th><th className="num">Days</th><th>By</th></tr></thead>
+      <div className="cd"><h2 data-sn="2">Recent Imports</h2><div className="tw"><table className="rp"><thead><tr><th>When</th><th>File</th><th>Format</th><th>Period</th><th className="num">Punches</th><th className="num">New</th><th className="num">Days</th><th>By</th></tr></thead>
         <tbody>{imps?.length ? imps.map(r => <tr key={r.id}><td>{r.at}</td><td>{r.file_name ?? ''}</td><td>{r.format}</td><td>{ddmmyyyy(r.from_date)} – {ddmmyyyy(r.to_date)}</td><td className="num">{r.punches}</td><td className="num">{r.new_punches}</td><td className="num">{r.days}</td><td>{r.by ?? ''}</td></tr>)
           : <tr><td colSpan={8} className="empty">{imps ? 'No files loaded yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      <div className="col view"><div className="cd"><h2>Day Register, {ddmmyyyy(day)}</h2><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>Status</th><th>In</th><th>Out</th><th>Worked</th><th className="num">Late</th><th className="num">OT h</th></tr></thead>
+      <div className="col view"><div className="cd"><h2 data-sn="3">Day Register, {ddmmyyyy(day)}</h2><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>Status</th><th>In</th><th>Out</th><th>Worked</th><th className="num">Late</th><th className="num">OT h</th></tr></thead>
         <tbody>{reg?.rows.length ? reg.rows.map((r: any) => <tr key={r.id} title={r.note ?? ''}><td><b>{r.name}</b><small>{r.code}</small></td><td>{r.status ? <span className={'pill ' + (r.status === 'P' ? 'ok' : r.status === 'A' ? 'bad' : r.status === 'H' ? 'warn' : 'mute')}>{r.status}</span> : ''}{r.source === 'device' ? <small>device</small> : null}</td>
           <td>{r.in_time ?? ''}</td><td>{r.out_time ?? (r.in_time ? '—' : '')}</td><td>{hm(r.worked_min)}</td><td className="num">{r.late_min ? r.late_min + 'm' : ''}</td><td className="num">{r.ot_hours || ''}</td></tr>)
           : <tr><td colSpan={7} className="empty">{reg ? 'No one in service on this day.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div></div>
@@ -72,12 +72,12 @@ function Shifts({ go, toast, tabs }: P) {
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Code</th><th>Shift</th><th>Time</th><th>Break</th><th>Grace</th><th>Full / Half Day</th><th>OT After</th><th>Status</th></tr></thead>
       <tbody>{list?.length ? list.map(s => <tr key={s.id} className="click" onClick={() => { setMsg(''); setF(s); }}><td>{s.code}</td><td><b>{s.name}</b></td><td>{s.starts} – {s.ends}</td><td>{s.break_min}m</td><td>{s.grace_min}m</td><td>{s.full_hours}h / {s.half_hours}h</td><td>{s.ot_after_min}m</td><td><span className={'pill ' + (s.is_active ? 'ok' : 'mute')}>{s.is_active ? 'In use' : 'Not used'}</span></td></tr>)
         : <tr><td colSpan={8} className="empty">{list ? 'No shifts yet: everyone works the general shift, 9:00 to 18:00 with a 1-hour break. Add shifts with New Shift.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
-      <div className="cd"><h2>Employees, Shifts and Device Numbers</h2><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>Department</th><th>Usual Shift</th><th>Device No.</th><th>Weekly Off</th></tr></thead>
+      <div className="cd"><h2 data-sn="1">Employees, Shifts and Device Numbers</h2><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>Department</th><th>Usual Shift</th><th>Device No.</th><th>Weekly Off</th></tr></thead>
         <tbody>{staff?.filter(e => e.active).map(e => <tr key={e.id}><td><b>{e.name}</b><small>{e.code}</small></td><td>{e.department ?? ''}</td>
           <td><select className="in" value={e.shift_id ?? ''} onChange={x => setStaff(e.id, { shift_id: x.target.value || null })}><option value="">General / first shift</option>{(list ?? []).filter(s => s.is_active).map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></td>
           <td><input className="in" defaultValue={e.device_id ?? ''} key={e.device_id ?? ''} placeholder="As on the machine" onBlur={x => x.target.value !== (e.device_id ?? '') && setStaff(e.id, { device_id: x.target.value })} /></td>
           <td>{e.weekly_off.map((d: number) => DOW[d]).join(', ')}</td></tr>)}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? `${f.code} ${f.name}` : 'New Shift'}</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="2">{f.id ? `${f.code} ${f.name}` : 'New Shift'}</h2><div className="fg">
         {fld('code', 'Code (up to 6)', { maxLength: 6 })}{fld('name', 'Name')}{fld('starts', 'Starts', { type: 'time' })}{fld('ends', 'Ends', { type: 'time' })}
         {fld('break_min', 'Break (minutes)', { inputMode: 'numeric' })}{fld('grace_min', 'Grace for Late (minutes)', { inputMode: 'numeric' })}{fld('full_hours', 'Hours for a Full Day', { inputMode: 'decimal' })}{fld('half_hours', 'Hours for a Half Day', { inputMode: 'decimal' })}
         {fld('ot_after_min', 'Overtime After (minutes over a full day)', { inputMode: 'numeric' })}
@@ -131,7 +131,7 @@ function Exits({ toast }: Ctx) {
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Employee</th><th>Last Day</th><th className="num">Net Payable</th><th>Journal</th><th>Payment</th><th>Status</th></tr></thead>
       <tbody>{list?.length ? list.map(x => <tr key={x.id} className="click" onClick={() => openOne(x.id)}><td><b>{x.name}</b><small>{x.code}</small></td><td>{ddmmyyyy(x.last_day)}</td><td className="num">{amt(x.total)}</td><td>{x.voucher ?? ''}</td><td>{x.pay_voucher ?? ''}</td><td><span className={'pill ' + ST[x.status]}>{x.status[0].toUpperCase() + x.status.slice(1)}</span></td></tr>)
         : <tr><td colSpan={6} className="empty">{list ? 'No settlements yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>New Settlement</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">New Settlement</h2><div className="fg">
         <label className="fld"><span>Employee</span><select className="in" value={f.employee_id} onChange={e => set('employee_id', e.target.value)}><option value="">Choose…</option>{(staff ?? []).filter(e => e.active).map(e => <option key={e.id} value={e.id}>{e.code} {e.name}</option>)}</select></label>
         <label className="fld"><span>Resigned On</span><DateInput className="in" value={f.resign_date} onChange={e => set('resign_date', e.target.value)} /></label>
         <label className="fld"><span>Last Working Day</span><DateInput className="in" value={f.last_day} onChange={e => set('last_day', e.target.value)} /></label>
@@ -144,7 +144,7 @@ function Exits({ toast }: Ctx) {
         {pv && <>{lines(pv.lines)}<p className="note"><b>Net {pv.total >= 0 ? 'payable to' : 'recoverable from'} {pv.employee.name}: ₹{amt(Math.abs(pv.total))}</b>{pv.notes.length ? ' · ' + pv.notes.join(' · ') : ''}</p></>}
         <Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button>{pv ? <button className="btn p" onClick={save}>Save Draft</button> : <button className="btn p" onClick={work} disabled={!f.employee_id}>Work Out</button>}</div></div></div>}
-      {cur && <div className="col view"><div className="cd"><h2>{cur.name} ({cur.code})</h2>
+      {cur && <div className="col view"><div className="cd"><h2 data-sn="2">{cur.name} ({cur.code})</h2>
         <p className="note">Resigned {ddmmyyyy(cur.resign_date)} · last day {ddmmyyyy(cur.last_day)} · notice {cur.notice_served} of {cur.notice_days} days served{cur.reason ? ' · ' + cur.reason : ''}</p>
         {lines(cur.lines)}<p className="note"><b>Net {cur.total >= 0 ? 'payable' : 'recoverable'}: ₹{amt(Math.abs(cur.total))}</b>{cur.voucher ? ` · journal ${cur.voucher}` : ''}{cur.pay_voucher ? ` · paid by ${cur.pay_voucher}` : ''}</p>
         {cur.status === 'posted' && cur.total > 0 && <div className="fg"><label className="fld"><span>Pay From</span><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Choose…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
@@ -168,7 +168,7 @@ function Openings({ go, toast, tabs }: P) {
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Post</th><th>Department</th><th className="num">Openings</th><th className="num">Candidates</th><th className="num">Joined</th><th>Status</th></tr></thead>
       <tbody>{list?.length ? list.map(o => <tr key={o.id} className="click" onClick={() => { setMsg(''); setF({ ...o, department: o.department ?? '', description: o.description ?? '' }); }}><td><b>{o.title}</b></td><td>{o.department ?? ''}</td><td className="num">{o.openings}</td><td className="num">{o.candidates}</td><td className="num">{o.joined}</td><td><span className={'pill ' + OST[o.status][1]}>{OST[o.status][0]}</span></td></tr>)
         : <tr><td colSpan={6} className="empty">{list ? 'No openings yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? f.title : 'New Opening'}</h2><div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.title : 'New Opening'}</h2><div className="fg">
         <label className="fld"><span>Job Title</span><input className="in" value={f.title} onChange={e => set('title', e.target.value)} /></label>
         <label className="fld"><span>Department</span><input className="in" value={f.department} onChange={e => set('department', e.target.value)} /></label>
         <label className="fld"><span>Number of Openings</span><input className="in" inputMode="numeric" value={f.openings} onChange={e => set('openings', e.target.value)} /></label>
@@ -197,7 +197,7 @@ function Candidates({ go, toast, tabs }: P) {
       <tbody>{list?.length ? list.map(x => <tr key={x.id} className="click" onClick={() => { setMsg(''); setF({ ...x, note: '', rating: x.notes.filter((n: any) => n.rating).slice(-1)[0]?.rating ?? '', offered_ctc: x.offered_ctc ?? '', joining_date: x.joining_date ?? '' }); }}>
         <td><b>{x.name}</b><small>{[x.phone, x.email].filter(Boolean).join(' · ')}</small></td><td>{x.opening ?? ''}</td><td>{x.source ?? ''}</td><td className="num">{amt(x.expected_ctc)}</td><td><span className={'pill ' + stage(x.stage)[2]}>{stage(x.stage)[1]}</span></td><td>{ddmmyyyy(x.added)}</td></tr>)
         : <tr><td colSpan={6} className="empty">{list ? 'No candidates yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {f && <div className="col view"><div className="cd"><h2>{f.id ? f.name : 'Add Candidate'}</h2>{!f.id ? <div className="fg">
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.name : 'Add Candidate'}</h2>{!f.id ? <div className="fg">
         <label className="fld"><span>Opening</span><select className="in" value={f.opening_id} onChange={e => set('opening_id', e.target.value)}><option value="">None</option>{(opens ?? []).filter(o => o.status === 'open').map(o => <option key={o.id} value={o.id}>{o.title}</option>)}</select></label>
         <label className="fld"><span>Name</span><input className="in" value={f.name} onChange={e => set('name', e.target.value)} /></label>
         <label className="fld"><span>Mobile</span><input className="in" inputMode="tel" value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
@@ -225,7 +225,7 @@ function Onboarding({ go, toast, tabs }: P) {
     <div className="ph"><div><h1>Onboarding</h1><p>The joining checklist for each new employee: papers collected, bank and PF details, salary structure, login and induction. It starts by itself when a candidate joins; you can start it for anyone else here.</p></div>
       <div className="tools rp-bar"><select className="in" value={add} onChange={e => setAdd(e.target.value)}><option value="">Start a checklist for…</option>{(staff ?? []).filter(e => e.active && !has.has(e.id)).map(e => <option key={e.id} value={e.id}>{e.code} {e.name}</option>)}</select><button className="btn p" onClick={start} disabled={!add}>Start Checklist</button></div></div>
     <Tabs t="OB01" tabs={tabs} go={go} />
-    {list?.length ? <div className="ob-grid">{list.map(x => <div className="cd" key={x.employee_id}><h2>{x.name} <small>{x.code} · joined {ddmmyyyy(x.doj)}</small></h2>
+    {list?.length ? <div className="ob-grid">{list.map(x => <div className="cd" key={x.employee_id}><h2 data-sn="1">{x.name} <small>{x.code} · joined {ddmmyyyy(x.doj)}</small></h2>
       <div className="meter ok"><span style={{ width: `${Math.round(x.done / x.total * 100)}%` }} /></div><p className="note">{x.done} of {x.total} done</p>
       <ul className="ob-list">{x.tasks.map((t: any) => <li key={t.id}><label><input type="checkbox" checked={t.done} onChange={() => tick(t)} />{t.item}{t.done_on ? <small>{ddmmyyyy(t.done_on)}</small> : null}</label></li>)}</ul></div>)}</div>
       : <div className="cd empty">{list ? 'No onboarding lists yet. They start when a candidate joins.' : 'Loading…'}</div>}
@@ -254,13 +254,13 @@ function Appraisals({ toast }: Ctx) {
       <tbody>{cyc?.appraisals?.length ? cyc.appraisals.map((x: any) => <tr key={x.id} className="click" onClick={() => { setMsg(''); setNc(null); setA({ ...x, self_note: x.self_note ?? '', manager_note: x.manager_note ?? '', increment_pct: x.increment_pct ?? '', increment_from: x.increment_from ?? '' }); }}>
         <td><b>{x.name}</b><small>{x.code}{x.designation ? ' · ' + x.designation : ''}</small></td><td>{x.reviewer ?? 'Owner'}</td><td className="num">{x.goals.length}</td><td className="num">{x.rating ?? ''}</td><td className="num">{x.increment_pct ? x.increment_pct + '%' : ''}{x.structure_id ? ' ✓' : ''}</td><td><span className={'pill ' + AST[x.status][1]}>{AST[x.status][0]}</span></td></tr>)
         : <tr><td colSpan={6} className="empty">{cycles?.length === 0 ? 'No review cycles yet. Start one with New Review Cycle.' : cyc ? 'No one in this cycle.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
-      {nc && <div className="col view"><div className="cd"><h2>New Review Cycle</h2><div className="fg">
+      {nc && <div className="col view"><div className="cd"><h2 data-sn="1">New Review Cycle</h2><div className="fg">
         <label className="fld"><span>Name</span><input className="in" value={nc.name} onChange={e => setNc({ ...nc, name: e.target.value })} /></label>
         <label className="fld"><span>Period From</span><DateInput className="in" value={nc.period_from} onChange={e => setNc({ ...nc, period_from: e.target.value })} /></label>
         <label className="fld"><span>Period To</span><DateInput className="in" value={nc.period_to} onChange={e => setNc({ ...nc, period_to: e.target.value })} /></label></div>
         <p className="note">A review is made for everyone in service during the period.</p><Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setNc(null)}>Close</button><button className="btn p" onClick={make}>Start Cycle</button></div></div></div>}
-      {a && <div className="col view"><div className="cd"><h2>{a.name} <small>{AST[a.status][0]}{a.rating != null ? ` · rating ${a.rating}` : ''}</small></h2>
+      {a && <div className="col view"><div className="cd"><h2 data-sn="2">{a.name} <small>{AST[a.status][0]}{a.rating != null ? ` · rating ${a.rating}` : ''}</small></h2>
         <table className="rp ap-goals"><thead><tr><th>Goal</th><th className="num">Weight</th><th className="num">Self</th><th className="num">Manager</th><th>Comment</th></tr></thead>
           <tbody>{a.goals.map((x: any, i: number) => <tr key={i}><td><input className="in" value={x.goal} disabled={ro || a.status !== 'goals'} onChange={e => g(i, 'goal', e.target.value)} /></td>
             <td><input className="in num" inputMode="numeric" value={x.weight} disabled={ro || a.status !== 'goals'} onChange={e => g(i, 'weight', e.target.value)} /></td>

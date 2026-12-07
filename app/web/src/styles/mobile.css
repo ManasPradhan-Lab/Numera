@@ -8,6 +8,7 @@ html.m-on body { display: block; overflow: auto; }
 .m-logo { width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--brand); color: var(--on-dark); display: grid; place-items: center; font-weight: 700; }
 .m-co { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-role { font-size: var(--fs-xs); color: var(--bar-dim); text-transform: capitalize; }
+.m-sn { font: 500 var(--fs-xs) var(--font-mono); color: var(--on-dark); background: var(--bar-field); border-radius: var(--r-sm); padding: 1px 5px; } /* screen number */
 .m-main { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 .m-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
 .m-card h2 { margin: 0 0 8px; font-size: var(--fs-md); font-weight: 600; display: flex; align-items: center; }
