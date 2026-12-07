@@ -14,7 +14,7 @@ const blank = () => ({ nps_pran: '', nps_er_pct: 0, nps_ee_pct: 0, fixed_term: f
 export function HrScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'EM01';
   return <div>
-    <div className="path">Payroll › People › <b>{TABS[t]}</b></div>
+    <div className="path">HRMS › {t === "EM01" ? "People" : "Time and Leave"} › <b>{TABS[t]}</b></div>
     {t === 'EM01' && <Employees {...c} />}{t === 'AT01' && <Attendance {...c} />}{t === 'LV01' && <Leave {...c} />}
   </div>;
 }

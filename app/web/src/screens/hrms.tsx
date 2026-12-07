@@ -66,7 +66,7 @@ function Shifts({ go, toast, tabs }: P) {
   const setStaff = async (id: string, b: any) => { try { await send('PUT', '/api/hrms/staff/' + id, b); reloadStaff(); } catch (x: any) { toast(x.message); reloadStaff(); } };
   const fld = (k: string, label: string, p: any = {}) => <label className="fld"><span>{label}</span><input className="in" value={f[k] ?? ''} onChange={e => set(k, e.target.value)} {...p} /></label>;
   return <>
-    <div className="ph"><div><h1>Shifts</h1><p>Set each shift's times, break, grace for late coming, and the hours for a full and a half day. A shift that ends before it starts runs overnight: punches after midnight count for the day it began. Below, give each employee their usual shift and their number on the attendance machine.</p></div>
+    <div className="ph"><div><h1>Shifts</h1><p>Set each shift's times, break, grace for late coming, and the hours for a full and a half day. A shift that ends before it starts runs overnight: punches after midnight count for the day it began. Below, give each employee their usual shift and their number on the attendance machine. To cut pay for repeated late coming (for example half a day for every 3 late marks), set the late rule in Company Settings under Payroll.</p></div>
       <div className="tools rp-bar"><button className="btn p" onClick={() => { setMsg(''); setF(blankShift()); }}>New Shift</button></div></div>
     <Tabs t="SH01" tabs={tabs} go={go} />
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Code</th><th>Shift</th><th>Time</th><th>Break</th><th>Grace</th><th>Full / Half Day</th><th>OT After</th><th>Status</th></tr></thead>

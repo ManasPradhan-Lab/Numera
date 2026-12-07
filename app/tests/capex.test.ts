@@ -46,4 +46,8 @@ test('cpx.capitalise: CWIP to assets by class; partial then full; closing needs 
   const bs = ok(await S.call('GET', '/api/reports/balance-sheet?to=2026-09-30')); assert.equal(bs.difference, 0); assert.equal(bs.heads.find((h: any) => h.key === 'cwip')?.amount ?? 0, 0);
   assert.deepEqual(ok(await S.call('POST', `/api/capex/projects/${d.p.id}/close`, { note: 'Commissioned' })), { status: 'closed' });
   const s = ok(await S.call('GET', '/api/capex/summary')); assert.equal(s.open, 0);
+  // UX-45: nothing more can be booked to the closed project's CWIP ledger
+  const lg = (await S.db.query(`select ledger_id from capex_project where id = $1`, [d.p.id])).rows[0].ledger_id;
+  const rj = await S.call('POST', '/api/vouchers', { type: 'journal', date: '2026-10-05', lines: [{ ledger_id: lg, dr: 1000 }, { ledger_id: await S.ledger('cash'), cr: 1000 }] });
+  assert.equal(rj.status, 400); assert.match(rj.body.error, /inactive/);
 });

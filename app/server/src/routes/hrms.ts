@@ -258,7 +258,8 @@ export function registerHrms(app: FastifyInstance, db: pg.Pool) {
   // A day's register from the device: in, out, hours, late and overtime by employee.
   app.get('/api/hrms/day', h(async (req) => { const c = companyOf(req); const d = isDate(req.query?.date) ? req.query.date : todayIst();
     return { date: d, rows: (await db.query(`select e.id, e.code, e.name, a.status, to_char(a.in_time,'HH24:MI') in_time, to_char(a.out_time,'HH24:MI') out_time, a.worked_min, a.late_min, a.ot_hours::float ot_hours, a.note, a.source,
-        (select count(*)::int from punch p where p.employee_id = e.id and p.at::date = $2) punches
+        (case when a.in_time is not null then (select count(*)::int from punch p where p.employee_id = e.id and p.at >= $2::date + a.in_time and p.at < $2::date + a.in_time + interval '20 hours')
+          else (select count(*)::int from punch p where p.employee_id = e.id and p.at::date = $2) end) punches
       from employee e left join attendance a on a.employee_id = e.id and a.date = $2 where e.company_id = $1 and e.doj <= $2 and (e.dol is null or e.dol >= $2) order by e.code`, [c, d])).rows }; }));
 
   // ---------- HR-09 full and final settlement ----------

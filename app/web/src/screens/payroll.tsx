@@ -17,7 +17,7 @@ export function PayrollScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'PY01';
   const [slip, setSlip] = useState<string | null>(null);
   return <div>
-    <div className="path no-print">Payroll › Salary › <b>{slip ? 'Payslip' : TABS[t]}</b></div>
+    <div className="path no-print">HRMS › {['STA1', 'TAX1', 'F130', 'F138'].includes(t) ? 'Statutory' : 'Payroll'} › <b>{slip ? 'Payslip' : TABS[t]}</b></div>
     {slip ? <Payslip id={slip} close={() => setSlip(null)} /> : <>
       {t === 'PY01' && <Run {...c} open={setSlip} />}{t === 'SST1' && <Structures {...c} />}{t === 'PHD1' && <PayHeads {...c} />}{t === 'PSL1' && <Payslips {...c} open={setSlip} />}{t === 'STA1' && <Statutory {...c} />}{t === 'TAX1' && <IncomeTax {...c} />}{t === 'F130' && <Form130 {...c} />}{t === 'F138' && <Form138 {...c} />}{t === 'LN01' && <Loans {...c} />}{t === 'GRT1' && <Gratuity {...c} />}</>}
   </div>;

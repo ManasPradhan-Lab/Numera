@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { signedIn } from './session.ts';
 import { parsePunches, dayFromPunches } from '../server/src/routes/hrms.ts';
+import { monthAttendance } from '../server/src/routes/hr.ts';
 
 let s: Awaited<ReturnType<typeof signedIn>>;
 const ok = (r: any) => { assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
@@ -62,10 +63,18 @@ test('hrms: importing punches marks attendance and keeps manual marks and leave'
   const d3 = ok(await s.call('GET', '/api/hrms/day?date=2026-11-03')).rows.find((x: any) => x.id === ravi); assert.equal(d3.status, 'H'); assert.equal(d3.late_min, 45);
   assert.equal(ok(await s.call('GET', '/api/hrms/day?date=2026-11-05')).rows.find((x: any) => x.id === ravi).status, 'A');   // marked by hand: kept
   const sun = ok(await s.call('GET', '/api/hrms/day?date=2026-11-08')).rows.find((x: any) => x.id === ravi); assert.equal(sun.status, 'WO'); assert.equal(sun.ot_hours, 4);
-  const ng = ok(await s.call('GET', '/api/hrms/day?date=2026-11-04')).rows.find((x: any) => x.id === sita); assert.equal(ng.status, 'P'); assert.equal(ng.out_time, '06:02');
+  const ng = ok(await s.call('GET', '/api/hrms/day?date=2026-11-04')).rows.find((x: any) => x.id === sita); assert.equal(ng.status, 'P'); assert.equal(ng.out_time, '06:02'); assert.equal(ng.punches, 2);   // UX-37: the morning punch counts on the night shift's day
   const again = ok(await s.call('POST', '/api/hrms/punches/import', { name: 'attlog.dat', text, overwrite: true })); assert.equal(again.new_punches, 0); assert.equal(again.days_marked - again.absent_days, 5);
   assert.equal(ok(await s.call('GET', '/api/hrms/day?date=2026-11-05')).rows.find((x: any) => x.id === ravi).status, 'P');
   assert.equal(ok(await s.call('GET', '/api/hrms/punch-imports')).length, 2);
+});
+
+test('hrms.late (UX-39): every N late days cut pay when the company sets a rule', async () => {
+  const before = (await monthAttendance(s.db, s.company, '2026-11', ravi)).rows[0].totals; assert.ok(before.late_days >= 1); assert.equal(before.late_cut, 0);
+  ok(await s.call('PUT', '/api/settings/hr.late_every', { value: 1 })); ok(await s.call('PUT', '/api/settings/hr.late_cut_days', { value: 0.5 }));
+  const t = (await monthAttendance(s.db, s.company, '2026-11', ravi)).rows[0].totals;
+  assert.equal(t.late_cut, before.late_days * 0.5); assert.equal(t.lop, before.lop + t.late_cut); assert.equal(t.paid_days, before.paid_days - t.late_cut);
+  ok(await s.call('PUT', '/api/settings/hr.late_every', { value: 0 }));
 });
 
 test('hrms: full and final settlement is worked out, posted, paid and leaves the payroll', async () => {
