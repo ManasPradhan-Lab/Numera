@@ -348,3 +348,7 @@ tr.mute td{color:var(--muted)}
 .ap-goals .in{width:100%}
 .ap-goals .in.num{width:var(--w-qty);text-align:right}
 .in.chg{background:var(--brand-soft);border-color:var(--brand)}
+/* Treasury: repayment schedule, drawing power statement */
+.sched{max-height:360px;overflow:auto;margin-top:8px}
+.sched tr.past td{color:var(--muted)}
+.dp-t tr.tot td{font-weight:600;border-top:1px solid var(--line-strong)}

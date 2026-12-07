@@ -663,5 +663,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Phase 4 planned (Manas): 40 features for a company of about Rs 300 crore: treasury, exports and imports, sourcing, plant maintenance, costing and MIS, internal audit, dealer management, service and warranty, logistics, warehouse operations, company secretarial, documents, shop floor and capex. Menu reorganised: new Finance and Production menus; Dealers, Service and Exports under Sales; Sourcing under Purchase; Warehouse and Logistics under Inventory. Planned screens show 'Soon'."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Treasury built (TRY-01 to 04): bank loans and limits with repayment schedules, EMIs, cash credit interest on daily balances and covenant checks; drawing power statement for the bank; LCs and guarantees with margin money; fixed deposits and investments with interest accrual and maturity. Also fixed toolbar date boxes that were squeezed on every screen."
  }
 ]
