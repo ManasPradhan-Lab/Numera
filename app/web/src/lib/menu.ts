@@ -36,10 +36,12 @@ export const MODULES: Module[] = [
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
   { name: 'Purchase', groups: [
     { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn'), i('ROU1', 'Rejection Out', 'rejectionout'), i('LC01', 'Landed Cost', 'landedcost'), i('BE01', 'Bill of Entry', 'billofentry'), i('AIB1', 'Scan Purchase Bills', 'aitools', 'AIB1')] },
-    { name: 'Masters', items: [i('VE01', 'Vendors', 'vendors', 'VE01'), i('VUP1', 'Bills from Vendors', 'vendors', 'VUP1')] },
-    { name: 'Vendor Portal', items: [i('VPL1', 'Portal Logins', 'vendorportal', 'VPL1'), i('VPO1', 'Order Acceptance', 'vendorportal', 'VPO1'), i('ASN1', 'Dispatch Notices', 'vendorportal', 'ASN1'), i('VQ01', 'Vendor Queries', 'vendorportal', 'VQ01'), i('VCR1', 'Change Requests', 'vendorportal', 'VCR1'), i('BCF1', 'Balance Confirmations', 'vendorportal', 'BCF1')] },
     { name: 'Sourcing', items: [i('RFQ1', 'Requests for Quotation', 'sourcing', 'RFQ1'), i('QCS1', 'Quote Comparison', 'sourcing', 'QCS1'), i('RCT1', 'Rate Contracts', 'sourcing', 'RCT1'), i('VCN1', 'Vendor Contracts', 'sourcing', 'VCN1')] },
     { name: 'Checks', items: [i('SS01', 'Supplier Scores', 'supplierscores')] }] },
+  { name: 'Vendors', groups: [
+    { name: 'Supplier Onboarding', items: [i('VON1', 'Supplier Applications', 'vms', 'VON1'), i('VRL1', 'Registration Links and Settings', 'vms', 'VRL1')] },
+    { name: 'Vendor Master', items: [i('VE01', 'Vendors', 'vendors', 'VE01'), i('VUP1', 'Bills from Vendors', 'vendors', 'VUP1')] },
+    { name: 'Vendor Portal', items: [i('VPL1', 'Portal Logins', 'vendorportal', 'VPL1'), i('VPO1', 'Order Acceptance', 'vendorportal', 'VPO1'), i('ASN1', 'Dispatch Notices', 'vendorportal', 'ASN1'), i('VQ01', 'Vendor Queries', 'vendorportal', 'VQ01'), i('VCR1', 'Change Requests', 'vendorportal', 'VCR1'), i('BCF1', 'Balance Confirmations', 'vendorportal', 'BCF1')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },
     { name: 'Gate', items: [i('VR01', 'Visitor Register', 'visitors', 'VR01'), i('GK01', 'Gate Kiosk', 'visitors', 'GK01')] },
     { name: 'Warehouse', items: [i('PUT1', 'Put-away', 'warehouse', 'PUT1'), i('PCK1', 'Pick Lists', 'warehouse', 'PCK1'), i('PKD1', 'Pack and Dispatch', 'warehouse', 'PKD1')] },
@@ -81,6 +83,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Finance: { mods: ['Treasury', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
   Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Exports and imports'] },
   Purchase: { mods: ['Purchase', 'Sourcing'] },
+  Vendors: { mods: ['Vendor portal', 'Vendor management'] },
   Inventory: { mods: ['Inventory and warehouse', 'Front desk', 'Warehouse operations', 'Logistics'] },
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor'] },
   HRMS: { mods: ['Payroll and HR'] },

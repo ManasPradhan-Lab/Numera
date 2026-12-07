@@ -18,8 +18,9 @@ import { RFQ_OPEN } from './sourcing.ts';
 import { VP_OPEN } from './vendorportal.ts';
 import { DEALER_OPEN } from './dealers.ts';
 import { DMS_MORE_OPEN } from './dealerplus.ts';
+import { VMS_ONBOARD_OPEN } from '../vms/onboarding.ts';
 import { CRM_OPEN } from './crmplus.ts';
-export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid', ...VENDOR_OPEN, ...RFQ_OPEN, ...DEALER_OPEN, ...VP_OPEN, ...DMS_MORE_OPEN, ...CRM_OPEN];
+export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid', ...VENDOR_OPEN, ...RFQ_OPEN, ...DEALER_OPEN, ...VP_OPEN, ...DMS_MORE_OPEN, ...CRM_OPEN, ...VMS_ONBOARD_OPEN];
 
 export function registerPortal(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, method: string, url: string, payload?: any) => {
