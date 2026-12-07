@@ -4379,10 +4379,23 @@
    "desc": "RFQs to several vendors from a purchase request; vendors quote online",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "rfq",
+     "rfq_vendor"
+    ],
+    "api": [
+     "GET /api/sourcing/rfqs",
+     "POST /api/sourcing/rfqs",
+     "POST /api/sourcing/rfqs/:id/vendors",
+     "GET /api/portal/rfq/:token",
+     "POST /api/portal/rfq/:token"
+    ],
+    "screen": [
+     "sourcing"
+    ],
+    "tests": [
+     "src"
+    ]
    }
   },
   {
@@ -4392,10 +4405,20 @@
    "desc": "Side-by-side comparison of rate, terms and landed cost; choose and convert to order",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "rfq"
+    ],
+    "api": [
+     "GET /api/sourcing/rfqs/:id",
+     "PUT /api/sourcing/rfqs/:id/vendors/:vid/quote",
+     "POST /api/sourcing/rfqs/:id/award"
+    ],
+    "screen": [
+     "sourcing"
+    ],
+    "tests": [
+     "src"
+    ]
    }
   },
   {
@@ -4405,10 +4428,24 @@
    "desc": "Agreed rates for a period used on orders; contract renewals and expiry alerts",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "rate_contract",
+     "vendor_contract"
+    ],
+    "api": [
+     "GET /api/sourcing/contracts",
+     "POST /api/sourcing/contracts",
+     "POST /api/sourcing/contracts/:id/order",
+     "GET /api/sourcing/leakage",
+     "POST /api/sourcing/vendor-contracts",
+     "POST /api/sourcing/vendor-contracts/:id/renew"
+    ],
+    "screen": [
+     "sourcing"
+    ],
+    "tests": [
+     "src"
+    ]
    }
   },
   {
@@ -4559,10 +4596,22 @@
    "desc": "Risk and control matrix with owners, tests and results for internal financial controls",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "risk_control",
+     "control_test"
+    ],
+    "api": [
+     "GET /api/audit/controls",
+     "POST /api/audit/controls",
+     "PUT /api/audit/controls/:id",
+     "POST /api/audit/controls/:id/tests"
+    ],
+    "screen": [
+     "internalaudit"
+    ],
+    "tests": [
+     "ia"
+    ]
    }
   },
   {
@@ -4572,10 +4621,19 @@
    "desc": "Clause-by-clause CARO reporting checklist with evidence from the books",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "caro_item"
+    ],
+    "api": [
+     "GET /api/audit/caro",
+     "PUT /api/audit/caro/:clause"
+    ],
+    "screen": [
+     "internalaudit"
+    ],
+    "tests": [
+     "ia"
+    ]
    }
   },
   {
@@ -4585,10 +4643,23 @@
    "desc": "Segregation-of-duties conflicts by user role; audit queries raised, answered and closed",
    "phase": 4,
    "evidence": {
-    "db": [],
-    "api": [],
-    "screen": [],
-    "tests": []
+    "db": [
+     "audit_query"
+    ],
+    "api": [
+     "GET /api/audit/duties",
+     "GET /api/audit/queries",
+     "POST /api/audit/queries",
+     "POST /api/audit/queries/:id/answer",
+     "POST /api/audit/queries/:id/close",
+     "POST /api/audit/queries/:id/reopen"
+    ],
+    "screen": [
+     "internalaudit"
+    ],
+    "tests": [
+     "ia"
+    ]
    }
   },
   {

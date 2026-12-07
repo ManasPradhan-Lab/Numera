@@ -21,7 +21,7 @@ export const MODULES: Module[] = [
     { name: 'Treasury', items: [i('TL01', 'Loans and Limits', 'treasury', 'TL01'), i('DP01', 'Drawing Power', 'treasury', 'DP01'), i('LG01', 'LCs and Guarantees', 'treasury', 'LG01'), i('FD01', 'FDs and Investments', 'treasury', 'FD01')] },
     { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing', 'costing', 'STC1'), i('PPF1', 'Plant and Product Profit', 'costing', 'PPF1'), i('MIS1', 'Board MIS Pack', 'costing', 'MIS1')] },
     { name: 'Capex', items: [i('CPX1', 'Capex Projects')] },
-    { name: 'Internal Audit', items: [i('RCM1', 'Risks and Controls'), i('CRO1', 'CARO 2020 Checklist'), i('SOD1', 'Duties Check'), i('AUQ1', 'Audit Queries')] },
+    { name: 'Internal Audit', items: [i('RCM1', 'Risks and Controls', 'internalaudit', 'RCM1'), i('CRO1', 'CARO 2020 Checklist', 'internalaudit', 'CRO1'), i('SOD1', 'Duties Check', 'internalaudit', 'SOD1'), i('AUQ1', 'Audit Queries', 'internalaudit', 'AUQ1')] },
     { name: 'Secretarial', items: [i('MTG1', 'Meetings and Minutes'), i('REG1', 'Statutory Registers'), i('MCA1', 'MCA Filings')] },
     { name: 'Documents', items: [i('DOC1', 'Document Vault'), i('DOC2', 'Document Approvals')] }] },
   { name: 'Sales', groups: [
@@ -37,7 +37,7 @@ export const MODULES: Module[] = [
   { name: 'Purchase', groups: [
     { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn'), i('ROU1', 'Rejection Out', 'rejectionout'), i('LC01', 'Landed Cost', 'landedcost'), i('BE01', 'Bill of Entry', 'billofentry'), i('AIB1', 'Scan Purchase Bills', 'aitools', 'AIB1')] },
     { name: 'Masters', items: [i('VE01', 'Vendors', 'vendors', 'VE01'), i('VUP1', 'Bills from Vendors', 'vendors', 'VUP1')] },
-    { name: 'Sourcing', items: [i('RFQ1', 'Requests for Quotation'), i('QCS1', 'Quote Comparison'), i('RCT1', 'Rate Contracts'), i('VCN1', 'Vendor Contracts')] },
+    { name: 'Sourcing', items: [i('RFQ1', 'Requests for Quotation', 'sourcing', 'RFQ1'), i('QCS1', 'Quote Comparison', 'sourcing', 'QCS1'), i('RCT1', 'Rate Contracts', 'sourcing', 'RCT1'), i('VCN1', 'Vendor Contracts', 'sourcing', 'VCN1')] },
     { name: 'Checks', items: [i('SS01', 'Supplier Scores', 'supplierscores')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },
     { name: 'Gate', items: [i('VR01', 'Visitor Register', 'visitors', 'VR01'), i('GK01', 'Gate Kiosk', 'visitors', 'GK01')] },
