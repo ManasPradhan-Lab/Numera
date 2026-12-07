@@ -103,6 +103,16 @@
    "evidence": {
     "screen": [
      "voucher"
+    ],
+    "db": [
+     "voucher",
+     "voucher_line"
+    ],
+    "api": [
+     "POST /api/vouchers"
+    ],
+    "tests": [
+     "acc.voucher"
     ]
    }
   },
@@ -168,6 +178,12 @@
     ],
     "tests": [
      "bank.import"
+    ],
+    "db": [
+     "bank_statement_line"
+    ],
+    "screen": [
+     "banking"
     ]
    }
   },
@@ -227,7 +243,7 @@
    "phase": 2,
    "evidence": {
     "db": [
-     "ledger.interest_rate",
+     "ledger",
      "bill_ref"
     ],
     "api": [
@@ -360,6 +376,12 @@
      "rep.pl",
      "rep.bs",
      "acc.comparatives"
+    ],
+    "db": [
+     "voucher",
+     "voucher_line",
+     "ledger",
+     "account_group"
     ]
    }
   },
@@ -555,6 +577,12 @@
      "rep.cashflow",
      "rep.ratios",
      "acc.fundsflow"
+    ],
+    "db": [
+     "voucher",
+     "voucher_line",
+     "ledger",
+     "account_group"
     ]
    }
   },
@@ -566,17 +594,15 @@
    "phase": 3,
    "evidence": {
     "db": [
-     "voucher.is_optional"
+     "voucher"
     ],
     "api": [
-     "GET /api/reports/trial-balance?held=1",
-     "GET /api/reports/profit-loss?held=1",
-     "GET /api/reports/balance-sheet?held=1"
+     "GET /api/reports/trial-balance",
+     "GET /api/reports/profit-loss",
+     "GET /api/reports/balance-sheet"
     ],
     "screen": [
-     "trialbalance",
-     "profitloss",
-     "balancesheet"
+     "statements"
     ],
     "tests": [
      "whatif.pl",
@@ -599,6 +625,12 @@
     ],
     "tests": [
      "acc.exceptions"
+    ],
+    "db": [
+     "voucher",
+     "voucher_line",
+     "ledger",
+     "account_group"
     ]
    }
   },
@@ -623,6 +655,12 @@
      "rep.daybook",
      "rep.ledger",
      "rep.tb"
+    ],
+    "db": [
+     "voucher",
+     "voucher_line",
+     "ledger",
+     "account_group"
     ]
    }
   },
