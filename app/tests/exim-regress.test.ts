@@ -77,4 +77,5 @@ test('BUG-50: import invoice value below what is paid, or a new currency after p
   assert.equal((await S.call('PUT', `/api/exim/imports/${be.id}`, { currency: 'USD', invoice_fc: 40 })).status, 400);
   assert.equal((await S.call('PUT', `/api/exim/imports/${be.id}`, { currency: 'EUR', invoice_fc: 72 })).status, 400);
   ok(await S.call('PUT', `/api/exim/imports/${be.id}`, { currency: 'USD', invoice_fc: 80 }));
+  assert.equal((await S.call('POST', `/api/bills-of-entry/${be.id}/cancel`, { reason: 'Wrong port' })).status, 409);   // IDPMS payments recorded
 });
