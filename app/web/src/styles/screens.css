@@ -339,3 +339,36 @@ tr.mute td{color:var(--muted)}
 @media print{.lp{page:doc}}
 /* AU01 Edit Log: before/after values wrap */
 .au-v { font-family: var(--font-mono); font-size: var(--fs-sm); word-break: break-word; max-width: 420px; }
+
+/* SAL-11 invoice print templates: colour, font, size, paper, logo, signature, footer */
+.inv{--pt:var(--pt-ink)}
+.inv.pt-blue{--pt:var(--pt-blue)}.inv.pt-green{--pt:var(--pt-green)}.inv.pt-maroon{--pt:var(--pt-maroon)}.inv.pt-teal{--pt:var(--pt-teal)}.inv.pt-grey{--pt:var(--pt-grey)}
+.inv .inv-co,.inv .inv-title{color:var(--pt)}
+.inv .inv-h{border-bottom:2px solid var(--pt);padding-bottom:8px}
+.inv .inv-l thead th{border-bottom:1.5px solid var(--pt)}
+.inv.pt-f-serif{font-family:var(--font-serif)}
+.inv.pt-s-small{zoom:var(--pt-scale-sm)}.inv.pt-s-large{zoom:var(--pt-scale-lg)}
+.pt-paper.pt-p-a5 .inv{max-width:var(--pt-a5)}.pt-paper.pt-p-letter .inv{max-width:var(--pt-letter)}
+.inv-from{display:flex;gap:12px;align-items:flex-start}
+img.inv-logo{max-height:var(--pt-logo-h);max-width:35%;object-fit:contain}
+.inv-t img.inv-logo{display:block;margin:0 0 6px auto;max-width:100%}
+.inv-logo.c{text-align:center;margin-bottom:8px}.inv-logo.c img{max-height:var(--pt-logo-h)}
+.inv-tag{color:var(--muted);font-style:italic}
+.inv-sign img{max-height:var(--pt-sign-h);display:block;margin:6px 0 2px auto}
+.inv-foot{border-top:1px solid var(--line);margin-top:12px;padding-top:6px;text-align:center;color:var(--muted);font-size:var(--fs-sm)}
+.inv-terms{white-space:pre-line}
+@media print{.pt-paper.pt-p-a5 .inv{page:doc-a5}.pt-paper.pt-p-letter .inv{page:doc-letter}@page doc-a5{size:A5 portrait;margin:8mm}@page doc-letter{size:letter portrait;margin:12mm}}
+/* PT01 designer */
+.pt-grid{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:1060px){.pt-grid{grid-template-columns:minmax(0,1fr)}}
+.pt-prev{background:var(--soft);border-radius:var(--r-md);padding:12px;overflow:auto}
+.pt-sw{display:flex;gap:6px;flex-wrap:wrap}
+.pt-sw button{width:var(--pt-swatch);height:var(--pt-swatch);border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line-strong);cursor:pointer;padding:0}
+.pt-sw button.on{box-shadow:0 0 0 2px var(--brand)}
+.pt-sw .pt-ink{background:var(--pt-ink)}.pt-sw .pt-blue{background:var(--pt-blue)}.pt-sw .pt-green{background:var(--pt-green)}.pt-sw .pt-maroon{background:var(--pt-maroon)}.pt-sw .pt-teal{background:var(--pt-teal)}.pt-sw .pt-grey{background:var(--pt-grey)}
+.pt-shows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:8px 14px}
+.pt-img{display:flex;align-items:center;gap:8px;padding:6px 14px}.pt-img img{max-height:var(--pt-logo-h);max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
+/* SAL-10 email */
+.mail-panel textarea.in{min-height:140px}
+.ph-list code{font-family:var(--font-mono);font-size:var(--fs-xs)}
+.tools>select.in{width:auto;max-width:220px}

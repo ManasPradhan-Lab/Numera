@@ -46,7 +46,7 @@ export function installKeys(root: Document = document) {
       const t = tabs[on + (e.key === 'ArrowRight' ? 1 : -1)]; if (t) { e.preventDefault(); t.click(); } return;
     }
     if (e.key === 'Escape') {
-      const close = [...root.querySelectorAll<HTMLButtonElement>('main .ent .col .foot .btn')].filter(b => b.textContent?.trim() === 'Close' && visible(b)).pop();
+      const close = [...root.querySelectorAll<HTMLButtonElement>('main .ent .col .foot .btn, main .foot.esc .btn')].filter(b => b.textContent?.trim() === 'Close' && visible(b)).pop();
       if (close && !root.querySelector('.dd.o, .res.o')) { close.click(); }
       return;
     }

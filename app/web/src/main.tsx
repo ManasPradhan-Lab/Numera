@@ -104,6 +104,8 @@ import { BankReco, ImportStatement, Cheques, PostDated, ChequePrint } from './sc
 import { Ageing } from './screens/ageing';
 import { Exceptions } from './screens/exceptions';
 import { NumberSeries, Branches, CompanyProfile } from './screens/setup';
+import { MailScreens } from './screens/mail';
+import { PrintTemplates } from './screens/printtemplates';
 import { snapshot, startLive } from './lib/api';
 
 const screens: Record<string, (c: Ctx) => React.ReactNode> = {
@@ -121,6 +123,8 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   benchmarks: c => <Benchmarks {...c} />,
   audittrail: c => <AuditTrail {...c} />,
   changepassword: c => <ChangePassword {...c} />,
+  mail: c => <MailScreens {...c} />,
+  printtemplates: c => <PrintTemplates {...c} />,
 };
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 

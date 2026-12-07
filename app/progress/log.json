@@ -653,5 +653,10 @@
   "date": "2026-12-07",
   "stage": "S4",
   "text": "Accounting evidence completed for ACC-03, 06, 09, 14, 22, 23, 24 and 25 (tables, routes and screens were built but not all recorded). Every Accounting feature now waits only on the CA review."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "S4",
+  "text": "Invoices and payment reminders by email from Numera through the company's own mail server (SAL-10): Email Settings (ML01), Sent Mail log (ML02), Email button on the invoice (Alt+M) with the PDF attached, Send Email Now on Payment Reminders, and automatic sending of new invoices and daily reminders with retries. WhatsApp stays a free share link and is logged. Invoice Templates (SAL-11, PT01): paper, colour, font, logo, signature picture, tagline, footer, terms, signatory, parts to show, default and per-customer templates; the print and the PDF follow the template."
  }
 ]

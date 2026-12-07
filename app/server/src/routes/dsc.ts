@@ -4,6 +4,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
+import { templateFor } from './printtemplates.ts';
 import { invoicePdf, signPdf, readP12, verifyPdf, sealP12, openP12 } from '../lib/invoicepdf.ts';
 
 const MAX = 200 * 1024;
@@ -37,7 +38,8 @@ export function registerDsc(app: FastifyInstance, db: pg.Pool) {
     const c = companyOf(req); const b: any = req.body || {};
     const x = await app.inject({ method: 'GET', url: `/api/invoices/${req.params.id}`, headers: { cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' } });
     const v = JSON.parse(x.body || '{}'); if (x.statusCode !== 200) throw new Bad(v.error || 'No such invoice', x.statusCode);
-    if (!b.sign) { const pdf = await invoicePdf(v); return { name: `${v.number.replace(/[\\/]/g, '-')}.pdf`, signed: false, pdf: Buffer.from(await pdf.save()).toString('base64') }; }
+    const tpl = await templateFor(db, c, v.id, b.template);
+    if (!b.sign) { const pdf = await invoicePdf(v, null, tpl); return { name: `${v.number.replace(/[\\/]/g, '-')}.pdf`, signed: false, pdf: Buffer.from(await pdf.save()).toString('base64') }; }
     mustEdit(req, 'sales');
     if (v.status !== 'posted') throw new Bad('Only a posted invoice can be signed', 409);
     const row = (await db.query(`select subject, org, p12, valid_to from company_dsc where company_id = $1`, [c])).rows[0];
@@ -45,7 +47,7 @@ export function registerDsc(app: FastifyInstance, db: pg.Pool) {
     if (new Date(row.valid_to) < new Date()) throw new Bad('The signing certificate has expired; keep the new one', 409);
     const p12 = openP12(row.p12); const pass = String(b.password ?? '');
     try { readP12(p12, pass); } catch { throw new Bad('Wrong certificate password', 400); }
-    const at = new Date(); const pdf = await invoicePdf(v, { name: row.subject, at });
+    const at = new Date(); const pdf = await invoicePdf(v, { name: row.subject, at }, tpl);
     const sup = v.doc?.supplier || {};
     const signed = await signPdf(pdf, p12, pass, { name: row.subject, reason: `${v.kind === 'sales' ? 'Invoice' : 'Document'} ${v.number} issued by ${sup.trade || sup.name || row.org || ''}`.trim(), location: 'India', contact: '' }, at);
     const chk = verifyPdf(signed);

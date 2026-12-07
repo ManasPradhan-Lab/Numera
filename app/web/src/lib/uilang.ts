@@ -38,6 +38,7 @@ const HI: Record<string, string> = {
   'GST States, Units, Rates': 'जीएसटी राज्य, इकाइयाँ, दरें', 'Users and Roles': 'उपयोगकर्ता और भूमिकाएँ', 'Approvals': 'स्वीकृतियाँ', 'Approval Rules': 'स्वीकृति नियम', 'Custom Fields': 'अतिरिक्त फ़ील्ड',
   'Find by Field': 'फ़ील्ड से खोजें', 'Number Series': 'नंबर श्रृंखला', 'GSTINs and Branches': 'GSTIN और शाखाएँ', 'Import Data': 'डेटा आयात', 'Export Data': 'डेटा निर्यात',
   'Backup and Restore': 'बैकअप और पुनर्स्थापना', 'Build': 'निर्माण स्थिति', 'Build Progress': 'निर्माण प्रगति', 'Dashboard': 'डैशबोर्ड', 'Group Accounts': 'समूह लेखा (समेकित)', 'Company Users': 'कंपनी उपयोगकर्ता', 'Practice': 'प्रैक्टिस (CA)', 'My Clients': 'मेरे क्लाइंट', 'Add-ons': 'ऐड-ऑन', 'Bills from Vendors': 'विक्रेताओं से आए बिल',
+  'Email Settings': 'ईमेल सेटिंग्स', 'Sent Mail': 'भेजे गए ईमेल', 'Invoice Templates': 'बिल के नमूने',
 };
 const KEY = 'nm_ui_lang';
 let cur = (typeof localStorage !== 'undefined' && localStorage.getItem(KEY)) || 'en';
