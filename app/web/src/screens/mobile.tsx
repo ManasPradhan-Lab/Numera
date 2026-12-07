@@ -413,6 +413,69 @@ function TripClaimForm({ toast, close, trip, policy }: { toast: (t: string) => v
   </Card>;
 }
 
+/* ---------- Beat (SAL-31): today's outlets in order; check in, sell from the van, order, collect, check out ---------- */
+const where = () => new Promise<{ lat?: number; lng?: number }>(ok => { if (!navigator.geolocation) return ok({});
+  navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), () => ok({}), { timeout: 8000, maximumAge: 60000, enableHighAccuracy: true }); });
+function Beat({ toast }: { toast: (t: string) => void }) {
+  const d = useLoad<any>('/api/van/today'); const [cus, setCus] = useState<any>(null);
+  if (d.data && !d.data.salesman) return <><Card title="Beat"><Empty>Your login is not linked to a salesman, so no beat is shown. The office links it in Sales › Field Sales (VAN1).</Empty></Card><Add toast={toast} role="sales" /></>;
+  if (cus) return <Outlet toast={toast} cus={cus} reasons={d.data?.reasons || {}} van={!!d.data?.salesman?.van_godown_id} stock={d.data?.stock || []} close={() => { setCus(null); d.reload(); }} />;
+  const t = d.data?.totals;
+  return <>
+    {d.err && <Card><Empty>{d.err}</Empty></Card>}
+    {d.data && <Card title={`${d.data.salesman.name} · ${ddmmyyyy(d.data.on)}`}>
+      <Row a="Outlets visited" b={String(t.calls)} /><Row a="Ordered" b={'₹ ' + inr(t.ordered, 2)} /><Row a="Sold from van" b={'₹ ' + inr(t.sold, 2)} /><Row a="Collected" b={'₹ ' + inr(t.collected, 2)} />
+      {d.data.salesman.van && <p className="m-sub">{d.data.salesman.van}: {d.data.stock.length ? d.data.stock.map((x: any) => `${x.name} ${x.qty}`).join(' · ') : 'empty'}</p>}</Card>}
+    {d.data && !d.data.beats.length && <Card><Empty>No beat for today. Pick any customer from Add, or ask the office to set beat days.</Empty></Card>}
+    {(d.data?.beats || []).map((b: any) => <Card key={b.id} title={b.name}>
+      {!b.customers.length ? <Empty>No outlets on this beat.</Empty> : b.customers.map((c: any, i: number) => { const last = c.calls[c.calls.length - 1];
+        return <Row key={c.id} onClick={() => setCus({ ...c, beat: b.name })} a={`${i + 1}. ${c.name}`} b={last ? <Chip s={last.check_out_at ? (last.outcome || 'done') : 'at_outlet'} /> : undefined}
+          sub={[c.city, c.balance ? `owes ₹ ${inr(c.balance, 2)}` : '', c.last_bill ? `last bill ${ddmmyyyy(c.last_bill)}` : ''].filter(Boolean).join(' · ')} />; })}
+    </Card>)}
+    {(d.data?.other_calls || []).length > 0 && <Card title="Other outlets today">{d.data.other_calls.map((k: any) => <Row key={k.id} a={k.customer} b={<Chip s={k.check_out_at ? (k.outcome || 'done') : 'at_outlet'} />} onClick={() => setCus({ id: k.customer_id, name: k.customer })} />)}</Card>}
+  </>;
+}
+function Outlet({ toast, cus, reasons, van, stock, close }: { toast: (t: string) => void; cus: any; reasons: Record<string, string>; van: boolean; stock: any[]; close: () => void }) {
+  const items = useLoad<any[]>('/api/items'); const [k, setK] = useState<any>(null); const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<'' | 'sell' | 'order' | 'collect' | 'out'>('');
+  const blank = () => ({ item: '', qty: '1', rate: '' }); const [lines, setLines] = useState([blank()]);
+  const [amt, setAmt] = useState(''); const [pay, setPay] = useState('cash'); const [ref, setRef] = useState(''); const [why, setWhy] = useState(''); const [note, setNote] = useState('');
+  const find = (n: string) => (items.data || []).find(i => i.name.toLowerCase() === n.trim().toLowerCase() || (i.code || '').toLowerCase() === n.trim().toLowerCase());
+  const set = (i: number, f: string, v: string) => setLines(lines.map((l, j) => { if (j !== i) return l; const n = { ...l, [f]: v }; if (f === 'item') { const it = find(v); if (it && !l.rate) n.rate = String(it.sale_rate || ''); } return n; }));
+  const open = (cus.calls || []).find((c: any) => !c.check_out_at);
+  useEffect(() => { if (open) api(`/api/van/calls/${open.id}`).then(setK).catch((e: any) => toast(e.message)); }, []);
+  const run = async (f: () => Promise<any>, ok: string) => { setBusy(true); try { const r = await f(); if (r?.id) setK({ ...k, ...r, bills: r.bills ?? k?.bills }); toast(ok); setMode(''); setLines([blank()]); setAmt(''); setRef(''); return r; } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
+  const checkIn = () => run(async () => { const g = await where(); const r = await send('POST', '/api/van/calls', { customer_id: cus.id, ...g }); return { ...r, bills: (await api(`/api/van/calls/${r.id}`)).bills }; }, 'Checked in');
+  const body = () => lines.filter(l => l.item.trim()).map((l, i) => { const it = find(l.item); if (!it) throw new Error(`Line ${i + 1}: choose the item from the list`); if (!(Number(l.qty) > 0)) throw new Error(`Line ${i + 1}: give the quantity`); return { item_id: it.id, qty: Number(l.qty), rate: Number(l.rate) || undefined }; });
+  const refresh = async (r: any) => ({ ...r, bills: (await api(`/api/van/calls/${k.id}`)).bills });
+  if (!k) return <Card sn="MBT1-1" push title={cus.name} right={<button className="m-link" onClick={close}>Back</button>}>
+    <p className="m-sub">{[cus.beat, cus.city, cus.balance ? `owes ₹ ${inr(cus.balance, 2)}` : ''].filter(Boolean).join(' · ')}</p>
+    {cus.phone && <a className="m-btn wide" href={`tel:${cus.phone}`}>Call {cus.phone}</a>}
+    <button className="m-btn p wide" disabled={busy || !!open} onClick={checkIn}>{open ? 'Loading…' : 'Check In'}</button>
+  </Card>;
+  const done = k.ordered > 0 || k.sold > 0 || k.collected > 0;
+  return <Card sn="MBT1-2" push title={k.customer} right={<button className="m-link" onClick={close}>Back</button>}>
+    <p className="m-sub">In at {new Date(k.check_in_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{k.lat ? ' · location saved' : ''}</p>
+    {k.ordered > 0 && <Row a="Ordered" b={'₹ ' + inr(k.ordered, 2)} />}{k.sold > 0 && <Row a="Sold" b={'₹ ' + inr(k.sold, 2)} />}{k.collected > 0 && <Row a="Collected" b={'₹ ' + inr(k.collected, 2)} />}
+    {(k.bills || []).length > 0 && <p className="m-sub">Bills due: {k.bills.map((b: any) => `${b.bill} ₹ ${inr(b.pending, 2)}`).join(' · ')}</p>}
+    {!mode && <div className="m-btns"><button className="m-btn" onClick={() => setMode('order')}>Order</button>{(!van || stock.length > 0) && <button className="m-btn" onClick={() => setMode('sell')}>Sell</button>}<button className="m-btn" onClick={() => setMode('collect')}>Collect</button></div>}
+    {(mode === 'sell' || mode === 'order') && <>
+      {lines.map((l, i) => <div key={i} className="m-two"><L label={`Item ${i + 1}`}><input list="m-items" value={l.item} onChange={e => set(i, 'item', e.target.value)} /></L>
+        <L label="Qty"><input inputMode="decimal" value={l.qty} onChange={e => set(i, 'qty', e.target.value)} /></L><L label="Rate"><input inputMode="decimal" value={l.rate} onChange={e => set(i, 'rate', e.target.value)} /></L></div>)}
+      <datalist id="m-items">{(mode === 'sell' && van ? (items.data || []).filter(i => stock.some((x: any) => x.item_id === i.id)) : items.data || []).map(i => <option key={i.id} value={i.name} />)}</datalist>
+      <button className="m-btn wide" onClick={() => setLines([...lines, blank()])}>Add Item</button>
+      <div className="m-btns"><button className="m-btn" onClick={() => setMode('')}>Back</button><button className="m-btn p" disabled={busy} onClick={() => run(async () => refresh(await send('POST', `/api/van/calls/${k.id}/${mode}`, { lines: body() })), mode === 'sell' ? 'Invoice made' : 'Order taken')}>{mode === 'sell' ? 'Make Invoice' : 'Save Order'}</button></div></>}
+    {mode === 'collect' && <>
+      <div className="m-two"><L label="Amount (₹)"><input inputMode="decimal" value={amt} onChange={e => setAmt(e.target.value)} /></L><L label="How"><select value={pay} onChange={e => setPay(e.target.value)}><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="upi">UPI</option></select></L></div>
+      {pay !== 'cash' && <L label={pay === 'upi' ? 'UPI reference' : 'Cheque number'}><input value={ref} onChange={e => setRef(e.target.value)} /></L>}
+      <div className="m-btns"><button className="m-btn" onClick={() => setMode('')}>Back</button><button className="m-btn p" disabled={busy} onClick={() => run(async () => refresh(await send('POST', `/api/van/calls/${k.id}/collect`, { amount: Number(amt), mode: pay, ref_no: ref })), 'Money received')}>Save Receipt</button></div></>}
+    {!mode && <>
+      {!done && <L label="No order because"><select value={why} onChange={e => setWhy(e.target.value)}><option value="">Choose…</option>{Object.entries(reasons).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></L>}
+      <L label="Note"><input value={note} onChange={e => setNote(e.target.value)} /></L>
+      <button className="m-btn p wide" disabled={busy} onClick={async () => { const r = await run(() => send('POST', `/api/van/calls/${k.id}/checkout`, { reason: why, note }), 'Checked out'); if (r) close(); }}>Check Out</button></>}
+  </Card>;
+}
+
 /* ---------- Phone settings: notifications, install, entries waiting ---------- */
 function PhoneCard({ toast }: { toast: (t: string) => void }) {
   const [st, setSt] = useState<PushState | null>(null); const [busy, setBusy] = useState(false);
@@ -455,13 +518,13 @@ function ChooseCompany({ toast }: { toast: (t: string) => void }) {
 const I = (d: string) => <svg className="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 const ICONS: Record<string, ReactNode> = {
   home: I('M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10'), approve: I('M4 12l5 5L20 6'), add: I('M12 5v14M5 12h14'), leads: I('M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3 3 0 100-6 3 3 0 000 6M21 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8'),
-  stock: I('M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8'), gate: I('M4 21V4h11v17M15 6h5v15M11 12h.01M2 21h20'), ask: I('M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z'), me: I('M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8'),
+  beat: I('M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5'), stock: I('M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8'), gate: I('M4 21V4h11v17M15 6h5v15M11 12h.01M2 21h20'), ask: I('M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z'), me: I('M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8'),
 };
 
 const PULL = 64;   // how far to pull down before letting go refreshes
 
 // Screen numbers of the phone app's tabs (docs/screen-numbers.md)
-const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', ask: 'MAK1', me: 'MME1' };
+const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', beat: 'MBT1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', ask: 'MAK1', me: 'MME1' };
 export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOut: () => void }) {
   const { msg, toast } = useToast();
   const role = me.role || '';
@@ -480,7 +543,9 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   const all: Tab[] = [
     { key: 'home', label: 'Home', icon: ICONS.home, view: () => <Home me={me} go={go} /> },
     ...(OFFICE.includes(role) || ['purchase', 'sales'].includes(role) || teamWaiting ? [{ key: 'approve', label: 'Approve', icon: ICONS.approve, view: () => <Approve toast={toast} office={['owner', 'accountant'].includes(role)} entries={entries} /> }] : []),
-    ...(['owner', 'accountant', 'sales'].includes(role) ? [{ key: 'add', label: 'Add', icon: ICONS.add, view: () => <Add toast={toast} role={role} /> }] : []),
+    ...(['owner', 'accountant'].includes(role) ? [{ key: 'add', label: 'Add', icon: ICONS.add, view: () => <Add toast={toast} role={role} /> }] : []),
+    // SAL-31: salesmen work their beat (the quick sale is inside it when the login is not linked to a salesman)
+    ...(role === 'sales' ? [{ key: 'beat', label: 'Beat', icon: ICONS.beat, view: () => <Beat toast={toast} /> }] : []),
     ...(role === 'sales' || role === 'owner' ? [{ key: 'leads', label: 'Leads', icon: ICONS.leads, view: () => <Leads toast={toast} /> }] : []),
     ...(['store', 'purchase'].includes(role) ? [{ key: 'stock', label: 'Stock', icon: ICONS.stock, view: () => <Stock /> }] : []),
     ...(role === 'guard' ? [{ key: 'gate', label: 'Gate', icon: ICONS.gate, view: () => <Gate toast={toast} /> }] : []),

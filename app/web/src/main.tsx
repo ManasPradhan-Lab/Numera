@@ -115,6 +115,7 @@ import { ImportData } from './screens/imports';
 import { Migrate } from './screens/migrate';
 import { MsmeScreens } from './screens/msme';
 import { TravelScreens } from './screens/travel';
+import { VanSalesScreens } from './screens/vansales';
 import { Backups } from './screens/backups';
 import { ExportData } from './screens/exports';
 import { Einvoice } from './screens/einvoice';
@@ -150,6 +151,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   migrate: c => <Migrate {...c} />,
   msme: c => <MsmeScreens {...c} />,
   travel: c => <TravelScreens {...c} />,
+  vansales: c => <VanSalesScreens {...c} />,
   careview: c => <CaReview {...c} />,
   mail: c => <MailScreens {...c} />,
   printtemplates: c => <PrintTemplates {...c} />,
