@@ -792,6 +792,10 @@
  {
   "date": "2026-12-08",
   "stage": "P4",
+<<<<<<< HEAD
   "text": "Phone app: attendance corrections asked by the employee and approved by the manager, letters, items with me, training and skills, resign and withdraw. Open suggestions closed: night-shift punch count, HRMS breadcrumbs, late-coming pay rule (Company Settings > Payroll), drawing power nets customer advances and counts only creditors for goods, a picked or dispatched bill cannot be cancelled, MCA filings only from the calendar and not before their AGM or resolution, a closed capex project takes no entries."
+=======
+  "text": "Reverse e-auctions (VMS-06): suppliers bid the lot down live from the vendor portal with ceiling, minimum decrement, rank-only view and auto-extension against sniping; bids kept unchangeable; can follow a tender; award at the winner's last rates to a PO."
+>>>>>>> fd7ea9c0793d21f58a8475b56e45397c4920c9b5
  }
 ]

@@ -167,7 +167,7 @@ export function VendorInvite({ token }: { token: string }) {
         <div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Set Password</button></div></div>}</div>;
 }
 
-const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', tenders: 'Tenders', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
+const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', tenders: 'Tenders', auctions: 'Auctions', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
 export function VendorApp() {
   const [me, setMe] = useState<any>(undefined); const [tab, setTab] = useState('home');
   const check = () => vget('/api/vp/me').then(setMe, () => setMe(null));
@@ -178,7 +178,7 @@ export function VendorApp() {
   return <div className="pt-wrap">
     <div className="pt-head"><div><span>Vendor portal of {me.company}</span><h1>{me.supplier}</h1><p>Signed in as {me.name} ({me.email})</p></div><div className="tools"><button className="btn" onClick={out}>Sign Out</button></div></div>
     <div className="cd"><div className="tabs">{Object.entries(VTABS).map(([k, n]) => <button key={k} className={k === tab ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div></div>
-    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'tenders' && <VTenders />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
+    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'tenders' && <VTenders />}{tab === 'auctions' && <VAuctions />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
   </div>;
 }
 function VendorLogin({ onDone }: { onDone: () => void }) {
@@ -307,6 +307,35 @@ function VTenders() {
       <h2 data-sn="25">Questions</h2>{t.queries.length ? <div className="tw"><table className="rp"><tbody>{t.queries.map((x: any) => <tr key={x.id}><td className="wr">{x.question}{x.mine ? <small>your question</small> : null}</td><td className="wr">{x.answer ?? <small>not answered yet</small>}</td></tr>)}</tbody></table></div> : <p className="note">Answers to any bidder's question show here for all.</p>}
       {bidding && <><div className="fg"><label className="fld wide"><span>Ask a Question</span><input className="in" value={q} onChange={e => setQ(e.target.value)} /></label></div>
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => doit(async () => { await vpost(`/api/vp/tenders/${t.id}/query`, { question: q }); setQ(''); }, () => 'Question sent')}>Send Question</button></div></>}
+    </div>}</>;
+}
+// VMS-06: live reverse auctions: countdown, own rank, next allowed total, bid by rates.
+const AST: Record<string, string> = { scheduled: 'Starts soon', live: 'Live', ended: 'Ended', awarded: 'Decided', cancelled: 'Cancelled' };
+const clk = (s: number) => `${Math.floor(s / 3600) ? Math.floor(s / 3600) + 'h ' : ''}${Math.floor(s % 3600 / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+function VAuctions() {
+  const { d: list } = useV<any[]>('/api/vp/auctions'); const [a, setA] = useState<any>(null); const [rates, setRates] = useState<string[]>([]); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
+  const load = async (id: string, fill = false) => { try { const x = await vget(`/api/vp/auctions/${id}`); setA(x); if (fill) setRates(x.lines.map((_: any, i: number) => String(x.my_rates?.[i] ?? ''))); } catch (e: any) { setMsg(e.message); } };
+  useEffect(() => { if (!a || !['live', 'scheduled'].includes(a.stage)) return; const k = setInterval(() => load(a.id), 3000); return () => clearInterval(k); }, [a?.id, a?.stage]);
+  const total = a ? a.lines.reduce((s: number, l: any, i: number) => s + l.qty * (+rates[i] || 0), 0) : 0;
+  const bid = async () => { setMsg(''); setDone(''); try { const r = await vpost(`/api/vp/auctions/${a.id}/bid`, { rates }); setA(r); setDone(`Bid of ₹${amt(r.total)} taken: you are L${r.my_rank}${r.extended_to ? `. The end moved to ${r.extended_to}` : ''}`); } catch (e: any) { setMsg(e.message); } };
+  if (!list) return null;
+  return <>
+    <div className="cd"><h2 data-sn="26">Auctions for You</h2><div className="tw"><table className="rp"><thead><tr><th>Auction</th><th>Window</th><th>Status</th></tr></thead>
+      <tbody>{list.length ? list.map(x => <tr key={x.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && load(x.id, true)} onClick={() => { setDone(''); setMsg(''); load(x.id, true); }}><td>{x.title}<small>{x.number}</small></td><td>{x.start_at}<small>to {x.end_at}</small></td>
+        <td>{x.result ? <span className={'pill ' + (x.result === 'awarded' ? 'ok' : 'mute')}>{x.result === 'awarded' ? 'Awarded to you' : 'Not awarded'}</span> : AST[x.stage] ?? x.stage}</td></tr>)
+        : <tr><td colSpan={3} className="empty">No auction for you just now.</td></tr>}</tbody></table></div></div>
+    {a && <div className="cd"><h2 data-sn="27">{a.number}: {a.title}</h2>
+      <section className="kp">{[['Status', a.stage === 'live' ? `Live: ${clk(a.seconds_left)} left` : a.stage === 'scheduled' ? `Starts in ${clk(a.seconds_to_start)}` : AST[a.stage] ?? a.stage], ['Your Rank', a.my_rank ? `L${a.my_rank} of ${a.bidders}` : 'No bid yet'],
+        ['Your Last Bid ₹', a.my_total ? amt(a.my_total) : '-'], ['Next Bid at Most ₹', amt(a.next_max)], ...(a.show_l1 ? [['Lowest Bid ₹', a.l1 ? amt(a.l1) : '-']] : [])].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>
+      {a.result ? <p className="note"><span className={'pill ' + (a.result === 'awarded' ? 'ok' : 'mute')}>{a.result === 'awarded' ? 'Awarded to you: the purchase order follows' : a.result === 'cancelled' ? 'Cancelled' : 'Not awarded'}</span></p> : null}
+      <p className="note">Ceiling ₹{amt(a.ceiling)}. Each new bid must be at least {a.dec_type === 'pct' ? `${a.dec_value}%` : `₹${amt(a.dec_value)}`} below your own last bid.{a.extend_mins ? ` A bid in the last ${a.extend_mins} minutes moves the end ${a.extend_mins} minutes on.` : ''}</p>
+      <div className="tw"><table className="rp grid"><thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Your Rate ₹</th><th className="num">Amount ₹</th></tr></thead>
+        <tbody>{a.lines.map((l: any, i: number) => <tr key={i}><td>{l.item}</td><td className="num">{l.qty} {l.uqc}</td><td><input className="in num" aria-label={'rate ' + l.item} inputMode="decimal" disabled={a.stage !== 'live'} value={rates[i] ?? ''} onChange={e => setRates(rates.map((x, j) => j === i ? e.target.value : x))} onKeyDown={e => e.key === 'Enter' && bid()} /></td>
+          <td className="num">{amt(Math.round(l.qty * (+rates[i] || 0) * 100) / 100)}</td></tr>)}
+          <tr><td colSpan={3}><b>Lot Total</b></td><td className={'num' + (total > a.next_max + 0.004 ? ' neg-t' : '')}><b>₹{amt(Math.round(total * 100) / 100)}</b></td></tr></tbody></table></div>
+      {done && <p className="note ok">{done}</p>}<Err msg={msg} />
+      {a.stage === 'live' && <div className="foot"><span className="r"></span><button className="btn p" onClick={bid}>Place Bid</button></div>}
+      {a.my_bids.length ? <div className="tw"><table className="rp"><tbody>{a.my_bids.map((b: any, i: number) => <tr key={i}><td>{b.at}</td><td className="num">₹{amt(b.total)}</td></tr>)}</tbody></table></div> : null}
     </div>}</>;
 }
 function VBills() {
