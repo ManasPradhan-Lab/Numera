@@ -6031,6 +6031,42 @@
    }
   },
   {
+   "id": "VMS-09",
+   "module": "Vendor management",
+   "name": "Supplier performance",
+   "desc": "Scorecard per supplier from POs, GRNs, receipt inspections, matched bills and tenders (on time, in full, quality, price, response; weights 30/20/30/10/10, grades A-D); corrective action requests answered by the supplier in its portal, sent back or closed; announcements by category with read receipts; supplier sees its own score and debit notes",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "vms_scar",
+     "vms_announcement",
+     "vms_announcement_read"
+    ],
+    "api": [
+     "GET /api/vms/performance",
+     "GET /api/vms/performance/:ledger",
+     "GET /api/vms/scars",
+     "POST /api/vms/scars",
+     "POST /api/vms/scars/:id/close",
+     "POST /api/vms/scars/:id/reopen",
+     "GET /api/vms/announcements",
+     "POST /api/vms/announcements",
+     "POST /api/vms/announcements/:id/end",
+     "GET /api/vp/performance",
+     "POST /api/vp/scars/:id/respond",
+     "GET /api/vp/announcements",
+     "POST /api/vp/announcements/:id/read"
+    ],
+    "screen": [
+     "vms",
+     "vendorportal"
+    ],
+    "tests": [
+     "vms09"
+    ]
+   }
+  },
+  {
    "id": "HR-31",
    "module": "Payroll and HR",
    "name": "Travel and expense: trips, advances, allowances, claims into payroll",
