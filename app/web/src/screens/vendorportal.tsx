@@ -167,7 +167,7 @@ export function VendorInvite({ token }: { token: string }) {
         <div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Set Password</button></div></div>}</div>;
 }
 
-const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', tenders: 'Tenders', auctions: 'Auctions', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
+const VTABS: Record<string, string> = { home: 'Home', orders: 'Orders', invoices: 'Raise Invoice', tenders: 'Tenders', auctions: 'Auctions', early: 'Get Paid Early', bills: 'Bills', payments: 'Payments', statement: 'Statement', queries: 'Queries', docs: 'Documents', details: 'My Details' };
 export function VendorApp() {
   const [me, setMe] = useState<any>(undefined); const [tab, setTab] = useState('home');
   const check = () => vget('/api/vp/me').then(setMe, () => setMe(null));
@@ -178,7 +178,7 @@ export function VendorApp() {
   return <div className="pt-wrap">
     <div className="pt-head"><div><span>Vendor portal of {me.company}</span><h1>{me.supplier}</h1><p>Signed in as {me.name} ({me.email})</p></div><div className="tools"><button className="btn" onClick={out}>Sign Out</button></div></div>
     <div className="cd"><div className="tabs">{Object.entries(VTABS).map(([k, n]) => <button key={k} className={k === tab ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div></div>
-    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'tenders' && <VTenders />}{tab === 'auctions' && <VAuctions />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
+    {tab === 'home' && <VHome go={setTab} />}{tab === 'orders' && <VOrders />}{tab === 'invoices' && <VInvoices />}{tab === 'tenders' && <VTenders />}{tab === 'auctions' && <VAuctions />}{tab === 'early' && <VEarly />}{tab === 'bills' && <VBills />}{tab === 'payments' && <VPayments />}{tab === 'statement' && <VStatement />}{tab === 'queries' && <VQueries />}{tab === 'docs' && <VDocs />}{tab === 'details' && <VDetails me={me} />}
   </div>;
 }
 function VendorLogin({ onDone }: { onDone: () => void }) {
@@ -337,6 +337,25 @@ function VAuctions() {
       {a.stage === 'live' && <div className="foot"><span className="r"></span><button className="btn p" onClick={bid}>Place Bid</button></div>}
       {a.my_bids.length ? <div className="tw"><table className="rp"><tbody>{a.my_bids.map((b: any, i: number) => <tr key={i}><td>{b.at}</td><td className="num">₹{amt(b.total)}</td></tr>)}</tbody></table></div> : null}
     </div>}</>;
+}
+// VMS-08: ask to be paid a bill early for a discount.
+const ERS: Record<string, [string, string]> = { requested: ['Asked', 'warn'], paid: ['Paid early', 'ok'], declined: ['Declined', 'bad'], cancelled: ['Withdrawn', 'mute'] };
+function VEarly() {
+  const [on, setOn] = useState(today()); const { d, reload } = useV<any>(`/api/vp/early-pay?pay_on=${on}`); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
+  const ask = async (b: any) => { setMsg(''); setDone(''); try { await vpost('/api/vp/early-pay', { bill_name: b.bill_name, pay_on: on }); setDone(`Asked: bill ${b.bill_name}, ₹${amt(b.net)} on ${ddmmyyyy(on)} (discount ₹${amt(b.discount)})`); reload(); } catch (e: any) { setMsg(e.message); } };
+  const cancel = async (r: any) => { try { await vpost(`/api/vp/early-pay/${r.id}/cancel`, {}); reload(); } catch (e: any) { setMsg(e.message); } };
+  if (!d) return null;
+  return <>
+    <div className="cd"><h2 data-sn="29">Get Paid Early</h2>{!d.active ? <p className="note">Early payment is not offered just now.</p> : <>
+      <p className="note">Bills due at least {d.min_days} days later can be paid early. The discount is {d.apr}% a year for the days gained: for example ₹1,00,000 paid 30 days early costs ₹{amt(Math.round(100000 * d.apr / 100 * 30 / 365 * 100) / 100)}.</p>
+      <div className="fg"><label className="fld"><span>Pay Me On</span><input className="in" type="date" min={today()} value={on} onChange={e => setOn(e.target.value || today())} /></label></div>
+      <div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Due</th><th className="num">Bill ₹</th><th className="num">Days Early</th><th className="num">Discount ₹</th><th className="num">You Get ₹</th><th></th></tr></thead>
+        <tbody>{d.offers.length ? d.offers.map((b: any) => <tr key={b.bill_name}><td>{b.bill_name}<small>{ddmmyyyy(b.bill_date)}</small></td><td>{ddmmyyyy(b.due_date)}</td><td className="num">{amt(b.amount)}</td><td className="num">{b.days}</td><td className="num">{amt(b.discount)}</td><td className="num">{amt(b.net)}</td>
+          <td><button className="btn p" onClick={() => ask(b)}>Ask</button></td></tr>) : <tr><td colSpan={7} className="empty">No bill can be paid early just now.</td></tr>}</tbody></table></div></>}
+      {done && <p className="note ok">{done}</p>}<Err msg={msg} /></div>
+    {d.requests.length ? <div className="cd"><h2 data-sn="30">Your Requests</h2><div className="tw"><table className="rp"><tbody>{d.requests.map((r: any) => <tr key={r.id}><td>{r.bill_name}<small>asked {ddmmyyyy(r.asked_on)}</small></td><td>{ddmmyyyy(r.pay_on)}</td><td className="num">₹{amt(r.amount - r.discount)}<small>discount ₹{amt(r.discount)}</small></td>
+      <td><span className={'pill ' + ERS[r.status][1]}>{ERS[r.status][0]}</span>{r.reason ? <small>{r.reason}</small> : null}</td><td>{r.status === 'requested' ? <button className="btn" onClick={() => cancel(r)}>Withdraw</button> : null}</td></tr>)}</tbody></table></div></div> : null}
+  </>;
 }
 function VBills() {
   const { d, reload } = useV<any>('/api/vp/bills'); const [f, setF] = useState<any>(null); const [file, setFile] = useState<File | null>(null); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
