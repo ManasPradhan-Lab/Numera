@@ -197,7 +197,8 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
 
   /** Save a new invoice or bill, or redo a saved one (books, items and stock together). */
   const write = async (req: any, oldId: string | null) => {
-    mustEdit(req); const c = companyOf(req); const kind = kindOf(req.body?.kind);
+    // SAL-31: salesmen (sales role) raise sales invoices, as on the phone and from the van; purchase bills stay with accounts.
+    mustEdit(req, kindOf(req.body?.kind) === 'sales' ? 'sales' : 'acc'); const c = companyOf(req); const kind = kindOf(req.body?.kind);
     const b = { ...(req.body || {}) }; b.lines = (Array.isArray(b.lines) ? b.lines : []).filter((l: any) => l && l.item_id);
     const cl = await db.connect();
     try {

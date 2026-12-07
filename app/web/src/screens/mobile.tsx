@@ -32,6 +32,7 @@ const Row = ({ a, b, sub, onClick }: { a: ReactNode; b?: ReactNode; sub?: ReactN
     <div><div className="m-a">{a}</div>{sub && <div className="m-sub">{sub}</div>}</div>{b !== undefined && <div className="m-b">{b}</div>}
   </div>;
 const Chip = ({ s }: { s: string }) => <span className={'m-chip m-' + s}>{s.replace('_', ' ')}</span>;
+const ATT_KIND: Record<string, string> = { missed_punch: 'Missed punch', on_duty: 'On duty outside', wfh: 'Worked from home' };
 const L = ({ label, children }: { label: string; children: ReactNode }) => <label className="m-field"><span>{label}</span>{children}</label>;
 
 /* ---------- Home ---------- */
@@ -44,6 +45,7 @@ function Home({ me, go }: { me: Me; go: (t: string) => void }) {
     w.approvals ? { n: w.approvals, t: 'entries to approve', tab: 'approve' } : null,
     w.leaves ? { n: w.leaves, t: 'leave requests from your team', tab: 'approve' } : null,
     w.claims ? { n: w.claims, t: 'expense claims to approve', tab: 'approve' } : null,
+    w.attendance ? { n: w.attendance, t: 'attendance corrections from your team', tab: 'approve' } : null,
     w.visitors ? { n: w.visitors, t: 'visitors inside now', tab: 'gate' } : null,
   ].filter(Boolean) as { n: number; t: string; tab: string }[];
   return <>
@@ -67,6 +69,14 @@ function Home({ me, go }: { me: Me; go: (t: string) => void }) {
 }
 
 /* ---------- Approve ---------- */
+function TeamAttendance({ toast }: { toast: (t: string) => void }) {
+  const t = useLoad<any>('/api/me/att-requests'); const team: any[] = t.data?.team || []; const [no, setNo] = useState<any>(null);
+  const act = async (id: string, a: string, note?: string) => { try { await send('POST', `/api/me/att-requests/${id}/${a}`, { note }); toast(a === 'approve' ? 'Marked present' : 'Rejected'); setNo(null); t.reload(); } catch (e: any) { toast(e.message); } };
+  if (t.err || !team.length) return null;
+  return <Card title="Team attendance corrections">{team.map(r => <div key={r.id} className="m-item"><Row a={`${r.name} · ${ddmmyyyy(r.date)}`} b={ATT_KIND[r.kind]} sub={[r.in_time && 'in ' + r.in_time, r.out_time && 'out ' + r.out_time, r.reason].filter(Boolean).join(' · ')} />
+    {no?.id === r.id ? <><L label="Reason for rejecting"><input autoFocus value={no.note} onChange={x => setNo({ ...no, note: x.target.value })} /></L><div className="m-btns"><button className="m-btn" onClick={() => setNo(null)}>Back</button><button className="m-btn p" onClick={() => act(r.id, 'reject', no.note)}>Reject</button></div></>
+      : <div className="m-btns"><button className="m-btn" onClick={() => setNo({ id: r.id, note: '' })}>Reject</button><button className="m-btn p" onClick={() => act(r.id, 'approve')}>Approve</button></div>}</div>)}</Card>;
+}
 function Approve({ toast, office, entries = true }: { toast: (t: string) => void; office: boolean; entries?: boolean }) {
   const a = useLoad<any[]>(entries ? '/api/approvals/mine' : null);
   const l = useLoad<any>('/api/me/leaves');
@@ -94,6 +104,7 @@ function Approve({ toast, office, entries = true }: { toast: (t: string) => void
             {det.steps.map((s: any, i: number) => <p key={i} className="m-sub">{s.name}: {s.decision}{s.note ? ` (${s.note})` : ''}</p>)}</div>)}
           {btns(() => act(`/api/approvals/${q.id}/decide`, { decision: 'approve' }, a.reload, 'Approved'), () => act(`/api/approvals/${q.id}/decide`, { decision: 'reject', ask: 1 }, a.reload, 'Rejected'))}</div>)}
     </Card>}
+    <TeamAttendance toast={toast} />
     <Card title="Team leave">
       {!l.data ? null : !l.data.team.length ? <Empty>No leave requests waiting.</Empty> : l.data.team.map((r: any) =>
         <div key={r.id} className="m-item"><Row a={`${r.employee} · ${r.type_name}`} b={`${r.days} d`} sub={`${ddmmyyyy(r.from_date)}${r.to_date !== r.from_date ? ' to ' + ddmmyyyy(r.to_date) : ''}${r.reason ? ' · ' + r.reason : ''}`} />
@@ -285,7 +296,15 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
   const e = useLoad<any>('/api/me/employee'); const lv = useLoad<any>('/api/me/leaves'); const ps = useLoad<any[]>('/api/me/payslips');
   const cl = useLoad<any[]>(e.data?.employee ? '/api/claims' : null);
   const tv = useLoad<any>(e.data?.employee ? '/api/me/travel' : null); const [trip, setTrip] = useState<any>(null);
-  const [view, setView] = useState<'' | 'leave' | 'slip' | 'claim' | 'trip' | 'tripclaim'>(''); const [slip, setSlip] = useState<any>(null);
+  const [view, setView] = useState<'' | 'leave' | 'slip' | 'claim' | 'trip' | 'tripclaim' | 'att' | 'letter' | 'resign'>(''); const [slip, setSlip] = useState<any>(null);
+  // HR-13..16: attendance corrections, letters, items with me, training, resignation
+  const ar = useLoad<any>(e.data?.employee ? '/api/me/att-requests' : null); const lt = useLoad<any[]>(e.data?.employee ? '/api/me/letters' : null);
+  const as = useLoad<any[]>(e.data?.employee ? '/api/me/assets' : null); const tr = useLoad<any>(e.data?.employee ? '/api/me/trainings' : null); const ex = useLoad<any>(e.data?.employee ? '/api/me/exit' : null);
+  const [af, setAf] = useState({ date: today(), kind: 'missed_punch', in_time: '', out_time: '', reason: '' }); const [letter, setLetter] = useState<any>(null);
+  const [rf, setRf] = useState({ resign_on: today(), reason: '', sure: false });
+  const askAtt = async () => { try { await send('POST', '/api/me/att-requests', af); toast('Sent to your manager'); setView(''); ar.reload(); } catch (x: any) { toast(x.message); } };
+  const resign = async () => { try { const r = await send('POST', '/api/me/resign', rf); toast(`Resignation sent: last day ${ddmmyyyy(r.last_day)}`); setView(''); ex.reload(); } catch (x: any) { toast(x.message); } };
+  const withdraw = async () => { try { await send('POST', '/api/me/exit/withdraw', {}); toast('Resignation withdrawn'); ex.reload(); } catch (x: any) { toast(x.message); } };
   const [lf, setLf] = useState({ type: '', from_date: today(), to_date: today(), half_day: false, reason: '' });
   const emp = e.data?.employee; const bal: any[] = e.data?.leave || [];
   const mine = (cl.data || []).filter(x => x.code === emp?.code);
@@ -309,6 +328,25 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
     <div className="m-total"><span>Net Pay</span><span>₹ {inr(slip.net, 2)}</span></div>
     {slip.bank && <p className="m-sub">Paid to {slip.bank.name || 'bank'} account {slip.bank.acno}</p>}
   </Card>;
+  if (view === 'att') return <Card sn="MME1-6" push title="Correct Attendance" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+    <p className="m-sub">For a day in the last 30 days. Your manager approves it; then the day is marked present.</p>
+    <L label="Date"><input type="date" value={af.date} max={today()} onChange={x => setAf({ ...af, date: x.target.value })} /></L>
+    <L label="What Happened"><select value={af.kind} onChange={x => setAf({ ...af, kind: x.target.value })}><option value="missed_punch">Missed punch</option><option value="on_duty">On duty outside</option><option value="wfh">Worked from home</option></select></L>
+    <L label="In Time"><input type="time" value={af.in_time} onChange={x => setAf({ ...af, in_time: x.target.value })} /></L>
+    <L label="Out Time"><input type="time" value={af.out_time} onChange={x => setAf({ ...af, out_time: x.target.value })} /></L>
+    <L label="Reason"><input value={af.reason} onChange={x => setAf({ ...af, reason: x.target.value })} /></L>
+    <button className="m-btn p wide" onClick={askAtt}>Send to Manager</button>
+  </Card>;
+  if (view === 'letter' && letter) return <Card sn="MME1-7" push title={letter.title} right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+    <p className="m-sub">{letter.number} · {ddmmyyyy(letter.issued_on)}</p><div className="m-letter">{letter.body}</div>
+  </Card>;
+  if (view === 'resign') return <Card sn="MME1-8" push title="Resign" right={<button className="m-link" onClick={() => setView('')}>Close</button>}>
+    <p className="m-sub">Your notice period comes from your grade. HR accepts the resignation and confirms your last day; until then you can withdraw it.</p>
+    <L label="Resignation Date"><input type="date" value={rf.resign_on} onChange={x => setRf({ ...rf, resign_on: x.target.value })} /></L>
+    <L label="Reason"><input value={rf.reason} onChange={x => setRf({ ...rf, reason: x.target.value })} /></L>
+    <label className="m-check"><input type="checkbox" checked={rf.sure} onChange={x => setRf({ ...rf, sure: x.target.checked })} /> I want to resign</label>
+    <button className="m-btn p wide" disabled={!rf.sure} onClick={resign}>Send Resignation</button>
+  </Card>;
   if (view === 'claim') return <ClaimForm toast={toast} close={() => { setView(''); cl.reload(); }} />;
   if (view === 'trip') return <TripForm toast={toast} modes={tv.data?.modes || {}} allowed={tv.data?.policy?.modes} close={() => { setView(''); tv.reload(); }} />;
   if (view === 'tripclaim' && trip) return <TripClaimForm toast={toast} trip={trip} policy={tv.data?.policy} close={() => { setView(''); setTrip(null); tv.reload(); cl.reload(); }} />;
@@ -321,6 +359,9 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
         {(lv.data?.mine || []).slice(0, 6).map((r: any) => <div key={r.id} className="m-item"><Row a={`${r.type_name} · ${r.days} d`} b={<Chip s={r.status} />} sub={ddmmyyyy(r.from_date) + (r.to_date !== r.from_date ? ' to ' + ddmmyyyy(r.to_date) : '')} />
           {r.status === 'pending' && <div className="m-btns"><button className="m-btn" onClick={() => cancel(r.id)}>Cancel Request</button></div>}</div>)}
       </Card>
+      <Card title="Attendance Corrections" right={<button className="m-link" onClick={() => setView('att')}>Ask</button>}>
+        {!ar.data ? null : !ar.data.mine.length ? <Empty>Missed a punch or worked outside? Ask here.</Empty> : ar.data.mine.slice(0, 5).map((r: any) => <Row key={r.id} a={`${ddmmyyyy(r.date)} · ${ATT_KIND[r.kind]}`} b={<Chip s={r.status} />} sub={r.note || r.reason} />)}
+      </Card>
       <Card title="Payslips">{!ps.data ? null : !ps.data.length ? <Empty>No payslips yet.</Empty> : ps.data.map(s => <Row key={s.id} a={s.month_name} b={'₹ ' + inr(s.net, 2)} onClick={() => openSlip(s.id)} />)}</Card>
       <Card title="Trips" right={<button className="m-link" onClick={() => setView('trip')}>New</button>}>
         {!tv.data ? null : !tv.data.trips.length ? <Empty>No trips yet. Ask for one before you travel.</Empty> : tv.data.trips.slice(0, 8).map((x: any) => <div key={x.id} className="m-item">
@@ -330,8 +371,20 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
       <Card title="Expense Claims" right={<button className="m-link" onClick={() => setView('claim')}>New</button>}>
         {!cl.data ? null : !mine.length ? <Empty>No claims yet.</Empty> : mine.slice(0, 10).map(x => <Row key={x.id} a={x.title} b={<Chip s={x.status} />} sub={`${x.number} · ₹ ${inr(x.total, 2)}`} />)}
       </Card>
+      {lt.data?.length ? <Card title="My Letters">{lt.data.map((l: any) => <Row key={l.id} a={l.title} b={ddmmyyyy(l.issued_on)} sub={l.number} onClick={() => { setLetter(l); setView('letter'); }} />)}</Card> : null}
+      {as.data?.length ? <Card title="Items with Me">{as.data.map((x: any, i: number) => <Row key={i} a={x.description} b={x.returned_on ? 'Returned' : ''} sub={[x.serial_no, 'since ' + ddmmyyyy(x.issued_on)].filter(Boolean).join(' · ')} />)}</Card> : null}
+      {tr.data && (tr.data.trainings.length || tr.data.skills.length) ? <Card title="Training and Skills">
+        {tr.data.skills.map((x: any) => <Row key={x.name} a={x.name} b={`Level ${x.level}`} sub={x.certified_till ? 'Certified till ' + ddmmyyyy(x.certified_till) : undefined} />)}
+        {tr.data.trainings.slice(0, 6).map((x: any) => <Row key={x.number} a={x.title} b={x.status === 'done' ? (x.attended ? 'Attended' : 'Missed') : ddmmyyyy(x.starts_on)} sub={`${x.number} · ${x.hours} h${x.score != null ? ' · score ' + x.score : ''}`} />)}
+      </Card> : null}
+      {ex.data && ex.data.status !== 'withdrawn' ? <Card sn="MME1-9" title="My Resignation">
+        <Row a={`Last day ${ddmmyyyy(ex.data.last_day)}`} b={<Chip s={ex.data.status === 'raised' ? 'pending' : ex.data.status === 'cleared' ? 'approved' : 'submitted'} />} sub={`${ex.data.number} · ${ex.data.notice_days} days notice`} />
+        {(ex.data.clearance || []).map((k: any, i: number) => <Row key={i} a={k.item} b={k.status} />)}
+        {ex.data.status === 'raised' && <div className="m-btns"><button className="m-btn" onClick={withdraw}>Withdraw Resignation</button></div>}
+      </Card> : null}
     </> : e.data && <Card><Empty>Your login is not linked to an employee record, so leave, payslips and claims are not shown. Ask the office to link it.</Empty></Card>}
     <PhoneCard toast={toast} />
+    {emp && ex.data !== undefined && !(ex.data && ['raised', 'accepted', 'cleared'].includes(ex.data.status)) && <button className="m-btn wide" onClick={() => setView('resign')}>Resign</button>}
     <button className="m-btn wide" onClick={() => { location.hash = '#/home'; }}>Open Full Screens</button>
     <button className="m-btn wide" onClick={onSignOut}>Sign Out</button>
   </>;
@@ -413,6 +466,69 @@ function TripClaimForm({ toast, close, trip, policy }: { toast: (t: string) => v
   </Card>;
 }
 
+/* ---------- Beat (SAL-31): today's outlets in order; check in, sell from the van, order, collect, check out ---------- */
+const where = () => new Promise<{ lat?: number; lng?: number }>(ok => { if (!navigator.geolocation) return ok({});
+  navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), () => ok({}), { timeout: 8000, maximumAge: 60000, enableHighAccuracy: true }); });
+function Beat({ toast }: { toast: (t: string) => void }) {
+  const d = useLoad<any>('/api/van/today'); const [cus, setCus] = useState<any>(null);
+  if (d.data && !d.data.salesman) return <><Card title="Beat"><Empty>Your login is not linked to a salesman, so no beat is shown. The office links it in Sales › Field Sales (VAN1).</Empty></Card><Add toast={toast} role="sales" /></>;
+  if (cus) return <Outlet toast={toast} cus={cus} reasons={d.data?.reasons || {}} van={!!d.data?.salesman?.van_godown_id} stock={d.data?.stock || []} close={() => { setCus(null); d.reload(); }} />;
+  const t = d.data?.totals;
+  return <>
+    {d.err && <Card><Empty>{d.err}</Empty></Card>}
+    {d.data && <Card title={`${d.data.salesman.name} · ${ddmmyyyy(d.data.on)}`}>
+      <Row a="Outlets visited" b={String(t.calls)} /><Row a="Ordered" b={'₹ ' + inr(t.ordered, 2)} /><Row a="Sold from van" b={'₹ ' + inr(t.sold, 2)} /><Row a="Collected" b={'₹ ' + inr(t.collected, 2)} />
+      {d.data.salesman.van && <p className="m-sub">{d.data.salesman.van}: {d.data.stock.length ? d.data.stock.map((x: any) => `${x.name} ${x.qty}`).join(' · ') : 'empty'}</p>}</Card>}
+    {d.data && !d.data.beats.length && <Card><Empty>No beat for today. Pick any customer from Add, or ask the office to set beat days.</Empty></Card>}
+    {(d.data?.beats || []).map((b: any) => <Card key={b.id} title={b.name}>
+      {!b.customers.length ? <Empty>No outlets on this beat.</Empty> : b.customers.map((c: any, i: number) => { const last = c.calls[c.calls.length - 1];
+        return <Row key={c.id} onClick={() => setCus({ ...c, beat: b.name })} a={`${i + 1}. ${c.name}`} b={last ? <Chip s={last.check_out_at ? (last.outcome || 'done') : 'at_outlet'} /> : undefined}
+          sub={[c.city, c.balance ? `owes ₹ ${inr(c.balance, 2)}` : '', c.last_bill ? `last bill ${ddmmyyyy(c.last_bill)}` : ''].filter(Boolean).join(' · ')} />; })}
+    </Card>)}
+    {(d.data?.other_calls || []).length > 0 && <Card title="Other outlets today">{d.data.other_calls.map((k: any) => <Row key={k.id} a={k.customer} b={<Chip s={k.check_out_at ? (k.outcome || 'done') : 'at_outlet'} />} onClick={() => setCus({ id: k.customer_id, name: k.customer })} />)}</Card>}
+  </>;
+}
+function Outlet({ toast, cus, reasons, van, stock, close }: { toast: (t: string) => void; cus: any; reasons: Record<string, string>; van: boolean; stock: any[]; close: () => void }) {
+  const items = useLoad<any[]>('/api/items'); const [k, setK] = useState<any>(null); const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<'' | 'sell' | 'order' | 'collect' | 'out'>('');
+  const blank = () => ({ item: '', qty: '1', rate: '' }); const [lines, setLines] = useState([blank()]);
+  const [amt, setAmt] = useState(''); const [pay, setPay] = useState('cash'); const [ref, setRef] = useState(''); const [why, setWhy] = useState(''); const [note, setNote] = useState('');
+  const find = (n: string) => (items.data || []).find(i => i.name.toLowerCase() === n.trim().toLowerCase() || (i.code || '').toLowerCase() === n.trim().toLowerCase());
+  const set = (i: number, f: string, v: string) => setLines(lines.map((l, j) => { if (j !== i) return l; const n = { ...l, [f]: v }; if (f === 'item') { const it = find(v); if (it && !l.rate) n.rate = String(it.sale_rate || ''); } return n; }));
+  const open = (cus.calls || []).find((c: any) => !c.check_out_at);
+  useEffect(() => { if (open) api(`/api/van/calls/${open.id}`).then(setK).catch((e: any) => toast(e.message)); }, []);
+  const run = async (f: () => Promise<any>, ok: string) => { setBusy(true); try { const r = await f(); if (r?.id) setK({ ...k, ...r, bills: r.bills ?? k?.bills }); toast(ok); setMode(''); setLines([blank()]); setAmt(''); setRef(''); return r; } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
+  const checkIn = () => run(async () => { const g = await where(); const r = await send('POST', '/api/van/calls', { customer_id: cus.id, ...g }); return { ...r, bills: (await api(`/api/van/calls/${r.id}`)).bills }; }, 'Checked in');
+  const body = () => lines.filter(l => l.item.trim()).map((l, i) => { const it = find(l.item); if (!it) throw new Error(`Line ${i + 1}: choose the item from the list`); if (!(Number(l.qty) > 0)) throw new Error(`Line ${i + 1}: give the quantity`); return { item_id: it.id, qty: Number(l.qty), rate: Number(l.rate) || undefined }; });
+  const refresh = async (r: any) => ({ ...r, bills: (await api(`/api/van/calls/${k.id}`)).bills });
+  if (!k) return <Card sn="MBT1-1" push title={cus.name} right={<button className="m-link" onClick={close}>Back</button>}>
+    <p className="m-sub">{[cus.beat, cus.city, cus.balance ? `owes ₹ ${inr(cus.balance, 2)}` : ''].filter(Boolean).join(' · ')}</p>
+    {cus.phone && <a className="m-btn wide" href={`tel:${cus.phone}`}>Call {cus.phone}</a>}
+    <button className="m-btn p wide" disabled={busy || !!open} onClick={checkIn}>{open ? 'Loading…' : 'Check In'}</button>
+  </Card>;
+  const done = k.ordered > 0 || k.sold > 0 || k.collected > 0;
+  return <Card sn="MBT1-2" push title={k.customer} right={<button className="m-link" onClick={close}>Back</button>}>
+    <p className="m-sub">In at {new Date(k.check_in_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{k.lat ? ' · location saved' : ''}</p>
+    {k.ordered > 0 && <Row a="Ordered" b={'₹ ' + inr(k.ordered, 2)} />}{k.sold > 0 && <Row a="Sold" b={'₹ ' + inr(k.sold, 2)} />}{k.collected > 0 && <Row a="Collected" b={'₹ ' + inr(k.collected, 2)} />}
+    {(k.bills || []).length > 0 && <p className="m-sub">Bills due: {k.bills.map((b: any) => `${b.bill} ₹ ${inr(b.pending, 2)}`).join(' · ')}</p>}
+    {!mode && <div className="m-btns"><button className="m-btn" onClick={() => setMode('order')}>Order</button>{(!van || stock.length > 0) && <button className="m-btn" onClick={() => setMode('sell')}>Sell</button>}<button className="m-btn" onClick={() => setMode('collect')}>Collect</button></div>}
+    {(mode === 'sell' || mode === 'order') && <>
+      {lines.map((l, i) => <div key={i} className="m-two"><L label={`Item ${i + 1}`}><input list="m-items" value={l.item} onChange={e => set(i, 'item', e.target.value)} /></L>
+        <L label="Qty"><input inputMode="decimal" value={l.qty} onChange={e => set(i, 'qty', e.target.value)} /></L><L label="Rate"><input inputMode="decimal" value={l.rate} onChange={e => set(i, 'rate', e.target.value)} /></L></div>)}
+      <datalist id="m-items">{(mode === 'sell' && van ? (items.data || []).filter(i => stock.some((x: any) => x.item_id === i.id)) : items.data || []).map(i => <option key={i.id} value={i.name} />)}</datalist>
+      <button className="m-btn wide" onClick={() => setLines([...lines, blank()])}>Add Item</button>
+      <div className="m-btns"><button className="m-btn" onClick={() => setMode('')}>Back</button><button className="m-btn p" disabled={busy} onClick={() => run(async () => refresh(await send('POST', `/api/van/calls/${k.id}/${mode}`, { lines: body() })), mode === 'sell' ? 'Invoice made' : 'Order taken')}>{mode === 'sell' ? 'Make Invoice' : 'Save Order'}</button></div></>}
+    {mode === 'collect' && <>
+      <div className="m-two"><L label="Amount (₹)"><input inputMode="decimal" value={amt} onChange={e => setAmt(e.target.value)} /></L><L label="How"><select value={pay} onChange={e => setPay(e.target.value)}><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="upi">UPI</option></select></L></div>
+      {pay !== 'cash' && <L label={pay === 'upi' ? 'UPI reference' : 'Cheque number'}><input value={ref} onChange={e => setRef(e.target.value)} /></L>}
+      <div className="m-btns"><button className="m-btn" onClick={() => setMode('')}>Back</button><button className="m-btn p" disabled={busy} onClick={() => run(async () => refresh(await send('POST', `/api/van/calls/${k.id}/collect`, { amount: Number(amt), mode: pay, ref_no: ref })), 'Money received')}>Save Receipt</button></div></>}
+    {!mode && <>
+      {!done && <L label="No order because"><select value={why} onChange={e => setWhy(e.target.value)}><option value="">Choose…</option>{Object.entries(reasons).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></L>}
+      <L label="Note"><input value={note} onChange={e => setNote(e.target.value)} /></L>
+      <button className="m-btn p wide" disabled={busy} onClick={async () => { const r = await run(() => send('POST', `/api/van/calls/${k.id}/checkout`, { reason: why, note }), 'Checked out'); if (r) close(); }}>Check Out</button></>}
+  </Card>;
+}
+
 /* ---------- Phone settings: notifications, install, entries waiting ---------- */
 function PhoneCard({ toast }: { toast: (t: string) => void }) {
   const [st, setSt] = useState<PushState | null>(null); const [busy, setBusy] = useState(false);
@@ -455,13 +571,13 @@ function ChooseCompany({ toast }: { toast: (t: string) => void }) {
 const I = (d: string) => <svg className="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 const ICONS: Record<string, ReactNode> = {
   home: I('M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10'), approve: I('M4 12l5 5L20 6'), add: I('M12 5v14M5 12h14'), leads: I('M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3 3 0 100-6 3 3 0 000 6M21 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8'),
-  stock: I('M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8'), gate: I('M4 21V4h11v17M15 6h5v15M11 12h.01M2 21h20'), ask: I('M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z'), me: I('M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8'),
+  beat: I('M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5'), stock: I('M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8'), gate: I('M4 21V4h11v17M15 6h5v15M11 12h.01M2 21h20'), ask: I('M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z'), me: I('M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8'),
 };
 
 const PULL = 64;   // how far to pull down before letting go refreshes
 
 // Screen numbers of the phone app's tabs (docs/screen-numbers.md)
-const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', ask: 'MAK1', me: 'MME1' };
+const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', beat: 'MBT1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', ask: 'MAK1', me: 'MME1' };
 export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOut: () => void }) {
   const { msg, toast } = useToast();
   const role = me.role || '';
@@ -471,7 +587,7 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   const online = useOnline(); const jobs = useQueue(); const [showQ, setShowQ] = useState(false);
   const [gen, setGen] = useState(0);                       // bumping it draws the screen again: every list loads afresh
   // BUG-29: staff who manage a team (any role, the employee role included) get Approve for their team's leave and claims.
-  const teamWaiting = (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) + (home.data?.waiting?.approvals || 0) > 0;
+  const teamWaiting = (home.data?.waiting?.leaves || 0) + (home.data?.waiting?.claims || 0) + (home.data?.waiting?.approvals || 0) + (home.data?.waiting?.attendance || 0) > 0;
   const entries = role !== 'guard';
   const signOut = async () => {
     if (jobs.length && !confirm(`${jobs.length} entr${jobs.length === 1 ? 'y has' : 'ies have'} not been sent yet. Signing out removes ${jobs.length === 1 ? 'it' : 'them'} from the phone. Sign out?`)) return;
@@ -480,7 +596,9 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   const all: Tab[] = [
     { key: 'home', label: 'Home', icon: ICONS.home, view: () => <Home me={me} go={go} /> },
     ...(OFFICE.includes(role) || ['purchase', 'sales'].includes(role) || teamWaiting ? [{ key: 'approve', label: 'Approve', icon: ICONS.approve, view: () => <Approve toast={toast} office={['owner', 'accountant'].includes(role)} entries={entries} /> }] : []),
-    ...(['owner', 'accountant', 'sales'].includes(role) ? [{ key: 'add', label: 'Add', icon: ICONS.add, view: () => <Add toast={toast} role={role} /> }] : []),
+    ...(['owner', 'accountant'].includes(role) ? [{ key: 'add', label: 'Add', icon: ICONS.add, view: () => <Add toast={toast} role={role} /> }] : []),
+    // SAL-31: salesmen work their beat (the quick sale is inside it when the login is not linked to a salesman)
+    ...(role === 'sales' ? [{ key: 'beat', label: 'Beat', icon: ICONS.beat, view: () => <Beat toast={toast} /> }] : []),
     ...(role === 'sales' || role === 'owner' ? [{ key: 'leads', label: 'Leads', icon: ICONS.leads, view: () => <Leads toast={toast} /> }] : []),
     ...(['store', 'purchase'].includes(role) ? [{ key: 'stock', label: 'Stock', icon: ICONS.stock, view: () => <Stock /> }] : []),
     ...(role === 'guard' ? [{ key: 'gate', label: 'Gate', icon: ICONS.gate, view: () => <Gate toast={toast} /> }] : []),

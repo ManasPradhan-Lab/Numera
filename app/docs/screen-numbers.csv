@@ -498,6 +498,17 @@ DRT1-2,Form or pop-up,Sales,Dealers,DRT1,Note a Dealer Return,when opened,dealer
 DPN1,Screen,Sales,Dealers,DPN1,Dealer Payments,menu or Ctrl K,
 DPN1-1,Form or pop-up,Sales,Dealers,DPN1,‹number›· ‹dealer›,when opened,dealerplus.tsx:191
 DPN1-2,Form or pop-up,Sales,Dealers,DPN1,Note a Dealer Payment,when opened,dealerplus.tsx:197
+VAN1,Screen,Sales,Field Sales,VAN1,Salesmen and Vans,menu or Ctrl K,
+VAN1-1,Form or pop-up,Sales,Field Sales,VAN1,Salesmen,when opened,vansales.tsx:54
+VAN1-2,Form or pop-up,Sales,Field Sales,VAN1,Beats and Visiting Order,when opened,vansales.tsx:57
+VAN1-3,Form or pop-up,Sales,Field Sales,VAN1,‹name›,when opened,vansales.tsx:60
+VAN1-4,Form or pop-up,Sales,Field Sales,VAN1,Visiting Order· ‹name›,when opened,vansales.tsx:65
+VAN2,Screen,Sales,Field Sales,VAN2,Van Load and Day-end,menu or Ctrl K,
+VAN2-1,Form or pop-up,Sales,Field Sales,VAN2,Load a Van,when opened,vansales.tsx:76
+VAN2-2,Form or pop-up,Sales,Field Sales,VAN2,‹number›· ‹salesman›· …,when opened,vansales.tsx:86
+VAN3,Screen,Sales,Field Sales,VAN3,Beat Calls,menu or Ctrl K,
+VAN3-1,Box,Sales,Field Sales,VAN3,By Salesman,only sometimes,vansales.tsx:103
+VAN3-2,Box,Sales,Field Sales,VAN3,Calls,only sometimes,vansales.tsx:107
 AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
 AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
 AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
@@ -1172,4 +1183,10 @@ MME1,Screen,Phone app (#/m),Phone app,MME1,Me tab,,mobile.tsx
 MME1-1,Form or pop-up,Phone app (#/m),Phone app,MME1,Apply for Leave,,mobile.tsx
 MME1-2,Form or pop-up,Phone app (#/m),Phone app,MME1,Payslip,,mobile.tsx
 MME1-3,Form or pop-up,Phone app (#/m),Phone app,MME1,New Expense Claim,,mobile.tsx
+MME1-4,Form or pop-up,Phone app (#/m),Phone app,MME1,New Trip,,mobile.tsx
+MME1-5,Form or pop-up,Phone app (#/m),Phone app,MME1,Claim for Trip,,mobile.tsx
+MME1-6,Form or pop-up,Phone app (#/m),Phone app,MME1,Correct Attendance,,mobile.tsx
+MME1-7,Form or pop-up,Phone app (#/m),Phone app,MME1,Letter,,mobile.tsx
+MME1-8,Form or pop-up,Phone app (#/m),Phone app,MME1,Resign,,mobile.tsx
+MME1-9,Form or pop-up,Phone app (#/m),Phone app,MME1,My Resignation,,mobile.tsx
 MCO1,Screen,Phone app (#/m),Phone app,MCO1,Choose Company,,mobile.tsx
