@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-278 screens, 87 tabs, 735 boxes, forms and pop-ups.
+281 screens, 87 tabs, 740 boxes, forms and pop-ups.
 
 
 ## Home
@@ -243,6 +243,14 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `EW01-T2` | Tab | Open (…) |  | ewaybill.tsx:35 |
 | `EW01-T3` | Tab | All (…) |  | ewaybill.tsx:35 |
 | `EW01-1` | Form or pop-up | ‹number›· ‹party› | when opened | ewaybill.tsx:40 |
+| `MSM1` | Screen | **MSME Payments** (Tax Compliance) | menu or Ctrl K |  |
+| `MSM1-1` | Form or pop-up | Open Bills | when opened | msme.tsx:44 |
+| `MSM1-2` | Form or pop-up | Supplier Checks | when opened | msme.tsx:48 |
+| `MSM1-3` | Form or pop-up | Checked on Udyam: ‹name› | when opened | msme.tsx:52 |
+| `MSM2` | Screen | **MSME Tax Disallowance** (Tax Compliance) | menu or Ctrl K |  |
+| `MSM2-4` | Box | Bills of … to … | only sometimes | msme.tsx:67 |
+| `MSM3` | Screen | **MSME Form I** (Tax Compliance) | menu or Ctrl K |  |
+| `MSM3-5` | Form or pop-up | ‹half›· due with MCA by … | when opened | msme.tsx:71 |
 | `CAL1` | Screen | **Compliance Calendar** (Tax Compliance) | menu or Ctrl K |  |
 | `CAL1-T1` | Tab | All |  | compliance.tsx:31 |
 | `CAL1-T2` | Tab | GST |  | compliance.tsx:31 |

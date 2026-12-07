@@ -5595,6 +5595,31 @@
    }
   },
   {
+<<<<<<< HEAD
+   "id": "PUR-21",
+   "module": "Purchase",
+   "name": "MSME 45-day tracker with alerts and 43B(h) disallowance",
+   "desc": "Due dates per bill, phone reminders before due, traders excluded, year's tax disallowance, MSME Form I",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "msme_reminder",
+     "msme_form1_reason"
+    ],
+    "api": [
+     "GET /api/msme/tracker",
+     "GET /api/msme/disallowance",
+     "GET /api/msme/form1",
+     "PUT /api/msme/form1/reason",
+     "POST /api/msme/suppliers/:id/checked",
+     "POST /api/msme/remind"
+    ],
+    "screen": [
+     "msme"
+    ],
+    "tests": [
+     "msme."
+=======
    "id": "VMS-01",
    "module": "Vendor management",
    "name": "Supplier registration and onboarding",
@@ -5628,6 +5653,7 @@
     ],
     "tests": [
      "vms01"
+>>>>>>> origin/main
     ]
    }
   },

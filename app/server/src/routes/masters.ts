@@ -92,6 +92,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     const credit_limit = b?.credit_limit === '' || b?.credit_limit == null ? null : num(b.credit_limit);
     const msme_type = ['micro', 'small', 'medium'].includes(b?.msme_type) ? b.msme_type : null;
     const udyam_no = str(b?.udyam_no, 19).toUpperCase() || null;
+    const msme_activity = msme_type && ['manufacturing', 'services', 'trading'].includes(b?.msme_activity) ? b.msme_activity : null;
     if (udyam_no && !/^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/.test(udyam_no)) throw new Bad('Udyam number looks like UDYAM-MH-26-0012345');
     const contact = b?.contact && typeof b.contact === 'object' ? { ...b.contact } : {};
     for (const k of Object.keys(contact)) if (typeof contact[k] === 'string') contact[k] = contact[k].trim();
@@ -109,7 +110,7 @@ export function registerMasters(app: FastifyInstance, db: pg.Pool) {
     // SAL-12: the customer's own salesman (else its beat's); only changed when sent.
     const smn = b && 'salesman_id' in b ? { salesman_id: b.salesman_id || null } : {};
     if (smn.salesman_id && !(await db.query('select 1 from salesman where id = $1 and company_id = $2', [smn.salesman_id, c])).rowCount) throw new Bad('Choose a salesman of this company');
-    return { ...plist, ...smn, ...tax, currency: currency === 'INR' ? null : currency, opening_fx, msme_type, udyam_no, name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
+    return { ...plist, ...smn, ...tax, currency: currency === 'INR' ? null : currency, opening_fx, msme_type, udyam_no, msme_activity, name, alias: str(b?.alias, 60) || null, group_id: group.id, opening_balance: opening, is_bill_wise: !!b?.is_bill_wise, party_type: pt,
       gstin, state_code: state, pan, gst_treatment: gt, credit_days, credit_limit, interest_rate, interest_grace, cost_centres_on: !!b?.cost_centres_on,
       contact, bank: b?.bank && typeof b.bank === 'object' ? b.bank : null };
   };
