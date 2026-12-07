@@ -54,6 +54,10 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     if (fu.late) add({ code: 'crm_followup_late', level: 'warn', area: 'Sales', title: `${fu.late} lead follow-up${fu.late > 1 ? 's' : ''} missed`, detail: 'Call or visit them, or set a new date', count: fu.late, go: 'LE01' });
     if (fu.today) add({ code: 'crm_followup_today', level: 'info', area: 'Sales', title: `${fu.today} lead follow-up${fu.today > 1 ? 's' : ''} today`, detail: 'See Leads', count: fu.today, go: 'LE01' });
 
+    // PUR-21: MSME bills falling due within 7 days (past-due ones are msme_45 above).
+    const ms = await get('/api/msme/tracker');
+    if (ms) { const soon = ms.bills.filter((b: any) => b.status === 'soon');
+      add({ code: 'msme_due_soon', level: 'warn', area: 'Payables', title: `${inr(ms.totals.soon)} due to micro and small suppliers within 7 days`, detail: soon.slice(0, 3).map((b: any) => `${b.supplier} ${b.bill} by ${b.due.split('-').reverse().join('-')}`).join(', ') + (soon.length > 3 ? '…' : '') + '. Pay in time to keep the expense allowed.', count: soon.length, go: 'MSM1' }); }
     // PLT-03: entries waiting for this user's approval.
     const ap = await get('/api/approvals/mine');
     if (ap?.length) add({ code: 'approvals_waiting', level: 'warn', area: 'Approvals', title: `${ap.length} entr${ap.length > 1 ? 'ies' : 'y'} waiting for your approval`, detail: ap.slice(0, 3).map((x: any) => x.number).join(', '), count: ap.length, go: 'AQ01' });

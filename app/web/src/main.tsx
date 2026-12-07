@@ -113,6 +113,7 @@ import { AiTools } from './screens/ai';
 import { DesktopScreens } from './screens/desktop';
 import { ImportData } from './screens/imports';
 import { Migrate } from './screens/migrate';
+import { MsmeScreens } from './screens/msme';
 import { Backups } from './screens/backups';
 import { ExportData } from './screens/exports';
 import { Einvoice } from './screens/einvoice';
@@ -146,6 +147,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   audittrail: c => <AuditTrail {...c} />,
   changepassword: c => <ChangePassword {...c} />,
   migrate: c => <Migrate {...c} />,
+  msme: c => <MsmeScreens {...c} />,
   careview: c => <CaReview {...c} />,
   mail: c => <MailScreens {...c} />,
   printtemplates: c => <PrintTemplates {...c} />,
