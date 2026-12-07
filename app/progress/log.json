@@ -743,5 +743,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Vendor portal with its own sign-in built (VPT-01 to 04): supplier logins, PO acceptance and dispatch notices received into goods receipts, bills with TDS and MSME due dates, remittance advice, statement and balance confirmation, queries, and bank changes approved by the buyer."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Dealer management made deeper (DMS-05 to 08): dealer applications by a shared link with KYC checks and one-step approval, territories with monthly primary and secondary targets, dealer returns credited against their own invoices, and payment notes from the dealer's link booked as receipts."
  }
 ]

@@ -2,7 +2,7 @@
  "task": "Phase 4: enterprise operations",
  "stage": "P4",
  "startedAt": "2026-12-06T15:30:00Z",
- "updatedAt": "2026-12-07T15:00:00Z",
+ "updatedAt": "2026-12-07T15:30:00Z",
  "steps": [
   {
    "text": "Phase 4 plan (40 features) and menu reorganised",
@@ -73,7 +73,11 @@
    "state": "done"
   },
   {
-   "text": "Next: deeper DMS, CRM and HRMS",
+   "text": "Dealer management, deeper: applications and KYC, territories and targets, returns, payments (DMS-05 to 08)",
+   "state": "done"
+  },
+  {
+   "text": "Next: full CRM, then deeper HRMS",
    "state": "todo"
   }
  ]
