@@ -2190,6 +2190,110 @@
    }
   },
   {
+   "id": "CRM-04",
+   "module": "CRM",
+   "name": "Customer 360",
+   "desc": "Each customer on one page: 12-month sales, top items, dues and overdue, open quotes and orders, people, tasks, leads and history; health (active, slowing, dormant)",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "crm_contact",
+     "crm_note"
+    ],
+    "api": [
+     "GET /api/crm/accounts",
+     "GET /api/crm/accounts/:id",
+     "POST /api/crm/contacts",
+     "PUT /api/crm/contacts/:id",
+     "POST /api/crm/accounts/:id/note",
+     "GET /api/crm/birthdays"
+    ],
+    "screen": [
+     "crmmore"
+    ],
+    "tests": [
+     "crm"
+    ]
+   }
+  },
+  {
+   "id": "CRM-05",
+   "module": "CRM",
+   "name": "Tasks and calendar",
+   "desc": "Calls, visits, meetings and to-dos per person on leads or customers; done with an outcome into history and the next task; week calendar",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "crm_task"
+    ],
+    "api": [
+     "GET /api/crm/tasks",
+     "POST /api/crm/tasks",
+     "PUT /api/crm/tasks/:id",
+     "POST /api/crm/tasks/:id/:act",
+     "GET /api/crm/agenda",
+     "GET /api/crm/people"
+    ],
+    "screen": [
+     "crmmore"
+    ],
+    "tests": [
+     "crm"
+    ]
+   }
+  },
+  {
+   "id": "CRM-06",
+   "module": "CRM",
+   "name": "Campaigns and lead capture",
+   "desc": "Campaigns with budget and cost; public enquiry form per campaign; pasted lead lists; duplicate phones noted on the open lead; ROI",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "crm_campaign"
+    ],
+    "api": [
+     "GET /api/crm/campaigns",
+     "POST /api/crm/campaigns",
+     "PUT /api/crm/campaigns/:id",
+     "POST /api/crm/campaigns/:id/form",
+     "POST /api/crm/campaigns/:id/leads",
+     "POST /api/portal/enquiry/:token"
+    ],
+    "screen": [
+     "crmmore"
+    ],
+    "tests": [
+     "crm"
+    ]
+   }
+  },
+  {
+   "id": "CRM-07",
+   "module": "CRM",
+   "name": "Forecast, targets and win/loss",
+   "desc": "Expected close and chance on leads; weighted forecast by month and salesman; monthly salesman targets against invoiced sales; win/loss by salesman",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "crm_target"
+    ],
+    "api": [
+     "PUT /api/leads/:id/forecast",
+     "GET /api/crm/forecast",
+     "GET /api/crm/targets",
+     "PUT /api/crm/targets",
+     "GET /api/crm/winloss"
+    ],
+    "screen": [
+     "crmmore"
+    ],
+    "tests": [
+     "crm"
+    ]
+   }
+  },
+  {
    "id": "PRJ-01",
    "module": "Projects and services",
    "name": "Projects and tasks",

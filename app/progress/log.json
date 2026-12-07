@@ -748,5 +748,10 @@
   "date": "2026-12-07",
   "stage": "P4",
   "text": "Dealer management made deeper (DMS-05 to 08): dealer applications by a shared link with KYC checks and one-step approval, territories with monthly primary and secondary targets, dealer returns credited against their own invoices, and payment notes from the dealer's link booked as receipts."
+ },
+ {
+  "date": "2026-12-07",
+  "stage": "P4",
+  "text": "Full CRM (CRM-04 to 07): Customer 360 with people and history, tasks and a week calendar, campaigns with their own enquiry form and ROI, and a weighted forecast with salesman targets and win/loss."
  }
 ]
