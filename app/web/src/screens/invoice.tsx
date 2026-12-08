@@ -3,6 +3,7 @@ import { PdfButtons } from './dsc';
 import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, ddmmyyyy, unknownItems, DateInput } from '../lib/ui';
+import { WaButton } from '../lib/wa';
 import { inr, plain, csv, ExportMenu } from '../lib/report';
 import { openVoucher } from './voucher';
 import { MOVE_KIND } from '../lib/stockkinds';
@@ -279,7 +280,7 @@ export function InvoicePrint({ go, toast }: Ctx) {
   return <>
     <div className="path no-print">{S ? 'Sales' : 'Purchase'} › <b>{v.number}</b></div>
     <div className="ph no-print"><div><h1>{docTitle(v)} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
-      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} toast={toast} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button>{['sales', 'creditnote', 'debitnote'].includes(v.kind) && <PdfButtons v={v} toast={toast} template={tpl.id} />}
+      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} toast={toast} />}{v.kind === 'sales' && v.status === 'posted' && <WaButton kind="invoice" id={v.id} toast={toast} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button>{['sales', 'creditnote', 'debitnote'].includes(v.kind) && <PdfButtons v={v} toast={toast} template={tpl.id} />}
         {S && tpls?.templates.length > 0 && <select className="in" aria-label="Print template" title="Print template (PT01)" value={tpl.id || ''} onChange={e => setTpl(e.target.value)}>{!tpl.id && <option value="">Standard</option>}{tpls.templates.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
         {S && <select className="in" aria-label="Print language" title="Print language" value={lang} onChange={e => setLang(e.target.value)}>{Object.entries(LANGS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}{marked && <select className="in" aria-label="Copy" value={cp} onChange={e => setCopy(e.target.value)}>{[...COPIES, ALL3].map(x => <option key={x}>{x}</option>)}</select>}<button className="btn p" onClick={() => window.print()}>Print</button></div></div>
     {S && v.kind === 'sales' && v.status === 'posted' && <MailPanel v={v} toast={toast} />}

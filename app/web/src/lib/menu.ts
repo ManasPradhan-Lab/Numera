@@ -63,6 +63,13 @@ export const MODULES: Module[] = [
     { name: 'Surveys and Forms', items: [i('MKV1', 'Surveys', 'marketing', 'MKV1'), i('MKF1', 'Sign-up Forms', 'marketing', 'MKF1')] },
     { name: 'Reports', items: [i('MKD1', 'Marketing Dashboard', 'marketing', 'MKD1'), i('MKM1', 'Message Log', 'marketing', 'MKM1')] },
     { name: 'Setup', items: [i('MKP1', 'Sending Services', 'marketing', 'MKP1'), i('MKG1', 'Marketing Settings', 'marketing', 'MKG1')] }] },
+  { name: 'WhatsApp', groups: [
+    { name: 'Inbox', items: [i('WAI1', 'Team Inbox', 'whatsapp', 'WAI1'), i('WAB1', 'Send and Broadcast', 'whatsapp', 'WAB1')] },
+    { name: 'Commerce', items: [i('WAO1', 'Chat Orders', 'whatsapp', 'WAO1'), i('WAP1', 'Payment Links', 'whatsapp', 'WAP1'), i('WAK1', 'Catalogue', 'whatsapp', 'WAK1')] },
+    { name: 'Audience', items: [i('WAC1', 'Opt-ins and Contacts', 'whatsapp', 'WAC1'), i('WAT1', 'WhatsApp Templates', 'whatsapp', 'WAT1')] },
+    { name: 'Automation', items: [i('WAU1', 'Auto-replies and Bot', 'whatsapp', 'WAU1')] },
+    { name: 'Reports', items: [i('WAD1', 'WhatsApp Dashboard', 'whatsapp', 'WAD1'), i('WAM1', 'WhatsApp Message Log', 'whatsapp', 'WAM1'), i('WAX1', 'WhatsApp Costs', 'whatsapp', 'WAX1')] },
+    { name: 'Setup', items: [i('WAS1', 'WhatsApp Setup', 'whatsapp', 'WAS1')] }] },
   { name: 'Rental', groups: [
     { name: 'Bookings', items: [i('RBK1', 'Quotes and Bookings', 'rental', 'RBK1'), i('RAV1', 'Availability Calendar', 'rental', 'RAV1'), i('RRQ1', 'Hire Requests', 'rental', 'RRQ1')] },
     { name: 'Operations', items: [i('RDL1', 'Deliveries to Site', 'rental', 'RDL1'), i('RRN1', 'Returns and Inspection', 'rental', 'RRN1')] },
@@ -121,6 +128,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Vendors: { mods: ['Vendor portal', 'Vendor management'] },
   Helpdesk: { mods: ['Helpdesk', 'Timesheets'] },
   Marketing: { mods: ['Marketing'] },
+  WhatsApp: { mods: ['WhatsApp'] },
   Rental: { mods: ['Equipment rental'] },
   Inventory: { mods: ['Inventory and warehouse', 'Front desk', 'Warehouse operations', 'Logistics'] },
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor'] },

@@ -1,6 +1,7 @@
 // PY01 Run Payroll, SST1 Salary Structures, PHD1 Pay Heads, PSL1 Payslips (HR-02).
 import { useState } from 'react';
 import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
+import { WaButton } from '../lib/wa';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -18,7 +19,7 @@ export function PayrollScreens(c: Ctx) {
   const [slip, setSlip] = useState<string | null>(null);
   return <div>
     <div className="path no-print">HRMS › {['STA1', 'TAX1', 'F130', 'F138'].includes(t) ? 'Statutory' : 'Payroll'} › <b>{slip ? 'Payslip' : TABS[t]}</b></div>
-    {slip ? <Payslip id={slip} close={() => setSlip(null)} /> : <>
+    {slip ? <Payslip id={slip} close={() => setSlip(null)} toast={c.toast} /> : <>
       {t === 'PY01' && <Run {...c} open={setSlip} />}{t === 'SST1' && <Structures {...c} />}{t === 'PHD1' && <PayHeads {...c} />}{t === 'PSL1' && <Payslips {...c} open={setSlip} />}{t === 'STA1' && <Statutory {...c} />}{t === 'TAX1' && <IncomeTax {...c} />}{t === 'F130' && <Form130 {...c} />}{t === 'F138' && <Form138 {...c} />}{t === 'LN01' && <Loans {...c} />}{t === 'GRT1' && <Gratuity {...c} />}</>}
   </div>;
 }
@@ -122,11 +123,11 @@ function PayHeads({ go, toast }: Ctx) {
   </>;
 }
 
-function Payslips({ go, open }: Ctx & { open: (id: string) => void }) {
+function Payslips({ go, open, toast }: Ctx & { open: (id: string) => void }) {
   const [month, setMonth] = useState(''); const { data: rows } = useLoad<any[]>(`/api/payroll/payslips${month ? '?month=' + month : ''}`);
   return <>
     <div className="ph"><div><h1>Payslips</h1><p>Payslips of posted payroll. Open one to print it or save it as PDF for the employee.</p></div>
-      <div className="tools rp-bar"><input className="in" type="month" value={month} onChange={e => setMonth(e.target.value)} /></div></div>
+      <div className="tools rp-bar"><input className="in" type="month" value={month} onChange={e => setMonth(e.target.value)} />{month && rows?.length ? <WaButton kind="payslips" id="" body={{ month }} toast={toast} label="Send Month on WhatsApp" /> : null}</div></div>
     <Tabs t="PSL1" go={go} />
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Month</th><th>Employee</th><th className="num">Paid Days</th><th className="num">Gross</th><th className="num">Deductions</th><th className="num">Net Pay</th></tr></thead>
       <tbody>{rows?.length ? rows.map(r => <tr key={r.id} className="click" onClick={() => open(r.id)}><td>{mname(r.month)}</td><td><b>{r.name}</b><small>{r.code}</small></td><td className="num">{r.paid_days}</td><td className="num">{rs(r.gross)}</td><td className="num">{r.deductions ? rs(r.deductions) : ''}</td><td className="num"><b>{rs(r.net)}</b></td></tr>)
@@ -134,12 +135,12 @@ function Payslips({ go, open }: Ctx & { open: (id: string) => void }) {
   </>;
 }
 
-function Payslip({ id, close }: { id: string; close: () => void }) {
+function Payslip({ id, close, toast }: { id: string; close: () => void; toast: (m: string) => void }) {
   const { data: s, err } = useLoad<any>('/api/payroll/payslips/' + id);
   if (err) return <div className="cd empty">{err}</div>; if (!s) return <div className="cd empty">Loading…</div>;
   const earn = s.lines.filter((l: any) => l.kind === 'earning'), ded = s.lines.filter((l: any) => l.kind === 'deduction'), er = s.lines.filter((l: any) => l.kind === 'employer'); const n = Math.max(earn.length, ded.length);
   return <>
-    <div className="foot no-print"><span className="r"></span><button className="btn" onClick={close}>Back</button><button className="btn p" onClick={() => window.print()}>Print / Save PDF</button></div>
+    <div className="foot no-print"><span className="r"></span><button className="btn" onClick={close}>Back</button><WaButton kind="payslip" id={id} toast={toast} /><button className="btn p" onClick={() => window.print()}>Print / Save PDF</button></div>
     <div className="cd inv ps"><div className="ps-h"><b>{s.company}</b><span>Payslip for {s.month_name}</span></div>
       <dl className="kv ps-kv"><dt>Employee</dt><dd>{s.name} ({s.code})</dd><dt>Department</dt><dd>{[s.department, s.designation].filter(Boolean).join(' · ') || '—'}</dd><dt>Joined</dt><dd>{ddmmyyyy(s.doj)}</dd>
         <dt>PAN</dt><dd>{s.pan || '—'}</dd><dt>UAN</dt><dd>{s.uan || '—'}</dd><dt>ESIC No</dt><dd>{s.esic_no || '—'}</dd>

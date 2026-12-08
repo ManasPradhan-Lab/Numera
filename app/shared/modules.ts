@@ -48,6 +48,9 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'marketing', name: 'Marketing', area: 'Marketing', about: 'Contacts, lists and segments, consent, templates, email/SMS/WhatsApp campaigns, journeys, surveys and forms',
     groups: ['Marketing/Audience', 'Marketing/Campaigns', 'Marketing/Automation', 'Marketing/Surveys and Forms', 'Marketing/Reports', 'Marketing/Setup'], api: ['/api/mkt'] },
 
+  { key: 'whatsapp', name: 'WhatsApp Business', area: 'WhatsApp', about: 'One WhatsApp service for every module: team inbox, invoices, reminders, payslips, approvals and codes on WhatsApp, templates with Meta approval, opt-ins, chat orders and payment links, auto-replies and self-service bot, delivery and cost reports',
+    groups: ['WhatsApp/Inbox', 'WhatsApp/Commerce', 'WhatsApp/Audience', 'WhatsApp/Automation', 'WhatsApp/Reports', 'WhatsApp/Setup'], api: ['/api/wa'] },
+
   { key: 'purchase', name: 'Purchase', area: 'Purchase', about: 'Purchase orders, goods receipt, bills, returns, landed cost, bill of entry, supplier scores',
     groups: ['Purchase/Documents', 'Purchase/Checks'], api: ['/api/landed-costs', '/api/bills-of-entry', '/api/suppliers/scores'] },
   { key: 'sourcing', name: 'Sourcing', area: 'Purchase', about: 'RFQs, quote comparison, rate and vendor contracts', groups: ['Purchase/Sourcing'], api: ['/api/sourcing'], needs: ['purchase'] },
@@ -121,9 +124,9 @@ export function moduleOfApi(path: string): string | null {
 export const PRESETS: { key: string; name: string; modules: string[] }[] = [
   { key: 'accounting', name: 'Accounting only', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory'] },
   { key: 'accounting_hrms', name: 'Accounting and HRMS', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory', 'hrms', 'payroll', 'claims'] },
-  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'pos', 'crm', 'dealers', 'fieldsales', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
+  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'pos', 'crm', 'dealers', 'fieldsales', 'whatsapp', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
   { key: 'manufacturing', name: 'Manufacturing', modules: TOGGLEABLE.filter(k => !['pos', 'fieldsales', 'projects'].includes(k)) },
-  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
+  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'whatsapp', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
   { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'rental', 'inventory', 'hrms', 'payroll', 'claims'] },
   { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims'] },
   { key: 'everything', name: 'Everything', modules: [...TOGGLEABLE] },

@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-398 screens, 124 tabs, 1080 boxes, forms and pop-ups.
+411 screens, 141 tabs, 1116 boxes, forms and pop-ups.
 
 
 ## Home
@@ -383,11 +383,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `DC01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `DC01-7` | Box | ‹title›s | always | orders.tsx:189 |
 | `SI01` | Screen | **Sales Invoice** (Documents) | menu or Ctrl K |  |
-| `SI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:84 |
-| `SI01-2` | Box | Items | always | invoice.tsx:103 |
-| `SI01-3` | Box | Narration | always | invoice.tsx:139 |
-| `SI01-4` | Box | Totals | always | invoice.tsx:142 |
-| `SI01-5` | Box | Recent ‹title›s | always | invoice.tsx:149 |
+| `SI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:85 |
+| `SI01-2` | Box | Items | always | invoice.tsx:104 |
+| `SI01-3` | Box | Narration | always | invoice.tsx:140 |
+| `SI01-4` | Box | Totals | always | invoice.tsx:143 |
+| `SI01-5` | Box | Recent ‹title›s | always | invoice.tsx:150 |
 | `SI01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `AIV1` | Screen | **Invoice by Typing or Voice** (Documents) | menu or Ctrl K |  |
 | `AIV1-1` | Box | AI is not available yet | always | ai.tsx:36 |
@@ -411,7 +411,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RIN1-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `RIN1-7` | Box | ‹title›s | always | orders.tsx:189 |
 | `IP01` | Screen | **Invoice Print** (Documents) | menu or Ctrl K |  |
-| `IP01-1` | Box | Email Invoice ‹number› | always | invoice.tsx:197 |
+| `IP01-1` | Box | Email Invoice ‹number› | always | invoice.tsx:198 |
 | `OV01` | Screen | **Order / Challan View** (Documents) | menu or Ctrl K |  |
 | `OV01-1` | Box | Made from this document | only sometimes | orders.tsx:238 |
 | `CU01` | Screen | **Customers** (Masters) | menu or Ctrl K |  |
@@ -642,11 +642,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `GR02-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `GR02-7` | Box | ‹title›s | always | orders.tsx:189 |
 | `PI01` | Screen | **Purchase Bill** (Documents) | menu or Ctrl K |  |
-| `PI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:84 |
-| `PI01-2` | Box | Items | always | invoice.tsx:103 |
-| `PI01-3` | Box | Narration | always | invoice.tsx:139 |
-| `PI01-4` | Box | Totals | always | invoice.tsx:142 |
-| `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:149 |
+| `PI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:85 |
+| `PI01-2` | Box | Items | always | invoice.tsx:104 |
+| `PI01-3` | Box | Narration | always | invoice.tsx:140 |
+| `PI01-4` | Box | Totals | always | invoice.tsx:143 |
+| `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:150 |
 | `PI01-6` | Box | Pending for this party | always | orders.tsx:97 |
 | `PR01` | Screen | **Purchase Return** (Documents) | menu or Ctrl K |  |
 | `PR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
@@ -885,6 +885,73 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MKG1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
 | `MKG1-1` | Form or pop-up | Rules | when opened | marketing.tsx:319 |
 
+## WhatsApp
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `WAI1` | Screen | **Team Inbox** (Inbox) | menu or Ctrl K |  |
+| `WAI1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAI1-T3` | Tab | Open (…) |  | whatsapp.tsx:62 |
+| `WAI1-T4` | Tab | Mine (…) |  | whatsapp.tsx:62 |
+| `WAI1-T5` | Tab | Unassigned (…) |  | whatsapp.tsx:62 |
+| `WAI1-T6` | Tab | Resolved |  | whatsapp.tsx:62 |
+| `WAI1-T7` | Tab | All |  | whatsapp.tsx:62 |
+| `WAI1-1` | Box | Chats· … unread | always | whatsapp.tsx:64 |
+| `WAI1-2` | Box | Start a Chat | always | whatsapp.tsx:77 |
+| `WAI1-3` | Box | … | always | whatsapp.tsx:109 |
+| `WAI1-4` | Box | Who and Actions | always | whatsapp.tsx:125 |
+| `WAI1-5` | Box | ‹name› | only sometimes | whatsapp.tsx:141 |
+| `WAB1` | Screen | **Send and Broadcast** (Inbox) | menu or Ctrl K |  |
+| `WAB1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAB1-1` | Box | Send to One Number | always | whatsapp.tsx:159 |
+| `WAB1-2` | Box | Broadcast to Opted-in People | always | whatsapp.tsx:168 |
+| `WAB1-3` | Box | Payslips for a Month | always | whatsapp.tsx:165 |
+| `WAO1` | Screen | **Chat Orders** (Commerce) | menu or Ctrl K |  |
+| `WAO1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAO1-1` | Form or pop-up | Order ‹number› | when opened | whatsapp.tsx:191 |
+| `WAP1` | Screen | **Payment Links** (Commerce) | menu or Ctrl K |  |
+| `WAP1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAP1-1` | Form or pop-up | …· ‹note› | when opened | whatsapp.tsx:219 |
+| `WAK1` | Screen | **Catalogue** (Commerce) | menu or Ctrl K |  |
+| `WAK1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAK1-1` | Box | On WhatsApp | always | whatsapp.tsx:239 |
+| `WAK1-2` | Box | Items | only sometimes | whatsapp.tsx:244 |
+| `WAK1-3` | Form or pop-up | ‹name› | when opened | whatsapp.tsx:246 |
+| `WAC1` | Screen | **Opt-ins and Contacts** (Audience) | menu or Ctrl K |  |
+| `WAC1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAC1-1` | Box | Contacts with a Mobile | always | whatsapp.tsx:271 |
+| `WAC1-2` | Form or pop-up | ‹name› / Add Contact | when opened | whatsapp.tsx:277 |
+| `WAC1-3` | Box | Consent Changes | always | whatsapp.tsx:275 |
+| `WAC1-4` | Box | Opt-in Link and QR | always | whatsapp.tsx:282 |
+| `WAT1` | Screen | **WhatsApp Templates** (Audience) | menu or Ctrl K |  |
+| `WAT1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAT1-1` | Form or pop-up | ‹name› / New Template … | when opened | whatsapp.tsx:305 |
+| `WAT1-2` | Form or pop-up | Buttons (up to 3) | when opened | whatsapp.tsx:315 |
+| `WAU1` | Screen | **Auto-replies and Bot** (Automation) | menu or Ctrl K |  |
+| `WAU1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAU1-1` | Box | Keyword Rules | always | whatsapp.tsx:340 |
+| `WAU1-2` | Form or pop-up | ‹name› / New Rule | when opened | whatsapp.tsx:352 |
+| `WAU1-3` | Form or pop-up | Welcome, Away and Routing | when opened | whatsapp.tsx:343 |
+| `WAU1-4` | Box | Quick Replies for the Team | always | whatsapp.tsx:361 |
+| `WAD1` | Screen | **WhatsApp Dashboard** (Reports) | menu or Ctrl K |  |
+| `WAD1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAD1-1` | Box | Messages per Day (14 days) | always | whatsapp.tsx:377 |
+| `WAD1-2` | Box | Team | always | whatsapp.tsx:380 |
+| `WAD1-3` | Box | Commerce and Set-up | always | whatsapp.tsx:381 |
+| `WAM1` | Screen | **WhatsApp Message Log** (Reports) | menu or Ctrl K |  |
+| `WAM1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAX1` | Screen | **WhatsApp Costs** (Reports) | menu or Ctrl K |  |
+| `WAX1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAX1-1` | Box | By What It Was For | only sometimes | whatsapp.tsx:415 |
+| `WAX1-2` | Box | By Number | only sometimes | whatsapp.tsx:417 |
+| `WAX1-3` | Box | Last 6 Months | only sometimes | whatsapp.tsx:419 |
+| `WAS1` | Screen | **WhatsApp Setup** (Setup) | menu or Ctrl K |  |
+| `WAS1-T1` | Tab | (one tab for each tabs) |  | whatsapp.tsx:29 |
+| `WAS1-1` | Box | Numbers | always | whatsapp.tsx:439 |
+| `WAS1-2` | Form or pop-up | ‹name› / Add Number | when opened | whatsapp.tsx:449 |
+| `WAS1-3` | Form or pop-up | Template for Each Business Message | when opened | whatsapp.tsx:444 |
+| `WAS1-4` | Form or pop-up | Office Hours, Team and Costs | when opened | whatsapp.tsx:460 |
+
 ## Rental
 
 | No. | Kind | Name | Shows | Source |
@@ -958,7 +1025,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `IT01-1` | Form or pop-up | Edit item / New item | when opened | items.tsx:78 |
 | `GD01` | Screen | **Godowns** (Stock) | menu or Ctrl K |  |
 | `ST01` | Screen | **Stock Summary** (Stock) | menu or Ctrl K |  |
-| `ST01-1` | Box | Opening Stock | always | invoice.tsx:314 |
+| `ST01-1` | Box | Opening Stock | always | invoice.tsx:315 |
 | `KT01` | Screen | **Kits** (Stock) | menu or Ctrl K |  |
 | `KT01-1` | Form or pop-up | ‹name› / New kit | when opened | kits.tsx:33 |
 | `IVM1` | Screen | **Stock-only Mode** (Stock) | menu or Ctrl K |  |
@@ -1236,26 +1303,26 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SKL1-1` | Box | Skills | always | hrmsplus.tsx:201 |
 | `SKL1-2` | Box | Matrix | always | hrmsplus.tsx:203 |
 | `PY01` | Screen | **Run Payroll** (Payroll) | menu or Ctrl K |  |
-| `PY01-1` | Form or pop-up | ‹name›: this month only | when opened | payroll.tsx:66 |
-| `PY01-2` | Box | Earlier Runs | only sometimes | payroll.tsx:71 |
+| `PY01-1` | Form or pop-up | ‹name›: this month only | when opened | payroll.tsx:67 |
+| `PY01-2` | Box | Earlier Runs | only sometimes | payroll.tsx:72 |
 | `SST1` | Screen | **Salary Structures** (Payroll) | menu or Ctrl K |  |
-| `SST1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:92 |
+| `SST1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:93 |
 | `PHD1` | Screen | **Pay Heads** (Payroll) | menu or Ctrl K |  |
-| `PHD1-1` | Form or pop-up | New Pay Head / ‹name› | when opened | payroll.tsx:115 |
+| `PHD1-1` | Form or pop-up | New Pay Head / ‹name› | when opened | payroll.tsx:116 |
 | `PSL1` | Screen | **Payslips** (Payroll) | menu or Ctrl K |  |
 | `LN01` | Screen | **Loans and Advances** (Payroll) | menu or Ctrl K |  |
-| `LN01-1` | Form or pop-up | New Loan or Advance | when opened | payroll.tsx:292 |
+| `LN01-1` | Form or pop-up | New Loan or Advance | when opened | payroll.tsx:293 |
 | `GRT1` | Screen | **Gratuity** (Payroll) | menu or Ctrl K |  |
 | `STA1` | Screen | **PF, ESI and PT** (Statutory) | menu or Ctrl K |  |
-| `STA1-1` | Form or pop-up | Pay … for … | when opened | payroll.tsx:175 |
-| `STA1-2` | Form or pop-up | Provident Fund | when opened | payroll.tsx:180 |
-| `STA1-3` | Form or pop-up | ESI | when opened | payroll.tsx:184 |
-| `STA1-4` | Form or pop-up | Professional Tax and LWF | when opened | payroll.tsx:186 |
+| `STA1-1` | Form or pop-up | Pay … for … | when opened | payroll.tsx:176 |
+| `STA1-2` | Form or pop-up | Provident Fund | when opened | payroll.tsx:181 |
+| `STA1-3` | Form or pop-up | ESI | when opened | payroll.tsx:185 |
+| `STA1-4` | Form or pop-up | Professional Tax and LWF | when opened | payroll.tsx:187 |
 | `TAX1` | Screen | **Income Tax on Salary** (Statutory) | menu or Ctrl K |  |
-| `TAX1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:209 |
+| `TAX1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:210 |
 | `F130` | Screen | **Form 130 (TDS Certificate)** (Statutory) | menu or Ctrl K |  |
 | `F138` | Screen | **Form 138 (Quarterly TDS)** (Statutory) | menu or Ctrl K |  |
-| `F138-1` | Box | Deposits | only sometimes | payroll.tsx:271 |
+| `F138-1` | Box | Deposits | only sometimes | payroll.tsx:272 |
 | `EC01` | Screen | **Expense Claims** (Claims) | menu or Ctrl K |  |
 | `EC01-1` | Form or pop-up | New Claim | when opened | claims.tsx:38 |
 | `EC01-2` | Form or pop-up | ‹number›· ‹title› | when opened | claims.tsx:51 |
@@ -1337,7 +1404,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `AR01` | Screen | **Receivables Ageing** (Outstanding) | menu or Ctrl K |  |
 | `AP01` | Screen | **Payables Ageing** (Outstanding) | menu or Ctrl K |  |
 | `RM01` | Screen | **Payment Reminders** (Outstanding) | menu or Ctrl K |  |
-| `RM01-1` | Form or pop-up | ‹levelName› to ‹name› | when opened | reminders.tsx:41 |
+| `RM01-1` | Form or pop-up | ‹levelName› to ‹name› | when opened | reminders.tsx:42 |
 | `CD01` | Screen | **Collections** (Outstanding) | menu or Ctrl K |  |
 | `CD01-1` | Form or pop-up | Promise from ‹name› | when opened | collections.tsx:32 |
 | `CD01-2` | Box | Customers | always | collections.tsx:38 |
@@ -1421,13 +1488,13 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RF01-7` | Box | Send a Test | always | mail.tsx:62 |
 | `RF01-8` | Box | WhatsApp | always | mail.tsx:65 |
 | `AQ01` | Screen | **Approvals** (Setup) | menu or Ctrl K |  |
-| `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:49 |
+| `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:50 |
 | `AQ01-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `AQR1` | Screen | **Approval Rules** (Setup) | menu or Ctrl K |  |
-| `AQR1-1` | Form or pop-up | Change Rule / New Rule | when opened | approvals.tsx:63 |
+| `AQR1-1` | Form or pop-up | Change Rule / New Rule | when opened | approvals.tsx:64 |
 | `AQR1-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `AQD1` | Screen | **Stand-in Approvers** (Setup) | menu or Ctrl K |  |
-| `AQD1-2` | Form or pop-up | New Stand-in | when opened | approvals.tsx:79 |
+| `AQD1-2` | Form or pop-up | New Stand-in | when opened | approvals.tsx:80 |
 | `AQD1-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
 | `FLD1` | Screen | **Custom Fields** (Setup) | menu or Ctrl K |  |
 | `FLD1-1` | Form or pop-up | Change Field / New Field | when opened | customfields.tsx:35 |
@@ -1496,8 +1563,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `LGN1` | Screen | **Sign In and First-time Setup** (Sign in) | Open Numera when signed out |  |
-| `LGN1-1` | Box | Set up Numera on this computer | always | login.tsx:26 |
-| `LGN1-2` | Box | Sign in to Numera | always | login.tsx:65 |
+| `LGN1-1` | Box | Set up Numera on this computer | always | login.tsx:27 |
+| `LGN1-2` | Box | Sign in to … | always | login.tsx:66 |
 | `CPT1` | Screen | **Customer Portal (customer's page)** (Portals) | Open a portal link from PRT1 |  |
 | `CPT1-1` | Box | Bills Due | always | portal.tsx:31 |
 | `CPT1-2` | Box | Payments You Told Us About | only sometimes | portal.tsx:41 |
@@ -1643,6 +1710,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MSC1-1` | Box | Confirm Your Email | only sometimes | marketing.tsx:644 |
 | `MSC1-2` | Box | Link Not Valid | only sometimes | marketing.tsx:643 |
 | `MSC1-3` | Box | Confirmed | only sometimes | marketing.tsx:643 |
+| `WPY1` | Screen | **Pay by link (WhatsApp payment page)** (Public pages) | Payment link sent on WhatsApp from WAP1: #/pay/<token> |  |
+| `WPY1-1` | Form or pop-up | Pay … | when opened | whatsapp.tsx:485 |
+| `WPY1-2` | Box | Link Not Valid | only sometimes | whatsapp.tsx:484 |
+| `WPY1-3` | Box | Thank You | only sometimes | whatsapp.tsx:484 |
 | `UNS1` | Screen | **Unsubscribe (marketing)** (Public pages) | Unsubscribe link at the foot of a marketing email: #/unsubscribe/<token> |  |
 | `UNS1-1` | Form or pop-up | Stop Messages from ‹company› | when opened | marketing.tsx:656 |
 | `UNS1-2` | Box | Link Not Valid | only sometimes | marketing.tsx:655 |

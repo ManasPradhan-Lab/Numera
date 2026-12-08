@@ -26,6 +26,8 @@ const ALLOWED: Record<string, string[]> = {
   // each tab loads only its own data, and the Shell refuses a tab (JW01, JW02 or IT04) whose menu item is switched off
   'jobwork.tsx': ['/api/jobwork', '/api/jobwork/out', '/api/jobwork/in', '/api/itc04'],
   // public help centre pages: the server answers 404 when helpdesk is off (moduleOn)
+  // WA-04: the shared Send on WhatsApp button shows only when the WhatsApp module is on (waOn reads /api/auth/me)
+  'wa.tsx': ['/api/wa/send'],
   'helpcentre.tsx': ['/api/hd-portal/p', '/api/hd-portal/me', '/api/hd-portal/rate'],
 };
 

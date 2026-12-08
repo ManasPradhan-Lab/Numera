@@ -395,7 +395,10 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
     } catch (e) { await cl.query('rollback'); throw e; } finally { cl.release(); }
     const mailed = await (app as any).hdMailReply?.(c, t, body);   // HDK-04: e-mail the reply when switched on
     if (mailed) await sysNote(db, t.id, mailed === 'sent' ? `Reply e-mailed to ${t.contact_email}` : `Reply could not be e-mailed to ${t.contact_email} (see Portal and Channels)`);
-    return { ok: true, status, mailed: mailed ?? null }; }));
+    // WA-06: a WhatsApp ticket's reply goes back on WhatsApp when that module is on
+    const waed = t.channel === 'whatsapp' && await moduleOn(db, c, 'whatsapp') ? await (app as any).waTicketReply?.(c, t, body) : null;
+    if (waed) await sysNote(db, t.id, waed === 'sent' ? `Reply sent on WhatsApp to ${t.contact_phone}` : `Reply could not be sent on WhatsApp to ${t.contact_phone} (see WhatsApp Message Log)`);
+    return { ok: true, status, mailed: mailed ?? null, whatsapp: waed ?? null }; }));
 
   app.post('/api/hd/tickets/:id/note', h(async (req) => { await mustAgent(req); const c = companyOf(req); const t = await ticketRow(c, req.params.id);
     const body = str(req.body?.body, 8000); if (!body) throw new Bad('Write the note');
