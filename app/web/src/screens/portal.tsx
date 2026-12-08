@@ -53,7 +53,7 @@ export function CustomerPortal({ token }: { token: string }) {
   </div>;
 }
 
-const TABS: Record<string, string> = { PRT1: 'Customer Portal', PRT2: 'Payments Reported' };
+const TABS: Record<string, string> = { PRT1: 'Customer Links', PRT2: 'Payments Reported' };
 export function PortalAdmin({ tab, go, toast }: Ctx) {
   const t = tab && TABS[tab] ? tab : 'PRT1';
   const { data: led } = useLoad<any[]>('/api/ledgers');

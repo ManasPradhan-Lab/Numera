@@ -124,7 +124,7 @@ async function nextNumber(db: Db, c: string, kind: DocKind, date: string) {
   return pre + String(n + 1).padStart(4, '0');
 }
 
-async function load(db: Db, c: string, id: string) {
+export async function load(db: Db, c: string, id: string) {
   const d = (await db.query(`select d.*, to_char(d.date,'YYYY-MM-DD') date, to_char(d.due_date,'YYYY-MM-DD') due_date, to_char(d.ref_date,'YYYY-MM-DD') ref_date, p.name party,
       u.name approved_by_name from trade_doc d join ledger p on p.id = d.party_ledger_id left join app_user u on u.id = d.approved_by where d.id = $1 and d.company_id = $2`, [id, c])).rows[0];
   if (!d) throw new Bad('No such document', 404);

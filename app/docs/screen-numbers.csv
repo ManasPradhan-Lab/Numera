@@ -389,7 +389,7 @@ PT01-2,Form or pop-up,Sales,Masters,PT01,Show on the Invoice,when opened,printte
 PT01-3,Form or pop-up,Sales,Masters,PT01,Pictures,when opened,printtemplates.tsx:78
 PT01-4,Form or pop-up,Sales,Masters,PT01,Customers Using This Template,when opened,printtemplates.tsx:83
 PT01-5,Form or pop-up,Sales,Masters,PT01,Preview· … /· sample invoice,when opened,printtemplates.tsx:90
-PRT1,Screen,Sales,Masters,PRT1,Customer Portal,menu or Ctrl K,
+PRT1,Screen,Sales,Masters,PRT1,Customer Links,menu or Ctrl K,
 PRT1-1,Form or pop-up,Sales,Masters,PRT1,New Link,when opened,portal.tsx:74
 PRT2,Screen,Sales,Masters,PRT2,Payments Reported,menu or Ctrl K,
 SM01,Screen,Sales,Masters,SM01,Salesmen and Beats,menu or Ctrl K,
@@ -412,6 +412,25 @@ SC01-4,Box,Sales,Masters,SC01,Progress,always,dealers.tsx:175
 SC01-5,Box,Sales,Masters,SC01,Schemes,only sometimes,dealers.tsx:180
 SC01-6,Form or pop-up,Sales,Masters,SC01,‹number›· ‹dealer›,when opened,dealers.tsx:183
 SC01-7,Form or pop-up,Sales,Masters,SC01,New Scheme,when opened,dealers.tsx:193
+CPI1,Screen,Sales,Customer Portal,CPI1,Portal Inbox,menu or Ctrl K,
+CPI1-1,Box,Sales,Customer Portal,CPI1,Waiting for You,always,cportal.tsx:38
+CPU1,Screen,Sales,Customer Portal,CPU1,Portal Sign-ins,menu or Ctrl K,
+CPU1-2,Box,Sales,Customer Portal,CPU1,Invite a Customer,always,cportal.tsx:48
+CPO1,Screen,Sales,Customer Portal,CPO1,Online Payments,menu or Ctrl K,
+CPQ1,Screen,Sales,Customer Portal,CPQ1,Quote Answers and Reorders,menu or Ctrl K,
+CPQ1-3,Box,Sales,Customer Portal,CPQ1,Answers on Quotations,always,cportal.tsx:76
+CPQ1-4,Box,Sales,Customer Portal,CPQ1,Requests to Order Again,always,cportal.tsx:82
+CPD1,Screen,Sales,Customer Portal,CPD1,Disputes,menu or Ctrl K,
+CPD1-5,Form or pop-up,Sales,Customer Portal,CPD1,‹number›· ‹customer›· ‹bill name›,when opened,cportal.tsx:97
+CPF1,Screen,Sales,Customer Portal,CPF1,Form 16A from Customers,menu or Ctrl K,
+CPB1,Screen,Sales,Customer Portal,CPB1,Balance Confirmations,menu or Ctrl K,
+CPB1-6,Box,Sales,Customer Portal,CPB1,Ask Customers to Confirm,always,cportal.tsx:120
+CPW1,Screen,Sales,Customer Portal,CPW1,Shared Documents,menu or Ctrl K,
+CPW1-7,Box,Sales,Customer Portal,CPW1,Share a Document,always,cportal.tsx:132
+CPL1,Screen,Sales,Customer Portal,CPL1,Portal Activity,menu or Ctrl K,
+CPG1,Screen,Sales,Customer Portal,CPG1,Portal Settings,menu or Ctrl K,
+CPG1-8,Box,Sales,Customer Portal,CPG1,What Customers See,always,cportal.tsx:157
+CPG1-9,Box,Sales,Customer Portal,CPG1,Payment Gateway,always,cportal.tsx:159
 POS1,Screen,Sales,POS,POS1,Counter Billing,menu or Ctrl K,
 POS1-1,Box,Sales,POS,POS1,Open a Shift on ‹name›,always,pos.tsx:53
 POS2,Screen,Sales,POS,POS2,Shifts and Day-end,menu or Ctrl K,
@@ -1446,10 +1465,43 @@ CPT1-2,Box,Outside the menus,Portals,CPT1,Payments You Told Us About,only someti
 CPT1-3,Box,Outside the menus,Portals,CPT1,Invoices,always,portal.tsx:43
 CPT1-4,Form or pop-up,Outside the menus,Portals,CPT1,Tax Invoice ‹number›· …,when opened,portal.tsx:45
 CPT1-5,Box,Outside the menus,Portals,CPT1,Statement from …,always,portal.tsx:49
-CPT1-6,Box,Outside the menus,Portals,CPT1,Your Subscriptions,always,subsportal.tsx:26
-CPT1-7,Box,Outside the menus,Portals,CPT1,Your Requests,only sometimes,subsportal.tsx:47
-CPT1-8,Box,Outside the menus,Portals,CPT1,Equipment on Hire,always,rentpublic.tsx:72
-CPT1-9,Box,Outside the menus,Portals,CPT1,Your Hire Requests,only sometimes,rentpublic.tsx:93
+CPT1-6,Box,Outside the menus,Portals,CPT1,Your Subscriptions,always,subsportal.tsx:28
+CPT1-7,Box,Outside the menus,Portals,CPT1,Your Requests,only sometimes,subsportal.tsx:49
+CPT1-8,Box,Outside the menus,Portals,CPT1,Equipment on Hire,always,rentpublic.tsx:74
+CPT1-9,Box,Outside the menus,Portals,CPT1,Your Hire Requests,only sometimes,rentpublic.tsx:95
+CPT2,Screen,Outside the menus,Portals,CPT2,Customer Portal (signed-in customer),Open #/customer and sign in (invite from CPU1),
+CPT2-T1,Tab,Outside the menus,Portals,CPT2,(one tab for each filter(([k]) => show(k))),,customerapp.tsx:57
+CPT2-1,Box,Outside the menus,Portals,CPT2,Sign In,always,customerapp.tsx:69
+CPT2-2,Box,Outside the menus,Portals,CPT2,To Do,always,customerapp.tsx:80
+CPT2-3,Box,Outside the menus,Portals,CPT2,What You Owe by Age,always,customerapp.tsx:82
+CPT2-4,Box,Outside the menus,Portals,CPT2,Recent Entries,always,customerapp.tsx:84
+CPT2-5,Form or pop-up,Outside the menus,Portals,CPT2,Tax Invoice / ‹type› ‹number›· …,when opened,customerapp.tsx:99
+CPT2-6,Box,Outside the menus,Portals,CPT2,Your Subscriptions,always,subsportal.tsx:28
+CPT2-7,Box,Outside the menus,Portals,CPT2,Your Requests,only sometimes,subsportal.tsx:49
+CPT2-8,Box,Outside the menus,Portals,CPT2,Equipment on Hire,always,rentpublic.tsx:74
+CPT2-9,Box,Outside the menus,Portals,CPT2,Your Hire Requests,only sometimes,rentpublic.tsx:95
+CPT2-16,Form or pop-up,Outside the menus,Portals,CPT2,Test Payment ‹number›,when opened,customerapp.tsx:132
+CPT2-17,Form or pop-up,Outside the menus,Portals,CPT2,Choose What to Pay,when opened,customerapp.tsx:135
+CPT2-18,Box,Outside the menus,Portals,CPT2,Payments Made Here,only sometimes,customerapp.tsx:142
+CPT2-19,Box,Outside the menus,Portals,CPT2,Statement of Account,always,customerapp.tsx:148
+CPT2-20,Box,Outside the menus,Portals,CPT2,Payments We Received,only sometimes,customerapp.tsx:153
+CPT2-21,Form or pop-up,Outside the menus,Portals,CPT2,Quotation ‹number›· …,when opened,customerapp.tsx:165
+CPT2-22,Box,Outside the menus,Portals,CPT2,Quotations,only sometimes,customerapp.tsx:173
+CPT2-23,Form or pop-up,Outside the menus,Portals,CPT2,Order Again from ‹number›,when opened,customerapp.tsx:176
+CPT2-24,Box,Outside the menus,Portals,CPT2,Your Orders,only sometimes,customerapp.tsx:180
+CPT2-25,Box,Outside the menus,Portals,CPT2,Reorder Requests,only sometimes,customerapp.tsx:184
+CPT2-26,Box,Outside the menus,Portals,CPT2,"Please Confirm Your Balance (one box for each: .1, .2 ...)",always,customerapp.tsx:198
+CPT2-27,Form or pop-up,Outside the menus,Portals,CPT2,TDS Certificates (Form 16A),when opened,customerapp.tsx:203
+CPT2-28,Box,Outside the menus,Portals,CPT2,Documents,always,customerapp.tsx:216
+CPT2-29,Form or pop-up,Outside the menus,Portals,CPT2,‹number›· ‹bill name›· ‹reason name› …,when opened,customerapp.tsx:229
+CPT2-30,Box,Outside the menus,Portals,CPT2,Disputes,always,customerapp.tsx:234
+CPT2-31,Form or pop-up,Outside the menus,Portals,CPT2,Raise a Ticket,when opened,customerapp.tsx:244
+CPT2-32,Form or pop-up,Outside the menus,Portals,CPT2,‹number›· ‹subject›,when opened,customerapp.tsx:247
+CPT2-33,Box,Outside the menus,Portals,CPT2,Your Tickets,always,customerapp.tsx:251
+CPT2-34,Box,Outside the menus,Portals,CPT2,Change Password,always,customerapp.tsx:261
+CPT2-35,Box,Outside the menus,Portals,CPT2,People of ‹customer›,always,customerapp.tsx:264
+CIV1,Screen,Outside the menus,Portals,CIV1,Customer Portal invite (set password),Open an invite link made in CPU1,
+CIV1-1,Form or pop-up,Outside the menus,Portals,CIV1,Set Your Password,when opened,customerapp.tsx:38
 SPT1,Screen,Outside the menus,Portals,SPT1,Supplier Portal (supplier's page),Open a vendor's own page link from VE01,
 SPT1-1,Form or pop-up,Outside the menus,Portals,SPT1,Send an Invoice,when opened,vendors.tsx:28
 SPT1-2,Box,Outside the menus,Portals,SPT1,Invoices You Sent,only sometimes,vendors.tsx:37
@@ -1527,8 +1579,8 @@ RBP1-1,Form or pop-up,Outside the menus,Portals,RBP1,When,when opened,rentpublic
 RBP1-2,Form or pop-up,Outside the menus,Portals,RBP1,What You Need,when opened,rentpublic.tsx:37
 RBP1-3,Form or pop-up,Outside the menus,Portals,RBP1,Your Details and Site,when opened,rentpublic.tsx:44
 SSP1,Screen,Outside the menus,Portals,SSP1,Subscription Sign-up Page (customer's page),Open a sign-up page link from SSG1,
-SSP1-1,Form or pop-up,Outside the menus,Portals,SSP1,Choose a Plan,when opened,subsportal.tsx:65
-SSP1-2,Form or pop-up,Outside the menus,Portals,SSP1,Your Business,when opened,subsportal.tsx:69
+SSP1-1,Form or pop-up,Outside the menus,Portals,SSP1,Choose a Plan,when opened,subsportal.tsx:67
+SSP1-2,Form or pop-up,Outside the menus,Portals,SSP1,Your Business,when opened,subsportal.tsx:71
 SRS1,Screen,Outside the menus,Portals,SRS1,Supplier Application Status (supplier's page),Open the status link shown after registering,
 SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:661
 SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:665
