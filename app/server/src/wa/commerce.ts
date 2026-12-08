@@ -137,7 +137,7 @@ export function registerWaCommerce(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/wa-pub/pay/:token/paid', h(async (req) => { const p = await byToken(req.params.token); const b: any = req.body || {};
     if (p.status !== 'open') throw new Bad(p.status === 'reported' ? 'We already have your payment details. Thank you.' : `This link is ${p.status}`, 409);
     const utr = str(b.utr, 30).toUpperCase().replace(/\s/g, ''); if (!/^[A-Z0-9]{6,22}$/.test(utr)) throw new Bad('Enter the UPI transaction reference (UTR, 12 digits)');
-    await db.query(`update wa_pay_link set status = 'reported', utr = $2, paid_on = current_date where id = $1`, [p.id, utr]);
+    await db.query(`update wa_pay_link set status = 'reported', utr = $2, paid_on = $3 where id = $1`, [p.id, utr, todayIst()]);
     if (p.conversation_id) await db.query(`insert into wa_message (company_id, conversation_id, dir, kind, body, status, purpose) values ($1,$2,'note','system',$3,'received','payment')`, [p.company_id, p.conversation_id, `Customer reported payment of ₹${inr(Number(p.amount))}, UTR ${utr}`]);
     return { message: 'Thank you. We will check and confirm the payment.' }; }));
 }

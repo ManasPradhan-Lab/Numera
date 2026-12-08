@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-476 screens, 161 tabs, 1300 boxes, forms and pop-ups.
+487 screens, 183 tabs, 1332 boxes, forms and pop-ups.
 
 
 ## Home
@@ -720,6 +720,76 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MG01-T1` | Tab | All |  | marginguard.tsx:26 |
 | `MG01-T2` | Tab | Below Cost |  | marginguard.tsx:26 |
 | `MG01-T3` | Tab | Below Minimum |  | marginguard.tsx:26 |
+
+## Tenders
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `GTD1` | Screen | **Tenders Dashboard** (Overview) | menu or Ctrl K |  |
+| `GTD1-1` | Box | Bids Due This Week | always | tenders.tsx:67 |
+| `GTD1-2` | Box | New Tenders Matching Your Watch-lists | always | tenders.tsx:70 |
+| `GTD1-3` | Box | Government Money Waiting | always | tenders.tsx:72 |
+| `GTD1-4` | Box | Bid Documents to Renew | always | tenders.tsx:75 |
+| `GTR1` | Screen | **Tender Reports** (Overview) | menu or Ctrl K |  |
+| `GTR1-T1` | Tab | (one tab for each entries(NAMES)) |  | tenders.tsx:88 |
+| `GTR1-1` | Box | Win Rate by … | always | tenders.tsx:89 |
+| `GTR1-2` | Box | Why Bids Were Lost | always | tenders.tsx:92 |
+| `GTR1-3` | Box | Month by Month | always | tenders.tsx:93 |
+| `GTF1` | Screen | **Tender Finder** (Bidding) | menu or Ctrl K |  |
+| `GTF1-T1` | Tab | New |  | tenders.tsx:135 |
+| `GTF1-T2` | Tab | Open |  | tenders.tsx:135 |
+| `GTF1-T3` | Tab | Due in 7 Days |  | tenders.tsx:135 |
+| `GTF1-T4` | Tab | All |  | tenders.tsx:135 |
+| `GTF1-1` | Box | Tenders | always | tenders.tsx:137 |
+| `GTF1-2` | Box | Watch-lists | always | tenders.tsx:141 |
+| `GTF1-3` | Form or pop-up | New Tender | when opened | tenders.tsx:144 |
+| `GTF1-4` | Form or pop-up | Paste a List of Tenders | when opened | tenders.tsx:146 |
+| `GTF1-5` | Form or pop-up | ‹name› / New Watch-list | when opened | tenders.tsx:151 |
+| `GTB1` | Screen | **Bids** (Bidding) | menu or Ctrl K |  |
+| `GTB1-T1` | Tab | Open |  | tenders.tsx:175 |
+| `GTB1-T2` | Tab | Due in 7 Days |  | tenders.tsx:175 |
+| `GTB1-T3` | Tab | All |  | tenders.tsx:175 |
+| `GTB1-T4` | Tab | Details and Dates |  | tenders.tsx:184 |
+| `GTB1-T5` | Tab | Go / No-Go |  | tenders.tsx:184 |
+| `GTB1-T6` | Tab | Checklist and Eligibility |  | tenders.tsx:184 |
+| `GTB1-T7` | Tab | Price |  | tenders.tsx:184 |
+| `GTB1-T8` | Tab | Results |  | tenders.tsx:184 |
+| `GTB1-1` | Box | Bids | always | tenders.tsx:177 |
+| `GTB1-2` | Form or pop-up | ‹number›· ‹title› | when opened | tenders.tsx:181 |
+| `GTK1` | Screen | **Results and Competitors** (Bidding) | menu or Ctrl K |  |
+| `GTK1-1` | Box | Competitors | always | tenders.tsx:282 |
+| `GTK1-2` | Form or pop-up | ‹name› / New Competitor | when opened | tenders.tsx:285 |
+| `GTE1` | Screen | **EMD and Bid Security** (Bank Security) | menu or Ctrl K |  |
+| `GTE1-1` | Box | EMD Register / Performance Security Register | always | tenders.tsx:304 |
+| `GTE1-2` | Form or pop-up | Record EMD / Record Performance Security | when opened | tenders.tsx:310 |
+| `GTE1-3` | Form or pop-up | ‹tender number› / ‹order no›· … | when opened | tenders.tsx:325 |
+| `GTP1` | Screen | **Performance Security** (Bank Security) | menu or Ctrl K |  |
+| `GTP1-1` | Box | EMD Register / Performance Security Register | always | tenders.tsx:304 |
+| `GTP1-2` | Form or pop-up | Record EMD / Record Performance Security | when opened | tenders.tsx:310 |
+| `GTP1-3` | Form or pop-up | ‹tender number› / ‹order no›· … | when opened | tenders.tsx:325 |
+| `GTO1` | Screen | **GeM Orders and Contracts** (Orders and Payments) | menu or Ctrl K |  |
+| `GTO1-T1` | Tab | Open |  | tenders.tsx:348 |
+| `GTO1-T2` | Tab | Delivered |  | tenders.tsx:348 |
+| `GTO1-T3` | Tab | Closed |  | tenders.tsx:348 |
+| `GTO1-T4` | Tab | All |  | tenders.tsx:348 |
+| `GTO1-1` | Box | Orders | always | tenders.tsx:349 |
+| `GTO1-2` | Form or pop-up | New Order | when opened | tenders.tsx:353 |
+| `GTO1-3` | Form or pop-up | ‹order no›· ‹buyer org› | when opened | tenders.tsx:375 |
+| `GTC1` | Screen | **CRAC and Payments** (Orders and Payments) | menu or Ctrl K |  |
+| `GTC1-T1` | Tab | Open |  | tenders.tsx:410 |
+| `GTC1-T2` | Tab | CRAC Overdue |  | tenders.tsx:410 |
+| `GTC1-T3` | Tab | Payment Overdue |  | tenders.tsx:410 |
+| `GTC1-T4` | Tab | Paid |  | tenders.tsx:410 |
+| `GTC1-T5` | Tab | All |  | tenders.tsx:410 |
+| `GTC1-1` | Box | Consignee Invoices | always | tenders.tsx:411 |
+| `GTC1-2` | Box | By Buyer (not paid) | always | tenders.tsx:415 |
+| `GTC1-3` | Form or pop-up | ‹invoice no›· ‹buyer org› | when opened | tenders.tsx:417 |
+| `GTL1` | Screen | **Bid Document Library** (Setup) | menu or Ctrl K |  |
+| `GTL1-1` | Box | Documents | always | tenders.tsx:443 |
+| `GTL1-2` | Form or pop-up | ‹title› / Add Document | when opened | tenders.tsx:448 |
+| `GTS1` | Screen | **Tender Profile and Settings** (Setup) | menu or Ctrl K |  |
+| `GTS1-1` | Box | Tender Profile | always | tenders.tsx:467 |
+| `GTS1-2` | Box | Days and Rates | always | tenders.tsx:480 |
 
 ## Purchase
 
