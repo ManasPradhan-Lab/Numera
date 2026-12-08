@@ -52,6 +52,7 @@ export const MODULES: Module[] = [
   { name: 'Helpdesk', groups: [
     { name: 'Tickets', items: [i('HDT1', 'Ticket Inbox', 'helpdesk', 'HDT1'), i('HDP1', 'Portal and Channels', 'helpdesk', 'HDP1')] },
     { name: 'Knowledge Base', items: [i('HKB1', 'Articles', 'helpdesk', 'HKB1')] },
+    { name: 'Reports', items: [i('HDA1', 'Helpdesk Reports', 'helpdesk', 'HDA1')] },
     { name: 'SLA and Automation', items: [i('HDS1', 'SLA Policies', 'helpdesk', 'HDS1'), i('HDR1', 'Rules', 'helpdesk', 'HDR1'), i('HDK1', 'Canned Replies', 'helpdesk', 'HDK1'), i('HDC1', 'Teams and Working Hours', 'helpdesk', 'HDC1')] }] },
   { name: 'Marketing', groups: [
     { name: 'Audience', items: [i('MKA1', 'Contacts', 'marketing', 'MKA1'), i('MKL1', 'Lists and Segments', 'marketing', 'MKL1'), i('MKX1', 'Do-Not-Contact List', 'marketing', 'MKX1')] },
@@ -63,7 +64,7 @@ export const MODULES: Module[] = [
   { name: 'Rental', groups: [
     { name: 'Bookings', items: [i('RBK1', 'Quotes and Bookings', 'rental', 'RBK1'), i('RAV1', 'Availability Calendar', 'rental', 'RAV1')] },
     { name: 'Operations', items: [i('RDL1', 'Deliveries to Site', 'rental', 'RDL1'), i('RRN1', 'Returns and Inspection', 'rental', 'RRN1')] },
-    { name: 'Billing', items: [i('RBL1', 'Rent Bills'), i('RDP1', 'Security Deposits')] },
+    { name: 'Billing', items: [i('RBL1', 'Rent Bills', 'rental', 'RBL1'), i('RDP1', 'Security Deposits', 'rental', 'RDP1')] },
     { name: 'Assets', items: [i('RIT1', 'Rental Items and Rates', 'rental', 'RIT1'), i('RUN1', 'Units Board', 'rental', 'RUN1'), i('RST1', 'Rental Settings', 'rental', 'RST1')] },
     { name: 'Reports', items: [i('RDB1', 'Rental Dashboard'), i('ROR1', 'On-Rent Register'), i('RUT1', 'Utilisation and ROI')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },

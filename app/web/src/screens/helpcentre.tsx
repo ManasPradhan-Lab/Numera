@@ -1,5 +1,6 @@
 // HDK-04/05 public pages: HLP1 Help Centre (#/help/<key>: knowledge base and a form to raise a ticket) and
-// HLM1 My Tickets (#/help-me/<token>: a customer contact's tickets, conversation, reply, mark solved, new ticket).
+// HLM1 My Tickets (#/help-me/<token>: a customer contact's tickets, conversation, reply, mark solved, rate, new ticket).
+// HDK-06: HLR1 Rate Your Ticket (#/rate/<token>: 1-5 stars and a comment for one resolved ticket).
 import { useEffect, useState } from 'react';
 
 const call = async (method: string, url: string, body?: unknown) => {
@@ -7,6 +8,11 @@ const call = async (method: string, url: string, body?: unknown) => {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `Failed (${r.status})`); return j;
 };
 const when = (s?: string | null) => s ? `${s.slice(8, 10)}-${s.slice(5, 7)}-${s.slice(0, 4)}${s.length > 10 ? ' ' + s.slice(11, 16) : ''}` : '';
+function Stars({ value, set }: { value: number; set: (n: number) => void }) {
+  return <div className="hd-stars" role="radiogroup" aria-label="Rating">{[1, 2, 3, 4, 5].map(n => <button key={n} role="radio" aria-checked={value === n} aria-label={`${n} of 5`} className={n <= value ? 'on' : ''} onClick={() => set(n)}
+    onKeyDown={e => { if (e.key === 'ArrowRight' && n < 5) { e.preventDefault(); set(n + 1); (e.currentTarget.nextSibling as HTMLElement)?.focus(); } if (e.key === 'ArrowLeft' && n > 1) { e.preventDefault(); set(n - 1); (e.currentTarget.previousSibling as HTMLElement)?.focus(); } }}>★</button>)}</div>;
+}
+const FEEL = ['', 'Very unhappy', 'Unhappy', 'All right', 'Happy', 'Very happy'];
 const Err = ({ msg }: { msg: string }) => msg ? <ul className="errs"><li>{msg}</li></ul> : null;
 
 export function HelpCentre({ token }: { token: string }) {
@@ -61,10 +67,27 @@ export function HelpMe({ token }: { token: string }) {
     {sel && <div className="cd"><h2 data-sn="2">{sel.number} · {sel.subject}</h2><p className="note">{sel.state}</p>
       <div className="hd-thr">{sel.messages.map((m: any, i: number) => <div key={i} className={'hd-m ' + (m.kind === 'reply' ? 'reply' : 'customer')}><small><b>{m.author}</b> · {when(m.at)}</small><div>{m.body}</div></div>)}</div>
       {sel.status !== 'closed' && <div className="fg"><label className="fld wide"><span>{live ? 'Your reply' : 'Not solved? Write to reopen it'}</span><textarea className="in" rows={3} value={text} onChange={e => setText(e.target.value)} /></label></div>}
+      {!live && <div className="hd-rate"><span className="note">{sel.rating ? 'Your rating' : 'How did we do?'}</span><Stars value={sel.rating || 0} set={n => act(() => call('POST', `/api/hd-portal/me/${token}/tickets/${sel.id}/rate`, { score: n, comment: sel.rating_comment || '' }))} /></div>}
       <Err msg={msg} /><div className="foot">{live && <button className="btn" onClick={() => act(() => call('POST', `/api/hd-portal/me/${token}/tickets/${sel.id}/solved`))}>It Is Solved</button>}<span className="r"></span>
         <button className="btn" onClick={() => setSel(null)}>All Tickets</button>{sel.status !== 'closed' && <button className="btn p" disabled={!text.trim()} onClick={() => act(() => call('POST', `/api/hd-portal/me/${token}/tickets/${sel.id}/reply`, { body: text }))}>Send</button>}</div></div>}
     <div className="cd"><h2 data-sn="1">Tickets</h2><div className="tw"><table className="rp"><thead><tr><th>Ticket</th><th>Subject</th><th>Raised</th><th>Status</th></tr></thead>
       <tbody>{d.tickets.length ? d.tickets.map((t: any) => <tr key={t.id} className="click" onClick={() => open(t.id)}><td className="mono">{t.number}</td><td className="wr">{t.subject}</td><td>{when(t.opened)}</td><td>{t.state}</td></tr>)
         : <tr><td colSpan={4} className="empty">No tickets yet.</td></tr>}</tbody></table></div></div>
+  </div>;
+}
+
+export function RateTicket({ token }: { token: string }) {
+  const [d, setD] = useState<any>(null); const [err, setErr] = useState(''); const [score, setScore] = useState(0); const [comment, setComment] = useState(''); const [msg, setMsg] = useState(''); const [done, setDone] = useState(false);
+  useEffect(() => { call('GET', `/api/hd-portal/rate/${token}`).then(x => { setD(x); setScore(x.score || 0); setComment(x.comment || ''); }, e => setErr(e.message)); }, [token]);
+  const save = async () => { setMsg(''); try { await call('POST', `/api/hd-portal/rate/${token}`, { score, comment }); setDone(true); } catch (e: any) { setMsg(e.message); } };
+  if (err) return <div className="pt-wrap"><div className="cd empty">{err}</div></div>;
+  if (!d) return null;
+  return <div className="pt-wrap" style={{ '--sn': '"HLR1"' } as React.CSSProperties}>
+    <div className="pt-head"><div><span>How did we do?</span><h1>{d.company}</h1><p>Ticket {d.number} · {d.subject}</p></div></div>
+    <div className="cd"><h2 data-sn="1">Your Rating</h2>
+      {done ? <p className="note ok">Thank you. {score <= 2 ? 'We are sorry it was not better: someone will get in touch.' : 'We are glad we could help.'}</p> : <>
+        <Stars value={score} set={setScore} /><p className="note">{FEEL[score] || 'Pick 1 to 5 stars'}</p>
+        <div className="fg"><label className="fld wide"><span>Anything to tell us? (optional)</span><textarea className="in" rows={3} value={comment} onChange={e => setComment(e.target.value)} /></label></div>
+        <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn p" disabled={!score} onClick={save}>{d.score ? 'Change Rating' : 'Send Rating'}</button></div></>}</div>
   </div>;
 }

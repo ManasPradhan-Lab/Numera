@@ -1,12 +1,12 @@
-// Rental menu (equipment rental, RNT-xx). RBK1 Quotes and Bookings, RAV1 Availability Calendar (RNT-02); RDL1 Deliveries to Site (RNT-03); RRN1 Returns and Inspection (RNT-04); RIT1 Rental Items
+// Rental menu (equipment rental, RNT-xx). RBK1 Quotes and Bookings, RAV1 Availability Calendar (RNT-02); RDL1 Deliveries to Site (RNT-03); RRN1 Returns and Inspection (RNT-04); RDP1 Security Deposits (RNT-05); RBL1 Rent Bills (RNT-06); RIT1 Rental Items
 // and Rates, RUN1 Units Board, RST1 Rental Settings (RNT-01). Server: server/src/rent/ (API /api/rent/*).
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, [string, string]> = { RBK1: ['Quotes and Bookings', 'Bookings'], RAV1: ['Availability Calendar', 'Bookings'], RDL1: ['Deliveries to Site', 'Operations'], RRN1: ['Returns and Inspection', 'Operations'], RIT1: ['Rental Items and Rates', 'Assets'], RUN1: ['Units Board', 'Assets'], RST1: ['Rental Settings', 'Assets'] };
-const GROUP_TABS: Record<string, string[]> = { Bookings: ['RBK1', 'RAV1'], Operations: ['RDL1', 'RRN1'], Assets: ['RIT1', 'RUN1', 'RST1'] };
+const TABS: Record<string, [string, string]> = { RBK1: ['Quotes and Bookings', 'Bookings'], RAV1: ['Availability Calendar', 'Bookings'], RDL1: ['Deliveries to Site', 'Operations'], RRN1: ['Returns and Inspection', 'Operations'], RBL1: ['Rent Bills', 'Billing'], RDP1: ['Security Deposits', 'Billing'], RIT1: ['Rental Items and Rates', 'Assets'], RUN1: ['Units Board', 'Assets'], RST1: ['Rental Settings', 'Assets'] };
+const GROUP_TABS: Record<string, string[]> = { Bookings: ['RBK1', 'RAV1'], Operations: ['RDL1', 'RRN1'], Billing: ['RBL1', 'RDP1'], Assets: ['RIT1', 'RUN1', 'RST1'] };
 const STATE: Record<string, [string, string]> = { quote: ['Quote', 'mute'], hold: ['On Hold', 'warn'], confirmed: ['Confirmed', 'ok'], active: ['On Hire', 'ok'], returned: ['Returned', 'mute'], closed: ['Closed', 'mute'], cancelled: ['Cancelled', 'bad'] };
 const USTATE: Record<string, [string, string]> = { available: ['Available', 'ok'], on_rent: ['On Hire', 'warn'], repair: ['In Repair', 'bad'], retired: ['Retired', 'mute'] };
 const PER: Record<string, string> = { hour: 'Hour', day: 'Day', week: 'Week', month: 'Month' };
@@ -21,7 +21,7 @@ export function RentalScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'RBK1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Rental › {grp} › <b>{name}</b></div>
-    {t === 'RBK1' && <RentBookings {...c} />}{t === 'RAV1' && <RentAvailability {...c} />}{t === 'RDL1' && <RentDeliveries {...c} />}{t === 'RRN1' && <RentReturns {...c} />}{t === 'RIT1' && <RentItems {...c} />}{t === 'RUN1' && <RentUnits {...c} />}{t === 'RST1' && <RentSettings {...c} />}
+    {t === 'RBK1' && <RentBookings {...c} />}{t === 'RAV1' && <RentAvailability {...c} />}{t === 'RDL1' && <RentDeliveries {...c} />}{t === 'RRN1' && <RentReturns {...c} />}{t === 'RBL1' && <RentBills {...c} />}{t === 'RDP1' && <RentDeposits {...c} />}{t === 'RIT1' && <RentItems {...c} />}{t === 'RUN1' && <RentUnits {...c} />}{t === 'RST1' && <RentSettings {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -352,6 +352,68 @@ function RentReturns({ go, toast }: Ctx) {
         <Err msg={msg} />
         <div className="foot">{sw ? <button className="btn" onClick={swap}>Swap Now</button> : sel.lines.some((l: any) => l.units.length) && <button className="btn" onClick={() => setSw({ date: today(), out_unit_id: '', in_unit_id: '', meter: '', condition: 'damaged', reason: '' })}>Swap a Unit</button>}
           <span className="r"></span><button className="btn" onClick={() => { setSel(null); setF(null); }}>Close</button><button className="btn p" onClick={save}>Take Back</button></div></div></div>}
+    </div>
+  </>;
+}
+
+// ---------- RBL1 ----------
+const KIND: Record<string, string> = { rent: 'Rent', hours: 'Extra hours', late: 'Late fee', minimum: 'Minimum hire', damage: 'Damage / shortage' };
+function RentBills({ go, toast }: Ctx) {
+  const [upto, setUpto] = useState(today()); const [date, setDate] = useState(today()); const [msg, setMsg] = useState(''); const [pv, setPv] = useState<any>(null); const [busy, setBusy] = useState(false);
+  const { data, reload } = useLoad<any>(`/api/rent/to-bill?upto=${upto}`); const { data: bills, reload: rb } = useLoad<any[]>('/api/rent/bills');
+  const preview = async (id: string) => { setMsg(''); try { setPv({ id, ...(await send('GET', `/api/rent/bookings/${id}/bill-preview?upto=${upto}`)) }); } catch (e: any) { setMsg(e.message); } };
+  const bill = async (id?: string) => { setMsg(''); setBusy(true); try { const r = id ? await send('POST', `/api/rent/bookings/${id}/bill`, { upto, date }) : await send('POST', '/api/rent/bill-run', { upto, date });
+    toast(`${r.bills.length} rent invoice${r.bills.length === 1 ? '' : 's'} made${r.failed?.length ? `, ${r.failed.length} could not be made` : ''}`); if (r.failed?.length) setMsg(r.failed.map((f: any) => `${f.booking}: ${f.error}`).join('; ')); setPv(null); reload(); rb(); } catch (e: any) { setMsg(e.message); } finally { setBusy(false); } };
+  const exp = () => bills && csv('Rent Bills', [['Invoice', 'Date', 'Booking', 'Customer', 'Site', 'From', 'To', 'Rent and Charges', 'Invoice Total', 'Final'], ...bills.map(b => [b.invoice ?? '', b.date ?? '', b.booking, b.customer, b.site ?? '', b.from_on, b.to_on, b.amount, b.total, b.is_final ? 'Yes' : ''])]);
+  return <>
+    <Head title="Rent Bills" text="Rent runs day by day from the challans and return notes: each delivery and return changes the quantity on hire from that day. Monthly hires are billed by calendar month, weekly ones by week, and others once when everything is back. A running hire is billed only for whole periods. Each bill is a GST invoice for the hire service (SAC 9973) at the rate of the goods, with extra hours, late fee, damage and transport."
+      tools={<><label className="fld"><span>Bill Up To</span><DateInput className="in" aria-label="bill up to" value={upto} onChange={e => setUpto(e.target.value || today())} /></label><label className="fld"><span>Invoice Date</span><DateInput className="in" aria-label="invoice date" value={date} onChange={e => setDate(e.target.value || today())} /></label>
+        <button className="btn" onClick={exp} disabled={!bills}>Export</button><button className="btn p" disabled={busy || !data?.bookings.length} onClick={() => bill()}>Make All Bills</button></>} />
+    <Tabs t="RBL1" go={go} /><Err msg={msg} />
+    {data && <section className="kp">{[['Bookings to Bill', data.bookings.length], ['Rent and Charges Due', rs(data.total)], ['Bills Made', (bills ?? []).length]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">Due to Bill up to {ddmmyyyy(upto)}</h2><div className="tw"><table className="rp"><thead><tr><th>Booking</th><th>Customer and Site</th><th>Period</th><th className="num">Before GST</th><th></th></tr></thead>
+      <tbody>{(data?.bookings ?? []).length ? data.bookings.map((b: any) => <tr key={b.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && preview(b.id)} onClick={() => preview(b.id)}><td className="mono">{b.number}<small>{b.billing === 'end' ? 'at end' : b.billing}{b.final ? ' · last bill' : ''}</small></td><td>{b.customer}<small>{b.site ?? ''}</small></td>
+        <td>{ddmmyyyy(b.from)} to {ddmmyyyy(b.to)}<small>{b.bills} bill{b.bills > 1 ? 's' : ''}</small></td><td className="num">{amt(b.amount)}</td><td><button className="btn" disabled={busy} onClick={e => { e.stopPropagation(); bill(b.id); }}>Bill</button></td></tr>)
+        : <tr><td colSpan={5} className="empty">{data ? 'Nothing due to bill up to this date.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+      <div className="cd"><h2 data-sn="2">Bills Made</h2><div className="tw"><table className="rp"><thead><tr><th>Invoice</th><th>Booking</th><th>Period</th><th className="num">Before GST</th><th className="num">Invoice Total</th></tr></thead>
+        <tbody>{(bills ?? []).length ? bills!.map(b => <tr key={b.id}><td className="mono">{b.invoice ?? ''}<small>{ddmmyyyy(b.date)}</small></td><td>{b.customer}<small>{b.booking} · {b.site ?? ''}</small></td><td>{ddmmyyyy(b.from_on)} to {ddmmyyyy(b.to_on)}{b.is_final ? <small>last bill</small> : null}</td><td className="num">{amt(b.amount)}</td><td className="num">{amt(b.total)}</td></tr>)
+          : <tr><td colSpan={5} className="empty">{bills ? 'No rent bills yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {pv && <div className="col view"><div className="cd"><h2 data-sn="3">{pv.number}: What Will Be Billed</h2>
+        {pv.windows.map((w: any, i: number) => <div key={i} className="tw"><table className="rp"><thead><tr><th colSpan={2}>{ddmmyyyy(w.from)} to {ddmmyyyy(w.to)}{w.final ? ' (last bill)' : ''}</th><th className="num">{amt(w.amount)}</th></tr></thead><tbody>
+          {w.lines.map((l: any, j: number) => <tr key={j}><td>{KIND[l.kind]}</td><td className="wr">{l.text}</td><td className="num">{amt(l.amount)}</td></tr>)}{w.transport ? <tr><td>Transport</td><td></td><td className="num">{amt(w.transport)}</td></tr> : null}</tbody></table></div>)}
+        <p className="note">GST is added on the invoice at the rate of each item.</p>
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setPv(null)}>Close</button><button className="btn p" disabled={busy} onClick={() => bill(pv.id)}>Make Bill</button></div></div></div>}
+    </div>
+  </>;
+}
+
+// ---------- RDP1 ----------
+function RentDeposits({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any>('/api/rent/deposits'); const [sel, setSel] = useState<any>(null); const [f, setF] = useState<any>(null); const [msg, setMsg] = useState(''); const [show, setShow] = useState('open');
+  const open = async (b: any) => { setMsg(''); try { const d = await send('GET', `/api/rent/bookings/${b.id}/deposit`); setSel({ ...b, ...d });
+    setF({ kind: d.received < b.due ? 'received' : d.open_bills.length ? 'adjusted' : 'refunded', date: today(), amount: String(d.received < b.due ? b.due - d.received : d.held || ''), bank_ledger_id: d.banks[0]?.id ?? '', mode: 'neft', note: '' }); } catch (e: any) { toast(e.message); } };
+  const save = async () => { setMsg(''); try { const r = await send('POST', `/api/rent/bookings/${sel.id}/deposit`, f); toast(`${r.voucher} saved. Held now ₹${amt(r.held) || 0}`); setSel(null); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const rows = (data?.bookings ?? []).filter((b: any) => show === 'all' || (show === 'open' ? b.held > 0 || b.short > 0 : show === 'refund' ? ['returned', 'closed'].includes(b.status) && b.held > 0 : b.short > 0));
+  const exp = () => data && csv('Rental Deposits', [['Booking', 'Customer', 'Status', 'Due', 'Received', 'Set Off', 'Refunded', 'Held'], ...data.bookings.map((b: any) => [b.number, b.customer, STATE[b.status][0], b.due, b.received, b.adjusted, b.refunded, b.held])]);
+  const s = data?.summary;
+  return <>
+    <Head title="Security Deposits" text="A deposit is owed back to the hirer, so it is kept in Rental Security Deposits under Current Liabilities, not income. Receive it into the bank, set it off against the hirer's unpaid rent invoices of that booking, and refund the rest. A booking closes when it is all back, billed to the end and no deposit is held."
+      tools={<><select className="in" aria-label="show" value={show} onChange={e => setShow(e.target.value)}><option value="open">Held or short</option><option value="short">Not fully received</option><option value="refund">To refund (goods back)</option><option value="all">All</option></select><button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="RDP1" go={go} />
+    {s && <section className="kp">{[['Deposits Held', rs(s.held)], ['Still to Receive', rs(s.short)], ['To Refund or Set Off', rs(s.to_refund)]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Booking</th><th>Customer</th><th className="num">Due</th><th className="num">Received</th><th className="num">Set Off</th><th className="num">Refunded</th><th className="num">Held</th></tr></thead>
+      <tbody>{rows.length ? rows.map((b: any) => <tr key={b.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(b)} onClick={() => open(b)}><td className="mono">{b.number}<small><Pill s={b.status} /></small></td><td>{b.customer}<small>{b.site ?? ''}</small></td>
+        <td className="num">{amt(b.due)}</td><td className="num">{amt(b.received)}{b.short ? <small className="bad">{amt(b.short)} short</small> : null}</td><td className="num">{amt(b.adjusted)}</td><td className="num">{amt(b.refunded)}</td><td className="num">{amt(b.held)}</td></tr>)
+        : <tr><td colSpan={7} className="empty">{data ? 'Nothing here. Change the filter.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {sel && f && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.number} · {sel.customer}</h2>
+        <p className="note">Due {rs(sel.due)} · received {rs(sel.received)} · set off {rs(sel.adjusted)} · refunded {rs(sel.refunded)} · <b>held {rs(sel.held)}</b>{sel.open_bills.length ? ` · unpaid rent invoices: ${sel.open_bills.map((b: any) => `${b.bill_name} ₹${amt(b.pending)}`).join(', ')}` : ''}</p>
+        <div className="fg"><label className="fld"><span>What</span><select className="in" value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="received">Deposit received</option><option value="adjusted">Set off against rent</option><option value="refunded">Deposit refunded</option></select></label>
+          <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
+          <label className="fld"><span>Amount ₹</span><input className="in num" value={f.amount} onChange={e => setF({ ...f, amount: e.target.value })} /></label>
+          {f.kind !== 'adjusted' && <><label className="fld"><span>Bank or Cash</span><select className="in" value={f.bank_ledger_id} onChange={e => setF({ ...f, bank_ledger_id: e.target.value })}><option value="">Choose…</option>{sel.banks.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+            <label className="fld"><span>Mode</span><select className="in" value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option value="neft">NEFT</option><option value="rtgs">RTGS</option><option value="imps">IMPS</option><option value="upi">UPI</option><option value="cheque">Cheque</option><option value="cash">Cash</option></select></label></>}
+          <label className="fld wide"><span>Note</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div>
+        <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => { setSel(null); setF(null); }}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
     </div>
   </>;
 }
