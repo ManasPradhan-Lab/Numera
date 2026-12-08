@@ -7657,6 +7657,38 @@
      "fleet10"
     ]
    }
+  },
+  {
+   "id": "HDK-07",
+   "module": "Helpdesk",
+   "name": "Support plans and billing of ticket time",
+   "desc": "Time logged on tickets into the shared timesheet; support plans with an allowance of hours or tickets per month, quarter, year or term, their own SLA and a rate above the allowance; new tickets join the plan; use per period; invoices for overage and for time-and-material customers at the hourly rate, marking time billed",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_plan",
+     "hd_plan_bill",
+     "timesheet"
+    ],
+    "api": [
+     "GET /api/hd/plans",
+     "POST /api/hd/plans",
+     "PUT /api/hd/plans/:id",
+     "GET /api/hd/plans/:id",
+     "GET /api/hd/tickets/:id/time",
+     "POST /api/hd/tickets/:id/time",
+     "DELETE /api/hd/time/:id",
+     "GET /api/hd/billing",
+     "PUT /api/hd/billing/settings",
+     "POST /api/hd/billing/invoice"
+    ],
+    "screen": [
+     "helpdesk"
+    ],
+    "tests": [
+     "hdk07"
+    ]
+   }
   }
  ]
 }

@@ -38,8 +38,8 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
   { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
 
-  { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, help centre and customer ticket links, e-mail and WhatsApp intake, knowledge base, satisfaction ratings and reports, SLA policies on working hours, rules, canned replies, teams',
-    groups: ['Helpdesk/Tickets', 'Helpdesk/Knowledge Base', 'Helpdesk/Reports', 'Helpdesk/SLA and Automation'], api: ['/api/hd', '/api/hd-portal'] },
+  { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, help centre and customer ticket links, e-mail and WhatsApp intake, knowledge base, satisfaction ratings and reports, support plans and billing of ticket time, SLA policies on working hours, rules, canned replies, teams',
+    groups: ['Helpdesk/Tickets', 'Helpdesk/Knowledge Base', 'Helpdesk/Billing', 'Helpdesk/Reports', 'Helpdesk/SLA and Automation'], api: ['/api/hd', '/api/hd-portal'] },
 
   { key: 'rental', name: 'Equipment Rental', area: 'Rental', about: 'Rental items and units, rates, quotes and bookings with availability, deliveries and returns, deposits, rent billing with GST, utilisation',
     groups: ['Rental/Bookings', 'Rental/Operations', 'Rental/Billing', 'Rental/Assets', 'Rental/Reports'], api: ['/api/rent'] },

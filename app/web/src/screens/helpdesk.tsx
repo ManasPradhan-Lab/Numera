@@ -1,12 +1,12 @@
-// HDK-01..03 Helpdesk: HDT1 Ticket Inbox (views, new ticket, conversation with replies and internal notes, canned replies, merge,
+// HDK-01..07 Helpdesk (HDK-06 HDA1 Helpdesk Reports; HDK-07 HPL1 Support Plans, HTB1 Time Billing, time on tickets): HDT1 Ticket Inbox (views, new ticket, conversation with replies and internal notes, canned replies, merge,
 // engineer visit, customer 360), HDS1 SLA Policies, HDR1 Rules, HDK1 Canned Replies, HDC1 Teams and Working Hours.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, string> = { HDT1: 'Ticket Inbox', HDP1: 'Portal and Channels', HKB1: 'Knowledge Base', HDA1: 'Helpdesk Reports', HDS1: 'SLA Policies', HDR1: 'Rules', HDK1: 'Canned Replies', HDC1: 'Teams and Working Hours' };
-const GROUP: Record<string, string> = { HDT1: 'Tickets', HDP1: 'Tickets', HKB1: 'Knowledge Base', HDA1: 'Reports' };
+const TABS: Record<string, string> = { HDT1: 'Ticket Inbox', HDP1: 'Portal and Channels', HKB1: 'Knowledge Base', HDA1: 'Helpdesk Reports', HPL1: 'Support Plans', HTB1: 'Time Billing', HDS1: 'SLA Policies', HDR1: 'Rules', HDK1: 'Canned Replies', HDC1: 'Teams and Working Hours' };
+const GROUP: Record<string, string> = { HDT1: 'Tickets', HDP1: 'Tickets', HKB1: 'Knowledge Base', HDA1: 'Reports', HPL1: 'Billing', HTB1: 'Billing' };
 const STATUS: Record<string, [string, string]> = { new: ['New', 'warn'], open: ['Open', 'warn'], pending: ['Waiting on customer', 'mute'], on_hold: ['On hold', 'mute'], resolved: ['Resolved', 'ok'], closed: ['Closed', 'mute'], merged: ['Merged', 'mute'] };
 const PRI: Record<string, [string, string]> = { urgent: ['Urgent', 'bad'], high: ['High', 'warn'], medium: ['Medium', 'info'], low: ['Low', 'mute'] };
 const CH: Record<string, string> = { phone: 'Phone', email: 'E-mail', portal: 'Portal', whatsapp: 'WhatsApp', web: 'Web form', walk_in: 'Walk-in', manual: 'Other' };
@@ -26,7 +26,7 @@ export function HelpdeskScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'HDT1';
   return <div>
     <div className="path">Helpdesk › {GROUP[t] || 'SLA and Automation'} › <b>{TABS[t]}</b></div>
-    {t === 'HDT1' && <Inbox {...c} />}{t === 'HDP1' && <Channels {...c} />}{t === 'HKB1' && <Kb {...c} />}{t === 'HDA1' && <Reports {...c} />}{t === 'HDS1' && <Slas {...c} />}{t === 'HDR1' && <Rules {...c} />}{t === 'HDK1' && <Canned {...c} />}{t === 'HDC1' && <Teams {...c} />}
+    {t === 'HDT1' && <Inbox {...c} />}{t === 'HDP1' && <Channels {...c} />}{t === 'HKB1' && <Kb {...c} />}{t === 'HDA1' && <Reports {...c} />}{t === 'HPL1' && <Plans {...c} />}{t === 'HTB1' && <Billing {...c} />}{t === 'HDS1' && <Slas {...c} />}{t === 'HDR1' && <Rules {...c} />}{t === 'HDK1' && <Canned {...c} />}{t === 'HDC1' && <Teams {...c} />}
   </div>;
 }
 
@@ -122,6 +122,7 @@ function Ticket({ id, close, changed, toast, go, teams, agents, customers }: { i
         {['resolved', 'closed'].includes(t.status) && <button className="btn" onClick={() => run(async () => { const r = await send('POST', `/api/hd/tickets/${t.id}/rating-link`); setLink(location.origin + location.pathname + r.url); }, 'Rating link made')}>Rating Link</button>}
         <span className="r"></span><button className="btn" onClick={close}>Close</button>{live && <button className="btn p" disabled={!text.trim()} onClick={post}>{mode === 'reply' ? 'Send Reply' : mode === 'note' ? 'Add Note' : 'Log Message'}</button>}</div>
     </div>
+    <TicketTime id={t.id} live={t.status !== 'merged'} toast={toast} />
     {link && <div className="cd"><p className="note">{link.includes('#/rate/') ? 'Send this link to the customer to rate the help they got (the previous rating link stops working):' : 'Send this private link to the customer: they can follow and answer their tickets there.'} <span className="mono">{link}</span></p></div>}
     {!!sug?.length && <div className="cd"><h2 data-sn="5">Suggested Answers</h2><div className="tw"><table className="rp"><tbody>{sug.map(a => <tr key={a.id}><td><b>{a.title}</b>{a.visibility === 'internal' && <small>internal only</small>}<small>{a.body.slice(0, 140)}…</small></td>
       <td><button className="btn" onClick={() => { setMode(a.visibility === 'internal' ? 'note' : 'reply'); setText(x => (x ? x + '\n\n' : '') + a.body); }}>Use</button></td></tr>)}</tbody></table></div></div>}
@@ -349,6 +350,98 @@ function Reports({ go }: Ctx) {
           <p className="note">{r.csat.dist.slice().reverse().map((x: any) => `${x.score}★ ${x.n}`).join(' · ')}</p>
           <div className="tw"><table className="rp"><tbody>{r.csat.comments.length ? r.csat.comments.map((x: any) => <tr key={x.id}><td className="mono">{x.number}<small>{ddmmyyyy(x.at)}</small></td><td><span className={'pill ' + (x.csat <= 2 ? 'bad' : x.csat === 3 ? 'warn' : 'ok')}>{x.csat}★</span></td><td className="wr">{x.csat_comment || 'No comment'}<small>{x.subject}{x.agent ? ` · ${x.agent}` : ''}</small></td></tr>)
             : <tr><td className="empty">No ratings in these dates. Customers get a rating link when a ticket is resolved.</td></tr>}</tbody></table></div></div></div>
+  </>;
+}
+
+// ---------- HDK-07: time on a ticket ----------
+function TicketTime({ id, live, toast }: { id: string; live: boolean; toast: (m: string) => void }) {
+  const { data: d, reload } = useLoad<any>(`/api/hd/tickets/${id}/time`);
+  const [f, setF] = useState({ hours: '', note: '', billable: true, date: '' }); const [msg, setMsg] = useState('');
+  const add = async () => { setMsg(''); try { await send('POST', `/api/hd/tickets/${id}/time`, { ...f, hours: Number(f.hours), date: f.date || undefined }); toast('Time logged'); setF({ hours: '', note: '', billable: true, date: '' }); reload(); } catch (e: any) { setMsg(e.message); } };
+  const del = async (x: string) => { setMsg(''); try { await send('DELETE', `/api/hd/time/${x}`); reload(); } catch (e: any) { setMsg(e.message); } };
+  if (!d) return null;
+  const p = d.plan;
+  return <div className="cd"><h2 data-sn="6">Time · {d.total} h{d.billable !== d.total ? ` (${d.billable} h billable)` : ''}</h2>
+    {p && p.now && <p className="note">Support plan {p.name}: {p.now.used} of {p.now.allowance} {p.kind === 'hours' ? 'hours' : 'tickets'} used {PER[p.period]}{p.now.over > 0 ? `, ${p.now.over} above the allowance` : ''}.</p>}
+    {!!d.entries.length && <div className="tw"><table className="rp"><tbody>{d.entries.map((e: any) => <tr key={e.id}><td>{ddmmyyyy(e.date)}<small>{e.person}</small></td><td className="num">{e.hours} h</td>
+      <td className="wr">{e.note || ''}{!e.billable && <small>not billable</small>}</td><td>{e.invoice && !e.open ? <small>billed {e.invoice}</small> : <button className="btn" onClick={() => del(e.id)}>Remove</button>}</td></tr>)}</tbody></table></div>}
+    {live && <div className="fg">
+      <label className="fld"><span>Hours</span><input className="in num" inputMode="decimal" placeholder="0.5" value={f.hours} onChange={e => setF({ ...f, hours: e.target.value })} onKeyDown={e => e.key === 'Enter' && f.hours && add()} /></label>
+      <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
+      <label className="fld wide"><span>What was done</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} onKeyDown={e => e.key === 'Enter' && f.hours && add()} /></label>
+      <label className="chkl"><input type="checkbox" checked={f.billable} onChange={e => setF({ ...f, billable: e.target.checked })} />Billable</label></div>}
+    <Err msg={msg} />{live && <div className="foot"><span className="r"></span><button className="btn" disabled={!f.hours} onClick={add}>Log Time</button></div>}</div>;
+}
+
+// ---------- HPL1 (HDK-07) ----------
+const PER: Record<string, string> = { month: 'this month', quarter: 'this quarter', year: 'this year', term: 'in the term' };
+const PERIOD: Record<string, string> = { month: 'Each month', quarter: 'Each quarter', year: 'Each year', term: 'Whole term' };
+function Plans({ go, toast }: Ctx) {
+  const { data: list, reload } = useLoad<any[]>('/api/hd/plans'); const { data: slas } = useLoad<any[]>('/api/hd/slas'); const cus = useCustomers();
+  const [f, setF] = useState<any>(null); const [sel, setSel] = useState<string | null>(null); const [msg, setMsg] = useState('');
+  const { data: det } = useLoad<any>(sel ? `/api/hd/plans/${sel}` : null);
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  const save = async () => { setMsg(''); try { const r = await send(f.id ? 'PUT' : 'POST', '/api/hd/plans' + (f.id ? '/' + f.id : ''), { ...f, quantity: Number(f.quantity), overage_rate: Number(f.overage_rate || 0) }); toast('Plan saved'); setF(null); setSel(r.id); reload(); } catch (e: any) { setMsg(e.message); } };
+  const edit = (p: any) => { setMsg(''); setF({ id: p.id, name: p.name, customer_id: p.customer_id, kind: p.kind, quantity: String(p.quantity), period: p.period, from_date: p.from_date, to_date: p.to_date, sla_id: p.sla_id || '', overage_rate: String(p.overage_rate), status: p.status, note: p.note || '' }); };
+  return <>
+    <div className="ph"><div><h1>Support Plans</h1><p>What each customer is entitled to: hours of support or a number of tickets each month, quarter, year or for the whole term, an SLA of their own, and the rate for use above the allowance. New tickets from the customer join their plan.</p></div>
+      <div className="tools rp-bar"><button className="btn p" onClick={() => { setMsg(''); setSel(null); setF({ name: '', customer_id: '', kind: 'hours', quantity: '', period: 'month', from_date: today, to_date: '', sla_id: '', overage_rate: '', status: 'active', note: '' }); }}>New Plan</button></div></div>
+    <Tabs t="HPL1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Plan</th><th>Customer</th><th>Allowance</th><th>Dates</th><th className="num">Used Now</th><th></th></tr></thead>
+      <tbody>{list?.length ? list.map(p => <tr key={p.id} className="click" tabIndex={0} onClick={() => { setF(null); setSel(p.id); }} onKeyDown={e => e.key === 'Enter' && (setF(null), setSel(p.id))}><td>{p.name}{p.sla && <small>SLA {p.sla}</small>}</td><td>{p.customer}</td>
+        <td>{p.quantity} {p.kind === 'hours' ? 'h' : 'tickets'}<small>{PERIOD[p.period]}</small></td><td>{ddmmyyyy(p.from_date)} to {ddmmyyyy(p.to_date)}</td>
+        <td className="num">{p.now ? <>{p.now.used} / {p.now.allowance}{p.now.over > 0 && <small>{p.now.over} over</small>}</> : '–'}</td><td>{p.status === 'ended' ? <span className="pill mute">Ended</span> : <span className="pill ok">Active</span>}</td></tr>)
+        : <tr><td colSpan={6} className="empty">{list ? 'No support plans yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.name : 'New Support Plan'}</h2><div className="fg">
+        <label className="fld"><span>Plan Name</span><input className="in" autoFocus value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
+        <label className="fld"><span>Customer</span><select className="in" value={f.customer_id} onChange={e => setF({ ...f, customer_id: e.target.value })}><option value="">Choose…</option>{cus.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+        <label className="fld"><span>Allowance Of</span><select className="in" value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="hours">Hours of support</option><option value="tickets">Tickets</option></select></label>
+        <label className="fld"><span>{f.kind === 'hours' ? 'Hours' : 'Tickets'} Allowed</span><input className="in num" inputMode="decimal" value={f.quantity} onChange={e => setF({ ...f, quantity: e.target.value })} /></label>
+        <label className="fld"><span>Period</span><select className="in" value={f.period} onChange={e => setF({ ...f, period: e.target.value })}>{Object.entries(PERIOD).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+        <label className="fld"><span>From</span><DateInput className="in" value={f.from_date} onChange={e => setF({ ...f, from_date: e.target.value })} /></label>
+        <label className="fld"><span>To</span><DateInput className="in" value={f.to_date} onChange={e => setF({ ...f, to_date: e.target.value })} /></label>
+        <label className="fld"><span>SLA</span><select className="in" value={f.sla_id} onChange={e => setF({ ...f, sla_id: e.target.value })}><option value="">The usual SLA</option>{(slas ?? []).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+        <label className="fld"><span>Rate Above Allowance (₹ per {f.kind === 'hours' ? 'hour' : 'ticket'})</span><input className="in num" inputMode="decimal" value={f.overage_rate} onChange={e => setF({ ...f, overage_rate: e.target.value })} /></label>
+        {f.id && <label className="fld"><span>Status</span><select className="in" value={f.status} onChange={e => setF({ ...f, status: e.target.value })}><option value="active">Active</option><option value="ended">Ended</option></select></label>}
+        <label className="fld wide"><span>Note</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div>
+        <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save Plan</button></div></div></div>}
+      {!f && det && <div className="col view"><div className="cd"><h2 data-sn="2">{det.name} · {det.customer}</h2>
+        <p className="note">{det.quantity} {det.kind === 'hours' ? 'hours' : 'tickets'} {PERIOD[det.period].toLowerCase()}, {ddmmyyyy(det.from_date)} to {ddmmyyyy(det.to_date)}{det.sla ? `, SLA ${det.sla}` : ''}{det.overage_rate ? `, ${amt(det.overage_rate)} per ${det.kind === 'hours' ? 'hour' : 'ticket'} above` : ''}.{det.note ? ' ' + det.note : ''}</p>
+        <div className="tw"><table className="rp"><thead><tr><th>Period</th><th className="num">Used</th><th className="num">Over</th><th className="num">Billed</th><th className="num">To Bill</th></tr></thead>
+          <tbody>{det.periods.length ? det.periods.slice().reverse().map((u: any) => <tr key={u.from}><td>{ddmmyyyy(u.from)} to {ddmmyyyy(u.to)}</td><td className="num">{u.used} / {u.allowance}</td><td className="num">{u.over || ''}</td><td className="num">{u.billed || ''}</td><td className="num">{u.due ? <b>{u.due}</b> : ''}</td></tr>)
+            : <tr><td colSpan={5} className="empty">Not started yet.</td></tr>}</tbody></table></div>
+        {!!det.tickets.length && <div className="tw"><table className="rp"><thead><tr><th>Ticket</th><th>Subject</th><th className="num">Hours</th></tr></thead><tbody>{det.tickets.slice(0, 20).map((t: any) => <tr key={t.id}><td className="mono">{t.number}<small>{ddmmyyyy(t.opened)}</small></td><td className="wr">{t.subject}</td><td className="num">{t.hours || ''}</td></tr>)}</tbody></table></div>}
+        {!!det.bills.length && <p className="note">Bills: {det.bills.map((b: any) => `${b.invoice || '?'}${b.status === 'cancelled' ? ' (cancelled)' : ''} ${amt(b.amount)}`).join(' · ')}</p>}
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button><button className="btn p" onClick={() => edit(det)}>Change</button></div></div></div>}
+    </div></>;
+}
+
+// ---------- HTB1 (HDK-07) ----------
+function Billing({ go, toast }: Ctx) {
+  const [upto, setUpto] = useState(''); const { data: d, reload } = useLoad<any>(`/api/hd/billing?upto=${upto}`); const { data: items } = useLoad<any[]>('/api/items');
+  const [s, setS] = useState<any>(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState('');
+  useEffect(() => { if (d && !s) setS({ hour_rate: String(d.setting.hour_rate || ''), bill_item_id: d.setting.bill_item_id || '' }); }, [d]);
+  const saveS = async () => { setMsg(''); try { await send('PUT', '/api/hd/billing/settings', { hour_rate: Number(s.hour_rate || 0), bill_item_id: s.bill_item_id || null }); toast('Saved'); reload(); } catch (e: any) { setMsg(e.message); } };
+  const bill = async (cid: string) => { setMsg(''); setBusy(cid); try { const r = await send('POST', '/api/hd/billing/invoice', { customer_id: cid, upto: d.upto }); toast(`Invoice ${r.number} made`); reload(); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); } };
+  if (!d) return <p className="note">Loading…</p>;
+  const services = (items ?? []).filter((i: any) => i.is_service);
+  return <>
+    <div className="ph"><div><h1>Time Billing</h1><p>Support to bill up to {ddmmyyyy(d.upto)}: use above each support plan's allowance, and billable time on tickets of customers without a plan at the hourly rate. Each bill is a sales invoice in the books.</p></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>Up to</span><DateInput className="in" value={upto || d.upto} onChange={e => setUpto(e.target.value)} /></label></div></div>
+    <Tabs t="HTB1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">To Bill</h2>
+      {d.customers.length ? d.customers.map((x: any) => <div key={x.customer_id} className="hd-bill"><div className="tw"><table className="rp"><thead><tr><th>{x.customer}</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Amount</th></tr></thead>
+        <tbody>{x.lines.map((l: any, i: number) => <tr key={i}><td className="wr">{l.description}</td><td className="num">{l.qty}</td><td className="num">{l.rate ? amt(l.rate) : <small>no rate</small>}</td><td className="num">{amt(l.amount)}</td></tr>)}
+          <tr><td colSpan={3}><b>Total before GST</b></td><td className="num"><b>{amt(x.total)}</b></td></tr></tbody></table></div>
+        <div className="foot"><span className="r"></span><button className="btn p" disabled={!x.total || busy === x.customer_id} onClick={() => bill(x.customer_id)}>Make Invoice</button></div></div>)
+        : <p className="empty">Nothing to bill up to this date.</p>}
+      {d.no_customer_entries > 0 && <p className="note">{d.no_customer_entries} time entr{d.no_customer_entries === 1 ? 'y is' : 'ies are'} on tickets with no customer: set the customer on the ticket to bill it.</p>}
+      <Err msg={msg} /></div></div>
+      <div className="col view"><div className="cd"><h2 data-sn="2">Billing Settings</h2>{s && <div className="fg">
+        <label className="fld"><span>Hourly Rate (customers without a plan)</span><input className="in num" inputMode="decimal" value={s.hour_rate} onChange={e => setS({ ...s, hour_rate: e.target.value })} /></label>
+        <label className="fld"><span>Service Item on Bills</span><select className="in" value={s.bill_item_id} onChange={e => setS({ ...s, bill_item_id: e.target.value })}><option value="">Choose…</option>{services.map((i: any) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label></div>}
+        <p className="note">The item gives the SAC code and GST rate. Plans set their own rate above the allowance.</p>
+        <div className="foot"><button className="btn" onClick={() => go('HPL1')}>Support Plans</button><span className="r"></span><button className="btn p" onClick={saveS}>Save</button></div></div></div></div>
   </>;
 }
 
