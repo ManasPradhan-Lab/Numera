@@ -55,8 +55,8 @@ export const MODULES: Module[] = [
     { name: 'SLA and Automation', items: [i('HDS1', 'SLA Policies', 'helpdesk', 'HDS1'), i('HDR1', 'Rules', 'helpdesk', 'HDR1'), i('HDK1', 'Canned Replies', 'helpdesk', 'HDK1'), i('HDC1', 'Teams and Working Hours', 'helpdesk', 'HDC1')] }] },
   { name: 'Marketing', groups: [
     { name: 'Audience', items: [i('MKA1', 'Contacts', 'marketing', 'MKA1'), i('MKL1', 'Lists and Segments', 'marketing', 'MKL1'), i('MKX1', 'Do-Not-Contact List', 'marketing', 'MKX1')] },
-    { name: 'Campaigns', items: [i('MKC1', 'Campaigns'), i('MKT1', 'Templates', 'marketing', 'MKT1')] },
-    { name: 'Automation', items: [i('MKJ1', 'Journeys')] },
+    { name: 'Campaigns', items: [i('MKC1', 'Campaigns', 'marketing', 'MKC1'), i('MKT1', 'Templates', 'marketing', 'MKT1')] },
+    { name: 'Automation', items: [i('MKJ1', 'Journeys', 'marketing', 'MKJ1')] },
     { name: 'Surveys and Forms', items: [i('MKV1', 'Surveys'), i('MKF1', 'Sign-up Forms')] },
     { name: 'Reports', items: [i('MKD1', 'Marketing Dashboard'), i('MKM1', 'Message Log', 'marketing', 'MKM1')] },
     { name: 'Setup', items: [i('MKP1', 'Sending Services', 'marketing', 'MKP1'), i('MKG1', 'Marketing Settings', 'marketing', 'MKG1')] }] },

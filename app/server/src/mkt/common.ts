@@ -43,10 +43,10 @@ export function quietEnds(now: Date, to: string) {
 }
 export const istHhmm = (d = new Date()) => d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
 
-export type Setting = { sender_name: string | null; postal_address: string | null; quiet_from: string; quiet_to: string; freq_cap_week: number; email_needs_consent: boolean; stop_words: string; dlt_entity_id: string | null; double_optin: boolean };
-export const DEFAULT_SETTING: Setting = { sender_name: null, postal_address: null, quiet_from: '21:00', quiet_to: '10:00', freq_cap_week: 3, email_needs_consent: false, stop_words: 'STOP, UNSUBSCRIBE, STOP ALL, UNSUB, बंद', dlt_entity_id: null, double_optin: true };
+export type Setting = { sender_name: string | null; postal_address: string | null; quiet_from: string; quiet_to: string; freq_cap_week: number; email_needs_consent: boolean; stop_words: string; dlt_entity_id: string | null; double_optin: boolean; approval_above: number };
+export const DEFAULT_SETTING: Setting = { sender_name: null, postal_address: null, quiet_from: '21:00', quiet_to: '10:00', freq_cap_week: 3, email_needs_consent: false, stop_words: 'STOP, UNSUBSCRIBE, STOP ALL, UNSUB, बंद', dlt_entity_id: null, double_optin: true, approval_above: 500 };
 export async function settingOf(db: pg.Pool | pg.PoolClient, c: string): Promise<Setting> {
-  const r = (await db.query(`select sender_name, postal_address, to_char(quiet_from,'HH24:MI') quiet_from, to_char(quiet_to,'HH24:MI') quiet_to, freq_cap_week, email_needs_consent, stop_words, dlt_entity_id, double_optin from mkt_setting where company_id = $1`, [c])).rows[0];
+  const r = (await db.query(`select sender_name, postal_address, to_char(quiet_from,'HH24:MI') quiet_from, to_char(quiet_to,'HH24:MI') quiet_to, freq_cap_week, email_needs_consent, stop_words, dlt_entity_id, double_optin, approval_above from mkt_setting where company_id = $1`, [c])).rows[0];
   return r ?? { ...DEFAULT_SETTING };
 }
 

@@ -7,13 +7,33 @@ import { registerMktAudience } from './audience.ts';
 import { registerMktTemplates } from './templates.ts';
 import { registerMktProviders } from './providers.ts';
 import { registerMktPublic } from './public.ts';
+import { decideWinners, registerMktCampaigns, tickCampaigns } from './campaigns.ts';
+import { checkTriggers, registerMktJourneys, runJourneys } from './journeys.ts';
+import { runQueue } from './sender.ts';
 
-export const MKT_OPEN = ['/api/mkt-pub/unsub/:token', '/api/mkt-pub/hook/:token'];
+export const MKT_OPEN = ['/api/mkt-pub/unsub/:token', '/api/mkt-pub/hook/:token', '/api/mkt-pub/o/:token', '/api/mkt-pub/c/:token/:n'];
 
-export function registerMarketing(app: FastifyInstance, db: pg.Pool, _opts: { scheduler?: boolean } = {}) {
+/** One pass of the background work: scheduled campaigns, journey triggers and steps, A/B winners, then the send queue. */
+export async function runMktJobs(db: pg.Pool, opts: { company?: string } = {}) {
+  const t = await tickCampaigns(db);
+  const started = await checkTriggers(db, opts.company);
+  const moved = await runJourneys(db, opts.company);
+  const winners = await decideWinners(db);
+  const q = await runQueue(db, { company: opts.company });
+  const t2 = await tickCampaigns(db);
+  return { campaigns_started: t.started, campaigns_done: t.done + t2.done, journeys_started: started, journey_steps: moved, ab_winners: winners, ...q };
+}
+
+export function registerMarketing(app: FastifyInstance, db: pg.Pool, opts: { scheduler?: boolean } = {}) {
   app.register(async (s) => {
     s.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 1 << 20 }, (_req, body, done) => {
       try { done(null, Object.fromEntries(new URLSearchParams(String(body)))); } catch (e: any) { done(e, undefined); } });
     registerMktAudience(s, db); registerMktTemplates(s, db); registerMktProviders(s, db); registerMktPublic(s, db);
+    registerMktCampaigns(s, db); registerMktJourneys(s, db);
   });
+  if (opts.scheduler) {
+    let busy = false;
+    const tick = async () => { if (busy) return; busy = true; try { await runMktJobs(db); } catch (e) { app.log.error(e); } finally { busy = false; } };
+    const t = setInterval(tick, 60_000); t.unref(); app.addHook('onClose', async () => clearInterval(t));
+  }
 }

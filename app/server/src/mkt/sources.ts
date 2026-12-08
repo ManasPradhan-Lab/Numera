@@ -124,3 +124,63 @@ export async function booksFacts(db: Db, c: string, ledgerIds: string[]) {
     where v.company_id = $1 and vt.base_type = 'sales' and v.status = 'posted' and v.party_ledger_id = any($2::uuid[]) group by 1`, [c, ledgerIds]);
   return new Map(r.rows.map((x: any) => [x.id as string, { sales_365: x.sales_365, last_purchase: x.last_purchase }]));
 }
+
+// ---------- campaign results (MKT-06) ----------
+/** Leads that came in after a campaign: same email or mobile as a recipient within the window, or tagged with its CRM campaign. */
+export async function campaignLeads(db: Db, c: string, campaignId: string, days: number, crmCampaignId: string | null) {
+  const r = await db.query(`with sent as (select k.email, k.phone, min(m.sent_at) at from mkt_message m join mkt_contact k on k.id = m.contact_id
+        where m.campaign_id = $2 and m.sent_at is not null group by k.email, k.phone)
+      select l.id, l.name, l.firm, l.stage, l.value::float value, to_char(l.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD') created_on
+      from lead l where l.company_id = $1 and (
+        ($4::uuid is not null and l.campaign_id = $4)
+        or exists (select 1 from sent s where l.created_at >= s.at and l.created_at < s.at + make_interval(days => $3)
+          and ((s.email is not null and lower(l.email) = s.email) or (s.phone is not null and right(regexp_replace(coalesce(l.phone,''),'\\D','','g'),10) = right(s.phone,10)))))
+      order by l.created_at limit 500`, [c, campaignId, days, crmCampaignId]);
+  return r.rows;
+}
+/** Sales (posted sales vouchers, value before nothing is netted) to recipients linked to customers, inside the window after their message. */
+export async function campaignRevenue(db: Db, c: string, campaignId: string, days: number) {
+  const r = await db.query(`with sent as (select k.ledger_id, min(m.sent_at) at from mkt_message m join mkt_contact k on k.id = m.contact_id
+        where m.campaign_id = $2 and m.sent_at is not null and k.ledger_id is not null group by k.ledger_id)
+      select count(distinct v.id)::int invoices, count(distinct v.party_ledger_id)::int buyers, coalesce(sum(vl.dr),0)::float amount
+      from sent s join voucher v on v.party_ledger_id = s.ledger_id and v.company_id = $1 and v.status = 'posted'
+        and v.date >= (s.at at time zone 'Asia/Kolkata')::date and v.date <= (s.at at time zone 'Asia/Kolkata')::date + $3::int
+      join voucher_type vt on vt.id = v.voucher_type_id and vt.base_type = 'sales'
+      join voucher_line vl on vl.voucher_id = v.id and vl.ledger_id = v.party_ledger_id`, [c, campaignId, days]);
+  return r.rows[0] as { invoices: number; buyers: number; amount: number };
+}
+
+// ---------- journey triggers and actions (MKT-07) ----------
+/** Contacts for leads created (or moved to a stage) since a time; brings the leads into the marketing list first. */
+export async function leadContacts(db: Db, c: string, since: Date, stage?: string | null) {
+  const rows = (await db.query(`select l.name, l.firm, l.email, l.phone, l.city, l.id lead_id, l.ledger_id from lead l where l.company_id = $1
+      and ${stage ? `l.stage = $3 and l.updated_at > $2` : `l.created_at > $2`} order by l.created_at limit 2000`, stage ? [c, since, stage] : [c, since])).rows;
+  const ids: string[] = [];
+  for (const r of rows) { if (!normEmail(r.email) && !normPhone(r.phone)) continue; ids.push((await upsertContact(db, c, r, 'lead', ['lead'])).id); }
+  return ids;
+}
+/** Contacts for customer ledgers added since a time. */
+export async function newCustomerContacts(db: Db, c: string, since: Date) {
+  const rows = (await db.query(`select l.name, l.name firm, l.contact->>'email' email, coalesce(l.contact->>'mobile', l.contact->>'phone') phone, l.contact->>'city' city, l.state_code, l.id ledger_id
+      from ledger l join account_group g on g.id = l.group_id where l.company_id = $1 and l.is_active and l.created_at > $2
+        and (g.code = 'sd' or l.party_type in ('customer','both') or g.parent_id in (select id from account_group where company_id = $1 and code = 'sd')) limit 2000`, [c, since])).rows;
+  const ids: string[] = [];
+  for (const r of rows) { if (!normEmail(r.email) && !normPhone(r.phone)) continue; ids.push((await upsertContact(db, c, r, 'customer', ['customer'])).id); }
+  return ids;
+}
+/** Contacts linked to customers whose last purchase is more than N days ago (and who bought at least once). */
+export async function lapsedContacts(db: Db, c: string, days: number) {
+  return (await db.query(`select k.id from mkt_contact k where k.company_id = $1 and k.ledger_id is not null and (select max(v.date) from voucher v join voucher_type vt on vt.id = v.voucher_type_id
+      where v.company_id = k.company_id and v.party_ledger_id = k.ledger_id and vt.base_type = 'sales' and v.status = 'posted') < (now() at time zone 'Asia/Kolkata')::date - $2::int limit 5000`, [c, days])).rows.map((r: any) => r.id as string);
+}
+/** A follow-up task in CRM for the contact's lead or customer. */
+export async function crmTask(db: Db, c: string, k: { lead_id?: string | null; ledger_id?: string | null; name: string }, title: string, kind: string, inDays: number) {
+  const id = (await db.query(`insert into crm_task (company_id, title, kind, due_on, lead_id, ledger_id) values ($1,$2,$3,(now() at time zone 'Asia/Kolkata')::date + $4::int,$5,$6) returning id`,
+    [c, `${title} (${k.name})`.slice(0, 200), ['call', 'visit', 'email', 'whatsapp', 'meeting', 'todo'].includes(kind) ? kind : 'call', Math.max(0, Math.floor(inDays)), k.lead_id ?? null, k.ledger_id ?? null])).rows[0].id;
+  return id as string;
+}
+/** Moves the contact's open lead to a stage (never reopens won or lost leads). */
+export async function leadStage(db: Db, leadId: string, stage: string) {
+  if (!['contacted', 'qualified', 'quoted'].includes(stage)) throw new Bad('A journey can move a lead to contacted, qualified or quoted');
+  return ((await db.query(`update lead set stage = $2, updated_at = now() where id = $1 and stage not in ('won','lost') and stage <> $2`, [leadId, stage])).rowCount ?? 0) > 0;
+}
