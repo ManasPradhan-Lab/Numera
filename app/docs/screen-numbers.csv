@@ -972,6 +972,41 @@ RUT1-T5,Tab,Rental,Reports,RUT1,By Unit,,rental.tsx:485
 RUT1-T6,Tab,Rental,Reports,RUT1,Idle Units,,rental.tsx:485
 RUT1-1,Box,Rental,Reports,RUT1,"Utilisation by Item, … to …",only sometimes,rental.tsx:486
 RUT1-2,Box,Rental,Reports,RUT1,Units Idle … Days or More / Return on Each Unit,only sometimes,rental.tsx:490
+EDB1,Screen,eCommerce,Overview,EDB1,eCommerce Dashboard,menu or Ctrl K,
+EDB1-1,Box,eCommerce,Overview,EDB1,By Channel,always,ecom.tsx:53
+EDB1-2,Box,eCommerce,Overview,EDB1,Orders by Day,always,ecom.tsx:56
+EDB1-3,Box,eCommerce,Overview,EDB1,Profit by SKU,always,ecom.tsx:58
+ECH1,Screen,eCommerce,Channels,ECH1,Channels and Sync,menu or Ctrl K,
+ECH1-1,Box,eCommerce,Channels,ECH1,Channels,always,ecom.tsx:79
+ECH1-2,Box,eCommerce,Channels,ECH1,Sync Log,always,ecom.tsx:85
+ECH1-3,Form or pop-up,eCommerce,Channels,ECH1,‹name› / New Channel,when opened,ecom.tsx:87
+ESK1,Screen,eCommerce,Channels,ESK1,Listings and SKU Mapping,menu or Ctrl K,
+ESK1-1,Box,eCommerce,Channels,ESK1,Channel SKUs,always,ecom.tsx:130
+ESK1-2,Form or pop-up,eCommerce,Channels,ESK1,Paste Listing Report,when opened,ecom.tsx:134
+ESK1-3,Form or pop-up,eCommerce,Channels,ESK1,‹sku› / New SKU,when opened,ecom.tsx:136
+EST1,Screen,eCommerce,Channels,EST1,Stock to Channels,menu or Ctrl K,
+EST1-1,Box,eCommerce,Channels,EST1,…· buffer … % + … units,always,ecom.tsx:164
+EOR1,Screen,eCommerce,Orders,EOR1,Channel Orders,menu or Ctrl K,
+EOR1-1,Box,eCommerce,Orders,EOR1,Orders,always,ecom.tsx:190
+EOR1-2,Form or pop-up,eCommerce,Orders,EOR1,Upload Order Report,when opened,ecom.tsx:194
+EOR1-3,Form or pop-up,eCommerce,Orders,EOR1,‹channel›· ‹order no›,when opened,ecom.tsx:199
+ERT1,Screen,eCommerce,Orders,ERT1,Returns and RTO,menu or Ctrl K,
+ERT1-1,Box,eCommerce,Orders,ERT1,Returns,always,ecom.tsx:230
+ERT1-2,Form or pop-up,eCommerce,Orders,ERT1,‹number›· ‹order no›,when opened,ecom.tsx:234
+ESE1,Screen,eCommerce,Payments,ESE1,Settlements,menu or Ctrl K,
+ESE1-1,Box,eCommerce,Payments,ESE1,Payouts,always,ecom.tsx:261
+ESE1-2,Form or pop-up,eCommerce,Payments,ESE1,Upload Payout Report,when opened,ecom.tsx:265
+ESE1-3,Form or pop-up,eCommerce,Payments,ESE1,‹channel›· ‹ref›,when opened,ecom.tsx:272
+ERC1,Screen,eCommerce,Payments,ERC1,Payment Reconciliation,menu or Ctrl K,
+ERC1-1,Box,eCommerce,Payments,ERC1,Orders and Payouts,always,ecom.tsx:296
+ERC1-2,Box,eCommerce,Payments,ERC1,Payout Lines Without an Order,only sometimes,ecom.tsx:300
+ETC1,Screen,eCommerce,Tax,ETC1,TCS and TDS Reconciliation,menu or Ctrl K,
+ETC1-T1,Tab,eCommerce,Tax,ETC1,GST TCS (s.52),,ecom.tsx:320
+ETC1-T2,Tab,eCommerce,Tax,ETC1,TDS (s.393(1)),,ecom.tsx:320
+ETC1-T3,Tab,eCommerce,Tax,ETC1,GSTR-1 Table 14,,ecom.tsx:320
+ETC1-1,Box,eCommerce,Tax,ETC1,TCS by Operator and Month / TDS by Operator and Month,only sometimes,ecom.tsx:322
+ETC1-2,Box,eCommerce,Tax,ETC1,Supplies through e-Commerce Operators (GSTR-1 Table 14),only sometimes,ecom.tsx:330
+ETC1-3,Form or pop-up,eCommerce,Tax,ETC1,Upload Portal or 26AS File,when opened,ecom.tsx:333
 IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,

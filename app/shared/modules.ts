@@ -69,6 +69,8 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'fleet', name: 'Fleet', area: 'Fleet', about: 'Vehicles, drivers, renewals, challans and claims, fuel and mileage, trips and tolls, service, tyres, cost per km, driver phone',
     groups: ['Fleet/Overview', 'Fleet/Vehicles', 'Fleet/Renewals', 'Fleet/Trips and Fuel', 'Fleet/Service and Tyres', 'Fleet/Costs'], api: ['/api/fleet'] },
 
+  { key: 'ecommerce', name: 'eCommerce Sync', area: 'eCommerce', about: 'Amazon, Flipkart, Meesho, Shopify and WooCommerce orders, stock, returns, payouts, GST TCS and TDS reconciliation into the books',
+    groups: ['eCommerce/Overview', 'eCommerce/Channels', 'eCommerce/Orders', 'eCommerce/Payments', 'eCommerce/Tax'], api: ['/api/ecom'] },
   { key: 'esg', name: 'ESG and BRSR', area: 'ESG', about: 'Emissions (Scope 1, 2, 3), energy, water, waste, workforce and safety, governance register, value chain, SEBI BRSR and BRSR Core, MSME ESG scorecard, targets',
     groups: ['ESG/Overview', 'ESG/Environment', 'ESG/Social and Governance', 'ESG/Reports', 'ESG/Setup'], api: ['/api/esg'] },
 
