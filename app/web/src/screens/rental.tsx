@@ -1,12 +1,12 @@
 // Rental menu (equipment rental, RNT-xx). RBK1 Quotes and Bookings, RAV1 Availability Calendar (RNT-02); RDL1 Deliveries to Site (RNT-03); RRN1 Returns and Inspection (RNT-04); RDP1 Security Deposits (RNT-05); RBL1 Rent Bills (RNT-06); RIT1 Rental Items
-// and Rates, RUN1 Units Board, RST1 Rental Settings (RNT-01); RDB1 Rental Dashboard, ROR1 On-Rent Register, RUT1 Utilisation and ROI (RNT-07). Server: server/src/rent/ (API /api/rent/*).
+// and Rates, RUN1 Units Board, RST1 Rental Settings (RNT-01); RDB1 Rental Dashboard, ROR1 On-Rent Register, RUT1 Utilisation and ROI (RNT-07); RRQ1 Hire Requests (RNT-08, public page and portal in rentpublic.tsx). Server: server/src/rent/ (API /api/rent/*).
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, [string, string]> = { RBK1: ['Quotes and Bookings', 'Bookings'], RAV1: ['Availability Calendar', 'Bookings'], RDL1: ['Deliveries to Site', 'Operations'], RRN1: ['Returns and Inspection', 'Operations'], RBL1: ['Rent Bills', 'Billing'], RDP1: ['Security Deposits', 'Billing'], RIT1: ['Rental Items and Rates', 'Assets'], RUN1: ['Units Board', 'Assets'], RST1: ['Rental Settings', 'Assets'], RDB1: ['Rental Dashboard', 'Reports'], ROR1: ['On-Rent Register', 'Reports'], RUT1: ['Utilisation and ROI', 'Reports'] };
-const GROUP_TABS: Record<string, string[]> = { Bookings: ['RBK1', 'RAV1'], Operations: ['RDL1', 'RRN1'], Billing: ['RBL1', 'RDP1'], Assets: ['RIT1', 'RUN1', 'RST1'], Reports: ['RDB1', 'ROR1', 'RUT1'] };
+const TABS: Record<string, [string, string]> = { RBK1: ['Quotes and Bookings', 'Bookings'], RAV1: ['Availability Calendar', 'Bookings'], RRQ1: ['Hire Requests', 'Bookings'], RDL1: ['Deliveries to Site', 'Operations'], RRN1: ['Returns and Inspection', 'Operations'], RBL1: ['Rent Bills', 'Billing'], RDP1: ['Security Deposits', 'Billing'], RIT1: ['Rental Items and Rates', 'Assets'], RUN1: ['Units Board', 'Assets'], RST1: ['Rental Settings', 'Assets'], RDB1: ['Rental Dashboard', 'Reports'], ROR1: ['On-Rent Register', 'Reports'], RUT1: ['Utilisation and ROI', 'Reports'] };
+const GROUP_TABS: Record<string, string[]> = { Bookings: ['RBK1', 'RAV1', 'RRQ1'], Operations: ['RDL1', 'RRN1'], Billing: ['RBL1', 'RDP1'], Assets: ['RIT1', 'RUN1', 'RST1'], Reports: ['RDB1', 'ROR1', 'RUT1'] };
 const STATE: Record<string, [string, string]> = { quote: ['Quote', 'mute'], hold: ['On Hold', 'warn'], confirmed: ['Confirmed', 'ok'], active: ['On Hire', 'ok'], returned: ['Returned', 'mute'], closed: ['Closed', 'mute'], cancelled: ['Cancelled', 'bad'] };
 const USTATE: Record<string, [string, string]> = { available: ['Available', 'ok'], on_rent: ['On Hire', 'warn'], repair: ['In Repair', 'bad'], retired: ['Retired', 'mute'] };
 const PER: Record<string, string> = { hour: 'Hour', day: 'Day', week: 'Week', month: 'Month' };
@@ -21,7 +21,7 @@ export function RentalScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'RBK1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Rental › {grp} › <b>{name}</b></div>
-    {t === 'RBK1' && <RentBookings {...c} />}{t === 'RAV1' && <RentAvailability {...c} />}{t === 'RDL1' && <RentDeliveries {...c} />}{t === 'RRN1' && <RentReturns {...c} />}{t === 'RBL1' && <RentBills {...c} />}{t === 'RDP1' && <RentDeposits {...c} />}{t === 'RIT1' && <RentItems {...c} />}{t === 'RUN1' && <RentUnits {...c} />}{t === 'RST1' && <RentSettings {...c} />}{t === 'RDB1' && <RentDashboard {...c} />}{t === 'ROR1' && <RentOnRent {...c} />}{t === 'RUT1' && <RentUtilisation {...c} />}
+    {t === 'RBK1' && <RentBookings {...c} />}{t === 'RAV1' && <RentAvailability {...c} />}{t === 'RDL1' && <RentDeliveries {...c} />}{t === 'RRN1' && <RentReturns {...c} />}{t === 'RBL1' && <RentBills {...c} />}{t === 'RDP1' && <RentDeposits {...c} />}{t === 'RIT1' && <RentItems {...c} />}{t === 'RUN1' && <RentUnits {...c} />}{t === 'RST1' && <RentSettings {...c} />}{t === 'RDB1' && <RentDashboard {...c} />}{t === 'ROR1' && <RentOnRent {...c} />}{t === 'RUT1' && <RentUtilisation {...c} />}{t === 'RRQ1' && <RentRequests {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -492,5 +492,56 @@ function RentUtilisation({ go }: Ctx) {
           <td className="num">{u.on_days}<small>of {u.available_days}</small></td><td style={{ width: '16%' }}><div className="meter"><span style={{ width: `${Math.min(100, u.pct)}%` }} /></div><small>{u.pct}%</small></td><td className="num">{amt(u.revenue)}</td>
           <td className="num">{u.hired_in ? <>{amt(u.hire_cost)}<small>hire paid · margin {amt(u.margin) || '0'}</small></> : amt(u.cost ?? 0)}</td><td className="num">{P(u.roi)}</td><td className="num">{P(u.yearly)}</td><td className={'num' + (u.idle ? ' bad' : '')}>{u.status === 'available' ? u.idle_days : ''}</td></tr>)
           : <tr><td colSpan={9} className="empty">{data ? (view === 'idle' ? 'No unit has been idle that long.' : 'No numbered units yet.') : 'Loading…'}</td></tr>}</tbody></table></div></div>}
+  </>;
+}
+
+// ---------- RRQ1 (RNT-08) ----------
+const RQK: Record<string, string> = { booking: 'Booking request', pickup: 'Pick up goods', extend: 'Extend the hire' };
+const RQS: Record<string, [string, string]> = { new: ['New', 'warn'], done: ['Done', 'ok'], declined: ['Declined', 'bad'], withdrawn: ['Withdrawn', 'mute'] };
+function RentRequests({ go, toast }: Ctx) {
+  const [st, setSt] = useState('new'); const { data, reload } = useLoad<any>(`/api/rent/requests?status=${st}`); const [sel, setSel] = useState<any>(null); const [msg, setMsg] = useState('');
+  const [f, setF] = useState<any>({ ledger_id: '', reply: '' }); const [pg, setPg] = useState<any>(null);
+  useEffect(() => { if (data?.page && !pg) setPg({ ...data.page, page_intro: data.page.page_intro ?? '' }); }, [data]);
+  const pick = (r: any) => { setMsg(''); setSel(r); setF({ ledger_id: r.ledger_id ?? '', reply: '', start_on: '', end_on: '' }); };
+  const act = async (what: 'quote' | 'done' | 'decline', body: any) => { setMsg(''); try { const r = await send('POST', `/api/rent/requests/${sel.id}/${what}`, body);
+    toast(what === 'quote' ? `Quote ${r.booking} made from ${sel.number}` : `${sel.number} ${what === 'done' ? 'marked done' : 'declined'}`); setSel(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const savePage = async (x: any) => { try { const r = await send('POST', '/api/rent/page', x); setPg({ ...r, page_intro: r.page_intro ?? '' }); toast(r.page_on ? 'Booking page is open' : 'Booking page is closed'); } catch (e: any) { toast(e.message); } };
+  const link = pg?.page_key ? `${location.origin}/#/rent-book/${pg.page_key}` : '';
+  const c = data?.counts ?? {};
+  return <>
+    <Head title="Hire Requests" text="Requests from the public booking page and from customers' portal links: new hires, pickups and extensions. Turn a booking request into a quote (for a customer you choose, or a new customer made from the request); act on a pickup or extension from the booking and mark it done. The customer sees your reply on their portal."
+      tools={<select className="in" aria-label="show" value={st} onChange={e => { setSt(e.target.value); setSel(null); }}><option value="new">New</option><option value="done">Done</option><option value="declined">Declined</option><option value="withdrawn">Withdrawn</option><option value="all">All</option></select>} />
+    <Tabs t="RRQ1" go={go} />
+    <section className="kp">{[['New Booking Requests', c.booking ?? 0], ['Pickups Asked', c.pickup ?? 0], ['Extensions Asked', c.extend ?? 0]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Request</th><th>From</th><th>What</th><th>Dates</th><th>Status</th></tr></thead>
+      <tbody>{(data?.requests ?? []).length ? data.requests.map((r: any) => <tr key={r.id} className={'click' + (sel?.id === r.id ? ' on' : '')} tabIndex={0} onKeyDown={e => e.key === 'Enter' && pick(r)} onClick={() => pick(r)}>
+        <td className="mono">{r.number}<small>{r.asked_at} · {r.source === 'page' ? 'booking page' : 'portal'}</small></td><td>{r.customer ?? r.name}<small>{[r.contact_name, r.phone].filter(Boolean).join(' · ')}</small></td>
+        <td>{RQK[r.kind]}{r.booking ? ` · ${r.booking}` : ''}<small className="wr">{r.lines.map((l: any) => `${l.qty} ${l.uqc} ${l.item}`).join(', ')}</small></td>
+        <td>{r.start_on ? ddmmyyyy(r.start_on) : ''}{r.end_on ? ` to ${ddmmyyyy(r.end_on)}` : ''}</td><td><Pill s={r.status} map={RQS} />{r.result ? <small>{r.result}</small> : null}</td></tr>)
+        : <tr><td colSpan={5} className="empty">{data ? 'No requests here.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+      {pg && <div className="cd"><h2 data-sn="1">Public Booking Page</h2>
+        <p className="note">Anyone with this link sees your rental items with list rates, checks what is free for their dates and sends a request. It shows nothing while closed or when the rental module is off.</p>
+        <div className="fg"><label className="fld wide"><span>Link</span><input className="in" readOnly value={link || 'Open the page once to make its link'} onFocus={e => e.target.select()} /></label>
+          <label className="fld wide"><span>Welcome Text</span><input className="in" value={pg.page_intro} onChange={e => setPg({ ...pg, page_intro: e.target.value })} /></label></div>
+        <div className="foot"><span className="r"></span>{link && <button className="btn" onClick={() => { navigator.clipboard?.writeText(link); toast('Link copied'); }}>Copy Link</button>}
+          {pg.page_key && <button className="btn" onClick={() => savePage({ ...pg, new_key: true })}>New Link (Old Stops)</button>}
+          <button className="btn" onClick={() => savePage(pg)}>Save Text</button><button className="btn p" onClick={() => savePage({ ...pg, page_on: !pg.page_on })}>{pg.page_on ? 'Close Page' : 'Open Page'}</button></div></div>}
+    </div>
+    {sel && <div className="col view"><div className="cd"><h2 data-sn="2">{sel.number}: {RQK[sel.kind]}</h2>
+      <p className="note">{sel.customer ?? sel.name}{sel.gstin ? ` · GSTIN ${sel.gstin}` : ''}{sel.phone ? ` · ${sel.phone}` : ''}{sel.email ? ` · ${sel.email}` : ''}<br />
+        {sel.site || sel.site_address ? <>Site: {[sel.site, sel.site_address].filter(Boolean).join(', ')}<br /></> : null}
+        {sel.lines.length ? <>Items: {sel.lines.map((l: any) => `${l.qty} ${l.uqc} ${l.item}`).join(', ')}<br /></> : null}
+        {sel.kind === 'pickup' && <>Pick up on {ddmmyyyy(sel.start_on)} from {sel.booking}<br /></>}{sel.kind === 'extend' && <>Extend {sel.booking} from {ddmmyyyy(sel.booking_end)} to {ddmmyyyy(sel.end_on)}<br /></>}
+        {sel.note ? <>Note: {sel.note}</> : null}{sel.reply ? <><br />Reply: {sel.reply}</> : null}</p>
+      {sel.status === 'new' && <>
+        {sel.kind === 'booking' && <div className="fg">{!sel.ledger_id && <label className="fld wide"><span>Customer</span><select className="in" value={f.ledger_id} onChange={e => setF({ ...f, ledger_id: e.target.value })}><option value="">Make a new customer from the request</option>{(data?.customers ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
+          <label className="fld"><span>Quote From</span><DateInput className="in" value={f.start_on || (sel.start_on < today() ? today() : sel.start_on)} onChange={e => setF({ ...f, start_on: e.target.value })} /></label>
+          <label className="fld"><span>Quote To</span><DateInput className="in" value={f.end_on || sel.end_on} onChange={e => setF({ ...f, end_on: e.target.value })} /></label></div>}
+        <div className="fg one"><label className="fld"><span>Reply to the Customer</span><input className="in" value={f.reply} onChange={e => setF({ ...f, reply: e.target.value })} placeholder={sel.kind === 'booking' ? 'Optional for a quote' : sel.kind === 'pickup' ? 'e.g. Truck on 12-12 morning' : 'e.g. Extended to 31-01'} /></label></div>
+        <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button><button className="btn" onClick={() => act('decline', { reply: f.reply })}>Decline</button>
+          {sel.kind === 'booking' ? <button className="btn p" onClick={() => act('quote', { ledger_id: f.ledger_id || null, new_customer: !f.ledger_id && !sel.ledger_id, reply: f.reply, start_on: f.start_on || undefined, end_on: f.end_on || undefined })}>Make Quote</button>
+            : <><button className="btn" onClick={() => go(sel.kind === 'pickup' ? 'RRN1' : 'RBK1')}>{sel.kind === 'pickup' ? 'Returns' : 'Bookings'}</button><button className="btn p" onClick={() => act('done', { reply: f.reply })}>Mark Done</button></>}</div></>}
+      {sel.status !== 'new' && <div className="foot"><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button></div>}</div></div>}
+    </div>
   </>;
 }

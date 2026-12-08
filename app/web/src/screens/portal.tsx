@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 import { PortalSubscriptions } from './subsportal';
+import { PortalRentals } from './rentpublic';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const TYPE: Record<string, string> = { sales: 'Invoice', receipt: 'Payment received', creditnote: 'Credit note', debitnote: 'Debit note', journal: 'Adjustment', payment: 'Refund' };
@@ -26,6 +27,7 @@ export function CustomerPortal({ token }: { token: string }) {
       <div className="pt-due"><span>Balance due</span><b>₹{f2(Math.max(0, d.balance))}</b>{d.pay_all && <a className="btn p" href={d.pay_all.link}>Pay All by UPI</a>}</div></div>
     {thanks && <div className="cd note ok">{thanks}</div>}
     <PortalSubscriptions token={token} />
+    <PortalRentals token={token} />
     <div className="cd"><h2 data-sn="1">Bills Due</h2><div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Date</th><th>Due</th><th className="num">₹</th><th></th></tr></thead>
       <tbody>{d.bills.length ? d.bills.map((b: any) => <tr key={b.bill}><td><b>{b.bill}</b></td><td>{b.date ? ddmmyyyy(b.date) : ''}</td><td>{b.due_date ? ddmmyyyy(b.due_date) : ''}{b.overdue && <small className="neg">Overdue</small>}</td>
         <td className="num">{f2(b.amount)}</td><td className="row-act">{b.upi && <a className="btn t" href={b.upi.link}>Pay by UPI</a>}<button className="btn t" onClick={() => { setMsg(''); setThanks(''); setPay({ bill: b.bill, amount: b.amount, paid_on: new Date().toLocaleDateString('en-CA'), mode: 'upi', utr: '' }); }}>I Have Paid</button></td></tr>)

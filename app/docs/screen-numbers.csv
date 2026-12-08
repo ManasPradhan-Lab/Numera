@@ -390,7 +390,7 @@ PT01-3,Form or pop-up,Sales,Masters,PT01,Pictures,when opened,printtemplates.tsx
 PT01-4,Form or pop-up,Sales,Masters,PT01,Customers Using This Template,when opened,printtemplates.tsx:83
 PT01-5,Form or pop-up,Sales,Masters,PT01,Preview· … /· sample invoice,when opened,printtemplates.tsx:90
 PRT1,Screen,Sales,Masters,PRT1,Customer Portal,menu or Ctrl K,
-PRT1-1,Form or pop-up,Sales,Masters,PRT1,New Link,when opened,portal.tsx:72
+PRT1-1,Form or pop-up,Sales,Masters,PRT1,New Link,when opened,portal.tsx:74
 PRT2,Screen,Sales,Masters,PRT2,Payments Reported,menu or Ctrl K,
 SM01,Screen,Sales,Masters,SM01,Salesmen and Beats,menu or Ctrl K,
 SM01-T1,Tab,Sales,Masters,SM01,Salesmen,,salesmen.tsx:39
@@ -819,6 +819,10 @@ RBK1-3,Form or pop-up,Rental,Bookings,RBK1,Checks,when opened,rental.tsx:97
 RAV1,Screen,Rental,Bookings,RAV1,Availability Calendar,menu or Ctrl K,
 RAV1-T1,Tab,Rental,Bookings,RAV1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
 RAV1-1,Box,Rental,Bookings,RAV1,Free Each Day· … to …,always,rental.tsx:127
+RRQ1,Screen,Rental,Bookings,RRQ1,Hire Requests,menu or Ctrl K,
+RRQ1-T1,Tab,Rental,Bookings,RRQ1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RRQ1-1,Form or pop-up,Rental,Bookings,RRQ1,Public Booking Page,when opened,rental.tsx:522
+RRQ1-2,Form or pop-up,Rental,Bookings,RRQ1,‹number›: …,when opened,rental.tsx:530
 RDL1,Screen,Rental,Operations,RDL1,Deliveries to Site,menu or Ctrl K,
 RDL1-T1,Tab,Rental,Operations,RDL1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
 RDL1-1,Box,Rental,Operations,RDL1,To Send,only sometimes,rental.tsx:287
@@ -1382,13 +1386,15 @@ LGN1,Screen,Outside the menus,Sign in,LGN1,Sign In and First-time Setup,Open Num
 LGN1-1,Box,Outside the menus,Sign in,LGN1,Set up Numera on this computer,always,login.tsx:26
 LGN1-2,Box,Outside the menus,Sign in,LGN1,Sign in to Numera,always,login.tsx:65
 CPT1,Screen,Outside the menus,Portals,CPT1,Customer Portal (customer's page),Open a portal link from PRT1,
-CPT1-1,Box,Outside the menus,Portals,CPT1,Bills Due,always,portal.tsx:29
-CPT1-2,Box,Outside the menus,Portals,CPT1,Payments You Told Us About,only sometimes,portal.tsx:39
-CPT1-3,Box,Outside the menus,Portals,CPT1,Invoices,always,portal.tsx:41
-CPT1-4,Form or pop-up,Outside the menus,Portals,CPT1,Tax Invoice ‹number›· …,when opened,portal.tsx:43
-CPT1-5,Box,Outside the menus,Portals,CPT1,Statement from …,always,portal.tsx:47
+CPT1-1,Box,Outside the menus,Portals,CPT1,Bills Due,always,portal.tsx:31
+CPT1-2,Box,Outside the menus,Portals,CPT1,Payments You Told Us About,only sometimes,portal.tsx:41
+CPT1-3,Box,Outside the menus,Portals,CPT1,Invoices,always,portal.tsx:43
+CPT1-4,Form or pop-up,Outside the menus,Portals,CPT1,Tax Invoice ‹number›· …,when opened,portal.tsx:45
+CPT1-5,Box,Outside the menus,Portals,CPT1,Statement from …,always,portal.tsx:49
 CPT1-6,Box,Outside the menus,Portals,CPT1,Your Subscriptions,always,subsportal.tsx:26
 CPT1-7,Box,Outside the menus,Portals,CPT1,Your Requests,only sometimes,subsportal.tsx:47
+CPT1-8,Box,Outside the menus,Portals,CPT1,Equipment on Hire,always,rentpublic.tsx:72
+CPT1-9,Box,Outside the menus,Portals,CPT1,Your Hire Requests,only sometimes,rentpublic.tsx:93
 SPT1,Screen,Outside the menus,Portals,SPT1,Supplier Portal (supplier's page),Open a vendor's own page link from VE01,
 SPT1-1,Form or pop-up,Outside the menus,Portals,SPT1,Send an Invoice,when opened,vendors.tsx:28
 SPT1-2,Box,Outside the menus,Portals,SPT1,Invoices You Sent,only sometimes,vendors.tsx:37
@@ -1461,6 +1467,10 @@ SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.t
 SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:672
 SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:675
 SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:688
+RBP1,Screen,Outside the menus,Portals,RBP1,Equipment Hire Request Page (customer's page),Open the public booking page link from RRQ1: #/rent-book/<key>,
+RBP1-1,Form or pop-up,Outside the menus,Portals,RBP1,When,when opened,rentpublic.tsx:34
+RBP1-2,Form or pop-up,Outside the menus,Portals,RBP1,What You Need,when opened,rentpublic.tsx:37
+RBP1-3,Form or pop-up,Outside the menus,Portals,RBP1,Your Details and Site,when opened,rentpublic.tsx:44
 SSP1,Screen,Outside the menus,Portals,SSP1,Subscription Sign-up Page (customer's page),Open a sign-up page link from SSG1,
 SSP1-1,Form or pop-up,Outside the menus,Portals,SSP1,Choose a Plan,when opened,subsportal.tsx:65
 SSP1-2,Form or pop-up,Outside the menus,Portals,SSP1,Your Business,when opened,subsportal.tsx:69
@@ -1533,6 +1543,11 @@ MAD1-T4,Tab,Phone app (#/m),Phone app,MAD1,Add: Bill Photo,,mobile.tsx
 MLD1,Screen,Phone app (#/m),Phone app,MLD1,Leads tab,,mobile.tsx
 MST1,Screen,Phone app (#/m),Phone app,MST1,Stock tab,,mobile.tsx
 MGT1,Screen,Phone app (#/m),Phone app,MGT1,Gate tab,,mobile.tsx
+MHR1,Screen,Phone app (#/m),Phone app,MHR1,Hire tab (rental yard and drivers),,mobile.tsx
+MHR1-1,Form or pop-up,Phone app (#/m),Phone app,MHR1,Deliver or Take Back,,mobile.tsx
+MHR1-2,Form or pop-up,Phone app (#/m),Phone app,MHR1,Pickups Asked,,mobile.tsx
+MHR1-3,Form or pop-up,Phone app (#/m),Phone app,MHR1,To Deliver,,mobile.tsx
+MHR1-4,Form or pop-up,Phone app (#/m),Phone app,MHR1,On Site,,mobile.tsx
 MAK1,Screen,Phone app (#/m),Phone app,MAK1,Ask tab,,mobile.tsx
 MME1,Screen,Phone app (#/m),Phone app,MME1,Me tab,,mobile.tsx
 MME1-1,Form or pop-up,Phone app (#/m),Phone app,MME1,Apply for Leave,,mobile.tsx
