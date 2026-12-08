@@ -184,3 +184,7 @@ export async function leadStage(db: Db, leadId: string, stage: string) {
   if (!['contacted', 'qualified', 'quoted'].includes(stage)) throw new Bad('A journey can move a lead to contacted, qualified or quoted');
   return ((await db.query(`update lead set stage = $2, updated_at = now() where id = $1 and stage not in ('won','lost') and stage <> $2`, [leadId, stage])).rowCount ?? 0) > 0;
 }
+/** CRM campaigns to link a marketing campaign to (empty when CRM is not used). */
+export async function crmCampaigns(db: Db, c: string) {
+  return (await db.query(`select id, code, name from crm_campaign where company_id = $1 and status <> 'closed' order by start_on desc limit 200`, [c])).rows;
+}

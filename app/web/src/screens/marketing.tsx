@@ -336,7 +336,7 @@ const localDt = (iso?: string | null) => { if (!iso) return ''; const d = new Da
 const pc = (a: number, b: number) => b ? (Math.round(a * 1000 / b) / 10) + '%' : '—';
 function MktCampaigns({ go, toast }: Ctx) {
   const { data: rows, reload } = useLoad<any[]>('/api/mkt/campaigns'); const { data: tpls } = useLoad<any>('/api/mkt/templates'); const { data: lists } = useLoad<any[]>('/api/mkt/lists');
-  const { data: provs } = useLoad<any>('/api/mkt/providers'); const { data: crm } = useLoad<any>('/api/crm/campaigns');
+  const { data: provs } = useLoad<any>('/api/mkt/providers'); const { data: crm } = useLoad<any[]>('/api/mkt/crm-campaigns');
   const [sel, setSel] = useState<any>(null); const [msg, setMsg] = useState(''); const [est, setEst] = useState<any>(null); const [rep, setRep] = useState<any>(null);
   const open = async (id: string) => { setMsg(''); setEst(null); setRep(null); try { const d = await send('GET', `/api/mkt/campaigns/${id}`); setSel({ ...d, template_b_id: d.template_b_id ?? '', provider_id: d.provider_id ?? '', crm_campaign_id: d.crm_campaign_id ?? '', scheduled_at: localDt(d.scheduled_at), note: d.note ?? '' });
     if (d.status === 'draft') setEst(await send('GET', `/api/mkt/campaigns/${id}/estimate`)); else setRep(await send('GET', `/api/mkt/campaigns/${id}/report`)); } catch (e: any) { toast(e.message); } };
@@ -365,7 +365,7 @@ function MktCampaigns({ go, toast }: Ctx) {
             <Field label="Test Hours"><input className="in" type="number" min={1} max={72} value={sel.ab_hours} disabled={!draft} onChange={e => setSel({ ...sel, ab_hours: Number(e.target.value) })} /></Field></>}
           <Field label="Sending Service"><select className="in" value={sel.provider_id} disabled={!draft} onChange={e => setSel({ ...sel, provider_id: e.target.value })}><option value="">Default ({provs?.defaults?.[sel.channel] ?? 'Test mode'})</option>{(provs?.rows ?? []).filter((p: any) => p.channel === sel.channel && p.active).map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
           <Field label="Send At" hint="Leave empty to send on launch"><input className="in" type="datetime-local" value={sel.scheduled_at} disabled={!draft} onChange={e => setSel({ ...sel, scheduled_at: e.target.value })} /></Field>
-          <Field label="CRM Campaign" hint="Its leads count as this campaign's leads"><select className="in" value={sel.crm_campaign_id} onChange={e => setSel({ ...sel, crm_campaign_id: e.target.value })}><option value="">None</option>{(Array.isArray(crm) ? crm : crm?.rows ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.code ? x.code + ' ' : ''}{x.name}</option>)}</select></Field>
+          <Field label="CRM Campaign" hint="Its leads count as this campaign's leads"><select className="in" value={sel.crm_campaign_id} onChange={e => setSel({ ...sel, crm_campaign_id: e.target.value })}><option value="">None</option>{(crm ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.code ? x.code + ' ' : ''}{x.name}</option>)}</select></Field>
           <Field label="Count Results For (Days)"><input className="in" type="number" min={1} max={180} value={sel.attribution_days} onChange={e => setSel({ ...sel, attribution_days: Number(e.target.value) })} /></Field>
           <Field label="Other Cost (₹)" hint="Design, agency, data"><input className="in" type="number" min={0} value={sel.other_cost} onChange={e => setSel({ ...sel, other_cost: e.target.value })} /></Field>
           <label className="fld chkl"><input type="checkbox" checked={sel.promo} disabled={!draft} onChange={e => setSel({ ...sel, promo: e.target.checked })} /> Marketing message (consent, quiet hours and weekly limit apply). Untick only for service messages.</label>
@@ -384,7 +384,7 @@ function MktCampaigns({ go, toast }: Ctx) {
           {sel.status === 'waiting_approval' && <button className="btn" onClick={() => act('reject', { reason: sel.note || 'Sent back' })}>Send Back</button>}
           <span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
           {sel.status === 'waiting_approval' ? <button className="btn p" onClick={() => act('approve')}>Approve and Send</button>
-            : <><button className={'btn' + (draft ? '' : ' p')} onClick={save}>Save</button>{sel.id && draft && <button className="btn p" onClick={() => act('launch')}>{sel.scheduled_at ? 'Schedule' : 'Launch Now'}</button>}</>}
+            : <><button className={'btn' + (sel.id && draft ? '' : ' p')} onClick={save}>Save</button>{sel.id && draft && <button className="btn p" onClick={() => act('launch')}>{sel.scheduled_at ? 'Schedule' : 'Launch Now'}</button>}</>}
         </div></div>
         {rep && <MktCampaignReport id={sel.id} rep={rep} ab={!!sel.template_b_id} channel={sel.channel} pickWinner={(v: string) => act('winner', { variant: v }, `Version ${v} goes to the rest`)} />}</div>}
     </div></>;
@@ -425,7 +425,9 @@ function MktJourneys({ go, toast }: Ctx) {
   const { data: rows, reload } = useLoad<any[]>('/api/mkt/journeys'); const { data: meta } = useLoad<any>('/api/mkt/journeys/presets'); const { data: tpls } = useLoad<any>('/api/mkt/templates'); const { data: lists } = useLoad<any[]>('/api/mkt/lists');
   const [sel, setSel] = useState<any>(null); const [msg, setMsg] = useState(''); const [add, setAdd] = useState('wait'); const [list, setList] = useState('');
   const open = async (id: string) => { setMsg(''); try { setSel(await send('GET', `/api/mkt/journeys/${id}`)); } catch (e: any) { toast(e.message); } };
-  const save = async () => { setMsg(''); try { const b = { ...sel, steps: sel.steps.map((s: any) => s.type === 'send' ? { ...s, template_id: s.template_id || null } : s) }; let id = sel.id; if (id) await send('PUT', `/api/mkt/journeys/${id}`, b); else id = (await send('POST', '/api/mkt/journeys', b)).id; toast('Journey saved'); reload(); open(id); } catch (e: any) { setMsg(e.message); } };
+  const store = async () => { const b = { ...sel, steps: sel.steps.map((s: any) => s.type === 'send' ? { ...s, template_id: s.template_id || null } : s) }; if (sel.id) { await send('PUT', `/api/mkt/journeys/${sel.id}`, b); return sel.id; } return (await send('POST', '/api/mkt/journeys', b)).id; };
+  const save = async () => { setMsg(''); try { const id = await store(); toast('Journey saved'); reload(); open(id); } catch (e: any) { setMsg(e.message); } };
+  const switchOn = async () => { setMsg(''); try { const id = await store(); await send('POST', `/api/mkt/journeys/${id}/activate`); toast('Journey saved and switched on'); reload(); open(id); } catch (e: any) { setMsg(e.message); } };
   const act = async (what: string, b?: any) => { setMsg(''); try { const r = await send('POST', `/api/mkt/journeys/${sel.id}/${what}`, b); toast(what === 'enroll' ? `${r.started} started, ${r.already} were on it already` : what === 'activate' ? 'Journey switched on' : 'Journey paused'); reload(); open(sel.id); } catch (e: any) { setMsg(e.message); } };
   const fromPreset = async (key: string) => { try { const r = await send('POST', '/api/mkt/journeys', { preset: key }); toast('Ready-made journey added: choose its templates'); reload(); open(r.id); } catch (e: any) { toast(e.message); } };
   const del = async () => { try { await send('DELETE', `/api/mkt/journeys/${sel.id}`); toast('Journey removed'); setSel(null); reload(); } catch (e: any) { setMsg(e.message); } };
@@ -447,7 +449,7 @@ function MktJourneys({ go, toast }: Ctx) {
           {tv && (sel.trigger === 'lead_stage' ? <Field label={tv}><select className="in" value={sel.trigger_value ?? ''} disabled={locked} onChange={e => setSel({ ...sel, trigger_value: e.target.value })}>{['new', 'contacted', 'qualified', 'quoted', 'won', 'lost'].map(s => <option key={s}>{s}</option>)}</select></Field>
             : <Field label={tv}><input className="in" type={sel.trigger === 'no_purchase' ? 'number' : 'text'} value={sel.trigger_value ?? ''} disabled={locked} onChange={e => setSel({ ...sel, trigger_value: e.target.value })} /></Field>)}
           <label className="fld chkl"><input type="checkbox" checked={sel.re_enter} disabled={locked} onChange={e => setSel({ ...sel, re_enter: e.target.checked })} /> A person may go through it again after finishing</label></div>
-        <table className="rp"><thead><tr><th>#</th><th>Step</th><th>Details</th><th className="num">Waiting Here</th><th></th></tr></thead><tbody>
+        <div className="tw"><table className="rp"><thead><tr><th>#</th><th>Step</th><th>Details</th><th className="num">Waiting Here</th><th></th></tr></thead><tbody>
           {sel.steps.map((s: any, i: number) => <tr key={i}><td>{i + 1}</td><td>{STEP_NAMES[s.type]}</td><td><div className="rp-bar">
             {s.type === 'wait' && <><input className="in" aria-label={`step ${i + 1} days`} type="number" min={0} value={s.days} disabled={locked} onChange={e => setStep(i, { ...s, days: Number(e.target.value) })} /> days <input className="in" aria-label={`step ${i + 1} hours`} type="number" min={0} max={23} value={s.hours ?? 0} disabled={locked} onChange={e => setStep(i, { ...s, hours: Number(e.target.value) })} /> hours</>}
             {s.type === 'send' && <select className="in" aria-label={`step ${i + 1} template`} value={s.template_id ?? ''} disabled={locked} onChange={e => setStep(i, { ...s, template_id: e.target.value })}><option value="">Choose template…</option>{(tpls?.rows ?? []).map((t: any) => <option key={t.id} value={t.id}>{CH[t.channel]}: {t.name}</option>)}</select>}
@@ -456,7 +458,7 @@ function MktJourneys({ go, toast }: Ctx) {
             {s.type === 'stage' && <select className="in" aria-label={`step ${i + 1} stage`} value={s.stage} disabled={locked} onChange={e => setStep(i, { ...s, stage: e.target.value })}>{['contacted', 'qualified', 'quoted'].map(k => <option key={k}>{k}</option>)}</select>}
             {s.type === 'branch' && <><select className="in" aria-label={`step ${i + 1} if`} value={s.if} disabled={locked} onChange={e => setStep(i, { ...s, if: e.target.value })}><option value="opened">opened</option><option value="clicked">clicked</option><option value="read">read</option></select> the last message: yes → {goTo(s.yes, v => setStep(i, { ...s, yes: v }))} no → {goTo(s.no, v => setStep(i, { ...s, no: v }))}</>}
           </div></td><td className="num">{at(i) || ''}</td><td>{!locked && <button className="btn" onClick={() => setSel({ ...sel, steps: sel.steps.filter((_: any, j: number) => j !== i) })}>Remove</button>}</td></tr>)}
-        </tbody></table>
+        </tbody></table></div>
         {!locked && <div className="rp-bar"><select className="in" aria-label="step to add" value={add} onChange={e => setAdd(e.target.value)}>{Object.entries(STEP_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           <button className="btn" onClick={() => setSel({ ...sel, steps: [...sel.steps, { ...NEW_STEP[add], ...(add === 'branch' ? { yes: n + 1, no: n + 1 } : {}) }] })}>Add Step</button></div>}
         {sel.status === 'active' && <div className="rp-bar"><select className="in" aria-label="list to add" value={list} onChange={e => setList(e.target.value)}><option value="">Put a list on it now…</option>{(lists ?? []).map(l => <option key={l.id} value={l.id}>{l.name} ({l.members})</option>)}</select>
@@ -465,8 +467,8 @@ function MktJourneys({ go, toast }: Ctx) {
           {sel.id && sel.status !== 'active' && <button className="btn" onClick={del}>Remove</button>}
           {sel.status === 'active' && <button className="btn" onClick={() => act('pause')}>Pause</button>}
           <span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
-          {!locked && <button className={'btn' + (sel.id ? '' : ' p')} onClick={save}>Save</button>}
-          {sel.id && !locked && <button className="btn p" onClick={() => act('activate')}>Switch On</button>}
+          {sel.id && !locked && <button className="btn" onClick={switchOn}>Save and Switch On</button>}
+          {!locked && <button className="btn p" onClick={save}>Save</button>}
         </div></div>
         {sel.id && <div className="cd"><h2 data-sn="2">People ({sel.runs?.length ?? 0})</h2>
           <p className="note">{sel.messages?.sent ?? 0} messages sent, {sel.messages?.opened ?? 0} opened, {sel.messages?.clicked ?? 0} clicked, {sel.messages?.skipped ?? 0} not sent (consent, opt-out or limit).</p>

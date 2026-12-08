@@ -11,7 +11,7 @@ import { listMembers } from './audience.ts';
 import { smsParts } from './templates.ts';
 import { providerFor } from './providers.ts';
 import { addrOf, blocks } from './sender.ts';
-import { campaignLeads, campaignRevenue } from './sources.ts';
+import { campaignLeads, campaignRevenue, crmCampaigns } from './sources.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const LIVE = ['waiting_approval', 'scheduled', 'sending', 'paused'];
@@ -176,6 +176,7 @@ export function registerMktCampaigns(app: FastifyInstance, db: pg.Pool) {
       select company_id, $2, left(name || ' (copy)', 120), channel, template_id, template_b_id, ab_percent, ab_metric, ab_hours, list_ids, exclude_list_ids, provider_id, promo, crm_campaign_id, attribution_days, 0, note, $3 from mkt_campaign where id = $1 returning id`, [cp.id, no, req.user?.id ?? null])).rows[0].id;
     await audit(db, req, 'mkt_campaign', id, 'insert', null, { number: no, copied_from: cp.number }); return { id, number: no }; }));
 
+  app.get('/api/mkt/crm-campaigns', h(async (req) => { const c = companyOf(req); return await moduleOn(db, c, 'crm') ? crmCampaigns(db, c) : []; }));
   app.get('/api/mkt/campaigns/:id/estimate', h(async (req) => { const c = companyOf(req); const cp = await campOf(c, req.params.id);
     const { people, why, ...e } = await estimate(db, c, cp); return e; }));
 
