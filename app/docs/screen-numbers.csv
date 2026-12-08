@@ -510,22 +510,36 @@ VAN3,Screen,Sales,Field Sales,VAN3,Beat Calls,menu or Ctrl K,
 VAN3-1,Box,Sales,Field Sales,VAN3,By Salesman,only sometimes,vansales.tsx:103
 VAN3-2,Box,Sales,Field Sales,VAN3,Calls,only sometimes,vansales.tsx:107
 SUB1,Screen,Sales,Subscriptions,SUB1,Subscriptions,menu or Ctrl K,
-SUB1-1,Form or pop-up,Sales,Subscriptions,SUB1,New Subscription,when opened,subs.tsx:67
-SUB1-2,Form or pop-up,Sales,Subscriptions,SUB1,‹number›· ‹customer›,when opened,subs.tsx:85
-SUB1-3,Form or pop-up,Sales,Subscriptions,SUB1,Plans,when opened,subs.tsx:93
-SUB1-4,Form or pop-up,Sales,Subscriptions,SUB1,…,when opened,subs.tsx:96
-SUB1-5,Form or pop-up,Sales,Subscriptions,SUB1,Invoices and Credit Notes,when opened,subs.tsx:112
-SUB1-6,Form or pop-up,Sales,Subscriptions,SUB1,History,when opened,subs.tsx:117
+SUB1-1,Form or pop-up,Sales,Subscriptions,SUB1,New Subscription,when opened,subs.tsx:69
+SUB1-2,Form or pop-up,Sales,Subscriptions,SUB1,‹number›· ‹customer›,when opened,subs.tsx:87
+SUB1-3,Form or pop-up,Sales,Subscriptions,SUB1,Plans,when opened,subs.tsx:95
+SUB1-4,Form or pop-up,Sales,Subscriptions,SUB1,…,when opened,subs.tsx:98
+SUB1-5,Form or pop-up,Sales,Subscriptions,SUB1,Invoices and Credit Notes,when opened,subs.tsx:114
+SUB1-6,Form or pop-up,Sales,Subscriptions,SUB1,History,when opened,subs.tsx:119
 SBR1,Screen,Sales,Subscriptions,SBR1,Billing Run,menu or Ctrl K,
-SBR1-1,Box,Sales,Subscriptions,SBR1,Preview,always,subs.tsx:137
-SBR1-2,Box,Sales,Subscriptions,SBR1,Raised,only sometimes,subs.tsx:145
-SBR1-3,Box,Sales,Subscriptions,SBR1,Settings,always,subs.tsx:147
-SBR1-4,Box,Sales,Subscriptions,SBR1,Past Runs,always,subs.tsx:151
+SBR1-1,Box,Sales,Subscriptions,SBR1,Preview,always,subs.tsx:139
+SBR1-2,Box,Sales,Subscriptions,SBR1,Raised,only sometimes,subs.tsx:147
+SBR1-3,Box,Sales,Subscriptions,SBR1,Settings,always,subs.tsx:149
+SBR1-4,Box,Sales,Subscriptions,SBR1,Past Runs,always,subs.tsx:153
 SBI1,Screen,Sales,Subscriptions,SBI1,Subscription Invoices,menu or Ctrl K,
+SUS1,Screen,Sales,Subscriptions,SUS1,Usage,menu or Ctrl K,
+SUS1-1,Box,Sales,Subscriptions,SUS1,Record Usage,always,subs.tsx:257
+SUS1-2,Box,Sales,Subscriptions,SUS1,Import from CSV,always,subs.tsx:264
+SRN1,Screen,Sales,Subscriptions,SRN1,Renewals,menu or Ctrl K,
+SRN1-1,Form or pop-up,Sales,Subscriptions,SRN1,Note for ‹number›,when opened,subs.tsx:294
+SCL2,Screen,Sales,Subscriptions,SCL2,Collections and Dunning,menu or Ctrl K,
+SCL2-1,Box,Sales,Subscriptions,SCL2,Dunning Steps,always,subs.tsx:324
+SCL2-2,Box,Sales,Subscriptions,SCL2,Reminders Sent,always,subs.tsx:333
+SMD1,Screen,Sales,Subscriptions,SMD1,Mandates,menu or Ctrl K,
+SMD1-1,Form or pop-up,Sales,Subscriptions,SMD1,Mandate / New Mandate,when opened,subs.tsx:350
+SRV1,Screen,Sales,Subscriptions,SRV1,Revenue Recognition,menu or Ctrl K,
+SRV1-1,Box,Sales,Subscriptions,SRV1,Month-end Journal,always,subs.tsx:380
+SRV1-2,Box,Sales,Subscriptions,SRV1,When Deferred Revenue Becomes Income,always,subs.tsx:385
+SRV1-3,Box,Sales,Subscriptions,SRV1,Unbilled Revenue (Billed in Arrears),only sometimes,subs.tsx:379
 SPP1,Screen,Sales,Subscriptions,SPP1,Plans and Add-ons,menu or Ctrl K,
-SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:187
+SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:189
 SCU1,Screen,Sales,Subscriptions,SCU1,Coupons,menu or Ctrl K,
-SCU1-1,Form or pop-up,Sales,Subscriptions,SCU1,Coupon … / New Coupon,when opened,subs.tsx:222
+SCU1-1,Form or pop-up,Sales,Subscriptions,SCU1,Coupon … / New Coupon,when opened,subs.tsx:228
 AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
 AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
 AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
@@ -704,24 +718,33 @@ VCR1,Screen,Vendors,Vendor Portal,VCR1,Change Requests,menu or Ctrl K,
 VCR1-1,Form or pop-up,Vendors,Vendor Portal,VCR1,…· ‹supplier›,when opened,vendorportal.tsx:129
 BCF1,Screen,Vendors,Vendor Portal,BCF1,Balance Confirmations,menu or Ctrl K,
 HDT1,Screen,Helpdesk,Tickets,HDT1,Ticket Inbox,menu or Ctrl K,
-HDT1-T1,Tab,Helpdesk,Tickets,HDT1,(one tab for each entries(VIEWS)),,helpdesk.tsx:53
-HDT1-T7,Tab,Helpdesk,Tickets,HDT1,Reply to Customer,,helpdesk.tsx:111
-HDT1-T8,Tab,Helpdesk,Tickets,HDT1,Internal Note,,helpdesk.tsx:111
-HDT1-T9,Tab,Helpdesk,Tickets,HDT1,Customer Said,,helpdesk.tsx:111
-HDT1-1,Form or pop-up,Helpdesk,Tickets,HDT1,New Ticket,when opened,helpdesk.tsx:61
-HDT1-2,Box,Helpdesk,Tickets,HDT1,‹number›· ‹subject›,always,helpdesk.tsx:92
-HDT1-3,Box,Helpdesk,Tickets,HDT1,Conversation,always,helpdesk.tsx:108
-HDT1-4,Box,Helpdesk,Tickets,HDT1,Customer·,only sometimes,helpdesk.tsx:120
+HDT1-T1,Tab,Helpdesk,Tickets,HDT1,(one tab for each entries(VIEWS)),,helpdesk.tsx:54
+HDT1-T7,Tab,Helpdesk,Tickets,HDT1,Reply to Customer,,helpdesk.tsx:113
+HDT1-T8,Tab,Helpdesk,Tickets,HDT1,Internal Note,,helpdesk.tsx:113
+HDT1-T9,Tab,Helpdesk,Tickets,HDT1,Customer Said,,helpdesk.tsx:113
+HDT1-1,Form or pop-up,Helpdesk,Tickets,HDT1,New Ticket,when opened,helpdesk.tsx:62
+HDT1-2,Box,Helpdesk,Tickets,HDT1,‹number›· ‹subject›,always,helpdesk.tsx:94
+HDT1-3,Box,Helpdesk,Tickets,HDT1,Conversation,always,helpdesk.tsx:110
+HDT1-4,Box,Helpdesk,Tickets,HDT1,Customer·,only sometimes,helpdesk.tsx:126
+HDT1-5,Box,Helpdesk,Tickets,HDT1,Suggested Answers,only sometimes,helpdesk.tsx:124
+HDP1,Screen,Helpdesk,Tickets,HDP1,Portal and Channels,menu or Ctrl K,
+HDP1-1,Box,Helpdesk,Tickets,HDP1,Help Centre and E-mail,always,helpdesk.tsx:278
+HDP1-2,Box,Helpdesk,Tickets,HDP1,Customer Links,always,helpdesk.tsx:287
+HDP1-3,Box,Helpdesk,Tickets,HDP1,Messages Received,always,helpdesk.tsx:292
+HDP1-4,Form or pop-up,Helpdesk,Tickets,HDP1,New Customer Link,when opened,helpdesk.tsx:296
+HKB1,Screen,Helpdesk,Knowledge Base,HKB1,Articles,menu or Ctrl K,
+HKB1-1,Form or pop-up,Helpdesk,Knowledge Base,HKB1,‹title› / New Article,when opened,helpdesk.tsx:326
+HKB1-2,Box,Helpdesk,Knowledge Base,HKB1,Categories,always,helpdesk.tsx:324
 HDS1,Screen,Helpdesk,SLA and Automation,HDS1,SLA Policies,menu or Ctrl K,
-HDS1-1,Form or pop-up,Helpdesk,SLA and Automation,HDS1,‹name› / New SLA Policy,when opened,helpdesk.tsx:142
+HDS1-1,Form or pop-up,Helpdesk,SLA and Automation,HDS1,‹name› / New SLA Policy,when opened,helpdesk.tsx:148
 HDR1,Screen,Helpdesk,SLA and Automation,HDR1,Rules,menu or Ctrl K,
-HDR1-1,Form or pop-up,Helpdesk,SLA and Automation,HDR1,‹name› / New Rule,when opened,helpdesk.tsx:177
+HDR1-1,Form or pop-up,Helpdesk,SLA and Automation,HDR1,‹name› / New Rule,when opened,helpdesk.tsx:183
 HDK1,Screen,Helpdesk,SLA and Automation,HDK1,Canned Replies,menu or Ctrl K,
-HDK1-1,Form or pop-up,Helpdesk,SLA and Automation,HDK1,‹title› / New Canned Reply,when opened,helpdesk.tsx:210
+HDK1-1,Form or pop-up,Helpdesk,SLA and Automation,HDK1,‹title› / New Canned Reply,when opened,helpdesk.tsx:216
 HDC1,Screen,Helpdesk,SLA and Automation,HDC1,Teams and Working Hours,menu or Ctrl K,
-HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:234
-HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:248
-HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:238
+HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:240
+HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:254
+HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:244
 MKA1,Screen,Marketing,Audience,MKA1,Contacts,menu or Ctrl K,
 MKA1-T1,Tab,Marketing,Audience,MKA1,(one tab for each tabs),,marketing.tsx:19
 MKA1-1,Form or pop-up,Marketing,Audience,MKA1,‹name› / New Contact,when opened,marketing.tsx:71
@@ -755,6 +778,31 @@ MKP1-1,Form or pop-up,Marketing,Setup,MKP1,‹name› / Add Sending Service,when
 MKG1,Screen,Marketing,Setup,MKG1,Marketing Settings,menu or Ctrl K,
 MKG1-T1,Tab,Marketing,Setup,MKG1,(one tab for each tabs),,marketing.tsx:19
 MKG1-1,Form or pop-up,Marketing,Setup,MKG1,Rules,when opened,marketing.tsx:318
+RBK1,Screen,Rental,Bookings,RBK1,Quotes and Bookings,menu or Ctrl K,
+RBK1-T1,Tab,Rental,Bookings,RBK1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RBK1-1,Form or pop-up,Rental,Bookings,RBK1,Change … / New Quote,when opened,rental.tsx:68
+RBK1-2,Form or pop-up,Rental,Bookings,RBK1,‹number›· ‹customer›,when opened,rental.tsx:89
+RBK1-3,Form or pop-up,Rental,Bookings,RBK1,Checks,when opened,rental.tsx:97
+RAV1,Screen,Rental,Bookings,RAV1,Availability Calendar,menu or Ctrl K,
+RAV1-T1,Tab,Rental,Bookings,RAV1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RAV1-1,Box,Rental,Bookings,RAV1,Free Each Day· … to …,always,rental.tsx:127
+RDL1,Screen,Rental,Operations,RDL1,Deliveries to Site,not built yet,
+RRN1,Screen,Rental,Operations,RRN1,Returns and Inspection,not built yet,
+RBL1,Screen,Rental,Billing,RBL1,Rent Bills,not built yet,
+RDP1,Screen,Rental,Billing,RDP1,Security Deposits,not built yet,
+RIT1,Screen,Rental,Assets,RIT1,Rental Items and Rates,menu or Ctrl K,
+RIT1-T1,Tab,Rental,Assets,RIT1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RIT1-1,Form or pop-up,Rental,Assets,RIT1,‹name› / New Rental Item,when opened,rental.tsx:155
+RIT1-2,Form or pop-up,Rental,Assets,RIT1,Customer Rates,when opened,rental.tsx:174
+RUN1,Screen,Rental,Assets,RUN1,Units Board,menu or Ctrl K,
+RUN1-T1,Tab,Rental,Assets,RUN1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RUN1-1,Form or pop-up,Rental,Assets,RUN1,Unit … / New Unit,when opened,rental.tsx:210
+RST1,Screen,Rental,Assets,RST1,Rental Settings,menu or Ctrl K,
+RST1-T1,Tab,Rental,Assets,RST1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RST1-1,Form or pop-up,Rental,Assets,RST1,Hire Rules,when opened,rental.tsx:239
+RDB1,Screen,Rental,Reports,RDB1,Rental Dashboard,not built yet,
+ROR1,Screen,Rental,Reports,ROR1,On-Rent Register,not built yet,
+RUT1,Screen,Rental,Reports,RUT1,Utilisation and ROI,not built yet,
 IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,
@@ -1334,6 +1382,13 @@ UNS1,Screen,Outside the menus,Public pages,UNS1,Unsubscribe (marketing),Unsubscr
 UNS1-1,Form or pop-up,Outside the menus,Public pages,UNS1,Stop Messages from ‹company›,when opened,marketing.tsx:338
 UNS1-2,Box,Outside the menus,Public pages,UNS1,Link Not Valid,only sometimes,marketing.tsx:337
 UNS1-3,Box,Outside the menus,Public pages,UNS1,Done,only sometimes,marketing.tsx:337
+HLP1,Screen,Outside the menus,Portals,HLP1,Help Centre (customers' page),Open the help centre link made in HDP1,
+HLP1-1,Box,Outside the menus,Portals,HLP1,Answers,always,helpcentre.tsx:34
+HLP1-2,Form or pop-up,Outside the menus,Portals,HLP1,Raise a Ticket,when opened,helpcentre.tsx:26
+HLM1,Screen,Outside the menus,Portals,HLM1,My Tickets (customer contact's page),Open a customer link made in HDP1 or Portal Link on a ticket,
+HLM1-1,Box,Outside the menus,Portals,HLM1,Tickets,always,helpcentre.tsx:66
+HLM1-2,Form or pop-up,Outside the menus,Portals,HLM1,‹number›· ‹subject›,when opened,helpcentre.tsx:61
+HLM1-3,Form or pop-up,Outside the menus,Portals,HLM1,New Ticket,when opened,helpcentre.tsx:57
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx
