@@ -704,24 +704,33 @@ VCR1,Screen,Vendors,Vendor Portal,VCR1,Change Requests,menu or Ctrl K,
 VCR1-1,Form or pop-up,Vendors,Vendor Portal,VCR1,…· ‹supplier›,when opened,vendorportal.tsx:129
 BCF1,Screen,Vendors,Vendor Portal,BCF1,Balance Confirmations,menu or Ctrl K,
 HDT1,Screen,Helpdesk,Tickets,HDT1,Ticket Inbox,menu or Ctrl K,
-HDT1-T1,Tab,Helpdesk,Tickets,HDT1,(one tab for each entries(VIEWS)),,helpdesk.tsx:53
-HDT1-T7,Tab,Helpdesk,Tickets,HDT1,Reply to Customer,,helpdesk.tsx:111
-HDT1-T8,Tab,Helpdesk,Tickets,HDT1,Internal Note,,helpdesk.tsx:111
-HDT1-T9,Tab,Helpdesk,Tickets,HDT1,Customer Said,,helpdesk.tsx:111
-HDT1-1,Form or pop-up,Helpdesk,Tickets,HDT1,New Ticket,when opened,helpdesk.tsx:61
-HDT1-2,Box,Helpdesk,Tickets,HDT1,‹number›· ‹subject›,always,helpdesk.tsx:92
-HDT1-3,Box,Helpdesk,Tickets,HDT1,Conversation,always,helpdesk.tsx:108
-HDT1-4,Box,Helpdesk,Tickets,HDT1,Customer·,only sometimes,helpdesk.tsx:120
+HDT1-T1,Tab,Helpdesk,Tickets,HDT1,(one tab for each entries(VIEWS)),,helpdesk.tsx:54
+HDT1-T7,Tab,Helpdesk,Tickets,HDT1,Reply to Customer,,helpdesk.tsx:113
+HDT1-T8,Tab,Helpdesk,Tickets,HDT1,Internal Note,,helpdesk.tsx:113
+HDT1-T9,Tab,Helpdesk,Tickets,HDT1,Customer Said,,helpdesk.tsx:113
+HDT1-1,Form or pop-up,Helpdesk,Tickets,HDT1,New Ticket,when opened,helpdesk.tsx:62
+HDT1-2,Box,Helpdesk,Tickets,HDT1,‹number›· ‹subject›,always,helpdesk.tsx:94
+HDT1-3,Box,Helpdesk,Tickets,HDT1,Conversation,always,helpdesk.tsx:110
+HDT1-4,Box,Helpdesk,Tickets,HDT1,Customer·,only sometimes,helpdesk.tsx:126
+HDT1-5,Box,Helpdesk,Tickets,HDT1,Suggested Answers,only sometimes,helpdesk.tsx:124
+HDP1,Screen,Helpdesk,Tickets,HDP1,Portal and Channels,menu or Ctrl K,
+HDP1-1,Box,Helpdesk,Tickets,HDP1,Help Centre and E-mail,always,helpdesk.tsx:278
+HDP1-2,Box,Helpdesk,Tickets,HDP1,Customer Links,always,helpdesk.tsx:287
+HDP1-3,Box,Helpdesk,Tickets,HDP1,Messages Received,always,helpdesk.tsx:292
+HDP1-4,Form or pop-up,Helpdesk,Tickets,HDP1,New Customer Link,when opened,helpdesk.tsx:296
+HKB1,Screen,Helpdesk,Knowledge Base,HKB1,Articles,menu or Ctrl K,
+HKB1-1,Form or pop-up,Helpdesk,Knowledge Base,HKB1,‹title› / New Article,when opened,helpdesk.tsx:326
+HKB1-2,Box,Helpdesk,Knowledge Base,HKB1,Categories,always,helpdesk.tsx:324
 HDS1,Screen,Helpdesk,SLA and Automation,HDS1,SLA Policies,menu or Ctrl K,
-HDS1-1,Form or pop-up,Helpdesk,SLA and Automation,HDS1,‹name› / New SLA Policy,when opened,helpdesk.tsx:142
+HDS1-1,Form or pop-up,Helpdesk,SLA and Automation,HDS1,‹name› / New SLA Policy,when opened,helpdesk.tsx:148
 HDR1,Screen,Helpdesk,SLA and Automation,HDR1,Rules,menu or Ctrl K,
-HDR1-1,Form or pop-up,Helpdesk,SLA and Automation,HDR1,‹name› / New Rule,when opened,helpdesk.tsx:177
+HDR1-1,Form or pop-up,Helpdesk,SLA and Automation,HDR1,‹name› / New Rule,when opened,helpdesk.tsx:183
 HDK1,Screen,Helpdesk,SLA and Automation,HDK1,Canned Replies,menu or Ctrl K,
-HDK1-1,Form or pop-up,Helpdesk,SLA and Automation,HDK1,‹title› / New Canned Reply,when opened,helpdesk.tsx:210
+HDK1-1,Form or pop-up,Helpdesk,SLA and Automation,HDK1,‹title› / New Canned Reply,when opened,helpdesk.tsx:216
 HDC1,Screen,Helpdesk,SLA and Automation,HDC1,Teams and Working Hours,menu or Ctrl K,
-HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:234
-HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:248
-HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:238
+HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:240
+HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:254
+HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:244
 IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,
@@ -1297,6 +1306,13 @@ CNS7-3,Box,Outside the menus,Console (Numera staff),CNS7,Demos,always,console.ts
 CNS7-4,Box,Outside the menus,Console (Numera staff),CNS7,Demo companies,always,console.tsx:417
 CNS8,Screen,Outside the menus,Console (Numera staff),CNS8,Console: Console Log,"Open #/console/CNS8 (staff sign-in), or Console at the top right",
 CNS8-1,Box,Outside the menus,Console (Numera staff),CNS8,Changes,always,console.tsx:431
+HLP1,Screen,Outside the menus,Portals,HLP1,Help Centre (customers' page),Open the help centre link made in HDP1,
+HLP1-1,Box,Outside the menus,Portals,HLP1,Answers,always,helpcentre.tsx:34
+HLP1-2,Form or pop-up,Outside the menus,Portals,HLP1,Raise a Ticket,when opened,helpcentre.tsx:26
+HLM1,Screen,Outside the menus,Portals,HLM1,My Tickets (customer contact's page),Open a customer link made in HDP1 or Portal Link on a ticket,
+HLM1-1,Box,Outside the menus,Portals,HLM1,Tickets,always,helpcentre.tsx:66
+HLM1-2,Form or pop-up,Outside the menus,Portals,HLM1,‹number›· ‹subject›,when opened,helpcentre.tsx:61
+HLM1-3,Form or pop-up,Outside the menus,Portals,HLM1,New Ticket,when opened,helpcentre.tsx:57
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx

@@ -828,5 +828,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Helpdesk (HDK-01 to 03): customer tickets from every channel with replies, internal notes, merge and engineer visits; SLA policies on working hours with holidays, paused clock and two-level escalation; round-robin and least-loaded teams, triage rules and canned replies. Benchmarked against Freshdesk, Zoho Desk, Zendesk and Odoo."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Helpdesk HDK-04 and 05: public help centre with answers and a ticket form, private customer links to follow and answer tickets, e-mail and WhatsApp intake that threads replies safely, replies e-mailed through the company's mail server, and a knowledge base with search, votes and answers suggested on each ticket."
  }
 ]
