@@ -2,7 +2,7 @@
 // (own name, icon and colour), while all of them run the same Numera code and share one sign-in per device.
 //  - phone apps open the phone app (#/m) with only that app's tabs;
 //  - module apps open the full screens with only that module in the top menu;
-//  - erp opens everything; console and supplier open their own sign-in pages.
+//  - erp opens everything; console, supplier and customer open their own sign-in pages.
 // Used by the API (page and manifest at /app/<key>/), the screens (what to show) and scripts/apps-xlsx.ts (the list).
 export type AppKind = 'phone' | 'module' | 'web' | 'portal';
 export type AppDef = {
@@ -44,6 +44,7 @@ export const APPS: AppDef[] = [
   // Separate sign-ins
   { key: 'console', name: 'Numera Console', short: 'Console', kind: 'web', color: '#111827', who: 'Numera staff', what: 'Customers, companies, module activation, trials and demos.', start: '#/console', login: 'owner@numera.ai' },
   { key: 'supplier', name: 'Numera Supplier Portal', short: 'Suppliers', kind: 'portal', color: '#5B4B8A', who: "Suppliers' staff", what: 'Purchase orders to accept, dispatch notices, bills, payments and balance confirmations.', start: '#/vendor', login: 'supplier@numera.ai' },
+  { key: 'customer', name: 'Numera Customer Portal', short: 'Customers', kind: 'portal', color: '#0E7C66', who: "Customers' staff", what: 'Invoices, statement and ageing, pay online, quotations and orders, Form 16A, disputes, support tickets, subscriptions and hires.', start: '#/customer', login: 'customer@numera.ai' },
 ];
 export const appByKey = (k?: string | null) => APPS.find(a => a.key === k);
 /** The app a page address belongs to: /app/<key>/... */
@@ -51,7 +52,7 @@ export const appFromPath = (path: string) => appByKey(/^\/app\/([a-z-]+)/.exec(p
 
 /** Demo sign-ins (Manas, 8 Dec 2026): one per job and module, only the ones needed. Added by db:migrate to the demo company.
  *  role = system role; profile = permission profile narrowing it to one module; link = what the login is linked to. */
-export type DemoUser = { email: string; name: string; role: string; profile?: { name: string; perms: Record<string, string> }; link?: 'employee' | 'driver' | 'salesman' | 'vendor'; console?: boolean; apps: string };
+export type DemoUser = { email: string; name: string; role: string; profile?: { name: string; perms: Record<string, string> }; link?: 'employee' | 'driver' | 'salesman' | 'vendor' | 'customer'; console?: boolean; apps: string };
 export const DEMO_USERS: DemoUser[] = [
   { email: 'owner@numera.ai', name: 'Rajesh Sharma', role: 'owner', console: true, apps: 'Owner phone app, ERP, every module, Console' },
   { email: 'accounts@numera.ai', name: 'Anita Desai', role: 'accountant', apps: 'Accounts phone app, Accounting, Finance' },
@@ -67,6 +68,7 @@ export const DEMO_USERS: DemoUser[] = [
   { email: 'gate@numera.ai', name: 'Ramesh Yadav', role: 'guard', apps: 'Gate phone app' },
   { email: 'driver@numera.ai', name: 'Sanjay Pawar', role: 'employee', link: 'driver', apps: 'Driver phone app' },
   { email: 'supplier@numera.ai', name: 'Kiran Joshi', role: 'vendor', link: 'vendor', apps: 'Supplier Portal (its own sign-in)' },
+  { email: 'customer@numera.ai', name: 'Anil Kulkarni', role: 'customer', link: 'customer', apps: 'Customer Portal (its own sign-in)' },
 ];
 /** Default password of the demo sign-ins (Manas asked for it); DEMO_USERS_PASSWORD on the host overrides it. */
 export const DEMO_USERS_PASSWORD = 'myP@ssw0rd';
