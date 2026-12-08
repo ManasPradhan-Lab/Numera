@@ -6,6 +6,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, audit, companyOf, h, str, todayIst } from '../routes/common.ts';
+import { mustBeOpenWeek } from '../lib/timelock.ts';
 
 const isDate = (v: any): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
 const uuidOk = (v: any) => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
@@ -103,6 +104,7 @@ export function registerHelpdeskPlans(app: FastifyInstance, db: pg.Pool) {
     if (t.status === 'merged') throw new Bad('Log time on the ticket it was merged into', 409);
     const date = isDate(b.date) ? b.date : todayIst(); if (date > todayIst()) throw new Bad('Time cannot be logged for a future date');
     const hours = r2(Number(b.hours)); if (!(hours >= 0.05 && hours <= 24)) throw new Bad('Hours are from 0.05 (3 minutes) to 24');
+    await mustBeOpenWeek(db, c, req.user.id, date);
     const day = (await db.query(`select coalesce(sum(hours),0)::float h from timesheet where user_id = $1 and date = $2`, [req.user.id, date])).rows[0].h;
     if (day + hours > 24) throw new Bad(`That makes more than 24 hours on ${dmy(date)}`);
     const rate = (await db.query('select cost_rate::float r from staff_rate where company_id = $1 and user_id = $2', [c, req.user.id]).catch(() => ({ rows: [] as any[] }))).rows[0]?.r || 0;
@@ -112,6 +114,7 @@ export function registerHelpdeskPlans(app: FastifyInstance, db: pg.Pool) {
     const old = uuidOk(req.params.id) ? (await db.query(`select s.*, ${UNBILLED('s.billed_voucher_id')} open from timesheet s where s.id = $1 and s.company_id = $2 and s.ticket_id is not null`, [req.params.id, c])).rows[0] : null; if (!old) throw new Bad('No such entry', 404);
     if (old.user_id !== req.user.id && !ADMIN.includes(req.user.role)) throw new Bad('Only the owner or accountant can remove someone else\'s time', 403);
     if (!old.open) throw new Bad('This time is billed: cancel the invoice to change it', 409);
+    await mustBeOpenWeek(db, c, old.user_id, old.date.toLocaleDateString('en-CA'));
     await db.query(`delete from timesheet where id = $1`, [old.id]); return { ok: true }; }));
 
   // ---------- billing ----------

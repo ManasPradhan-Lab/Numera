@@ -755,6 +755,16 @@ HPL1-2,Form or pop-up,Helpdesk,Billing,HPL1,‹name›· ‹customer›,when ope
 HTB1,Screen,Helpdesk,Billing,HTB1,Time Billing,menu or Ctrl K,
 HTB1-1,Box,Helpdesk,Billing,HTB1,To Bill,always,helpdesk.tsx:432
 HTB1-2,Box,Helpdesk,Billing,HTB1,Billing Settings,always,helpdesk.tsx:440
+TSG1,Screen,Helpdesk,Timesheets,TSG1,My Week,menu or Ctrl K,
+TSG1-1,Box,Helpdesk,Timesheets,TSG1,Week …,always,timegrid.tsx:67
+TSG1-2,Form or pop-up,Helpdesk,Timesheets,TSG1,Timer,when opened,timegrid.tsx:61
+TSA1,Screen,Helpdesk,Timesheets,TSA1,Timesheet Approvals,menu or Ctrl K,
+TSA1-1,Box,Helpdesk,Timesheets,TSA1,Weeks,always,timegrid.tsx:95
+TSA1-2,Box,Helpdesk,Timesheets,TSA1,Last Week Not Done· …,always,timegrid.tsx:104
+TSA1-3,Form or pop-up,Helpdesk,Timesheets,TSA1,Settings,when opened,timegrid.tsx:106
+TSU1,Screen,Helpdesk,Timesheets,TSU1,Utilisation,menu or Ctrl K,
+TSU1-1,Box,Helpdesk,Timesheets,TSU1,People,always,timegrid.tsx:130
+TSU1-2,Box,Helpdesk,Timesheets,TSU1,Where the Time Went,always,timegrid.tsx:134
 HDA1,Screen,Helpdesk,Reports,HDA1,Helpdesk Reports,menu or Ctrl K,
 HDA1-T1,Tab,Helpdesk,Reports,HDA1,(one tab for each entries(BY)),,helpdesk.tsx:341
 HDA1-1,Box,Helpdesk,Reports,HDA1,Raised and Resolved by Day,always,helpdesk.tsx:336
