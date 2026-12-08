@@ -405,3 +405,6 @@ ul.notes{margin:0;padding:10px 14px 10px 32px;font-size:var(--fs-grid);line-heig
 .acc-l abbr{display:inline-block;min-width:16px;text-align:center;margin-inline-end:2px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);text-decoration:none}
 .acc-key{letter-spacing:.12em}
 .acc-warn{display:flex;gap:10px;align-items:center;padding:10px 14px;border-color:var(--warn)}
+/* HDK-04/05 help centre: article text keeps its lines; the bot trap field is never shown */
+.kb-art{padding:8px 14px}.kb-art h3{margin:4px 0 8px;font-size:var(--fs-md)}.kb-body{white-space:pre-line;line-height:1.6;font-size:var(--fs-body)}
+input.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}

@@ -387,7 +387,9 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
       if (status !== t.status) await setStatus(cl, c, fresh, status); else await cl.query(`update hd_ticket set updated_at = now() where id = $1`, [t.id]);
       await audit(cl, req, 'hd_ticket', t.id, 'update', null, { reply: true, status }); await cl.query('commit');
     } catch (e) { await cl.query('rollback'); throw e; } finally { cl.release(); }
-    return { ok: true, status }; }));
+    const mailed = await (app as any).hdMailReply?.(c, t, body);   // HDK-04: e-mail the reply when switched on
+    if (mailed) await sysNote(db, t.id, mailed === 'sent' ? `Reply e-mailed to ${t.contact_email}` : `Reply could not be e-mailed to ${t.contact_email} (see Portal and Channels)`);
+    return { ok: true, status, mailed: mailed ?? null }; }));
 
   app.post('/api/hd/tickets/:id/note', h(async (req) => { await mustAgent(req); const c = companyOf(req); const t = await ticketRow(c, req.params.id);
     const body = str(req.body?.body, 8000); if (!body) throw new Bad('Write the note');
@@ -456,7 +458,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
   app.post('/api/hd/sweep', h(async (req) => { mustAdmin(req); return hdSweep(db, companyOf(req)); }));
   if (opts.scheduler) { const tick = () => hdSweep(db).catch(e => app.log.error(e)); setTimeout(tick, 30000).unref(); setInterval(tick, 5 * 60000).unref(); }
 
-  (app as any).hdCreateTicket = createTicket; (app as any).hdCustomerSays = customerSays;
+  (app as any).hdCreateTicket = createTicket; (app as any).hdCustomerSays = customerSays; (app as any).hdSetStatus = setStatus;
 }
 
 /** Flags SLA breaches, escalates (level 1: team lead or agent; level 2: the SLA's second level once overdue by half the target again), and auto-closes resolved tickets. */

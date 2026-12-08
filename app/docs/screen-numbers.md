@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-319 screens, 91 tabs, 863 boxes, forms and pop-ups.
+323 screens, 91 tabs, 875 boxes, forms and pop-ups.
 
 
 ## Home
@@ -735,24 +735,33 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `HDT1` | Screen | **Ticket Inbox** (Tickets) | menu or Ctrl K |  |
-| `HDT1-T1` | Tab | (one tab for each entries(VIEWS)) |  | helpdesk.tsx:53 |
-| `HDT1-T7` | Tab | Reply to Customer |  | helpdesk.tsx:111 |
-| `HDT1-T8` | Tab | Internal Note |  | helpdesk.tsx:111 |
-| `HDT1-T9` | Tab | Customer Said |  | helpdesk.tsx:111 |
-| `HDT1-1` | Form or pop-up | New Ticket | when opened | helpdesk.tsx:61 |
-| `HDT1-2` | Box | ‹number›· ‹subject› | always | helpdesk.tsx:92 |
-| `HDT1-3` | Box | Conversation | always | helpdesk.tsx:108 |
-| `HDT1-4` | Box | Customer· | only sometimes | helpdesk.tsx:120 |
+| `HDT1-T1` | Tab | (one tab for each entries(VIEWS)) |  | helpdesk.tsx:54 |
+| `HDT1-T7` | Tab | Reply to Customer |  | helpdesk.tsx:113 |
+| `HDT1-T8` | Tab | Internal Note |  | helpdesk.tsx:113 |
+| `HDT1-T9` | Tab | Customer Said |  | helpdesk.tsx:113 |
+| `HDT1-1` | Form or pop-up | New Ticket | when opened | helpdesk.tsx:62 |
+| `HDT1-2` | Box | ‹number›· ‹subject› | always | helpdesk.tsx:94 |
+| `HDT1-3` | Box | Conversation | always | helpdesk.tsx:110 |
+| `HDT1-4` | Box | Customer· | only sometimes | helpdesk.tsx:126 |
+| `HDT1-5` | Box | Suggested Answers | only sometimes | helpdesk.tsx:124 |
+| `HDP1` | Screen | **Portal and Channels** (Tickets) | menu or Ctrl K |  |
+| `HDP1-1` | Box | Help Centre and E-mail | always | helpdesk.tsx:278 |
+| `HDP1-2` | Box | Customer Links | always | helpdesk.tsx:287 |
+| `HDP1-3` | Box | Messages Received | always | helpdesk.tsx:292 |
+| `HDP1-4` | Form or pop-up | New Customer Link | when opened | helpdesk.tsx:296 |
+| `HKB1` | Screen | **Articles** (Knowledge Base) | menu or Ctrl K |  |
+| `HKB1-1` | Form or pop-up | ‹title› / New Article | when opened | helpdesk.tsx:326 |
+| `HKB1-2` | Box | Categories | always | helpdesk.tsx:324 |
 | `HDS1` | Screen | **SLA Policies** (SLA and Automation) | menu or Ctrl K |  |
-| `HDS1-1` | Form or pop-up | ‹name› / New SLA Policy | when opened | helpdesk.tsx:142 |
+| `HDS1-1` | Form or pop-up | ‹name› / New SLA Policy | when opened | helpdesk.tsx:148 |
 | `HDR1` | Screen | **Rules** (SLA and Automation) | menu or Ctrl K |  |
-| `HDR1-1` | Form or pop-up | ‹name› / New Rule | when opened | helpdesk.tsx:177 |
+| `HDR1-1` | Form or pop-up | ‹name› / New Rule | when opened | helpdesk.tsx:183 |
 | `HDK1` | Screen | **Canned Replies** (SLA and Automation) | menu or Ctrl K |  |
-| `HDK1-1` | Form or pop-up | ‹title› / New Canned Reply | when opened | helpdesk.tsx:210 |
+| `HDK1-1` | Form or pop-up | ‹title› / New Canned Reply | when opened | helpdesk.tsx:216 |
 | `HDC1` | Screen | **Teams and Working Hours** (SLA and Automation) | menu or Ctrl K |  |
-| `HDC1-1` | Box | Teams | always | helpdesk.tsx:234 |
-| `HDC1-2` | Form or pop-up | ‹name› / New Team | when opened | helpdesk.tsx:248 |
-| `HDC1-3` | Form or pop-up | Working Hours | when opened | helpdesk.tsx:238 |
+| `HDC1-1` | Box | Teams | always | helpdesk.tsx:240 |
+| `HDC1-2` | Form or pop-up | ‹name› / New Team | when opened | helpdesk.tsx:254 |
+| `HDC1-3` | Form or pop-up | Working Hours | when opened | helpdesk.tsx:244 |
 
 ## Inventory
 
@@ -1324,6 +1333,13 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:672 |
 | `SRS1-6` | Box | Declarations | always | vms.tsx:675 |
 | `SRS1-7` | Box | Status | always | vms.tsx:705 |
+| `HLP1` | Screen | **Help Centre (customers' page)** (Portals) | Open the help centre link made in HDP1 |  |
+| `HLP1-1` | Box | Answers | always | helpcentre.tsx:34 |
+| `HLP1-2` | Form or pop-up | Raise a Ticket | when opened | helpcentre.tsx:26 |
+| `HLM1` | Screen | **My Tickets (customer contact's page)** (Portals) | Open a customer link made in HDP1 or Portal Link on a ticket |  |
+| `HLM1-1` | Box | Tickets | always | helpcentre.tsx:66 |
+| `HLM1-2` | Form or pop-up | ‹number›· ‹subject› | when opened | helpcentre.tsx:61 |
+| `HLM1-3` | Form or pop-up | New Ticket | when opened | helpcentre.tsx:57 |
 
 ## Every screen
 
