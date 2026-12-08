@@ -6,7 +6,7 @@ import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 import { openVoucher } from './voucher';
 
-const TABS: Record<string, string> = { SUB1: 'Subscriptions', SBR1: 'Billing Run', SBI1: 'Subscription Invoices', SUS1: 'Usage', SRN1: 'Renewals', SCL2: 'Collections and Dunning', SMD1: 'Mandates', SRV1: 'Revenue Recognition', SPP1: 'Plans and Add-ons', SCU1: 'Coupons' };
+const TABS: Record<string, string> = { SUB1: 'Subscriptions', SBR1: 'Billing Run', SBI1: 'Subscription Invoices', SUS1: 'Usage', SRN1: 'Renewals', SCL2: 'Collections and Dunning', SMD1: 'Mandates', SRV1: 'Revenue Recognition', SSR1: 'Self-service Requests', SSG1: 'Sign-up Pages', SAN1: 'Subscription Analytics', SPP1: 'Plans and Add-ons', SCU1: 'Coupons' };
 const ST: Record<string, [string, string]> = { trial: ['Trial', 'warn'], active: ['Active', 'ok'], paused: ['Paused', 'mute'], cancelled: ['Cancelled', 'bad'], expired: ['Expired', 'mute'] };
 const PER: Record<number, string> = { 1: 'Monthly', 3: 'Quarterly', 6: 'Half-yearly', 12: 'Yearly', 24: 'Every 2 years', 36: 'Every 3 years' };
 const PRICING: Record<string, string> = { flat: 'Flat price', per_unit: 'Per unit', tiered: 'Tiered (each band)', volume: 'Volume (one band)', metered: 'On usage (metered)' };
@@ -23,7 +23,7 @@ export function SubsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'SUB1';
   return <div>
     <div className="path">Sales › Subscriptions › <b>{TABS[t]}</b></div>
-    {t === 'SUB1' && <Subscriptions {...c} />}{t === 'SBR1' && <BillingRun {...c} />}{t === 'SBI1' && <Bills {...c} />}{t === 'SUS1' && <Usage {...c} />}{t === 'SRN1' && <Renewals {...c} />}{t === 'SCL2' && <SubCollections {...c} />}{t === 'SMD1' && <Mandates {...c} />}{t === 'SRV1' && <RevRec {...c} />}{t === 'SPP1' && <Plans {...c} />}{t === 'SCU1' && <Coupons {...c} />}
+    {t === 'SUB1' && <Subscriptions {...c} />}{t === 'SBR1' && <BillingRun {...c} />}{t === 'SBI1' && <Bills {...c} />}{t === 'SUS1' && <Usage {...c} />}{t === 'SRN1' && <Renewals {...c} />}{t === 'SCL2' && <SubCollections {...c} />}{t === 'SMD1' && <Mandates {...c} />}{t === 'SRV1' && <RevRec {...c} />}{t === 'SSR1' && <SelfService {...c} />}{t === 'SSG1' && <SignupPages {...c} />}{t === 'SAN1' && <Analytics {...c} />}{t === 'SPP1' && <Plans {...c} />}{t === 'SCU1' && <Coupons {...c} />}
   </div>;
 }
 
@@ -384,5 +384,94 @@ function RevRec({ go, toast }: Ctx) {
           <tbody>{data?.posted.length ? data.posted.map((p: any) => <tr key={p.month_end}><td>{ddmmyyyy(p.month_end)}<small>{p.by ?? ''}</small></td><td className="num">{amt(p.total)}</td><td>{p.voucher ?? <small>no change</small>}</td></tr>) : <tr><td colSpan={3} className="empty">None posted yet.</td></tr>}</tbody></table></div></div>
         <div className="cd"><h2 data-sn="2">When Deferred Revenue Becomes Income</h2><div className="tw"><table className="rp"><tbody>{(data?.waterfall ?? []).filter((w: any) => w.amount).map((w: any) => <tr key={w.month}><td>{w.month.split('-').reverse().join('-')}</td><td className="num">{amt(w.amount)}</td></tr>)}
           {data?.later ? <tr><td>Later</td><td className="num">{amt(data.later)}</td></tr> : null}</tbody></table></div></div></div></div>
+  </>;
+}
+
+// ---------- SSR1 ----------
+function SelfService({ go, toast }: Ctx) {
+  const [show, setShow] = useState('pending'); const { data, reload } = useLoad<any>(`/api/subs/requests?show=${show}`); const [rej, setRej] = useState<any>(null); const [ap, setAp] = useState<any>(null);
+  const act = async (fn: () => Promise<any>, done: string) => { try { await fn(); toast(done); setRej(null); setAp(null); reload(); } catch (e: any) { toast(e.message); } };
+  const saveSet = (b: any) => act(() => send('PUT', '/api/subs/self-service', { ...data.settings, ...b }), 'Saved');
+  const KIND: Record<string, string> = { change: 'Change plan', pause: 'Pause', resume: 'Resume', cancel: 'Cancel' };
+  return <>
+    <Head title="Self-service Requests" text="What customers asked for on their portal page (the private link from Sales › Customer Portal): a change of plan or quantity, a pause, a resume or a cancellation. Apply each one (the usual rules for credits and part-period bills apply) or reply why not. Changes from the next period, at renewal or at the end of the period can be applied on their own."
+      tools={<select className="in" aria-label="show" value={show} onChange={e => setShow(e.target.value)}><option value="pending">Waiting</option><option value="done">Done</option><option value="all">All</option></select>} />
+    <Tabs t="SSR1" go={go} />
+    {data && <div className="cd"><div className="fg"><label className="fld"><span>Show Subscriptions on the Customer Portal</span><select className="in" value={data.settings.self_service ? 'y' : 'n'} onChange={e => saveSet({ self_service: e.target.value === 'y' })}><option value="y">Yes</option><option value="n">No</option></select></label>
+      <label className="fld"><span>Apply Safe Requests on Their Own</span><select className="in" value={data.settings.self_auto ? 'y' : 'n'} onChange={e => saveSet({ self_auto: e.target.value === 'y' })}><option value="n">No, the team applies each</option><option value="y">Yes (next period, renewal, end of period)</option></select></label></div></div>}
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Asked</th><th>Subscription</th><th>Request</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+      <tbody>{data?.list.length ? data.list.map((r: any) => <tr key={r.id}><td>{r.asked_at.slice(0, 10).split('-').reverse().join('-')}<small>{r.asked_at.slice(11)}</small></td><td className="mono">{r.number}<small>{r.customer}</small></td>
+        <td><b>{KIND[r.kind]}</b><small>{r.what}</small>{r.error ? <small className="neg-t">Could not apply on its own: {r.error}</small> : null}</td><td className="wr">{r.reason ?? ''}</td>
+        <td><span className={'pill ' + (r.status === 'applied' ? 'ok' : r.status === 'pending' ? 'warn' : 'mute')}>{r.status === 'pending' ? 'Waiting' : r.status[0].toUpperCase() + r.status.slice(1)}</span>{r.decided_by ? <small>{r.decided_by}</small> : null}{r.reply ? <small>{r.reply}</small> : null}</td>
+        <td className="wr">{r.status === 'pending' && <><button className="btn p" onClick={() => setAp({ ...r, when: r.detail?.when ?? '', credit: false })}>Apply</button><button className="btn" onClick={() => setRej({ id: r.id, number: r.number, reply: '' })}>Reply No</button></>}</td></tr>)
+        : <tr><td colSpan={6} className="empty">{data ? (show === 'pending' ? 'No requests waiting.' : 'None.') : 'Loading…'}</td></tr>}</tbody></table></div></div>
+    {ap && <div className="cd"><h2 data-sn="1">Apply: {KIND[ap.kind]} on {ap.number}</h2><p className="note">{ap.what}</p>
+      {['change', 'cancel'].includes(ap.kind) && <div className="fg"><label className="fld"><span>When</span><select className="in" autoFocus value={ap.when} onChange={e => setAp({ ...ap, when: e.target.value })}>
+        {(ap.kind === 'change' ? [['next_period', 'From the next period'], ['renewal', 'At renewal'], ['now', 'Now (part-period bill or credit)']] : [['period_end', 'At the end of the period'], ['term_end', 'At the end of the term'], ['now', 'Now']]).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+        {ap.when === 'now' && <label className="fld"><span>Credit Note for Days Billed</span><select className="in" value={ap.credit ? 'y' : 'n'} onChange={e => setAp({ ...ap, credit: e.target.value === 'y' })}><option value="y">Yes</option><option value="n">No</option></select></label>}</div>}
+      <div className="foot esc"><span className="r"></span><button className="btn" onClick={() => setAp(null)}>Close</button><button className="btn p" onClick={() => act(() => send('POST', `/api/subs/requests/${ap.id}/apply`, { when: ap.when || undefined, credit: ap.credit }), 'Applied')}>Apply</button></div></div>}
+    {rej && <div className="cd"><h2 data-sn="2">Reply to {rej.number}</h2><label className="fld w"><span>Why Not (the Customer Sees This)</span><input className="in" autoFocus value={rej.reply} onChange={e => setRej({ ...rej, reply: e.target.value })} /></label>
+      <div className="foot esc"><span className="r"></span><button className="btn" onClick={() => setRej(null)}>Close</button><button className="btn p" onClick={() => act(() => send('POST', `/api/subs/requests/${rej.id}/reject`, { reply: rej.reply }), 'Replied')}>Send Reply</button></div></div>}
+  </>;
+}
+
+// ---------- SSG1 ----------
+function SignupPages({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any>('/api/subs/signup-pages'); const { data: plans } = useLoad<any[]>('/api/subs/plans'); const [f, setF] = useState<any>(null); const [msg, setMsg] = useState('');
+  const sale = (plans ?? []).filter(p => p.kind === 'plan' && p.active); const url = (k: string) => `${location.origin}/#/subscribe/${k}`;
+  const save = async () => { setMsg(''); try { if (f.id) await send('PUT', `/api/subs/signup-pages/${f.id}`, f); else await send('POST', '/api/subs/signup-pages', f); toast('Saved'); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const act = async (fn: () => Promise<any>, done: (r: any) => string) => { try { const r = await fn(); toast(done(r)); reload(); } catch (e: any) { toast(e.message); } };
+  const copy = (s: string) => navigator.clipboard?.writeText(s).then(() => toast('Link copied'), () => toast('Could not copy'));
+  return <>
+    <Head title="Sign-up Pages" text="A public page where new customers pick a plan and give their GST details. Share the link on your website, WhatsApp or e-mail. Each sign-up waits here: make the customer and the subscription (with the plan's free trial), or reply no. Or let Numera make them straight away."
+      tools={<button className="btn p" onClick={() => { setMsg(''); setF({ title: '', intro: '', terms: '', plan_ids: [], is_on: true, auto_create: false }); }}>New Page</button>} />
+    <Tabs t="SSG1" go={go} />
+    {f && <div className="cd"><h2 data-sn="1">{f.id ? 'Edit Page' : 'New Page'}</h2><div className="fg">
+      <label className="fld"><span>Title</span><input className="in" autoFocus value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
+      <label className="fld"><span>Open</span><select className="in" value={f.is_on ? 'y' : 'n'} onChange={e => setF({ ...f, is_on: e.target.value === 'y' })}><option value="y">Yes</option><option value="n">No (closed)</option></select></label>
+      <label className="fld"><span>Make the Subscription</span><select className="in" value={f.auto_create ? 'y' : 'n'} onChange={e => setF({ ...f, auto_create: e.target.value === 'y' })}><option value="n">After the team checks</option><option value="y">Straight away</option></select></label></div>
+      <div className="fg one"><label className="fld"><span>Introduction</span><input className="in" value={f.intro ?? ''} onChange={e => setF({ ...f, intro: e.target.value })} /></label>
+        <label className="fld"><span>Terms (the Customer Ticks to Accept; Leave Empty for None)</span><textarea className="in" rows={3} value={f.terms ?? ''} onChange={e => setF({ ...f, terms: e.target.value })} /></label></div>
+      <div className="fg">{sale.map(p => <label key={p.id} className="chkl"><input type="checkbox" checked={f.plan_ids.includes(p.id)} onChange={e => setF({ ...f, plan_ids: e.target.checked ? [...f.plan_ids, p.id] : f.plan_ids.filter((x: string) => x !== p.id) })} />{p.name} ({PER[p.period_months]})</label>)}</div>
+      <Err msg={msg} /><div className="foot esc"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div>}
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Page</th><th>Plans</th><th className="num">Sign-ups</th><th>Status</th><th></th></tr></thead>
+      <tbody>{data?.pages.length ? data.pages.map((g: any) => <tr key={g.id}><td><b>{g.title}</b><small className="mono">{url(g.key)}</small></td><td>{g.plan_ids.map((id: string) => sale.find(p => p.id === id)?.name ?? '').filter(Boolean).join(', ')}</td><td className="num">{g.signups}</td>
+        <td><span className={'pill ' + (g.is_on ? 'ok' : 'mute')}>{g.is_on ? 'Open' : 'Closed'}</span>{g.auto_create ? <small>makes subscriptions straight away</small> : null}</td>
+        <td className="wr"><button className="btn" onClick={() => copy(url(g.key))}>Copy Link</button><button className="btn" onClick={() => { setMsg(''); setF({ ...g }); }}>Edit</button></td></tr>)
+        : <tr><td colSpan={5} className="empty">{data ? 'No sign-up pages yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+    <div className="cd"><h2 data-sn="2">Sign-ups</h2><div className="tw"><table className="rp"><thead><tr><th>When</th><th>Business</th><th>Contact</th><th>Plan</th><th>Status</th><th></th></tr></thead>
+      <tbody>{data?.signups.length ? data.signups.map((s: any) => <tr key={s.id}><td>{s.at.slice(0, 10).split('-').reverse().join('-')}<small>{s.page}</small></td><td><b>{s.name}</b><small>{s.gstin ? 'GSTIN ' + s.gstin : `Unregistered, state ${s.state_code}`}</small></td>
+        <td>{s.contact_name ?? ''}<small>{s.email} · {s.phone}</small></td><td>{s.plan}{s.qty !== 1 ? ` × ${s.qty}` : ''}</td>
+        <td><span className={'pill ' + (s.status === 'created' ? 'ok' : s.status === 'pending' ? 'warn' : 'mute')}>{s.status === 'created' ? s.subscription : s.status === 'pending' ? 'Waiting' : 'Rejected'}</span>{s.error ? <small className="neg-t">{s.error}</small> : null}</td>
+        <td className="wr">{s.status === 'pending' && <><button className="btn p" onClick={() => act(() => send('POST', `/api/subs/signups/${s.id}/create`, {}), r => `Subscription ${r.number} made`)}>Make Subscription</button>
+          <button className="btn" onClick={() => act(() => send('POST', `/api/subs/signups/${s.id}/reject`, {}), () => 'Rejected')}>Reject</button></>}</td></tr>)
+        : <tr><td colSpan={6} className="empty">{data ? 'No sign-ups yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+  </>;
+}
+
+// ---------- SAN1 ----------
+function Analytics({ go }: Ctx) {
+  const [months, setMonths] = useState('12'); const { data } = useLoad<any>(`/api/subs/analytics?months=${months}`);
+  const s = data?.summary; const p = (v: number | null) => v == null ? '–' : `${v}%`;
+  const max = Math.max(1, ...(data?.trend ?? []).map((t: any) => t.mrr));
+  const exp = () => data && csv('Subscription Analytics', [['Month', 'MRR', 'Customers', 'ARPU', 'New', 'Expansion', 'Contraction', 'Churn', 'Reactivation', 'Net New', 'Logo Churn %', 'Revenue Churn %'],
+    ...data.trend.map((t: any) => [t.month, t.mrr, t.customers, t.arpu, t.new, t.expansion, t.contraction, t.churn, t.reactivation, t.net_new, t.logo_churn_pct ?? '', t.revenue_churn_pct ?? ''])]);
+  return <>
+    <Head title="Subscription Analytics" text="Monthly recurring revenue (MRR: the recurring charge of live subscriptions at the agreed price, per month, before GST; free trials and paused ones count 0), how it moved each month, churn and retention, trial conversion, plan mix and cohorts. Usage charges are shown apart."
+      tools={<><select className="in" aria-label="months" value={months} onChange={e => setMonths(e.target.value)}><option value="6">6 months</option><option value="12">12 months</option><option value="24">24 months</option></select><button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="SAN1" go={go} />
+    {s && <section className="kp">{[['MRR ₹', amt(s.mrr) || '0'], ['ARR ₹', amt(s.arr) || '0'], ['Paying Customers', s.customers], ['ARPU ₹', amt(s.arpu) || '0'], ['Net Revenue Retention', p(s.nrr_pct)], ['Gross Revenue Retention', p(s.grr_pct)],
+      ['Avg Monthly Logo Churn', p(s.avg_logo_churn_pct)], ['Trial Conversion (90 Days)', s.trials_ended_90 ? `${p(s.trial_conversion_pct)} of ${s.trials_ended_90}` : '–'], ['On Trial Now', s.in_trial], ['Renewals in 30 Days ₹', `${amt(s.renewals_30_value) || '0'} (${s.renewals_30})`]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">MRR by Month</h2>
+      <div className="bars">{(data?.trend ?? []).map((t: any, i: number, a: any[]) => <div key={t.month} className={'br' + (i === a.length - 1 ? ' cur' : '')} title={`${t.month}: ₹${amt(t.mrr)}`}><small>{t.month.slice(2).split('-').reverse().join('/')}</small><div><span style={{ width: `${(t.mrr / max) * 100}%` }} /></div><em>{amt(t.mrr) || '0'}</em></div>)}</div></div>
+      <div className="cd"><h2 data-sn="2">MRR Movement</h2><div className="tw"><table className="rp"><thead><tr><th>Month</th><th className="num">New</th><th className="num">Expansion</th><th className="num">Contraction</th><th className="num">Churn</th><th className="num">Reactivation</th><th className="num">Net ₹</th><th className="num">Logo Churn</th></tr></thead>
+        <tbody>{(data?.trend ?? []).slice().reverse().map((t: any) => <tr key={t.month}><td>{t.month.split('-').reverse().join('-')}<small>{t.customers} customers</small></td><td className="num">{amt(t.new)}{t.new_customers ? <small>{t.new_customers} new</small> : null}</td><td className="num">{amt(t.expansion)}</td>
+          <td className="num">{t.contraction ? '−' + amt(t.contraction) : ''}</td><td className="num">{t.churn ? '−' + amt(t.churn) : ''}{t.lost_customers ? <small>{t.lost_customers} lost</small> : null}</td><td className="num">{amt(t.reactivation)}</td><td className={'num' + (t.net_new < 0 ? ' neg-t' : '')}>{amt(t.net_new) || '0'}</td><td className="num">{p(t.logo_churn_pct)}</td></tr>)}</tbody></table></div></div>
+      {data?.cohorts.length ? <div className="cd"><h2 data-sn="5">Cohorts (Subscriptions Still Live at Each Month End)</h2><div className="tw"><table className="rp"><thead><tr><th>Started</th><th className="num">Count</th>{data.cohort_ends.map((m: string) => <th key={m} className="num">{m.slice(2).split('-').reverse().join('/')}</th>)}</tr></thead>
+        <tbody>{data.cohorts.map((c: any) => <tr key={c.month}><td>{c.month.split('-').reverse().join('-')}</td><td className="num">{c.started}</td>{data.cohort_ends.map((m: string, i: number) => { const k = i - (data.cohort_ends.length - c.live.length); return <td key={m} className="num">{k >= 0 ? `${Math.round(c.live[k] * 100 / c.started)}%` : ''}</td>; })}</tr>)}</tbody></table></div></div> : null}</div>
+      <div className="col view"><div className="cd"><h2 data-sn="3">MRR by Plan</h2><div className="tw"><table className="rp"><tbody>{data?.mix.length ? data.mix.map((m: any) => <tr key={m.plan}><td>{m.plan}<small>{m.subscriptions} subscriptions</small></td><td className="num">{amt(m.mrr)}</td><td className="num">{p(m.share_pct)}</td></tr>) : <tr><td className="empty">{data ? 'No live subscriptions.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+        <div className="cd"><h2 data-sn="4">Largest Customers</h2><div className="tw"><table className="rp"><tbody>{(data?.top ?? []).map((t: any) => <tr key={t.customer}><td>{t.customer}</td><td className="num">{amt(t.mrr)}</td><td className="num">{p(t.share_pct)}</td></tr>)}</tbody></table></div></div>
+        {data?.usage.length ? <div className="cd"><h2 data-sn="6">Usage Billed (Not in MRR)</h2><div className="tw"><table className="rp"><tbody>{data.usage.map((u: any) => <tr key={u.month}><td>{u.month.split('-').reverse().join('-')}</td><td className="num">{amt(u.amount)}</td></tr>)}</tbody></table></div></div> : null}
+        {s && <div className="cd"><p className="note">Net revenue retention: what the {s.customers_year_ago} customers paying a year ago pay now, against then (upgrades count; new customers do not). Gross leaves out upgrades. Renewals in 90 days: {s.renewals_90} worth ₹{amt(s.renewals_90_value) || '0'}.</p></div>}</div></div>
   </>;
 }
