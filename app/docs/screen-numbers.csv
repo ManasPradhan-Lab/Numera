@@ -1623,6 +1623,7 @@ US01-8,Box,Settings,Users and Access,US01,WhatsApp,always,mail.tsx:65
 PW01,Screen,Settings,Users and Access,PW01,Change Password,menu or Ctrl K,
 CA01,Screen,Settings,Practice,CA01,My Clients,menu or Ctrl K,
 CA01-1,Box,Settings,Practice,CA01,Invitations,only sometimes,practice.tsx:18
+APP2,Screen,Home,Launch Pad,APP2,Switch App (Alt+A),Press Alt+A on any screen,
 LGN1,Screen,Outside the menus,Sign in,LGN1,Sign In and First-time Setup,Open Numera when signed out,
 LGN1-1,Box,Outside the menus,Sign in,LGN1,Set up Numera on this computer,always,login.tsx:27
 LGN1-2,Box,Outside the menus,Sign in,LGN1,Sign in to …,always,login.tsx:66
