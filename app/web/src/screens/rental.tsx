@@ -1,12 +1,12 @@
 // Rental menu (equipment rental, RNT-xx). RBK1 Quotes and Bookings, RAV1 Availability Calendar (RNT-02); RDL1 Deliveries to Site (RNT-03); RRN1 Returns and Inspection (RNT-04); RDP1 Security Deposits (RNT-05); RBL1 Rent Bills (RNT-06); RIT1 Rental Items
-// and Rates, RUN1 Units Board, RST1 Rental Settings (RNT-01). Server: server/src/rent/ (API /api/rent/*).
+// and Rates, RUN1 Units Board, RST1 Rental Settings (RNT-01); RDB1 Rental Dashboard, ROR1 On-Rent Register, RUT1 Utilisation and ROI (RNT-07). Server: server/src/rent/ (API /api/rent/*).
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, [string, string]> = { RBK1: ['Quotes and Bookings', 'Bookings'], RAV1: ['Availability Calendar', 'Bookings'], RDL1: ['Deliveries to Site', 'Operations'], RRN1: ['Returns and Inspection', 'Operations'], RBL1: ['Rent Bills', 'Billing'], RDP1: ['Security Deposits', 'Billing'], RIT1: ['Rental Items and Rates', 'Assets'], RUN1: ['Units Board', 'Assets'], RST1: ['Rental Settings', 'Assets'] };
-const GROUP_TABS: Record<string, string[]> = { Bookings: ['RBK1', 'RAV1'], Operations: ['RDL1', 'RRN1'], Billing: ['RBL1', 'RDP1'], Assets: ['RIT1', 'RUN1', 'RST1'] };
+const TABS: Record<string, [string, string]> = { RBK1: ['Quotes and Bookings', 'Bookings'], RAV1: ['Availability Calendar', 'Bookings'], RDL1: ['Deliveries to Site', 'Operations'], RRN1: ['Returns and Inspection', 'Operations'], RBL1: ['Rent Bills', 'Billing'], RDP1: ['Security Deposits', 'Billing'], RIT1: ['Rental Items and Rates', 'Assets'], RUN1: ['Units Board', 'Assets'], RST1: ['Rental Settings', 'Assets'], RDB1: ['Rental Dashboard', 'Reports'], ROR1: ['On-Rent Register', 'Reports'], RUT1: ['Utilisation and ROI', 'Reports'] };
+const GROUP_TABS: Record<string, string[]> = { Bookings: ['RBK1', 'RAV1'], Operations: ['RDL1', 'RRN1'], Billing: ['RBL1', 'RDP1'], Assets: ['RIT1', 'RUN1', 'RST1'], Reports: ['RDB1', 'ROR1', 'RUT1'] };
 const STATE: Record<string, [string, string]> = { quote: ['Quote', 'mute'], hold: ['On Hold', 'warn'], confirmed: ['Confirmed', 'ok'], active: ['On Hire', 'ok'], returned: ['Returned', 'mute'], closed: ['Closed', 'mute'], cancelled: ['Cancelled', 'bad'] };
 const USTATE: Record<string, [string, string]> = { available: ['Available', 'ok'], on_rent: ['On Hire', 'warn'], repair: ['In Repair', 'bad'], retired: ['Retired', 'mute'] };
 const PER: Record<string, string> = { hour: 'Hour', day: 'Day', week: 'Week', month: 'Month' };
@@ -21,7 +21,7 @@ export function RentalScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'RBK1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Rental › {grp} › <b>{name}</b></div>
-    {t === 'RBK1' && <RentBookings {...c} />}{t === 'RAV1' && <RentAvailability {...c} />}{t === 'RDL1' && <RentDeliveries {...c} />}{t === 'RRN1' && <RentReturns {...c} />}{t === 'RBL1' && <RentBills {...c} />}{t === 'RDP1' && <RentDeposits {...c} />}{t === 'RIT1' && <RentItems {...c} />}{t === 'RUN1' && <RentUnits {...c} />}{t === 'RST1' && <RentSettings {...c} />}
+    {t === 'RBK1' && <RentBookings {...c} />}{t === 'RAV1' && <RentAvailability {...c} />}{t === 'RDL1' && <RentDeliveries {...c} />}{t === 'RRN1' && <RentReturns {...c} />}{t === 'RBL1' && <RentBills {...c} />}{t === 'RDP1' && <RentDeposits {...c} />}{t === 'RIT1' && <RentItems {...c} />}{t === 'RUN1' && <RentUnits {...c} />}{t === 'RST1' && <RentSettings {...c} />}{t === 'RDB1' && <RentDashboard {...c} />}{t === 'ROR1' && <RentOnRent {...c} />}{t === 'RUT1' && <RentUtilisation {...c} />}
   </div>;
 }
 const Tabs = ({ t, go }: { t: string; go: (k: string) => void }) => { const g = TABS[t][1];
@@ -415,5 +415,82 @@ function RentDeposits({ go, toast }: Ctx) {
           <label className="fld wide"><span>Note</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div>
         <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => { setSel(null); setF(null); }}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
     </div>
+  </>;
+}
+
+// ---------- RDB1 (RNT-07) ----------
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function RentDashboard({ go }: Ctx) {
+  const { data: d, err } = useLoad<any>('/api/rent/dashboard'); const max = Math.max(1, ...(d?.months ?? []).map((m: any) => m.amount));
+  const open = (code: string) => go(code);
+  const list = (head: any, rows: any[], cols: string[], cells: (r: any) => any[], empty: string, code: string) => <div className="cd">{head}<div className="tw"><table className="rp"><thead><tr>{cols.map((x, i) => <th key={i} className={x.startsWith('#') ? 'num' : ''}>{x.replace('#', '')}</th>)}</tr></thead>
+    <tbody>{rows.length ? rows.map((r, i) => <tr key={i} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(code)} onClick={() => open(code)}>{cells(r).map((x, j) => <td key={j} className={cols[j].startsWith('#') ? 'num' : ''}>{x}</td>)}</tr>) : <tr><td colSpan={cols.length} className="empty">{empty}</td></tr>}</tbody></table></div></div>;
+  return <>
+    <Head title="Rental Dashboard" text="Today's position of the rental fleet: what is out, what is late, what goes out or comes back this week, hired-in units to send back, rent waiting to be billed and deposits held. Press Enter on a row to open the screen that deals with it." />
+    <Tabs t="RDB1" go={go} /><Err msg={err ? String(err) : ''} />
+    {d && <><section className="kp">{[['Units on Hire', `${d.units.on_rent} of ${d.units.fleet}`, `${d.units.pct_now}% now · ${d.units.pct_30}% over 30 days`], ['Bookings on Hire', d.bookings.active, `${d.bookings.upcoming} confirmed or on hold`],
+      ['Late Returns', d.overdue.length, d.overdue.length ? 'goods past the agreed end date' : 'none'], ['Rent to Bill', rs(d.money.unbilled), `${d.money.to_bill} booking${d.money.to_bill === 1 ? '' : 's'} up to today`],
+      ['Billed This Month', rs(d.money.billed_month), 'rent and charges before GST'], ['Deposits Held', rs(d.money.deposits_held), 'owed back to hirers']].map(([l, v, s]) => <div key={l as string}><small>{l}</small><b className={l === 'Late Returns' && d.overdue.length ? 'bad' : ''}>{v}</b><small>{s}</small></div>)}</section>
+      <div className="ent"><div className="col view">
+        {list(<h2 data-sn="1">Late Returns <small>{d.overdue.length}</small></h2>, d.overdue, ['Booking', 'Customer and Site', 'Agreed End', '#Days Late'], r => [<span className="mono">{r.number}</span>, <>{r.customer}<small>{r.site ?? ''}</small></>, ddmmyyyy(r.end_on), r.late], 'Nothing is late.', 'RRN1')}
+        {list(<h2 data-sn="2">Due Back in 7 Days <small>{d.due_back.length}</small></h2>, d.due_back, ['Booking', 'Customer and Site', 'Agreed End'], r => [<span className="mono">{r.number}</span>, <>{r.customer}<small>{r.site ?? ''}</small></>, ddmmyyyy(r.end_on)], 'Nothing due back this week.', 'RRN1')}
+        {list(<h2 data-sn="3">To Send Out in 7 Days <small>{d.to_send.length}</small></h2>, d.to_send, ['Booking', 'Customer and Site', 'Start', 'Status'], r => [<span className="mono">{r.number}</span>, <>{r.customer}<small>{r.site ?? ''}</small></>, ddmmyyyy(r.start_on), <Pill s={r.status} />], 'Nothing to send this week.', 'RDL1')}
+      </div><div className="col view">
+        <div className="cd"><h2 data-sn="4">Rent Billed by Month</h2><div className="bars">{d.months.map((m: any, i: number, a: any[]) => <div key={m.month} className={'br' + (i === a.length - 1 ? ' cur' : '')} title={`${m.month}: ₹${amt(m.amount)}, ${m.bills} bills`}><small>{MON[+m.month.slice(5) - 1]}</small><div><span style={{ width: `${(m.amount / max) * 100}%` }} /></div><em>{amt(m.amount) || '0'}</em></div>)}</div></div>
+        {list(<h2 data-sn="5">Hired-in Units to Send Back <small>{d.hired_in.length}</small></h2>, d.hired_in, ['Unit', 'From', 'Return By'], r => [<>{r.unit_no}<small>{r.item}</small></>, r.supplier ?? '', <span className={r.late ? 'bad' : ''}>{ddmmyyyy(r.hired_until)}{r.late ? ' (past)' : ''}</span>], 'No hired-in unit due back this week.', 'RUN1')}
+        {list(<h2 data-sn="6">Units in Repair <small>{d.repair.length}</small></h2>, d.repair, ['Unit', 'What Is Wrong'], r => [<>{r.unit_no}<small>{r.item}</small></>, <span className="wr">{r.notes ?? ''}</span>], 'No unit is in repair.', 'RUN1')}
+        {d.bulk.length ? list(<h2 data-sn="7">Counted Stock on Hire <small>{d.bulk.length}</small></h2>, d.bulk, ['Item', '#On Hire', '#Owned', 'Used'], r => [r.name, `${r.on} ${r.uqc}`, r.owned, <><div className="meter"><span style={{ width: `${Math.min(100, r.pct)}%` }} /></div><small>{r.pct}%</small></>], '', 'RIT1') : null}
+      </div></div></>}
+  </>;
+}
+
+// ---------- ROR1 (RNT-07) ----------
+function RentOnRent({ go }: Ctx) {
+  const [date, setDate] = useState(today()); const [who, setWho] = useState(''); const [late, setLate] = useState(false);
+  const { data, err } = useLoad<any>(`/api/rent/on-rent?date=${date}`);
+  const rows = (data?.rows ?? []).filter((r: any) => (!who || r.ledger_id === who) && (!late || r.late > 0));
+  const customers = [...new Map((data?.rows ?? []).map((r: any) => [r.ledger_id, r.customer])).entries()] as [string, string][];
+  const groups: [string, any[]][] = []; for (const r of rows) { const k = `${r.customer} · ${r.site ?? 'no site'}`; const g = groups.find(x => x[0] === k); g ? g[1].push(r) : groups.push([k, [r]]); }
+  const exp = () => csv(`On-Rent Register ${date}`, [['Customer', 'Site', 'Booking', 'Item', 'Quantity', 'Unit', 'Unit Numbers', 'Out Since', 'Days', 'Agreed End', 'Days Late', 'Rate', 'Per', 'Replacement Value'], ...rows.map((r: any) => [r.customer, r.site ?? '', r.booking, r.item, r.qty, r.uqc, r.units.join(' '), r.since, r.days, r.end_on, r.late, r.rate, r.period, r.value ?? ''])]);
+  const s = data?.summary;
+  return <>
+    <Head title="On-Rent Register" text="Material at each customer's site on a date, from the challans and return notes: quantity and unit numbers out, since when, the agreed end and days late, and the replacement value at risk. Goods returned on the date are counted as back."
+      tools={<><label className="fld"><span>As On</span><DateInput className="in" aria-label="as on" value={date} onChange={e => setDate(e.target.value || today())} /></label>
+        <label className="fld"><span>Customer</span><select className="in" aria-label="customer" value={who} onChange={e => setWho(e.target.value)}><option value="">All customers</option>{customers.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+        <label className="fld"><span>Show</span><select className="in" aria-label="show" value={late ? "late" : "all"} onChange={e => setLate(e.target.value === "late")}><option value="all">Everything out</option><option value="late">Late only</option></select></label><button className="btn" onClick={exp} disabled={!rows.length}>Export</button></>} />
+    <Tabs t="ROR1" go={go} /><Err msg={err ? String(err) : ''} />
+    {s && <section className="kp">{[['Customers', s.customers], ['Sites', s.sites], ['Bookings Out', s.bookings], ['Late Bookings', s.late], ['Replacement Value Out', rs(s.value)]].map(([l, v]) => <div key={l as string}><small>{l}</small><b className={l === 'Late Bookings' && s.late ? 'bad' : ''}>{v}</b></div>)}</section>}
+    <div className="cd"><h2 data-sn="1">Material at Site on {ddmmyyyy(date)}</h2><div className="tw"><table className="rp"><thead><tr><th>Booking</th><th>Item</th><th className="num">Quantity</th><th>Unit Numbers</th><th>Out Since</th><th>Agreed End</th><th className="num">Replacement Value</th></tr></thead>
+      <tbody>{groups.length ? groups.map(([k, g]) => [<tr key={k} className="grp"><td colSpan={7}><b>{k}</b></td></tr>, ...g.map((r: any, i: number) => <tr key={k + i} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && go('RRN1')} onClick={() => go('RRN1')}>
+        <td className="mono">{r.booking}</td><td>{r.item}<small>{r.code}</small></td><td className="num">{r.qty} {r.uqc}</td><td className="wr">{r.units.join(', ')}</td><td>{ddmmyyyy(r.since)}<small>{r.days} days</small></td>
+        <td className={r.late ? 'bad' : ''}>{ddmmyyyy(r.end_on)}{r.late ? <small>{r.late} day{r.late === 1 ? '' : 's'} late</small> : null}</td><td className="num">{r.value != null ? amt(r.value) : ''}</td></tr>)])
+        : <tr><td colSpan={7} className="empty">{data ? 'Nothing on hire on this date.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+  </>;
+}
+
+// ---------- RUT1 (RNT-07) ----------
+function RentUtilisation({ go }: Ctx) {
+  const [to, setTo] = useState(today()); const [from, setFrom] = useState(addDays(today(), -89)); const [idle, setIdle] = useState('30'); const [view, setView] = useState('items');
+  const { data, err } = useLoad<any>(`/api/rent/utilisation?from=${from}&to=${to}&idle=${Number(idle) || 30}`); const s = data?.summary;
+  const P = (n: number | null) => n == null ? '–' : `${n}%`;
+  const exp = () => data && (view === 'items' ? csv(`Rental Utilisation ${from} to ${to}`, [['Code', 'Item', 'Tracked', 'Units or Qty', 'Capacity Days', 'Days on Hire', 'Utilisation %', 'Rent Billed', 'Per Day on Hire'], ...data.items.map((i: any) => [i.code, i.name, i.track, i.track === 'bulk' ? i.owned : i.units, i.capacity, i.on_days, i.pct, i.revenue, i.per_day])])
+    : csv(`Rental Units ROI ${from} to ${to}`, [['Unit', 'Item', 'Status', 'Hired In From', 'Days Available', 'Days on Hire', 'Utilisation %', 'Rent Billed', 'Cost', 'Return on Cost %', 'Yearly Return %', 'Hire Cost Paid', 'Margin', 'Idle Days'], ...(view === 'idle' ? data.idle : data.units).map((u: any) => [u.unit_no, u.item, u.status, u.supplier ?? '', u.available_days, u.on_days, u.pct, u.revenue, u.cost ?? '', u.roi ?? '', u.yearly ?? '', u.hire_cost, u.margin, u.idle_days])]));
+  const unitRows = view === 'idle' ? data?.idle ?? [] : data?.units ?? [];
+  return <>
+    <Head title="Utilisation and ROI" text="How much of the fleet was on hire and what it earned. Utilisation is days on hire over days owned in the period (counted stock: quantity-days over quantity owned). Rent billed is spread over the days of each bill. Return on cost is rent billed over the unit's cost; the yearly return scales it to 365 days. Hired-in units show the hire paid and the margin."
+      tools={<><label className="fld"><span>From</span><DateInput className="in" aria-label="from" value={from} onChange={e => setFrom(e.target.value || from)} /></label><label className="fld"><span>To</span><DateInput className="in" aria-label="to" value={to} onChange={e => setTo(e.target.value || today())} /></label>
+        <label className="fld"><span>Idle After Days</span><input className="in num" aria-label="idle after days" value={idle} onChange={e => setIdle(e.target.value)} style={{ width: 70 }} /></label><button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="RUT1" go={go} /><Err msg={err ? String(err) : ''} />
+    {s && <section className="kp">{[['Unit Utilisation', `${s.pct}%`], ['Rent Billed', rs(s.revenue)], ['Return on Unit Cost', s.roi == null ? 'No unit cost entered' : P(s.roi)], ['Hire Paid for Hired-in Units', rs(s.hire_cost)], ['Idle Units', s.idle]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="cd"><div className="tabs">{[['items', 'By Item'], ['units', 'By Unit'], ['idle', 'Idle Units']].map(([k, n], i) => <button key={k} data-sn={'T' + (i + 4)} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{n}</button>)}</div></div>
+    {view === 'items' ? <div className="cd"><h2 data-sn="1">Utilisation by Item, {ddmmyyyy(from)} to {ddmmyyyy(to)}</h2><div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">Units or Qty</th><th className="num">Days on Hire</th><th>Utilisation</th><th className="num">Rent Billed</th><th className="num">Per Day on Hire</th></tr></thead>
+      <tbody>{(data?.items ?? []).length ? data.items.map((i: any) => <tr key={i.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && setView('units')} onClick={() => i.track === 'unit' && setView('units')}><td>{i.name}<small>{i.code}{i.category ? ` · ${i.category}` : ''}</small></td><td className="num">{i.track === 'bulk' ? `${i.owned} ${i.uqc}` : i.units}</td>
+        <td className="num">{i.on_days}<small>of {i.capacity}</small></td><td style={{ width: '22%' }}><div className="meter"><span style={{ width: `${Math.min(100, i.pct)}%` }} /></div><small>{i.pct}%</small></td><td className="num">{amt(i.revenue)}</td><td className="num">{amt(i.per_day)}</td></tr>)
+        : <tr><td colSpan={6} className="empty">{data ? 'No rental items yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+      : <div className="cd"><h2 data-sn="2">{view === 'idle' ? `Units Idle ${data?.idle_after ?? idle} Days or More` : 'Return on Each Unit'}</h2><div className="tw"><table className="rp"><thead><tr><th>Unit</th><th>Status</th><th className="num">Days on Hire</th><th>Utilisation</th><th className="num">Rent Billed</th><th className="num">Cost</th><th className="num">Return on Cost</th><th className="num">Yearly</th><th className="num">Idle Days</th></tr></thead>
+        <tbody>{unitRows.length ? unitRows.map((u: any) => <tr key={u.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && go('RUN1')} onClick={() => go('RUN1')}><td className="mono">{u.unit_no}<small>{u.item}</small></td><td><Pill s={u.status} map={USTATE} />{u.hired_in ? <small>hired from {u.supplier}</small> : null}</td>
+          <td className="num">{u.on_days}<small>of {u.available_days}</small></td><td style={{ width: '16%' }}><div className="meter"><span style={{ width: `${Math.min(100, u.pct)}%` }} /></div><small>{u.pct}%</small></td><td className="num">{amt(u.revenue)}</td>
+          <td className="num">{u.hired_in ? <>{amt(u.hire_cost)}<small>hire paid · margin {amt(u.margin) || '0'}</small></> : amt(u.cost ?? 0)}</td><td className="num">{P(u.roi)}</td><td className="num">{P(u.yearly)}</td><td className={'num' + (u.idle ? ' bad' : '')}>{u.status === 'available' ? u.idle_days : ''}</td></tr>)
+          : <tr><td colSpan={9} className="empty">{data ? (view === 'idle' ? 'No unit has been idle that long.' : 'No numbered units yet.') : 'Loading…'}</td></tr>}</tbody></table></div></div>}
   </>;
 }

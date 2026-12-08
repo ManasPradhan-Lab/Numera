@@ -7058,7 +7058,26 @@
    "module": "Equipment rental",
    "name": "Rental dashboard and reports",
    "desc": "On-rent register, overdue returns, material at each site by customer, utilisation %, revenue and ROI per unit, idle units, hired-in units due back",
-   "phase": 4
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_move",
+     "rent_move_line",
+     "rent_unit",
+     "rent_bill"
+    ],
+    "api": [
+     "GET /api/rent/dashboard",
+     "GET /api/rent/on-rent",
+     "GET /api/rent/utilisation"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt07"
+    ]
+   }
   },
   {
    "id": "RNT-08",
