@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { costByCentre } from './jobcosting.ts';
+import { mustBeOpenWeek } from '../lib/timelock.ts';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -156,6 +157,7 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
     if (b.task_id && !task) throw new Bad('Choose a task of this project');
     const day = (await db.query(`select coalesce(sum(hours),0)::float h from timesheet where user_id = $1 and date = $2 and id::text is distinct from $3`, [req.user.id, b.date, b.id || null])).rows[0].h;
     if (day + hours > 24) throw new Bad(`That makes more than 24 hours on ${b.date.split('-').reverse().join('-')}`);
+    await mustBeOpenWeek(db, c, req.user.id, b.date);   // TSH-02
     const rate = (await db.query('select cost_rate::float r from staff_rate where company_id = $1 and user_id = $2', [c, req.user.id])).rows[0]?.r || 0;
     if (b.id) {
       const old = (await db.query('select * from timesheet where id = $1 and company_id = $2', [b.id, c])).rows[0]; if (!old) throw new Bad('No such entry', 404);
@@ -174,6 +176,7 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
     if (!old.project_id) throw new Bad('This time is not on a project: remove it where it was logged (ticket or timesheet)', 409);
     if (old.user_id !== req.user.id && req.user.role !== 'owner') throw new Bad('Only the owner can remove someone else\'s time', 403);
     if (old.billed_voucher_id && !(await db.query(`select 1 from voucher where id = $1 and status = 'cancelled'`, [old.billed_voucher_id])).rowCount) throw new Bad('This time is billed', 409);
+    await mustBeOpenWeek(db, c, old.user_id, old.date.toLocaleDateString('en-CA'));
     await db.query('delete from timesheet where id = $1', [old.id]); return { ok: true };
   }));
 

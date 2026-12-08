@@ -89,6 +89,7 @@ import { RentalScreens } from './screens/rental';
 import { SubsScreens } from './screens/subs';
 import { HelpdeskScreens } from './screens/helpdesk';
 import { HelpCentre, HelpMe, RateTicket } from './screens/helpcentre';
+import { TimeGridScreens } from './screens/timegrid';
 import { InternalAuditScreens } from './screens/internalaudit';
 import { ServiceScreens } from './screens/service';
 import { SecretarialScreens } from './screens/secretarial';
@@ -164,7 +165,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   msme: c => <MsmeScreens {...c} />,
   travel: c => <TravelScreens {...c} />,
   vansales: c => <VanSalesScreens {...c} />,
-  helpdesk: c => <HelpdeskScreens {...c} />,
+  helpdesk: c => <HelpdeskScreens {...c} />, tsx: c => <TimeGridScreens {...c} />,
   auditreport: c => <AuditReportScreens {...c} />,
   access: c => <AccessScreens {...c} />,
   careview: c => <CaReview {...c} />,

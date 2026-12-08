@@ -7710,6 +7710,80 @@
      "hdk07"
     ]
    }
+  },
+  {
+   "id": "TSH-01",
+   "module": "Timesheets",
+   "name": "Weekly timesheet and timers",
+   "desc": "Grid per person per week across projects and tasks, helpdesk tickets and activities; keyboard entry; 24 h a day and no future days; billed cells locked; running timer logs to the minute; shared with project and ticket billing",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "tsx_setting",
+     "tsx_timer",
+     "timesheet"
+    ],
+    "api": [
+     "GET /api/tsx/week",
+     "PUT /api/tsx/week",
+     "POST /api/tsx/timer/start",
+     "POST /api/tsx/timer/stop",
+     "DELETE /api/tsx/timer"
+    ],
+    "screen": [
+     "timegrid"
+    ],
+    "tests": [
+     "tsh01"
+    ]
+   }
+  },
+  {
+   "id": "TSH-02",
+   "module": "Timesheets",
+   "name": "Submit and approve timesheet weeks",
+   "desc": "Submit a week; approver approves or sends back with a note; submitted and approved weeks locked across the grid, tickets and projects; not their own; who has not submitted last week; activities, expected hours and approver settings",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "tsx_week"
+    ],
+    "api": [
+     "POST /api/tsx/week/submit",
+     "GET /api/tsx/approvals",
+     "POST /api/tsx/approvals/:id/approve",
+     "POST /api/tsx/approvals/:id/reject",
+     "GET /api/tsx/settings",
+     "PUT /api/tsx/settings"
+    ],
+    "screen": [
+     "timegrid"
+    ],
+    "tests": [
+     "tsh02"
+    ]
+   }
+  },
+  {
+   "id": "TSH-03",
+   "module": "Timesheets",
+   "name": "Utilisation",
+   "desc": "Available, logged, billable and non-billable hours per person, logged and utilisation %, by project, customer and activity, cost of time for owner and accountant, CSV",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "timesheet"
+    ],
+    "api": [
+     "GET /api/tsx/utilisation"
+    ],
+    "screen": [
+     "timegrid"
+    ],
+    "tests": [
+     "tsh03"
+    ]
+   }
   }
  ]
 }

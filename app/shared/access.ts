@@ -54,7 +54,7 @@ put('Purchase/Documents', 'landed-costs', 'bills-of-entry');
 put('Purchase/Sourcing', 'sourcing');
 put('Purchase/Checks', 'suppliers');
 put('Vendors', 'vms', 'vendors', 'vendor-logins', 'vendor-changes', 'vendor-queries', 'vendor-confirmations', 'vendor-asns', 'vendor-acks', 'vendor-portal');
-put('Helpdesk', 'hd');
+put('Helpdesk', 'hd', 'tsx');
 put('Inventory/Stock', 'stock', 'items', 'item-groups', 'godowns', 'kits', 'serials', 'reorder', 'season-events', 'inventory');
 put('Inventory/Gate', 'visitors');
 put('Inventory/Warehouse', 'warehouse');

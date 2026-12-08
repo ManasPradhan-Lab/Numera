@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-392 screens, 121 tabs, 1055 boxes, forms and pop-ups.
+395 screens, 121 tabs, 1062 boxes, forms and pop-ups.
 
 
 ## Home
@@ -803,6 +803,16 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `HTB1` | Screen | **Time Billing** (Billing) | menu or Ctrl K |  |
 | `HTB1-1` | Box | To Bill | always | helpdesk.tsx:432 |
 | `HTB1-2` | Box | Billing Settings | always | helpdesk.tsx:440 |
+| `TSG1` | Screen | **My Week** (Timesheets) | menu or Ctrl K |  |
+| `TSG1-1` | Box | Week … | always | timegrid.tsx:67 |
+| `TSG1-2` | Form or pop-up | Timer | when opened | timegrid.tsx:61 |
+| `TSA1` | Screen | **Timesheet Approvals** (Timesheets) | menu or Ctrl K |  |
+| `TSA1-1` | Box | Weeks | always | timegrid.tsx:95 |
+| `TSA1-2` | Box | Last Week Not Done· … | always | timegrid.tsx:104 |
+| `TSA1-3` | Form or pop-up | Settings | when opened | timegrid.tsx:106 |
+| `TSU1` | Screen | **Utilisation** (Timesheets) | menu or Ctrl K |  |
+| `TSU1-1` | Box | People | always | timegrid.tsx:130 |
+| `TSU1-2` | Box | Where the Time Went | always | timegrid.tsx:134 |
 | `HDA1` | Screen | **Helpdesk Reports** (Reports) | menu or Ctrl K |  |
 | `HDA1-T1` | Tab | (one tab for each entries(BY)) |  | helpdesk.tsx:341 |
 | `HDA1-1` | Box | Raised and Resolved by Day | always | helpdesk.tsx:336 |
