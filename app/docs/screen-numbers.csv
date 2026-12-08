@@ -510,22 +510,36 @@ VAN3,Screen,Sales,Field Sales,VAN3,Beat Calls,menu or Ctrl K,
 VAN3-1,Box,Sales,Field Sales,VAN3,By Salesman,only sometimes,vansales.tsx:103
 VAN3-2,Box,Sales,Field Sales,VAN3,Calls,only sometimes,vansales.tsx:107
 SUB1,Screen,Sales,Subscriptions,SUB1,Subscriptions,menu or Ctrl K,
-SUB1-1,Form or pop-up,Sales,Subscriptions,SUB1,New Subscription,when opened,subs.tsx:67
-SUB1-2,Form or pop-up,Sales,Subscriptions,SUB1,‹number›· ‹customer›,when opened,subs.tsx:85
-SUB1-3,Form or pop-up,Sales,Subscriptions,SUB1,Plans,when opened,subs.tsx:93
-SUB1-4,Form or pop-up,Sales,Subscriptions,SUB1,…,when opened,subs.tsx:96
-SUB1-5,Form or pop-up,Sales,Subscriptions,SUB1,Invoices and Credit Notes,when opened,subs.tsx:112
-SUB1-6,Form or pop-up,Sales,Subscriptions,SUB1,History,when opened,subs.tsx:117
+SUB1-1,Form or pop-up,Sales,Subscriptions,SUB1,New Subscription,when opened,subs.tsx:69
+SUB1-2,Form or pop-up,Sales,Subscriptions,SUB1,‹number›· ‹customer›,when opened,subs.tsx:87
+SUB1-3,Form or pop-up,Sales,Subscriptions,SUB1,Plans,when opened,subs.tsx:95
+SUB1-4,Form or pop-up,Sales,Subscriptions,SUB1,…,when opened,subs.tsx:98
+SUB1-5,Form or pop-up,Sales,Subscriptions,SUB1,Invoices and Credit Notes,when opened,subs.tsx:114
+SUB1-6,Form or pop-up,Sales,Subscriptions,SUB1,History,when opened,subs.tsx:119
 SBR1,Screen,Sales,Subscriptions,SBR1,Billing Run,menu or Ctrl K,
-SBR1-1,Box,Sales,Subscriptions,SBR1,Preview,always,subs.tsx:137
-SBR1-2,Box,Sales,Subscriptions,SBR1,Raised,only sometimes,subs.tsx:145
-SBR1-3,Box,Sales,Subscriptions,SBR1,Settings,always,subs.tsx:147
-SBR1-4,Box,Sales,Subscriptions,SBR1,Past Runs,always,subs.tsx:151
+SBR1-1,Box,Sales,Subscriptions,SBR1,Preview,always,subs.tsx:139
+SBR1-2,Box,Sales,Subscriptions,SBR1,Raised,only sometimes,subs.tsx:147
+SBR1-3,Box,Sales,Subscriptions,SBR1,Settings,always,subs.tsx:149
+SBR1-4,Box,Sales,Subscriptions,SBR1,Past Runs,always,subs.tsx:153
 SBI1,Screen,Sales,Subscriptions,SBI1,Subscription Invoices,menu or Ctrl K,
+SUS1,Screen,Sales,Subscriptions,SUS1,Usage,menu or Ctrl K,
+SUS1-1,Box,Sales,Subscriptions,SUS1,Record Usage,always,subs.tsx:257
+SUS1-2,Box,Sales,Subscriptions,SUS1,Import from CSV,always,subs.tsx:264
+SRN1,Screen,Sales,Subscriptions,SRN1,Renewals,menu or Ctrl K,
+SRN1-1,Form or pop-up,Sales,Subscriptions,SRN1,Note for ‹number›,when opened,subs.tsx:294
+SCL2,Screen,Sales,Subscriptions,SCL2,Collections and Dunning,menu or Ctrl K,
+SCL2-1,Box,Sales,Subscriptions,SCL2,Dunning Steps,always,subs.tsx:324
+SCL2-2,Box,Sales,Subscriptions,SCL2,Reminders Sent,always,subs.tsx:333
+SMD1,Screen,Sales,Subscriptions,SMD1,Mandates,menu or Ctrl K,
+SMD1-1,Form or pop-up,Sales,Subscriptions,SMD1,Mandate / New Mandate,when opened,subs.tsx:350
+SRV1,Screen,Sales,Subscriptions,SRV1,Revenue Recognition,menu or Ctrl K,
+SRV1-1,Box,Sales,Subscriptions,SRV1,Month-end Journal,always,subs.tsx:380
+SRV1-2,Box,Sales,Subscriptions,SRV1,When Deferred Revenue Becomes Income,always,subs.tsx:385
+SRV1-3,Box,Sales,Subscriptions,SRV1,Unbilled Revenue (Billed in Arrears),only sometimes,subs.tsx:379
 SPP1,Screen,Sales,Subscriptions,SPP1,Plans and Add-ons,menu or Ctrl K,
-SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:187
+SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:189
 SCU1,Screen,Sales,Subscriptions,SCU1,Coupons,menu or Ctrl K,
-SCU1-1,Form or pop-up,Sales,Subscriptions,SCU1,Coupon … / New Coupon,when opened,subs.tsx:222
+SCU1-1,Form or pop-up,Sales,Subscriptions,SCU1,Coupon … / New Coupon,when opened,subs.tsx:228
 AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
 AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
 AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
