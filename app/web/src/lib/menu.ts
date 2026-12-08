@@ -130,6 +130,8 @@ export const MODULES: Module[] = [
 export const CODES: Record<string, Item & { module: string }> = { HOME: { code: 'HOME', title: 'Dashboard', screen: 'home', module: 'Home' } };
 for (const m of MODULES) for (const g of m.groups) for (const it of g.items) if (!CODES[it.code]) CODES[it.code] = { ...it, module: m.name, group: g.name };
 // Build Progress is not in the app's menus (Manas, 7 Dec 2026): it only opens on the published progress page.
+// LNC-01 the app launcher, the home page after sign-in
+CODES.APP1 = { code: 'APP1', title: 'All Apps', screen: 'apps', module: 'Home' };
 CODES.BP01 = { code: 'BP01', title: 'Build Progress', screen: 'progress', module: 'Home' };
 export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab : '');
 
