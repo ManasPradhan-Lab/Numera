@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-468 screens, 157 tabs, 1279 boxes, forms and pop-ups.
+469 screens, 157 tabs, 1279 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1775,6 +1775,12 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PW01` | Screen | **Change Password** (Users and Access) | menu or Ctrl K |  |
 | `CA01` | Screen | **My Clients** (Practice) | menu or Ctrl K |  |
 | `CA01-1` | Box | Invitations | only sometimes | practice.tsx:18 |
+
+## Home
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `APP2` | Screen | **Switch App (Alt+A)** (Launch Pad) | Press Alt+A on any screen |  |
 
 ## Outside the menus
 
