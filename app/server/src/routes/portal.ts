@@ -28,7 +28,8 @@ import { PAYRUN_OPEN } from '../vms/payruns.ts';
 import { EPD_OPEN } from '../vms/earlypay.ts';
 import { PERF_OPEN } from '../vms/performance.ts';
 import { HD_PORTAL_OPEN } from '../helpdesk/portal.ts';
-export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid', ...VENDOR_OPEN, ...RFQ_OPEN, ...DEALER_OPEN, ...VP_OPEN, ...DMS_MORE_OPEN, ...CRM_OPEN, ...VMS_ONBOARD_OPEN, ...RISK_OPEN, ...VMS_INV_OPEN, ...TENDER_OPEN, ...AUCTION_OPEN, ...PAYRUN_OPEN, ...EPD_OPEN, ...PERF_OPEN, ...HD_PORTAL_OPEN];
+import { SUBS_PORTAL_OPEN } from '../subs/portal.ts';
+export const PORTAL_OPEN = ['/api/portal/v/:token', '/api/portal/v/:token/invoice/:id', '/api/portal/v/:token/paid', ...VENDOR_OPEN, ...RFQ_OPEN, ...DEALER_OPEN, ...VP_OPEN, ...DMS_MORE_OPEN, ...CRM_OPEN, ...VMS_ONBOARD_OPEN, ...RISK_OPEN, ...VMS_INV_OPEN, ...TENDER_OPEN, ...AUCTION_OPEN, ...PAYRUN_OPEN, ...EPD_OPEN, ...PERF_OPEN, ...HD_PORTAL_OPEN, ...SUBS_PORTAL_OPEN];
 
 export function registerPortal(app: FastifyInstance, db: pg.Pool) {
   const inject = async (req: any, method: string, url: string, payload?: any) => {
