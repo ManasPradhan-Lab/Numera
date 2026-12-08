@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-323 screens, 91 tabs, 875 boxes, forms and pop-ups.
+336 screens, 91 tabs, 913 boxes, forms and pop-ups.
 
 
 ## Home
@@ -18,12 +18,12 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `HOME` | Screen | **Dashboard** | menu or Ctrl K |  |
-| `HOME-1` | Box | Sales and Purchases by Month | only sometimes | home.tsx:92 |
-| `HOME-2` | Box | Top Customers This Year | only sometimes | home.tsx:93 |
-| `HOME-3` | Box | Top Items This Year | only sometimes | home.tsx:97 |
-| `HOME-4` | Box | Cash and Bank | only sometimes | home.tsx:102 |
-| `HOME-5` | Box | Customers Owe, by Age | only sometimes | home.tsx:105 |
-| `HOME-6` | Box | We Owe Suppliers, by Age | only sometimes | home.tsx:106 |
+| `HOME-1` | Box | Sales and Purchases by Month | only sometimes | home.tsx:94 |
+| `HOME-2` | Box | Top Customers This Year | only sometimes | home.tsx:95 |
+| `HOME-3` | Box | Top Items This Year | only sometimes | home.tsx:99 |
+| `HOME-4` | Box | Cash and Bank | only sometimes | home.tsx:104 |
+| `HOME-5` | Box | Customers Owe, by Age | only sometimes | home.tsx:107 |
+| `HOME-6` | Box | We Owe Suppliers, by Age | only sometimes | home.tsx:108 |
 
 ## Accounting
 
@@ -542,6 +542,23 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VAN3` | Screen | **Beat Calls** (Field Sales) | menu or Ctrl K |  |
 | `VAN3-1` | Box | By Salesman | only sometimes | vansales.tsx:103 |
 | `VAN3-2` | Box | Calls | only sometimes | vansales.tsx:107 |
+| `SUB1` | Screen | **Subscriptions** (Subscriptions) | menu or Ctrl K |  |
+| `SUB1-1` | Form or pop-up | New Subscription | when opened | subs.tsx:67 |
+| `SUB1-2` | Form or pop-up | ‹number›· ‹customer› | when opened | subs.tsx:85 |
+| `SUB1-3` | Form or pop-up | Plans | when opened | subs.tsx:93 |
+| `SUB1-4` | Form or pop-up | … | when opened | subs.tsx:96 |
+| `SUB1-5` | Form or pop-up | Invoices and Credit Notes | when opened | subs.tsx:112 |
+| `SUB1-6` | Form or pop-up | History | when opened | subs.tsx:117 |
+| `SBR1` | Screen | **Billing Run** (Subscriptions) | menu or Ctrl K |  |
+| `SBR1-1` | Box | Preview | always | subs.tsx:137 |
+| `SBR1-2` | Box | Raised | only sometimes | subs.tsx:145 |
+| `SBR1-3` | Box | Settings | always | subs.tsx:147 |
+| `SBR1-4` | Box | Past Runs | always | subs.tsx:151 |
+| `SBI1` | Screen | **Subscription Invoices** (Subscriptions) | menu or Ctrl K |  |
+| `SPP1` | Screen | **Plans and Add-ons** (Subscriptions) | menu or Ctrl K |  |
+| `SPP1-1` | Form or pop-up | Plan … / New Plan | when opened | subs.tsx:187 |
+| `SCU1` | Screen | **Coupons** (Subscriptions) | menu or Ctrl K |  |
+| `SCU1-1` | Form or pop-up | Coupon … / New Coupon | when opened | subs.tsx:222 |
 | `AMC1` | Screen | **AMC Contracts** (Service) | menu or Ctrl K |  |
 | `AMC1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:55 |
 | `AMC1-2` | Form or pop-up | New Contract | when opened | service.tsx:67 |
@@ -1209,21 +1226,21 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `USR1` | Screen | **Users** (Users and Access) | menu or Ctrl K |  |
 | `USR1-1` | Form or pop-up | ‹name› / New user | when opened | access.tsx:66 |
 | `USR2` | Screen | **Permission Profiles** (Users and Access) | menu or Ctrl K |  |
-| `USR2-1` | Box | Permission Profiles | only sometimes | access.tsx:143 |
-| `USR2-2` | Box | System Roles | only sometimes | access.tsx:148 |
-| `USR2-3` | Form or pop-up | ‹name› | when opened | access.tsx:152 |
-| `USR2-4` | Form or pop-up | ‹name› / New permission profile | when opened | access.tsx:155 |
+| `USR2-1` | Box | Permission Profiles | only sometimes | access.tsx:146 |
+| `USR2-2` | Box | System Roles | only sometimes | access.tsx:151 |
+| `USR2-3` | Form or pop-up | ‹name› | when opened | access.tsx:155 |
+| `USR2-4` | Form or pop-up | ‹name› / New permission profile | when opened | access.tsx:158 |
 | `USR3` | Screen | **External Users** (Users and Access) | menu or Ctrl K |  |
-| `USR3-1` | Box | CAs, Auditors and Other Outside Logins | always | access.tsx:181 |
-| `USR3-2` | Box | Supplier Portal Logins | always | access.tsx:191 |
-| `USR3-3` | Box | Customer Portal Links | always | access.tsx:196 |
-| `USR3-4` | Box | Dealer Order Links | always | access.tsx:200 |
-| `USR3-5` | Box | Supplier Registration Links | always | access.tsx:205 |
+| `USR3-1` | Box | CAs, Auditors and Other Outside Logins | always | access.tsx:184 |
+| `USR3-2` | Box | Supplier Portal Logins | always | access.tsx:194 |
+| `USR3-3` | Box | Customer Portal Links | always | access.tsx:199 |
+| `USR3-4` | Box | Dealer Order Links | always | access.tsx:203 |
+| `USR3-5` | Box | Supplier Registration Links | always | access.tsx:208 |
 | `USR4` | Screen | **Sessions and Sign-ins** (Users and Access) | menu or Ctrl K |  |
-| `USR4-1` | Box | Signed In Now | always | access.tsx:223 |
-| `USR4-2` | Box | Sign-in Attempts | always | access.tsx:227 |
+| `USR4-1` | Box | Signed In Now | always | access.tsx:226 |
+| `USR4-2` | Box | Sign-in Attempts | always | access.tsx:230 |
 | `USR5` | Screen | **Access Review** (Users and Access) | menu or Ctrl K |  |
-| `USR5-1` | Box | Who Can Do What | always | access.tsx:246 |
+| `USR5-1` | Box | Who Can Do What | always | access.tsx:249 |
 | `US02` | Screen | **Company Users** (Users and Access) | menu or Ctrl K |  |
 | `US02-1` | Form or pop-up | Waiting to Accept | when opened | practice.tsx:52 |
 | `US02-2` | Box | Give Access | always | practice.tsx:54 |
@@ -1333,6 +1350,40 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SRS1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:672 |
 | `SRS1-6` | Box | Declarations | always | vms.tsx:675 |
 | `SRS1-7` | Box | Status | always | vms.tsx:705 |
+| `CNS1` | Screen | **Console: Overview** (Console (Numera staff)) | Open #/console/CNS1 (staff sign-in), or Console at the top right |  |
+| `CNS1-1` | Box | Ending within 7 days | always | console.tsx:79 |
+| `CNS1-2` | Box | Module use (companies with it on) | always | console.tsx:83 |
+| `CNS1-3` | Box | Recent changes | always | console.tsx:85 |
+| `CNS1-9` | Box | Numera Console | always | console.tsx:42 |
+| `CNS2` | Screen | **Console: Customers** (Console (Numera staff)) | Open #/console/CNS2 (staff sign-in), or Console at the top right |  |
+| `CNS2-1` | Box | Customers | always | console.tsx:109 |
+| `CNS2-2` | Box | ‹name› is ready | always | console.tsx:136 |
+| `CNS2-3` | Box | New Customer | always | console.tsx:140 |
+| `CNS2-11` | Box | New password | only sometimes | console.tsx:183 |
+| `CNS2-12` | Form or pop-up | Customer details | when opened | console.tsx:184 |
+| `CNS2-13` | Box | Subscription | always | console.tsx:192 |
+| `CNS2-14` | Box | Companies | always | console.tsx:211 |
+| `CNS2-15` | Box | Users | always | console.tsx:224 |
+| `CNS2-16` | Box | Demo | only sometimes | console.tsx:232 |
+| `CNS2-17` | Box | Changes to this customer | always | console.tsx:234 |
+| `CNS3` | Screen | **Console: Companies** (Console (Numera staff)) | Open #/console/CNS3 (staff sign-in), or Console at the top right |  |
+| `CNS3-1` | Box | Companies | always | console.tsx:258 |
+| `CNS4` | Screen | **Console: Module Activation** (Console (Numera staff)) | Open #/console/CNS4 (staff sign-in), or Console at the top right |  |
+| `CNS4-1` | Box | Companies and modules | always | console.tsx:301 |
+| `CNS4-2` | Box | What will change | only sometimes | console.tsx:320 |
+| `CNS5` | Screen | **Console: Plans and Subscriptions** (Console (Numera staff)) | Open #/console/CNS5 (staff sign-in), or Console at the top right |  |
+| `CNS5-1` | Form or pop-up | New plan / ‹name› | when opened | console.tsx:341 |
+| `CNS5-2` | Box | Plans | always | console.tsx:353 |
+| `CNS5-3` | Box | Subscriptions | always | console.tsx:357 |
+| `CNS6` | Screen | **Console: Trials** (Console (Numera staff)) | Open #/console/CNS6 (staff sign-in), or Console at the top right |  |
+| `CNS6-1` | Box | Trials | always | console.tsx:376 |
+| `CNS7` | Screen | **Console: Demos** (Console (Numera staff)) | Open #/console/CNS7 (staff sign-in), or Console at the top right |  |
+| `CNS7-1` | Box | Demo ready | only sometimes | console.tsx:399 |
+| `CNS7-2` | Form or pop-up | New demo | when opened | console.tsx:400 |
+| `CNS7-3` | Box | Demos | always | console.tsx:409 |
+| `CNS7-4` | Box | Demo companies | always | console.tsx:417 |
+| `CNS8` | Screen | **Console: Console Log** (Console (Numera staff)) | Open #/console/CNS8 (staff sign-in), or Console at the top right |  |
+| `CNS8-1` | Box | Changes | always | console.tsx:431 |
 | `HLP1` | Screen | **Help Centre (customers' page)** (Portals) | Open the help centre link made in HDP1 |  |
 | `HLP1-1` | Box | Answers | always | helpcentre.tsx:34 |
 | `HLP1-2` | Form or pop-up | Raise a Ticket | when opened | helpcentre.tsx:26 |

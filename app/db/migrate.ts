@@ -45,4 +45,7 @@ try {
       }
     }
   }
+  // CON-01: Numera staff who may open the Console (#/console): the hosted owner and CONSOLE_ADMINS (comma-separated emails).
+  const staff = [ownerEmail, ...(process.env.CONSOLE_ADMINS || '').split(',')].map(e => e?.trim().toLowerCase()).filter(Boolean);
+  if (staff.length) { const r = await client.query(`update app_user set console_role = 'admin' where lower(email) = any($1) and console_role is null`, [staff]); if (r.rowCount) console.log(`console access given to ${r.rowCount} sign-in(s)`); }
 } finally { await client.end(); }

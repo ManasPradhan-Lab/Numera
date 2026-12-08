@@ -8,6 +8,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, audit, companyOf, h, str } from '../routes/common.ts';
+import { moduleOn } from '../lib/console.ts';
 import { addWorking, workingBetween, DEFAULT_TARGETS, PRIORITIES, type Cal } from './hours.ts';
 
 export const STATUSES = ['new', 'open', 'pending', 'on_hold', 'resolved', 'closed', 'merged'];
@@ -464,6 +465,11 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
 /** Flags SLA breaches, escalates (level 1: team lead or agent; level 2: the SLA's second level once overdue by half the target again), and auto-closes resolved tickets. */
 export async function hdSweep(db: pg.Pool, company?: string, at: Date = new Date()) {
   const out = { first: 0, resolve: 0, level2: 0, closed: 0 };
+  if (!company) { // scheduler: every company with live tickets that has the module on
+    for (const r of (await db.query(`select distinct company_id from hd_ticket where status in ('new','open','resolved')`)).rows)
+      if (await moduleOn(db, r.company_id, 'helpdesk')) { const x = await hdSweep(db, r.company_id, at); out.first += x.first; out.resolve += x.resolve; out.level2 += x.level2; out.closed += x.closed; }
+    return out;
+  }
   const where = company ? 'and t.company_id = $2' : ''; const args: any[] = company ? [at, company] : [at];
   const note = (id: string, body: string) => db.query(`insert into hd_message (ticket_id, kind, body, author) values ($1,'system',$2,'Numera')`, [id, body]);
   const who = (r: any) => r.lead || r.agent || 'the owner';

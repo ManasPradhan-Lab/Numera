@@ -12,6 +12,7 @@ import type pg from 'pg';
 import { randomBytes, createHash } from 'node:crypto';
 import { Bad, audit, companyOf, h, str } from '../routes/common.ts';
 import { smtpSend } from '../routes/mail.ts';
+import { moduleOn } from '../lib/console.ts';
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -46,13 +47,13 @@ export function registerHelpdeskPortal(app: FastifyInstance, db: pg.Pool) {
   const byKey = async (key: string) => {
     if (!TOKEN.test(key || '')) throw new Bad('This help centre link is not valid', 404);
     const s = (await db.query(`select s.*, c.name company from hd_setting s join company c on c.id = s.company_id where s.public_key = $1`, [key])).rows[0];
-    if (!s || !s.portal_on) throw new Bad('This help centre is not open', 404); return s;
+    if (!s || !s.portal_on || !(await moduleOn(db, s.company_id, 'helpdesk'))) throw new Bad('This help centre is not open', 404); return s;
   };
   const linkOf = async (token: string) => {
     if (!TOKEN.test(token || '')) throw new Bad('This link is not valid', 404);
     const l = (await db.query(`select k.*, c.name company, s.portal_on, s.public_key from hd_contact_link k join company c on c.id = k.company_id left join hd_setting s on s.company_id = k.company_id where k.token_hash = $1`, [hash(token)])).rows[0];
     if (!l || l.revoked_at) throw new Bad('This link is not valid or has been withdrawn. Ask us for a new one.', 404);
-    if (l.portal_on === false) throw new Bad('The help centre is closed', 404);
+    if (l.portal_on === false || !(await moduleOn(db, l.company_id, 'helpdesk'))) throw new Bad('The help centre is closed', 404);
     await db.query(`update hd_contact_link set last_seen_at = now() where id = $1`, [l.id]); return l;
   };
   const newLink = async (c: string, x: { customer_id?: string | null; name: string; email?: string | null; phone?: string | null }, by: string | null) => {
@@ -111,6 +112,7 @@ export function registerHelpdeskPortal(app: FastifyInstance, db: pg.Pool) {
   app.post('/api/hd-portal/inbound/:key', h(async (req) => {
     const key = String(req.params.key || ''); if (!TOKEN.test(key)) throw new Bad('Unknown intake key', 404);
     const s = (await db.query(`select * from hd_setting where intake_hash = $1`, [hash(key)])).rows[0]; if (!s) throw new Bad('Unknown intake key', 404);
+    if (!(await moduleOn(db, s.company_id, 'helpdesk'))) throw new Bad('Helpdesk is not switched on for this company', 403);
     const c = s.company_id; const b: any = req.body || {};
     const channel = b.channel === 'whatsapp' ? 'whatsapp' : 'email';
     const sender = channel === 'email' ? addrOf(b.from || b.sender || '') : phone10(b.from || b.phone || '');
