@@ -14,8 +14,8 @@ const oct = (d: number) => `2026-10-${String(d).padStart(2, '0')}`;
 
 before(async () => {
   S = await signedIn('owner');
-  const emp = async (name: string, gender: string, doj: string) => ok(await S.call('POST', '/api/hr/employees', { name, gender, doj, pf_on: false, esi_on: false })).id;
-  id.asha = await emp('Asha Rao', 'female', '2025-04-01'); id.ravi = await emp('Ravi Kumar', 'male', '2026-04-01'); id.meena = await emp('Meena Iyer', 'female', '2020-01-01');
+  const emp = async (name: string, gender: string, doj: string, pf_on = false) => ok(await S.call('POST', '/api/hr/employees', { name, gender, doj, pf_on, esi_on: false })).id;
+  id.asha = await emp('Asha Rao', 'female', '2025-04-01'); id.ravi = await emp('Ravi Kumar', 'male', '2026-04-01', true); id.meena = await emp('Meena Iyer', 'female', '2020-01-01');
   ok(await S.call('PUT', `/api/payroll/structure/${id.asha}`, { from_date: '2025-04-01', lines: [{ code: 'BASIC', value: 9000 }, { code: 'SPL', value: 12000 }, { code: 'OT', value: 2 }] }));
   ok(await S.call('PUT', `/api/payroll/structure/${id.ravi}`, { from_date: '2026-04-01', lines: [{ code: 'BASIC', value: 12000 }, { code: 'HRA', value: 40 }] }));
   ok(await S.call('PUT', `/api/payroll/structure/${id.meena}`, { from_date: '2020-01-01', lines: [{ code: 'BASIC', value: 30000 }] }));
@@ -163,6 +163,7 @@ test('lbr09.accidents_inspections_dues: registers, replies due, returns calendar
   const du = ok(await S.call('GET', '/api/labour/dues?from=2026-10-01&to=2027-03-31'));
   const k = (key: string) => du.items.find((x: any) => x.key === key);
   assert.equal(k('WAGES|2026-10').status, 'done'); assert.equal(k('WAGES|2026-10').ref, 'paid late'); assert.equal(k('OSHAR|2026').date, '2027-02-28'); assert.equal(k(`INS|${id.ins}`).status, 'overdue');
+  assert.equal(k('PF|2026-10').status, 'overdue'); assert.equal(k('ESI|2026-10'), undefined); assert.equal(k('PF|2026-11'), undefined);   // PF only where payroll deducted it
   assert.ok(k(`CLW|${id.k}|2026-10`)); assert.ok(ok(await S.call('GET', '/api/labour/dues?from=2027-11-01&to=2027-12-31')).items.some((x: any) => x.key.startsWith('FL|') && x.date === '2027-12-01'));
   ok(await S.call('PUT', '/api/labour/filings', { key: 'OSHAR|2026', done_on: '2027-02-10', ref: 'ACK-1' }));
   assert.equal(ok(await S.call('GET', '/api/labour/dues?from=2027-02-01&to=2027-03-31')).items.find((x: any) => x.key === 'OSHAR|2026').ref, 'ACK-1');

@@ -41,9 +41,9 @@ test('modules: every menu group belongs to a module and every module names real 
 });
 
 test('modules: dependents and effective switched-off set', () => {
-  assert.deepEqual(dependents('hrms').sort(), ['claims', 'payroll']);
+  assert.deepEqual(dependents('hrms').sort(), ['claims', 'labour', 'payroll']);
   assert.ok(dependents('inventory').includes('pos') && dependents('inventory').includes('warehouse'));
-  assert.deepEqual(effectiveOff(['hrms', 'core']).sort(), ['claims', 'hrms', 'payroll']);
+  assert.deepEqual(effectiveOff(['hrms', 'core']).sort(), ['claims', 'hrms', 'labour', 'payroll']);
   assert.deepEqual(requirements('pos').sort(), ['inventory', 'sales']);
   assert.equal(moduleOfApi('/api/gst/notices/:id'), 'compliance');
   assert.equal(moduleOfApi('/api/gst/gstr1'), 'gst');

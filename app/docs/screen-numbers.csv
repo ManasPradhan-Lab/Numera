@@ -259,6 +259,50 @@ TD01-T3,Tab,Accounting,TDS and TCS,TD01,Quarterly Statement,,tds.tsx:39
 TD01-T4,Tab,Accounting,TDS and TCS,TD01,Party Limits,,tds.tsx:39
 TD01-T5,Tab,Accounting,TDS and TCS,TD01,Lower Deduction Certificates,,tds.tsx:39
 TD01-1,Form or pop-up,Accounting,TDS and TCS,TD01,Add Certificate,when opened,tds.tsx:100
+LBD1,Screen,Compliance,Labour Laws,LBD1,Labour Dashboard,menu or Ctrl K,
+LBD1-1,Box,Compliance,Labour Laws,LBD1,Issues to Fix,always,labour.tsx:68
+LBD1-2,Box,Compliance,Labour Laws,LBD1,Overdue and Due Soon,always,labour.tsx:69
+LBD1-3,Box,Compliance,Labour Laws,LBD1,Laws and Duties That Apply,always,labour.tsx:70
+LBK1,Screen,Compliance,Labour Laws,LBK1,Labour Code Checks,menu or Ctrl K,
+LBK1-1,Box,Compliance,Labour Laws,LBK1,Checks,always,labour.tsx:82
+LBE1,Screen,Compliance,Labour Laws,LBE1,Establishments and Settings,menu or Ctrl K,
+LBE1-1,Box,Compliance,Labour Laws,LBE1,Establishments,always,labour.tsx:102
+LBE1-2,Box,Compliance,Labour Laws,LBE1,What Applies (Company),only sometimes,labour.tsx:105
+LBE1-3,Form or pop-up,Compliance,Labour Laws,LBE1,Change Establishment / New Establishment,when opened,labour.tsx:108
+LBE1-4,Form or pop-up,Compliance,Labour Laws,LBE1,Labour Settings,when opened,labour.tsx:116
+LBP1,Screen,Compliance,Labour Laws,LBP1,Employee Labour Details,menu or Ctrl K,
+LBP1-1,Box,Compliance,Labour Laws,LBP1,Employees,always,labour.tsx:136
+LBP1-2,Form or pop-up,Compliance,Labour Laws,LBP1,‹name›,when opened,labour.tsx:139
+LBW1,Screen,Compliance,Labour Laws,LBW1,Minimum Wages,menu or Ctrl K,
+LBW1-1,Box,Compliance,Labour Laws,LBW1,Pay Check for …,always,labour.tsx:160
+LBW1-2,Box,Compliance,Labour Laws,LBW1,Rates,always,labour.tsx:162
+LBW1-3,Form or pop-up,Compliance,Labour Laws,LBW1,Change Rate / New Rate,when opened,labour.tsx:164
+LBW1-4,Form or pop-up,Compliance,Labour Laws,LBW1,Import Rates,when opened,labour.tsx:169
+LBC1,Screen,Compliance,Labour Laws,LBC1,Contract Labour,menu or Ctrl K,
+LBC1-1,Box,Compliance,Labour Laws,LBC1,Contractors,always,labour.tsx:188
+LBC1-2,Box,Compliance,Labour Laws,LBC1,‹name›: Issues and Months,only sometimes,labour.tsx:192
+LBC1-3,Box,Compliance,Labour Laws,LBC1,Contract Workers,only sometimes,labour.tsx:197
+LBC1-4,Form or pop-up,Compliance,Labour Laws,LBC1,Change Contractor / New Contractor,when opened,labour.tsx:200
+LBC1-5,Form or pop-up,Compliance,Labour Laws,LBC1,Change Worker / Add Worker,when opened,labour.tsx:205
+LBC1-6,Form or pop-up,Compliance,Labour Laws,LBC1,…: Wages and Challans,when opened,labour.tsx:210
+LBR1,Screen,Compliance,Labour Registers,LBR1,Registers,menu or Ctrl K,
+LBR1-1,Box,Compliance,Labour Registers,LBR1,‹title› / Register,always,labour.tsx:231
+LBF1,Screen,Compliance,Labour Registers,LBF1,Labour Returns and Dues,menu or Ctrl K,
+LBF1-1,Box,Compliance,Labour Registers,LBF1,Dues … to …,always,labour.tsx:245
+LBF1-2,Form or pop-up,Compliance,Labour Registers,LBF1,‹title›,when opened,labour.tsx:248
+LBB1,Screen,Compliance,Labour Registers,LBB1,Bonus,menu or Ctrl K,
+LBB1-1,Box,Compliance,Labour Registers,LBB1,Employees,always,labour.tsx:270
+LBG1,Screen,Compliance,Labour Registers,LBG1,Gratuity,menu or Ctrl K,
+LBG1-1,Box,Compliance,Labour Registers,LBG1,Employees,always,labour.tsx:282
+LBG1-2,Box,Compliance,Labour Registers,LBG1,Paid on Leaving,always,labour.tsx:284
+LBM1,Screen,Compliance,Labour Registers,LBM1,Maternity Benefit,menu or Ctrl K,
+LBM1-1,Box,Compliance,Labour Registers,LBM1,Cases,always,labour.tsx:299
+LBM1-2,Form or pop-up,Compliance,Labour Registers,LBM1,‹name› / New Case,when opened,labour.tsx:302
+LBA1,Screen,Compliance,Labour Registers,LBA1,Accidents and Inspections,menu or Ctrl K,
+LBA1-1,Box,Compliance,Labour Registers,LBA1,Inspections and Notices,always,labour.tsx:325
+LBA1-2,Box,Compliance,Labour Registers,LBA1,Accidents,always,labour.tsx:328
+LBA1-3,Form or pop-up,Compliance,Labour Registers,LBA1,Change Accident / New Accident,when opened,labour.tsx:331
+LBA1-4,Form or pop-up,Compliance,Labour Registers,LBA1,Change Inspection / New Inspection or Notice,when opened,labour.tsx:337
 TL01,Screen,Finance,Treasury,TL01,Loans and Limits,menu or Ctrl K,
 TL01-1,Box,Finance,Treasury,TL01,Due in the Next 30 Days,only sometimes,treasury.tsx:29
 TL01-2,Box,Finance,Treasury,TL01,Covenants from the Sanction Letters,only sometimes,treasury.tsx:54

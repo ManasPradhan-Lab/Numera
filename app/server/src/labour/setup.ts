@@ -85,6 +85,10 @@ export function registerLabourSetup(app: FastifyInstance, db: pg.Pool, L: LabDb)
     // People of each branch go to its establishment when they have none yet.
     await db.query(`insert into lab_profile (employee_id, company_id, establishment_id) select e.id, e.company_id, s.id from employee e join lab_establishment s on s.branch_id = e.branch_id and s.company_id = e.company_id
       where e.company_id = $1 on conflict (employee_id) do update set establishment_id = coalesce(lab_profile.establishment_id, excluded.establishment_id)`, [c]);
+    // People with no branch go to the head office's establishment.
+    await db.query(`insert into lab_profile (employee_id, company_id, establishment_id) select e.id, e.company_id, s.id from employee e join branch b on b.company_id = e.company_id and b.is_head_office
+        join lab_establishment s on s.branch_id = b.id where e.company_id = $1 and e.branch_id is null
+      on conflict (employee_id) do update set establishment_id = coalesce(lab_profile.establishment_id, excluded.establishment_id)`, [c]);
     return { added: r.rowCount };
   }));
   app.get('/api/labour/applicability', h(async (req) => duties(db, L, companyOf(req), isDate(req.query?.on) ? req.query.on : todayIst())));

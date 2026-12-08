@@ -16,14 +16,17 @@ const mName = (m: string) => new Date(m + '-01T00:00:00Z').toLocaleDateString('e
 export async function labourDues(db: pg.Pool, c: string, from: string, to: string, today = todayIst()): Promise<Due[]> {
   const items: Due[] = []; const add = (x: Due) => { if (x.date >= from && x.date <= to) items.push(x); };
   const months = monthsBetween(addDays(from, -45), to);
-  const hasStaff = (await db.query(`select count(*)::int n, bool_or(pf_on) pf, bool_or(esi_on) esi from employee where company_id = $1 and (dol is null or dol >= $2)`, [c, from])).rows[0];
-  const runs = new Map((await db.query(`select p.month, p.status, to_char(v.date,'YYYY-MM-DD') paid_on from payroll_run p left join voucher v on v.id = p.pay_voucher_id where p.company_id = $1 and p.status <> 'cancelled'`, [c])).rows.map((r: any) => [r.month, r]));
-  const stat = (await db.query(`select kind, month, to_char(paid_on,'YYYY-MM-DD') paid_on from statutory_payment where company_id = $1`, [c]).catch(() => ({ rows: [] }))).rows;
+  const hasStaff = (await db.query(`select count(*)::int n from employee where company_id = $1 and (dol is null or dol >= $2)`, [c, from])).rows[0];
+  const runs = new Map((await db.query(`select p.month, p.status, to_char(v.date,'YYYY-MM-DD') paid_on,
+      exists (select 1 from payslip s where s.run_id = p.id and s.lines @> '[{"code":"PF"}]') pf, exists (select 1 from payslip s where s.run_id = p.id and s.lines @> '[{"code":"ESI"}]') esi
+    from payroll_run p left join voucher v on v.id = p.pay_voucher_id where p.company_id = $1 and p.status = 'posted'`, [c])).rows.map((r: any) => [r.month, r]));
+  const stat = (await db.query(`select s.kind, s.month, to_char(coalesce(v.date, s.created_at::date),'YYYY-MM-DD') paid_on, s.ref_no from statutory_payment s left join voucher v on v.id = s.voucher_id where s.company_id = $1`, [c])).rows;
   if (hasStaff.n) for (const m of months) {
     const r: any = runs.get(m); const paid = r?.paid_on && r.paid_on <= nextMonthDay(m, LAW.wagePayDay);
     add({ key: `WAGES|${m}`, date: nextMonthDay(m, LAW.wagePayDay), area: 'Labour', title: 'Pay wages', detail: `Wages of ${mName(m)} by the ${LAW.wagePayDay}th (Code on Wages s.17)`, go: 'PY01', auto: !!r?.paid_on, status: r?.paid_on ? 'done' : undefined, done_on: r?.paid_on ?? null, ref: paid ? null : r?.paid_on ? 'paid late' : null });
-    for (const [k, on, t] of [['pf', hasStaff.pf, 'PF ECR and payment'], ['esi', hasStaff.esi, 'ESI contribution']] as [string, boolean, string][]) if (on) {
-      const s = stat.find((x: any) => x.kind === k && x.month === m); add({ key: `${k.toUpperCase()}|${m}`, date: nextMonthDay(m, 15), area: 'Labour', title: t, detail: `For ${mName(m)}`, go: 'STA1', auto: !!s, status: s ? 'done' : undefined, done_on: s?.paid_on ?? null });
+    // PF and ESI only for months whose posted payroll deducted them.
+    for (const [k, t] of [['pf', 'PF ECR and payment'], ['esi', 'ESI contribution']] as [string, string][]) if (r?.[k]) {
+      const s = stat.find((x: any) => x.kind === k && x.month === m); add({ key: `${k.toUpperCase()}|${m}`, date: nextMonthDay(m, 15), area: 'Labour', title: t, detail: `For ${mName(m)}`, go: 'STA1', auto: !!s, status: s ? 'done' : undefined, done_on: s?.paid_on ?? null, ref: s?.ref_no ?? null });
     }
   }
   const ks = (await db.query(`select id, name, to_char(licence_valid_to,'YYYY-MM-DD') lv from lab_contractor where company_id = $1 and active`, [c])).rows;
