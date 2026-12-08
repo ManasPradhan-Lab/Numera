@@ -938,6 +938,65 @@ DSP1-2,Box,Inventory,Logistics,DSP1,Trips,always,logistics.tsx:106
 DSP1-3,Form or pop-up,Inventory,Logistics,DSP1,‹number›· ‹route›,when opened,logistics.tsx:110
 POD1,Screen,Inventory,Logistics,POD1,Proof of Delivery,menu or Ctrl K,
 POD1-1,Form or pop-up,Inventory,Logistics,POD1,‹doc›· ‹party›,when opened,logistics.tsx:141
+FDB1,Screen,Fleet,Overview,FDB1,Fleet Dashboard,menu or Ctrl K,
+FDB1-1,Box,Fleet,Overview,FDB1,This Month by Head,always,fleet.tsx:67
+FDB1-2,Box,Fleet,Overview,FDB1,Highest Cost per Km (Month),always,fleet.tsx:71
+FDB1-3,Box,Fleet,Overview,FDB1,Last Six Months,always,fleet.tsx:73
+FVH1,Screen,Fleet,Vehicles,FVH1,Vehicles,menu or Ctrl K,
+FVH1-1,Box,Fleet,Vehicles,FVH1,Fleet,always,fleet.tsx:90
+FVH1-2,Form or pop-up,Fleet,Vehicles,FVH1,‹reg no› / New Vehicle,when opened,fleet.tsx:96
+FVH1-3,Form or pop-up,Fleet,Vehicles,FVH1,‹reg›· …,when opened,fleet.tsx:122
+FDV1,Screen,Fleet,Vehicles,FDV1,Drivers,menu or Ctrl K,
+FDV1-1,Box,Fleet,Vehicles,FDV1,Drivers,always,fleet.tsx:144
+FDV1-2,Form or pop-up,Fleet,Vehicles,FDV1,‹name› / New Driver,when opened,fleet.tsx:151
+FRN1,Screen,Fleet,Renewals,FRN1,Vehicle Papers,menu or Ctrl K,
+FRN1-1,Box,Fleet,Renewals,FRN1,To Renew,always,fleet.tsx:181
+FRN1-2,Box,Fleet,Renewals,FRN1,Documents of a Vehicle,always,fleet.tsx:184
+FRN1-3,Form or pop-up,Fleet,Renewals,FRN1,Renew … / Add Document,when opened,fleet.tsx:188
+FCH1,Screen,Fleet,Renewals,FCH1,Challans and Accidents,menu or Ctrl K,
+FCH1-T1,Tab,Fleet,Renewals,FCH1,Traffic Challans,,fleet.tsx:215
+FCH1-T2,Tab,Fleet,Renewals,FCH1,Accidents and Claims,,fleet.tsx:215
+FCH1-1,Box,Fleet,Renewals,FCH1,Challans,only sometimes,fleet.tsx:217
+FCH1-2,Box,Fleet,Renewals,FCH1,Incidents,only sometimes,fleet.tsx:220
+FCH1-3,Form or pop-up,Fleet,Renewals,FCH1,New Challan,when opened,fleet.tsx:223
+FCH1-4,Form or pop-up,Fleet,Renewals,FCH1,Challan ‹challan no›,when opened,fleet.tsx:233
+FCH1-5,Form or pop-up,Fleet,Renewals,FCH1,…,when opened,fleet.tsx:239
+FTR1,Screen,Fleet,Trips and Fuel,FTR1,Trip Sheets,menu or Ctrl K,
+FTR1-1,Box,Fleet,Trips and Fuel,FTR1,Trips,always,fleet.tsx:274
+FTR1-2,Form or pop-up,Fleet,Trips and Fuel,FTR1,New Trip,when opened,fleet.tsx:278
+FTR1-3,Form or pop-up,Fleet,Trips and Fuel,FTR1,‹number›· ‹reg›,when opened,fleet.tsx:294
+FTL1,Screen,Fleet,Trips and Fuel,FTL1,Tolls and Advances,menu or Ctrl K,
+FTL1-T1,Tab,Fleet,Trips and Fuel,FTL1,Driver Accounts,,fleet.tsx:326
+FTL1-T2,Tab,Fleet,Trips and Fuel,FTL1,FASTag Tolls,,fleet.tsx:326
+FTL1-1,Form or pop-up,Fleet,Trips and Fuel,FTL1,Drivers,when opened,fleet.tsx:327
+FTL1-2,Form or pop-up,Fleet,Trips and Fuel,FTL1,‹driver›,when opened,fleet.tsx:329
+FTL1-3,Form or pop-up,Fleet,Trips and Fuel,FTL1,Paste FASTag Statement,when opened,fleet.tsx:336
+FTL1-4,Form or pop-up,Fleet,Trips and Fuel,FTL1,Tolls (60 Days),when opened,fleet.tsx:340
+FFU1,Screen,Fleet,Trips and Fuel,FFU1,Fuel Log,menu or Ctrl K,
+FFU1-1,Box,Fleet,Trips and Fuel,FFU1,Fills (60 Days),always,fleet.tsx:358
+FFU1-2,Form or pop-up,Fleet,Trips and Fuel,FFU1,New Fill,when opened,fleet.tsx:363
+FFU1-3,Form or pop-up,Fleet,Trips and Fuel,FFU1,Pump or Fuel-Card Statement,when opened,fleet.tsx:377
+FMI1,Screen,Fleet,Trips and Fuel,FMI1,Mileage Checks,menu or Ctrl K,
+FMI1-1,Box,Fleet,Trips and Fuel,FMI1,By Vehicle,always,fleet.tsx:397
+FMI1-2,Form or pop-up,Fleet,Trips and Fuel,FMI1,‹reg›: Tank to Tank,when opened,fleet.tsx:401
+FSV1,Screen,Fleet,Service and Tyres,FSV1,Service Plans and Due,menu or Ctrl K,
+FSV1-1,Box,Fleet,Service and Tyres,FSV1,Due and Overdue,always,fleet.tsx:418
+FSV1-2,Box,Fleet,Service and Tyres,FSV1,Plans of the Vehicle,only sometimes,fleet.tsx:421
+FSV1-3,Form or pop-up,Fleet,Service and Tyres,FSV1,‹name› / New Service Plan,when opened,fleet.tsx:424
+FJC1,Screen,Fleet,Service and Tyres,FJC1,Job Cards and Defects,menu or Ctrl K,
+FJC1-1,Box,Fleet,Service and Tyres,FJC1,Job Cards,always,fleet.tsx:446
+FJC1-2,Box,Fleet,Service and Tyres,FJC1,Defects Reported,always,fleet.tsx:449
+FJC1-3,Form or pop-up,Fleet,Service and Tyres,FJC1,New Job Card,when opened,fleet.tsx:453
+FJC1-4,Form or pop-up,Fleet,Service and Tyres,FJC1,‹number›· ‹reg›,when opened,fleet.tsx:462
+FTY1,Screen,Fleet,Service and Tyres,FTY1,Tyres,menu or Ctrl K,
+FTY1-1,Box,Fleet,Service and Tyres,FTY1,Tyre Register,always,fleet.tsx:491
+FTY1-2,Form or pop-up,Fleet,Service and Tyres,FTY1,New Tyre,when opened,fleet.tsx:494
+FTY1-3,Form or pop-up,Fleet,Service and Tyres,FTY1,Tyre ‹serial no›,when opened,fleet.tsx:501
+FCS1,Screen,Fleet,Costs,FCS1,Cost per Km,menu or Ctrl K,
+FCS1-1,Box,Fleet,Costs,FCS1,By Vehicle,always,fleet.tsx:522
+FPB1,Screen,Fleet,Costs,FPB1,Post to Books,menu or Ctrl K,
+FPB1-1,Box,Fleet,Costs,FPB1,Not Yet in Books,always,fleet.tsx:543
+FPB1-2,Box,Fleet,Costs,FPB1,Posted,always,fleet.tsx:547
 BOM1,Screen,Production,Manufacturing,BOM1,Bill of Materials,menu or Ctrl K,
 BOM1-1,Box,Production,Manufacturing,BOM1,Edit ‹name› / New Bill of Materials,always,manufacturing.tsx:37
 BOM1-2,Box,Production,Manufacturing,BOM1,Inputs and Outputs,always,manufacturing.tsx:44
@@ -1478,4 +1537,11 @@ MME1-6,Form or pop-up,Phone app (#/m),Phone app,MME1,Correct Attendance,,mobile.
 MME1-7,Form or pop-up,Phone app (#/m),Phone app,MME1,Letter,,mobile.tsx
 MME1-8,Form or pop-up,Phone app (#/m),Phone app,MME1,Resign,,mobile.tsx
 MME1-9,Form or pop-up,Phone app (#/m),Phone app,MME1,My Resignation,,mobile.tsx
+MDV1,Screen,Phone app (#/m),Phone app,MDV1,Drive tab (drivers),,mobile.tsx
+MDV1-1,Form or pop-up,Phone app (#/m),Phone app,MDV1,Daily Vehicle Check,,mobile.tsx
+MDV1-2,Form or pop-up,Phone app (#/m),Phone app,MDV1,Start Trip,,mobile.tsx
+MDV1-3,Form or pop-up,Phone app (#/m),Phone app,MDV1,Trip Expense,,mobile.tsx
+MDV1-4,Form or pop-up,Phone app (#/m),Phone app,MDV1,End Trip,,mobile.tsx
+MDV1-5,Form or pop-up,Phone app (#/m),Phone app,MDV1,Fuel Fill,,mobile.tsx
+MDV1-6,Form or pop-up,Phone app (#/m),Phone app,MDV1,Report a Problem,,mobile.tsx
 MCO1,Screen,Phone app (#/m),Phone app,MCO1,Choose Company,,mobile.tsx
