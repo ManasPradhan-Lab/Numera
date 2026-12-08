@@ -11,6 +11,7 @@ const ok = (r: any) => { assert.equal(r.status, 200, JSON.stringify(r.body)); re
 const T = todayIst(); const day = (n: number) => new Date(Date.parse(T + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
 before(async () => { S = await signedIn('owner', 'pvt_ltd', '2026-04-01');
+  await S.db.query(`insert into gst_registration (company_id, gstin, state_code, valid_from) values ($1,'27AABCT1234F1Z5','27','2017-07-01')`, [S.company]);
   id.cust = ok(await S.call('POST', '/api/ledgers', { name: 'Skyline Builders', group_id: await S.group('sd'), is_bill_wise: true, gstin: '27AABCS1234F1Z5', state_code: '27' })).id;
   id.cust2 = ok(await S.call('POST', '/api/ledgers', { name: 'Walk-in Contractor', group_id: await S.group('sd'), is_bill_wise: true, credit_limit: 10000 })).id;
   id.sup = ok(await S.call('POST', '/api/ledgers', { name: 'Hire Partners', group_id: await S.group('sc') })).id;
@@ -142,4 +143,43 @@ test('rnt04.flow: partial returns, missing at replacement value, damaged to repa
   const mv = (await S.db.query(`select m.kind, to_char(m.date,'YYYY-MM-DD') date, ml.qty::float qty, m.swap from rent_move_line ml join rent_move m on m.id = ml.move_id where ml.line_id = $1`, [id.lg])).rows;
   assert.equal(running(mv, day(-10), day(0), 'day', 3500, { basis: 'calendar' }).unitDays, 11);
   assert.equal(ok(await S.call('GET', '/api/rent/moves?kind=in')).length, 3);
+});
+
+test('rnt06.flow: rent from movements (partial returns, swap day once), extra hours, late fee, shortage, transport, GST invoice; no overlap; monthly run bills only whole months', async () => {
+  id.bank = ok(await S.call('POST', '/api/ledgers', { name: 'Rent Bank', group_id: await S.group('bank'), bank: { acno: '50200099887766', ifsc: 'HDFC0001234' } })).id;
+  ok(await S.call('POST', `/api/rent/bookings/${id.b}/deposit`, { kind: 'received', date: day(-10), amount: 20000, bank_ledger_id: id.bank }));
+  ok(await S.call('PUT', `/api/rent/items/${id.gen}`, { hours_per_day: 3 })); ok(await S.call('PUT', '/api/rent/settings', { buffer_days: 1, late_fee_pct: 50 }));
+  assert.equal((await S.call('POST', `/api/rent/bookings/${id.b}/bill`, { upto: day(3) })).status, 400);                                 // not in the future
+  const pv = ok(await S.call('GET', `/api/rent/bookings/${id.b}/bill-preview?upto=${day(0)}`)); assert.equal(pv.final, true);
+  const all = pv.windows.flatMap((w: any) => w.lines); const sum = (k: string) => all.filter((l: any) => l.kind === k).reduce((a: number, l: any) => a + l.amount, 0);
+  assert.equal(sum('rent'), 33000 + 6800); assert.equal(sum('hours'), 9500 + 7500); assert.equal(sum('damage'), 5000); assert.equal(sum('late'), 240 + 1500);
+  assert.equal(pv.windows.reduce((a: number, w: any) => a + w.transport, 0), 2500);
+  const r = ok(await S.call('POST', `/api/rent/bookings/${id.b}/bill`, { upto: day(0) })); const amount = r.bills.reduce((a: number, x: any) => a + x.amount, 0);
+  assert.equal(Math.round(amount * 100) / 100, 66040);
+  const bills = ok(await S.call('GET', '/api/rent/bills')); assert.ok(Math.abs(bills.reduce((a: number, x: any) => a + x.total, 0) - 77927.2) <= 0.5 * bills.length);   // + 18% GST, rounded off per invoice
+  const hs = (await S.db.query(`select hsn, gst_rate::float gst from voucher_item where voucher_id = $1`, [bills[0].voucher_id])).rows; assert.ok(hs.length && hs.every((l: any) => l.hsn.startsWith('9973') && l.gst === 18));
+  assert.equal((await S.call('POST', `/api/rent/bookings/${id.b}/bill`, { upto: day(0) })).status, 409);                                  // nothing left
+  assert.equal(ok(await S.call('GET', `/api/rent/bookings/${id.b}`)).status, 'returned');                                                    // deposit still held
+  // a running monthly hire: only whole calendar months are billed
+  const b2 = ok(await S.call('POST', '/api/rent/bookings', { ledger_id: id.cust, start_on: day(-70), end_on: day(60), billing: 'monthly', lines: [{ rent_item_id: id.props, qty: 100, period: 'month', rate: 45 }] }));
+  ok(await S.call('POST', `/api/rent/bookings/${b2.id}/confirm`, {})); ok(await S.call('POST', `/api/rent/bookings/${b2.id}/deliver`, { date: day(-70), lines: [{ line_id: b2.lines[0].id, qty: 100 }] }));
+  const run = ok(await S.call('POST', '/api/rent/bill-run', { upto: day(0) })); assert.equal(run.failed.length, 0); assert.ok(run.bills.length >= 2);
+  const mine = run.bills.filter((x: any) => x.booking === b2.number);
+  for (const x of mine) { const n = new Date(Date.parse(x.to + 'T00:00:00Z') + 864e5); assert.equal(n.getUTCDate(), 1, `${x.to} is a month end`); }
+  const whole = mine.slice(1); for (const x of whole) assert.equal(x.amount, 4500);                                                         // a whole month at ₹45 × 100
+  assert.equal(ok(await S.call('POST', '/api/rent/bill-run', { upto: day(0) })).bills.length, 0);
+});
+
+test('rnt05.flow: deposit received as a liability, set off against the rent invoice, balance refunded; never below zero; closes the booking', async () => {
+  const d = ok(await S.call('GET', `/api/rent/bookings/${id.b}/deposit`)); assert.equal(d.held, 20000); assert.equal(d.open_bills.length >= 1, true);
+  const dep = (await S.db.query(`select l.id, g.code from ledger l join account_group g on g.id = l.group_id where l.company_id = $1 and l.name = 'Rental Security Deposits'`, [S.company])).rows[0]; assert.equal(dep.code, 'cl');
+  assert.equal((await S.call('POST', `/api/rent/bookings/${id.b}/deposit`, { kind: 'refunded', amount: 25000, bank_ledger_id: id.bank })).status, 400);
+  ok(await S.call('POST', `/api/rent/bookings/${id.b}/deposit`, { kind: 'adjusted', date: day(0), amount: 15000 }));
+  const pend = ok(await S.call('GET', `/api/rent/bookings/${id.b}/deposit`)); assert.equal(pend.held, 5000);
+  assert.equal((await S.call('POST', `/api/rent/bookings/${id.b}/deposit`, { kind: 'refunded', amount: 6000, bank_ledger_id: id.bank })).status, 400);
+  ok(await S.call('POST', `/api/rent/bookings/${id.b}/deposit`, { kind: 'refunded', date: day(0), amount: 5000, bank_ledger_id: id.bank }));
+  const bal = (await S.db.query(`select coalesce(sum(dr - cr), 0)::float n from book_line where ledger_id = $1`, [dep.id])).rows[0].n; assert.equal(bal, 0);
+  assert.equal(ok(await S.call('GET', `/api/rent/bookings/${id.b}`)).status, 'closed');
+  const list = ok(await S.call('GET', '/api/rent/deposits')); const row = list.bookings.find((x: any) => x.id === id.b); assert.deepEqual([row.received, row.adjusted, row.refunded, row.held], [20000, 15000, 5000, 0]);
+  assert.equal(list.entries.filter((e: any) => e.booking_id === id.b).length, 3);
 });

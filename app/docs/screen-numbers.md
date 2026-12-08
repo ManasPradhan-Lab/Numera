@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-370 screens, 105 tabs, 968 boxes, forms and pop-ups.
+370 screens, 107 tabs, 972 boxes, forms and pop-ups.
 
 
 ## Home
@@ -868,8 +868,14 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RRN1-2` | Form or pop-up | Back from ‹number›· ‹customer› | when opened | rental.tsx:333 |
 | `RRN1-3` | Box | Delivery Challans / Return Notes | always | rental.tsx:269 |
 | `RRN1-4` | Form or pop-up | Swap a Unit | when opened | rental.tsx:346 |
-| `RBL1` | Screen | **Rent Bills** (Billing) | not built yet |  |
-| `RDP1` | Screen | **Security Deposits** (Billing) | not built yet |  |
+| `RBL1` | Screen | **Rent Bills** (Billing) | menu or Ctrl K |  |
+| `RBL1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RBL1-1` | Box | Due to Bill up to … | always | rental.tsx:374 |
+| `RBL1-2` | Box | Bills Made | always | rental.tsx:378 |
+| `RBL1-3` | Form or pop-up | ‹number›: What Will Be Billed | when opened | rental.tsx:381 |
+| `RDP1` | Screen | **Security Deposits** (Billing) | menu or Ctrl K |  |
+| `RDP1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RDP1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | rental.tsx:408 |
 | `RIT1` | Screen | **Rental Items and Rates** (Assets) | menu or Ctrl K |  |
 | `RIT1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
 | `RIT1-1` | Form or pop-up | ‹name› / New Rental Item | when opened | rental.tsx:155 |
