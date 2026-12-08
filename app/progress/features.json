@@ -7784,6 +7784,248 @@
      "tsh03"
     ]
    }
+  },
+  {
+   "id": "ECM-01",
+   "module": "eCommerce sync",
+   "name": "Channels and connectors",
+   "desc": "Amazon, Flipkart, Meesho, Shopify, WooCommerce or any other channel, each in test mode (built-in sample adapter), report upload or live API (keys kept on the server, never sent back); operator GSTIN and TAN; receivable ledger made per channel; bank, godown, stock buffer, rate card, payout days; connection check",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_channel",
+     "ecom_sync_log"
+    ],
+    "api": [
+     "GET /api/ecom/lists",
+     "GET /api/ecom/channels",
+     "POST /api/ecom/channels",
+     "PUT /api/ecom/channels/:id",
+     "POST /api/ecom/channels/:id/check"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom02"
+    ]
+   }
+  },
+  {
+   "id": "ECM-02",
+   "module": "eCommerce sync",
+   "name": "Listings and SKU mapping",
+   "desc": "Channel SKU to item: single item, pack of n, or combo of several items; SKUs added from orders or the listing report; auto-map by item code or name; GST filled in on waiting orders once a SKU is mapped",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_listing"
+    ],
+    "api": [
+     "GET /api/ecom/listings",
+     "POST /api/ecom/listings",
+     "PUT /api/ecom/listings/:id",
+     "DELETE /api/ecom/listings/:id",
+     "POST /api/ecom/listings/automap",
+     "POST /api/ecom/listings/import"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom02"
+    ]
+   }
+  },
+  {
+   "id": "ECM-03",
+   "module": "eCommerce sync",
+   "name": "Channel orders to GST invoices",
+   "desc": "Orders pulled in test mode or read from Amazon, Flipkart, Meesho, Shopify and WooCommerce order reports; statuses move forward only; GST split from prices that include it; one B2C sales invoice per shipped order to the channel receivable, place of supply from the ship-to state; combos split by sale rate; bulk posting; cancelled and RTO orders are not sales",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_order",
+     "ecom_order_line"
+    ],
+    "api": [
+     "GET /api/ecom/orders",
+     "GET /api/ecom/orders/:id",
+     "POST /api/ecom/orders/import",
+     "PUT /api/ecom/orders/:id/status",
+     "POST /api/ecom/orders/:id/post",
+     "POST /api/ecom/orders/post"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom03"
+    ]
+   }
+  },
+  {
+   "id": "ECM-04",
+   "module": "eCommerce sync",
+   "name": "Stock to channels",
+   "desc": "Available to sell per SKU = stock on hand less units on orders not yet invoiced, less the channel buffer (% and units), in whole packs; combos limited by their scarcest item; push in test mode or a stock file in upload mode; shows where the channel differs",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_listing"
+    ],
+    "api": [
+     "GET /api/ecom/stock",
+     "POST /api/ecom/stock/push"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom04"
+    ]
+   }
+  },
+  {
+   "id": "ECM-05",
+   "module": "eCommerce sync",
+   "name": "Returns and RTO",
+   "desc": "Customer returns and RTO against an order; on receipt a credit note against the invoice (GST reversed, stock back), damaged, wrong or missing units written off and a claim raised to the channel; RTO of an order never invoiced needs no entry; claim status and reference",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_return"
+    ],
+    "api": [
+     "GET /api/ecom/returns",
+     "POST /api/ecom/returns",
+     "POST /api/ecom/returns/:id/cancel",
+     "POST /api/ecom/returns/:id/receive",
+     "PUT /api/ecom/returns/:id/claim"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom05"
+    ]
+   }
+  },
+  {
+   "id": "ECM-06",
+   "module": "eCommerce sync",
+   "name": "Settlements to the books",
+   "desc": "Payout reports (Amazon settlement flat file, Flipkart and Meesho payments, gateway payouts) read into sale, refund, commission, fixed, shipping and other fees, TCS, TDS, reimbursement lines matched to orders; one journal: bank, fees with GST input (CGST+SGST or IGST by the operator state), TCS and TDS receivable, channel receivable, reimbursements, differences",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_settlement",
+     "ecom_settlement_line"
+    ],
+    "api": [
+     "GET /api/ecom/settlements",
+     "GET /api/ecom/settlements/:id",
+     "POST /api/ecom/settlements/import",
+     "POST /api/ecom/settlements/:id/post",
+     "DELETE /api/ecom/settlements/:id",
+     "POST /api/ecom/settlements/rematch"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom06"
+    ]
+   }
+  },
+  {
+   "id": "ECM-07",
+   "module": "eCommerce sync",
+   "name": "Payment reconciliation",
+   "desc": "Each order against its payout: settled, short paid, awaiting, overdue past the channel payout days, refunded; commission and fixed fee checked against the rate card; payout lines whose order is not in Numera",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_settlement_line"
+    ],
+    "api": [
+     "GET /api/ecom/recon"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom07"
+    ]
+   }
+  },
+  {
+   "id": "ECM-08",
+   "module": "eCommerce sync",
+   "name": "TCS (s.52) and TDS (s.393(1)) reconciliation",
+   "desc": "By operator and month: net taxable sales less returns, GST TCS due at 0.5% (1% before 10-07-2024), TDS at 0.1% on value without GST, what each operator kept in payouts, what the GST portal (TCS credit received / GSTR-8) and Form 26AS show; accept and claim TCS to the electronic cash ledger; GSTR-1 Table 14 by operator GSTIN",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_tax_credit"
+    ],
+    "api": [
+     "GET /api/ecom/tax",
+     "POST /api/ecom/tax/credits",
+     "POST /api/ecom/tax/credits/import",
+     "PUT /api/ecom/tax/credits/:id",
+     "POST /api/ecom/tax/credits/:id/claim"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom08"
+    ]
+   }
+  },
+  {
+   "id": "ECM-09",
+   "module": "eCommerce sync",
+   "name": "eCommerce dashboard",
+   "desc": "Orders, GMV, cancelled, returns, fees and payouts by channel; fee % and return %; profit by SKU after cost and channel fees; orders by day; work waiting (not invoiced, SKUs to map, payouts not in books, overdue payouts, returns expected, claims open)",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_order"
+    ],
+    "api": [
+     "GET /api/ecom/dashboard"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom09"
+    ]
+   }
+  },
+  {
+   "id": "ECM-10",
+   "module": "eCommerce sync",
+   "name": "Auto-sync, sync log and alerts",
+   "desc": "Hourly auto-sync of test-mode channels (skipped where eCommerce is switched off), optional invoicing on each sync, sync log with errors, alerts for unmapped SKUs, orders not invoiced, payouts not in books, late returns and sync errors; module switch",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ecom_sync_log"
+    ],
+    "api": [
+     "GET /api/ecom/log",
+     "GET /api/ecom/alerts"
+    ],
+    "screen": [
+     "ecom"
+    ],
+    "tests": [
+     "ecom09"
+    ]
+   }
   }
  ]
 }
