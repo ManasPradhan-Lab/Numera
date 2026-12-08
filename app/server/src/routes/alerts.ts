@@ -92,6 +92,10 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     const gt = await get('/api/tenders/alerts');
     if (gt) for (const a of gt) add({ ...a, area: 'Tenders' });
 
+    // LIC-02: licences expired or expiring, renewals to start, licence returns overdue, replies to authorities overdue (skipped when Licences is off).
+    const lic = await get('/api/lic/alerts');
+    if (lic) for (const a of lic) add({ ...a, area: 'Licences' });
+
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };
     const alerts = out.map(a => ({ ...a, snoozed_until: snoozed.get(a.code) || null })).sort((a, b) => order[a.level] - order[b.level]);

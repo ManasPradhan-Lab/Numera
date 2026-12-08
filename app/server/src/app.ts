@@ -152,6 +152,7 @@ import { registerEcommerce } from './ecom/index.ts';
 import { registerPlm } from './plm/index.ts';
 import { registerEsg } from './esg/index.ts';
 import { registerTenders } from './tenders/index.ts';
+import { registerLicencesModule } from './lic/index.ts';
 import { registerService } from './routes/service.ts';
 import { registerPrintTemplates } from './routes/printtemplates.ts';
 import { registerMail } from './routes/mail.ts';
@@ -192,6 +193,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerPlm(app, db);     // PLM-01..08 product lifecycle management
   if (db) registerEsg(app, db);     // ESG-01..10 ESG and BRSR reporting
   if (db) registerTenders(app, db); // GEM-01..10 government tenders (GeM, CPPP, state portals)
+  if (db) registerLicencesModule(app, db, { scheduler: opts.scheduler });   // LIC-01..08 licences and renewals (Compliance menu)
   if (db) registerWarehouse(app, db);
   if (db) registerSecretarial(app, db);
   if (db) registerDocuments(app, db);

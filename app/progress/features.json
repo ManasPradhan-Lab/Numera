@@ -8927,6 +8927,207 @@
    }
   },
   {
+   "id": "LIC-01",
+   "module": "Licences and renewals",
+   "name": "Licence register and ready Indian licence kinds",
+   "desc": "35 ready kinds (factory licence, CTE/CTO, hazardous and bio-medical waste, plastic EPR, EC, CGWA, FSSAI registration/state/central, fire NOC, occupancy, stability, trade, signboard, shops and establishment, CLRA, IEC, RCMC, BIS and CRS, drug retail/wholesale/manufacturing, legal metrology, boiler, PESO, lift, electrical, trade mark, ISO, Udyam) with authority, law, usual validity, lead days, documents and returns; own kinds; licences by site with number, authority, validity (blank = usual months), owner and back-up, capacity, conditions, portal; applied-for licences; import from Excel all-or-nothing",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_type",
+     "lic_licence"
+    ],
+    "api": [
+     "GET /api/lic/types",
+     "POST /api/lic/types",
+     "DELETE /api/lic/types/:code",
+     "GET /api/lic/licences",
+     "GET /api/lic/licences/:id",
+     "POST /api/lic/licences",
+     "PUT /api/lic/licences/:id",
+     "POST /api/lic/licences/:id/close",
+     "DELETE /api/lic/licences/:id",
+     "POST /api/lic/licences/import"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic01"
+    ]
+   }
+  },
+  {
+   "id": "LIC-02",
+   "module": "Licences and renewals",
+   "name": "Expiry status, reminders, escalation, calendar and alerts",
+   "desc": "Status valid / renew now / expiring / expired / renewal applied / applied in time (deemed) / no expiry / pending / closed; e-mail reminders at chosen days and the lead days, escalation to back-up and a named person every 30 days after expiry, logged when no mail server; daily scheduler; renewals, expiries, returns and replies in the Compliance Calendar CAL1; alerts in the alert list",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_setting",
+     "lic_reminder"
+    ],
+    "api": [
+     "GET /api/lic/settings",
+     "PUT /api/lic/settings",
+     "POST /api/lic/reminders/run",
+     "GET /api/lic/reminders",
+     "GET /api/lic/alerts"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic08",
+     "lic06"
+    ]
+   }
+  },
+  {
+   "id": "LIC-03",
+   "module": "Licences and renewals",
+   "name": "Document vault per licence and renewal",
+   "desc": "Licence copy, application, challan, certificate, inspection report and returns filed kept per licence, linked to a renewal or inspection; PDF, pictures, Word, Excel up to 5 MB; download; remove",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_file"
+    ],
+    "api": [
+     "POST /api/lic/licences/:id/files",
+     "GET /api/lic/files/:id",
+     "DELETE /api/lic/files/:id"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic03"
+    ]
+   }
+  },
+  {
+   "id": "LIC-04",
+   "module": "Licences and renewals",
+   "name": "Renewal workflow with history",
+   "desc": "Renewal, amendment or first application; one open per licence; documents checklist from the kind; applied date and acknowledgement number; inspection date; approval with new number and validity (default day after expiry for the usual months), old period kept in history; reject; cancel",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_renewal",
+     "lic_period"
+    ],
+    "api": [
+     "GET /api/lic/renewals",
+     "GET /api/lic/renewals/:id",
+     "POST /api/lic/renewals",
+     "PUT /api/lic/renewals/:id",
+     "POST /api/lic/renewals/:id/approve",
+     "POST /api/lic/renewals/:id/reject",
+     "POST /api/lic/renewals/:id/cancel"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic04"
+    ]
+   }
+  },
+  {
+   "id": "LIC-05",
+   "module": "Licences and renewals",
+   "name": "Fees and late fees to the books, prepaid spread",
+   "desc": "Fee and late fee posted once as a payment voucher from cash or bank (Licence and Registration Fees, Penalties and Compounding Fees); fee locked once posted (unless the voucher is cancelled); multi-year fee to Prepaid Licence Fees and moved to expense by journal up to a date by days of validity",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/lic/renewals/:id/post",
+     "GET /api/lic/prepaid",
+     "POST /api/lic/prepaid/post"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic05"
+    ]
+   }
+  },
+  {
+   "id": "LIC-06",
+   "module": "Licences and renewals",
+   "name": "Conditions and licence returns",
+   "desc": "Returns and conditions per licence (once, monthly, quarterly, half-yearly, yearly) with due rules; ready returns added with the licence (Form V, Form 4, D-1, factory annual and half-yearly, IEC update, EC compliance); mark done with date and reference, undo; shown in CAL1",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_obligation",
+     "lic_obligation_done"
+    ],
+    "api": [
+     "GET /api/lic/returns",
+     "POST /api/lic/obligations",
+     "PUT /api/lic/obligations/:id",
+     "DELETE /api/lic/obligations/:id",
+     "POST /api/lic/obligations/:id/done",
+     "DELETE /api/lic/obligations/:id/done"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic06"
+    ]
+   }
+  },
+  {
+   "id": "LIC-07",
+   "module": "Licences and renewals",
+   "name": "Inspections, notices and penalties",
+   "desc": "Inspections, notices, directions, show-cause and closure orders with authority, reference, reply due (overdue flagged), action, replied/closed; penalty posted once to the books",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_inspection"
+    ],
+    "api": [
+     "GET /api/lic/inspections",
+     "POST /api/lic/inspections",
+     "PUT /api/lic/inspections/:id",
+     "POST /api/lic/inspections/:id/post"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic07"
+    ]
+   }
+  },
+  {
+   "id": "LIC-08",
+   "module": "Licences and renewals",
+   "name": "Dashboard, fees report and module",
+   "desc": "Dashboard by status, 30/60/90-day expiries, needs attention, returns due, compliance score by site, by kind and authority, fees this year; fees, late fees and penalties report by licence and site; module 'licences' in the Compliance menu, sold alone, bundled or full ERP; app link and demo sign-in",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/lic/dashboard",
+     "GET /api/lic/fees"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic08"
+    ]
+   }
+  },
+  {
    "id": "GEM-01",
    "module": "Government tenders",
    "name": "Tender profile and settings",
