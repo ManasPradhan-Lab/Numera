@@ -1087,18 +1087,6 @@ RF01-5,Box,Settings,Setup,RF01,Automatic Sending,always,mail.tsx:49
 RF01-6,Box,Settings,Setup,RF01,Invoice Email Wording,always,mail.tsx:55
 RF01-7,Box,Settings,Setup,RF01,Send a Test,always,mail.tsx:62
 RF01-8,Box,Settings,Setup,RF01,WhatsApp,always,mail.tsx:65
-US01,Screen,Settings,Setup,US01,Users and Roles,menu or Ctrl K,
-US01-1,Box,Settings,Setup,US01,GST states (‹length›),only sometimes,settings.tsx:43
-US01-2,Box,Settings,Setup,US01,GST rates (‹length›),only sometimes,settings.tsx:44
-US01-3,Box,Settings,Setup,US01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
-US01-4,Box,Settings,Setup,US01,Mail Server …,always,mail.tsx:37
-US01-5,Box,Settings,Setup,US01,Automatic Sending,always,mail.tsx:49
-US01-6,Box,Settings,Setup,US01,Invoice Email Wording,always,mail.tsx:55
-US01-7,Box,Settings,Setup,US01,Send a Test,always,mail.tsx:62
-US01-8,Box,Settings,Setup,US01,WhatsApp,always,mail.tsx:65
-US02,Screen,Settings,Setup,US02,Company Users,menu or Ctrl K,
-US02-1,Form or pop-up,Settings,Setup,US02,Waiting to Accept,when opened,practice.tsx:52
-US02-2,Box,Settings,Setup,US02,Give Access,always,practice.tsx:54
 AQ01,Screen,Settings,Setup,AQ01,Approvals,menu or Ctrl K,
 AQ01-1,Form or pop-up,Settings,Setup,AQ01,‹number›· ₹…,when opened,approvals.tsx:49
 AQ01-4,Form or pop-up,Settings,Setup,AQ01,‹number›· ‹title›,when opened,documents.tsx:119
@@ -1136,7 +1124,37 @@ BK01-1,Box,Settings,Setup,BK01,Restored,only sometimes,backups.tsx:25
 BK01-2,Box,Settings,Setup,BK01,Backups of This Company,always,backups.tsx:27
 BK01-3,Box,Settings,Setup,BK01,Restore From a File,always,backups.tsx:33
 AU01,Screen,Settings,Setup,AU01,Edit Log,menu or Ctrl K,
-PW01,Screen,Settings,Setup,PW01,Change Password,menu or Ctrl K,
+USR1,Screen,Settings,Users and Access,USR1,Users,menu or Ctrl K,
+USR1-1,Form or pop-up,Settings,Users and Access,USR1,‹name› / New user,when opened,access.tsx:66
+USR2,Screen,Settings,Users and Access,USR2,Permission Profiles,menu or Ctrl K,
+USR2-1,Box,Settings,Users and Access,USR2,Permission Profiles,only sometimes,access.tsx:143
+USR2-2,Box,Settings,Users and Access,USR2,System Roles,only sometimes,access.tsx:148
+USR2-3,Form or pop-up,Settings,Users and Access,USR2,‹name›,when opened,access.tsx:152
+USR2-4,Form or pop-up,Settings,Users and Access,USR2,‹name› / New permission profile,when opened,access.tsx:155
+USR3,Screen,Settings,Users and Access,USR3,External Users,menu or Ctrl K,
+USR3-1,Box,Settings,Users and Access,USR3,"CAs, Auditors and Other Outside Logins",always,access.tsx:181
+USR3-2,Box,Settings,Users and Access,USR3,Supplier Portal Logins,always,access.tsx:191
+USR3-3,Box,Settings,Users and Access,USR3,Customer Portal Links,always,access.tsx:196
+USR3-4,Box,Settings,Users and Access,USR3,Dealer Order Links,always,access.tsx:200
+USR3-5,Box,Settings,Users and Access,USR3,Supplier Registration Links,always,access.tsx:205
+USR4,Screen,Settings,Users and Access,USR4,Sessions and Sign-ins,menu or Ctrl K,
+USR4-1,Box,Settings,Users and Access,USR4,Signed In Now,always,access.tsx:223
+USR4-2,Box,Settings,Users and Access,USR4,Sign-in Attempts,always,access.tsx:227
+USR5,Screen,Settings,Users and Access,USR5,Access Review,menu or Ctrl K,
+USR5-1,Box,Settings,Users and Access,USR5,Who Can Do What,always,access.tsx:246
+US02,Screen,Settings,Users and Access,US02,Company Users,menu or Ctrl K,
+US02-1,Form or pop-up,Settings,Users and Access,US02,Waiting to Accept,when opened,practice.tsx:52
+US02-2,Box,Settings,Users and Access,US02,Give Access,always,practice.tsx:54
+US01,Screen,Settings,Users and Access,US01,Roles,menu or Ctrl K,
+US01-1,Box,Settings,Users and Access,US01,GST states (‹length›),only sometimes,settings.tsx:43
+US01-2,Box,Settings,Users and Access,US01,GST rates (‹length›),only sometimes,settings.tsx:44
+US01-3,Box,Settings,Users and Access,US01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
+US01-4,Box,Settings,Users and Access,US01,Mail Server …,always,mail.tsx:37
+US01-5,Box,Settings,Users and Access,US01,Automatic Sending,always,mail.tsx:49
+US01-6,Box,Settings,Users and Access,US01,Invoice Email Wording,always,mail.tsx:55
+US01-7,Box,Settings,Users and Access,US01,Send a Test,always,mail.tsx:62
+US01-8,Box,Settings,Users and Access,US01,WhatsApp,always,mail.tsx:65
+PW01,Screen,Settings,Users and Access,PW01,Change Password,menu or Ctrl K,
 CA01,Screen,Settings,Practice,CA01,My Clients,menu or Ctrl K,
 CA01-1,Box,Settings,Practice,CA01,Invitations,only sometimes,practice.tsx:18
 LGN1,Screen,Outside the menus,Sign in,LGN1,Sign In and First-time Setup,Open Numera when signed out,

@@ -119,6 +119,7 @@ import { MsmeScreens } from './screens/msme';
 import { TravelScreens } from './screens/travel';
 import { VanSalesScreens } from './screens/vansales';
 import { AuditReportScreens } from './screens/auditreport';
+import { AccessScreens } from './screens/access';
 import { Backups } from './screens/backups';
 import { ExportData } from './screens/exports';
 import { Einvoice } from './screens/einvoice';
@@ -157,6 +158,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   vansales: c => <VanSalesScreens {...c} />,
   helpdesk: c => <HelpdeskScreens {...c} />,
   auditreport: c => <AuditReportScreens {...c} />,
+  access: c => <AccessScreens {...c} />,
   careview: c => <CaReview {...c} />,
   mail: c => <MailScreens {...c} />,
   printtemplates: c => <PrintTemplates {...c} />,
@@ -175,10 +177,10 @@ function App() {
   const [route, setRoute] = useState(parse);
   // The published copy has no server: it shows embedded data without sign-in.
   const [me, setMe] = useState<Me | undefined>(snapshot() ? null : undefined);
-  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe((offlineMe() || false) as any));   // EDN-03: no signal = open the phone app as the last person
+  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? { ...j.user, access: j.access } : false as any)).catch(() => setMe((offlineMe() || false) as any));   // EDN-03: no signal = open the phone app as the last person
   const [expired, setExpired] = useState(false);
   useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check();
-    const out = () => { setExpired(true); setMe(false as any); }; addEventListener('nm-signed-out', out);
+    const out = () => { setExpired(true); setMe(false as any); }; addEventListener('nm-signed-out', out); addEventListener('nm-password-changed', check);
     return () => { removeEventListener('hashchange', f); removeEventListener('nm-signed-out', out); }; }, []);
   if (route.screen === 'portal' && route.tab) return <CustomerPortal token={route.tab} />;
   if (route.screen === 'supplier' && route.tab) return <SupplierPortal token={route.tab} />;
