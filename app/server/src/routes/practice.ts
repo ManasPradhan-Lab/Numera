@@ -38,9 +38,9 @@ export function registerPractice(app: FastifyInstance, db: pg.Pool) {
   // UX-26: an existing login joins a company only when it accepts the invitation.
   app.post('/api/users/me/invites/:id/:act', h(async (req) => {
     const act = String(req.params.act); if (!['accept', 'decline'].includes(act)) throw new Bad('Unknown action', 404);
-    const i = (await db.query('delete from company_invite where id = $1 and user_id = $2 returning company_id, role_id', [req.params.id, req.user!.id])).rows[0];
+    const i = (await db.query('delete from company_invite where id = $1 and user_id = $2 returning company_id, role_id, profile_id, access_to', [req.params.id, req.user!.id])).rows[0];
     if (!i) throw new Bad('No such invitation', 404);
-    if (act === 'accept') await db.query('insert into user_company (user_id, company_id, role_id) values ($1,$2,$3) on conflict do nothing', [req.user!.id, i.company_id, i.role_id]);
+    if (act === 'accept') await db.query('insert into user_company (user_id, company_id, role_id, profile_id, access_to) values ($1,$2,$3,$4,$5) on conflict do nothing', [req.user!.id, i.company_id, i.role_id, i.profile_id, i.access_to]);
     await db.query(`insert into audit_log (tenant_id, company_id, user_id, entity, entity_id, action, after) values ($1,$2,$3::uuid,'company_invite',$4,'update',$5)`,
       [req.user!.tenant_id, i.company_id, req.user!.id, String(req.params.id), JSON.stringify({ [act]: true })]);
     return { ok: true, company_id: act === 'accept' ? i.company_id : null };
@@ -48,9 +48,9 @@ export function registerPractice(app: FastifyInstance, db: pg.Pool) {
 
   // ---------- Company users ----------
   const owner = (req: any) => { if (req.user?.role !== 'owner') throw new Bad('Only the owner can give or change access to this company', 403); };
-  const list = async (c: string) => (await db.query(`select u.id, u.name, u.email, u.status, r.code role, r.name role_name, to_char(u.last_login_at at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') last_login,
+  const list = async (c: string) => (await db.query(`select u.id, u.name, u.email, u.status, r.code role, coalesce(p.name, r.name) role_name, to_char(u.last_login_at at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') last_login,
       u.tenant_id <> c.tenant_id as outside
-    from user_company uc join app_user u on u.id = uc.user_id join role r on r.id = uc.role_id join company c on c.id = uc.company_id
+    from user_company uc join app_user u on u.id = uc.user_id join role r on r.id = uc.role_id join company c on c.id = uc.company_id left join access_profile p on p.id = uc.profile_id
     where uc.company_id = $1 order by r.code = 'owner' desc, u.name`, [c])).rows;
   const roleId = async (code: string) => { if (!ROLES.includes(code)) throw new Bad('Pick a role'); return (await db.query(`select id from role where tenant_id is null and code = $1`, [code])).rows[0].id; };
   const owners = async (c: string) => +(await db.query(`select count(*) n from user_company uc join role r on r.id = uc.role_id where uc.company_id = $1 and r.code = 'owner'`, [c])).rows[0].n;
@@ -109,7 +109,7 @@ export function registerPractice(app: FastifyInstance, db: pg.Pool) {
     if (b.role && b.role !== cur.role) {
       if (id === req.user.id) throw new Bad('You cannot change your own role');
       if (cur.role === 'owner' && (await owners(c)) < 2) throw new Bad('The company needs at least one owner');
-      await db.query('update user_company set role_id = $3 where user_id = $1 and company_id = $2', [id, c, await roleId(str(b.role, 20))]);
+      await db.query('update user_company set role_id = $3, profile_id = null where user_id = $1 and company_id = $2', [id, c, await roleId(str(b.role, 20))]);
       await closeSessions(id, c);
       await audit(db, req, 'user_company', id, 'update', { role: cur.role }, { role: b.role });
     }

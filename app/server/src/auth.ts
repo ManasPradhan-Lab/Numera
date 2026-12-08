@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { scope } from './lib/scope.ts';
+import { loginBlock, accessSummary } from './routes/access.ts';
 
 const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
 const N = 16384, R = 8, P = 1, LEN = 64;
@@ -85,6 +86,8 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
       }
       return fail('bad_password', `Email or password is wrong (${lockAfter - n.failed_logins} tries left)`);
     }
+    // USR-01: validity dates, days, hours and allowed addresses set by the owner
+    const blocked = await loginBlock(db, u.id, req.ip); if (blocked) return fail('not_allowed', blocked);
     // Open the company used last; else the first one the user was given.
     const company = (await db.query(`select uc.company_id from user_company uc join company c on c.id = uc.company_id where uc.user_id = $1
       order by (select max(s.created_at) from app_session s where s.user_id = $1 and s.company_id = uc.company_id) desc nulls last, c.created_at limit 1`, [u.id])).rows[0]?.company_id ?? null;
@@ -108,7 +111,7 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/auth/me', async (req, reply) => {
     const u = await currentUser(db, req);
     if (!u) return reply.code(401).send({ error: 'Not signed in' });
-    return { user: u };
+    return { user: u, access: await accessSummary(db, u) };
   });
 
   app.post<{ Body: { current?: string; next?: string } }>('/api/auth/password', async (req, reply) => {
@@ -118,6 +121,7 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
     const { minLen } = await policy(db);
     const bad = passwordProblem(String(req.body?.next || ''), minLen); if (bad) return reply.code(400).send({ error: bad });
     await db.query('update app_user set password_hash = $2, password_changed_at = now() where id = $1', [u.id, await hashPassword(String(req.body!.next))]);
+    await db.query('update user_setting set must_change = false where user_id = $1', [u.id]);
     await db.query('update app_session set revoked_at = now() where user_id = $1 and id <> $2 and revoked_at is null', [u.id, u.session_id]);
     await db.query(`insert into audit_log (tenant_id, user_id, entity, entity_id, action, after) values ($1,$2::uuid,'app_user',$2::text,'update','{"password":"changed"}')`, [u.tenant_id, u.id]);
     return { ok: true };
@@ -135,7 +139,7 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
     req.user = u;
     if (u.api_scope) {   // keys cannot manage keys or users; a read key only reads
       if (!u.role) return reply.code(403).send({ error: 'The user of this key no longer has access to the company' });
-      if (/^\/api\/(integrations|users|auth|session|backups|sync|desktop|split|company\/split|dsc|inventory\/access)/.test(path) || /^\/api\/companies$/.test(path) || (path === '/api/period/lock' && req.method !== 'GET')) return reply.code(403).send({ error: 'Not available with an API key' });
+      if (/^\/api\/(integrations|users|access|auth|session|backups|sync|desktop|split|company\/split|dsc|inventory\/access)/.test(path) || /^\/api\/companies$/.test(path) || (path === '/api/period/lock' && req.method !== 'GET')) return reply.code(403).send({ error: 'Not available with an API key' });
       if (u.api_scope === 'read' && req.method !== 'GET') return reply.code(403).send({ error: 'This API key can only read' });
     }
     if (u.company_id && u.role !== 'owner') {

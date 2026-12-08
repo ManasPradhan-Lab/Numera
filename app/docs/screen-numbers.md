@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-309 screens, 87 tabs, 840 boxes, forms and pop-ups.
+314 screens, 87 tabs, 853 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1136,18 +1136,6 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RF01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
 | `RF01-7` | Box | Send a Test | always | mail.tsx:62 |
 | `RF01-8` | Box | WhatsApp | always | mail.tsx:65 |
-| `US01` | Screen | **Users and Roles** (Setup) | menu or Ctrl K |  |
-| `US01-1` | Box | GST states (‹length›) | only sometimes | settings.tsx:43 |
-| `US01-2` | Box | GST rates (‹length›) | only sometimes | settings.tsx:44 |
-| `US01-3` | Box | Units, UQC (‹length›) | only sometimes | settings.tsx:45 |
-| `US01-4` | Box | Mail Server … | always | mail.tsx:37 |
-| `US01-5` | Box | Automatic Sending | always | mail.tsx:49 |
-| `US01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
-| `US01-7` | Box | Send a Test | always | mail.tsx:62 |
-| `US01-8` | Box | WhatsApp | always | mail.tsx:65 |
-| `US02` | Screen | **Company Users** (Setup) | menu or Ctrl K |  |
-| `US02-1` | Form or pop-up | Waiting to Accept | when opened | practice.tsx:52 |
-| `US02-2` | Box | Give Access | always | practice.tsx:54 |
 | `AQ01` | Screen | **Approvals** (Setup) | menu or Ctrl K |  |
 | `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:49 |
 | `AQ01-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
@@ -1185,7 +1173,37 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `BK01-2` | Box | Backups of This Company | always | backups.tsx:27 |
 | `BK01-3` | Box | Restore From a File | always | backups.tsx:33 |
 | `AU01` | Screen | **Edit Log** (Setup) | menu or Ctrl K |  |
-| `PW01` | Screen | **Change Password** (Setup) | menu or Ctrl K |  |
+| `USR1` | Screen | **Users** (Users and Access) | menu or Ctrl K |  |
+| `USR1-1` | Form or pop-up | ‹name› / New user | when opened | access.tsx:66 |
+| `USR2` | Screen | **Permission Profiles** (Users and Access) | menu or Ctrl K |  |
+| `USR2-1` | Box | Permission Profiles | only sometimes | access.tsx:143 |
+| `USR2-2` | Box | System Roles | only sometimes | access.tsx:148 |
+| `USR2-3` | Form or pop-up | ‹name› | when opened | access.tsx:152 |
+| `USR2-4` | Form or pop-up | ‹name› / New permission profile | when opened | access.tsx:155 |
+| `USR3` | Screen | **External Users** (Users and Access) | menu or Ctrl K |  |
+| `USR3-1` | Box | CAs, Auditors and Other Outside Logins | always | access.tsx:181 |
+| `USR3-2` | Box | Supplier Portal Logins | always | access.tsx:191 |
+| `USR3-3` | Box | Customer Portal Links | always | access.tsx:196 |
+| `USR3-4` | Box | Dealer Order Links | always | access.tsx:200 |
+| `USR3-5` | Box | Supplier Registration Links | always | access.tsx:205 |
+| `USR4` | Screen | **Sessions and Sign-ins** (Users and Access) | menu or Ctrl K |  |
+| `USR4-1` | Box | Signed In Now | always | access.tsx:223 |
+| `USR4-2` | Box | Sign-in Attempts | always | access.tsx:227 |
+| `USR5` | Screen | **Access Review** (Users and Access) | menu or Ctrl K |  |
+| `USR5-1` | Box | Who Can Do What | always | access.tsx:246 |
+| `US02` | Screen | **Company Users** (Users and Access) | menu or Ctrl K |  |
+| `US02-1` | Form or pop-up | Waiting to Accept | when opened | practice.tsx:52 |
+| `US02-2` | Box | Give Access | always | practice.tsx:54 |
+| `US01` | Screen | **Roles** (Users and Access) | menu or Ctrl K |  |
+| `US01-1` | Box | GST states (‹length›) | only sometimes | settings.tsx:43 |
+| `US01-2` | Box | GST rates (‹length›) | only sometimes | settings.tsx:44 |
+| `US01-3` | Box | Units, UQC (‹length›) | only sometimes | settings.tsx:45 |
+| `US01-4` | Box | Mail Server … | always | mail.tsx:37 |
+| `US01-5` | Box | Automatic Sending | always | mail.tsx:49 |
+| `US01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
+| `US01-7` | Box | Send a Test | always | mail.tsx:62 |
+| `US01-8` | Box | WhatsApp | always | mail.tsx:65 |
+| `PW01` | Screen | **Change Password** (Users and Access) | menu or Ctrl K |  |
 | `CA01` | Screen | **My Clients** (Practice) | menu or Ctrl K |  |
 | `CA01-1` | Box | Invitations | only sometimes | practice.tsx:18 |
 

@@ -51,7 +51,7 @@ export function ChangePassword({ toast }: Ctx) {
   const [f, setF] = useState({ current: '', next: '', again: '' }); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const save = async () => {
     setMsg(''); if (f.next !== f.again) { setMsg('The new password and the repeat do not match'); return; }
-    setBusy(true); try { await send('POST', '/api/auth/password', { current: f.current, next: f.next }); toast('Password changed; your other sessions are signed out'); setF({ current: '', next: '', again: '' }); }
+    setBusy(true); try { await send('POST', '/api/auth/password', { current: f.current, next: f.next }); toast('Password changed; your other sessions are signed out'); setF({ current: '', next: '', again: '' }); dispatchEvent(new Event('nm-password-changed')); }
     catch (e: any) { setMsg(e.message); } finally { setBusy(false); }
   };
   return <div>
