@@ -11,7 +11,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { audit, Bad, companyOf, h, str, todayIst } from './common.ts';
 import { hashPassword, passwordProblem } from '../auth.ts';
-import { ROLE_DEFAULTS, BASE_ROLES, MODULE_NAMES, checkRequest, clampToRole, lettersFor, type Perms } from '../../../shared/access.ts';
+import { ROLE_DEFAULTS, BASE_ROLES, MODULE_NAMES, checkRequest, checkRole, clampToRole, lettersFor, type Perms } from '../../../shared/access.ts';
 
 const ROLE_NAMES: Record<string, string> = { owner: 'Owner', accountant: 'Accountant', ca_reviewer: 'CA / Auditor', sales: 'Sales', purchase: 'Purchase', store: 'Store', viewer: 'Viewer', guard: 'Front desk / Guard', employee: 'Employee' };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -86,7 +86,7 @@ export function registerAccess(app: FastifyInstance, db: pg.Pool) {
     if (a.profile_id && a.active !== false) {
       const why = checkRequest(a.perms || {}, req.method, path);
       if (why) return reply.code(403).send({ error: why });
-    }
+    } else { const why = checkRole(u.role || '', req.method, path); if (why) return reply.code(403).send({ error: why }); }
   });
 
   const owner = (req: any) => { if (req.user?.role !== 'owner') throw new Bad('Only the owner can manage users and permissions', 403); };
