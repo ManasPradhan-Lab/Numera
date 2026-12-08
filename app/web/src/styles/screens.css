@@ -458,3 +458,4 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 .tsg td .in.num{width:64px;padding:4px 6px}
 .tsg th.today{color:var(--brand)}
 .tsg tr.tot td{border-top:1px solid var(--line-strong)}
+.mkt-link{overflow-wrap:anywhere}

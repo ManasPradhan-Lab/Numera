@@ -4,11 +4,12 @@
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, amt, Field } from '../lib/ui';
 import { csv } from '../lib/report';
+import QRCode from 'qrcode';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, [string, string]> = { MKA1: ['Contacts', 'Audience'], MKL1: ['Lists and Segments', 'Audience'], MKX1: ['Do-Not-Contact List', 'Audience'], MKC1: ['Campaigns', 'Campaigns'], MKT1: ['Templates', 'Campaigns'], MKJ1: ['Journeys', 'Automation'],
+const TABS: Record<string, [string, string]> = { MKA1: ['Contacts', 'Audience'], MKL1: ['Lists and Segments', 'Audience'], MKX1: ['Do-Not-Contact List', 'Audience'], MKC1: ['Campaigns', 'Campaigns'], MKT1: ['Templates', 'Campaigns'], MKJ1: ['Journeys', 'Automation'], MKV1: ['Surveys', 'Surveys and Forms'], MKF1: ['Sign-up Forms', 'Surveys and Forms'], MKD1: ['Marketing Dashboard', 'Reports'],
   MKM1: ['Message Log', 'Reports'], MKP1: ['Sending Services', 'Setup'], MKG1: ['Marketing Settings', 'Setup'] };
-const GROUP_TABS: Record<string, string[]> = { Audience: ['MKA1', 'MKL1', 'MKX1'], Campaigns: ['MKC1', 'MKT1'], Automation: ['MKJ1'], Reports: ['MKM1'], Setup: ['MKP1', 'MKG1'] };
+const GROUP_TABS: Record<string, string[]> = { Audience: ['MKA1', 'MKL1', 'MKX1'], Campaigns: ['MKC1', 'MKT1'], Automation: ['MKJ1'], 'Surveys and Forms': ['MKV1', 'MKF1'], Reports: ['MKD1', 'MKM1'], Setup: ['MKP1', 'MKG1'] };
 const CH: Record<string, string> = { email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp' };
 const CONSENT: Record<string, [string, string]> = { yes: ['Agreed', 'ok'], no: ['Opted out', 'bad'], unknown: ['Not asked', 'mute'] };
 const MSG: Record<string, [string, string]> = { queued: ['Queued', 'mute'], sent: ['Sent', 'ok'], delivered: ['Delivered', 'ok'], read: ['Read', 'ok'], failed: ['Failed', 'bad'], bounced: ['Bounced', 'bad'], skipped: ['Skipped', 'warn'] };
@@ -22,7 +23,7 @@ export function MarketingScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'MKA1'; const [name, grp] = TABS[t];
   return <div>
     <div className="path">Marketing › {grp} › <b>{name}</b></div>
-    {t === 'MKA1' && <MktContacts {...c} />}{t === 'MKL1' && <MktLists {...c} />}{t === 'MKX1' && <MktDoNotContact {...c} />}{t === 'MKC1' && <MktCampaigns {...c} />}{t === 'MKT1' && <MktTemplates {...c} />}{t === 'MKJ1' && <MktJourneys {...c} />}
+    {t === 'MKA1' && <MktContacts {...c} />}{t === 'MKL1' && <MktLists {...c} />}{t === 'MKX1' && <MktDoNotContact {...c} />}{t === 'MKC1' && <MktCampaigns {...c} />}{t === 'MKT1' && <MktTemplates {...c} />}{t === 'MKJ1' && <MktJourneys {...c} />}{t === 'MKV1' && <MktSurveys {...c} />}{t === 'MKF1' && <MktForms {...c} />}{t === 'MKD1' && <MktDashboard {...c} />}
     {t === 'MKM1' && <MktMessageLog {...c} />}{t === 'MKP1' && <MktProviders {...c} />}{t === 'MKG1' && <MktSettings {...c} />}
   </div>;
 }
@@ -477,6 +478,172 @@ function MktJourneys({ go, toast }: Ctx) {
               <td>{r.status === 'active' && <button className="btn" onClick={() => act(`runs/${r.id}/exit`)}>Take Off</button>}</td></tr>) : <tr><td colSpan={6} className="empty">Nobody yet.</td></tr>}</tbody></table></div></div>}
       </div>}
     </div></>;
+}
+
+// ---------- MKV1 Surveys ----------
+const SVS: Record<string, [string, string]> = { draft: ['Draft', 'mute'], open: ['Open', 'ok'], closed: ['Closed', 'warn'] };
+const KINDS: Record<string, string> = { nps: 'NPS (recommend us 0-10)', csat: 'Satisfaction (1-5)', custom: 'Your own questions' };
+const MktQr = ({ text }: { text: string }) => { const [svg, setSvg] = useState(''); useEffect(() => { QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then(setSvg).catch(() => setSvg('')); }, [text]);
+  return svg ? <div style={{ width: 'var(--qr-size, 140px)' }} dangerouslySetInnerHTML={{ __html: svg }} /> : null; };
+const copy = (t: string, toast: (m: string) => void) => navigator.clipboard?.writeText(t).then(() => toast('Copied'), () => toast('Select and copy it'));
+function MktSurveys({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any>('/api/mkt/surveys'); const [sel, setSel] = useState<any>(null); const [msg, setMsg] = useState('');
+  const open = async (id: string) => { setMsg(''); try { const d = await send('GET', `/api/mkt/surveys/${id}`); setSel({ ...d, tag_answered: d.tag_answered ?? '', closes_on: d.closes_on ?? '', questions: d.questions.map((q: any) => ({ ...q, options: (q.options ?? []).join('\n') })) }); } catch (e: any) { toast(e.message); } };
+  const fresh = (kind: string) => { setMsg(''); setSel({ name: '', kind, title: '', intro: '', thanks: '', tag_answered: '', closes_on: '', detractor_task: true, questions: (data?.starters?.[kind] ?? []).map((q: any) => ({ ...q, options: (q.options ?? []).join('\n') })) }); };
+  const body = (extra: any = {}) => ({ ...sel, ...extra, questions: sel.questions.map((q: any) => ({ ...q, options: String(q.options ?? '').split('\n') })) });
+  const save = async (extra: any = {}) => { setMsg(''); try { let id = sel.id; if (id) await send('PUT', `/api/mkt/surveys/${id}`, body(extra)); else id = (await send('POST', '/api/mkt/surveys', body())).id; toast('Survey saved'); reload(); open(id); } catch (e: any) { setMsg(e.message); } };
+  const del = async () => { try { await send('DELETE', `/api/mkt/surveys/${sel.id}`); toast('Survey removed'); setSel(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const setQ = (i: number, q: any) => setSel({ ...sel, questions: sel.questions.map((x: any, j: number) => j === i ? q : x) });
+  const r = sel?.results;
+  return <>
+    <Head title="Surveys" text="Ask customers how likely they are to recommend you (NPS), how satisfied they are, or your own questions. Put the personal link in a campaign email so each answer is tied to the person; share the plain link or QR code for anonymous answers. A low score makes a CRM call task; answering can tag the person and start a journey."
+      tools={<><button className="btn" onClick={() => fresh('csat')}>New Satisfaction Survey</button><button className="btn p" onClick={() => fresh('nps')}>New NPS Survey</button></>} />
+    <Tabs t="MKV1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Survey</th><th>Kind</th><th>Status</th><th className="num">Answers</th><th className="num">NPS / Rating</th></tr></thead>
+      <tbody>{data?.rows?.length ? data.rows.map((s: any) => <tr key={s.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(s.id)} onClick={() => open(s.id)}><td>{s.name}{s.closes_on ? <small>closes {ddmmyyyy(s.closes_on)}</small> : null}</td><td>{KINDS[s.kind]}</td><td><Pill m={SVS} s={s.status} /></td><td className="num">{s.answers}</td><td className="num">{s.nps ?? s.rating ?? ''}</td></tr>)
+        : <tr><td colSpan={5} className="empty">{data ? 'No surveys yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.id ? sel.name : 'New Survey'} {sel.status && <Pill m={SVS} s={sel.status} />}</h2>
+        <div className="fg"><Field label="Name"><input className="in" value={sel.name} onChange={e => setSel({ ...sel, name: e.target.value })} autoFocus /></Field>
+          <Field label="Kind"><select className="in" value={sel.kind} disabled={!!sel.id} onChange={e => setSel({ ...sel, kind: e.target.value, questions: (data?.starters?.[e.target.value] ?? []).map((q: any) => ({ ...q, options: (q.options ?? []).join('\n') })) })}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+          <Field label="Page Heading"><input className="in" value={sel.title} onChange={e => setSel({ ...sel, title: e.target.value })} /></Field>
+          <Field label="Closes On"><input className="in" type="date" value={sel.closes_on} onChange={e => setSel({ ...sel, closes_on: e.target.value })} /></Field>
+          <Field label="Opening Words" wide><input className="in" value={sel.intro ?? ''} onChange={e => setSel({ ...sel, intro: e.target.value })} /></Field>
+          <Field label="Thank-you Words" wide><input className="in" value={sel.thanks ?? ''} onChange={e => setSel({ ...sel, thanks: e.target.value })} /></Field>
+          <Field label="Tag People Who Answer"><input className="in" value={sel.tag_answered} onChange={e => setSel({ ...sel, tag_answered: e.target.value })} /></Field>
+          <label className="fld chkl"><input type="checkbox" checked={sel.detractor_task} onChange={e => setSel({ ...sel, detractor_task: e.target.checked })} /> A low score (NPS 0-6, rating 1-2) makes a CRM call task for the lead or customer</label></div>
+        {sel.questions.map((q: any, i: number) => <div key={i} className="fg"><Field label={`Question ${i + 1}`} wide><input className="in" value={q.text} onChange={e => setQ(i, { ...q, text: e.target.value })} /></Field>
+          <Field label="Kind"><select className="in" aria-label={`question ${i + 1} kind`} value={q.type} onChange={e => setQ(i, { ...q, type: e.target.value })}>{Object.entries(data?.types ?? {}).map(([k, v]: any) => <option key={k} value={k}>{v}</option>)}</select></Field>
+          {['choice', 'multi'].includes(q.type) && <Field label="Choices" hint="One a line"><textarea className="in" aria-label={`question ${i + 1} choices`} rows={3} value={q.options} onChange={e => setQ(i, { ...q, options: e.target.value })} /></Field>}
+          <label className="fld chkl"><input type="checkbox" checked={!!q.required} onChange={e => setQ(i, { ...q, required: e.target.checked })} /> Must be answered</label>
+          <div className="fld"><button className="btn" onClick={() => setSel({ ...sel, questions: sel.questions.filter((_: any, j: number) => j !== i) })}>Remove Question {i + 1}</button></div></div>)}
+        <div className="rp-bar"><button className="btn" onClick={() => setSel({ ...sel, questions: [...sel.questions, { type: 'text', text: '', options: '', required: false }] })}>Add Question</button></div>
+        {sel.id && <><p className="note">Personal link for a campaign email (button link): <span className="mono mkt-link">{sel.email_link}</span> <button className="btn" onClick={() => copy(sel.email_link, toast)}>Copy</button></p>
+          <div className="rp-bar"><MktQr text={sel.link} /><div><p className="note">Anyone with this link answers without a name:</p><p className="mono mkt-link">{sel.link}</p><button className="btn" onClick={() => copy(sel.link, toast)}>Copy Link</button></div></div></>}
+        <Err msg={msg} /><div className="foot">{sel.id && <button className="btn" onClick={del}>Remove</button>}
+          {sel.id && sel.status !== 'open' && <button className="btn" onClick={() => save({ status: 'open' })}>Save and Open</button>}
+          {sel.status === 'open' && <button className="btn" onClick={() => save({ status: 'closed' })}>Close Survey</button>}
+          <span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button><button className="btn p" onClick={() => save()}>Save</button></div></div>
+        {r && <div className="cd"><h2 data-sn="2">Answers ({r.answers})</h2>
+          {r.nps && <section className="kp"><div><small>NPS</small><b className={r.nps.score >= 30 ? 'ok' : r.nps.score < 0 ? 'bad' : ''}>{r.nps.score}</b><small>-100 to +100</small></div><div><small>Promoters (9-10)</small><b>{r.nps.promoters}</b></div><div><small>Passives (7-8)</small><b>{r.nps.passives}</b></div><div><small>Detractors (0-6)</small><b>{r.nps.detractors}</b></div><div><small>With a name</small><b>{r.named}</b></div></section>}
+          {r.questions.map((q: any) => <div key={q.id}><p className="note"><b>{q.text}</b> ({q.answered} answered){q.average != null ? ` · average ${q.average} of 5, ${q.satisfied}% satisfied` : ''}</p>
+            {q.spread && <div className="rp-bar">{q.spread.map((n: number, i: number) => <span key={i} className="pill mute">{q.type === 'nps' ? i : i + 1}: {n}</span>)}</div>}
+            {q.counts && <div className="rp-bar">{q.counts.map((c: any) => <span key={c.option} className="pill mute">{c.option}: {c.n}</span>)}</div>}
+            {q.texts && <ul>{q.texts.slice(0, 30).map((t: any, i: number) => <li key={i}>{t.text} <small>{t.name}, {t.at}</small></li>)}</ul>}</div>)}
+          {r.rows.length > 0 && <button className="btn" onClick={() => csv(`survey-${sel.name}.csv`, [['When', 'Name', 'Email', 'Mobile', 'Score', ...sel.questions.map((q: any) => q.text)], ...r.rows.map((x: any) => [x.at, x.name ?? 'Anonymous', x.email ?? '', x.phone ?? '', x.score ?? '', ...sel.questions.map((q: any) => { const v = x.answers['q' + (sel.questions.indexOf(q) + 1)]; return Array.isArray(v) ? v.join('; ') : v ?? ''; })])])}>Export Answers</button>}
+        </div>}</div>}
+    </div></>;
+}
+
+// ---------- MKF1 Sign-up Forms ----------
+const NEW_FORM = { name: '', title: '', intro: '', thanks: '', fields: [{ key: 'name', label: 'Name', required: true }, { key: 'email', label: 'Email', required: true }, { key: 'phone', label: 'Mobile', required: false }], consents: ['email'], consent_text: '', list_id: '', tags: '', double_optin: true, status: 'open' };
+function MktForms({ go, toast }: Ctx) {
+  const { data, reload } = useLoad<any>('/api/mkt/forms'); const { data: lists } = useLoad<any[]>('/api/mkt/lists'); const [sel, setSel] = useState<any>(null); const [msg, setMsg] = useState('');
+  const open = async (id: string) => { setMsg(''); try { const d = await send('GET', `/api/mkt/forms/${id}`); setSel({ ...d, list_id: d.list_id ?? '', tags: (d.tags ?? []).join(', '), consent_text: d.consent_text ?? '' }); } catch (e: any) { toast(e.message); } };
+  const save = async () => { setMsg(''); try { const b = { ...sel, list_id: sel.list_id || null }; let id = sel.id; if (id) await send('PUT', `/api/mkt/forms/${id}`, b); else id = (await send('POST', '/api/mkt/forms', b)).id; toast('Form saved'); reload(); open(id); } catch (e: any) { setMsg(e.message); } };
+  const del = async () => { try { await send('DELETE', `/api/mkt/forms/${sel.id}`); toast('Form removed'); setSel(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const fkeys: Record<string, string> = data?.fields ?? {};
+  const has = (k: string) => sel.fields.some((f: any) => f.key === k);
+  const setF = (k: string, on: boolean, req?: boolean) => setSel({ ...sel, fields: on ? (has(k) ? sel.fields.map((f: any) => f.key === k ? { ...f, required: req ?? f.required } : f) : [...sel.fields, { key: k, label: fkeys[k], required: !!req }]) : sel.fields.filter((f: any) => f.key !== k) });
+  return <>
+    <Head title="Sign-up Forms" text="A sign-up page for your website, shop counter (QR code) or social posts. People choose which messages they want; Numera keeps the proof (form, time, network) that DPDP and TRAI ask for. Email sign-ups can be confirmed by a click (double opt-in). New people join a list, get tags and can start a journey."
+      tools={<button className="btn p" onClick={() => { setMsg(''); setSel({ ...NEW_FORM }); }}>New Form</button>} />
+    <Tabs t="MKF1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Form</th><th>Adds To</th><th>Status</th><th className="num">Sign-ups</th><th className="num">Last 30 Days</th><th className="num">Not Confirmed</th></tr></thead>
+      <tbody>{data?.rows?.length ? data.rows.map((f: any) => <tr key={f.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(f.id)} onClick={() => open(f.id)}><td>{f.name}</td><td>{f.list ?? ''}</td><td>{f.status === 'open' ? <span className="pill ok">Open</span> : <span className="pill warn">Closed</span>}</td><td className="num">{f.entries}</td><td className="num">{f.last_30}</td><td className="num">{f.unconfirmed || ''}</td></tr>)
+        : <tr><td colSpan={6} className="empty">{data ? 'No forms yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.id ? sel.name : 'New Form'}</h2>
+        <div className="fg"><Field label="Name"><input className="in" value={sel.name} onChange={e => setSel({ ...sel, name: e.target.value })} autoFocus /></Field>
+          <Field label="Page Heading"><input className="in" value={sel.title} onChange={e => setSel({ ...sel, title: e.target.value })} /></Field>
+          <Field label="Opening Words" wide><input className="in" value={sel.intro ?? ''} onChange={e => setSel({ ...sel, intro: e.target.value })} /></Field>
+          <Field label="Thank-you Words" wide><input className="in" value={sel.thanks ?? ''} onChange={e => setSel({ ...sel, thanks: e.target.value })} /></Field>
+          <Field label="Add to List"><select className="in" value={sel.list_id} onChange={e => setSel({ ...sel, list_id: e.target.value })}><option value="">None</option>{(lists ?? []).filter(l => l.kind === 'static').map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></Field>
+          <Field label="Tags" hint="Comma between tags"><input className="in" value={sel.tags} onChange={e => setSel({ ...sel, tags: e.target.value })} /></Field>
+          <label className="fld chkl"><input type="checkbox" checked={sel.double_optin} onChange={e => setSel({ ...sel, double_optin: e.target.checked })} /> Email consent counts only after the person clicks the confirmation email (double opt-in)</label>
+          <label className="fld chkl"><input type="checkbox" checked={sel.status === 'open'} onChange={e => setSel({ ...sel, status: e.target.checked ? 'open' : 'closed' })} /> Open for sign-ups</label></div>
+        <p className="note">Asks for:</p><div className="rp-bar">{Object.entries(fkeys).map(([k, v]) => <span key={k}><label className="chkl"><input type="checkbox" disabled={k === 'name'} checked={has(k)} onChange={e => setF(k, e.target.checked)} /> {v}</label>
+          {has(k) && k !== 'name' && <label className="chkl"><input type="checkbox" aria-label={`${v} must be filled`} checked={!!sel.fields.find((f: any) => f.key === k)?.required} onChange={e => setF(k, true, e.target.checked)} /> must</label>}</span>)}</div>
+        <p className="note">Lets people agree to:</p><div className="rp-bar">{Object.entries(CH).map(([k, v]) => <label key={k} className="chkl"><input type="checkbox" checked={sel.consents.includes(k)} onChange={e => setSel({ ...sel, consents: e.target.checked ? [...sel.consents, k] : sel.consents.filter((x: string) => x !== k) })} /> {v}</label>)}</div>
+        <Field label="Consent Words" wide hint="Shown under the tick boxes; leave empty for the standard words"><input className="in" value={sel.consent_text} onChange={e => setSel({ ...sel, consent_text: e.target.value })} /></Field>
+        {sel.id && <div className="rp-bar"><MktQr text={sel.link} /><div><p className="note">Link (print the QR code at the counter):</p><p className="mono mkt-link">{sel.link}</p><button className="btn" onClick={() => copy(sel.link, toast)}>Copy Link</button>
+          <p className="note">To put the form on your website, paste:</p><textarea className="in" aria-label="embed code" rows={3} readOnly value={sel.embed} /><button className="btn" onClick={() => copy(sel.embed, toast)}>Copy Code</button></div></div>}
+        <Err msg={msg} /><div className="foot">{sel.id && <button className="btn" onClick={del}>Remove</button>}<span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div>
+        {sel.id && <div className="cd"><h2 data-sn="2">Sign-ups ({sel.entries?.length ?? 0})</h2><div className="tw"><table className="rp"><thead><tr><th>When</th><th>Name</th><th>Email / Mobile</th><th>Agreed To</th></tr></thead>
+          <tbody>{sel.entries?.length ? sel.entries.map((e: any) => <tr key={e.id}><td>{e.at}</td><td>{e.name}</td><td>{e.email ?? ''}<small className="mono">{e.phone ?? ''}</small></td><td>{e.consents.map((c: string) => CH[c]).join(', ')}{e.waiting ? <span className="pill warn">Email not confirmed</span> : null}</td></tr>) : <tr><td colSpan={4} className="empty">Nobody yet.</td></tr>}</tbody></table></div></div>}
+      </div>}
+    </div></>;
+}
+
+// ---------- MKD1 Marketing Dashboard ----------
+function MktDashboard({ go }: Ctx) {
+  const [days, setDays] = useState(30); const { data: d } = useLoad<any>(`/api/mkt/dashboard?days=${days}`);
+  const pct = (a: number, b: number) => b ? Math.round(a * 100 / b) + '%' : '—'; const rs = (n: number) => '₹' + (amt(n) || '0');
+  const max = Math.max(1, ...(d?.weeks ?? []).map((w: any) => w.sent));
+  return <>
+    <Head title="Marketing Dashboard" text="How marketing is doing: who you can reach and on which channel, what was sent and how people responded, which campaigns brought sales (from your books), journeys at work, NPS, sign-ups and opt-outs."
+      tools={<select className="in" aria-label="period" value={days} onChange={e => setDays(Number(e.target.value))} autoFocus>{[7, 30, 90, 365].map(n => <option key={n} value={n}>Last {n} days</option>)}</select>} />
+    <Tabs t="MKD1" go={go} />
+    {!d ? <div className="cd"><p>Loading…</p></div> : <>
+      <div className="cd"><h2 data-sn="1">Audience</h2><section className="kp">
+        <div><small>Contacts</small><b>{d.audience.contacts}</b><small>{d.audience.added} added</small></div>
+        <div><small>Email reachable</small><b>{d.audience.email_ok}</b></div><div><small>SMS agreed</small><b>{d.audience.sms_ok}</b></div><div><small>WhatsApp agreed</small><b>{d.audience.whatsapp_ok}</b></div>
+        <div><small>Customers</small><b>{d.audience.customers}</b><small>{d.audience.leads} leads</small></div>
+        <div><small>Sign-ups</small><b>{d.forms.signups}</b><small>{d.forms.unconfirmed ? `${d.forms.unconfirmed} not confirmed` : 'from forms'}</small></div>
+        <div><small>Opted out</small><b className={d.consent.opted_out ? 'bad' : ''}>{d.consent.opted_out}</b><small>{d.bounced} bounced</small></div></section>
+        {d.sources.length > 0 && <p className="note">New contacts came from: {d.sources.map((s: any) => `${s.source} ${s.n}`).join(', ')}.</p>}</div>
+      <div className="cd"><h2 data-sn="2">Messages</h2><section className="kp"><div><small>Sent</small><b>{d.totals.sent}</b></div><div><small>Spent</small><b>{rs(d.totals.cost)}</b></div><div><small>Sales after campaigns</small><b>{rs(d.totals.revenue)}</b></div>
+        <div><small>NPS</small><b>{d.nps ? d.nps.score : '—'}</b><small>{d.nps ? `${d.nps.answers} answers` : 'no NPS answers'}</small></div><div><small>Journeys on</small><b>{d.journeys.active}</b><small>{d.journeys.people_on} people on them</small></div></section>
+        <div className="tw"><table className="rp"><thead><tr><th>Channel</th><th className="num">Sent</th><th className="num">Delivered</th><th className="num">Opened / Read</th><th className="num">Clicked</th><th className="num">Failed</th><th className="num">Not Sent</th><th className="num">From Journeys</th><th className="num">Cost</th></tr></thead>
+          <tbody>{d.channels.length ? d.channels.map((c: any) => <tr key={c.channel}><td>{CH[c.channel]}</td><td className="num">{c.sent}</td><td className="num">{pct(c.delivered, c.sent)}</td><td className="num">{pct(c.opened, c.sent)}</td><td className="num">{pct(c.clicked, c.sent)}</td><td className="num">{c.failed || ''}</td><td className="num">{c.skipped || ''}</td><td className="num">{c.from_journeys || ''}</td><td className="num">{amt(c.cost)}</td></tr>)
+            : <tr><td colSpan={9} className="empty">Nothing sent in this period.</td></tr>}</tbody></table></div>
+        {d.weeks.length > 0 && <div className="tw"><table className="rp"><thead><tr><th>Week of</th><th>Sent</th></tr></thead><tbody>{d.weeks.map((w: any) => <tr key={w.week}><td>{ddmmyyyy(w.week)}</td><td><span className="pill ok" style={{ display: 'inline-block', minWidth: `${Math.max(4, Math.round(w.sent * 100 / max))}%` }}>{w.sent}</span></td></tr>)}</tbody></table></div>}</div>
+      <div className="cd"><h2 data-sn="3">Campaigns</h2><div className="tw"><table className="rp"><thead><tr><th>Campaign</th><th>Launched</th><th className="num">Sent</th><th className="num">Opened / Read</th><th className="num">Clicked</th><th className="num">Sales After</th><th className="num">Cost</th></tr></thead>
+        <tbody>{d.campaigns.length ? d.campaigns.map((c: any) => <tr key={c.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && go('MKC1')} onClick={() => go('MKC1')}><td>{c.number} {c.name}<small>{CH[c.channel]}</small></td><td>{ddmmyyyy(c.launched_on)}</td><td className="num">{c.sent}</td><td className="num">{pct(c.opened, c.sent)}</td><td className="num">{pct(c.clicked, c.sent)}</td><td className="num">{amt(c.revenue)}<small>{c.buyers ? `${c.buyers} buyers` : ''}</small></td><td className="num">{amt(c.total_cost)}</td></tr>)
+          : <tr><td colSpan={7} className="empty">No campaigns launched in this period.</td></tr>}</tbody></table></div></div>
+    </>}</>;
+}
+
+// ---------- public pages: MSV1 survey, MSF1 sign-up form, MSC1 confirm email ----------
+const pubGet = async (u: string) => { const r = await fetch(u); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
+const pubPost = async (u: string, b: any) => { const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
+export function SurveyPage({ token }: { token: string }) {
+  const [d, setD] = useState<any>(null); const [err, setErr] = useState(''); const [a, setA] = useState<Record<string, any>>({}); const [done, setDone] = useState(''); const [msg, setMsg] = useState('');
+  useEffect(() => { pubGet(`/api/mkt-pub/survey/${token}`).then(j => { setD(j); if (j.previous) setA(j.previous); }).catch(e => setErr(e.message)); }, [token]);
+  const go = async () => { setMsg(''); try { setDone((await pubPost(`/api/mkt-pub/survey/${token}`, { answers: a })).thanks); } catch (e: any) { setMsg(e.message); } };
+  return <div className="pt-wrap" style={{ '--sn': '"MSV1"' } as React.CSSProperties}><div className="pt-head"><div><span>Survey</span><h1>{d?.company ?? ''}</h1></div></div><div className="cd">
+    {err ? <><h2 data-sn="2">Not Available</h2><p>{err}</p></> : !d ? <p>Loading…</p> : done ? <><h2 data-sn="3">Thank You</h2><p>{done}</p></> : d.closed ? <><h2 data-sn="4">Closed</h2><p>This survey is closed. Thank you.</p></> : <>
+      <h2 data-sn="1">{d.title}</h2>{d.name && <p>Hello {d.name},</p>}{d.intro && <p className="note">{d.intro}</p>}
+      {d.questions.map((q: any) => <div key={q.id} className="fld"><p><b>{q.text}</b>{q.required ? ' *' : ''}</p>
+        {(q.type === 'nps' || q.type === 'rating') && <div className="rp-bar" role="radiogroup" aria-label={q.text}>{Array.from({ length: q.type === 'nps' ? 11 : 5 }, (_, i) => q.type === 'nps' ? i : i + 1).map(n => <button key={n} role="radio" aria-checked={a[q.id] === n} className={'btn' + (a[q.id] === n ? ' p' : '')} onClick={() => setA({ ...a, [q.id]: n })}>{n}</button>)}</div>}
+        {q.type === 'nps' && <p className="note">0 = not at all likely, 10 = very likely</p>}
+        {q.type === 'choice' && q.options.map((o: string) => <label key={o} className="chkl"><input type="radio" name={q.id} checked={a[q.id] === o} onChange={() => setA({ ...a, [q.id]: o })} /> {o}</label>)}
+        {q.type === 'multi' && q.options.map((o: string) => <label key={o} className="chkl"><input type="checkbox" checked={(a[q.id] ?? []).includes(o)} onChange={e => setA({ ...a, [q.id]: e.target.checked ? [...(a[q.id] ?? []), o] : (a[q.id] ?? []).filter((x: string) => x !== o) })} /> {o}</label>)}
+        {q.type === 'text' && <textarea className="in" aria-label={q.text} rows={3} value={a[q.id] ?? ''} onChange={e => setA({ ...a, [q.id]: e.target.value })} />}</div>)}
+      <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn p" onClick={go}>Send Answers</button></div></>}
+  </div></div>;
+}
+export function SignupPage({ token }: { token: string }) {
+  const [d, setD] = useState<any>(null); const [err, setErr] = useState(''); const [v, setV] = useState<Record<string, string>>({}); const [chs, setChs] = useState<string[]>([]); const [done, setDone] = useState<any>(null); const [msg, setMsg] = useState('');
+  useEffect(() => { pubGet(`/api/mkt-pub/form/${token}`).then(setD).catch(e => setErr(e.message)); }, [token]);
+  const go = async () => { setMsg(''); try { setDone(await pubPost(`/api/mkt-pub/form/${token}`, { ...v, consents: chs })); } catch (e: any) { setMsg(e.message); } };
+  return <div className="pt-wrap" style={{ '--sn': '"MSF1"' } as React.CSSProperties}><div className="pt-head"><div><span>Sign up</span><h1>{d?.company ?? ''}</h1></div></div><div className="cd">
+    {err ? <><h2 data-sn="2">Not Available</h2><p>{err}</p></> : !d ? <p>Loading…</p> : done ? <><h2 data-sn="3">Thank You</h2><p>{done.thanks}</p>{done.confirm_email && <p className="note">We have sent you an email: please click the link in it to confirm.</p>}</> : d.closed ? <><h2 data-sn="4">Closed</h2><p>This form is closed.</p></> : <>
+      <h2 data-sn="1">{d.title}</h2>{d.intro && <p className="note">{d.intro}</p>}
+      <div className="fg one">{d.fields.map((f: any, i: number) => <Field key={f.key} label={f.label + (f.required ? ' *' : '')}><input className="in" autoFocus={i === 0} type={f.key === 'email' ? 'email' : f.key === 'phone' ? 'tel' : f.key === 'birthday' ? 'date' : 'text'} value={v[f.key] ?? ''} onChange={e => setV({ ...v, [f.key]: e.target.value })} /></Field>)}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-5000px' }} value={v.website ?? ''} onChange={e => setV({ ...v, website: e.target.value })} /></div>
+      {d.consents.map((c: any) => <label key={c.channel} className="fld chkl"><input type="checkbox" checked={chs.includes(c.channel)} onChange={e => setChs(e.target.checked ? [...chs, c.channel] : chs.filter(x => x !== c.channel))} /> {c.text}</label>)}
+      {d.consents.length > 0 && <p className="note">{d.consent_text}</p>}
+      <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn p" onClick={go}>Sign Up</button></div></>}
+  </div></div>;
+}
+export function ConfirmEmail({ token }: { token: string }) {
+  const [d, setD] = useState<any>(null); const [err, setErr] = useState(''); const [done, setDone] = useState(false);
+  useEffect(() => { pubGet(`/api/mkt-pub/confirm/${token}`).then(j => { setD(j); setDone(j.confirmed); }).catch(e => setErr(e.message)); }, [token]);
+  const go = async () => { try { await pubPost(`/api/mkt-pub/confirm/${token}`, {}); setDone(true); } catch (e: any) { setErr(e.message); } };
+  return <div className="pt-wrap" style={{ '--sn': '"MSC1"' } as React.CSSProperties}><div className="pt-head"><div><span>Confirm your email</span><h1>{d?.company ?? ''}</h1></div></div><div className="cd">
+    {err ? <><h2 data-sn="2">Link Not Valid</h2><p>{err}</p></> : !d ? <p>Loading…</p> : done ? <><h2 data-sn="3">Confirmed</h2><p>Thank you. {d.company} may now send you email. Every email has a link to stop.</p></> : <>
+      <h2 data-sn="1">Confirm Your Email</h2><p>Press the button to confirm that {d.company} may send you email.</p>
+      <div className="foot"><span className="r"></span><button className="btn p" onClick={go} autoFocus>Confirm</button></div></>}
+  </div></div>;
 }
 
 // ---------- UNS1 public unsubscribe page ----------

@@ -10,8 +10,11 @@ import { registerMktPublic } from './public.ts';
 import { decideWinners, registerMktCampaigns, tickCampaigns } from './campaigns.ts';
 import { checkTriggers, registerMktJourneys, runJourneys } from './journeys.ts';
 import { runQueue } from './sender.ts';
+import { registerMktSurveys } from './surveys.ts';
+import { registerMktForms } from './forms.ts';
+import { registerMktDashboard } from './dashboard.ts';
 
-export const MKT_OPEN = ['/api/mkt-pub/unsub/:token', '/api/mkt-pub/hook/:token', '/api/mkt-pub/o/:token', '/api/mkt-pub/c/:token/:n'];
+export const MKT_OPEN = ['/api/mkt-pub/unsub/:token', '/api/mkt-pub/hook/:token', '/api/mkt-pub/o/:token', '/api/mkt-pub/c/:token/:n', '/api/mkt-pub/survey/:token', '/api/mkt-pub/form/:token', '/api/mkt-pub/confirm/:token'];
 
 /** One pass of the background work: scheduled campaigns, journey triggers and steps, A/B winners, then the send queue. */
 export async function runMktJobs(db: pg.Pool, opts: { company?: string } = {}) {
@@ -29,7 +32,7 @@ export function registerMarketing(app: FastifyInstance, db: pg.Pool, opts: { sch
     s.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 1 << 20 }, (_req, body, done) => {
       try { done(null, Object.fromEntries(new URLSearchParams(String(body)))); } catch (e: any) { done(e, undefined); } });
     registerMktAudience(s, db); registerMktTemplates(s, db); registerMktProviders(s, db); registerMktPublic(s, db);
-    registerMktCampaigns(s, db); registerMktJourneys(s, db);
+    registerMktCampaigns(s, db); registerMktJourneys(s, db); registerMktSurveys(s, db); registerMktForms(s, db); registerMktDashboard(s, db);
   });
   if (opts.scheduler) {
     let busy = false;

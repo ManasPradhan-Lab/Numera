@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-395 screens, 121 tabs, 1062 boxes, forms and pop-ups.
+398 screens, 124 tabs, 1080 boxes, forms and pop-ups.
 
 
 ## Home
@@ -835,45 +835,55 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `MKA1` | Screen | **Contacts** (Audience) | menu or Ctrl K |  |
-| `MKA1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
-| `MKA1-1` | Form or pop-up | ‹name› / New Contact | when opened | marketing.tsx:71 |
-| `MKA1-2` | Box | Consent and History | always | marketing.tsx:98 |
-| `MKA1-3` | Box | Consent Record | only sometimes | marketing.tsx:108 |
-| `MKA1-4` | Box | Messages | only sometimes | marketing.tsx:109 |
-| `MKA1-5` | Box | Import Contacts | always | marketing.tsx:129 |
-| `MKA1-6` | Box | Bring In Contacts | always | marketing.tsx:145 |
+| `MKA1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKA1-1` | Form or pop-up | ‹name› / New Contact | when opened | marketing.tsx:72 |
+| `MKA1-2` | Box | Consent and History | always | marketing.tsx:99 |
+| `MKA1-3` | Box | Consent Record | only sometimes | marketing.tsx:109 |
+| `MKA1-4` | Box | Messages | only sometimes | marketing.tsx:110 |
+| `MKA1-5` | Box | Import Contacts | always | marketing.tsx:130 |
+| `MKA1-6` | Box | Bring In Contacts | always | marketing.tsx:146 |
 | `MKL1` | Screen | **Lists and Segments** (Audience) | menu or Ctrl K |  |
-| `MKL1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
-| `MKL1-1` | Form or pop-up | ‹name› / New Segment / New Fixed List | when opened | marketing.tsx:171 |
-| `MKL1-2` | Box | ‹count› People | only sometimes | marketing.tsx:185 |
+| `MKL1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKL1-1` | Form or pop-up | ‹name› / New Segment / New Fixed List | when opened | marketing.tsx:172 |
+| `MKL1-2` | Box | ‹count› People | only sometimes | marketing.tsx:186 |
 | `MKX1` | Screen | **Do-Not-Contact List** (Audience) | menu or Ctrl K |  |
-| `MKX1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
-| `MKX1-1` | Box | Add an Address | always | marketing.tsx:200 |
+| `MKX1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKX1-1` | Box | Add an Address | always | marketing.tsx:201 |
 | `MKC1` | Screen | **Campaigns** (Campaigns) | menu or Ctrl K |  |
-| `MKC1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
-| `MKC1-1` | Form or pop-up | … / New Campaign | when opened | marketing.tsx:357 |
-| `MKC1-2` | Box | Results | always | marketing.tsx:395 |
-| `MKC1-3` | Box | Recipients | always | marketing.tsx:414 |
+| `MKC1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKC1-1` | Form or pop-up | … / New Campaign | when opened | marketing.tsx:358 |
+| `MKC1-2` | Box | Results | always | marketing.tsx:396 |
+| `MKC1-3` | Box | Recipients | always | marketing.tsx:415 |
 | `MKT1` | Screen | **Templates** (Campaigns) | menu or Ctrl K |  |
-| `MKT1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
-| `MKT1-1` | Form or pop-up | ‹name› / New … Template | when opened | marketing.tsx:232 |
-| `MKT1-2` | Box | Preview | only sometimes | marketing.tsx:258 |
-| `MKT1-3` | Form or pop-up | Send a Test to Yourself | when opened | marketing.tsx:261 |
+| `MKT1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKT1-1` | Form or pop-up | ‹name› / New … Template | when opened | marketing.tsx:233 |
+| `MKT1-2` | Box | Preview | only sometimes | marketing.tsx:259 |
+| `MKT1-3` | Form or pop-up | Send a Test to Yourself | when opened | marketing.tsx:262 |
 | `MKJ1` | Screen | **Journeys** (Automation) | menu or Ctrl K |  |
-| `MKJ1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
-| `MKJ1-1` | Form or pop-up | ‹name› / New Journey | when opened | marketing.tsx:446 |
-| `MKJ1-2` | Box | People (…) | only sometimes | marketing.tsx:473 |
-| `MKV1` | Screen | **Surveys** (Surveys and Forms) | not built yet |  |
-| `MKF1` | Screen | **Sign-up Forms** (Surveys and Forms) | not built yet |  |
-| `MKD1` | Screen | **Marketing Dashboard** (Reports) | not built yet |  |
+| `MKJ1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKJ1-1` | Form or pop-up | ‹name› / New Journey | when opened | marketing.tsx:447 |
+| `MKJ1-2` | Box | People (…) | only sometimes | marketing.tsx:474 |
+| `MKV1` | Screen | **Surveys** (Surveys and Forms) | menu or Ctrl K |  |
+| `MKV1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKV1-1` | Form or pop-up | ‹name› / New Survey | when opened | marketing.tsx:505 |
+| `MKV1-2` | Box | Answers (‹answers›) | only sometimes | marketing.tsx:526 |
+| `MKF1` | Screen | **Sign-up Forms** (Surveys and Forms) | menu or Ctrl K |  |
+| `MKF1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKF1-1` | Form or pop-up | ‹name› / New Form | when opened | marketing.tsx:554 |
+| `MKF1-2` | Box | Sign-ups (…) | only sometimes | marketing.tsx:570 |
+| `MKD1` | Screen | **Marketing Dashboard** (Reports) | menu or Ctrl K |  |
+| `MKD1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKD1-1` | Box | Audience | only sometimes | marketing.tsx:586 |
+| `MKD1-2` | Box | Messages | only sometimes | marketing.tsx:593 |
+| `MKD1-3` | Box | Campaigns | only sometimes | marketing.tsx:599 |
 | `MKM1` | Screen | **Message Log** (Reports) | menu or Ctrl K |  |
-| `MKM1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
+| `MKM1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
 | `MKP1` | Screen | **Sending Services** (Setup) | menu or Ctrl K |  |
-| `MKP1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
-| `MKP1-1` | Form or pop-up | ‹name› / Add Sending Service | when opened | marketing.tsx:295 |
+| `MKP1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKP1-1` | Form or pop-up | ‹name› / Add Sending Service | when opened | marketing.tsx:296 |
 | `MKG1` | Screen | **Marketing Settings** (Setup) | menu or Ctrl K |  |
-| `MKG1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
-| `MKG1-1` | Form or pop-up | Rules | when opened | marketing.tsx:318 |
+| `MKG1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:20 |
+| `MKG1-1` | Form or pop-up | Rules | when opened | marketing.tsx:319 |
 
 ## Rental
 
@@ -1619,10 +1629,24 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CNS7-4` | Box | Demo companies | always | console.tsx:417 |
 | `CNS8` | Screen | **Console: Console Log** (Console (Numera staff)) | Open #/console/CNS8 (staff sign-in), or Console at the top right |  |
 | `CNS8-1` | Box | Changes | always | console.tsx:431 |
+| `MSV1` | Screen | **Survey (marketing)** (Public pages) | Survey link from a campaign email, QR code or shared link: #/survey/<token> |  |
+| `MSV1-1` | Form or pop-up | ‹title› | when opened | marketing.tsx:614 |
+| `MSV1-2` | Box | Not Available | only sometimes | marketing.tsx:613 |
+| `MSV1-3` | Box | Thank You | only sometimes | marketing.tsx:613 |
+| `MSV1-4` | Box | Closed | only sometimes | marketing.tsx:613 |
+| `MSF1` | Screen | **Sign-up form (marketing)** (Public pages) | Sign-up form link, QR code or website embed: #/signup/<token> |  |
+| `MSF1-1` | Form or pop-up | ‹title› | when opened | marketing.tsx:630 |
+| `MSF1-2` | Box | Not Available | only sometimes | marketing.tsx:629 |
+| `MSF1-3` | Box | Thank You | only sometimes | marketing.tsx:629 |
+| `MSF1-4` | Box | Closed | only sometimes | marketing.tsx:629 |
+| `MSC1` | Screen | **Confirm email (marketing double opt-in)** (Public pages) | Link in the confirmation email after a sign-up: #/confirm/<token> |  |
+| `MSC1-1` | Box | Confirm Your Email | only sometimes | marketing.tsx:644 |
+| `MSC1-2` | Box | Link Not Valid | only sometimes | marketing.tsx:643 |
+| `MSC1-3` | Box | Confirmed | only sometimes | marketing.tsx:643 |
 | `UNS1` | Screen | **Unsubscribe (marketing)** (Public pages) | Unsubscribe link at the foot of a marketing email: #/unsubscribe/<token> |  |
-| `UNS1-1` | Form or pop-up | Stop Messages from ‹company› | when opened | marketing.tsx:489 |
-| `UNS1-2` | Box | Link Not Valid | only sometimes | marketing.tsx:488 |
-| `UNS1-3` | Box | Done | only sometimes | marketing.tsx:488 |
+| `UNS1-1` | Form or pop-up | Stop Messages from ‹company› | when opened | marketing.tsx:656 |
+| `UNS1-2` | Box | Link Not Valid | only sometimes | marketing.tsx:655 |
+| `UNS1-3` | Box | Done | only sometimes | marketing.tsx:655 |
 | `HLR1` | Screen | **Rate Your Ticket (customer's rating page)** (Portals) | Resolve a ticket, then Rating Link on it (also e-mailed when e-mail replies are on) |  |
 | `HLR1-1` | Box | Your Rating | always | helpcentre.tsx:87 |
 | `HLP1` | Screen | **Help Centre (customers' page)** (Portals) | Open the help centre link made in HDP1 |  |
