@@ -392,3 +392,10 @@ img.inv-logo{max-height:var(--pt-logo-h);max-width:35%;object-fit:contain}
 /* PLT-33 audit trail: one changed field a line; the auditor's statement as a plain list */
 .dif{font-size:var(--fs-grid);line-height:1.5}.dif small{color:var(--muted)}.dif s{color:var(--muted)}
 ul.notes{margin:0;padding:10px 14px 10px 32px;font-size:var(--fs-grid);line-height:1.6}
+/* HDK-01 helpdesk conversation: customer, reply, internal note, system line */
+.hd-thr{display:flex;flex-direction:column;gap:6px;padding:8px 14px;max-height:420px;overflow:auto}
+.hd-m{padding:6px 10px;border-radius:var(--r-sm);border:1px solid var(--line);font-size:var(--fs-grid);white-space:pre-line}
+.hd-m small{display:block;color:var(--muted);font-size:var(--fs-xs);margin-bottom:2px}
+.hd-m.customer{background:var(--soft)}.hd-m.reply{background:var(--brand-soft);margin-left:24px}
+.hd-m.note{background:var(--warn-s);margin-left:24px}.hd-m.system{border-style:dashed;color:var(--muted);font-size:var(--fs-sm)}
+.kp>div.click{cursor:pointer}.kp>div.on{box-shadow:inset 0 -2px 0 var(--brand)}

@@ -48,6 +48,9 @@ export const MODULES: Module[] = [
     { name: 'Performance', items: [i('VSS1', 'Supplier Scorecard', 'vms', 'VSS1'), i('VSC1', 'Corrective Actions', 'vms', 'VSC1'), i('VSN1', 'Announcements', 'vms', 'VSN1')] },
     { name: 'Vendor Master', items: [i('VE01', 'Vendors', 'vendors', 'VE01'), i('VUP1', 'Bills from Vendors', 'vendors', 'VUP1')] },
     { name: 'Vendor Portal', items: [i('VPL1', 'Portal Logins', 'vendorportal', 'VPL1'), i('VPO1', 'Order Acceptance', 'vendorportal', 'VPO1'), i('ASN1', 'Dispatch Notices', 'vendorportal', 'ASN1'), i('VQ01', 'Vendor Queries', 'vendorportal', 'VQ01'), i('VCR1', 'Change Requests', 'vendorportal', 'VCR1'), i('BCF1', 'Balance Confirmations', 'vendorportal', 'BCF1')] }] },
+  { name: 'Helpdesk', groups: [
+    { name: 'Tickets', items: [i('HDT1', 'Ticket Inbox', 'helpdesk', 'HDT1')] },
+    { name: 'SLA and Automation', items: [i('HDS1', 'SLA Policies', 'helpdesk', 'HDS1'), i('HDR1', 'Rules', 'helpdesk', 'HDR1'), i('HDK1', 'Canned Replies', 'helpdesk', 'HDK1'), i('HDC1', 'Teams and Working Hours', 'helpdesk', 'HDC1')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },
     { name: 'Gate', items: [i('VR01', 'Visitor Register', 'visitors', 'VR01'), i('GK01', 'Gate Kiosk', 'visitors', 'GK01')] },
     { name: 'Warehouse', items: [i('PUT1', 'Put-away', 'warehouse', 'PUT1'), i('PCK1', 'Pick Lists', 'warehouse', 'PCK1'), i('PKD1', 'Pack and Dispatch', 'warehouse', 'PKD1')] },
@@ -90,6 +93,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Exports and imports'] },
   Purchase: { mods: ['Purchase', 'Sourcing'] },
   Vendors: { mods: ['Vendor portal', 'Vendor management'] },
+  Helpdesk: { mods: ['Helpdesk', 'Timesheets'] },
   Inventory: { mods: ['Inventory and warehouse', 'Front desk', 'Warehouse operations', 'Logistics'] },
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor'] },
   HRMS: { mods: ['Payroll and HR'] },

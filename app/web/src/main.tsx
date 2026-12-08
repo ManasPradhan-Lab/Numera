@@ -84,6 +84,7 @@ import { CrmMoreScreens, EnquiryForm } from './screens/crmplus';
 import { HrmsMoreScreens } from './screens/hrmsplus';
 import { VendorPortalScreens, VendorApp, VendorInvite } from './screens/vendorportal';
 import { VmsScreens, SupplierRegister, SupplierApplication } from './screens/vms';
+import { HelpdeskScreens } from './screens/helpdesk';
 import { InternalAuditScreens } from './screens/internalaudit';
 import { ServiceScreens } from './screens/service';
 import { SecretarialScreens } from './screens/secretarial';
@@ -154,6 +155,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   msme: c => <MsmeScreens {...c} />,
   travel: c => <TravelScreens {...c} />,
   vansales: c => <VanSalesScreens {...c} />,
+  helpdesk: c => <HelpdeskScreens {...c} />,
   auditreport: c => <AuditReportScreens {...c} />,
   careview: c => <CaReview {...c} />,
   mail: c => <MailScreens {...c} />,

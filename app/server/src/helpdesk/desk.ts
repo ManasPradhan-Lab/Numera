@@ -92,7 +92,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
   };
 
   app.get('/api/hd/settings', h(async (req) => { const c = companyOf(req); const s = await settingsOf(c);
-    const holidays = (await db.query(`select to_char(day,'YYYY-MM-DD') day, name from hd_holiday where company_id = $1 order by day`, [c])).rows;
+    const holidays = (await db.query(`select to_char(day,'YYYY-MM-DD') as day, name from hd_holiday where company_id = $1 order by day`, [c])).rows;
     return { ...s, holidays }; }));
   app.put('/api/hd/settings', h(async (req) => { mustAdmin(req); const c = companyOf(req); const b: any = req.body || {}; await settingsOf(c);
     const hours: Record<string, [string, string] | null> = {};
@@ -249,7 +249,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
       const bal = (await db.query(`select (coalesce(l.opening_balance,0) + coalesce((select sum(dr - cr) from book_line b where b.ledger_id = l.id), 0))::float bal from ledger l where l.id = $1`, [t.customer_id])).rows[0]?.bal ?? 0;
       const others = (await db.query(`select id, number, subject, status, to_char(created_at at time zone 'Asia/Kolkata','YYYY-MM-DD') opened from hd_ticket where customer_id = $1 and id <> $2 order by created_at desc limit 8`, [t.customer_id, t.id])).rows;
       const invoices = (await db.query(`select v.id, v.number, to_char(v.date,'YYYY-MM-DD') date, (v.doc->'totals'->>'total')::float total from voucher v join voucher_type vt on vt.id = v.voucher_type_id
-        where v.company_id = $1 and vt.base_type = 'sales' and v.status <> 'cancelled' and v.doc->>'party_id' = $2 order by v.date desc limit 5`, [c, t.customer_id])).rows.catch?.(() => []) ?? [];
+        where v.company_id = $1 and vt.base_type = 'sales' and v.status <> 'cancelled' and v.party_ledger_id = $2 order by v.date desc limit 5`, [c, t.customer_id])).rows;
       customer = { balance: Math.round(bal * 100) / 100, open_tickets: others.filter((x: any) => ACTIVE.includes(x.status)).length, tickets: others, invoices };
     }
     return { ...shape(t), messages, merged, customer }; }));
@@ -270,11 +270,11 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
     if (t.agent_id || !t.team_id) return t.agent_id;
     const team = (await cl.query(`select id, assign_mode, last_user from hd_team where id = $1 and active for update`, [t.team_id])).rows[0];
     if (!team || team.assign_mode === 'manual') return null;
-    const ms = (await cl.query(`select m.user_id, (select count(*) from hd_ticket k where k.agent_id = m.user_id and k.status = any($2)) load from hd_team_member m join app_user u on u.id = m.user_id
-      where m.team_id = $1 and m.active and u.status = 'active' order by m.user_id`, [team.id, ACTIVE])).rows;
+    const ms = (await cl.query(`select m.user_id, u.name, (select count(*) from hd_ticket k where k.agent_id = m.user_id and k.status = any($2)) load from hd_team_member m join app_user u on u.id = m.user_id
+      where m.team_id = $1 and m.active and u.status = 'active' order by u.name, m.user_id`, [team.id, ACTIVE])).rows;
     if (!ms.length) return null;
     const pick = team.assign_mode === 'round_robin' ? roundRobin(ms.map((m: any) => m.user_id), team.last_user)
-      : [...ms].sort((a: any, b: any) => Number(a.load) - Number(b.load) || (a.user_id < b.user_id ? -1 : 1))[0].user_id;
+      : [...ms].sort((a: any, b: any) => Number(a.load) - Number(b.load) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))[0].user_id;
     await cl.query(`update hd_team set last_user = $2 where id = $1`, [team.id, pick]); return pick;
   };
   const runRules = async (cl: pg.PoolClient, c: string, event: string, t: any) => {
@@ -297,8 +297,8 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
     let customerId: string | null = null;
     if (b.customer_id) { const r = (await db.query(`select id from ledger where id = $1 and company_id = $2`, [uuidOk(b.customer_id) ? b.customer_id : null, c])).rows[0]; if (!r) throw new Bad('No such customer'); customerId = r.id; }
     else if (email || phone) { // find the customer by the contact's e-mail or mobile on the ledger, or an earlier ticket
-      const r = (await db.query(`select customer_id id from hd_ticket where company_id = $1 and customer_id is not null and ((contact_email = $2 and $2 is not null) or (contact_phone = $3 and $3 is not null)) order by created_at desc limit 1`, [c, email, phone])).rows[0]
-        || (await db.query(`select id from ledger where company_id = $1 and ((lower(email) = $2 and $2 is not null) or (right(regexp_replace(coalesce(phone,''),'\\D','','g'),10) = right($3,10) and $3 is not null)) limit 1`, [c, email, phone]).catch(() => ({ rows: [] }))).rows[0];
+      const r = (await db.query(`select customer_id id from hd_ticket where company_id = $1 and customer_id is not null and ((contact_email = $2::text and $2::text is not null) or (contact_phone = $3::text and $3::text is not null)) order by created_at desc limit 1`, [c, email, phone])).rows[0]
+        || (await db.query(`select id from ledger where company_id = $1 and ((lower(contact->>'email') = $2::text and $2::text is not null) or (right(regexp_replace(coalesce(contact->>'phone', contact->>'mobile', ''),'\\D','','g'),10) = right($3::text,10) and $3::text is not null)) limit 1`, [c, email, phone])).rows[0];
       customerId = r?.id ?? null; }
     let itemId: string | null = null; if (b.item_id) { const r = (await db.query(`select id from item where id = $1 and company_id = $2`, [uuidOk(b.item_id) ? b.item_id : null, c])).rows[0]; if (!r) throw new Bad('No such item'); itemId = r.id; }
     const serial = str(b.serial_no, 60).toUpperCase() || null;
@@ -385,7 +385,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
       if (!t.agent_id) await cl.query(`update hd_ticket set agent_id = $2 where id = $1`, [t.id, req.user.id]);
       const fresh = (await cl.query(`select * from hd_ticket where id = $1`, [t.id])).rows[0];
       if (status !== t.status) await setStatus(cl, c, fresh, status); else await cl.query(`update hd_ticket set updated_at = now() where id = $1`, [t.id]);
-      await audit(cl, req, 'hd_ticket', t.id, 'reply', null, { status }); await cl.query('commit');
+      await audit(cl, req, 'hd_ticket', t.id, 'update', null, { reply: true, status }); await cl.query('commit');
     } catch (e) { await cl.query('rollback'); throw e; } finally { cl.release(); }
     return { ok: true, status }; }));
 
@@ -421,7 +421,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
     await setStatus(db, c, t, to);
     await sysNote(db, t.id, `${req.user.name}: ${t.status} → ${to}${note ? ` (${note})` : ''}`);
     if (note && to === 'resolved') await db.query(`insert into hd_message (ticket_id, kind, body, user_id) values ($1,'note',$2,$3)`, [t.id, 'Resolution: ' + note, req.user.id]);
-    await audit(db, req, 'hd_ticket', t.id, 'status', { status: t.status }, { status: to }); return { ok: true }; }));
+    await audit(db, req, 'hd_ticket', t.id, 'update', { status: t.status }, { status: to }); return { ok: true }; }));
 
   app.post('/api/hd/tickets/:id/merge', h(async (req) => { await mustAgent(req); const c = companyOf(req); const t = await ticketRow(c, req.params.id); const into = await ticketRow(c, String(req.body?.into || ''));
     if (t.id === into.id) throw new Bad('Choose a different ticket'); if (['closed', 'merged'].includes(t.status) || ['closed', 'merged'].includes(into.status)) throw new Bad('Both tickets must be open', 409);
@@ -432,7 +432,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
       await cl.query(`update hd_ticket set status = 'merged', merged_into = $2, paused_at = null, updated_at = now(), closed_at = now() where id = $1`, [t.id, into.id]);
       await cl.query(`update hd_ticket set tags = (select array(select distinct unnest(tags || $2::text[]))), customer_id = coalesce(customer_id, $3), updated_at = now() where id = $1`, [into.id, t.tags, t.customer_id]);
       await sysNote(cl, into.id, `${t.number} (${t.subject}) merged into this ticket by ${req.user.name}`);
-      await audit(cl, req, 'hd_ticket', t.id, 'merge', null, { into: into.number }); await cl.query('commit');
+      await audit(cl, req, 'hd_ticket', t.id, 'update', null, { merged_into: into.number }); await cl.query('commit');
     } catch (e) { await cl.query('rollback'); throw e; } finally { cl.release(); }
     return { ok: true, into: into.number }; }));
 
@@ -468,13 +468,13 @@ export async function hdSweep(db: pg.Pool, company?: string, at: Date = new Date
   const live = `t.status in ('new','open') and t.paused_at is null`;
   const base = `select t.id, t.number, t.escalation, l.name lead, a.name agent, s2.name l2, extract(epoch from (t.resolve_due_at - t.created_at)) span from hd_ticket t left join hd_team tm on tm.id = t.team_id
     left join app_user l on l.id = tm.escalate_to left join app_user a on a.id = t.agent_id left join hd_sla s on s.id = t.sla_id left join app_user s2 on s2.id = s.escalate_l2`;
-  for (const r of (await db.query(`${base} where ${live} and t.first_response_at is null and not t.first_breached and t.first_due_at < $1 ${where}`, args)).rows) {
+  for (const r of (await db.query(`${base} where ${live} and t.first_response_at is null and not t.first_breached and t.first_due_at < $1::timestamptz ${where}`, args)).rows) {
     await db.query(`update hd_ticket set first_breached = true, escalation = greatest(escalation, 1) where id = $1`, [r.id]); await note(r.id, `First response overdue: escalated to ${who(r)}`); out.first++; }
-  for (const r of (await db.query(`${base} where ${live} and not t.resolve_breached and t.resolve_due_at < $1 ${where}`, args)).rows) {
+  for (const r of (await db.query(`${base} where ${live} and not t.resolve_breached and t.resolve_due_at < $1::timestamptz ${where}`, args)).rows) {
     await db.query(`update hd_ticket set resolve_breached = true, escalation = greatest(escalation, 1) where id = $1`, [r.id]); await note(r.id, `Resolution overdue: escalated to ${who(r)}`); out.resolve++; }
-  for (const r of (await db.query(`${base} where ${live} and t.escalation = 1 and t.resolve_due_at + (t.resolve_due_at - t.created_at) / 2 < $1 ${where}`, args)).rows) {
+  for (const r of (await db.query(`${base} where ${live} and t.escalation = 1 and t.resolve_due_at + (t.resolve_due_at - t.created_at) / 2 < $1::timestamptz ${where}`, args)).rows) {
     await db.query(`update hd_ticket set escalation = 2 where id = $1`, [r.id]); await note(r.id, `Still not resolved well past the due time: escalated to ${r.l2 || 'the owner'} (level 2)`); out.level2++; }
-  for (const r of (await db.query(`select t.id from hd_ticket t join hd_setting s on s.company_id = t.company_id where t.status = 'resolved' and s.auto_close_days > 0 and t.resolved_at < $1 - make_interval(days => s.auto_close_days) ${where}`, args)).rows) {
+  for (const r of (await db.query(`select t.id from hd_ticket t join hd_setting s on s.company_id = t.company_id where t.status = 'resolved' and s.auto_close_days > 0 and t.resolved_at < $1::timestamptz - make_interval(days => s.auto_close_days) ${where}`, args)).rows) {
     await db.query(`update hd_ticket set status = 'closed', closed_at = $2 where id = $1`, [r.id, at]); await note(r.id, 'Closed automatically: no reply after it was resolved'); out.closed++; }
   return out;
 }
