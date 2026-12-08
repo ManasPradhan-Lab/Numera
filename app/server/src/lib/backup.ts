@@ -11,7 +11,7 @@ export const FORMAT = 'numera-company-backup';
 export const VERSION = 1;
 /** Rows that are not the company's data: sessions, and the backups themselves. Also the owner's consent to share figures in peer
  *  benchmarks (BUG-28): a restored copy or a split-off company starts without it, so it never joins the pool unasked or twice. */
-const EXCLUDE = new Set(['app_session', 'audit_seal', 'company_backup', 'sync_key', 'sync_snapshot', 'ai_usage', 'benchmark_consent', 'vendor_session', 'console_log']);   // console_log: the Console's own record (CON-08)
+const EXCLUDE = new Set(['app_session', 'audit_seal', 'company_backup', 'sync_key', 'sync_snapshot', 'ai_usage', 'benchmark_consent', 'vendor_session', 'console_log', 'push_subscription', 'cp_session', 'wa_otp']);   // console_log: the Console's own record (CON-08)
 /** Inserted last: the lock date would otherwise refuse the vouchers it locks. */
 const LAST = ['company_setting'];
 
@@ -97,6 +97,12 @@ export async function restoreAsCopy(cl: pg.PoolClient, doc: any, tenantId: strin
   for (const rows of Object.values(doc.data) as any[][]) for (const r of rows) if (typeof r.id === 'string' && /^[0-9a-f-]{36}$/.test(r.id)) map.set(r.id, randomUUID());
   const swap = (v: any) => JSON.parse(JSON.stringify(v).replace(UUID, m => map.get(m) ?? m));
   const users = new Set((await cl.query('select id from app_user where tenant_id = $1', [tenantId])).rows.map((r: any) => r.id));
+  // BUG-101: every column unique on its own (links, keys, tokens: token_hash, hook_key, page_key, unsub_token, ...) gets a
+  // fresh dead value in the copy, found from the database so new modules are covered without a list here.
+  const uniq = new Map<string, string[]>();
+  for (const r of (await cl.query(`select t.relname tbl, a.attname col from pg_index i join pg_class t on t.oid = i.indrelid join pg_namespace n on n.oid = t.relnamespace
+      join pg_attribute a on a.attrelid = t.oid and a.attnum = i.indkey[0] where n.nspname = current_schema() and i.indnatts = 1 and i.indisunique and not i.indisprimary
+      and a.atttypid in ('text'::regtype, 'varchar'::regtype)`)).rows) uniq.set(r.tbl, [...(uniq.get(r.tbl) ?? []), r.col]);
   const co = swap(doc.company); co.name = name;
   const cCols = Object.keys(co).filter(k => k !== 'created_at');
   await cl.query(`insert into company (${cCols.join(',')}) values (${cCols.map((_, i) => '$' + (i + 1)).join(',')})`, cCols.map(k => co[k]));
@@ -107,7 +113,8 @@ export async function restoreAsCopy(cl: pg.PoolClient, doc: any, tenantId: strin
     // BUG-79: links, invitations and keys are unique and point at the original company. In the copy they get a dead
     // random hash (no old link, key or invitation opens the copy), supplier logins lose their password, API keys are revoked.
     rows = rows.map(r => { const x = { ...r };
-      for (const k of ['token_hash', 'invite_hash']) if (x[k] != null) x[k] = randomBytes(32).toString('hex');
+      for (const k of new Set(['token_hash', 'invite_hash', 'intake_hash', ...(uniq.get(t.name) ?? [])])) if (x[k] != null) x[k] = randomBytes(32).toString('hex');
+      if (t.name === 'cp_login') Object.assign(x, { password_hash: null, invite_hash: null, invite_expires: null, failed: 0, locked_until: null });
       if (t.name === 'vendor_login') Object.assign(x, { password_hash: null, invite_hash: null, invite_expires: null, failed: 0, locked_until: null });
       if (t.name === 'api_key' && !x.revoked_at) x.revoked_at = new Date().toISOString();
       return x; });
