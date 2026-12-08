@@ -47,3 +47,7 @@ After the trial: about $5/month for the app and the database's monthly price, or
 Set `OWNER_EMAIL` (and optionally `OWNER_NAME`) and `OWNER_PASSWORD` (10+ characters, letters and numbers, entered as an encrypted secret on the host). On the next deploy, `db:migrate` adds that user with the same companies and owner role as the demo owner. It sets the password only while the user has none, so a password changed in the app is kept.
 
 Live since 7 Dec 2026: https://numera-demo-fq89r.ondigitalocean.app (app numera-demo, Bangalore, $5 app + $7 dev database).
+
+## Demo sign-ins per app
+
+`db:migrate` adds one sign-in per job and module to the demo company (list and links: `docs/apps.md`, `npm run apps:xlsx`). Set `DEMO_USERS_PASSWORD` on the host to use a password other than the default.

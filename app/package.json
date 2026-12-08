@@ -19,7 +19,9 @@
     "screens:number": "tsx scripts/screen-numbers.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json",
     "desktop": "tsx server/src/desktop.ts",
-    "features:xlsx": "tsx scripts/features-xlsx.ts"
+    "features:xlsx": "tsx scripts/features-xlsx.ts",
+    "apps:icons": "tsx scripts/app-icons.ts",
+    "apps:xlsx": "tsx scripts/apps-xlsx.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

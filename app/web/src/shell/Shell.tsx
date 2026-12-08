@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MODULES as ALL_MODULES, CODES, hashFor, moduleFeatures, type Item, type Module } from '../lib/menu';
 import { lettersFor } from '../../../shared/access';
+import { appFromPath } from '../../../shared/apps';
 import { Icon } from '../lib/icons';
 import { tr, both, uiLang, setUiLang } from '../lib/uilang';
 import { api, onLive, snapshot } from '../lib/api';
@@ -29,7 +30,9 @@ export type Me = { name: string; email: string; role: string | null; access?: { 
 export function menusFor(me?: Me): { menus: Module[]; offCodes: Set<string> } {
   const off = new Set(me?.groups_off || []); const offCodes = new Set<string>(); const onCodes = new Set<string>();
   const menus = ALL_MODULES.map(m => ({ ...m, groups: m.groups.filter(g => { const hide = off.has(m.name + '/' + g.name); for (const it of g.items) (hide ? offCodes : onCodes).add(it.code); return !hide; }) }))
-    .filter(m => m.name === 'Home' || m.groups.length);
+    .filter(m => m.name === 'Home' || m.groups.length)
+    // APP-01: a module app (/app/hrms/ ...) shows only its own module in the top menu
+    .filter(m => { const only = appFromPath(location.pathname)?.module; return !only || m.name === 'Home' || m.name === only; });
   for (const c of onCodes) offCodes.delete(c);   // a code also shown in a group that is on stays open
   return { menus, offCodes };
 }

@@ -10,6 +10,8 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Shell, type Ctx, type Me } from './shell/Shell';
 import { Login } from './screens/login';
+import { appFromPath } from '../../shared/apps';
+import { MODULES as MENU, hashFor } from './lib/menu';
 import { Home } from './screens/home';
 import { Progress } from './screens/progress';
 import { Settings } from './screens/settings';
@@ -172,6 +174,12 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   mail: c => <MailScreens {...c} />,
   printtemplates: c => <PrintTemplates {...c} />,
 };
+// APP-01: /app/<key>/ is one app (shared/apps.ts). With no screen in the address it opens where that app starts.
+const APP = typeof location !== 'undefined' ? appFromPath(location.pathname) : undefined;
+if (APP && (!location.hash || location.hash === '#' || location.hash === '#/')) {
+  const first = APP.module ? MENU.find(m => m.name === APP.module)?.groups[0]?.items.find(it => it.screen) : undefined;
+  history.replaceState(null, '', location.pathname + location.search + (APP.kind === 'phone' ? '#/m' : first ? hashFor(first) : APP.start || '#/home'));
+}
 const parse = () => { const [, screen = 'home', tab] = (location.hash || (snapshot() ? '#/progress' : '#/home')).split('/'); return { screen, tab }; };
 
 // A session that ends (30 minutes idle, signed out elsewhere, server restarted) makes every /api call answer 401:
@@ -213,8 +221,8 @@ function App() {
   // CON-01: the Numera Console (staff only; the screen itself checks) at #/console/<code>.
   if (route.screen === 'console' && me) return <Console me={me} tab={route.tab} onSignOut={signOut} />;
   // The phone app: at #/m, for staff and guard logins always, and on a phone's first screen.
-  const phone = me && (route.screen === 'm' || ['employee', 'guard'].includes(me.role || '') || (route.screen === 'home' && !location.hash && matchMedia('(max-width: 640px)').matches));
-  if (phone && me) return <MobileApp me={me} tab={route.tab} onSignOut={signOut} />;
+  const phone = me && (route.screen === 'm' || (APP?.kind === 'phone' && route.screen !== 'console') || ['employee', 'guard'].includes(me.role || '') || (route.screen === 'home' && !location.hash && matchMedia('(max-width: 640px)').matches));
+  if (phone && me) return <MobileApp me={me} tab={route.tab} onSignOut={signOut} app={APP?.kind === 'phone' ? APP : undefined} />;
   return <Shell key={me ? me.email : 'view'} route={route} screens={screens} me={me} onSignOut={signOut} />;
 }
 // Phone app: install as a home-screen app (needs https or localhost).
