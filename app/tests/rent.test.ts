@@ -98,3 +98,48 @@ test('rnt02.flow: quote holds nothing; hold and confirm check stock day by day w
   const all = ok(await S.call('GET', '/api/rent/bookings')); assert.equal(all.summary.confirmed, 2); assert.equal(all.bookings.find((b: any) => b.id === q3.id).status, 'cancelled');
   const d = ok(await S.call('GET', `/api/rent/bookings/${q1.id}`)); assert.equal(d.end_on, day(9)); assert.ok(d.checks.every((x: any) => x.ok));
 });
+
+test('rnt03.flow: deliveries on challan pick free units and counted stock within the booking; units go on hire; e-way bill value', async () => {
+  ok(await S.call('PUT', `/api/rent/items/${id.props}`, { replacement_value: 500 }));
+  const units = ok(await S.call('GET', '/api/rent/units')); id.g1 = units.find((u: any) => u.unit_no === 'GEN-01').id; id.g2 = units.find((u: any) => u.unit_no === 'GEN-02').id; id.g3 = units.find((u: any) => u.unit_no === 'GEN-03').id;
+  ok(await S.call('PUT', `/api/rent/units/${id.g2}`, { meter: 100 }));
+  const b = ok(await S.call('POST', '/api/rent/bookings', { ledger_id: id.cust, site: 'Mall site, Nashik', site_state: '27', start_on: day(-10), end_on: day(-1), billing: 'monthly', lines: [{ rent_item_id: id.gen, qty: 1, period: 'day' }, { rent_item_id: id.props, qty: 400, period: 'day', rate: 2 }] }));
+  id.b = b.id; const [lg, lp] = b.lines.map((l: any) => l.id); id.lg = lg; id.lp = lp;
+  assert.match((await S.call('POST', `/api/rent/bookings/${b.id}/deliver`, { date: day(-10), lines: [{ line_id: lp, qty: 10 }] })).body.error, /Confirm/);
+  ok(await S.call('POST', `/api/rent/bookings/${b.id}/confirm`, {}));
+  assert.match((await S.call('POST', `/api/rent/bookings/${b.id}/deliver`, { date: day(-11), lines: [{ line_id: lp, qty: 10 }] })).body.error, /starts on/);
+  assert.match((await S.call('POST', `/api/rent/bookings/${b.id}/deliver`, { date: day(-10), lines: [{ line_id: lg, unit_ids: [id.g3] }] })).body.error, /in repair/);
+  assert.match((await S.call('POST', `/api/rent/bookings/${b.id}/deliver`, { date: day(-10), lines: [{ line_id: lg, unit_ids: [id.g1, id.g2] }] })).body.error, /booked 1/);
+  assert.match((await S.call('POST', `/api/rent/bookings/${b.id}/deliver`, { date: day(-10), ewb_no: '123', lines: [{ line_id: lp, qty: 1 }] })).body.error, /12 digits/);
+  const d1 = ok(await S.call('POST', `/api/rent/bookings/${b.id}/deliver`, { date: day(-10), vehicle: 'mh 15 ab 1234', driver: 'Ramesh', charge: 2500, lines: [{ line_id: lg, unit_ids: [id.g1] }, { line_id: lp, qty: 300 }] }));
+  assert.equal(d1.number, 'RDC/0001');
+  assert.match((await S.call('POST', `/api/rent/bookings/${b.id}/deliver`, { date: day(-8), lines: [{ line_id: lp, qty: 200 }] })).body.error, /at most 100/);
+  ok(await S.call('POST', `/api/rent/bookings/${b.id}/deliver`, { date: day(-8), lines: [{ line_id: lp, qty: 100 }] }));
+  const bk = ok(await S.call('GET', `/api/rent/bookings/${b.id}`)); assert.equal(bk.status, 'active'); assert.equal(bk.lines[1].delivered, 400);
+  assert.equal(ok(await S.call('GET', '/api/rent/units')).find((u: any) => u.unit_no === 'GEN-01').status, 'on_rent');
+  const ch = ok(await S.call('GET', `/api/rent/moves/${d1.id}`)); assert.equal(ch.vehicle, 'MH 15 AB 1234'); assert.equal(ch.value, 900000 + 300 * 500); assert.equal(ch.ewb_needed, true); assert.equal(ch.lines.find((l: any) => l.unit_no).unit_no, 'GEN-01');
+  assert.equal(ok(await S.call('GET', '/api/rent/moves?kind=out')).length, 2);
+  const td = ok(await S.call('GET', '/api/rent/to-deliver')); assert.ok(td.find((x: any) => x.id === b.id).overdue_days >= 1);
+});
+
+test('rnt04.flow: partial returns, missing at replacement value, damaged to repair, meter hours, same-day swap charged once, all back closes', async () => {
+  const b = id.b;
+  assert.match((await S.call('POST', `/api/rent/bookings/${b}/return`, { date: day(1), lines: [{ line_id: id.lp, qty: 1 }] })).body.error, /future/);
+  assert.match((await S.call('POST', `/api/rent/bookings/${b}/return`, { date: day(-5), lines: [{ line_id: id.lp, qty: 500 }] })).body.error, /only 400 out/);
+  const r1 = ok(await S.call('POST', `/api/rent/bookings/${b}/return`, { date: day(-5), received_by: 'Store', lines: [{ line_id: id.lp, qty: 150, condition: 'ok' }, { line_id: id.lp, qty: 10, condition: 'missing' }] }));
+  assert.equal(r1.number, 'RRN/0001'); assert.equal(r1.charges, 5000); assert.equal(r1.all_back, false);
+  assert.match((await S.call('POST', `/api/rent/bookings/${b}/swap`, { date: day(-4), out_unit_id: id.g1, in_unit_id: id.g2, meter: 40 })).body.error, /why/);
+  const sw = ok(await S.call('POST', `/api/rent/bookings/${b}/swap`, { date: day(-4), out_unit_id: id.g1, in_unit_id: id.g2, meter: 40, reason: 'Alternator fault' })); assert.ok(sw.back && sw.out);
+  let units = ok(await S.call('GET', '/api/rent/units')); assert.equal(units.find((u: any) => u.unit_no === 'GEN-01').status, 'repair'); assert.equal(units.find((u: any) => u.unit_no === 'GEN-02').status, 'on_rent');
+  assert.match((await S.call('POST', `/api/rent/bookings/${b}/return`, { date: day(0), lines: [{ line_id: id.lg, unit_id: id.g2, meter: 90 }] })).body.error, /below 100/);
+  assert.match((await S.call('POST', `/api/rent/bookings/${b}/return`, { date: day(0), lines: [{ line_id: id.lg, unit_id: id.g2, meter: 130, condition: 'damaged' }] })).body.error, /what is damaged/);
+  const r3 = ok(await S.call('POST', `/api/rent/bookings/${b}/return`, { date: day(0), lines: [{ line_id: id.lg, unit_id: id.g2, meter: 130 }, { line_id: id.lp, qty: 240 }] }));
+  assert.equal(r3.all_back, true); assert.equal(r3.late_days, 1);
+  const bk = ok(await S.call('GET', `/api/rent/bookings/${b}`)); assert.equal(bk.status, 'returned');
+  units = ok(await S.call('GET', '/api/rent/units')); const g2 = units.find((u: any) => u.unit_no === 'GEN-02'); assert.equal(g2.status, 'available'); assert.equal(g2.meter, 130);
+  const hrs = (await S.db.query(`select ml.hours::float h from rent_move_line ml where ml.unit_id = $1 and ml.hours is not null`, [id.g2])).rows[0].h; assert.equal(hrs, 30);
+  // genset line: GEN-01 from day -10, swapped on day -4 for GEN-02, back today: 11 days, the swap day once
+  const mv = (await S.db.query(`select m.kind, to_char(m.date,'YYYY-MM-DD') date, ml.qty::float qty, m.swap from rent_move_line ml join rent_move m on m.id = ml.move_id where ml.line_id = $1`, [id.lg])).rows;
+  assert.equal(running(mv, day(-10), day(0), 'day', 3500, { basis: 'calendar' }).unitDays, 11);
+  assert.equal(ok(await S.call('GET', '/api/rent/moves?kind=in')).length, 3);
+});
