@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-457 screens, 157 tabs, 1247 boxes, forms and pop-ups.
+473 screens, 157 tabs, 1293 boxes, forms and pop-ups.
 
 
 ## Home
@@ -605,6 +605,38 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SPP1-1` | Form or pop-up | Plan … / New Plan | when opened | subs.tsx:189 |
 | `SCU1` | Screen | **Coupons** (Subscriptions) | menu or Ctrl K |  |
 | `SCU1-1` | Form or pop-up | Coupon … / New Coupon | when opened | subs.tsx:228 |
+| `ADB1` | Screen | **Appointments Today** (Appointments) | menu or Ctrl K |  |
+| `ADB1-1` | Box | Today's Appointments | always | appointments.tsx:115 |
+| `ADB1-2` | Box | Booking Page | only sometimes | appointments.tsx:121 |
+| `ADB1-8` | Box | New Booking | always | appointments.tsx:85 |
+| `ADB1-9` | Box | ‹number›· ‹name› | always | appointments.tsx:46 |
+| `ACA1` | Screen | **Appointment Calendar** (Appointments) | menu or Ctrl K |  |
+| `ACA1-1` | Box | … to … | always | appointments.tsx:140 |
+| `ACA1-8` | Box | New Booking | always | appointments.tsx:85 |
+| `ACA1-9` | Box | ‹number›· ‹name› | always | appointments.tsx:46 |
+| `ABK1` | Screen | **Bookings** (Appointments) | menu or Ctrl K |  |
+| `ABK1-1` | Box | Bookings | always | appointments.tsx:166 |
+| `ABK1-8` | Box | New Booking | always | appointments.tsx:85 |
+| `ABK1-9` | Box | ‹number›· ‹name› | always | appointments.tsx:46 |
+| `ATY1` | Screen | **Appointment Types** (Appointments) | menu or Ctrl K |  |
+| `ATY1-1` | Box | Appointment Types | always | appointments.tsx:183 |
+| `ATY1-2` | Form or pop-up | …· … / New Appointment Type | when opened | appointments.tsx:188 |
+| `AAV1` | Screen | **Staff Hours and Time Off** (Appointments) | menu or Ctrl K |  |
+| `AAV1-1` | Box | Weekly Hours | always | appointments.tsx:233 |
+| `AAV1-2` | Box | Time Off and Blocked Times | always | appointments.tsx:237 |
+| `AAV1-3` | Form or pop-up | Hours of ‹name› | when opened | appointments.tsx:242 |
+| `AAV1-4` | Form or pop-up | Add Time Off | when opened | appointments.tsx:245 |
+| `AAV1-5` | Form or pop-up | Add Staff Member | when opened | appointments.tsx:254 |
+| `AAV1-6` | Box | How Slots Are Worked Out | only sometimes | appointments.tsx:262 |
+| `ARS1` | Screen | **Rooms and Resources** (Appointments) | menu or Ctrl K |  |
+| `ARS1-1` | Box | Rooms and Resources | always | appointments.tsx:273 |
+| `ARS1-2` | Form or pop-up | ‹name› / New Resource | when opened | appointments.tsx:276 |
+| `ARP1` | Screen | **Appointment Reports** (Appointments) | menu or Ctrl K |  |
+| `ARP1-1` | Box | ‹title› | always | appointments.tsx:288 |
+| `ARP1-3` | Box | By Day | only sometimes | appointments.tsx:298 |
+| `ASE1` | Screen | **Booking Page and Settings** (Appointments) | menu or Ctrl K |  |
+| `ASE1-1` | Box | Booking Page | always | appointments.tsx:313 |
+| `ASE1-2` | Box | Confirmations and Reminders | always | appointments.tsx:322 |
 | `AMC1` | Screen | **AMC Contracts** (Service) | menu or Ctrl K |  |
 | `AMC1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:55 |
 | `AMC1-2` | Form or pop-up | New Contract | when opened | service.tsx:67 |
@@ -1460,6 +1492,25 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `ATR1-1` | Box | Requests | always | hrmsplus.tsx:117 |
 | `ATR1-2` | Form or pop-up | ‹name›, … | when opened | hrmsplus.tsx:120 |
 | `ATR1-3` | Form or pop-up | New Request | when opened | hrmsplus.tsx:124 |
+| `SPB1` | Screen | **Planning Board** (Staff Planning) | menu or Ctrl K |  |
+| `SPB1-1` | Box | Week of … | always | staffplan.tsx:83 |
+| `SPB1-3` | Box | Change Shift / New Shift | always | staffplan.tsx:43 |
+| `SPO1` | Screen | **Shift Requests** (Staff Planning) | menu or Ctrl K |  |
+| `SPO1-1` | Box | Requests | always | staffplan.tsx:106 |
+| `SPM1` | Screen | **Shift Templates** (Staff Planning) | menu or Ctrl K |  |
+| `SPM1-1` | Box | Templates | always | staffplan.tsx:125 |
+| `SPM1-2` | Form or pop-up | ‹name› / New Template | when opened | staffplan.tsx:128 |
+| `SPY1` | Screen | **My Schedule** (Staff Planning) | menu or Ctrl K |  |
+| `SPY1-1` | Box | Week of …· ‹hours› hours | always | staffplan.tsx:156 |
+| `SPY1-2` | Form or pop-up | …: ‹label› | when opened | staffplan.tsx:160 |
+| `SPY1-3` | Box | Open Shifts You Can Take (Next 4 Weeks) | always | staffplan.tsx:164 |
+| `SPY1-4` | Box | My Requests | always | staffplan.tsx:168 |
+| `SPA1` | Screen | **Planning Analysis** (Staff Planning) | menu or Ctrl K |  |
+| `SPA1-1` | Box | People | only sometimes | staffplan.tsx:187 |
+| `SPA1-2` | Box | ‹title› | always | staffplan.tsx:179 |
+| `SPS1` | Screen | **Planning Roles and Staff** (Staff Planning) | menu or Ctrl K |  |
+| `SPS1-1` | Box | Roles | always | staffplan.tsx:205 |
+| `SPS1-2` | Box | Staff | always | staffplan.tsx:212 |
 | `APR1` | Screen | **Appraisals** (Performance) | menu or Ctrl K |  |
 | `APR1-1` | Form or pop-up | New Review Cycle | when opened | hrms.tsx:257 |
 | `APR1-2` | Form or pop-up | ‹name› | when opened | hrms.tsx:263 |
@@ -1855,6 +1906,17 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:672 |
 | `SRG1-6` | Box | Declarations | always | vms.tsx:675 |
 | `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:688 |
+| `ABP1` | Screen | **Appointment Booking Page (customer's page)** (Portals) | Open the booking page link from ADB1 or ASE1: #/book/<key> |  |
+| `ABP1-1` | Box | What For | always | booking.tsx:56 |
+| `ABP1-2` | Form or pop-up | When | when opened | booking.tsx:61 |
+| `ABP1-3` | Form or pop-up | Your Details | when opened | booking.tsx:70 |
+| `ABP1-5` | Box | Pay … | always | booking.tsx:23 |
+| `ABP1-6` | Box | Booking ‹number› | always | booking.tsx:48 |
+| `AMB1` | Screen | **My Booking (customer's link)** (Portals) | Open the customer link on a booking (ABK1): #/my-booking/<token> |  |
+| `AMB1-1` | Box | ‹type› | always | booking.tsx:99 |
+| `AMB1-2` | Box | Move To | only sometimes | booking.tsx:110 |
+| `AMB1-3` | Form or pop-up | Cancel This Booking? | when opened | booking.tsx:115 |
+| `AMB1-5` | Box | Pay … | always | booking.tsx:23 |
 | `RBP1` | Screen | **Equipment Hire Request Page (customer's page)** (Portals) | Open the public booking page link from RRQ1: #/rent-book/<key> |  |
 | `RBP1-1` | Form or pop-up | When | when opened | rentpublic.tsx:34 |
 | `RBP1-2` | Form or pop-up | What You Need | when opened | rentpublic.tsx:37 |

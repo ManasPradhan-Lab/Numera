@@ -43,7 +43,7 @@ function PlnShift({ s0, L, toast, onDone, onClose }: { s0: any; L: any; toast: (
   return <div className="cd"><h2 data-sn="3">{f.id ? 'Change Shift' : 'New Shift'}</h2><div className="fg">
     <label className="fld"><span>Person</span><select className="in" autoFocus value={f.employee_id ?? ''} onChange={set('employee_id')}><option value="">— Open shift (anyone can take) —</option>{L.people.map((p: any) => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}</select></label>
     <label className="fld"><span>Role</span><select className="in" value={f.role_id ?? ''} onChange={set('role_id')}><option value="">Any</option>{L.roles.filter((r: any) => r.active).map((r: any) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-    <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={v => setF({ ...f, date: v })} /></label>
+    <label className="fld"><span>Date</span><DateInput className="in" value={f.date} onChange={({ target: { value: v } }) => setF({ ...f, date: v })} /></label>
     {L.hr_shifts.length > 0 && <label className="fld"><span>HRMS Shift</span><select className="in" value={f.hr_shift_id ?? ''} onChange={e => hr(e.target.value)}><option value="">— Own times —</option>{L.hr_shifts.map((s: any) => <option key={s.id} value={s.id}>{s.code} {s.starts}–{s.ends}</option>)}</select></label>}
     <label className="fld"><span>From</span><input className="in" type="time" value={f.from} onChange={set('from')} /></label>
     <label className="fld"><span>To</span><input className="in" type="time" value={f.to} onChange={set('to')} /></label>
@@ -176,12 +176,12 @@ function PlnMine({ toast }: Ctx) {
 function PlnAnalysis(_: Ctx) {
   const [from, setFrom] = useState(monday(today())); const [to, setTo] = useState(addDays(monday(today()), 6));
   const { data: d, err: error } = useLoad<any>(`/api/pln/analysis?from=${from}&to=${to}`);
-  const grp = (title: string, sn: string, rows: any[]) => <div className="cd"><h2 data-sn={sn}>{title}</h2><div className="tw"><table className="rp"><thead><tr><th>Name</th><th className="num">Shifts</th><th className="num">Open</th><th className="num">Hours</th><th className="num">Cost</th></tr></thead>
+  const grp = (title: string, sn: string, rows: any[]) => <div className="cd"><h2 data-sn="2" data-sn={sn}>{title}</h2><div className="tw"><table className="rp"><thead><tr><th>Name</th><th className="num">Shifts</th><th className="num">Open</th><th className="num">Hours</th><th className="num">Cost</th></tr></thead>
     <tbody>{rows.map(g => <tr key={g.name}><td>{g.name}</td><td className="num">{g.shifts}</td><td className="num">{g.open || ''}</td><td className="num">{g.hours}</td><td className="num">{rs(g.cost)}</td></tr>)}{!rows.length && <tr><td colSpan={5} className="empty">No shifts.</td></tr>}</tbody></table></div></div>;
   return <>
     <Head title="Planning Analysis" text="Planned hours against each person's capacity (weekly limit less leave), the cost of the plan, and whether people turned up for published shifts (from HRMS attendance).">
       {d && <button className="btn" onClick={() => csv('Planning analysis', [['Person', 'Shifts', 'Hours', 'Capacity', 'Utilisation %', 'Cost', 'Past shifts', 'Absent', 'Unmarked'], ...d.people.map((p: any) => [p.name, p.shifts, p.hours, p.capacity, p.utilisation, p.cost ?? '', p.past, p.absent, p.unmarked])])}>Export CSV</button>}</Head>
-    <div className="fg"><label className="fld"><span>From</span><DateInput className="in" value={from} onChange={setFrom} /></label><label className="fld"><span>To</span><DateInput className="in" value={to} onChange={setTo} /></label></div>
+    <div className="fg"><label className="fld"><span>From</span><DateInput className="in" value={from} onChange={e => setFrom(e.target.value)} /></label><label className="fld"><span>To</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label></div>
     {error && <Err msg={error} />}
     {d && <><section className="kp"><div><small>Shifts</small><b>{d.totals.shifts}</b></div><div><small>Still Open</small><b className={d.totals.open ? 'neg-t' : ''}>{d.totals.open}</b></div><div><small>Hours</small><b>{d.totals.hours}</b></div><div><small>Cost of Plan</small><b>{rs(d.totals.cost)}</b></div></section>
       <div className="cd"><h2 data-sn="1">People</h2><div className="tw"><table className="rp"><thead><tr><th>Person</th><th className="num">Shifts</th><th className="num">Hours</th><th className="num">Capacity</th><th>Utilisation</th><th className="num">Cost</th><th className="num">Absent</th><th className="num">Attendance Not Marked</th></tr></thead>

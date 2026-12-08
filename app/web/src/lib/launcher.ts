@@ -68,6 +68,7 @@ const I = {
   report: 'M6 3h9l4 4v14H6zM9 17v-3M12 17v-6M15 17v-4',
   gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .2-1.3-1.3L17 5l-3-1-1 2h-2L10 4 7 5l.3 2L6 8.3 4 8 3 11l2 1-2 1 1 3 2-.2 1.3 1.3L7 19l3 1 1-2h2l1 2 3-1-.3-2 1.3-1.3 2 .3 1-3z',
   dash: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
+  cal: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h3v3H8z',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
 };
 
@@ -86,6 +87,7 @@ export const TILES: Tile[] = [
   { key: 'sales', name: 'Sales', cat: 'sales', menu: 'Sales', groups: ['Documents', 'Masters', 'Checks'], icon: I.cart, about: 'Quotations, orders, challans, invoices, returns, price lists' },
   { key: 'pos', name: 'Point of Sale', cat: 'sales', menu: 'Sales', groups: ['POS'], icon: I.store, about: 'Counter billing, shifts and day-end' },
   { key: 'dealers', name: 'Dealers', cat: 'sales', menu: 'Sales', groups: ['Dealers', 'Field Sales'], icon: I.handshake, about: 'Dealers, orders, schemes, claims, field and van sales' },
+  { key: 'appointments', name: 'Appointments', cat: 'sales', menu: 'Sales', groups: ['Appointments'], icon: I.cal, about: 'Online booking page, calendar, reminders, payments' },
   { key: 'service', name: 'Service and Warranty', cat: 'sales', menu: 'Sales', groups: ['Service'], icon: I.wrench, about: 'AMC, warranty, service tickets, complaints' },
   { key: 'exports', name: 'Exports', cat: 'sales', menu: 'Sales', groups: ['Exports'], icon: I.globe, about: 'Shipping bills, LUT, incentives, foreign payments' },
   { key: 'subscriptions', name: 'Subscriptions', cat: 'sales', menu: 'Sales', groups: ['Subscriptions'], icon: I.repeat, about: 'Plans, renewals, billing runs, mandates' },
@@ -107,6 +109,7 @@ export const TILES: Tile[] = [
   { key: 'shopfloor', name: 'Shop Floor', cat: 'ops', menu: 'Production', groups: ['Shop Floor'], icon: I.grid, about: 'Floor entry and machine efficiency (OEE)' },
   { key: 'plm', name: 'PLM', cat: 'ops', menu: 'Production', groups: ['Product Lifecycle', 'Engineering Changes'], icon: I.layers, about: 'Parts, BOM revisions, drawings, engineering changes' },
   { key: 'hrms', name: 'HRMS', cat: 'people', menu: 'HRMS', groups: ['People', 'Hiring', 'Time and Leave', 'Performance'], icon: I.person, about: 'Employees, hiring, attendance, leave, shifts, appraisals' },
+  { key: 'staffplan', name: 'Staff Planning', cat: 'people', menu: 'HRMS', groups: ['Staff Planning'], icon: I.clock, about: 'Shift plans across projects, helpdesk, service and rental crews' },
   { key: 'payroll', name: 'Payroll', cat: 'people', menu: 'HRMS', groups: ['Payroll', 'Statutory', 'Claims'], icon: I.coin, about: 'Payroll runs, payslips, PF, ESI, PT, claims and travel' },
   { key: 'helpdesk', name: 'Helpdesk', cat: 'svc', menu: 'Helpdesk', groups: ['Tickets', 'Knowledge Base', 'Billing', 'Reports', 'SLA and Automation'], icon: I.headset, about: 'Tickets, help centre, SLAs, support billing' },
   { key: 'timesheets', name: 'Timesheets', cat: 'svc', menu: 'Helpdesk', groups: ['Timesheets'], icon: I.clock, about: 'Weekly timesheets, approvals, utilisation' },

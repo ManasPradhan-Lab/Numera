@@ -465,3 +465,26 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 .brsr-q p{margin:0 0 6px}
 .brsr-q .pill{margin-inline-start:6px}
 .brsr-q textarea.in{width:100%}
+/* APT-01..06 appointments, public booking page (ABP1, AMB1) */
+.apt-dot{display:inline-block;width:10px;height:10px;border-radius:var(--r-pill);margin-inline-end:6px;vertical-align:middle;background:var(--muted)}
+.apt-cal td{vertical-align:top;min-width:120px}.apt-cal th.today{color:var(--brand)}
+.apt-off{background:var(--soft)}
+.apt-chip{border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:var(--r-sm);padding:4px 6px;margin:2px 0;background:var(--card);font-size:var(--fs-sm)}
+.apt-chip small{display:block;color:var(--muted)}.apt-chip.cancelled{opacity:.5;text-decoration:line-through}.apt-chip.done{background:var(--ok-s)}.apt-chip.checked_in{background:var(--warn-s)}.apt-chip.no_show{background:var(--bad-s)}
+.apt-add{border:1px dashed var(--line-strong);background:transparent;color:var(--muted);border-radius:var(--r-sm);width:100%;cursor:pointer;font-size:var(--fs-sm)}
+.apt-add:hover,.apt-add:focus{color:var(--brand);border-color:var(--brand)}
+.apt-bar{display:inline-block;width:80px;height:8px;border-radius:var(--r-pill);background:var(--soft);vertical-align:middle;overflow:hidden}
+.apt-bar i{display:block;height:100%;background:var(--brand)}.apt-bar i.over{background:var(--bad)}
+.apt-pick,.apt-days,.apt-times{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+.pt-wrap .cd>.rp-bar,.pt-wrap .cd>.chkl{padding:0 14px 12px}
+.apt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);border-radius:var(--r-md);padding:8px 12px;cursor:pointer;font:inherit;text-align:start}
+.apt-pick .apt-opt{flex:1 1 240px}.apt-times .apt-opt{min-width:72px;align-items:center}
+.apt-opt small{color:var(--muted);font-size:var(--fs-sm)}
+.apt-opt:hover,.apt-opt:focus-visible{border-color:var(--brand)}.apt-opt.on{border-color:var(--brand);background:var(--badge-info-bg)}
+.apt-opt:disabled{opacity:.45;cursor:not-allowed}
+.apt-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* STP-01..05 staff planning board */
+.pln-board td{vertical-align:top;min-width:110px}.pln-board th.today{color:var(--brand)}.pln-board th small,.pln-board td small{display:block;color:var(--muted)}
+.pln-chip{border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:var(--r-sm);padding:4px 6px;margin:2px 0;background:var(--card);font-size:var(--fs-sm)}
+.pln-chip.draft{border-style:dashed}.pln-chip.warn{background:var(--warn-s)}.pln-chip.bad{background:var(--bad-s)}
+.pln-open td{background:var(--soft)}.pln-hol{background:var(--warn-s)}.pln-leave{background:var(--bad-s)}.pln-off{background:var(--soft)}

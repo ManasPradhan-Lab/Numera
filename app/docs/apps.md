@@ -4,7 +4,7 @@ Every app is the same Numera with its own address, name, colour and icon, so eac
 The list lives in `shared/apps.ts` (`APPS`). Links: `<site>/app/<key>/`, for example `/app/gate/`, `/app/hrms/`, `/app/supplier/`.
 
 - **Phone apps** (`kind: 'phone'`): owner, accountant, salesman, store, employee, gate, driver. They open the phone app (#/m) with only that app's tabs. A sign-in without the app's main tab sees a note on Home.
-- **Module apps** (`kind: 'module'`): accounting, finance, sales, purchase, vendors, helpdesk, marketing, rental, inventory, fleet, production, hrms, reports. They open the full screens with only that module in the top menu.
+- **Module apps** (`kind: 'module'`): accounting, finance, sales, purchase, vendors, helpdesk, marketing, rental, inventory, fleet, production, hrms, reports, plm, esg, ecommerce, appointments (Sales › Appointments, opens ADB1), staffplan (HRMS › Staff Planning, opens SPB1). They open the full screens with only that module in the top menu.
 - **erp** (everything), **console** (Numera staff), **supplier** (Supplier Portal, its own sign-in), **customer** (Customer Portal, its own sign-in, CPT-01).
 
 The server (`server/src/routes/apps.ts`) serves `/app/<key>/` (the built page with that app's title, theme colour, icons and manifest), `/app/<key>/manifest.webmanifest` (own `id` and `scope`) and `/app/<key>/icon.svg`. PNG icons are in `web/public/apps/`.

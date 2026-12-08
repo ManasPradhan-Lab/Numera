@@ -96,7 +96,7 @@ export const MODULE_DEFS: ModuleDef[] = [
     api: ['/api/hrms', '/api/hr/attendance', '/api/hr/holidays', '/api/hr/leave-balance', '/api/hr/leave-types', '/api/hr/leaves', '/api/me/assets', '/api/me/att-requests', '/api/me/exit', '/api/me/letters', '/api/me/resign', '/api/me/trainings', '/api/me/leaves'] },
   { key: 'payroll', name: 'Payroll', area: 'HRMS', about: 'Payroll runs, salary structures, payslips, loans, PF, ESI, PT, salary TDS', groups: ['HRMS/Payroll', 'HRMS/Statutory'], api: ['/api/payroll', '/api/me/payslips'], needs: ['hrms'] },
   { key: 'staffplan', name: 'Staff Planning', area: 'HRMS', about: 'Planning board of shifts by person across projects, helpdesk teams, service tickets, rental bookings and the appointment desk; open shifts, templates, copy week, auto-plan, conflicts with leave, holidays, weekly off and the 48-hour week; publish on WhatsApp; my schedule, take, swap and drop; hours, cost and HR roster',
-    groups: ['HRMS/Staff Planning'], api: ['/api/pln'] },
+    groups: ['HRMS/Staff Planning'], api: ['/api/pln', '/api/me/schedule', '/api/me/shift-requests'] },
   { key: 'claims', name: 'Expense Claims and Travel', area: 'HRMS', about: 'Expense claims, trips and travel policy', groups: ['HRMS/Claims'], api: ['/api/claims', '/api/trips', '/api/travel', '/api/me/travel', '/api/me/expense-heads'], needs: ['hrms'] },
 ];
 

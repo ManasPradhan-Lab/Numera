@@ -76,7 +76,7 @@ export function BookPage({ pageKey }: { pageKey: string }) {
           : q.kind === 'long' ? <textarea className="in" rows={3} value={ans[q.id] ?? ''} onChange={e => setAns({ ...ans, [q.id]: e.target.value })} />
           : <input className="in" value={ans[q.id] ?? ''} onChange={e => setAns({ ...ans, [q.id]: e.target.value })} />}</label>)}
       <label className="apt-hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></label></div>
-      {type.price > 0 && type.pay_mode === 'optional' && <label className="chk"><input type="checkbox" checked={f.pay} onChange={e => setF({ ...f, pay: e.target.checked })} /> Pay {rs(type.with_gst * (Number(f.seats) || 1))} online now</label>}
+      {type.price > 0 && type.pay_mode === 'optional' && <label className="chkl"><input type="checkbox" checked={f.pay} onChange={e => setF({ ...f, pay: e.target.checked })} /> Pay {rs(type.with_gst * (Number(f.seats) || 1))} online now</label>}
       <p className="note">{type.name} · {day(date)} at {time}. You can move or cancel up to {d.cancel_hours} hours before.</p>
       {msg && <ul className="errs"><li>{msg}</li></ul>}
       <div className="tools rp-bar"><button className="btn p" disabled={busy} onClick={book}>{type.price > 0 && (type.pay_mode === 'required' || (type.pay_mode === 'optional' && f.pay)) ? 'Book and Pay' : 'Book'}</button></div></div>}

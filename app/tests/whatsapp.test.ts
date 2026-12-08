@@ -71,7 +71,7 @@ test('wa01.setup: numbers on the shared provider table, health, webhook verify, 
 });
 
 test('wa02.templates: starter set linked to purposes, Meta submit and sync, edits go back to draft, Meta rules checked', async () => {
-  assert.equal(ok(await S.call('POST', '/api/wa/templates/starter')).made, 10);
+  assert.equal(ok(await S.call('POST', '/api/wa/templates/starter')).made, 12);
   assert.equal(ok(await S.call('POST', '/api/wa/templates/starter')).made, 0);
   const all = ok(await S.call('GET', '/api/wa/templates')).rows; const inv = all.find((t: any) => t.wa_name === 'numera_invoice');
   assert.deepEqual(inv.purposes, ['invoice']); assert.equal(inv.wa_status, 'draft'); assert.equal(inv.wa_category, 'utility');

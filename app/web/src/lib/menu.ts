@@ -34,6 +34,7 @@ export const MODULES: Module[] = [
     { name: 'Dealers', items: [i('DLR1', 'Dealers', 'dealers', 'DLR1'), i('DLO1', 'Dealer Orders', 'dealers', 'DLO1'), i('SEC1', 'Secondary Sales', 'dealers', 'SEC1'), i('SCL1', 'Scheme Claims', 'dealers', 'SCL1'), i('FV01', 'Field Visits', 'dealers', 'FV01'), i('DAP1', 'Dealer Applications', 'dealermore', 'DAP1'), i('TGT1', 'Territories and Targets', 'dealermore', 'TGT1'), i('DRT1', 'Dealer Returns', 'dealermore', 'DRT1'), i('DPN1', 'Dealer Payments', 'dealermore', 'DPN1')] },
     { name: 'Field Sales', items: [i('VAN1', 'Salesmen and Vans', 'vansales', 'VAN1'), i('VAN2', 'Van Load and Day-end', 'vansales', 'VAN2'), i('VAN3', 'Beat Calls', 'vansales', 'VAN3')] },
     { name: 'Subscriptions', items: [i('SUB1', 'Subscriptions', 'subs', 'SUB1'), i('SBR1', 'Billing Run', 'subs', 'SBR1'), i('SBI1', 'Subscription Invoices', 'subs', 'SBI1'), i('SUS1', 'Usage', 'subs', 'SUS1'), i('SRN1', 'Renewals', 'subs', 'SRN1'), i('SCL2', 'Collections and Dunning', 'subs', 'SCL2'), i('SMD1', 'Mandates', 'subs', 'SMD1'), i('SRV1', 'Revenue Recognition', 'subs', 'SRV1'), i('SSR1', 'Self-service Requests', 'subs', 'SSR1'), i('SSG1', 'Sign-up Pages', 'subs', 'SSG1'), i('SAN1', 'Subscription Analytics', 'subs', 'SAN1'), i('SPP1', 'Plans and Add-ons', 'subs', 'SPP1'), i('SCU1', 'Coupons', 'subs', 'SCU1')] },
+    { name: 'Appointments', items: [i('ADB1', 'Appointments Today', 'apt', 'ADB1'), i('ACA1', 'Appointment Calendar', 'apt', 'ACA1'), i('ABK1', 'Bookings', 'apt', 'ABK1'), i('ATY1', 'Appointment Types', 'apt', 'ATY1'), i('AAV1', 'Staff Hours and Time Off', 'apt', 'AAV1'), i('ARS1', 'Rooms and Resources', 'apt', 'ARS1'), i('ARP1', 'Appointment Reports', 'apt', 'ARP1'), i('ASE1', 'Booking Page and Settings', 'apt', 'ASE1')] },
     { name: 'Service', items: [i('AMC1', 'AMC Contracts', 'service', 'AMC1'), i('WAR1', 'Warranty', 'service', 'WAR1'), i('TKT1', 'Service Tickets', 'service', 'TKT1'), i('CPA1', 'Complaints and CAPA', 'service', 'CPA1')] },
     { name: 'Exports', items: [i('SB01', 'Shipping Bills and LUT', 'exim', 'SB01'), i('ICN1', 'Export Incentives', 'exim', 'ICN1'), i('BRC1', 'Foreign Payments', 'exim', 'BRC1'), i('ADV1', 'Advance and EPCG Licences', 'exim', 'ADV1')] },
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
@@ -111,6 +112,7 @@ export const MODULES: Module[] = [
     { name: 'People', items: [i('EM01', 'Employees', 'hr', 'EM01'), i('ORG1', 'Organisation', 'hrmsmore', 'ORG1'), i('ORC1', 'Positions and Org Chart', 'hrmsmore', 'ORC1'), i('HLT1', 'HR Letters', 'hrmsmore', 'HLT1'), i('EAS1', 'Assets with People', 'hrmsmore', 'EAS1'), i('EXT1', 'Exits and Clearance', 'hrmsmore', 'EXT1'), i('FNF1', 'Full and Final', 'hrms', 'FNF1'), i('HRA1', 'HR Analytics', 'hrmsmore', 'HRA1')] },
     { name: 'Hiring', items: [i('RC01', 'Job Openings', 'hrms', 'RC01'), i('RC02', 'Candidates', 'hrms', 'RC02'), i('OB01', 'Onboarding', 'hrms', 'OB01')] },
     { name: 'Time and Leave', items: [i('AT01', 'Attendance', 'hr', 'AT01'), i('LV01', 'Leave', 'hr', 'LV01'), i('BIO1', 'Device Attendance', 'hrms', 'BIO1'), i('SH01', 'Shifts', 'hrms', 'SH01'), i('RS01', 'Shift Roster', 'hrms', 'RS01'), i('ATR1', 'Attendance Corrections', 'hrmsmore', 'ATR1')] },
+    { name: 'Staff Planning', items: [i('SPB1', 'Planning Board', 'pln', 'SPB1'), i('SPO1', 'Shift Requests', 'pln', 'SPO1'), i('SPM1', 'Shift Templates', 'pln', 'SPM1'), i('SPY1', 'My Schedule', 'pln', 'SPY1'), i('SPA1', 'Planning Analysis', 'pln', 'SPA1'), i('SPS1', 'Planning Roles and Staff', 'pln', 'SPS1')] },
     { name: 'Performance', items: [i('APR1', 'Appraisals', 'hrms', 'APR1'), i('TRG1', 'Training', 'hrmsmore', 'TRG1'), i('SKL1', 'Skills Matrix', 'hrmsmore', 'SKL1')] },
     { name: 'Payroll', items: [i('PY01', 'Run Payroll', 'payroll', 'PY01'), i('SST1', 'Salary Structures', 'payroll', 'SST1'), i('PHD1', 'Pay Heads', 'payroll', 'PHD1'), i('PSL1', 'Payslips', 'payroll', 'PSL1'), i('LN01', 'Loans and Advances', 'payroll', 'LN01'), i('GRT1', 'Gratuity', 'payroll', 'GRT1')] },
     { name: 'Statutory', items: [i('STA1', 'PF, ESI and PT', 'payroll', 'STA1'), i('TAX1', 'Income Tax on Salary', 'payroll', 'TAX1'), i('F130', 'Form 130 (TDS Certificate)', 'payroll', 'F130'), i('F138', 'Form 138 (Quarterly TDS)', 'payroll', 'F138')] },
@@ -140,7 +142,7 @@ const REPORTS = ['ACC-14', 'ACC-25', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PL
 const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS'] },
   Finance: { mods: ['Treasury', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
-  Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Subscriptions', 'Exports and imports'] },
+  Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Subscriptions', 'Exports and imports', 'Appointments'] },
   Purchase: { mods: ['Purchase', 'Sourcing'] },
   Vendors: { mods: ['Vendor portal', 'Vendor management'] },
   Helpdesk: { mods: ['Helpdesk', 'Timesheets'] },
@@ -152,7 +154,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor', 'Product lifecycle'] },
   Fleet: { mods: ['Fleet management'] },
   ESG: { mods: ['ESG and BRSR'] },
-  HRMS: { mods: ['Payroll and HR'] },
+  HRMS: { mods: ['Payroll and HR', 'Staff planning'] },
   Reports: { ids: REPORTS },
   Settings: { mods: ['Platform services', 'Editions'] },
 };

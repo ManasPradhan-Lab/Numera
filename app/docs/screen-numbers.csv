@@ -572,6 +572,38 @@ SPP1,Screen,Sales,Subscriptions,SPP1,Plans and Add-ons,menu or Ctrl K,
 SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:189
 SCU1,Screen,Sales,Subscriptions,SCU1,Coupons,menu or Ctrl K,
 SCU1-1,Form or pop-up,Sales,Subscriptions,SCU1,Coupon … / New Coupon,when opened,subs.tsx:228
+ADB1,Screen,Sales,Appointments,ADB1,Appointments Today,menu or Ctrl K,
+ADB1-1,Box,Sales,Appointments,ADB1,Today's Appointments,always,appointments.tsx:115
+ADB1-2,Box,Sales,Appointments,ADB1,Booking Page,only sometimes,appointments.tsx:121
+ADB1-8,Box,Sales,Appointments,ADB1,New Booking,always,appointments.tsx:85
+ADB1-9,Box,Sales,Appointments,ADB1,‹number›· ‹name›,always,appointments.tsx:46
+ACA1,Screen,Sales,Appointments,ACA1,Appointment Calendar,menu or Ctrl K,
+ACA1-1,Box,Sales,Appointments,ACA1,… to …,always,appointments.tsx:140
+ACA1-8,Box,Sales,Appointments,ACA1,New Booking,always,appointments.tsx:85
+ACA1-9,Box,Sales,Appointments,ACA1,‹number›· ‹name›,always,appointments.tsx:46
+ABK1,Screen,Sales,Appointments,ABK1,Bookings,menu or Ctrl K,
+ABK1-1,Box,Sales,Appointments,ABK1,Bookings,always,appointments.tsx:166
+ABK1-8,Box,Sales,Appointments,ABK1,New Booking,always,appointments.tsx:85
+ABK1-9,Box,Sales,Appointments,ABK1,‹number›· ‹name›,always,appointments.tsx:46
+ATY1,Screen,Sales,Appointments,ATY1,Appointment Types,menu or Ctrl K,
+ATY1-1,Box,Sales,Appointments,ATY1,Appointment Types,always,appointments.tsx:183
+ATY1-2,Form or pop-up,Sales,Appointments,ATY1,…· … / New Appointment Type,when opened,appointments.tsx:188
+AAV1,Screen,Sales,Appointments,AAV1,Staff Hours and Time Off,menu or Ctrl K,
+AAV1-1,Box,Sales,Appointments,AAV1,Weekly Hours,always,appointments.tsx:233
+AAV1-2,Box,Sales,Appointments,AAV1,Time Off and Blocked Times,always,appointments.tsx:237
+AAV1-3,Form or pop-up,Sales,Appointments,AAV1,Hours of ‹name›,when opened,appointments.tsx:242
+AAV1-4,Form or pop-up,Sales,Appointments,AAV1,Add Time Off,when opened,appointments.tsx:245
+AAV1-5,Form or pop-up,Sales,Appointments,AAV1,Add Staff Member,when opened,appointments.tsx:254
+AAV1-6,Box,Sales,Appointments,AAV1,How Slots Are Worked Out,only sometimes,appointments.tsx:262
+ARS1,Screen,Sales,Appointments,ARS1,Rooms and Resources,menu or Ctrl K,
+ARS1-1,Box,Sales,Appointments,ARS1,Rooms and Resources,always,appointments.tsx:273
+ARS1-2,Form or pop-up,Sales,Appointments,ARS1,‹name› / New Resource,when opened,appointments.tsx:276
+ARP1,Screen,Sales,Appointments,ARP1,Appointment Reports,menu or Ctrl K,
+ARP1-1,Box,Sales,Appointments,ARP1,‹title›,always,appointments.tsx:288
+ARP1-3,Box,Sales,Appointments,ARP1,By Day,only sometimes,appointments.tsx:298
+ASE1,Screen,Sales,Appointments,ASE1,Booking Page and Settings,menu or Ctrl K,
+ASE1-1,Box,Sales,Appointments,ASE1,Booking Page,always,appointments.tsx:313
+ASE1-2,Box,Sales,Appointments,ASE1,Confirmations and Reminders,always,appointments.tsx:322
 AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
 AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
 AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
@@ -1367,6 +1399,25 @@ ATR1,Screen,HRMS,Time and Leave,ATR1,Attendance Corrections,menu or Ctrl K,
 ATR1-1,Box,HRMS,Time and Leave,ATR1,Requests,always,hrmsplus.tsx:117
 ATR1-2,Form or pop-up,HRMS,Time and Leave,ATR1,"‹name›, …",when opened,hrmsplus.tsx:120
 ATR1-3,Form or pop-up,HRMS,Time and Leave,ATR1,New Request,when opened,hrmsplus.tsx:124
+SPB1,Screen,HRMS,Staff Planning,SPB1,Planning Board,menu or Ctrl K,
+SPB1-1,Box,HRMS,Staff Planning,SPB1,Week of …,always,staffplan.tsx:83
+SPB1-3,Box,HRMS,Staff Planning,SPB1,Change Shift / New Shift,always,staffplan.tsx:43
+SPO1,Screen,HRMS,Staff Planning,SPO1,Shift Requests,menu or Ctrl K,
+SPO1-1,Box,HRMS,Staff Planning,SPO1,Requests,always,staffplan.tsx:106
+SPM1,Screen,HRMS,Staff Planning,SPM1,Shift Templates,menu or Ctrl K,
+SPM1-1,Box,HRMS,Staff Planning,SPM1,Templates,always,staffplan.tsx:125
+SPM1-2,Form or pop-up,HRMS,Staff Planning,SPM1,‹name› / New Template,when opened,staffplan.tsx:128
+SPY1,Screen,HRMS,Staff Planning,SPY1,My Schedule,menu or Ctrl K,
+SPY1-1,Box,HRMS,Staff Planning,SPY1,Week of …· ‹hours› hours,always,staffplan.tsx:156
+SPY1-2,Form or pop-up,HRMS,Staff Planning,SPY1,…: ‹label›,when opened,staffplan.tsx:160
+SPY1-3,Box,HRMS,Staff Planning,SPY1,Open Shifts You Can Take (Next 4 Weeks),always,staffplan.tsx:164
+SPY1-4,Box,HRMS,Staff Planning,SPY1,My Requests,always,staffplan.tsx:168
+SPA1,Screen,HRMS,Staff Planning,SPA1,Planning Analysis,menu or Ctrl K,
+SPA1-1,Box,HRMS,Staff Planning,SPA1,People,only sometimes,staffplan.tsx:187
+SPA1-2,Box,HRMS,Staff Planning,SPA1,‹title›,always,staffplan.tsx:179
+SPS1,Screen,HRMS,Staff Planning,SPS1,Planning Roles and Staff,menu or Ctrl K,
+SPS1-1,Box,HRMS,Staff Planning,SPS1,Roles,always,staffplan.tsx:205
+SPS1-2,Box,HRMS,Staff Planning,SPS1,Staff,always,staffplan.tsx:212
 APR1,Screen,HRMS,Performance,APR1,Appraisals,menu or Ctrl K,
 APR1-1,Form or pop-up,HRMS,Performance,APR1,New Review Cycle,when opened,hrms.tsx:257
 APR1-2,Form or pop-up,HRMS,Performance,APR1,‹name›,when opened,hrms.tsx:263
@@ -1742,6 +1793,17 @@ SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.t
 SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:672
 SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:675
 SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:688
+ABP1,Screen,Outside the menus,Portals,ABP1,Appointment Booking Page (customer's page),Open the booking page link from ADB1 or ASE1: #/book/<key>,
+ABP1-1,Box,Outside the menus,Portals,ABP1,What For,always,booking.tsx:56
+ABP1-2,Form or pop-up,Outside the menus,Portals,ABP1,When,when opened,booking.tsx:61
+ABP1-3,Form or pop-up,Outside the menus,Portals,ABP1,Your Details,when opened,booking.tsx:70
+ABP1-5,Box,Outside the menus,Portals,ABP1,Pay …,always,booking.tsx:23
+ABP1-6,Box,Outside the menus,Portals,ABP1,Booking ‹number›,always,booking.tsx:48
+AMB1,Screen,Outside the menus,Portals,AMB1,My Booking (customer's link),Open the customer link on a booking (ABK1): #/my-booking/<token>,
+AMB1-1,Box,Outside the menus,Portals,AMB1,‹type›,always,booking.tsx:99
+AMB1-2,Box,Outside the menus,Portals,AMB1,Move To,only sometimes,booking.tsx:110
+AMB1-3,Form or pop-up,Outside the menus,Portals,AMB1,Cancel This Booking?,when opened,booking.tsx:115
+AMB1-5,Box,Outside the menus,Portals,AMB1,Pay …,always,booking.tsx:23
 RBP1,Screen,Outside the menus,Portals,RBP1,Equipment Hire Request Page (customer's page),Open the public booking page link from RRQ1: #/rent-book/<key>,
 RBP1-1,Form or pop-up,Outside the menus,Portals,RBP1,When,when opened,rentpublic.tsx:34
 RBP1-2,Form or pop-up,Outside the menus,Portals,RBP1,What You Need,when opened,rentpublic.tsx:37
