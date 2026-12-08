@@ -816,8 +816,14 @@ RRN1-1,Box,Rental,Operations,RRN1,On Hire,only sometimes,rental.tsx:328
 RRN1-2,Form or pop-up,Rental,Operations,RRN1,Back from ‹number›· ‹customer›,when opened,rental.tsx:333
 RRN1-3,Box,Rental,Operations,RRN1,Delivery Challans / Return Notes,always,rental.tsx:269
 RRN1-4,Form or pop-up,Rental,Operations,RRN1,Swap a Unit,when opened,rental.tsx:346
-RBL1,Screen,Rental,Billing,RBL1,Rent Bills,not built yet,
-RDP1,Screen,Rental,Billing,RDP1,Security Deposits,not built yet,
+RBL1,Screen,Rental,Billing,RBL1,Rent Bills,menu or Ctrl K,
+RBL1-T1,Tab,Rental,Billing,RBL1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RBL1-1,Box,Rental,Billing,RBL1,Due to Bill up to …,always,rental.tsx:374
+RBL1-2,Box,Rental,Billing,RBL1,Bills Made,always,rental.tsx:378
+RBL1-3,Form or pop-up,Rental,Billing,RBL1,‹number›: What Will Be Billed,when opened,rental.tsx:381
+RDP1,Screen,Rental,Billing,RDP1,Security Deposits,menu or Ctrl K,
+RDP1-T1,Tab,Rental,Billing,RDP1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RDP1-1,Form or pop-up,Rental,Billing,RDP1,‹number›· ‹customer›,when opened,rental.tsx:408
 RIT1,Screen,Rental,Assets,RIT1,Rental Items and Rates,menu or Ctrl K,
 RIT1-T1,Tab,Rental,Assets,RIT1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
 RIT1-1,Form or pop-up,Rental,Assets,RIT1,‹name› / New Rental Item,when opened,rental.tsx:155
