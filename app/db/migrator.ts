@@ -5,6 +5,10 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import pg from 'pg';
 
+/** Migrations run by their number (99, 100, 155, 155a, 456, 1000), not as text: as text 1000_x would run before 100_y. */
+export const byNumber = (a: string, b: string) => { const n = (f: string) => { const m = /^(\d+)(.*)$/.exec(f); return m ? [+m[1], m[2]] as const : [Infinity, f] as const; };
+  const [x, xr] = n(a), [y, yr] = n(b); return x !== y ? x - y : xr < yr ? -1 : xr > yr ? 1 : 0; };
+
 export async function migrate(url: string, o: { dir: string; reset?: boolean; demo?: boolean; log?: (s: string) => void }) {
   const log = o.log ?? console.log;
   const client = new pg.Client({ connectionString: url });
@@ -19,7 +23,7 @@ export async function migrate(url: string, o: { dir: string; reset?: boolean; de
       file text primary key, sha256 text not null, applied_at timestamptz not null default now())`);
     const done = new Map((await client.query('select file, sha256 from schema_migrations')).rows.map(r => [r.file, r.sha256]));
     const dir = join(o.dir, 'migrations'); let applied = 0;
-    for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
+    for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort(byNumber)) {
       const sql = readFileSync(join(dir, f), 'utf8');
       const sha = createHash('sha256').update(sql).digest('hex');
       if (done.has(f)) {
