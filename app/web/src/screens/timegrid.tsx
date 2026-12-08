@@ -83,11 +83,17 @@ function TsxWeek({ go, toast }: Ctx) {
   </>;
 }
 
+// UX-54: a person who approves nobody sees a plain note, not an error.
+function NotApprover({ err, go }: { err: string; go: (k: string) => void }) {
+  if (!/approver/i.test(err)) return <ul className="errs"><li>{err}</li></ul>;
+  return <div className="cd"><p className="note">This page is for the person who approves timesheets: the owner, an accountant, or the approver named in the timesheet settings. Your own hours are in My Week.</p>
+    <div className="foot"><span className="r"></span><button className="btn p" onClick={() => go('TSG1')}>Open My Week</button></div></div>;
+}
 function TsxApprovals({ go, toast }: Ctx) {
   const { data: d, err, reload } = useLoad<any>('/api/tsx/approvals'); const [open, setOpen] = useState<string | null>(null); const [note, setNote] = useState(''); const [msg, setMsg] = useState(''); const [s, setS] = useState<any>(null);
   useEffect(() => { if (d && !s) setS({ ...d.settings, activities: d.settings.activities.join(', '), approver_id: d.settings.approver_id || '' }); }, [d]);
   const run = async (fn: () => Promise<any>, m: string) => { setMsg(''); try { await fn(); toast(m); setNote(''); setOpen(null); reload(); } catch (e: any) { setMsg(e.message); } };
-  if (err) return <><div className="ph"><div><h1>Timesheet Approvals</h1></div></div><Tabs t="TSA1" go={go} /><ul className="errs"><li>{err}</li></ul></>;
+  if (err) return <><div className="ph"><div><h1>Timesheet Approvals</h1></div></div><Tabs t="TSA1" go={go} /><NotApprover err={err} go={go} /></>;
   if (!d) return <p className="note">Loading…</p>;
   return <>
     <div className="ph"><div><h1>Timesheet Approvals</h1><p>Weeks people have submitted. Approving locks the week; sending it back with a note lets the person correct and submit again.</p></div></div>
@@ -116,7 +122,7 @@ function TsxUtilisation({ go }: Ctx) {
   const [from, setFrom] = useState(''); const [to, setTo] = useState('');
   const { data: d, err } = useLoad<any>(`/api/tsx/utilisation?from=${from}&to=${to}`);
   const pc = (x: number | null) => x == null ? '–' : `${x}%`; const K: Record<string, string> = { project: 'Project', ticket: 'Helpdesk customer', activity: 'Activity' };
-  if (err) return <><div className="ph"><div><h1>Utilisation</h1></div></div><Tabs t="TSU1" go={go} /><ul className="errs"><li>{err}</li></ul></>;
+  if (err) return <><div className="ph"><div><h1>Utilisation</h1></div></div><Tabs t="TSU1" go={go} /><NotApprover err={err} go={go} /></>;
   if (!d) return <p className="note">Loading…</p>;
   const T = d.total; const cost = T.cost != null;
   const exp = () => csv(`Utilisation ${d.from} to ${d.to}`, [['Person', 'Available', 'Logged', 'Projects', 'Tickets', 'Activities', 'Billable', 'Non-billable', 'Logged %', 'Utilisation %', ...(cost ? ['Cost'] : [])],
