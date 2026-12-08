@@ -47,10 +47,11 @@ export function registerMktAudience(app: FastifyInstance, db: pg.Pool) {
     const dlt = str(b.dlt_entity_id ?? old.dlt_entity_id ?? '', 30) || null; if (dlt && !/^\d{10,25}$/.test(dlt)) throw new Bad('The DLT entity ID is the number given on your DLT portal');
     const v = { sender_name: str(b.sender_name ?? old.sender_name ?? '', 100) || null, postal_address: str(b.postal_address ?? old.postal_address ?? '', 400) || null, quiet_from: t(b.quiet_from, old.quiet_from), quiet_to: t(b.quiet_to, old.quiet_to),
       freq_cap_week: cap, email_needs_consent: b.email_needs_consent === undefined ? old.email_needs_consent : !!b.email_needs_consent, stop_words: str(b.stop_words ?? old.stop_words, 300) || old.stop_words, dlt_entity_id: dlt,
-      double_optin: b.double_optin === undefined ? old.double_optin : !!b.double_optin };
-    await db.query(`insert into mkt_setting (company_id, sender_name, postal_address, quiet_from, quiet_to, freq_cap_week, email_needs_consent, stop_words, dlt_entity_id, double_optin) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-      on conflict (company_id) do update set sender_name=$2, postal_address=$3, quiet_from=$4, quiet_to=$5, freq_cap_week=$6, email_needs_consent=$7, stop_words=$8, dlt_entity_id=$9, double_optin=$10, updated_at=now()`,
-      [c, v.sender_name, v.postal_address, v.quiet_from, v.quiet_to, v.freq_cap_week, v.email_needs_consent, v.stop_words, v.dlt_entity_id, v.double_optin]);
+      double_optin: b.double_optin === undefined ? old.double_optin : !!b.double_optin, approval_above: Number(b.approval_above ?? old.approval_above) };
+    if (!Number.isInteger(v.approval_above) || v.approval_above < 0 || v.approval_above > 10000000) throw new Bad('Approval above: a whole number of recipients (0 = always)');
+    await db.query(`insert into mkt_setting (company_id, sender_name, postal_address, quiet_from, quiet_to, freq_cap_week, email_needs_consent, stop_words, dlt_entity_id, double_optin, approval_above) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+      on conflict (company_id) do update set sender_name=$2, postal_address=$3, quiet_from=$4, quiet_to=$5, freq_cap_week=$6, email_needs_consent=$7, stop_words=$8, dlt_entity_id=$9, double_optin=$10, approval_above=$11, updated_at=now()`,
+      [c, v.sender_name, v.postal_address, v.quiet_from, v.quiet_to, v.freq_cap_week, v.email_needs_consent, v.stop_words, v.dlt_entity_id, v.double_optin, v.approval_above]);
     await audit(db, req, 'mkt_setting', c, 'update', old, v); return v; }));
 
   // ---------- contacts (MKT-01) ----------
