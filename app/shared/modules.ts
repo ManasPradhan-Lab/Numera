@@ -19,6 +19,8 @@ export const MODULE_DEFS: ModuleDef[] = [
     groups: ['Accounting/GST Returns', 'Accounting/GST Documents'], api: ['/api/gst/gstr1', '/api/gst/gstr3b', '/api/gst/gstr2b', '/api/gst/gstr9', '/api/gst/ims', '/api/gst/itc-register', '/api/gst/checks', '/api/gst/cmp08', '/api/gst/qrmp', '/api/gst/audit', '/api/einvoice', '/api/ewaybill', '/api/itc04'] },
   { key: 'compliance', name: 'Tax Compliance', area: 'Accounting', about: 'MSME payments and 43B(h), compliance calendar and radar, GST notices',
     groups: ['Accounting/Tax Compliance'], api: ['/api/msme', '/api/compliance', '/api/radar', '/api/gst/notices', '/api/gst/notice-ai'] },
+  { key: 'labour', name: 'Labour Law Compliance', area: 'Compliance', about: 'Labour codes checks, establishments and registrations, minimum wages, statutory registers, contract labour, bonus, gratuity, maternity, accidents, inspections, labour returns',
+    groups: ['Compliance/Labour Laws', 'Compliance/Labour Registers'], api: ['/api/labour'], needs: ['hrms'] },
   { key: 'tds', name: 'TDS and TCS', area: 'Accounting', about: 'Deduction register, challans, returns and certificates',
     groups: ['Accounting/TDS and TCS'], api: ['/api/tds/register', '/api/tds/deposits', '/api/tds/challans', '/api/tds/statement', '/api/tds/certificates', '/api/tds/certs', '/api/tds/limits'] },
   { key: 'planning', name: 'Budgets and Planning', area: 'Accounting', about: 'Budgets, recurring and deferred entries, job costing',
@@ -132,11 +134,11 @@ export function moduleOfApi(path: string): string | null {
 /** Ready-made sets for new customers and the "apply set" button of the grid. */
 export const PRESETS: { key: string; name: string; modules: string[] }[] = [
   { key: 'accounting', name: 'Accounting only', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory'] },
-  { key: 'accounting_hrms', name: 'Accounting and HRMS', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory', 'hrms', 'payroll', 'claims'] },
-  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'pos', 'crm', 'dealers', 'fieldsales', 'whatsapp', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
+  { key: 'accounting_hrms', name: 'Accounting and HRMS', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory', 'hrms', 'payroll', 'claims', 'labour'] },
+  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'pos', 'crm', 'dealers', 'fieldsales', 'whatsapp', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims', 'labour'] },
   { key: 'manufacturing', name: 'Manufacturing', modules: TOGGLEABLE.filter(k => !['pos', 'fieldsales', 'projects'].includes(k)) },
-  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'whatsapp', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
-  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'customerportal', 'rental', 'inventory', 'hrms', 'payroll', 'claims'] },
-  { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims'] },
+  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'whatsapp', 'purchase', 'hrms', 'payroll', 'claims', 'labour', 'documents'] },
+  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'customerportal', 'rental', 'inventory', 'hrms', 'payroll', 'claims', 'labour'] },
+  { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims', 'labour'] },
   { key: 'everything', name: 'Everything', modules: [...TOGGLEABLE] },
 ];
