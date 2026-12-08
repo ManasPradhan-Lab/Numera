@@ -8,10 +8,10 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, audit, companyOf, h, mustEdit, todayIst } from '../routes/common.ts';
 import { books, type As } from './books.ts';
-import { addDays, addMonths, couponPct, dmy, fraction, isDate, nextPeriod, overlap, perPeriod, r2, r3, type Plan } from './calc.ts';
+import { addDays, addMonths, couponPct, daysIn, dmy, fraction, isDate, nextPeriod, overlap, periodOf, perPeriod, r2, r3, usageAmount, type Plan } from './calc.ts';
 import { event, loadSub, settle } from './core.ts';
 
-type Item = { sub: string; sub_line_id: string | null; plan: any; what: 'recurring' | 'setup'; from: string | null; to: string | null; qty: number; rate: number; amount: number; disc: number; description: string };
+type Item = { sub: string; sub_line_id: string | null; plan: any; what: 'recurring' | 'setup' | 'usage'; units?: number; from: string | null; to: string | null; qty: number; rate: number; amount: number; disc: number; description: string };
 type Draft = { sub: any; date: string; from: string; to: string; items: Item[]; renewal?: { from: string; to: string } | null };
 
 /** The periods each subscription owes up to `upto`, without writing anything. `perSub` limits periods per subscription. */
@@ -21,6 +21,10 @@ export async function simulate(db: pg.Pool, c: string, upto: string, opts: { per
   const drafts: Draft[] = [];
   for (const id of ids) {
     const s = await loadSub(db, c, id); const st: any = { ...s, lines: s.lines.map((l: any) => ({ ...l })) }; let n = 0;
+    // SUB-05: usage recorded, and the usage periods already billed
+    const metered = st.lines.some((l: any) => l.pricing === 'metered');
+    const usage = metered ? (await db.query(`select plan_id, to_char(on_date,'YYYY-MM-DD') d, qty::float qty from sub_usage where subscription_id = $1`, [id])).rows : [];
+    const usageBilled = new Set<string>(metered ? (await db.query(`select sl.plan_id || '|' || to_char(bl.period_from,'YYYY-MM-DD') k from sub_bill_line bl join sub_line sl on sl.id = bl.sub_line_id where bl.subscription_id = $1 and bl.what = 'usage'`, [id])).rows.map((r: any) => r.k) : []);
     while (n++ < (opts.perSub ?? 36)) {
       let renewal: Draft['renewal'] = null;
       if (st.auto_renew && st.term_end && st.term_months && st.billed_until > st.term_end && (!st.cancel_at || st.cancel_at > st.billed_until)) {
@@ -39,6 +43,19 @@ export async function simulate(db: pg.Pool, c: string, upto: string, opts: { per
         items.push({ sub: st.id, sub_line_id: l.id, plan: l, what: 'recurring', from: ov.from, to: ov.to, qty: units, rate: amt / units, amount: amt, disc: 0,
           description: `${l.name}${l.pricing !== 'flat' && l.unit_name ? ` (${l.qty} ${l.unit_name})` : ''} ${dmy(ov.from)} to ${dmy(ov.to)}${ov.from !== p.full.from || ov.to !== p.full.to ? ', part period' : ''} · ${st.number}` }); }
       const pct = couponPct(cp, items.reduce((a, x) => a + x.amount, 0)); if (pct) for (const x of items) { x.disc = pct; x.amount = r2(x.qty * x.rate * (1 - pct / 100)); }
+      if (metered) { // usage of the period just ended: this one in arrears, the one before in advance
+        const uf = st.bill_timing === 'arrears' ? p.from : periodOf(addDays(p.from, -1), st.anchor_date, st.period_months, st.align).from;
+        const ut = st.bill_timing === 'arrears' ? p.to : addDays(p.from, -1);
+        const ufull = st.bill_timing === 'arrears' ? p.full : periodOf(addDays(p.from, -1), st.anchor_date, st.period_months, st.align);
+        if (ut >= st.start_date) for (const l of st.lines.filter((l: any) => l.pricing === 'metered')) {
+          const ov = overlap(uf < st.start_date ? st.start_date : uf, ut, l.from_date, l.to_date); if (!ov || usageBilled.has(`${l.plan_id}|${ov.from}`)) continue;
+          const used = r3(usage.filter((u: any) => u.plan_id === l.plan_id && u.d >= ov.from && u.d <= ov.to).reduce((a: number, u: any) => a + u.qty, 0));
+          const share = daysIn(ov.from, ov.to) / daysIn(ufull.from, ufull.to); const u = usageAmount(l, used, share, l.price ?? l.plan_price); usageBilled.add(`${l.plan_id}|${ov.from}`);
+          if (!(u.amount > 0)) continue;
+          items.push({ sub: st.id, sub_line_id: l.id, plan: l, what: 'usage', units: used, from: ov.from, to: ov.to, qty: 1, rate: u.amount, amount: u.amount, disc: 0,
+            description: `${l.name}: ${used} ${l.unit_name || 'units'} used${l.included_units ? `, ${r3(l.included_units * share)} included` : ''} ${dmy(ov.from)} to ${dmy(ov.to)} · ${st.number}` });
+        }
+      }
       if (!st.setup_billed) for (const l of st.lines.filter((l: any) => l.setup_fee > 0 && l.from_date <= p.to && (!l.to_date || l.to_date >= p.from)))
         items.push({ sub: st.id, sub_line_id: l.id, plan: l, what: 'setup', from: null, to: null, qty: 1, rate: l.setup_fee, amount: l.setup_fee, disc: 0, description: `Setup: ${l.name} · ${st.number}` });
       drafts.push({ sub: st, date: p.date, from: p.from, to: p.to, items, renewal });
@@ -80,8 +97,8 @@ export async function runBilling(app: FastifyInstance, db: pg.Pool, c: string, u
         }
         const cl = await db.connect();
         try { await cl.query('begin');
-          if (bill) for (const [i, x] of g.items.entries()) await cl.query(`insert into sub_bill_line (bill_id, subscription_id, sub_line_id, line_no, what, period_from, period_to, qty, rate, amount) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-            [bill.bill_id, x.sub, x.sub_line_id, i + 1, x.what, x.from, x.to, r3(x.qty), x.rate, x.amount]);
+          if (bill) for (const [i, x] of g.items.entries()) await cl.query(`insert into sub_bill_line (bill_id, subscription_id, sub_line_id, line_no, what, period_from, period_to, qty, rate, amount, units) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+            [bill.bill_id, x.sub, x.sub_line_id, i + 1, x.what, x.from, x.to, r3(x.qty), x.rate, x.amount, x.units ?? null]);
           for (const d of g.drafts) {
             await cl.query(`update sub_subscription set billed_until = $2, setup_billed = setup_billed or $3, coupon_left = case when coupon_left is not null and $4 then greatest(coupon_left - 1, 0) else coupon_left end,
               status = case when status = 'trial' and trial_end < $5 then 'active' else status end where id = $1`, [d.sub.id, addDays(d.to, 1), true, d.items.some(x => x.disc > 0), addDays(d.from, 1)]);

@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-338 screens, 92 tabs, 918 boxes, forms and pop-ups.
+355 screens, 97 tabs, 935 boxes, forms and pop-ups.
 
 
 ## Home
@@ -543,22 +543,36 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VAN3-1` | Box | By Salesman | only sometimes | vansales.tsx:103 |
 | `VAN3-2` | Box | Calls | only sometimes | vansales.tsx:107 |
 | `SUB1` | Screen | **Subscriptions** (Subscriptions) | menu or Ctrl K |  |
-| `SUB1-1` | Form or pop-up | New Subscription | when opened | subs.tsx:67 |
-| `SUB1-2` | Form or pop-up | ‹number›· ‹customer› | when opened | subs.tsx:85 |
-| `SUB1-3` | Form or pop-up | Plans | when opened | subs.tsx:93 |
-| `SUB1-4` | Form or pop-up | … | when opened | subs.tsx:96 |
-| `SUB1-5` | Form or pop-up | Invoices and Credit Notes | when opened | subs.tsx:112 |
-| `SUB1-6` | Form or pop-up | History | when opened | subs.tsx:117 |
+| `SUB1-1` | Form or pop-up | New Subscription | when opened | subs.tsx:69 |
+| `SUB1-2` | Form or pop-up | ‹number›· ‹customer› | when opened | subs.tsx:87 |
+| `SUB1-3` | Form or pop-up | Plans | when opened | subs.tsx:95 |
+| `SUB1-4` | Form or pop-up | … | when opened | subs.tsx:98 |
+| `SUB1-5` | Form or pop-up | Invoices and Credit Notes | when opened | subs.tsx:114 |
+| `SUB1-6` | Form or pop-up | History | when opened | subs.tsx:119 |
 | `SBR1` | Screen | **Billing Run** (Subscriptions) | menu or Ctrl K |  |
-| `SBR1-1` | Box | Preview | always | subs.tsx:137 |
-| `SBR1-2` | Box | Raised | only sometimes | subs.tsx:145 |
-| `SBR1-3` | Box | Settings | always | subs.tsx:147 |
-| `SBR1-4` | Box | Past Runs | always | subs.tsx:151 |
+| `SBR1-1` | Box | Preview | always | subs.tsx:139 |
+| `SBR1-2` | Box | Raised | only sometimes | subs.tsx:147 |
+| `SBR1-3` | Box | Settings | always | subs.tsx:149 |
+| `SBR1-4` | Box | Past Runs | always | subs.tsx:153 |
 | `SBI1` | Screen | **Subscription Invoices** (Subscriptions) | menu or Ctrl K |  |
+| `SUS1` | Screen | **Usage** (Subscriptions) | menu or Ctrl K |  |
+| `SUS1-1` | Box | Record Usage | always | subs.tsx:257 |
+| `SUS1-2` | Box | Import from CSV | always | subs.tsx:264 |
+| `SRN1` | Screen | **Renewals** (Subscriptions) | menu or Ctrl K |  |
+| `SRN1-1` | Form or pop-up | Note for ‹number› | when opened | subs.tsx:294 |
+| `SCL2` | Screen | **Collections and Dunning** (Subscriptions) | menu or Ctrl K |  |
+| `SCL2-1` | Box | Dunning Steps | always | subs.tsx:324 |
+| `SCL2-2` | Box | Reminders Sent | always | subs.tsx:333 |
+| `SMD1` | Screen | **Mandates** (Subscriptions) | menu or Ctrl K |  |
+| `SMD1-1` | Form or pop-up | Mandate / New Mandate | when opened | subs.tsx:350 |
+| `SRV1` | Screen | **Revenue Recognition** (Subscriptions) | menu or Ctrl K |  |
+| `SRV1-1` | Box | Month-end Journal | always | subs.tsx:380 |
+| `SRV1-2` | Box | When Deferred Revenue Becomes Income | always | subs.tsx:385 |
+| `SRV1-3` | Box | Unbilled Revenue (Billed in Arrears) | only sometimes | subs.tsx:379 |
 | `SPP1` | Screen | **Plans and Add-ons** (Subscriptions) | menu or Ctrl K |  |
-| `SPP1-1` | Form or pop-up | Plan … / New Plan | when opened | subs.tsx:187 |
+| `SPP1-1` | Form or pop-up | Plan … / New Plan | when opened | subs.tsx:189 |
 | `SCU1` | Screen | **Coupons** (Subscriptions) | menu or Ctrl K |  |
-| `SCU1-1` | Form or pop-up | Coupon … / New Coupon | when opened | subs.tsx:222 |
+| `SCU1-1` | Form or pop-up | Coupon … / New Coupon | when opened | subs.tsx:228 |
 | `AMC1` | Screen | **AMC Contracts** (Service) | menu or Ctrl K |  |
 | `AMC1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:55 |
 | `AMC1-2` | Form or pop-up | New Contract | when opened | service.tsx:67 |
@@ -785,6 +799,36 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `HDC1-1` | Box | Teams | always | helpdesk.tsx:242 |
 | `HDC1-2` | Form or pop-up | ‹name› / New Team | when opened | helpdesk.tsx:256 |
 | `HDC1-3` | Form or pop-up | Working Hours | when opened | helpdesk.tsx:246 |
+
+## Rental
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `RBK1` | Screen | **Quotes and Bookings** (Bookings) | menu or Ctrl K |  |
+| `RBK1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RBK1-1` | Form or pop-up | Change … / New Quote | when opened | rental.tsx:68 |
+| `RBK1-2` | Form or pop-up | ‹number›· ‹customer› | when opened | rental.tsx:89 |
+| `RBK1-3` | Form or pop-up | Checks | when opened | rental.tsx:97 |
+| `RAV1` | Screen | **Availability Calendar** (Bookings) | menu or Ctrl K |  |
+| `RAV1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RAV1-1` | Box | Free Each Day· … to … | always | rental.tsx:127 |
+| `RDL1` | Screen | **Deliveries to Site** (Operations) | not built yet |  |
+| `RRN1` | Screen | **Returns and Inspection** (Operations) | not built yet |  |
+| `RBL1` | Screen | **Rent Bills** (Billing) | not built yet |  |
+| `RDP1` | Screen | **Security Deposits** (Billing) | not built yet |  |
+| `RIT1` | Screen | **Rental Items and Rates** (Assets) | menu or Ctrl K |  |
+| `RIT1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RIT1-1` | Form or pop-up | ‹name› / New Rental Item | when opened | rental.tsx:155 |
+| `RIT1-2` | Form or pop-up | Customer Rates | when opened | rental.tsx:174 |
+| `RUN1` | Screen | **Units Board** (Assets) | menu or Ctrl K |  |
+| `RUN1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RUN1-1` | Form or pop-up | Unit … / New Unit | when opened | rental.tsx:210 |
+| `RST1` | Screen | **Rental Settings** (Assets) | menu or Ctrl K |  |
+| `RST1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RST1-1` | Form or pop-up | Hire Rules | when opened | rental.tsx:239 |
+| `RDB1` | Screen | **Rental Dashboard** (Reports) | not built yet |  |
+| `ROR1` | Screen | **On-Rent Register** (Reports) | not built yet |  |
+| `RUT1` | Screen | **Utilisation and ROI** (Reports) | not built yet |  |
 
 ## Inventory
 

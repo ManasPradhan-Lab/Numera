@@ -510,22 +510,36 @@ VAN3,Screen,Sales,Field Sales,VAN3,Beat Calls,menu or Ctrl K,
 VAN3-1,Box,Sales,Field Sales,VAN3,By Salesman,only sometimes,vansales.tsx:103
 VAN3-2,Box,Sales,Field Sales,VAN3,Calls,only sometimes,vansales.tsx:107
 SUB1,Screen,Sales,Subscriptions,SUB1,Subscriptions,menu or Ctrl K,
-SUB1-1,Form or pop-up,Sales,Subscriptions,SUB1,New Subscription,when opened,subs.tsx:67
-SUB1-2,Form or pop-up,Sales,Subscriptions,SUB1,‹number›· ‹customer›,when opened,subs.tsx:85
-SUB1-3,Form or pop-up,Sales,Subscriptions,SUB1,Plans,when opened,subs.tsx:93
-SUB1-4,Form or pop-up,Sales,Subscriptions,SUB1,…,when opened,subs.tsx:96
-SUB1-5,Form or pop-up,Sales,Subscriptions,SUB1,Invoices and Credit Notes,when opened,subs.tsx:112
-SUB1-6,Form or pop-up,Sales,Subscriptions,SUB1,History,when opened,subs.tsx:117
+SUB1-1,Form or pop-up,Sales,Subscriptions,SUB1,New Subscription,when opened,subs.tsx:69
+SUB1-2,Form or pop-up,Sales,Subscriptions,SUB1,‹number›· ‹customer›,when opened,subs.tsx:87
+SUB1-3,Form or pop-up,Sales,Subscriptions,SUB1,Plans,when opened,subs.tsx:95
+SUB1-4,Form or pop-up,Sales,Subscriptions,SUB1,…,when opened,subs.tsx:98
+SUB1-5,Form or pop-up,Sales,Subscriptions,SUB1,Invoices and Credit Notes,when opened,subs.tsx:114
+SUB1-6,Form or pop-up,Sales,Subscriptions,SUB1,History,when opened,subs.tsx:119
 SBR1,Screen,Sales,Subscriptions,SBR1,Billing Run,menu or Ctrl K,
-SBR1-1,Box,Sales,Subscriptions,SBR1,Preview,always,subs.tsx:137
-SBR1-2,Box,Sales,Subscriptions,SBR1,Raised,only sometimes,subs.tsx:145
-SBR1-3,Box,Sales,Subscriptions,SBR1,Settings,always,subs.tsx:147
-SBR1-4,Box,Sales,Subscriptions,SBR1,Past Runs,always,subs.tsx:151
+SBR1-1,Box,Sales,Subscriptions,SBR1,Preview,always,subs.tsx:139
+SBR1-2,Box,Sales,Subscriptions,SBR1,Raised,only sometimes,subs.tsx:147
+SBR1-3,Box,Sales,Subscriptions,SBR1,Settings,always,subs.tsx:149
+SBR1-4,Box,Sales,Subscriptions,SBR1,Past Runs,always,subs.tsx:153
 SBI1,Screen,Sales,Subscriptions,SBI1,Subscription Invoices,menu or Ctrl K,
+SUS1,Screen,Sales,Subscriptions,SUS1,Usage,menu or Ctrl K,
+SUS1-1,Box,Sales,Subscriptions,SUS1,Record Usage,always,subs.tsx:257
+SUS1-2,Box,Sales,Subscriptions,SUS1,Import from CSV,always,subs.tsx:264
+SRN1,Screen,Sales,Subscriptions,SRN1,Renewals,menu or Ctrl K,
+SRN1-1,Form or pop-up,Sales,Subscriptions,SRN1,Note for ‹number›,when opened,subs.tsx:294
+SCL2,Screen,Sales,Subscriptions,SCL2,Collections and Dunning,menu or Ctrl K,
+SCL2-1,Box,Sales,Subscriptions,SCL2,Dunning Steps,always,subs.tsx:324
+SCL2-2,Box,Sales,Subscriptions,SCL2,Reminders Sent,always,subs.tsx:333
+SMD1,Screen,Sales,Subscriptions,SMD1,Mandates,menu or Ctrl K,
+SMD1-1,Form or pop-up,Sales,Subscriptions,SMD1,Mandate / New Mandate,when opened,subs.tsx:350
+SRV1,Screen,Sales,Subscriptions,SRV1,Revenue Recognition,menu or Ctrl K,
+SRV1-1,Box,Sales,Subscriptions,SRV1,Month-end Journal,always,subs.tsx:380
+SRV1-2,Box,Sales,Subscriptions,SRV1,When Deferred Revenue Becomes Income,always,subs.tsx:385
+SRV1-3,Box,Sales,Subscriptions,SRV1,Unbilled Revenue (Billed in Arrears),only sometimes,subs.tsx:379
 SPP1,Screen,Sales,Subscriptions,SPP1,Plans and Add-ons,menu or Ctrl K,
-SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:187
+SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:189
 SCU1,Screen,Sales,Subscriptions,SCU1,Coupons,menu or Ctrl K,
-SCU1-1,Form or pop-up,Sales,Subscriptions,SCU1,Coupon … / New Coupon,when opened,subs.tsx:222
+SCU1-1,Form or pop-up,Sales,Subscriptions,SCU1,Coupon … / New Coupon,when opened,subs.tsx:228
 AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
 AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
 AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
@@ -737,6 +751,31 @@ HDC1,Screen,Helpdesk,SLA and Automation,HDC1,Teams and Working Hours,menu or Ctr
 HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:242
 HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:256
 HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:246
+RBK1,Screen,Rental,Bookings,RBK1,Quotes and Bookings,menu or Ctrl K,
+RBK1-T1,Tab,Rental,Bookings,RBK1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RBK1-1,Form or pop-up,Rental,Bookings,RBK1,Change … / New Quote,when opened,rental.tsx:68
+RBK1-2,Form or pop-up,Rental,Bookings,RBK1,‹number›· ‹customer›,when opened,rental.tsx:89
+RBK1-3,Form or pop-up,Rental,Bookings,RBK1,Checks,when opened,rental.tsx:97
+RAV1,Screen,Rental,Bookings,RAV1,Availability Calendar,menu or Ctrl K,
+RAV1-T1,Tab,Rental,Bookings,RAV1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RAV1-1,Box,Rental,Bookings,RAV1,Free Each Day· … to …,always,rental.tsx:127
+RDL1,Screen,Rental,Operations,RDL1,Deliveries to Site,not built yet,
+RRN1,Screen,Rental,Operations,RRN1,Returns and Inspection,not built yet,
+RBL1,Screen,Rental,Billing,RBL1,Rent Bills,not built yet,
+RDP1,Screen,Rental,Billing,RDP1,Security Deposits,not built yet,
+RIT1,Screen,Rental,Assets,RIT1,Rental Items and Rates,menu or Ctrl K,
+RIT1-T1,Tab,Rental,Assets,RIT1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RIT1-1,Form or pop-up,Rental,Assets,RIT1,‹name› / New Rental Item,when opened,rental.tsx:155
+RIT1-2,Form or pop-up,Rental,Assets,RIT1,Customer Rates,when opened,rental.tsx:174
+RUN1,Screen,Rental,Assets,RUN1,Units Board,menu or Ctrl K,
+RUN1-T1,Tab,Rental,Assets,RUN1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RUN1-1,Form or pop-up,Rental,Assets,RUN1,Unit … / New Unit,when opened,rental.tsx:210
+RST1,Screen,Rental,Assets,RST1,Rental Settings,menu or Ctrl K,
+RST1-T1,Tab,Rental,Assets,RST1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RST1-1,Form or pop-up,Rental,Assets,RST1,Hire Rules,when opened,rental.tsx:239
+RDB1,Screen,Rental,Reports,RDB1,Rental Dashboard,not built yet,
+ROR1,Screen,Rental,Reports,ROR1,On-Rent Register,not built yet,
+RUT1,Screen,Rental,Reports,RUT1,Utilisation and ROI,not built yet,
 IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,

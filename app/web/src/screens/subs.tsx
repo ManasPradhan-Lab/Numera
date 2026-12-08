@@ -6,11 +6,13 @@ import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 import { openVoucher } from './voucher';
 
-const TABS: Record<string, string> = { SUB1: 'Subscriptions', SBR1: 'Billing Run', SBI1: 'Subscription Invoices', SPP1: 'Plans and Add-ons', SCU1: 'Coupons' };
+const TABS: Record<string, string> = { SUB1: 'Subscriptions', SBR1: 'Billing Run', SBI1: 'Subscription Invoices', SUS1: 'Usage', SRN1: 'Renewals', SCL2: 'Collections and Dunning', SMD1: 'Mandates', SRV1: 'Revenue Recognition', SPP1: 'Plans and Add-ons', SCU1: 'Coupons' };
 const ST: Record<string, [string, string]> = { trial: ['Trial', 'warn'], active: ['Active', 'ok'], paused: ['Paused', 'mute'], cancelled: ['Cancelled', 'bad'], expired: ['Expired', 'mute'] };
 const PER: Record<number, string> = { 1: 'Monthly', 3: 'Quarterly', 6: 'Half-yearly', 12: 'Yearly', 24: 'Every 2 years', 36: 'Every 3 years' };
-const PRICING: Record<string, string> = { flat: 'Flat price', per_unit: 'Per unit', tiered: 'Tiered (each band)', volume: 'Volume (one band)' };
-const EV: Record<string, string> = { created: 'Started', billed: 'Billed', changed: 'Changed', paused: 'Pause set', resumed: 'Resumed', cancelled: 'Cancelled', reactivated: 'Cancellation withdrawn', renewed: 'Renewed', trial_converted: 'Trial converted', edited: 'Terms edited' };
+const PRICING: Record<string, string> = { flat: 'Flat price', per_unit: 'Per unit', tiered: 'Tiered (each band)', volume: 'Volume (one band)', metered: 'On usage (metered)' };
+const MANDATES: Record<string, string> = { upi_autopay: 'UPI Autopay', enach: 'e-NACH', card: 'Card (tokenised)', pdc: 'Post-dated cheques', standing_instruction: 'Bank standing instruction' };
+const STAGE: Record<string, [string, string]> = { renews: ['Renews on its own', 'ok'], locked_in: ['Notice date passed', 'ok'], quoted: ['Quoted', 'warn'], not_renewing: ['Not renewing', 'bad'], lapsed: ['Lapsed', 'mute'] };
+const EV: Record<string, string> = { renewal_note: 'Renewal note', renewal_quote: 'Renewal quotation', created: 'Started', billed: 'Billed', changed: 'Changed', paused: 'Pause set', resumed: 'Resumed', cancelled: 'Cancelled', reactivated: 'Cancellation withdrawn', renewed: 'Renewed', trial_converted: 'Trial converted', edited: 'Terms edited' };
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 const Err = ({ msg }: { msg: string }) => msg ? <ul className="errs"><li>{msg}</li></ul> : null;
 const Pill = ({ s }: { s: string }) => { const [n, k] = ST[s] ?? [s, 'mute']; return <span className={'pill ' + k}>{n}</span>; };
@@ -21,7 +23,7 @@ export function SubsScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'SUB1';
   return <div>
     <div className="path">Sales › Subscriptions › <b>{TABS[t]}</b></div>
-    {t === 'SUB1' && <Subscriptions {...c} />}{t === 'SBR1' && <BillingRun {...c} />}{t === 'SBI1' && <Bills {...c} />}{t === 'SPP1' && <Plans {...c} />}{t === 'SCU1' && <Coupons {...c} />}
+    {t === 'SUB1' && <Subscriptions {...c} />}{t === 'SBR1' && <BillingRun {...c} />}{t === 'SBI1' && <Bills {...c} />}{t === 'SUS1' && <Usage {...c} />}{t === 'SRN1' && <Renewals {...c} />}{t === 'SCL2' && <SubCollections {...c} />}{t === 'SMD1' && <Mandates {...c} />}{t === 'SRV1' && <RevRec {...c} />}{t === 'SPP1' && <Plans {...c} />}{t === 'SCU1' && <Coupons {...c} />}
   </div>;
 }
 
@@ -173,16 +175,16 @@ function Bills({ go }: Ctx) {
 function Plans({ go, toast }: Ctx) {
   const { data: list, reload } = useLoad<any[]>('/api/subs/plans'); const { data: lk } = useLoad<any>('/api/subs/lookups'); const [f, setF] = useState<any>(null); const [msg, setMsg] = useState('');
   const blank = { code: '', name: '', kind: 'plan', item_id: '', period_months: 1, pricing: 'flat', price: '', tiers: [{ upto: '', price: '' }], setup_fee: '', trial_days: '', unit_name: '', description: '', active: true };
-  const save = async () => { setMsg(''); try { if (f.id) await send('PUT', `/api/subs/plans/${f.id}`, f); else await send('POST', '/api/subs/plans', f); toast('Saved'); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
-  const bands = f && ['tiered', 'volume'].includes(f.pricing);
+  const save = async () => { setMsg(''); try { const body = { ...f, tiers: bands ? f.tiers : [] }; if (f.id) await send('PUT', `/api/subs/plans/${f.id}`, body); else await send('POST', '/api/subs/plans', body); toast('Saved'); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const bands = f && (['tiered', 'volume'].includes(f.pricing) || (f.pricing === 'metered' && f.useBands));
   return <>
     <Head title="Plans and Add-ons" text="What you sell on subscription: a plan or an add-on, how often it is billed, its price (flat, per unit, or by bands of units), a setup fee for the first bill and free trial days. Each one bills a service item, which gives the SAC and GST rate."
       tools={<button className="btn p" onClick={() => { setMsg(''); setF({ ...blank }); }}>New Plan</button>} />
     <Tabs t="SPP1" go={go} />
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Code</th><th>Name</th><th>Billed</th><th>Price</th><th className="num">Setup ₹</th><th className="num">Subscribers</th></tr></thead>
-      <tbody>{list?.length ? list.map(p => <tr key={p.id} className={'click' + (p.active ? '' : ' mute')} tabIndex={0} onKeyDown={e => e.key === 'Enter' && setF({ ...p, tiers: p.tiers.length ? p.tiers : [{ upto: '', price: '' }] })} onClick={() => setF({ ...p, tiers: p.tiers.length ? p.tiers : [{ upto: '', price: '' }] })}>
+      <tbody>{list?.length ? list.map(p => <tr key={p.id} className={'click' + (p.active ? '' : ' mute')} tabIndex={0} onKeyDown={e => e.key === 'Enter' && setF({ ...p, useBands: p.tiers.length > 0, tiers: p.tiers.length ? p.tiers : [{ upto: '', price: '' }] })} onClick={() => setF({ ...p, useBands: p.tiers.length > 0, tiers: p.tiers.length ? p.tiers : [{ upto: '', price: '' }] })}>
         <td className="mono">{p.code}</td><td>{p.name}<small>{p.kind === 'addon' ? 'add-on' : 'plan'} · {p.item}{p.sac ? ` (SAC ${p.sac})` : ''}{p.active ? '' : ' · not sold'}</small></td><td>{PER[p.period_months]}{p.trial_days ? <small>{p.trial_days} days trial</small> : null}</td>
-        <td>{['tiered', 'volume'].includes(p.pricing) ? <>{PRICING[p.pricing]}<small>{p.tiers.map((t: any) => `${t.upto == null ? 'above' : 'to ' + t.upto}: ₹${amt(t.price)}`).join(', ')}</small></> : <>₹{amt(p.price) || '0.00'}{p.pricing === 'per_unit' ? ` per ${p.unit_name || 'unit'}` : ''}</>}</td>
+        <td>{['tiered', 'volume'].includes(p.pricing) ? <>{PRICING[p.pricing]}<small>{p.tiers.map((t: any) => `${t.upto == null ? 'above' : 'to ' + t.upto}: ₹${amt(t.price)}`).join(', ')}</small></> : <>₹{amt(p.price) || '0.00'}{['per_unit', 'metered'].includes(p.pricing) ? ` per ${p.unit_name || 'unit'}${p.pricing === 'metered' ? ' used' : ''}` : ''}</>}</td>
         <td className="num">{amt(p.setup_fee)}</td><td className="num">{p.subscribers}</td></tr>) : <tr><td colSpan={6} className="empty">{list ? 'No plans yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? `Plan ${f.code}` : 'New Plan'}</h2><div className="fg">
         <label className="fld"><span>Code</span><input className="in" autoFocus value={f.code} onChange={e => setF({ ...f, code: e.target.value.toUpperCase() })} /></label>
@@ -191,7 +193,11 @@ function Plans({ go, toast }: Ctx) {
         <label className="fld"><span>Service Item (SAC and GST)</span><select className="in" value={f.item_id} onChange={e => setF({ ...f, item_id: e.target.value })}><option value="">Choose…</option>{(lk?.items ?? []).map((i: any) => <option key={i.id} value={i.id}>{i.name}{i.hsn ? ` (${i.hsn}, ${i.gst ?? '?'}%)` : ''}</option>)}</select></label>
         <label className="fld"><span>Billed</span><select className="in" value={f.period_months} onChange={e => setF({ ...f, period_months: +e.target.value })}>{Object.entries(PER).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label className="fld"><span>Pricing</span><select className="in" value={f.pricing} onChange={e => setF({ ...f, pricing: e.target.value })}>{Object.entries(PRICING).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        {!bands && <label className="fld"><span>{f.pricing === 'per_unit' ? 'Price per Unit ₹' : 'Price ₹'} (per Period)</span><input className="in num" inputMode="decimal" value={f.price} onChange={e => setF({ ...f, price: e.target.value })} /></label>}
+        {!bands && <label className="fld"><span>{f.pricing === 'per_unit' || f.pricing === 'metered' ? 'Price per Unit ₹' : 'Price ₹'} (per Period)</span><input className="in num" inputMode="decimal" value={f.price} onChange={e => setF({ ...f, price: e.target.value })} /></label>}
+        {f.pricing === 'metered' && <><label className="fld"><span>Units Included per Period</span><input className="in num" inputMode="decimal" value={f.included_units || ''} onChange={e => setF({ ...f, included_units: e.target.value })} /></label>
+          <label className="fld"><span>Minimum Charge ₹ per Period</span><input className="in num" inputMode="decimal" value={f.min_charge || ''} onChange={e => setF({ ...f, min_charge: e.target.value })} /></label>
+          <label className="fld"><span>Recorded As</span><select className="in" value={f.meter ? 'm' : 'u'} onChange={e => setF({ ...f, meter: e.target.value === 'm' })}><option value="u">Units used</option><option value="m">Meter readings</option></select></label>
+          <label className="fld"><span>Price</span><select className="in" value={f.useBands ? 'b' : 'p'} onChange={e => setF({ ...f, useBands: e.target.value === 'b' })}><option value="p">One price per unit</option><option value="b">By bands</option></select></label></>}
         <label className="fld"><span>Unit Name (Users, Machines…)</span><input className="in" value={f.unit_name ?? ''} onChange={e => setF({ ...f, unit_name: e.target.value })} /></label>
         <label className="fld"><span>Setup Fee ₹ (First Bill)</span><input className="in num" inputMode="decimal" value={f.setup_fee || ''} onChange={e => setF({ ...f, setup_fee: e.target.value })} /></label>
         <label className="fld"><span>Free Trial Days</span><input className="in num" inputMode="numeric" value={f.trial_days || ''} onChange={e => setF({ ...f, trial_days: e.target.value })} /></label>
@@ -229,5 +235,154 @@ function Coupons({ go, toast }: Ctx) {
         <label className="fld"><span>Active</span><select className="in" value={f.active ? 'y' : 'n'} onChange={e => setF({ ...f, active: e.target.value === 'y' })}><option value="y">Yes</option><option value="n">No</option></select></label></div><Err msg={msg} />
         <div className="foot esc"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
     </div>
+  </>;
+}
+
+// ---------- SUS1 ----------
+function Usage({ go, toast }: Ctx) {
+  const { data: meters } = useLoad<any[]>('/api/subs/usage/meters'); const { data: list, reload } = useLoad<any[]>('/api/subs/usage');
+  const [f, setF] = useState<any>({ key: '', on_date: today(), qty: '', reading: '', note: '' }); const [msg, setMsg] = useState(''); const [csvText, setCsv] = useState(''); const [imp, setImp] = useState<any>(null);
+  const m = meters?.find(x => `${x.subscription_id}|${x.plan_id}` === f.key);
+  const save = async () => { setMsg(''); if (!m) { setMsg('Choose the subscription and plan'); return; }
+    try { const r = await send('POST', '/api/subs/usage', { subscription_id: m.subscription_id, plan_id: m.plan_id, on_date: f.on_date, qty: f.qty, reading: f.reading, note: f.note }); toast(`Saved: ${r.qty} ${m.unit_name || 'units'}`); setF({ ...f, qty: '', reading: '', note: '' }); reload(); } catch (e: any) { setMsg(e.message); } };
+  const doImport = async () => { setMsg(''); const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean); if (/subscription/i.test(lines[0] ?? '')) lines.shift();
+    const rows = lines.map(l => { const [subscription, plan, date, value, kind] = l.split(',').map(x => x.trim()); return /read/i.test(kind ?? '') ? { subscription, plan, date, reading: value } : { subscription, plan, date, qty: value }; });
+    try { setImp(await send('POST', '/api/subs/usage/import', { rows })); reload(); } catch (e: any) { setMsg(e.message); } };
+  const del = async (id: string) => { try { await send('DELETE', `/api/subs/usage/${id}`); toast('Removed'); reload(); } catch (e: any) { toast(e.message); } };
+  const exp = () => list && csv('Subscription Usage', [['Subscription', 'Customer', 'Plan', 'Date', 'Units', 'Reading', 'Source', 'Billed'], ...list.map(u => [u.number, u.customer, u.plan, u.on_date, u.qty, u.reading ?? '', u.source, u.billed ? 'Yes' : 'No'])]);
+  return <>
+    <Head title="Usage" text="Units used on plans charged on usage (API calls, SMS, hours) or meter readings (copier counters, genset hours, kWh). The billing run charges the units above those included, at the plan's price, never below its minimum: after the period ends (with the next bill when billing in advance). Once billed, a period's usage is closed."
+      tools={<button className="btn" onClick={exp} disabled={!list}>Export</button>} />
+    <Tabs t="SUS1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">Record Usage</h2><div className="fg">
+      <label className="fld"><span>Subscription and Plan</span><select className="in" autoFocus value={f.key} onChange={e => setF({ ...f, key: e.target.value })}><option value="">Choose…</option>{(meters ?? []).map(x => <option key={x.subscription_id + x.plan_id} value={`${x.subscription_id}|${x.plan_id}`}>{x.number} · {x.customer} · {x.plan}</option>)}</select></label>
+      <label className="fld"><span>Date</span><DateInput className="in" value={f.on_date} onChange={e => setF({ ...f, on_date: e.target.value })} /></label>
+      {m?.meter ? <label className="fld"><span>Meter Reading{m.last_reading != null ? ` (last ${m.last_reading})` : ' (first sets the start)'}</span><input className="in num" inputMode="decimal" value={f.reading} onChange={e => setF({ ...f, reading: e.target.value })} /></label>
+        : <label className="fld"><span>Units Used{m?.unit_name ? ` (${m.unit_name})` : ''}</span><input className="in num" inputMode="decimal" value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>}
+      <label className="fld"><span>Note</span><input className="in" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label></div><Err msg={msg} />
+      <div className="foot"><span className="r"></span><button className="btn p" onClick={save}>Save</button></div></div>
+      <div className="cd"><h2 data-sn="2">Import from CSV</h2><p className="note">One row each: subscription number, plan code, date (dd-mm-yyyy), units used or reading, and the word "reading" for a meter reading. Example: SUB/0002, COPY, 30-11-2026, 14500, reading</p>
+        <textarea className="in" rows={5} aria-label="csv rows" value={csvText} onChange={e => setCsv(e.target.value)} />
+        <div className="foot"><span className="r"></span><input type="file" accept=".csv,text/csv" aria-label="csv file" onChange={async e => { const fl = e.target.files?.[0]; if (fl) setCsv(await fl.text()); }} /><button className="btn" onClick={doImport} disabled={!csvText.trim()}>Import</button></div>
+        {imp && <p className="note">{imp.saved} saved{imp.errors.length ? `; not saved: ${imp.errors.map((x: any) => `row ${x.row} (${x.error})`).join('; ')}` : ''}</p>}</div></div>
+      <div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Subscription</th><th>Plan</th><th className="num">Units</th><th></th></tr></thead>
+        <tbody>{list?.length ? list.map(u => <tr key={u.id}><td>{ddmmyyyy(u.on_date)}<small>{u.source}</small></td><td>{u.number}<small>{u.customer}</small></td><td>{u.plan}{u.reading != null ? <small>reading {u.reading}</small> : null}</td><td className="num">{u.qty}</td>
+          <td>{u.billed ? <span className="pill ok">Billed</span> : <button className="btn" onClick={() => del(u.id)}>Remove</button>}</td></tr>) : <tr><td colSpan={5} className="empty">{list ? 'No usage recorded yet. Plans charged on usage are made in Plans and Add-ons.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div></div>
+  </>;
+}
+
+// ---------- SRN1 ----------
+function Renewals({ go, toast }: Ctx) {
+  const [days, setDays] = useState('90'); const { data, reload } = useLoad<any>(`/api/subs/renewals?days=${days}`); const [note, setNote] = useState<any>(null); const [wa, setWa] = useState<string | null>(null);
+  const act = async (fn: () => Promise<any>, done: string) => { try { const r = await fn(); toast(done.replace('{n}', r?.number ?? '')); if (r?.link) { setWa(r.link); } reload(); } catch (e: any) { toast(e.message); } };
+  const exp = () => data && csv('Renewals', [['Subscription', 'Customer', 'Plans', 'Term End', 'Days Left', 'Notice By', 'Renews', 'Rise %', 'Value of Next Term', 'Stage', 'Quote', 'Note'], ...data.list.map((r: any) => [r.number, r.customer, r.plans, r.term_end, r.days_left, r.notice_by, r.auto_renew ? 'Yes' : 'No', r.escalation_pct, r.value, STAGE[r.stage][0], r.quote ?? '', r.note ?? ''])]);
+  return <>
+    <Head title="Renewals" text="Terms ending soon: the last day for notice, the value of the next term after the price rise, and where each stands. Send a renewal reminder by e-mail or WhatsApp, make a renewal quotation, note what the customer said, or switch off renewal in the subscription."
+      tools={<><select className="in" aria-label="days ahead" value={days} onChange={e => setDays(e.target.value)}><option value="30">Next 30 days</option><option value="60">Next 60 days</option><option value="90">Next 90 days</option><option value="180">Next 180 days</option></select><button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="SRN1" go={go} />
+    {data && <section className="kp">{[['Terms Ending', data.summary.count], ['Value of Next Terms ₹', amt(data.summary.value) || '0'], ['Not Renewing ₹', amt(data.summary.at_risk) || '0'], ['Lapsed in 30 Days', data.summary.lapsed]].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    {wa && <div className="cd"><p className="note">WhatsApp message ready: <a href={wa} target="_blank" rel="noreferrer">open WhatsApp</a></p></div>}
+    <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Subscription</th><th>Customer</th><th>Term Ends</th><th>Notice By</th><th className="num">Next Term ₹</th><th>Stage</th><th></th></tr></thead>
+      <tbody>{data?.list.length ? data.list.map((r: any) => <tr key={r.id}><td className="mono">{r.number}<small>{r.plans}</small></td><td>{r.customer}{r.note ? <small>{r.note}</small> : null}</td>
+        <td>{ddmmyyyy(r.term_end)}<small>{r.days_left >= 0 ? `${r.days_left} days` : 'ended'}</small></td><td className={r.notice_passed ? 'mute' : ''}>{ddmmyyyy(r.notice_by)}</td><td className="num">{amt(r.value)}{r.escalation_pct ? <small>+{r.escalation_pct}%</small> : null}</td>
+        <td><span className={'pill ' + STAGE[r.stage][1]}>{STAGE[r.stage][0]}</span>{r.quote ? <small>{r.quote}</small> : null}{r.last_reminder ? <small>reminded {new Date(r.last_reminder.at).toLocaleDateString('en-IN')} by {r.last_reminder.channel}</small> : null}</td>
+        <td className="wr">{r.stage !== 'lapsed' && <><button className="btn" onClick={() => act(() => send('POST', `/api/subs/${r.id}/remind`, { channel: 'email' }), 'Reminder e-mailed')}>E-mail</button>
+          <button className="btn" onClick={() => act(() => send('POST', `/api/subs/${r.id}/remind`, { channel: 'whatsapp' }), 'WhatsApp message ready')}>WhatsApp</button>
+          <button className="btn" onClick={() => act(() => send('POST', `/api/subs/${r.id}/renewal-quote`, {}), 'Quotation {n} made')}>Quote</button></>}
+          <button className="btn" onClick={() => setNote({ id: r.id, number: r.number, note: r.note ?? '' })}>Note</button></td></tr>)
+        : <tr><td colSpan={7} className="empty">{data ? 'No terms end in this time.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+    {note && <div className="cd"><h2 data-sn="1">Note for {note.number}</h2><label className="fld w"><span>What the Customer Said</span><input className="in" autoFocus value={note.note} onChange={e => setNote({ ...note, note: e.target.value })} /></label>
+      <div className="foot esc"><span className="r"></span><button className="btn" onClick={() => setNote(null)}>Close</button><button className="btn p" onClick={() => act(() => send('POST', `/api/subs/${note.id}/renewal-note`, { note: note.note }), 'Saved').then(() => setNote(null))}>Save</button></div></div>}
+  </>;
+}
+
+// ---------- SCL2 ----------
+function SubCollections({ go, toast }: Ctx) {
+  const [on, setOn] = useState(today()); const { data, reload } = useLoad<any>(`/api/subs/collections?on=${on}`); const { data: dun, reload: reDun } = useLoad<any>('/api/subs/dunning'); const { data: banks } = useLoad<any[]>('/api/bank/ledgers');
+  const [tick, setTick] = useState<Record<string, boolean>>({}); const [r, setR] = useState<any>({ bank_ledger_id: '', mode: 'nach', reference: '' }); const [msg, setMsg] = useState(''); const [acts, setActs] = useState<any[] | null>(null); const [ds, setDs] = useState<any>(null);
+  useEffect(() => { if (banks?.length && !r.bank_ledger_id) setR((x: any) => ({ ...x, bank_ledger_id: banks[0].id })); }, [banks]);
+  useEffect(() => { if (dun) setDs({ ...dun.settings, dunning: dun.settings.dunning.map((x: any) => ({ ...x, days: String(x.days) })), renewal_days: dun.settings.renewal_days.join(', ') }); }, [dun]);
+  const picked = (data?.list ?? []).filter((x: any) => tick[x.voucher_id]);
+  const receive = async () => { setMsg(''); try { const x = await send('POST', '/api/subs/collections/receipts', { date: on, ...r, items: picked.map((p: any) => ({ voucher_id: p.voucher_id, amount: p.pending })) }); toast(`Receipts ${x.receipts.map((y: any) => y.number).join(', ')} made`); setTick({}); reload(); } catch (e: any) { setMsg(e.message); } };
+  const dunRun = async (channel: string) => { try { const x = await send('POST', '/api/subs/dunning/run', { on, channel }); setActs(x.actions); toast(`${x.actions.length} steps taken`); reload(); reDun(); } catch (e: any) { toast(e.message); } };
+  const saveDun = async () => { try { await send('PUT', '/api/subs/dunning', { ...ds, dunning: ds.dunning.filter((x: any) => x.days !== ''), renewal_days: String(ds.renewal_days).split(',').map((x: string) => x.trim()).filter(Boolean) }); toast('Saved'); reDun(); } catch (e: any) { toast(e.message); } };
+  const presentation = () => csv('Mandate Debits', [['Customer', 'Mandate', 'Reference (UMRN / UPI)', 'Bank', 'Invoice', 'Amount', 'Debit Date'], ...picked.filter((p: any) => p.mandate).map((p: any) => [p.customer, MANDATES[p.mandate.kind], p.mandate.reference, p.mandate.bank ?? '', p.number, p.pending, on])]);
+  return <>
+    <Head title="Collections and Dunning" text="Subscription invoices still unpaid, with the mandate to debit. Export the debits for the bank or gateway (e-NACH, UPI Autopay), then record what came in as receipts. Dunning takes the next step for each overdue invoice: a reminder, then a pause of the service."
+      tools={<><DateInput className="in" aria-label="as on" value={on} onChange={e => e.target.value && setOn(e.target.value)} /><button className="btn" onClick={presentation} disabled={!picked.some((p: any) => p.mandate)}>Export Mandate Debits</button></>} />
+    <Tabs t="SCL2" go={go} />
+    {data && <section className="kp">{[['Invoices Open', data.summary.count], ['Open ₹', amt(data.summary.open) || '0'], ['Overdue ₹', amt(data.summary.overdue) || '0'], ['With a Mandate ₹', amt(data.summary.with_mandate) || '0']].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th></th><th>Invoice</th><th>Customer</th><th>Due</th><th className="num">Owed ₹</th><th>Mandate</th></tr></thead>
+      <tbody>{data?.list.length ? data.list.map((x: any) => <tr key={x.voucher_id}><td><input type="checkbox" aria-label={`collect ${x.number}`} checked={!!tick[x.voucher_id]} onChange={e => setTick({ ...tick, [x.voucher_id]: e.target.checked })} /></td>
+        <td className="mono">{x.number}<small>{ddmmyyyy(x.date)} · {x.subscriptions}</small></td><td>{x.customer}</td><td>{ddmmyyyy(x.due_date)}{x.overdue_days ? <small className="neg-t">{x.overdue_days} days late{x.dunning_step ? `, step ${x.dunning_step}` : ''}</small> : null}</td>
+        <td className="num">{amt(x.pending)}</td><td>{x.mandate ? <>{MANDATES[x.mandate.kind]}<small>{x.mandate.reference}</small></> : <small>none</small>}</td></tr>)
+        : <tr><td colSpan={6} className="empty">{data ? 'Nothing owed on subscription invoices.' : 'Loading…'}</td></tr>}</tbody></table></div>
+        <div className="fg"><label className="fld"><span>Into</span><select className="in" value={r.bank_ledger_id} onChange={e => setR({ ...r, bank_ledger_id: e.target.value })}>{(banks ?? []).map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+          <label className="fld"><span>Received By</span><select className="in" value={r.mode} onChange={e => setR({ ...r, mode: e.target.value })}><option value="nach">e-NACH debit</option><option value="upi">UPI Autopay</option><option value="neft">NEFT / RTGS</option><option value="cheque">Cheque</option><option value="card">Card</option></select></label>
+          <label className="fld"><span>Reference</span><input className="in" value={r.reference} onChange={e => setR({ ...r, reference: e.target.value })} /></label></div><Err msg={msg} />
+        <div className="foot"><span className="r">{picked.length ? `${picked.length} ticked: ₹${amt(picked.reduce((a: number, p: any) => a + p.pending, 0))}` : ''}</span><button className="btn p" onClick={receive} disabled={!picked.length}>Record Receipts</button></div></div></div>
+      <div className="col view"><div className="cd"><h2 data-sn="1">Dunning Steps</h2>{ds && <><div className="tw"><table className="rp grid"><thead><tr><th className="num">Days After Due</th><th>Step</th><th></th></tr></thead>
+        <tbody>{ds.dunning.map((x: any, i: number) => <tr key={i}><td className="num"><input className="in num" aria-label={`step ${i + 1} days`} value={x.days} onChange={e => setDs({ ...ds, dunning: ds.dunning.map((y: any, j: number) => j === i ? { ...y, days: e.target.value } : y) })} /></td>
+          <td><select className="in" aria-label={`step ${i + 1} action`} value={x.action} onChange={e => setDs({ ...ds, dunning: ds.dunning.map((y: any, j: number) => j === i ? { ...y, action: e.target.value } : y) })}><option value="remind">Reminder</option><option value="pause">Pause the service</option></select></td>
+          <td><button className="btn" onClick={() => setDs({ ...ds, dunning: ds.dunning.filter((_: any, j: number) => j !== i) })}>Remove</button></td></tr>)}</tbody></table></div>
+        <div className="fg"><label className="fld"><span>Renewal Reminders, Days Before</span><input className="in" value={ds.renewal_days} onChange={e => setDs({ ...ds, renewal_days: e.target.value })} /></label>
+          <label className="fld"><span>Send by E-mail on Their Own</span><select className="in" value={ds.auto_remind ? 'y' : 'n'} onChange={e => setDs({ ...ds, auto_remind: e.target.value === 'y' })}><option value="n">No</option><option value="y">Yes (needs Email Settings)</option></select></label></div>
+        <div className="foot"><button className="btn" onClick={() => setDs({ ...ds, dunning: [...ds.dunning, { days: '', action: 'remind' }] })}>Add Step</button><span className="r"></span><button className="btn" onClick={saveDun}>Save Steps</button></div></>}
+        <div className="foot"><span className="r"></span><button className="btn" onClick={() => dunRun('logged')}>Run Dunning (Log and WhatsApp)</button><button className="btn p" onClick={() => dunRun('email')}>Run Dunning by E-mail</button></div>
+        {acts && <div className="tw"><table className="rp"><tbody>{acts.length ? acts.map((a, i) => <tr key={i}><td>{a.invoice}<small>{a.customer}</small></td><td>step {a.step}: {a.action}{a.error ? <small className="neg-t">{a.error}</small> : null}</td><td>{a.whatsapp ? <a href={a.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a> : null}</td></tr>) : <tr><td className="empty">No step due.</td></tr>}</tbody></table></div>}</div>
+        <div className="cd"><h2 data-sn="2">Reminders Sent</h2><div className="tw"><table className="rp"><tbody>{dun?.log.length ? dun.log.slice(0, 30).map((l: any, i: number) => <tr key={i}><td>{new Date(l.at).toLocaleDateString('en-IN')}<small>{l.by ?? 'automatic'}</small></td><td>{l.kind === 'dunning' ? `Dunning step ${l.step}` : 'Renewal'} · {l.number}<small>{l.invoice ?? ''} {l.customer}</small></td><td>{l.channel}{l.error ? <small className="neg-t">{l.error}</small> : l.sent_to ? <small>{l.sent_to}</small> : null}</td></tr>) : <tr><td className="empty">None yet.</td></tr>}</tbody></table></div></div></div></div>
+  </>;
+}
+
+// ---------- SMD1 ----------
+function Mandates({ go, toast }: Ctx) {
+  const { data: list, reload } = useLoad<any[]>('/api/subs/mandates'); const { data: lk } = useLoad<any>('/api/subs/lookups'); const [f, setF] = useState<any>(null); const [msg, setMsg] = useState('');
+  const save = async () => { setMsg(''); try { if (f.id) await send('PUT', `/api/subs/mandates/${f.id}`, f); else await send('POST', '/api/subs/mandates', f); toast('Saved'); setF(null); reload(); } catch (e: any) { setMsg(e.message); } };
+  const MS: Record<string, string> = { pending: 'warn', active: 'ok', paused: 'mute', revoked: 'bad' };
+  return <>
+    <Head title="Mandates" text="Standing authorities to debit customers for their subscriptions: UPI Autopay, e-NACH (UMRN), card on file, post-dated cheques. Numera keeps the register and lists what to debit; the bank or payment gateway collects, and the money is recorded in Collections."
+      tools={<button className="btn p" onClick={() => { setMsg(''); setF({ customer_id: '', kind: 'enach', reference: '', bank: '', max_amount: '', start_date: today(), end_date: '', status: 'active', note: '' }); }}>New Mandate</button>} />
+    <Tabs t="SMD1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Customer</th><th>Kind</th><th>Reference</th><th className="num">Most per Debit ₹</th><th>Status</th></tr></thead>
+      <tbody>{list?.length ? list.map(m => <tr key={m.id} className="click" tabIndex={0} onKeyDown={e => e.key === 'Enter' && setF({ ...m, end_date: m.end_date ?? '', max_amount: m.max_amount ?? '' })} onClick={() => setF({ ...m, end_date: m.end_date ?? '', max_amount: m.max_amount ?? '' })}>
+        <td>{m.customer}<small>{m.subscriptions ?? ''}</small></td><td>{MANDATES[m.kind]}{m.bank ? <small>{m.bank}</small> : null}</td><td className="mono">{m.reference}</td><td className="num">{amt(m.max_amount)}</td><td><span className={'pill ' + MS[m.status]}>{m.status}</span><small>{ddmmyyyy(m.start_date)}{m.end_date ? ` to ${ddmmyyyy(m.end_date)}` : ''}</small></td></tr>)
+        : <tr><td colSpan={5} className="empty">{list ? 'No mandates yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? 'Mandate' : 'New Mandate'}</h2><div className="fg">
+        <label className="fld"><span>Customer</span><select className="in" autoFocus value={f.customer_id} onChange={e => setF({ ...f, customer_id: e.target.value })}><option value="">Choose…</option>{(lk?.customers ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+        <label className="fld"><span>Kind</span><select className="in" value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}>{Object.entries(MANDATES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="fld"><span>{f.kind === 'enach' ? 'UMRN' : f.kind === 'upi_autopay' ? 'UPI Mandate Reference' : 'Reference'}</span><input className="in" value={f.reference} onChange={e => setF({ ...f, reference: e.target.value })} /></label>
+        <label className="fld"><span>Bank</span><input className="in" value={f.bank ?? ''} onChange={e => setF({ ...f, bank: e.target.value })} /></label>
+        <label className="fld"><span>Most per Debit ₹</span><input className="in num" inputMode="decimal" value={f.max_amount} onChange={e => setF({ ...f, max_amount: e.target.value })} /></label>
+        <label className="fld"><span>From</span><DateInput className="in" value={f.start_date} onChange={e => setF({ ...f, start_date: e.target.value })} /></label>
+        <label className="fld"><span>Till (Optional)</span><DateInput className="in" value={f.end_date} onChange={e => setF({ ...f, end_date: e.target.value })} /></label>
+        <label className="fld"><span>Status</span><select className="in" value={f.status} onChange={e => setF({ ...f, status: e.target.value })}><option value="pending">Waiting for the customer</option><option value="active">Active</option><option value="paused">Paused</option><option value="revoked">Revoked</option></select></label>
+        <label className="fld w"><span>Note</span><input className="in" value={f.note ?? ''} onChange={e => setF({ ...f, note: e.target.value })} /></label></div><Err msg={msg} />
+        <div className="foot esc"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save</button></div></div></div>}
+    </div>
+  </>;
+}
+
+// ---------- SRV1 ----------
+function RevRec({ go, toast }: Ctx) {
+  const [on, setOn] = useState(today()); const { data, reload } = useLoad<any>(`/api/subs/revrec?on=${on}`); const [msg, setMsg] = useState('');
+  const switchOn = async (v: boolean) => { try { await send('PUT', '/api/subs/revrec/settings', { revrec: v }); toast(v ? 'Switched on' : 'Switched off'); reload(); } catch (e: any) { toast(e.message); } };
+  const post = async () => { setMsg(''); try { const r = await send('POST', '/api/subs/revrec/post', { month_end: on }); toast(r.voucher ? `Journal ${r.voucher.number} posted` : 'Nothing changed: recorded'); reload(); } catch (e: any) { setMsg(e.message); } };
+  const exp = () => data && csv('Subscription Revenue', [['Subscription', 'Customer', 'Billed', 'Recognised', 'Deferred'], ...data.list.map((x: any) => [x.number, x.customer, x.billed, x.recognised, x.deferred])]);
+  return <>
+    <Head title="Revenue Recognition" text="Income from subscriptions billed in advance is spread over the service period (Ind AS 115). At each month end one journal moves the part for later days to Income Received in Advance, or back to income as it is earned. GST stays as invoiced. Subscriptions billed in arrears show unbilled revenue: service given, not yet invoiced."
+      tools={<><DateInput className="in" aria-label="as on" value={on} onChange={e => e.target.value && setOn(e.target.value)} /><button className="btn" onClick={exp} disabled={!data}>Export</button></>} />
+    <Tabs t="SRV1" go={go} />
+    {data && <section className="kp">{[['Billed ₹', amt(data.totals.billed) || '0'], ['Recognised ₹', amt(data.totals.recognised) || '0'], ['Deferred ₹', amt(data.totals.deferred) || '0'], ['Unbilled ₹', amt(data.totals.unbilled) || '0']].map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>}
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Subscription</th><th className="num">Billed ₹</th><th className="num">Recognised ₹</th><th className="num">Deferred ₹</th></tr></thead>
+      <tbody>{data?.list.length ? data.list.map((x: any) => <tr key={x.subscription_id}><td>{x.number}<small>{x.customer}</small></td><td className="num">{amt(x.billed)}</td><td className="num">{amt(x.recognised)}</td><td className="num">{amt(x.deferred)}</td></tr>)
+        : <tr><td colSpan={4} className="empty">{data ? 'Nothing billed yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+      {data?.unbilled.length ? <div className="cd"><h2 data-sn="3">Unbilled Revenue (Billed in Arrears)</h2><div className="tw"><table className="rp"><tbody>{data.unbilled.map((u: any) => <tr key={u.subscription_id}><td>{u.number}<small>{u.customer}</small></td><td>{ddmmyyyy(u.from)} to {ddmmyyyy(u.to)}</td><td className="num">{amt(u.amount)}</td></tr>)}</tbody></table></div></div> : null}</div>
+      <div className="col view"><div className="cd"><h2 data-sn="1">Month-end Journal</h2>
+        {data && <p className="note">{data.settings.revrec ? 'On: post the journal at each month end, in order.' : 'Off: income stays as invoiced.'}</p>}<Err msg={msg} />
+        <div className="foot"><span className="r"></span>{data?.settings.revrec ? <><button className="btn" onClick={() => switchOn(false)}>Switch Off</button><button className="btn p" onClick={post}>Post Journal as on {ddmmyyyy(on)}</button></> : <button className="btn p" onClick={() => switchOn(true)}>Switch On</button>}</div>
+        <div className="tw"><table className="rp"><thead><tr><th>As On</th><th className="num">Deferred ₹</th><th>Journal</th></tr></thead>
+          <tbody>{data?.posted.length ? data.posted.map((p: any) => <tr key={p.month_end}><td>{ddmmyyyy(p.month_end)}<small>{p.by ?? ''}</small></td><td className="num">{amt(p.total)}</td><td>{p.voucher ?? <small>no change</small>}</td></tr>) : <tr><td colSpan={3} className="empty">None posted yet.</td></tr>}</tbody></table></div></div>
+        <div className="cd"><h2 data-sn="2">When Deferred Revenue Becomes Income</h2><div className="tw"><table className="rp"><tbody>{(data?.waterfall ?? []).filter((w: any) => w.amount).map((w: any) => <tr key={w.month}><td>{w.month.split('-').reverse().join('-')}</td><td className="num">{amt(w.amount)}</td></tr>)}
+          {data?.later ? <tr><td>Later</td><td className="num">{amt(data.later)}</td></tr> : null}</tbody></table></div></div></div></div>
   </>;
 }
