@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-475 screens, 183 tabs, 1300 boxes, forms and pop-ups.
+487 screens, 183 tabs, 1332 boxes, forms and pop-ups.
 
 
 ## Home
@@ -319,6 +319,50 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `LIT1-2` | Box | Kinds of Licence | always | licences.tsx:339 |
 | `LIT1-3` | Form or pop-up | New Kind of Licence | when opened | licences.tsx:327 |
 | `LIT1-4` | Box | Reminders Sent | always | licences.tsx:344 |
+| `LBD1` | Screen | **Labour Dashboard** (Labour Laws) | menu or Ctrl K |  |
+| `LBD1-1` | Box | Issues to Fix | always | labour.tsx:68 |
+| `LBD1-2` | Box | Overdue and Due Soon | always | labour.tsx:69 |
+| `LBD1-3` | Box | Laws and Duties That Apply | always | labour.tsx:70 |
+| `LBK1` | Screen | **Labour Code Checks** (Labour Laws) | menu or Ctrl K |  |
+| `LBK1-1` | Box | Checks | always | labour.tsx:82 |
+| `LBE1` | Screen | **Establishments and Settings** (Labour Laws) | menu or Ctrl K |  |
+| `LBE1-1` | Box | Establishments | always | labour.tsx:102 |
+| `LBE1-2` | Box | What Applies (Company) | only sometimes | labour.tsx:105 |
+| `LBE1-3` | Form or pop-up | Change Establishment / New Establishment | when opened | labour.tsx:108 |
+| `LBE1-4` | Form or pop-up | Labour Settings | when opened | labour.tsx:116 |
+| `LBP1` | Screen | **Employee Labour Details** (Labour Laws) | menu or Ctrl K |  |
+| `LBP1-1` | Box | Employees | always | labour.tsx:136 |
+| `LBP1-2` | Form or pop-up | ‹name› | when opened | labour.tsx:139 |
+| `LBW1` | Screen | **Minimum Wages** (Labour Laws) | menu or Ctrl K |  |
+| `LBW1-1` | Box | Pay Check for … | always | labour.tsx:160 |
+| `LBW1-2` | Box | Rates | always | labour.tsx:162 |
+| `LBW1-3` | Form or pop-up | Change Rate / New Rate | when opened | labour.tsx:164 |
+| `LBW1-4` | Form or pop-up | Import Rates | when opened | labour.tsx:169 |
+| `LBC1` | Screen | **Contract Labour** (Labour Laws) | menu or Ctrl K |  |
+| `LBC1-1` | Box | Contractors | always | labour.tsx:188 |
+| `LBC1-2` | Box | ‹name›: Issues and Months | only sometimes | labour.tsx:192 |
+| `LBC1-3` | Box | Contract Workers | only sometimes | labour.tsx:197 |
+| `LBC1-4` | Form or pop-up | Change Contractor / New Contractor | when opened | labour.tsx:200 |
+| `LBC1-5` | Form or pop-up | Change Worker / Add Worker | when opened | labour.tsx:205 |
+| `LBC1-6` | Form or pop-up | …: Wages and Challans | when opened | labour.tsx:210 |
+| `LBR1` | Screen | **Registers** (Labour Registers) | menu or Ctrl K |  |
+| `LBR1-1` | Box | ‹title› / Register | always | labour.tsx:231 |
+| `LBF1` | Screen | **Labour Returns and Dues** (Labour Registers) | menu or Ctrl K |  |
+| `LBF1-1` | Box | Dues … to … | always | labour.tsx:245 |
+| `LBF1-2` | Form or pop-up | ‹title› | when opened | labour.tsx:248 |
+| `LBB1` | Screen | **Bonus** (Labour Registers) | menu or Ctrl K |  |
+| `LBB1-1` | Box | Employees | always | labour.tsx:270 |
+| `LBG1` | Screen | **Gratuity** (Labour Registers) | menu or Ctrl K |  |
+| `LBG1-1` | Box | Employees | always | labour.tsx:282 |
+| `LBG1-2` | Box | Paid on Leaving | always | labour.tsx:284 |
+| `LBM1` | Screen | **Maternity Benefit** (Labour Registers) | menu or Ctrl K |  |
+| `LBM1-1` | Box | Cases | always | labour.tsx:299 |
+| `LBM1-2` | Form or pop-up | ‹name› / New Case | when opened | labour.tsx:302 |
+| `LBA1` | Screen | **Accidents and Inspections** (Labour Registers) | menu or Ctrl K |  |
+| `LBA1-1` | Box | Inspections and Notices | always | labour.tsx:325 |
+| `LBA1-2` | Box | Accidents | always | labour.tsx:328 |
+| `LBA1-3` | Form or pop-up | Change Accident / New Accident | when opened | labour.tsx:331 |
+| `LBA1-4` | Form or pop-up | Change Inspection / New Inspection or Notice | when opened | labour.tsx:337 |
 
 ## Finance
 

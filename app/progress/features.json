@@ -9388,6 +9388,249 @@
      "gem10"
     ]
    }
+  },
+  {
+   "id": "LBR-01",
+   "module": "Labour law compliance",
+   "name": "Establishments, settings and applicability",
+   "desc": "Establishments. Each place of work (factory, shop, office, warehouse, site) with its state and minimum wage zone, Shops and Establishments registration and validity, OSH Code registration, factory licence and validity, LIN, and whether it is an industrial establishment. Made from branches in one click; people of a branch (and those with no branch, to the head office) are placed in it. Applicability. From headcount today, counting contract workers: Code on Wages (all), bonus (20+), PF (20+), ESI (10+), gratuity and maternity (10+), creche (50+), grievance committee (20+ workers), works committe",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lab_settings",
+     "lab_establishment"
+    ],
+    "api": [
+     "GET /api/labour/settings",
+     "PUT /api/labour/settings",
+     "GET /api/labour/establishments",
+     "POST /api/labour/establishments",
+     "PUT /api/labour/establishments/:id",
+     "POST /api/labour/establishments/from-branches",
+     "GET /api/labour/applicability"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr01"
+    ]
+   }
+  },
+  {
+   "id": "LBR-02",
+   "module": "Labour law compliance",
+   "name": "Employee labour details",
+   "desc": "What the registers need beyond HR: establishment, category (worker, clerical employee, supervisor, manager), skill (unskilled to highly skilled, for minimum wages), father's or spouse's name, address, appointment letter date (or taken from appointment / offer letters in HR Letters), written night-shift consent for women (refused for men), surviving children (maternity weeks) and gratuity nominee.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lab_profile"
+    ],
+    "api": [
+     "GET /api/labour/people",
+     "PUT /api/labour/people/:id",
+     "POST /api/labour/people/from-letters"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr02"
+    ]
+   }
+  },
+  {
+   "id": "LBR-03",
+   "module": "Labour law compliance",
+   "name": "State minimum wages and the pay check",
+   "desc": "Rates by state, zone and skill (basic + VDA a month) with the date each revision applies from, typed or pasted from Excel (all rows checked before any is saved). Numera does not ship rates: enter them from the state notification. Pay check for any month: each employee's full-month earnings on the posted payslip against the rate of their establishment's state and zone and their skill on the last day of the month: OK, below (with the shortfall), no rate, or no payslip.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lab_min_wage"
+    ],
+    "api": [
+     "GET /api/labour/min-wages",
+     "POST /api/labour/min-wages",
+     "PUT /api/labour/min-wages/:id",
+     "DELETE /api/labour/min-wages/:id",
+     "POST /api/labour/min-wages/import",
+     "GET /api/labour/min-wages/check"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr03"
+    ]
+   }
+  },
+  {
+   "id": "LBR-04",
+   "module": "Labour law compliance",
+   "name": "Statutory registers from HR and payroll",
+   "desc": "Employees (Code on Wages Form I / OSH Form XIII); wages (Form IV / XV) with every earning head, days paid, loss of pay, overtime, gross, deductions, net and paid date; attendance register cum muster roll (Form IX / XIV) day by day; overtime with hours this quarter against the cap; advances, fines and deductions; leave with wages (one day per 20 days worked once 180 days are worked in the calendar year); bonus; gratuity; maternity; accidents; contract workers. Each register can be limited to one establishment, printed, or saved for Excel.",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/labour/registers",
+     "GET /api/labour/registers/:key"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr04"
+    ]
+   }
+  },
+  {
+   "id": "LBR-05",
+   "module": "Labour law compliance",
+   "name": "Contract labour (principal employer duties)",
+   "desc": "Contractors with PAN, nature of work, establishment, maximum workers, licence number and validity, PF and ESIC codes, contract dates. Contract workers register (father / spouse, gender, skill, UAN, ESIC, wage a month, dates). Each month: workers, man-days, wages due (suggested from the register), wages paid and date, PF and ESI challan numbers, amount paid by us. Flags: licence needed at 50 workers and missing, licence expired or ending within 90 days (renew 90 to 30 days before), more workers than the licence, wages unpaid after the 7th (the principal employer must pay and recover), wages pai",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lab_contractor",
+     "lab_contract_worker",
+     "lab_contract_month"
+    ],
+    "api": [
+     "GET /api/labour/contractors",
+     "POST /api/labour/contractors",
+     "PUT /api/labour/contractors/:id",
+     "GET /api/labour/contractors/:id/workers",
+     "POST /api/labour/contractors/:id/workers",
+     "PUT /api/labour/contract-workers/:id",
+     "PUT /api/labour/contractors/:id/months/:month",
+     "GET /api/labour/contractors/:id/months/:month/suggest"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr05"
+    ]
+   }
+  },
+  {
+   "id": "LBR-06",
+   "module": "Labour law compliance",
+   "name": "Bonus",
+   "desc": "Worked out for a financial year from posted payroll: months with full wages (basic + DA with the 50% rule) up to ₹21,000 count; wages counted up to ₹7,000 or the minimum wage, whichever is higher, for the share of the month paid; eligible after 30 days. 8.33% to 20%. Saved once a year; approve, mark paid (due 30 November, 8 months after the year end) or cancel.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lab_bonus"
+    ],
+    "api": [
+     "GET /api/labour/bonus",
+     "POST /api/labour/bonus",
+     "POST /api/labour/bonus/:id/:action"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr06"
+    ]
+   }
+  },
+  {
+   "id": "LBR-07",
+   "module": "Labour law compliance",
+   "name": "Gratuity register and liability",
+   "desc": "For everyone in service: years (more than 6 months counts as a year), last wages, gratuity today (15/26 × wages × years, up to ₹20 lakh), eligible after 5 years or 1 year on a fixed term, nominee. Total liability. Exits with gratuity in full and final, with the 30-day pay-by date and late flag.",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/labour/gratuity"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr07"
+    ]
+   }
+  },
+  {
+   "id": "LBR-08",
+   "module": "Labour law compliance",
+   "name": "Maternity benefit",
+   "desc": "Cases for delivery (26 weeks, 12 from the third child, up to 8 weeks before), adoption of a child under 3 months and commissioning mother (12 weeks), miscarriage (6 weeks), tubectomy (2 weeks). Days worked in the 12 months before (80 needed) and the average daily wage of the last three months come from payroll; benefit for the leave days; medical bonus for delivery and miscarriage. Mark paid, close or cancel.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lab_maternity"
+    ],
+    "api": [
+     "GET /api/labour/maternity",
+     "POST /api/labour/maternity/preview",
+     "POST /api/labour/maternity",
+     "PUT /api/labour/maternity/:id"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr08"
+    ]
+   }
+  },
+  {
+   "id": "LBR-09",
+   "module": "Labour law compliance",
+   "name": "Accidents, inspections and labour returns",
+   "desc": "Accident and dangerous occurrence register (who, when, where, what, days lost, reported to the authority). Inspections, notices, show cause notices, claims and prosecutions with reply due, reply date, penalty and status. Dues: wages by the 7th, PF and ESI by the 15th (only for months whose payroll deducted them), each contractor's wages by the 7th, OSH annual return (Form XVII) by the end of February, bonus by 30 November, S&E, factory licence and contractor licence renewals, replies to notices. Items known from the books mark themselves done; others are marked with the date and acknowledgemen",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lab_accident",
+     "lab_inspection",
+     "lab_filing"
+    ],
+    "api": [
+     "GET /api/labour/accidents",
+     "POST /api/labour/accidents",
+     "PUT /api/labour/accidents/:id",
+     "GET /api/labour/inspections",
+     "POST /api/labour/inspections",
+     "PUT /api/labour/inspections/:id",
+     "GET /api/labour/dues",
+     "PUT /api/labour/filings"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr09"
+    ]
+   }
+  },
+  {
+   "id": "LBR-10",
+   "module": "Labour law compliance",
+   "name": "Labour code checks and dashboard",
+   "desc": "Checks: pay below minimum wage; no rate for an employee; basic + DA below 50% of pay (amount added back to wages); wages not paid by the 7th (last 6 months); full and final not paid within 2 working days; overtime above the quarterly cap; weeks over 48 hours; women on night shifts without consent; appointment letters missing; labour details missing; duties that apply but are not in place; registrations missing or expired; contractor issues; bonus not paid by the due date; gratuity not paid within 30 days; replies to notices overdue. Score out of 100 weighted by level (high 3, medium 2, low 1).",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/labour/checks",
+     "GET /api/labour/dashboard"
+    ],
+    "screen": [
+     "labour"
+    ],
+    "tests": [
+     "lbr10"
+    ]
+   }
   }
  ]
 }

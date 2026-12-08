@@ -116,6 +116,7 @@ export const TILES: Tile[] = [
   { key: 'rental', name: 'Rental', cat: 'svc', menu: 'Rental', icon: I.key, about: 'Equipment on hire: bookings, moves, deposits, rent bills' },
   { key: 'esg', name: 'ESG and BRSR', cat: 'comp', menu: 'ESG', icon: I.leaf, about: 'Emissions, energy, water, people, BRSR' },
   { key: 'licences', name: 'Licences and Renewals', cat: 'comp', menu: 'Compliance', groups: ['Licences and Renewals'], icon: I.doc, about: 'Factory, pollution, FSSAI, fire, trade licences: renewals, returns, notices' },
+  { key: 'labour', name: 'Labour Laws', cat: 'comp', menu: 'Compliance', groups: ['Labour Laws', 'Labour Registers'], icon: I.shield, about: 'Labour codes: registers, minimum wages, contract labour, bonus, maternity, returns' },
   { key: 'compliance', name: 'Compliance Calendar', cat: 'comp', menu: 'Accounting', groups: ['Tax Compliance'], icon: I.shield, about: 'Compliance calendar, radar, MSME payments, GST notices' },
   { key: 'dashboard', name: 'Dashboard', cat: 'plat', menu: 'Home', icon: I.dash, about: "Today's figures, dues and what needs attention", start: 'HOME' },
   { key: 'reports', name: 'Reports', cat: 'plat', menu: 'Reports', icon: I.report, about: 'Books, financial statements, outstanding, report builder, CA review' },
