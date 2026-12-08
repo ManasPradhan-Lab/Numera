@@ -147,6 +147,7 @@ import { registerHelpdeskPortal } from './helpdesk/portal.ts';
 import { registerTimesheets } from './timesheets/week.ts';
 import { registerLogistics } from './routes/logistics.ts';
 import { registerFleet } from './fleet/index.ts';
+import { registerEcommerce } from './ecom/index.ts';
 import { registerPlm } from './plm/index.ts';
 import { registerEsg } from './esg/index.ts';
 import { registerService } from './routes/service.ts';
@@ -185,6 +186,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerService(app, db);
   if (db) registerLogistics(app, db);
   if (db) registerFleet(app, db);   // FLT-01..10 fleet management
+  if (db) registerEcommerce(app, db, { scheduler: opts.scheduler });   // ECM-01..10 eCommerce sync
   if (db) registerPlm(app, db);     // PLM-01..08 product lifecycle management
   if (db) registerEsg(app, db);     // ESG-01..10 ESG and BRSR reporting
   if (db) registerWarehouse(app, db);

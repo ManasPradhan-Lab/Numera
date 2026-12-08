@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-434 screens, 137 tabs, 1188 boxes, forms and pop-ups.
+443 screens, 140 tabs, 1211 boxes, forms and pop-ups.
 
 
 ## Home
@@ -968,6 +968,46 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RUT1-T6` | Tab | Idle Units |  | rental.tsx:485 |
 | `RUT1-1` | Box | Utilisation by Item, … to … | only sometimes | rental.tsx:486 |
 | `RUT1-2` | Box | Units Idle … Days or More / Return on Each Unit | only sometimes | rental.tsx:490 |
+
+## eCommerce
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `EDB1` | Screen | **eCommerce Dashboard** (Overview) | menu or Ctrl K |  |
+| `EDB1-1` | Box | By Channel | always | ecom.tsx:53 |
+| `EDB1-2` | Box | Orders by Day | always | ecom.tsx:56 |
+| `EDB1-3` | Box | Profit by SKU | always | ecom.tsx:58 |
+| `ECH1` | Screen | **Channels and Sync** (Channels) | menu or Ctrl K |  |
+| `ECH1-1` | Box | Channels | always | ecom.tsx:79 |
+| `ECH1-2` | Box | Sync Log | always | ecom.tsx:85 |
+| `ECH1-3` | Form or pop-up | ‹name› / New Channel | when opened | ecom.tsx:87 |
+| `ESK1` | Screen | **Listings and SKU Mapping** (Channels) | menu or Ctrl K |  |
+| `ESK1-1` | Box | Channel SKUs | always | ecom.tsx:130 |
+| `ESK1-2` | Form or pop-up | Paste Listing Report | when opened | ecom.tsx:134 |
+| `ESK1-3` | Form or pop-up | ‹sku› / New SKU | when opened | ecom.tsx:136 |
+| `EST1` | Screen | **Stock to Channels** (Channels) | menu or Ctrl K |  |
+| `EST1-1` | Box | …· buffer … % + … units | always | ecom.tsx:164 |
+| `EOR1` | Screen | **Channel Orders** (Orders) | menu or Ctrl K |  |
+| `EOR1-1` | Box | Orders | always | ecom.tsx:190 |
+| `EOR1-2` | Form or pop-up | Upload Order Report | when opened | ecom.tsx:194 |
+| `EOR1-3` | Form or pop-up | ‹channel›· ‹order no› | when opened | ecom.tsx:199 |
+| `ERT1` | Screen | **Returns and RTO** (Orders) | menu or Ctrl K |  |
+| `ERT1-1` | Box | Returns | always | ecom.tsx:230 |
+| `ERT1-2` | Form or pop-up | ‹number›· ‹order no› | when opened | ecom.tsx:234 |
+| `ESE1` | Screen | **Settlements** (Payments) | menu or Ctrl K |  |
+| `ESE1-1` | Box | Payouts | always | ecom.tsx:261 |
+| `ESE1-2` | Form or pop-up | Upload Payout Report | when opened | ecom.tsx:265 |
+| `ESE1-3` | Form or pop-up | ‹channel›· ‹ref› | when opened | ecom.tsx:272 |
+| `ERC1` | Screen | **Payment Reconciliation** (Payments) | menu or Ctrl K |  |
+| `ERC1-1` | Box | Orders and Payouts | always | ecom.tsx:296 |
+| `ERC1-2` | Box | Payout Lines Without an Order | only sometimes | ecom.tsx:300 |
+| `ETC1` | Screen | **TCS and TDS Reconciliation** (Tax) | menu or Ctrl K |  |
+| `ETC1-T1` | Tab | GST TCS (s.52) |  | ecom.tsx:320 |
+| `ETC1-T2` | Tab | TDS (s.393(1)) |  | ecom.tsx:320 |
+| `ETC1-T3` | Tab | GSTR-1 Table 14 |  | ecom.tsx:320 |
+| `ETC1-1` | Box | TCS by Operator and Month / TDS by Operator and Month | only sometimes | ecom.tsx:322 |
+| `ETC1-2` | Box | Supplies through e-Commerce Operators (GSTR-1 Table 14) | only sometimes | ecom.tsx:330 |
+| `ETC1-3` | Form or pop-up | Upload Portal or 26AS File | when opened | ecom.tsx:333 |
 
 ## Inventory
 
