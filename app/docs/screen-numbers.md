@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-456 screens, 157 tabs, 1247 boxes, forms and pop-ups.
+464 screens, 161 tabs, 1268 boxes, forms and pop-ups.
 
 
 ## Home
@@ -282,6 +282,43 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `TD01-T4` | Tab | Party Limits |  | tds.tsx:39 |
 | `TD01-T5` | Tab | Lower Deduction Certificates |  | tds.tsx:39 |
 | `TD01-1` | Form or pop-up | Add Certificate | when opened | tds.tsx:100 |
+
+## Compliance
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `LID1` | Screen | **Licence Dashboard** (Licences and Renewals) | menu or Ctrl K |  |
+| `LID1-1` | Box | Needs Attention | always | licences.tsx:56 |
+| `LID1-2` | Box | Returns and Conditions Due (60 Days) | always | licences.tsx:61 |
+| `LID1-3` | Box | Compliance Score by Site | always | licences.tsx:64 |
+| `LID1-4` | Box | By Kind and Authority | always | licences.tsx:68 |
+| `LIR1` | Screen | **Licence Register** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIR1-T1` | Tab | Details |  | licences.tsx:136 |
+| `LIR1-T2` | Tab | Files (…) |  | licences.tsx:136 |
+| `LIR1-T3` | Tab | Returns (…) |  | licences.tsx:136 |
+| `LIR1-T4` | Tab | Renewals and History |  | licences.tsx:136 |
+| `LIR1-1` | Box | Licences | always | licences.tsx:107 |
+| `LIR1-2` | Form or pop-up | ‹title› / New Licence | when opened | licences.tsx:112 |
+| `LIR1-3` | Form or pop-up | ‹title› | when opened | licences.tsx:135 |
+| `LIR1-4` | Form or pop-up | Import from Excel | when opened | licences.tsx:100 |
+| `LRN1` | Screen | **Renewals** (Licences and Renewals) | menu or Ctrl K |  |
+| `LRN1-1` | Box | Due to Renew, Not Started | only sometimes | licences.tsx:186 |
+| `LRN1-2` | Box | Renewals | always | licences.tsx:189 |
+| `LRN1-3` | Form or pop-up | ‹number›· ‹title› | when opened | licences.tsx:193 |
+| `LIO1` | Screen | **Conditions and Returns** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIO1-1` | Box | Due Dates | always | licences.tsx:237 |
+| `LIO1-2` | Form or pop-up | New Return or Condition | when opened | licences.tsx:230 |
+| `LIS1` | Screen | **Inspections and Notices** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIS1-1` | Box | Inspections and Notices | always | licences.tsx:264 |
+| `LIS1-2` | Form or pop-up | …· … / New Inspection or Notice | when opened | licences.tsx:269 |
+| `LIF1` | Screen | **Licence Fees** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIF1-1` | Box | Fees and Penalties Paid | always | licences.tsx:297 |
+| `LIF1-2` | Box | Prepaid Fees to Spread | always | licences.tsx:302 |
+| `LIT1` | Screen | **Licence Settings** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIT1-1` | Form or pop-up | Reminders and Books | when opened | licences.tsx:321 |
+| `LIT1-2` | Box | Kinds of Licence | always | licences.tsx:339 |
+| `LIT1-3` | Form or pop-up | New Kind of Licence | when opened | licences.tsx:327 |
+| `LIT1-4` | Box | Reminders Sent | always | licences.tsx:344 |
 
 ## Finance
 
@@ -1726,6 +1763,12 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PW01` | Screen | **Change Password** (Users and Access) | menu or Ctrl K |  |
 | `CA01` | Screen | **My Clients** (Practice) | menu or Ctrl K |  |
 | `CA01-1` | Box | Invitations | only sometimes | practice.tsx:18 |
+
+## Home
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `APP2` | Screen | **Switch App (Alt+A)** (Launch Pad) | Press Alt+A on any screen |  |
 
 ## Outside the menus
 

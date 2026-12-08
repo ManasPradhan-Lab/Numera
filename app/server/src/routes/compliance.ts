@@ -6,6 +6,7 @@ import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, h, str } from './common.ts';
 import { setting } from './settings.ts';
 import { depositDue, quarterOf } from './tdsreturn.ts';
+import { moduleOn } from '../lib/console.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const DUE22 = new Set(['22', '23', '24', '25', '26', '27', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38']);
@@ -19,7 +20,12 @@ const fyOf = (m: string) => { const [y, mo] = m.split('-').map(Number); const s 
 const COMPANY = ['pvt_ltd', 'public_ltd', 'opc'];
 export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
-type Item = { key: string; date: string; area: string; title: string; detail: string; go?: string; status?: string; done_on?: string | null; ref?: string | null; auto?: boolean };
+/** Other modules add their own due dates to the calendar (Licences, Labour): module key -> source. A source runs only when its
+ *  module is on for the company; its items carry auto: true when they are marked done on the module's own screens. */
+export type CalendarSource = (db: Db, c: string, from: string, to: string) => Promise<Item[]>;
+export const calendarSources = new Map<string, CalendarSource>();
+
+export type Item = { key: string; date: string; area: string; title: string; detail: string; go?: string; status?: string; done_on?: string | null; ref?: string | null; auto?: boolean };
 
 export async function calendar(db: Db, c: string, q: any) {
   const on = isDate(q.on) ? q.on : today();
@@ -89,6 +95,8 @@ export async function calendar(db: Db, c: string, q: any) {
   // Open GST notices.
   for (const n of (await db.query(`select id, form, ref_no, subject, status, to_char(due_on,'YYYY-MM-DD') due from gst_notice where company_id = $1 and status <> 'closed'`, [c])).rows)
     add({ key: `NOTICE|${n.id}`, date: n.due, area: 'Notice', title: `${n.form} ${n.status === 'order' ? 'appeal or payment' : 'reply'}`, detail: `${n.ref_no}: ${n.subject}`, go: 'NT01', auto: true, status: ['replied', 'hearing', 'appeal'].includes(n.status) ? 'done' : undefined, ref: ['replied', 'hearing', 'appeal'].includes(n.status) ? 'Replied' : null });
+
+  for (const [mod, src] of calendarSources) if (await moduleOn(db, c, mod)) for (const x of await src(db, c, from, to)) add(x);
 
   const done = new Map((await db.query(`select key, to_char(done_on,'YYYY-MM-DD') d, ref from compliance_done where company_id = $1`, [c])).rows.map((x: any) => [x.key, x]));
   for (const x of items) {
