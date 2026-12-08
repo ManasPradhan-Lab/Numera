@@ -6398,6 +6398,103 @@
    }
   },
   {
+   "id": "SUB-01",
+   "module": "Subscriptions",
+   "name": "Plans, add-ons and coupons",
+   "desc": "Subscription price book: plans and add-ons billed monthly to every 3 years, flat, per-unit, tiered or volume pricing, setup fee, free trial, service item with SAC and GST; coupons (% or amount, number of bills, validity, uses)",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_plan",
+     "sub_coupon"
+    ],
+    "api": [
+     "GET /api/subs/plans",
+     "POST /api/subs/plans",
+     "POST /api/subs/coupons"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs01"
+    ]
+   }
+  },
+  {
+   "id": "SUB-02",
+   "module": "Subscriptions",
+   "name": "Subscriptions and contracts",
+   "desc": "Customer subscriptions with plans and quantities, agreed prices, term, auto-renew, notice, price rise at renewal, trial, pause and resume, cancel now, at period end or term end, withdraw cancellation, AMC contract link, history",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_subscription",
+     "sub_line",
+     "sub_event"
+    ],
+    "api": [
+     "GET /api/subs",
+     "POST /api/subs",
+     "POST /api/subs/:id/pause",
+     "POST /api/subs/:id/cancel"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs02"
+    ]
+   }
+  },
+  {
+   "id": "SUB-03",
+   "module": "Subscriptions",
+   "name": "Recurring billing runs",
+   "desc": "GST invoices for every period due: in advance or arrears, calendar (financial-year) or anniversary periods with part-period by days, setup fee, coupons, one invoice per customer, renewal with escalation, end of term, preview, hourly automatic run",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_bill",
+     "sub_bill_line",
+     "sub_run",
+     "sub_setting"
+    ],
+    "api": [
+     "GET /api/subs/billing/preview",
+     "POST /api/subs/billing/run",
+     "GET /api/subs/bills"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs03"
+    ]
+   }
+  },
+  {
+   "id": "SUB-04",
+   "module": "Subscriptions",
+   "name": "Plan changes with proration",
+   "desc": "Upgrade, downgrade or quantity change now (part-period invoice for the extra, GST credit note against the invoice for the reduction) or from the next period or renewal; credit on cancellation",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_bill_line"
+    ],
+    "api": [
+     "POST /api/subs/:id/change"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs04"
+    ]
+   }
+  },
+  {
    "id": "CON-01",
    "module": "Platform services",
    "name": "Console for Numera staff",

@@ -32,6 +32,7 @@ export const MODULES: Module[] = [
     { name: 'Projects', items: [i('PJ01', 'Projects', 'projects'), i('TS01', 'Timesheets', 'timesheets')] },
     { name: 'Dealers', items: [i('DLR1', 'Dealers', 'dealers', 'DLR1'), i('DLO1', 'Dealer Orders', 'dealers', 'DLO1'), i('SEC1', 'Secondary Sales', 'dealers', 'SEC1'), i('SCL1', 'Scheme Claims', 'dealers', 'SCL1'), i('FV01', 'Field Visits', 'dealers', 'FV01'), i('DAP1', 'Dealer Applications', 'dealermore', 'DAP1'), i('TGT1', 'Territories and Targets', 'dealermore', 'TGT1'), i('DRT1', 'Dealer Returns', 'dealermore', 'DRT1'), i('DPN1', 'Dealer Payments', 'dealermore', 'DPN1')] },
     { name: 'Field Sales', items: [i('VAN1', 'Salesmen and Vans', 'vansales', 'VAN1'), i('VAN2', 'Van Load and Day-end', 'vansales', 'VAN2'), i('VAN3', 'Beat Calls', 'vansales', 'VAN3')] },
+    { name: 'Subscriptions', items: [i('SUB1', 'Subscriptions', 'subs', 'SUB1'), i('SBR1', 'Billing Run', 'subs', 'SBR1'), i('SBI1', 'Subscription Invoices', 'subs', 'SBI1'), i('SPP1', 'Plans and Add-ons', 'subs', 'SPP1'), i('SCU1', 'Coupons', 'subs', 'SCU1')] },
     { name: 'Service', items: [i('AMC1', 'AMC Contracts', 'service', 'AMC1'), i('WAR1', 'Warranty', 'service', 'WAR1'), i('TKT1', 'Service Tickets', 'service', 'TKT1'), i('CPA1', 'Complaints and CAPA', 'service', 'CPA1')] },
     { name: 'Exports', items: [i('SB01', 'Shipping Bills and LUT', 'exim', 'SB01'), i('ICN1', 'Export Incentives', 'exim', 'ICN1'), i('BRC1', 'Foreign Payments', 'exim', 'BRC1'), i('ADV1', 'Advance and EPCG Licences', 'exim', 'ADV1')] },
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
@@ -91,7 +92,7 @@ const REPORTS = ['ACC-14', 'ACC-25', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PL
 const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS'] },
   Finance: { mods: ['Treasury', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
-  Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Exports and imports'] },
+  Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Subscriptions', 'Exports and imports'] },
   Purchase: { mods: ['Purchase', 'Sourcing'] },
   Vendors: { mods: ['Vendor portal', 'Vendor management'] },
   Helpdesk: { mods: ['Helpdesk', 'Timesheets'] },

@@ -34,6 +34,7 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'dealers', name: 'Dealer Management', area: 'Sales', about: 'Dealers, orders, secondary sales, schemes, claims, territories, dealer portal',
     groups: ['Sales/Dealers'], api: ['/api/dealers', '/api/dealers-summary', '/api/dealer-orders', '/api/dealer-claims', '/api/dealer-schemes', '/api/dealer-secondary', '/api/dealer-applications', '/api/dealer-apply-link', '/api/dealer-payments', '/api/dealer-returns', '/api/dms', '/api/field'], needs: ['sales'] },
   { key: 'fieldsales', name: 'Field and Van Sales', area: 'Sales', about: 'Salesmen with vans, van load and day-end, beat calls', groups: ['Sales/Field Sales'], api: ['/api/van'], needs: ['sales', 'inventory'] },
+  { key: 'subscriptions', name: 'Subscriptions and Recurring Billing', area: 'Sales', about: 'Plans, add-ons, coupons, subscriptions with trials and renewals, billing runs', groups: ['Sales/Subscriptions'], api: ['/api/subs'], needs: ['sales'] },
   { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
   { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
 
