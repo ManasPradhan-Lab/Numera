@@ -135,9 +135,9 @@ export function moduleOfApi(path: string): string | null {
 export const PRESETS: { key: string; name: string; modules: string[] }[] = [
   { key: 'accounting', name: 'Accounting only', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory'] },
   { key: 'accounting_hrms', name: 'Accounting and HRMS', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory', 'hrms', 'payroll', 'claims'] },
-  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'pos', 'crm', 'dealers', 'fieldsales', 'whatsapp', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
+  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'pos', 'crm', 'dealers', 'fieldsales', 'whatsapp', 'tenders', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
   { key: 'manufacturing', name: 'Manufacturing', modules: TOGGLEABLE.filter(k => !['pos', 'fieldsales', 'projects'].includes(k)) },
-  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'whatsapp', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
+  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'tenders', 'helpdesk', 'timesheets', 'whatsapp', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
   { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'customerportal', 'rental', 'inventory', 'hrms', 'payroll', 'claims'] },
   { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims'] },
   { key: 'everything', name: 'Everything', modules: [...TOGGLEABLE] },

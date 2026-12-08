@@ -84,7 +84,7 @@ test('gem02.profile, watch-lists, capture and paste import', async () => {
   ok(await S.call('POST', '/api/tenders/rescore'));
 });
 
-test('gem03-04.bid: go/no-go, library checklist, eligibility, price, gates, EMD exempt, corrigendum, tasks', async () => {
+test('gem03.bid: go/no-go, library checklist, eligibility, price, gates, EMD exempt, corrigendum, tasks', async () => {
   ok(await S.call('POST', '/api/tenders/docs', { kind: 'gst', title: 'GST certificate', number: '07AAACN1234A1Z5', file: 'data:application/pdf;base64,' + Buffer.from('%PDF gst').toString('base64'), file_name: 'gst.pdf' }));
   ok(await S.call('POST', '/api/tenders/docs', { kind: 'udyam', title: 'Udyam certificate', valid_to: '2030-03-31' }));
   ok(await S.call('POST', '/api/tenders/docs', { kind: 'turnover_ca', title: 'CA turnover certificate 3 years', valid_to: '2026-12-01' }));   // expired before the due date
@@ -116,7 +116,7 @@ test('gem03-04.bid: go/no-go, library checklist, eligibility, price, gates, EMD 
   await bad(S.call('DELETE', `/api/tenders/${id.t1}`), /not bid/, 409);
 });
 
-test('gem05-06.EMD paid and refunded in the books; results, MSE preference, reverse auction, lost', async () => {
+test('gem05.EMD paid and refunded in the books; results, MSE preference, reverse auction, lost', async () => {
   ok(await S.call('PUT', `/api/tenders/${id.t2}`, { source: 'cppp', ref_no: 'CPPP/2026/55', title: 'Street light poles with LED fittings', buyer_org: 'CPWD', value_est: 4500000, emd_amount: 90000, emd_exempt_ok: false, due_at: '2026-12-18T11:00' }));
   ok(await S.call('POST', `/api/tenders/${id.t2}/stage`, { to: 'preparing' }));
   ok(await S.call('PUT', `/api/tenders/${id.t2}/price`, { lines: [{ qty: 50, unit_cost: 70000 }], margin_pct: 15 }));
@@ -143,7 +143,7 @@ test('gem05-06.EMD paid and refunded in the books; results, MSE preference, reve
   ok(await S.call('DELETE', `/api/tenders/${id.t3}`));
 });
 
-test('gem07-09.order, sales order, PBG in Treasury, delivery, CRAC, payment with deductions', async () => {
+test('gem07.order, sales order, PBG in Treasury, delivery, CRAC, payment with deductions', async () => {
   const o = ok(await S.call('POST', '/api/tenders/orders', { tender_id: id.t1, kind: 'gem', order_no: 'GEMC-511687712345678', order_date: '2026-11-20', buyer_org: 'Northern Railway', buyer_ledger_id: id.cust,
     deliver_by: '2026-11-28', lines: [{ item_id: id.item, description: 'LED Flood Light 100W', qty: 500, rate: 2000, gst_rate: 18 }], consignees: [{ name: 'Sr DMM Delhi', state: '07', deliver_by: '2026-11-28', value: 600000 }, { name: 'Sr DMM Ambala', state: '06', value: 400000 }] }));
   id.o = o.id; assert.equal(o.value, 1000000); assert.equal(o.pbg_due, 50000);
