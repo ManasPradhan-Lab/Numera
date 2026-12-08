@@ -17,6 +17,8 @@ export const MODULES: Module[] = [
     { name: 'GST Documents', items: [i('EI01', 'e-Invoice', 'einvoice'), i('EW01', 'e-Way Bill', 'ewaybill')] },
     { name: 'Tax Compliance', items: [i('MSM1', 'MSME Payments', 'msme', 'MSM1'), i('MSM2', 'MSME Tax Disallowance', 'msme', 'MSM2'), i('MSM3', 'MSME Form I', 'msme', 'MSM3'), i('CAL1', 'Compliance Calendar', 'compliance'), i('RD01', 'Compliance Radar', 'radar'), i('NT01', 'GST Notices', 'notices'), i('NTA1', 'Notice Assistant', 'noticeai')] },
     { name: 'TDS and TCS', items: [i('TD01', 'TDS and TCS', 'tds')] }] },
+  { name: 'Compliance', groups: [
+    { name: 'Licences and Renewals', items: [i('LID1', 'Licence Dashboard', 'licences', 'LID1'), i('LIR1', 'Licence Register', 'licences', 'LIR1'), i('LRN1', 'Renewals', 'licences', 'LRN1'), i('LIO1', 'Conditions and Returns', 'licences', 'LIO1'), i('LIS1', 'Inspections and Notices', 'licences', 'LIS1'), i('LIF1', 'Licence Fees', 'licences', 'LIF1'), i('LIT1', 'Licence Settings', 'licences', 'LIT1')] }] },
   { name: 'Finance', groups: [
     { name: 'Treasury', items: [i('TL01', 'Loans and Limits', 'treasury', 'TL01'), i('DP01', 'Drawing Power', 'treasury', 'DP01'), i('LG01', 'LCs and Guarantees', 'treasury', 'LG01'), i('FD01', 'FDs and Investments', 'treasury', 'FD01')] },
     { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing', 'costing', 'STC1'), i('PPF1', 'Plant and Product Profit', 'costing', 'PPF1'), i('MIS1', 'Board MIS Pack', 'costing', 'MIS1')] },
@@ -38,6 +40,12 @@ export const MODULES: Module[] = [
     { name: 'Service', items: [i('AMC1', 'AMC Contracts', 'service', 'AMC1'), i('WAR1', 'Warranty', 'service', 'WAR1'), i('TKT1', 'Service Tickets', 'service', 'TKT1'), i('CPA1', 'Complaints and CAPA', 'service', 'CPA1')] },
     { name: 'Exports', items: [i('SB01', 'Shipping Bills and LUT', 'exim', 'SB01'), i('ICN1', 'Export Incentives', 'exim', 'ICN1'), i('BRC1', 'Foreign Payments', 'exim', 'BRC1'), i('ADV1', 'Advance and EPCG Licences', 'exim', 'ADV1')] },
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
+  { name: 'Tenders', groups: [
+    { name: 'Overview', items: [i('GTD1', 'Tenders Dashboard', 'tenders', 'GTD1'), i('GTR1', 'Tender Reports', 'tenders', 'GTR1')] },
+    { name: 'Bidding', items: [i('GTF1', 'Tender Finder', 'tenders', 'GTF1'), i('GTB1', 'Bids', 'tenders', 'GTB1'), i('GTK1', 'Results and Competitors', 'tenders', 'GTK1')] },
+    { name: 'Bank Security', items: [i('GTE1', 'EMD and Bid Security', 'tenders', 'GTE1'), i('GTP1', 'Performance Security', 'tenders', 'GTP1')] },
+    { name: 'Orders and Payments', items: [i('GTO1', 'GeM Orders and Contracts', 'tenders', 'GTO1'), i('GTC1', 'CRAC and Payments', 'tenders', 'GTC1')] },
+    { name: 'Setup', items: [i('GTL1', 'Bid Document Library', 'tenders', 'GTL1'), i('GTS1', 'Tender Profile and Settings', 'tenders', 'GTS1')] }] },
   { name: 'Purchase', groups: [
     { name: 'Documents', items: [i('PO01', 'Purchase Order', 'purchaseorder'), i('GR02', 'Goods Receipt', 'goodsreceipt'), i('PI01', 'Purchase Bill', 'purchasebill'), i('PR01', 'Purchase Return', 'purchasereturn'), i('ROU1', 'Rejection Out', 'rejectionout'), i('LC01', 'Landed Cost', 'landedcost'), i('BE01', 'Bill of Entry', 'billofentry'), i('AIB1', 'Scan Purchase Bills', 'aitools', 'AIB1')] },
     { name: 'Sourcing', items: [i('RFQ1', 'Requests for Quotation', 'sourcing', 'RFQ1'), i('QCS1', 'Quote Comparison', 'sourcing', 'QCS1'), i('RCT1', 'Rate Contracts', 'sourcing', 'RCT1'), i('VCN1', 'Vendor Contracts', 'sourcing', 'VCN1')] },
@@ -143,6 +151,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS'] },
   Finance: { mods: ['Treasury', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
   Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Subscriptions', 'Exports and imports', 'Appointments'] },
+  Tenders: { mods: ['Government tenders'] },
   Purchase: { mods: ['Purchase', 'Sourcing'] },
   Vendors: { mods: ['Vendor portal', 'Vendor management'] },
   Helpdesk: { mods: ['Helpdesk', 'Timesheets'] },
@@ -154,6 +163,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor', 'Product lifecycle'] },
   Fleet: { mods: ['Fleet management'] },
   ESG: { mods: ['ESG and BRSR'] },
+  Compliance: { mods: ['Licences and renewals'] },
   HRMS: { mods: ['Payroll and HR', 'Staff planning'] },
   Reports: { ids: REPORTS },
   Settings: { mods: ['Platform services', 'Editions'] },

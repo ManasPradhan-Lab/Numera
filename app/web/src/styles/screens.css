@@ -279,6 +279,8 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 .rp-bar > select.in,.rp-bar > input.in{width:auto}
 .pt-wrap{max-width:960px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:14px;height:100vh;overflow:auto;box-sizing:border-box}.pt-wrap>*{flex-shrink:0}
 .pt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.pt-head span{color:var(--muted);font-size:var(--fs-sm)}.pt-head h1{margin:0;font-size:var(--fs-h1)}.pt-head p{margin:0;color:var(--muted)}
+/* public pages on a phone: nothing may push the page wider than the screen (round 19) */
+.pt-wrap{width:100%;min-width:0}.pt-wrap>*{min-width:0;max-width:100%}.pt-wrap .fg{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}.pt-wrap .fld,.pt-wrap .fld>*{min-width:0}.pt-wrap .tabs{overflow-x:auto;flex-wrap:nowrap}.pt-wrap .tabs button{flex:none}.pt-wrap .cd{overflow-x:auto}.pt-wrap table{max-width:100%}
 .pt-due{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.pt-due b{font-size:var(--fs-total)}
 .pt-inv{border-top:1px solid var(--line);padding:12px 16px}.pt-inv h2{margin:0 0 4px}.pt-foot{text-align:center}
 /* AI helpers (ai.tsx) */
@@ -330,7 +332,7 @@ tr.mute td{color:var(--muted)}
 /* BUG-18: regional labels in invoice item headers wrap under the English label */
 .inv table.inv-l th.num{white-space:normal}.inv .inv-rg{font-weight:400}
 .cd.whatif{border-color:var(--warn)}
-.ent.solo{grid-template-columns:minmax(0,1fr)}.ent.plm{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}@media(max-width:1060px){.ent.plm{grid-template-columns:minmax(0,1fr)}}.ent.ve{grid-template-columns:minmax(0,1fr) 380px}
+.ent.solo{grid-template-columns:minmax(0,1fr)}.ent.plm,.ent.lic,.ent.gt{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}@media(max-width:1060px){.ent.plm,.ent.lic,.ent.gt{grid-template-columns:minmax(0,1fr)}}.ent.ve{grid-template-columns:minmax(0,1fr) 380px}
 .na-points{margin:4px 0 8px;padding:0 14px 0 32px}.na-points li+li{margin-top:4px}
 .na-letter{min-height:320px;line-height:1.5}
 .mc-act{display:inline-flex;gap:6px;align-items:center}.mc-act .in{width:110px}

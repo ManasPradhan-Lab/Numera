@@ -88,6 +88,13 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     // ECM-09: channel SKUs not mapped, shipped orders not invoiced, payouts not in the books, late returns, sync errors (skipped when eCommerce is off).
     const ec = await get('/api/ecom/alerts');
     if (ec) for (const a of ec) add({ ...a, area: 'eCommerce' });
+    // GEM-10: bids due within 3 days, CRAC and government payments overdue, EMDs to get back, bid documents expiring (skipped when Tenders is off).
+    const gt = await get('/api/tenders/alerts');
+    if (gt) for (const a of gt) add({ ...a, area: 'Tenders' });
+
+    // LIC-02: licences expired or expiring, renewals to start, licence returns overdue, replies to authorities overdue (skipped when Licences is off).
+    const lic = await get('/api/lic/alerts');
+    if (lic) for (const a of lic) add({ ...a, area: 'Licences' });
 
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };

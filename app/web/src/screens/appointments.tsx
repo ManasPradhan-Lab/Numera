@@ -285,16 +285,16 @@ function AptResources({ toast }: Ctx) {
 // ---------- ARP1 ----------
 function AptReports(_: Ctx) {
   const [from, setFrom] = useState(addDays(today(), -30)); const [to, setTo] = useState(today()); const { data: r } = useLoad<any>(`/api/apt/reports?from=${from}&to=${to}`);
-  const T = ({ rows, title, sn }: { rows: any[]; title: string; sn: string }) => <div className="cd"><h2 data-sn="1" data-sn={sn}>{title}</h2><div className="tw"><table className="rp"><thead><tr><th></th><th className="num">Bookings</th><th className="num">Done</th><th className="num">No-show</th><th className="num">Cancelled</th><th className="num">Online</th><th className="num">Hours</th><th className="num">Value</th></tr></thead>
+  const T = ({ rows }: { rows: any[] }) => <div className="tw"><table className="rp"><thead><tr><th></th><th className="num">Bookings</th><th className="num">Done</th><th className="num">No-show</th><th className="num">Cancelled</th><th className="num">Online</th><th className="num">Hours</th><th className="num">Value</th></tr></thead>
     <tbody>{rows.length ? rows.map((x: any) => <tr key={x.name}><td>{x.name}</td><td className="num">{x.bookings}</td><td className="num">{x.done}</td><td className="num">{x.no_show}</td><td className="num">{x.cancelled}</td><td className="num">{x.online}</td><td className="num">{Math.round(x.hours * 10) / 10}</td><td className="num">{rs(x.value)}</td></tr>)
-      : <tr><td colSpan={8} className="empty">No bookings in these dates.</td></tr>}</tbody></table></div></div>;
+      : <tr><td colSpan={8} className="empty">No bookings in these dates.</td></tr>}</tbody></table></div>;
   const exp = () => r && csv('Appointments by type', [['Appointment', 'Bookings', 'Done', 'No-show', 'Cancelled', 'Online', 'Hours', 'Value'], ...r.byType.map((x: any) => [x.name, x.bookings, x.done, x.no_show, x.cancelled, x.online, x.hours, x.value])]);
   return <>
     <Head title="Appointment Reports" text="Bookings, no-shows, online share, hours and value by appointment and by person."><button className="btn" onClick={exp} disabled={!r}>Export</button></Head>
     <div className="fg"><label className="fld"><span>From</span><DateInput className="in" value={from} onChange={e => setFrom(e.target.value)} /></label><label className="fld"><span>To</span><DateInput className="in" value={to} onChange={e => setTo(e.target.value)} /></label></div>
     {r && <><section className="kp"><div><small>Bookings</small><b>{r.total.bookings}</b></div><div><small>No-show Rate</small><b className={r.total.no_show_pct > 10 ? 'neg-t' : ''}>{r.total.no_show_pct ?? '—'}%</b></div>
       <div><small>Booked Online</small><b>{r.total.online_pct ?? '—'}%</b></div><div><small>Value (Done) / Paid Online</small><b>{rs(r.total.value)} / {rs(r.total.paid_online)}</b></div></section>
-      <div className="ent"><div className="col view"><T rows={r.byType} title="By Appointment" sn="1" /><T rows={r.byStaff} title="By Staff" sn="2" /></div>
+      <div className="ent"><div className="col view"><div className="cd"><h2 data-sn="1">By Appointment</h2><T rows={r.byType} /></div><div className="cd"><h2 data-sn="2">By Staff</h2><T rows={r.byStaff} /></div></div>
         <div className="col view"><div className="cd"><h2 data-sn="3">By Day</h2><div className="tw"><table className="rp"><tbody>{r.byDay.map((x: any) => <tr key={x.day}><td>{dm(x.day)}</td><td className="num">{x.n}</td><td><span className="apt-bar" style={{ width: Math.min(100, x.n * 8) + '%' }} /></td></tr>)}</tbody></table></div></div></div></div></>}
   </>;
 }

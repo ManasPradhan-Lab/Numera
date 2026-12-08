@@ -176,8 +176,8 @@ function PlnMine({ toast }: Ctx) {
 function PlnAnalysis(_: Ctx) {
   const [from, setFrom] = useState(monday(today())); const [to, setTo] = useState(addDays(monday(today()), 6));
   const { data: d, err: error } = useLoad<any>(`/api/pln/analysis?from=${from}&to=${to}`);
-  const grp = (title: string, sn: string, rows: any[]) => <div className="cd"><h2 data-sn="2" data-sn={sn}>{title}</h2><div className="tw"><table className="rp"><thead><tr><th>Name</th><th className="num">Shifts</th><th className="num">Open</th><th className="num">Hours</th><th className="num">Cost</th></tr></thead>
-    <tbody>{rows.map(g => <tr key={g.name}><td>{g.name}</td><td className="num">{g.shifts}</td><td className="num">{g.open || ''}</td><td className="num">{g.hours}</td><td className="num">{rs(g.cost)}</td></tr>)}{!rows.length && <tr><td colSpan={5} className="empty">No shifts.</td></tr>}</tbody></table></div></div>;
+  const grp = (rows: any[]) => <div className="tw"><table className="rp"><thead><tr><th>Name</th><th className="num">Shifts</th><th className="num">Open</th><th className="num">Hours</th><th className="num">Cost</th></tr></thead>
+    <tbody>{rows.map(g => <tr key={g.name}><td>{g.name}</td><td className="num">{g.shifts}</td><td className="num">{g.open || ''}</td><td className="num">{g.hours}</td><td className="num">{rs(g.cost)}</td></tr>)}{!rows.length && <tr><td colSpan={5} className="empty">No shifts.</td></tr>}</tbody></table></div>;
   return <>
     <Head title="Planning Analysis" text="Planned hours against each person's capacity (weekly limit less leave), the cost of the plan, and whether people turned up for published shifts (from HRMS attendance).">
       {d && <button className="btn" onClick={() => csv('Planning analysis', [['Person', 'Shifts', 'Hours', 'Capacity', 'Utilisation %', 'Cost', 'Past shifts', 'Absent', 'Unmarked'], ...d.people.map((p: any) => [p.name, p.shifts, p.hours, p.capacity, p.utilisation, p.cost ?? '', p.past, p.absent, p.unmarked])])}>Export CSV</button>}</Head>
@@ -188,7 +188,7 @@ function PlnAnalysis(_: Ctx) {
         <tbody>{d.people.map((p: any) => <tr key={p.id}><td>{p.name}</td><td className="num">{p.shifts}</td><td className="num">{p.hours}</td><td className="num">{p.capacity}</td>
           <td><span className="apt-bar"><i style={{ width: Math.min(100, p.utilisation) + '%' }} className={p.utilisation > 100 ? 'over' : ''} /></span> {p.utilisation}%</td><td className="num">{rs(p.cost)}</td><td className={'num' + (p.absent ? ' neg-t' : '')}>{p.absent || ''}</td><td className="num">{p.unmarked || ''}</td></tr>)}
           {!d.people.length && <tr><td colSpan={8} className="empty">Nobody planned.</td></tr>}</tbody></table></div></div>
-      {grp('By Work', '2', d.byWork)}{grp('By Role', '3', d.byRole)}</>}
+      <div className="cd"><h2 data-sn="2">By Work</h2>{grp(d.byWork)}</div><div className="cd"><h2 data-sn="3">By Role</h2>{grp(d.byRole)}</div></>}
   </>;
 }
 

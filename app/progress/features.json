@@ -8927,6 +8927,469 @@
    }
   },
   {
+   "id": "LIC-01",
+   "module": "Licences and renewals",
+   "name": "Licence register and ready Indian licence kinds",
+   "desc": "35 ready kinds (factory licence, CTE/CTO, hazardous and bio-medical waste, plastic EPR, EC, CGWA, FSSAI registration/state/central, fire NOC, occupancy, stability, trade, signboard, shops and establishment, CLRA, IEC, RCMC, BIS and CRS, drug retail/wholesale/manufacturing, legal metrology, boiler, PESO, lift, electrical, trade mark, ISO, Udyam) with authority, law, usual validity, lead days, documents and returns; own kinds; licences by site with number, authority, validity (blank = usual months), owner and back-up, capacity, conditions, portal; applied-for licences; import from Excel all-or-nothing",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_type",
+     "lic_licence"
+    ],
+    "api": [
+     "GET /api/lic/types",
+     "POST /api/lic/types",
+     "DELETE /api/lic/types/:code",
+     "GET /api/lic/licences",
+     "GET /api/lic/licences/:id",
+     "POST /api/lic/licences",
+     "PUT /api/lic/licences/:id",
+     "POST /api/lic/licences/:id/close",
+     "DELETE /api/lic/licences/:id",
+     "POST /api/lic/licences/import"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic01"
+    ]
+   }
+  },
+  {
+   "id": "LIC-02",
+   "module": "Licences and renewals",
+   "name": "Expiry status, reminders, escalation, calendar and alerts",
+   "desc": "Status valid / renew now / expiring / expired / renewal applied / applied in time (deemed) / no expiry / pending / closed; e-mail reminders at chosen days and the lead days, escalation to back-up and a named person every 30 days after expiry, logged when no mail server; daily scheduler; renewals, expiries, returns and replies in the Compliance Calendar CAL1; alerts in the alert list",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_setting",
+     "lic_reminder"
+    ],
+    "api": [
+     "GET /api/lic/settings",
+     "PUT /api/lic/settings",
+     "POST /api/lic/reminders/run",
+     "GET /api/lic/reminders",
+     "GET /api/lic/alerts"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic08",
+     "lic06"
+    ]
+   }
+  },
+  {
+   "id": "LIC-03",
+   "module": "Licences and renewals",
+   "name": "Document vault per licence and renewal",
+   "desc": "Licence copy, application, challan, certificate, inspection report and returns filed kept per licence, linked to a renewal or inspection; PDF, pictures, Word, Excel up to 5 MB; download; remove",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_file"
+    ],
+    "api": [
+     "POST /api/lic/licences/:id/files",
+     "GET /api/lic/files/:id",
+     "DELETE /api/lic/files/:id"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic03"
+    ]
+   }
+  },
+  {
+   "id": "LIC-04",
+   "module": "Licences and renewals",
+   "name": "Renewal workflow with history",
+   "desc": "Renewal, amendment or first application; one open per licence; documents checklist from the kind; applied date and acknowledgement number; inspection date; approval with new number and validity (default day after expiry for the usual months), old period kept in history; reject; cancel",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_renewal",
+     "lic_period"
+    ],
+    "api": [
+     "GET /api/lic/renewals",
+     "GET /api/lic/renewals/:id",
+     "POST /api/lic/renewals",
+     "PUT /api/lic/renewals/:id",
+     "POST /api/lic/renewals/:id/approve",
+     "POST /api/lic/renewals/:id/reject",
+     "POST /api/lic/renewals/:id/cancel"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic04"
+    ]
+   }
+  },
+  {
+   "id": "LIC-05",
+   "module": "Licences and renewals",
+   "name": "Fees and late fees to the books, prepaid spread",
+   "desc": "Fee and late fee posted once as a payment voucher from cash or bank (Licence and Registration Fees, Penalties and Compounding Fees); fee locked once posted (unless the voucher is cancelled); multi-year fee to Prepaid Licence Fees and moved to expense by journal up to a date by days of validity",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/lic/renewals/:id/post",
+     "GET /api/lic/prepaid",
+     "POST /api/lic/prepaid/post"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic05"
+    ]
+   }
+  },
+  {
+   "id": "LIC-06",
+   "module": "Licences and renewals",
+   "name": "Conditions and licence returns",
+   "desc": "Returns and conditions per licence (once, monthly, quarterly, half-yearly, yearly) with due rules; ready returns added with the licence (Form V, Form 4, D-1, factory annual and half-yearly, IEC update, EC compliance); mark done with date and reference, undo; shown in CAL1",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_obligation",
+     "lic_obligation_done"
+    ],
+    "api": [
+     "GET /api/lic/returns",
+     "POST /api/lic/obligations",
+     "PUT /api/lic/obligations/:id",
+     "DELETE /api/lic/obligations/:id",
+     "POST /api/lic/obligations/:id/done",
+     "DELETE /api/lic/obligations/:id/done"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic06"
+    ]
+   }
+  },
+  {
+   "id": "LIC-07",
+   "module": "Licences and renewals",
+   "name": "Inspections, notices and penalties",
+   "desc": "Inspections, notices, directions, show-cause and closure orders with authority, reference, reply due (overdue flagged), action, replied/closed; penalty posted once to the books",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lic_inspection"
+    ],
+    "api": [
+     "GET /api/lic/inspections",
+     "POST /api/lic/inspections",
+     "PUT /api/lic/inspections/:id",
+     "POST /api/lic/inspections/:id/post"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic07"
+    ]
+   }
+  },
+  {
+   "id": "LIC-08",
+   "module": "Licences and renewals",
+   "name": "Dashboard, fees report and module",
+   "desc": "Dashboard by status, 30/60/90-day expiries, needs attention, returns due, compliance score by site, by kind and authority, fees this year; fees, late fees and penalties report by licence and site; module 'licences' in the Compliance menu, sold alone, bundled or full ERP; app link and demo sign-in",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/lic/dashboard",
+     "GET /api/lic/fees"
+    ],
+    "screen": [
+     "licences"
+    ],
+    "tests": [
+     "lic08"
+    ]
+   }
+  },
+  {
+   "id": "GEM-01",
+   "module": "Government tenders",
+   "name": "Tender profile and settings",
+   "desc": "Udyam number and size (micro, small, medium), owner category (general, SC/ST, women), DPIIT startup number and validity, Make in India class (Class-I 50%+ local content, Class-II 20-50%, non-local) and local content %, GeM seller ID, years of past supply, turnover by financial year (average of the last three is used for eligibility). Days and rates: CRAC due days after delivery (10), payment due days after CRAC (10), LD % per week (0.5) and cap (10%), RBI bank rate for MSMED Act interest, default margin for price build-up.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_settings"
+    ],
+    "api": [
+     "GET /api/tenders/settings",
+     "PUT /api/tenders/settings",
+     "GET /api/tenders/lists"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem02"
+    ]
+   }
+  },
+  {
+   "id": "GEM-02",
+   "module": "Government tenders",
+   "name": "Tender finder, paste import and watch-lists",
+   "desc": "Tenders from GeM, CPPP (eprocure), state e-procurement, PSU, defence and railway portals are typed in or pasted from the portal search results or Excel (columns read by header name: Bid No, Title, Department, Value, EMD, Due Date, Opening Date, Link, Portal). A row already entered (same portal and bid number) is skipped; bad rows are listed by row number. Each tender is scored 0-100 against active watch-lists (keywords 60, state 15, portal 10, value band 15; no keyword hit = 0) and the lists it matches (50+) are shown; \"Score again\" re-ranks open tenders after a watch-list changes. New matches",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_tender",
+     "gt_watch"
+    ],
+    "api": [
+     "GET /api/tenders",
+     "POST /api/tenders",
+     "PUT /api/tenders/:id",
+     "DELETE /api/tenders/:id",
+     "POST /api/tenders/import",
+     "POST /api/tenders/rescore",
+     "GET /api/tenders/watch",
+     "POST /api/tenders/watch",
+     "PUT /api/tenders/watch/:id",
+     "DELETE /api/tenders/watch/:id"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem02"
+    ]
+   }
+  },
+  {
+   "id": "GEM-03",
+   "module": "Government tenders",
+   "name": "Bid register: stages, dates, corrigenda, tasks, go/no-go",
+   "desc": "Each tender moves new, evaluating, preparing, submitted, technical opened, financial opened, reverse auction, then won or lost (or no-go, cancelled); only allowed moves are offered. Pre-bid meeting, query date, due and opening times (IST); a corrigendum records what changed and moves the due date, keeping the old one. Tasks with assignee and due date. Go/no-go: weighted marks out of 5 on six standard criteria (fit, eligibility, price, buyer pays on time, location, competition), 60% and over suggests go.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_tender",
+     "gt_corrigendum",
+     "gt_task"
+    ],
+    "api": [
+     "GET /api/tenders/:id",
+     "POST /api/tenders/:id/stage",
+     "POST /api/tenders/:id/corrigenda",
+     "POST /api/tenders/:id/tasks",
+     "PUT /api/tenders/tasks/:task",
+     "PUT /api/tenders/:id/go"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem03"
+    ]
+   }
+  },
+  {
+   "id": "GEM-04",
+   "module": "Government tenders",
+   "name": "Bid preparation: checklist, eligibility, price build-up",
+   "desc": "Standard checklist filled from the library: the latest document of each kind valid on the due date is attached and ticked (GST, PAN, Udyam, CA turnover certificate, ITRs, experience, OEM authorisation, Make in India certificate, ISO) plus technical and price bid lines. Eligibility: average turnover and years of experience against what the tender asks (relaxed for startups when the tender says so), Make in India class, every required document valid on the due date. Price build-up: lines of qty x unit cost, freight, other costs, margin %, GST; break-even, quoted price and the margin it leaves.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_check",
+     "gt_doc"
+    ],
+    "api": [
+     "PUT /api/tenders/:id/checklist",
+     "POST /api/tenders/:id/checklist/standard",
+     "PUT /api/tenders/:id/price"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem03"
+    ]
+   }
+  },
+  {
+   "id": "GEM-05",
+   "module": "Government tenders",
+   "name": "EMD and bid security",
+   "desc": "EMD given online/NEFT, by DD, FDR or bank guarantee, exempt (Udyam micro/small or DPIIT startup, where the tender allows: GFR 2017 rule 170) or a bid security declaration. Money paid is booked by payment voucher (EMD and Security Deposits Dr, bank Cr). Close as refunded (receipt voucher back to the bank), forfeited (journal to EMD and Security Forfeited) or adjusted into the performance security of the order won. A bank guarantee is made in Treasury (LCs and Guarantees, LG01) with margin and commission when Treasury is on, and closed there. Register shows money blocked, EMDs to get back (bid l",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_security"
+    ],
+    "api": [
+     "GET /api/tenders/security",
+     "POST /api/tenders/security",
+     "POST /api/tenders/security/:id/close"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem05"
+    ]
+   }
+  },
+  {
+   "id": "GEM-06",
+   "module": "Government tenders",
+   "name": "Results, reverse auction and competitors",
+   "desc": "Bid opening results: every bidder with price, technically qualified or not, MSE; ranks worked out (qualified only, equal prices share a rank), our rank and L1 saved. MSE purchase preference (within L1 + 15% when L1 is not an MSE: may match L1 and get up to 25%) and Make in India preference (Class-I within L1 + 20%) shown. Reverse auction rounds: our price only comes down. Won or lost with a reason (price, technical, eligibility, late, cancelled by buyer). Competitor register built from results: bids met, times L1, average price against ours.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_bidder",
+     "gt_competitor",
+     "gt_ra_round"
+    ],
+    "api": [
+     "PUT /api/tenders/:id/results",
+     "POST /api/tenders/:id/ra",
+     "POST /api/tenders/:id/outcome",
+     "GET /api/tenders/competitors",
+     "POST /api/tenders/competitors",
+     "PUT /api/tenders/competitors/:id"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem05"
+    ]
+   }
+  },
+  {
+   "id": "GEM-07",
+   "module": "Government tenders",
+   "name": "GeM orders, LOAs and work orders",
+   "desc": "Orders won (GeM contract, letter of award, work order, purchase order, rate contract) with buyer, customer ledger, items, consignees with their own delivery dates, performance security % and LD terms. Recording an order from a tender marks the tender won. \"Make Sales Order\" creates the sales order in Sales from the order lines (every line linked to a stock item). Consignee invoices are picked from the buyer's sales invoices or typed in; late delivery and LD are worked out per invoice.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_order",
+     "gt_order_line",
+     "gt_consignee"
+    ],
+    "api": [
+     "GET /api/tenders/orders",
+     "GET /api/tenders/orders/:id",
+     "POST /api/tenders/orders",
+     "POST /api/tenders/orders/:id/consignees",
+     "POST /api/tenders/orders/:id/status",
+     "POST /api/tenders/orders/:id/sales-order",
+     "GET /api/tenders/orders/:id/invoices"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem07"
+    ]
+   }
+  },
+  {
+   "id": "GEM-08",
+   "module": "Government tenders",
+   "name": "Performance security (PBG, ePBG)",
+   "desc": "Performance bank guarantee, GeM ePBG or cash security deposit for each order (amount defaults to the order's % of value), validity and claim period; made in Treasury as a bank guarantee when Treasury is on; released after the warranty or invoked by the buyer (Treasury books the invocation).",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_security"
+    ],
+    "api": [
+     "GET /api/tenders/security",
+     "POST /api/tenders/security",
+     "POST /api/tenders/security/:id/close"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem07"
+    ]
+   }
+  },
+  {
+   "id": "GEM-09",
+   "module": "Government tenders",
+   "name": "CRAC and government payments",
+   "desc": "Every consignee invoice moves to delivered, CRAC (consignee receipt and acceptance certificate, due 10 days after delivery; auto-CRAC can be ticked), payment due (10 days after CRAC) and paid. Payment received with GST TDS (2% of taxable value under s.51 when the contract is over 2.5 lakh, suggested), income-tax TDS, LD (suggested from the delay) and other deductions; the receipt voucher settles the invoice bill-wise (bank, GST TDS Receivable, TDS Receivable, Liquidated Damages, Deductions by Government Buyers Dr; buyer Cr). Undo cancels the receipt. Totals and an ageing by buyer for each stag",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_delivery"
+    ],
+    "api": [
+     "GET /api/tenders/payments",
+     "POST /api/tenders/deliveries",
+     "PUT /api/tenders/deliveries/:id",
+     "POST /api/tenders/deliveries/:id/payment",
+     "DELETE /api/tenders/deliveries/:id/payment"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem07"
+    ]
+   }
+  },
+  {
+   "id": "GEM-10",
+   "module": "Government tenders",
+   "name": "Bid document library, dashboard, reports and alerts",
+   "desc": "Library of bid papers with number, issue and expiry dates and the file (up to 5 MB). Dashboard: open bids, due in 7 days, submitted value, win rate, EMD blocked and to get back, CRAC and payments overdue, new matches, documents to renew. Reports: win rate and value by buyer, category, value band and portal; loss reasons; month by month. Alerts (in the common Alerts list): bids due within 3 days, CRAC overdue, payments overdue after CRAC, EMDs to get back, documents expiring within 15 days, new matching tenders. Switching the Tenders module off hides menus, answers 403 on its API and drops its ",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "gt_doc"
+    ],
+    "api": [
+     "GET /api/tenders/docs",
+     "POST /api/tenders/docs",
+     "PUT /api/tenders/docs/:id",
+     "DELETE /api/tenders/docs/:id",
+     "GET /api/tenders/docs/:id/file",
+     "GET /api/tenders/dashboard",
+     "GET /api/tenders/reports",
+     "GET /api/tenders/alerts"
+    ],
+    "screen": [
+     "tenders"
+    ],
+    "tests": [
+     "gem10"
+    ]
+   }
+  },
+  {
    "id": "APT-01",
    "module": "Appointments",
    "name": "Appointment types, staff hours and resources",

@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-473 screens, 157 tabs, 1293 boxes, forms and pop-ups.
+491 screens, 183 tabs, 1348 boxes, forms and pop-ups.
 
 
 ## Home
@@ -282,6 +282,43 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `TD01-T4` | Tab | Party Limits |  | tds.tsx:39 |
 | `TD01-T5` | Tab | Lower Deduction Certificates |  | tds.tsx:39 |
 | `TD01-1` | Form or pop-up | Add Certificate | when opened | tds.tsx:100 |
+
+## Compliance
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `LID1` | Screen | **Licence Dashboard** (Licences and Renewals) | menu or Ctrl K |  |
+| `LID1-1` | Box | Needs Attention | always | licences.tsx:56 |
+| `LID1-2` | Box | Returns and Conditions Due (60 Days) | always | licences.tsx:61 |
+| `LID1-3` | Box | Compliance Score by Site | always | licences.tsx:64 |
+| `LID1-4` | Box | By Kind and Authority | always | licences.tsx:68 |
+| `LIR1` | Screen | **Licence Register** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIR1-T1` | Tab | Details |  | licences.tsx:136 |
+| `LIR1-T2` | Tab | Files (…) |  | licences.tsx:136 |
+| `LIR1-T3` | Tab | Returns (…) |  | licences.tsx:136 |
+| `LIR1-T4` | Tab | Renewals and History |  | licences.tsx:136 |
+| `LIR1-1` | Box | Licences | always | licences.tsx:107 |
+| `LIR1-2` | Form or pop-up | ‹title› / New Licence | when opened | licences.tsx:112 |
+| `LIR1-3` | Form or pop-up | ‹title› | when opened | licences.tsx:135 |
+| `LIR1-4` | Form or pop-up | Import from Excel | when opened | licences.tsx:100 |
+| `LRN1` | Screen | **Renewals** (Licences and Renewals) | menu or Ctrl K |  |
+| `LRN1-1` | Box | Due to Renew, Not Started | only sometimes | licences.tsx:186 |
+| `LRN1-2` | Box | Renewals | always | licences.tsx:189 |
+| `LRN1-3` | Form or pop-up | ‹number›· ‹title› | when opened | licences.tsx:193 |
+| `LIO1` | Screen | **Conditions and Returns** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIO1-1` | Box | Due Dates | always | licences.tsx:237 |
+| `LIO1-2` | Form or pop-up | New Return or Condition | when opened | licences.tsx:230 |
+| `LIS1` | Screen | **Inspections and Notices** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIS1-1` | Box | Inspections and Notices | always | licences.tsx:264 |
+| `LIS1-2` | Form or pop-up | …· … / New Inspection or Notice | when opened | licences.tsx:269 |
+| `LIF1` | Screen | **Licence Fees** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIF1-1` | Box | Fees and Penalties Paid | always | licences.tsx:297 |
+| `LIF1-2` | Box | Prepaid Fees to Spread | always | licences.tsx:302 |
+| `LIT1` | Screen | **Licence Settings** (Licences and Renewals) | menu or Ctrl K |  |
+| `LIT1-1` | Form or pop-up | Reminders and Books | when opened | licences.tsx:321 |
+| `LIT1-2` | Box | Kinds of Licence | always | licences.tsx:339 |
+| `LIT1-3` | Form or pop-up | New Kind of Licence | when opened | licences.tsx:327 |
+| `LIT1-4` | Box | Reminders Sent | always | licences.tsx:344 |
 
 ## Finance
 
@@ -632,7 +669,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `ARS1-1` | Box | Rooms and Resources | always | appointments.tsx:273 |
 | `ARS1-2` | Form or pop-up | ‹name› / New Resource | when opened | appointments.tsx:276 |
 | `ARP1` | Screen | **Appointment Reports** (Appointments) | menu or Ctrl K |  |
-| `ARP1-1` | Box | ‹title› | always | appointments.tsx:288 |
+| `ARP1-1` | Box | By Appointment | only sometimes | appointments.tsx:297 |
+| `ARP1-2` | Box | By Staff | only sometimes | appointments.tsx:297 |
 | `ARP1-3` | Box | By Day | only sometimes | appointments.tsx:298 |
 | `ASE1` | Screen | **Booking Page and Settings** (Appointments) | menu or Ctrl K |  |
 | `ASE1-1` | Box | Booking Page | always | appointments.tsx:313 |
@@ -671,6 +709,76 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MG01-T1` | Tab | All |  | marginguard.tsx:26 |
 | `MG01-T2` | Tab | Below Cost |  | marginguard.tsx:26 |
 | `MG01-T3` | Tab | Below Minimum |  | marginguard.tsx:26 |
+
+## Tenders
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `GTD1` | Screen | **Tenders Dashboard** (Overview) | menu or Ctrl K |  |
+| `GTD1-1` | Box | Bids Due This Week | always | tenders.tsx:67 |
+| `GTD1-2` | Box | New Tenders Matching Your Watch-lists | always | tenders.tsx:70 |
+| `GTD1-3` | Box | Government Money Waiting | always | tenders.tsx:72 |
+| `GTD1-4` | Box | Bid Documents to Renew | always | tenders.tsx:75 |
+| `GTR1` | Screen | **Tender Reports** (Overview) | menu or Ctrl K |  |
+| `GTR1-T1` | Tab | (one tab for each entries(NAMES)) |  | tenders.tsx:88 |
+| `GTR1-1` | Box | Win Rate by … | always | tenders.tsx:89 |
+| `GTR1-2` | Box | Why Bids Were Lost | always | tenders.tsx:92 |
+| `GTR1-3` | Box | Month by Month | always | tenders.tsx:93 |
+| `GTF1` | Screen | **Tender Finder** (Bidding) | menu or Ctrl K |  |
+| `GTF1-T1` | Tab | New |  | tenders.tsx:135 |
+| `GTF1-T2` | Tab | Open |  | tenders.tsx:135 |
+| `GTF1-T3` | Tab | Due in 7 Days |  | tenders.tsx:135 |
+| `GTF1-T4` | Tab | All |  | tenders.tsx:135 |
+| `GTF1-1` | Box | Tenders | always | tenders.tsx:137 |
+| `GTF1-2` | Box | Watch-lists | always | tenders.tsx:141 |
+| `GTF1-3` | Form or pop-up | New Tender | when opened | tenders.tsx:144 |
+| `GTF1-4` | Form or pop-up | Paste a List of Tenders | when opened | tenders.tsx:146 |
+| `GTF1-5` | Form or pop-up | ‹name› / New Watch-list | when opened | tenders.tsx:151 |
+| `GTB1` | Screen | **Bids** (Bidding) | menu or Ctrl K |  |
+| `GTB1-T1` | Tab | Open |  | tenders.tsx:175 |
+| `GTB1-T2` | Tab | Due in 7 Days |  | tenders.tsx:175 |
+| `GTB1-T3` | Tab | All |  | tenders.tsx:175 |
+| `GTB1-T4` | Tab | Details and Dates |  | tenders.tsx:184 |
+| `GTB1-T5` | Tab | Go / No-Go |  | tenders.tsx:184 |
+| `GTB1-T6` | Tab | Checklist and Eligibility |  | tenders.tsx:184 |
+| `GTB1-T7` | Tab | Price |  | tenders.tsx:184 |
+| `GTB1-T8` | Tab | Results |  | tenders.tsx:184 |
+| `GTB1-1` | Box | Bids | always | tenders.tsx:177 |
+| `GTB1-2` | Form or pop-up | ‹number›· ‹title› | when opened | tenders.tsx:181 |
+| `GTK1` | Screen | **Results and Competitors** (Bidding) | menu or Ctrl K |  |
+| `GTK1-1` | Box | Competitors | always | tenders.tsx:282 |
+| `GTK1-2` | Form or pop-up | ‹name› / New Competitor | when opened | tenders.tsx:285 |
+| `GTE1` | Screen | **EMD and Bid Security** (Bank Security) | menu or Ctrl K |  |
+| `GTE1-1` | Box | EMD Register / Performance Security Register | always | tenders.tsx:304 |
+| `GTE1-2` | Form or pop-up | Record EMD / Record Performance Security | when opened | tenders.tsx:310 |
+| `GTE1-3` | Form or pop-up | ‹tender number› / ‹order no›· … | when opened | tenders.tsx:325 |
+| `GTP1` | Screen | **Performance Security** (Bank Security) | menu or Ctrl K |  |
+| `GTP1-1` | Box | EMD Register / Performance Security Register | always | tenders.tsx:304 |
+| `GTP1-2` | Form or pop-up | Record EMD / Record Performance Security | when opened | tenders.tsx:310 |
+| `GTP1-3` | Form or pop-up | ‹tender number› / ‹order no›· … | when opened | tenders.tsx:325 |
+| `GTO1` | Screen | **GeM Orders and Contracts** (Orders and Payments) | menu or Ctrl K |  |
+| `GTO1-T1` | Tab | Open |  | tenders.tsx:348 |
+| `GTO1-T2` | Tab | Delivered |  | tenders.tsx:348 |
+| `GTO1-T3` | Tab | Closed |  | tenders.tsx:348 |
+| `GTO1-T4` | Tab | All |  | tenders.tsx:348 |
+| `GTO1-1` | Box | Orders | always | tenders.tsx:349 |
+| `GTO1-2` | Form or pop-up | New Order | when opened | tenders.tsx:353 |
+| `GTO1-3` | Form or pop-up | ‹order no›· ‹buyer org› | when opened | tenders.tsx:375 |
+| `GTC1` | Screen | **CRAC and Payments** (Orders and Payments) | menu or Ctrl K |  |
+| `GTC1-T1` | Tab | Open |  | tenders.tsx:410 |
+| `GTC1-T2` | Tab | CRAC Overdue |  | tenders.tsx:410 |
+| `GTC1-T3` | Tab | Payment Overdue |  | tenders.tsx:410 |
+| `GTC1-T4` | Tab | Paid |  | tenders.tsx:410 |
+| `GTC1-T5` | Tab | All |  | tenders.tsx:410 |
+| `GTC1-1` | Box | Consignee Invoices | always | tenders.tsx:411 |
+| `GTC1-2` | Box | By Buyer (not paid) | always | tenders.tsx:415 |
+| `GTC1-3` | Form or pop-up | ‹invoice no›· ‹buyer org› | when opened | tenders.tsx:417 |
+| `GTL1` | Screen | **Bid Document Library** (Setup) | menu or Ctrl K |  |
+| `GTL1-1` | Box | Documents | always | tenders.tsx:443 |
+| `GTL1-2` | Form or pop-up | ‹title› / Add Document | when opened | tenders.tsx:448 |
+| `GTS1` | Screen | **Tender Profile and Settings** (Setup) | menu or Ctrl K |  |
+| `GTS1-1` | Box | Tender Profile | always | tenders.tsx:467 |
+| `GTS1-2` | Box | Days and Rates | always | tenders.tsx:480 |
 
 ## Purchase
 
@@ -1507,7 +1615,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SPY1-4` | Box | My Requests | always | staffplan.tsx:168 |
 | `SPA1` | Screen | **Planning Analysis** (Staff Planning) | menu or Ctrl K |  |
 | `SPA1-1` | Box | People | only sometimes | staffplan.tsx:187 |
-| `SPA1-2` | Box | ‹title› | always | staffplan.tsx:179 |
+| `SPA1-2` | Box | By Work | only sometimes | staffplan.tsx:191 |
+| `SPA1-3` | Box | By Role | only sometimes | staffplan.tsx:191 |
 | `SPS1` | Screen | **Planning Roles and Staff** (Staff Planning) | menu or Ctrl K |  |
 | `SPS1-1` | Box | Roles | always | staffplan.tsx:205 |
 | `SPS1-2` | Box | Staff | always | staffplan.tsx:212 |

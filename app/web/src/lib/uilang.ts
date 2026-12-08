@@ -55,7 +55,11 @@ const HI: Record<string, string> = {
   'Staff Planning': 'स्टाफ योजना', 'Planning Board': 'योजना बोर्ड', 'Shift Requests': 'शिफ्ट अनुरोध', 'Shift Templates': 'शिफ्ट नमूने', 'My Schedule': 'मेरा कार्यक्रम', 'Planning Analysis': 'योजना विश्लेषण', 'Planning Roles and Staff': 'योजना भूमिकाएँ और स्टाफ',
   'Product Lifecycle': 'उत्पाद जीवनचक्र', 'Engineering Changes': 'इंजीनियरिंग बदलाव', 'PLM Dashboard': 'उत्पाद जीवनचक्र डैशबोर्ड', 'Parts and Products': 'पुर्ज़े और उत्पाद', 'BOM Revisions': 'BOM संशोधन', 'Where Used': 'कहाँ उपयोग',
   'Drawings and Documents': 'ड्रॉइंग और दस्तावेज़', 'Change Orders': 'बदलाव आदेश', 'Change Impact': 'बदलाव का असर', 'Change Stages and Approvers': 'बदलाव चरण और अनुमोदक',
+  'Tenders Dashboard': 'टेंडर डैशबोर्ड', 'Tender Reports': 'टेंडर रिपोर्ट', 'Bidding': 'बोली', 'Tender Finder': 'टेंडर खोज', 'Bids': 'बोलियाँ', 'Results and Competitors': 'नतीजे और प्रतिस्पर्धी',
+  'Bank Security': 'बैंक ज़मानत', 'EMD and Bid Security': 'ईएमडी और बोली ज़मानत', 'Performance Security': 'परफ़ॉर्मेंस ज़मानत', 'Orders and Payments': 'ऑर्डर और भुगतान', 'GeM Orders and Contracts': 'जेम ऑर्डर और अनुबंध',
+  'CRAC and Payments': 'सीआरएसी और भुगतान', 'Bid Document Library': 'बोली दस्तावेज़ संग्रह', 'Tender Profile and Settings': 'टेंडर प्रोफ़ाइल और सेटिंग',
   'ESG': 'ईएसजी', 'ESG Dashboard': 'ईएसजी डैशबोर्ड', 'Environment': 'पर्यावरण', 'Energy and Emissions': 'ऊर्जा और उत्सर्जन', 'GHG Inventory': 'ग्रीनहाउस गैस सूची', 'Scope 3 from Spend': 'खर्च से स्कोप 3', 'Water': 'पानी', 'Waste': 'कचरा', 'Social and Governance': 'सामाजिक और शासन', 'Workforce and Safety': 'कर्मचारी और सुरक्षा', 'Governance Register': 'शासन रजिस्टर', 'Value Chain Partners': 'मूल्य शृंखला भागीदार', 'BRSR Report': 'BRSR रिपोर्ट', 'BRSR Core': 'BRSR कोर', 'MSME ESG Scorecard': 'MSME ईएसजी स्कोरकार्ड', 'Targets': 'लक्ष्य', 'ESG Settings and Sites': 'ईएसजी सेटिंग्स और साइटें', 'Factors and Maps': 'उत्सर्जन कारक और मैपिंग',
+  'Licences and Renewals': 'लाइसेंस और नवीनीकरण', 'Licence Dashboard': 'लाइसेंस डैशबोर्ड', 'Licence Register': 'लाइसेंस रजिस्टर', 'Conditions and Returns': 'शर्तें और रिटर्न', 'Inspections and Notices': 'निरीक्षण और नोटिस', 'Licence Fees': 'लाइसेंस शुल्क', 'Licence Settings': 'लाइसेंस सेटिंग्स',
 };
 const KEY = 'nm_ui_lang';
 let cur = (typeof localStorage !== 'undefined' && localStorage.getItem(KEY)) || 'en';
