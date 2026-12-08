@@ -88,7 +88,7 @@ import { MarketingScreens, Unsubscribe } from './screens/marketing';
 import { RentalScreens } from './screens/rental';
 import { SubsScreens } from './screens/subs';
 import { HelpdeskScreens } from './screens/helpdesk';
-import { HelpCentre, HelpMe } from './screens/helpcentre';
+import { HelpCentre, HelpMe, RateTicket } from './screens/helpcentre';
 import { InternalAuditScreens } from './screens/internalaudit';
 import { ServiceScreens } from './screens/service';
 import { SecretarialScreens } from './screens/secretarial';
@@ -202,6 +202,7 @@ function App() {
   if (route.screen === 'supplier-application' && route.tab) return <SupplierApplication token={route.tab} />;
   if (route.screen === 'help' && route.tab) return <HelpCentre token={route.tab} />;
   if (route.screen === 'help-me' && route.tab) return <HelpMe token={route.tab} />;
+  if (route.screen === 'rate' && route.tab) return <RateTicket token={route.tab} />;
   if (me === undefined) return null;
   if ((me as any) === false) return <Login expired={expired} onDone={() => { setExpired(false); check(); }} />;
   const signOut = () => fetch('/api/auth/logout', { method: 'POST' }).then(() => setMe(false as any));

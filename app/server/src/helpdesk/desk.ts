@@ -10,6 +10,7 @@ import type pg from 'pg';
 import { Bad, audit, companyOf, h, str } from '../routes/common.ts';
 import { moduleOn } from '../lib/console.ts';
 import { addWorking, workingBetween, DEFAULT_TARGETS, PRIORITIES, type Cal } from './hours.ts';
+import { registerHelpdeskReports } from './reports.ts';
 
 export const STATUSES = ['new', 'open', 'pending', 'on_hold', 'resolved', 'closed', 'merged'];
 export const ACTIVE = ['new', 'open', 'pending', 'on_hold'];
@@ -221,7 +222,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
     const live = ACTIVE.includes(t.status) && !t.paused_at;
     const firstLate = t.first_breached || (live && !t.first_response_at && t.first_due_at && new Date(t.first_due_at).getTime() < now);
     const resolveLate = t.resolve_breached || (live && t.resolve_due_at && new Date(t.resolve_due_at).getTime() < now);
-    return { id: t.id, number: t.number, subject: t.subject, description: t.description, channel: t.channel, status: t.status, priority: t.priority, type: t.type, category: t.category, tags: t.tags,
+    return { id: t.id, number: t.number, csat: t.csat ?? null, csat_comment: t.csat_comment ?? null, subject: t.subject, description: t.description, channel: t.channel, status: t.status, priority: t.priority, type: t.type, category: t.category, tags: t.tags,
       team_id: t.team_id, team: t.team, agent_id: t.agent_id, agent: t.agent, customer_id: t.customer_id, customer: t.customer, contact_name: t.contact_name, contact_email: t.contact_email, contact_phone: t.contact_phone,
       item_id: t.item_id, item: t.item, serial_no: t.serial_no, cover: t.cover, contract: t.contract, sla: t.sla, opened: t.opened, first_due: t.first_due, resolve_due: t.resolve_due, first_response: t.first_response,
       resolved: t.resolved, updated: t.updated, paused: !!t.paused_at, first_late: !!firstLate, resolve_late: !!resolveLate, escalation: t.escalation, merged_number: t.merged_number, service_ticket: t.service_ticket, service_ticket_id: t.service_ticket_id };
@@ -345,6 +346,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
     if (status === 'closed') sets.push('closed_at = now()', 'resolved_at = coalesce(resolved_at, now())');
     if (live && ['resolved', 'closed'].includes(t.status)) sets.push('resolved_at = null, closed_at = null');
     await cl.query(`update hd_ticket set ${sets.join(', ')} where id = $1`, args);
+    if (status === 'resolved' && t.status !== 'resolved') await (app as any).hdAskRating?.(cl, c, t);   // HDK-06: rating link
   }
 
   app.put('/api/hd/tickets/:id', h(async (req) => { await mustAgent(req); const c = companyOf(req); const t = await ticketRow(c, req.params.id); const b: any = req.body || {};
@@ -456,9 +458,15 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
       count(*) filter (where status = 'pending')::int pending, count(*) filter (where status in ('resolved','closed') and resolved_at > now() - interval '1 day')::int resolved_today
       from hd_ticket where company_id = $1`, [c, ACTIVE, req.user?.id])).rows[0]; }));
 
+  /** A fresh rating link for a resolved ticket, to send by WhatsApp or SMS (the old one stops working). */
+  app.post('/api/hd/tickets/:id/rating-link', h(async (req) => { await mustAgent(req); const c = companyOf(req); const t = await ticketRow(c, req.params.id);
+    if (!['resolved', 'closed'].includes(t.status)) throw new Bad('Resolve the ticket first', 409);
+    const tok = await (app as any).hdAskRating?.(db, c, { ...t, contact_email: null }); if (!tok) throw new Bad('Satisfaction ratings are switched off in Portal and Channels', 409);
+    return { url: `#/rate/${tok}` }; }));
   app.post('/api/hd/sweep', h(async (req) => { mustAdmin(req); return hdSweep(db, companyOf(req)); }));
   if (opts.scheduler) { const tick = () => hdSweep(db).catch(e => app.log.error(e)); setTimeout(tick, 30000).unref(); setInterval(tick, 5 * 60000).unref(); }
 
+  registerHelpdeskReports(app, db, calOf);
   (app as any).hdCreateTicket = createTicket; (app as any).hdCustomerSays = customerSays; (app as any).hdSetStatus = setStatus;
 }
 
