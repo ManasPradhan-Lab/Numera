@@ -755,6 +755,16 @@ HPL1-2,Form or pop-up,Helpdesk,Billing,HPL1,‹name›· ‹customer›,when ope
 HTB1,Screen,Helpdesk,Billing,HTB1,Time Billing,menu or Ctrl K,
 HTB1-1,Box,Helpdesk,Billing,HTB1,To Bill,always,helpdesk.tsx:432
 HTB1-2,Box,Helpdesk,Billing,HTB1,Billing Settings,always,helpdesk.tsx:440
+TSG1,Screen,Helpdesk,Timesheets,TSG1,My Week,menu or Ctrl K,
+TSG1-1,Box,Helpdesk,Timesheets,TSG1,Week …,always,timegrid.tsx:67
+TSG1-2,Form or pop-up,Helpdesk,Timesheets,TSG1,Timer,when opened,timegrid.tsx:61
+TSA1,Screen,Helpdesk,Timesheets,TSA1,Timesheet Approvals,menu or Ctrl K,
+TSA1-1,Box,Helpdesk,Timesheets,TSA1,Weeks,always,timegrid.tsx:95
+TSA1-2,Box,Helpdesk,Timesheets,TSA1,Last Week Not Done· …,always,timegrid.tsx:104
+TSA1-3,Form or pop-up,Helpdesk,Timesheets,TSA1,Settings,when opened,timegrid.tsx:106
+TSU1,Screen,Helpdesk,Timesheets,TSU1,Utilisation,menu or Ctrl K,
+TSU1-1,Box,Helpdesk,Timesheets,TSU1,People,always,timegrid.tsx:130
+TSU1-2,Box,Helpdesk,Timesheets,TSU1,Where the Time Went,always,timegrid.tsx:134
 HDA1,Screen,Helpdesk,Reports,HDA1,Helpdesk Reports,menu or Ctrl K,
 HDA1-T1,Tab,Helpdesk,Reports,HDA1,(one tab for each entries(BY)),,helpdesk.tsx:341
 HDA1-1,Box,Helpdesk,Reports,HDA1,Raised and Resolved by Day,always,helpdesk.tsx:336
@@ -803,16 +813,16 @@ MKJ1-2,Box,Marketing,Automation,MKJ1,People (…),only sometimes,marketing.tsx:4
 MKV1,Screen,Marketing,Surveys and Forms,MKV1,Surveys,menu or Ctrl K,
 MKV1-T1,Tab,Marketing,Surveys and Forms,MKV1,(one tab for each tabs),,marketing.tsx:20
 MKV1-1,Form or pop-up,Marketing,Surveys and Forms,MKV1,‹name› / New Survey,when opened,marketing.tsx:505
-MKV1-2,Box,Marketing,Surveys and Forms,MKV1,Answers (‹answers›),only sometimes,marketing.tsx:527
+MKV1-2,Box,Marketing,Surveys and Forms,MKV1,Answers (‹answers›),only sometimes,marketing.tsx:526
 MKF1,Screen,Marketing,Surveys and Forms,MKF1,Sign-up Forms,menu or Ctrl K,
 MKF1-T1,Tab,Marketing,Surveys and Forms,MKF1,(one tab for each tabs),,marketing.tsx:20
-MKF1-1,Form or pop-up,Marketing,Surveys and Forms,MKF1,‹name› / New Form,when opened,marketing.tsx:555
-MKF1-2,Box,Marketing,Surveys and Forms,MKF1,Sign-ups (…),only sometimes,marketing.tsx:571
+MKF1-1,Form or pop-up,Marketing,Surveys and Forms,MKF1,‹name› / New Form,when opened,marketing.tsx:554
+MKF1-2,Box,Marketing,Surveys and Forms,MKF1,Sign-ups (…),only sometimes,marketing.tsx:570
 MKD1,Screen,Marketing,Reports,MKD1,Marketing Dashboard,menu or Ctrl K,
 MKD1-T1,Tab,Marketing,Reports,MKD1,(one tab for each tabs),,marketing.tsx:20
-MKD1-1,Box,Marketing,Reports,MKD1,Audience,only sometimes,marketing.tsx:587
-MKD1-2,Box,Marketing,Reports,MKD1,Messages,only sometimes,marketing.tsx:594
-MKD1-3,Box,Marketing,Reports,MKD1,Campaigns,only sometimes,marketing.tsx:600
+MKD1-1,Box,Marketing,Reports,MKD1,Audience,only sometimes,marketing.tsx:586
+MKD1-2,Box,Marketing,Reports,MKD1,Messages,only sometimes,marketing.tsx:593
+MKD1-3,Box,Marketing,Reports,MKD1,Campaigns,only sometimes,marketing.tsx:599
 MKM1,Screen,Marketing,Reports,MKM1,Message Log,menu or Ctrl K,
 MKM1-T1,Tab,Marketing,Reports,MKM1,(one tab for each tabs),,marketing.tsx:20
 MKP1,Screen,Marketing,Setup,MKP1,Sending Services,menu or Ctrl K,
@@ -1527,23 +1537,23 @@ CNS7-4,Box,Outside the menus,Console (Numera staff),CNS7,Demo companies,always,c
 CNS8,Screen,Outside the menus,Console (Numera staff),CNS8,Console: Console Log,"Open #/console/CNS8 (staff sign-in), or Console at the top right",
 CNS8-1,Box,Outside the menus,Console (Numera staff),CNS8,Changes,always,console.tsx:431
 MSV1,Screen,Outside the menus,Public pages,MSV1,Survey (marketing),"Survey link from a campaign email, QR code or shared link: #/survey/<token>",
-MSV1-1,Form or pop-up,Outside the menus,Public pages,MSV1,‹title›,when opened,marketing.tsx:615
-MSV1-2,Box,Outside the menus,Public pages,MSV1,Not Available,only sometimes,marketing.tsx:614
-MSV1-3,Box,Outside the menus,Public pages,MSV1,Thank You,only sometimes,marketing.tsx:614
-MSV1-4,Box,Outside the menus,Public pages,MSV1,Closed,only sometimes,marketing.tsx:614
+MSV1-1,Form or pop-up,Outside the menus,Public pages,MSV1,‹title›,when opened,marketing.tsx:614
+MSV1-2,Box,Outside the menus,Public pages,MSV1,Not Available,only sometimes,marketing.tsx:613
+MSV1-3,Box,Outside the menus,Public pages,MSV1,Thank You,only sometimes,marketing.tsx:613
+MSV1-4,Box,Outside the menus,Public pages,MSV1,Closed,only sometimes,marketing.tsx:613
 MSF1,Screen,Outside the menus,Public pages,MSF1,Sign-up form (marketing),"Sign-up form link, QR code or website embed: #/signup/<token>",
-MSF1-1,Form or pop-up,Outside the menus,Public pages,MSF1,‹title›,when opened,marketing.tsx:631
-MSF1-2,Box,Outside the menus,Public pages,MSF1,Not Available,only sometimes,marketing.tsx:630
-MSF1-3,Box,Outside the menus,Public pages,MSF1,Thank You,only sometimes,marketing.tsx:630
-MSF1-4,Box,Outside the menus,Public pages,MSF1,Closed,only sometimes,marketing.tsx:630
+MSF1-1,Form or pop-up,Outside the menus,Public pages,MSF1,‹title›,when opened,marketing.tsx:630
+MSF1-2,Box,Outside the menus,Public pages,MSF1,Not Available,only sometimes,marketing.tsx:629
+MSF1-3,Box,Outside the menus,Public pages,MSF1,Thank You,only sometimes,marketing.tsx:629
+MSF1-4,Box,Outside the menus,Public pages,MSF1,Closed,only sometimes,marketing.tsx:629
 MSC1,Screen,Outside the menus,Public pages,MSC1,Confirm email (marketing double opt-in),Link in the confirmation email after a sign-up: #/confirm/<token>,
-MSC1-1,Box,Outside the menus,Public pages,MSC1,Confirm Your Email,only sometimes,marketing.tsx:645
-MSC1-2,Box,Outside the menus,Public pages,MSC1,Link Not Valid,only sometimes,marketing.tsx:644
-MSC1-3,Box,Outside the menus,Public pages,MSC1,Confirmed,only sometimes,marketing.tsx:644
+MSC1-1,Box,Outside the menus,Public pages,MSC1,Confirm Your Email,only sometimes,marketing.tsx:644
+MSC1-2,Box,Outside the menus,Public pages,MSC1,Link Not Valid,only sometimes,marketing.tsx:643
+MSC1-3,Box,Outside the menus,Public pages,MSC1,Confirmed,only sometimes,marketing.tsx:643
 UNS1,Screen,Outside the menus,Public pages,UNS1,Unsubscribe (marketing),Unsubscribe link at the foot of a marketing email: #/unsubscribe/<token>,
-UNS1-1,Form or pop-up,Outside the menus,Public pages,UNS1,Stop Messages from ‹company›,when opened,marketing.tsx:657
-UNS1-2,Box,Outside the menus,Public pages,UNS1,Link Not Valid,only sometimes,marketing.tsx:656
-UNS1-3,Box,Outside the menus,Public pages,UNS1,Done,only sometimes,marketing.tsx:656
+UNS1-1,Form or pop-up,Outside the menus,Public pages,UNS1,Stop Messages from ‹company›,when opened,marketing.tsx:656
+UNS1-2,Box,Outside the menus,Public pages,UNS1,Link Not Valid,only sometimes,marketing.tsx:655
+UNS1-3,Box,Outside the menus,Public pages,UNS1,Done,only sometimes,marketing.tsx:655
 HLR1,Screen,Outside the menus,Portals,HLR1,Rate Your Ticket (customer's rating page),"Resolve a ticket, then Rating Link on it (also e-mailed when e-mail replies are on)",
 HLR1-1,Box,Outside the menus,Portals,HLR1,Your Rating,always,helpcentre.tsx:87
 HLP1,Screen,Outside the menus,Portals,HLP1,Help Centre (customers' page),Open the help centre link made in HDP1,

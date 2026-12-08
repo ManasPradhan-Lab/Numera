@@ -843,5 +843,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Helpdesk HDK-07: agents log time on tickets (the same timesheet as projects). Support plans give a customer hours or tickets each month, quarter, year or term with their own SLA; new tickets join the plan. Time Billing makes sales invoices for use above the allowance and for customers billed by the hour."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Timesheets TSH-01..03: My Week grid across projects, helpdesk tickets and activities with keyboard entry and a running timer; weeks are submitted and approved or sent back, and a submitted week is locked everywhere; Utilisation shows available, logged and billable hours per person and where the time went."
  }
 ]

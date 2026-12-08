@@ -143,6 +143,7 @@ import { registerRentPortal } from './rent/portal.ts';
 import { registerSubscriptions } from './subs/index.ts';
 import { registerHelpdesk } from './helpdesk/desk.ts';
 import { registerHelpdeskPortal } from './helpdesk/portal.ts';
+import { registerTimesheets } from './timesheets/week.ts';
 import { registerLogistics } from './routes/logistics.ts';
 import { registerFleet } from './fleet/index.ts';
 import { registerService } from './routes/service.ts';
@@ -205,6 +206,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerSubscriptions(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdesk(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdeskPortal(app, db);
+  if (db) registerTimesheets(app, db);   // TSH-01..03
   if (db) registerMigrate(app, db);
   if (db) registerApprovalsMore(app, db, { scheduler: opts.scheduler });
   if (db) registerMsme(app, db, { scheduler: opts.scheduler });

@@ -454,4 +454,8 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 .hd-stars button:focus-visible{outline:2px solid var(--brand)}
 .hd-rate{display:flex;align-items:center;gap:6px;padding:0 14px}
 .hd-bill+.hd-bill{border-top:1px solid var(--line-strong)}
+/* TSH-01 weekly timesheet grid */
+.tsg td .in.num{width:64px;padding:4px 6px}
+.tsg th.today{color:var(--brand)}
+.tsg tr.tot td{border-top:1px solid var(--line-strong)}
 .mkt-link{overflow-wrap:anywhere}
