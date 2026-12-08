@@ -41,6 +41,9 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, SLA policies on working hours, rules, canned replies, teams',
     groups: ['Helpdesk/Tickets', 'Helpdesk/SLA and Automation'], api: ['/api/hd'] },
 
+  { key: 'marketing', name: 'Marketing', area: 'Marketing', about: 'Contacts, lists and segments, consent, templates, email/SMS/WhatsApp campaigns, journeys, surveys and forms',
+    groups: ['Marketing/Audience', 'Marketing/Campaigns', 'Marketing/Automation', 'Marketing/Surveys and Forms', 'Marketing/Reports', 'Marketing/Setup'], api: ['/api/mkt'] },
+
   { key: 'purchase', name: 'Purchase', area: 'Purchase', about: 'Purchase orders, goods receipt, bills, returns, landed cost, bill of entry, supplier scores',
     groups: ['Purchase/Documents', 'Purchase/Checks'], api: ['/api/landed-costs', '/api/bills-of-entry', '/api/suppliers/scores'] },
   { key: 'sourcing', name: 'Sourcing', area: 'Purchase', about: 'RFQs, quote comparison, rate and vendor contracts', groups: ['Purchase/Sourcing'], api: ['/api/sourcing'], needs: ['purchase'] },
