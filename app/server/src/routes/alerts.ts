@@ -81,6 +81,9 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     // FLT-10: fleet documents expired or due, services overdue, vehicles reported unsafe, fuel fills to check, challans unpaid (skipped when Fleet is off).
     const fl = await get('/api/fleet/alerts');
     if (fl) for (const a of fl) add({ ...a, area: 'Fleet' });
+    // PLM-08: change orders waiting for this user, past due or approved and not applied; new change requests (skipped when PLM is off).
+    const plm = await get('/api/plm/alerts');
+    if (plm) for (const a of plm) add({ ...a, area: 'PLM' });
 
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };
