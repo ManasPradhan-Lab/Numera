@@ -1,7 +1,7 @@
 // Numera shell: ink top bar with module menus, side panel, code search, status bar.
 // Layout classes come from styles/app.css (approved home page); no styling here.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MODULES, CODES, hashFor, moduleFeatures, type Item } from '../lib/menu';
+import { MODULES as ALL_MODULES, CODES, hashFor, moduleFeatures, type Item, type Module } from '../lib/menu';
 import { Icon } from '../lib/icons';
 import { tr, both, uiLang, setUiLang } from '../lib/uilang';
 import { api, onLive, snapshot } from '../lib/api';
@@ -22,8 +22,22 @@ export const LOGO = <span style={{ display: 'contents' }} dangerouslySetInnerHTM
 const SHORTCUTS: [string, string][] = [['Ctrl K', 'Search menus or type a screen code'], ['Enter', 'Next field (Shift+Enter goes back)'], ['Tab', 'Next field or button'],
   ['Ctrl S / Ctrl Enter', 'Save: presses the blue button'], ['Esc', 'Close the open form or menu'], ['↑ ↓', 'Move in lists and grids; Enter opens a row'],
   ['Alt ← →', 'Switch tabs on a screen'], ['Alt M', 'Email the open invoice'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
-export type Me = { name: string; email: string; role: string | null } | null;
+export type Me = { name: string; email: string; role: string | null; modules_off?: string[]; groups_off?: string[]; console_role?: string | null;
+  account?: { kind: string; plan: string | null; ends_on: string | null; days_left: number | null; read_only: string | null } } | null;
+/** CON-03: the menus without the groups of modules switched off for this company (from /api/auth/me), and the codes they hid. */
+export function menusFor(me?: Me): { menus: Module[]; offCodes: Set<string> } {
+  const off = new Set(me?.groups_off || []); const offCodes = new Set<string>(); const onCodes = new Set<string>();
+  const menus = ALL_MODULES.map(m => ({ ...m, groups: m.groups.filter(g => { const hide = off.has(m.name + '/' + g.name); for (const it of g.items) (hide ? offCodes : onCodes).add(it.code); return !hide; }) }))
+    .filter(m => m.name === 'Home' || m.groups.length);
+  for (const c of onCodes) offCodes.delete(c);   // a code also shown in a group that is on stays open
+  return { menus, offCodes };
+}
 export function Shell({ route, screens, me, onSignOut }: { route: { screen: string; tab?: string }; screens: Record<string, (c: Ctx) => ReactNode>; me?: Me; onSignOut?: () => void }) {
+  const { menus: MODULES, offCodes } = useMemo(() => menusFor(me), [me]);
+  // A screen (and tab) is shut when every menu entry that opens it belongs to a module switched off for this company.
+  const shut = useMemo(() => { const its = Object.values(CODES).filter(c => c.screen === route.screen && (!route.tab || !c.tab || c.tab === route.tab));
+    const exact = its.filter(c => route.tab ? c.tab === route.tab : true); const pool = exact.length ? exact : its;
+    return pool.length > 0 && pool.every(c => offCodes.has(c.code)) ? pool[0] : null; }, [route, offCodes]);
   const current = useMemo(() => Object.values(CODES).find(c => c.screen === route.screen && (!route.tab || c.tab === route.tab)) || CODES.HOME, [route]);
   const [mod, setMod] = useState(current.module);
   const [lng, setLng] = useState(uiLang()); // PLT-10: menu language
@@ -49,6 +63,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const go = (code: string) => {
     setDd(null); setQ('');
     const it = CODES[code]; if (!it) { toast(`No screen called ${code}`); return; }
+    if (offCodes.has(code)) { toast(`${code} · ${it.title} is not switched on for this company`); return; }
     if (!it.screen || !screens[it.screen]) { toast(`${code} · ${it.title}: coming soon.`); return; }
     location.hash = hashFor(it);
   };
@@ -74,7 +89,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     return () => { clearInterval(t); off(); removeEventListener('keydown', key); offKeys(); };
   }, []);
 
-  const menuHits = q.trim() ? Object.values(CODES).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || both(c.title).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
+  const menuHits = q.trim() ? Object.values(CODES).filter(c => !offCodes.has(c.code)).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || both(c.title).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
   // PLT-15: records from the books as well as screens, after a short pause in typing.
   const [found, setFound] = useState<any>(null); const sTimer = useRef<number>(0);
   useEffect(() => { clearTimeout(sTimer.current); const t = q.trim(); if (!me || t.length < 2 || CODES[t.toUpperCase()]) { setFound(null); return; }
@@ -112,7 +127,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const built = (it: Item) => !!(it.screen && screens[it.screen]);
   const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{tr(it.title)}<code>{it.code}</code></button>;
   const y = company ? +company.fy.slice(3, 7) : 0;
-  const screen = screens[route.screen] || screens.home;
+  const screen = shut ? () => <NotOn item={shut} me={me} /> : screens[route.screen] || screens.home;
   // Screen numbers (docs/screen-numbers.md): the screen's code, or its open tab (CODE-T2), at the left of the status bar.
   const sn = current.code !== 'HOME' || route.screen === 'home' ? current.code : Object.values(CODES).find(c => c.screen === route.screen)?.code || route.screen.toUpperCase();
   const [snTab, setSnTab] = useState('');
@@ -152,7 +167,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
           {(al?.alerts || []).map(a => <div key={a.code} className={'al-i ' + a.level + (a.snoozed_until ? ' off' : '')}><div><b>{a.title}</b><small>{a.area} · {a.detail}</small></div>
             <div className="al-a"><button className="btn t" onClick={() => { setAlOpen(false); go(a.go); }}>Open</button>
               {a.level !== 'info' && (a.snoozed_until ? <button className="btn t" onClick={() => snooze(a.code, 0)}>Show again</button> : <button className="btn t" onClick={() => snooze(a.code, 1)}>Later today</button>)}</div></div>)}
-          {!al && <p className="note">Alerts are not available.</p>}</div>}<button className="lng" title={lng === 'hi' ? 'Menus in English' : 'मेनू हिन्दी में (Menus in Hindi)'} aria-label="Menu language" onClick={flipLang}>{lng === 'hi' ? 'EN' : 'हि'}</button><button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
+          {!al && <p className="note">Alerts are not available.</p>}</div>}<button className="lng" title={lng === 'hi' ? 'Menus in English' : 'मेनू हिन्दी में (Menus in Hindi)'} aria-label="Menu language" onClick={flipLang}>{lng === 'hi' ? 'EN' : 'हि'}</button>{me?.console_role && <a className="lng" href="#/console" title="Numera Console: customers, subscriptions, trials, demos, modules">Console</a>}<button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
     </div>
     <div className={'dd' + (dd ? ' o' : '')} style={dd ? { left: dd.left, top: dd.top } : undefined} onKeyDown={ddKey}
       onMouseEnter={() => clearTimeout(hov.current)} onMouseLeave={() => { hov.current = window.setTimeout(() => setDd(null), 250); }}>
@@ -168,14 +183,14 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
         <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />{tr('Dashboard')}</button>
         {snapshot() && sideItem(CODES.BP01)}
         <h6>Favourites</h6>{['LD01', 'GR01', 'CC01', 'CO01'].map(c => sideItem(CODES[c]))}
-        {recent.length > 0 && <><h6>Recently Opened</h6>{recent.map(c => sideItem(CODES[c]))}</>}
+        {recent.filter(c => !offCodes.has(c)).length > 0 && <><h6>Recently Opened</h6>{recent.filter(c => !offCodes.has(c)).map(c => sideItem(CODES[c]))}</>}
         <div className="sep" /><h6>Modules</h6>
         {MODULES.slice(1).map(m => {
           return <button key={m.name} className="si" onClick={() => setMod(m.name)} title={m.name}>
             <Icon k="list" />{tr(m.name)}</button>; })}
       </> : <>
         <h3>{tr(mod)}</h3>
-        {MODULES.find(x => x.name === mod)!.groups.map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.map(sideItem)}</div>)}
+        {(MODULES.find(x => x.name === mod) || { groups: [] as Module['groups'] }).groups.map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.map(sideItem)}</div>)}
         <div className="sep" /><button className="si" onClick={() => setMod('Home')}><Icon k="home" />Back to Home</button>
       </>}</aside>
       <main key={route.screen + (route.tab || '')} style={{ '--sn': JSON.stringify(sn) } as React.CSSProperties}>{screen({ tab: route.tab, company, toast, go })}</main>
@@ -185,4 +200,13 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       <span className="r">{clock.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></footer>
     <div className={'toast' + (msg ? ' o' : '')}>{msg}</div>
   </>;
+}
+
+/** CON-03: in place of a screen whose module is switched off for this company. */
+function NotOn({ item, me }: { item: Item & { module: string }; me?: Me }) {
+  return <div className="cd empty" data-snf="OFF1">
+    <h1>{item.title} is not switched on</h1>
+    <p>{item.module} › {item.title} ({item.code}) is part of a module this company does not have{me?.account?.plan ? ` on the ${me.account.plan} plan` : ''}. Your data is kept; ask Numera to switch it on and it comes back as it was.</p>
+    <p><a href="#/home">Back to Home</a></p>
+  </div>;
 }

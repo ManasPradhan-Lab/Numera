@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { scope } from './lib/scope.ts';
+import { accountState, sessionExtras } from './lib/console.ts';
 
 const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
 const N = 16384, R = 8, P = 1, LEN = 64;
@@ -76,6 +77,7 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
     if (!u) return fail('unknown_user', 'Email or password is wrong');
     if (u.status === 'locked') return fail('locked', 'This user is locked after too many wrong passwords. Ask the owner to unlock it.');
     if (u.status !== 'active') return fail('disabled', 'This user cannot sign in');
+    { const st = await accountState(db, u.tenant_id); if (st.blocked) return fail('account_blocked', st.blocked); }   // CON-02: account on hold or demo ended
     if (!(await verifyPassword(pw, u.password_hash))) {
       const n = (await db.query(`update app_user set failed_logins = failed_logins + 1,
         status = case when failed_logins + 1 >= $2 then 'locked' else status end where id = $1 returning failed_logins, status`, [u.id, lockAfter])).rows[0];
@@ -108,7 +110,8 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/auth/me', async (req, reply) => {
     const u = await currentUser(db, req);
     if (!u) return reply.code(401).send({ error: 'Not signed in' });
-    return { user: u };
+    const st = await accountState(db, u.tenant_id); if (st.blocked) return reply.code(401).send({ error: st.blocked, account_blocked: true });
+    return { user: { ...u, ...(await sessionExtras(db, u)) } };   // CON-03: modules_off, groups_off, account, console_role
   });
 
   app.post<{ Body: { current?: string; next?: string } }>('/api/auth/password', async (req, reply) => {

@@ -1,0 +1,115 @@
+// CON-03 Module activation: the parts of Numera a company can have switched on or off from the Console.
+// Shared by the API (blocks the owned /api paths of a switched-off module), the screens (menus, search, the phone app)
+// and the Console grid. A module is a set of menu groups ("Top/Group" as in web/src/lib/menu.ts); "core" is always on.
+// A missing company_module row means ON, so companies made before this existed keep everything.
+export type ModuleDef = {
+  key: string; name: string; area: string; about: string;
+  groups: string[];              // menu groups ("Top/Group") that belong to this module
+  api?: string[];                // /api path prefixes only this module's screens use (blocked when it is off)
+  needs?: string[];              // modules that must be on for this one to work
+  core?: boolean;                // always on, cannot be switched off
+};
+
+export const MODULE_DEFS: ModuleDef[] = [
+  { key: 'core', name: 'Accounting Core', area: 'Accounting', core: true, about: 'Vouchers, ledgers, period close, books and financial reports, outstanding, settings',
+    groups: ['Accounting/Vouchers', 'Accounting/From Paper', 'Accounting/Masters', 'Accounting/Period', 'Reports/Ask', 'Reports/Books', 'Reports/Financial', 'Reports/Custom', 'Reports/Review', 'Reports/Outstanding', 'Settings/Setup', 'Settings/Practice', 'Settings/Users and Access'] },
+  { key: 'banking', name: 'Banking', area: 'Accounting', about: 'Bank reconciliation, statements, cheques, post-dated cheques, e-payments',
+    groups: ['Accounting/Banking'], api: ['/api/bank/reco', '/api/bank/statement', '/api/bank/cheque', '/api/bank/cheques', '/api/bank/pdc', '/api/epay'] },
+  { key: 'gst', name: 'GST Returns and e-Invoice', area: 'Accounting', about: 'GSTR-1, 3B, 2B match, IMS, ITC register, GSTR-9, e-invoice, e-way bill',
+    groups: ['Accounting/GST Returns', 'Accounting/GST Documents'], api: ['/api/gst/gstr1', '/api/gst/gstr3b', '/api/gst/gstr2b', '/api/gst/gstr9', '/api/gst/ims', '/api/gst/itc-register', '/api/gst/checks', '/api/gst/cmp08', '/api/gst/qrmp', '/api/gst/audit', '/api/einvoice', '/api/ewaybill', '/api/itc04'] },
+  { key: 'compliance', name: 'Tax Compliance', area: 'Accounting', about: 'MSME payments and 43B(h), compliance calendar and radar, GST notices',
+    groups: ['Accounting/Tax Compliance'], api: ['/api/msme', '/api/compliance', '/api/radar', '/api/gst/notices', '/api/gst/notice-ai'] },
+  { key: 'tds', name: 'TDS and TCS', area: 'Accounting', about: 'Deduction register, challans, returns and certificates',
+    groups: ['Accounting/TDS and TCS'], api: ['/api/tds/register', '/api/tds/deposits', '/api/tds/challans', '/api/tds/statement', '/api/tds/certificates', '/api/tds/certs', '/api/tds/limits'] },
+  { key: 'planning', name: 'Budgets and Planning', area: 'Accounting', about: 'Budgets, recurring and deferred entries, job costing',
+    groups: ['Accounting/Planning'], api: ['/api/budgets', '/api/recurring-journals', '/api/jobs'] },
+  { key: 'assets', name: 'Fixed Assets', area: 'Accounting', about: 'Asset register, depreciation (books and income tax), schedule',
+    groups: ['Accounting/Fixed Assets'], api: ['/api/assets/depreciation', '/api/assets/itblock', '/api/assets/schedule'] },
+
+  { key: 'sales', name: 'Sales and Billing', area: 'Sales', about: 'Quotations, orders, challans, invoices, returns, price lists, schemes, templates',
+    groups: ['Sales/Documents', 'Sales/Masters', 'Sales/Checks'], api: ['/api/recurring', '/api/price-lists', '/api/schemes', '/api/margin'] },
+  { key: 'pos', name: 'POS Counter', area: 'Sales', about: 'Counter billing, shifts and day-end', groups: ['Sales/POS'], api: ['/api/pos'], needs: ['sales', 'inventory'] },
+  { key: 'crm', name: 'CRM', area: 'Sales', about: 'Leads, pipeline, customer 360, tasks, campaigns, forecast', groups: ['Sales/CRM'], api: ['/api/crm', '/api/leads'] },
+  { key: 'projects', name: 'Projects and Timesheets', area: 'Sales', about: 'Projects, tasks, timesheets, billing from time', groups: ['Sales/Projects'], api: ['/api/projects', '/api/timesheets', '/api/people'] },
+  { key: 'dealers', name: 'Dealer Management', area: 'Sales', about: 'Dealers, orders, secondary sales, schemes, claims, territories, dealer portal',
+    groups: ['Sales/Dealers'], api: ['/api/dealers', '/api/dealers-summary', '/api/dealer-orders', '/api/dealer-claims', '/api/dealer-schemes', '/api/dealer-secondary', '/api/dealer-applications', '/api/dealer-apply-link', '/api/dealer-payments', '/api/dealer-returns', '/api/dms', '/api/field'], needs: ['sales'] },
+  { key: 'fieldsales', name: 'Field and Van Sales', area: 'Sales', about: 'Salesmen with vans, van load and day-end, beat calls', groups: ['Sales/Field Sales'], api: ['/api/van'], needs: ['sales', 'inventory'] },
+  { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
+  { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
+
+  { key: 'purchase', name: 'Purchase', area: 'Purchase', about: 'Purchase orders, goods receipt, bills, returns, landed cost, bill of entry, supplier scores',
+    groups: ['Purchase/Documents', 'Purchase/Checks'], api: ['/api/landed-costs', '/api/bills-of-entry', '/api/suppliers/scores'] },
+  { key: 'sourcing', name: 'Sourcing', area: 'Purchase', about: 'RFQs, quote comparison, rate and vendor contracts', groups: ['Purchase/Sourcing'], api: ['/api/sourcing'], needs: ['purchase'] },
+  { key: 'vendors', name: 'Vendor Management', area: 'Vendors', about: 'Supplier onboarding, compliance, invoices, 3-way match, tenders, auctions, payment runs, vendor portal',
+    groups: ['Vendors/Supplier Onboarding', 'Vendors/Compliance and Risk', 'Vendors/Invoices', 'Vendors/Tenders and Auctions', 'Vendors/Payables', 'Vendors/Performance', 'Vendors/Vendor Master', 'Vendors/Vendor Portal'],
+    api: ['/api/vms', '/api/vendors', '/api/vendor-acks', '/api/vendor-asns', '/api/vendor-changes', '/api/vendor-confirmations', '/api/vendor-logins', '/api/vendor-portal', '/api/vendor-queries'], needs: ['purchase'] },
+
+  { key: 'inventory', name: 'Inventory', area: 'Inventory', about: 'Items and godowns screens, stock summary, transfers, journals, counts, reorder, expiry, serials, kits',
+    groups: ['Inventory/Stock'], api: ['/api/kits', '/api/reorder', '/api/season-events', '/api/inventory', '/api/stock/ageing', '/api/stock/count-sheet', '/api/stock/counts', '/api/stock/expiry', '/api/stock/movement', '/api/stock/reorder', '/api/stock/transfers', '/api/stock/journals'] },
+  { key: 'gate', name: 'Gate and Visitors', area: 'Inventory', about: 'Visitor register and gate kiosk', groups: ['Inventory/Gate'], api: ['/api/visitors'] },
+  { key: 'warehouse', name: 'Warehouse', area: 'Inventory', about: 'Bins, put-away, pick lists, pack and dispatch', groups: ['Inventory/Warehouse'], api: ['/api/warehouse'], needs: ['inventory'] },
+  { key: 'logistics', name: 'Logistics', area: 'Inventory', about: 'Transporters, freight bills, dispatch planning, proof of delivery', groups: ['Inventory/Logistics'], api: ['/api/logistics'] },
+
+  { key: 'manufacturing', name: 'Manufacturing', area: 'Production', about: 'Bills of material, production orders, material planning, WIP, job work, scrap',
+    groups: ['Production/Manufacturing'], api: ['/api/production-orders', '/api/mfg', '/api/jobwork'], needs: ['inventory'] },
+  { key: 'quality', name: 'Quality', area: 'Production', about: 'Inspections, inspection plans, rejection analysis', groups: ['Production/Quality'], api: ['/api/qc'], needs: ['inventory'] },
+  { key: 'maintenance', name: 'Plant Maintenance', area: 'Production', about: 'Machines, preventive maintenance, breakdowns, spares and downtime', groups: ['Production/Maintenance'], api: ['/api/maintenance'] },
+  { key: 'shopfloor', name: 'Shop Floor', area: 'Production', about: 'Floor entry and machine efficiency (OEE)', groups: ['Production/Shop Floor'], api: ['/api/shopfloor'] },
+
+  { key: 'treasury', name: 'Treasury', area: 'Finance', about: 'Loans and limits, drawing power, LCs and guarantees, FDs and investments', groups: ['Finance/Treasury'], api: ['/api/treasury'] },
+  { key: 'costing', name: 'Costing and MIS', area: 'Finance', about: 'Standard costing, plant and product profit, board MIS pack', groups: ['Finance/Costing and MIS'], api: ['/api/costing'] },
+  { key: 'capex', name: 'Capex', area: 'Finance', about: 'Capex projects, budgets and capitalisation', groups: ['Finance/Capex'], api: ['/api/capex'], needs: ['assets'] },
+  { key: 'audit', name: 'Internal Audit', area: 'Finance', about: 'Risks and controls, CARO 2020, duties check, audit queries', groups: ['Finance/Internal Audit'], api: ['/api/audit/caro', '/api/audit/controls', '/api/audit/duties', '/api/audit/queries', '/api/audit/summary'] },
+  { key: 'secretarial', name: 'Company Secretarial', area: 'Finance', about: 'Meetings and minutes, statutory registers, MCA filings', groups: ['Finance/Secretarial'], api: ['/api/cs'] },
+  { key: 'documents', name: 'Documents', area: 'Finance', about: 'Document vault with expiry reminders and approvals', groups: ['Finance/Documents'], api: ['/api/documents'] },
+
+  { key: 'hrms', name: 'HRMS', area: 'HRMS', about: 'Employees, organisation, hiring, onboarding, attendance, leave, shifts, appraisals, training',
+    groups: ['HRMS/People', 'HRMS/Hiring', 'HRMS/Time and Leave', 'HRMS/Performance'],
+    api: ['/api/hrms', '/api/hr/attendance', '/api/hr/holidays', '/api/hr/leave-balance', '/api/hr/leave-types', '/api/hr/leaves', '/api/me/assets', '/api/me/att-requests', '/api/me/exit', '/api/me/letters', '/api/me/resign', '/api/me/trainings', '/api/me/leaves'] },
+  { key: 'payroll', name: 'Payroll', area: 'HRMS', about: 'Payroll runs, salary structures, payslips, loans, PF, ESI, PT, salary TDS', groups: ['HRMS/Payroll', 'HRMS/Statutory'], api: ['/api/payroll', '/api/me/payslips'], needs: ['hrms'] },
+  { key: 'claims', name: 'Expense Claims and Travel', area: 'HRMS', about: 'Expense claims, trips and travel policy', groups: ['HRMS/Claims'], api: ['/api/claims', '/api/trips', '/api/travel', '/api/me/travel', '/api/me/expense-heads'], needs: ['hrms'] },
+];
+
+export const MODULE_BY_KEY: Record<string, ModuleDef> = Object.fromEntries(MODULE_DEFS.map(m => [m.key, m]));
+export const TOGGLEABLE = MODULE_DEFS.filter(m => !m.core).map(m => m.key);
+
+/** Which module a menu group ("Top/Group") belongs to; groups not listed are core. */
+const GROUP_OWNER: Record<string, string> = {};
+for (const m of MODULE_DEFS) for (const g of m.groups) GROUP_OWNER[g] = m.key;
+export const moduleOfGroup = (top: string, group: string) => GROUP_OWNER[top + '/' + group] || 'core';
+
+/** Modules that need `key` (directly or through another), so switching `key` off switches them off too. */
+export function dependents(key: string): string[] {
+  const out = new Set<string>(); let grew = true;
+  while (grew) { grew = false; for (const m of MODULE_DEFS) if (!out.has(m.key) && (m.needs || []).some(n => n === key || out.has(n))) { out.add(m.key); grew = true; } }
+  return [...out];
+}
+/** Modules `key` needs (directly or through another), so switching `key` on switches them on too. */
+export function requirements(key: string): string[] {
+  const out = new Set<string>(); const walk = (k: string) => { for (const n of MODULE_BY_KEY[k]?.needs || []) if (!out.has(n)) { out.add(n); walk(n); } }; walk(key); return [...out];
+}
+/** The effective set of switched-off modules: what was switched off plus anything that needs one of them. Core never. */
+export function effectiveOff(off: Iterable<string>): string[] {
+  const s = new Set<string>(); for (const k of off) if (MODULE_BY_KEY[k] && !MODULE_BY_KEY[k].core) { s.add(k); for (const d of dependents(k)) s.add(d); }
+  return TOGGLEABLE.filter(k => s.has(k));
+}
+/** The menu groups ("Top/Group") hidden for a set of switched-off modules. */
+export const groupsOff = (off: string[]) => off.flatMap(k => MODULE_BY_KEY[k]?.groups || []);
+
+/** The switched-off module that owns an /api path, if any (longest matching prefix wins). */
+const API_OWNERS = MODULE_DEFS.flatMap(m => (m.api || []).map(p => [p, m.key] as const)).sort((a, b) => b[0].length - a[0].length);
+export function moduleOfApi(path: string): string | null {
+  for (const [p, k] of API_OWNERS) if (path === p || path.startsWith(p + '/')) return k;
+  return null;
+}
+
+/** Ready-made sets for new customers and the "apply set" button of the grid. */
+export const PRESETS: { key: string; name: string; modules: string[] }[] = [
+  { key: 'accounting', name: 'Accounting only', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory'] },
+  { key: 'accounting_hrms', name: 'Accounting and HRMS', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory', 'hrms', 'payroll', 'claims'] },
+  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'pos', 'crm', 'dealers', 'fieldsales', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
+  { key: 'manufacturing', name: 'Manufacturing', modules: TOGGLEABLE.filter(k => !['pos', 'fieldsales', 'projects'].includes(k)) },
+  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'crm', 'projects', 'service', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
+  { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims'] },
+  { key: 'everything', name: 'Everything', modules: [...TOGGLEABLE] },
+];
