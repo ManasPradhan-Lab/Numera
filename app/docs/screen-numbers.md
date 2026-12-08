@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-370 screens, 107 tabs, 972 boxes, forms and pop-ups.
+370 screens, 113 tabs, 982 boxes, forms and pop-ups.
 
 
 ## Home
@@ -886,9 +886,25 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RST1` | Screen | **Rental Settings** (Assets) | menu or Ctrl K |  |
 | `RST1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
 | `RST1-1` | Form or pop-up | Hire Rules | when opened | rental.tsx:239 |
-| `RDB1` | Screen | **Rental Dashboard** (Reports) | not built yet |  |
-| `ROR1` | Screen | **On-Rent Register** (Reports) | not built yet |  |
-| `RUT1` | Screen | **Utilisation and ROI** (Reports) | not built yet |  |
+| `RDB1` | Screen | **Rental Dashboard** (Reports) | menu or Ctrl K |  |
+| `RDB1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RDB1-1` | Box | Late Returns | only sometimes | rental.tsx:435 |
+| `RDB1-2` | Box | Due Back in 7 Days | only sometimes | rental.tsx:436 |
+| `RDB1-3` | Box | To Send Out in 7 Days | only sometimes | rental.tsx:437 |
+| `RDB1-4` | Box | Rent Billed by Month | only sometimes | rental.tsx:439 |
+| `RDB1-5` | Box | Hired-in Units to Send Back | only sometimes | rental.tsx:440 |
+| `RDB1-6` | Box | Units in Repair | only sometimes | rental.tsx:441 |
+| `RDB1-7` | Box | Counted Stock on Hire | only sometimes | rental.tsx:442 |
+| `ROR1` | Screen | **On-Rent Register** (Reports) | menu or Ctrl K |  |
+| `ROR1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `ROR1-1` | Box | Material at Site on … | always | rental.tsx:463 |
+| `RUT1` | Screen | **Utilisation and ROI** (Reports) | menu or Ctrl K |  |
+| `RUT1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RUT1-T4` | Tab | By Item |  | rental.tsx:485 |
+| `RUT1-T5` | Tab | By Unit |  | rental.tsx:485 |
+| `RUT1-T6` | Tab | Idle Units |  | rental.tsx:485 |
+| `RUT1-1` | Box | Utilisation by Item, … to … | only sometimes | rental.tsx:486 |
+| `RUT1-2` | Box | Units Idle … Days or More / Return on Each Unit | only sometimes | rental.tsx:490 |
 
 ## Inventory
 
