@@ -834,9 +834,25 @@ RUN1-1,Form or pop-up,Rental,Assets,RUN1,Unit … / New Unit,when opened,rental.
 RST1,Screen,Rental,Assets,RST1,Rental Settings,menu or Ctrl K,
 RST1-T1,Tab,Rental,Assets,RST1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
 RST1-1,Form or pop-up,Rental,Assets,RST1,Hire Rules,when opened,rental.tsx:239
-RDB1,Screen,Rental,Reports,RDB1,Rental Dashboard,not built yet,
-ROR1,Screen,Rental,Reports,ROR1,On-Rent Register,not built yet,
-RUT1,Screen,Rental,Reports,RUT1,Utilisation and ROI,not built yet,
+RDB1,Screen,Rental,Reports,RDB1,Rental Dashboard,menu or Ctrl K,
+RDB1-T1,Tab,Rental,Reports,RDB1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RDB1-1,Box,Rental,Reports,RDB1,Late Returns,only sometimes,rental.tsx:435
+RDB1-2,Box,Rental,Reports,RDB1,Due Back in 7 Days,only sometimes,rental.tsx:436
+RDB1-3,Box,Rental,Reports,RDB1,To Send Out in 7 Days,only sometimes,rental.tsx:437
+RDB1-4,Box,Rental,Reports,RDB1,Rent Billed by Month,only sometimes,rental.tsx:439
+RDB1-5,Box,Rental,Reports,RDB1,Hired-in Units to Send Back,only sometimes,rental.tsx:440
+RDB1-6,Box,Rental,Reports,RDB1,Units in Repair,only sometimes,rental.tsx:441
+RDB1-7,Box,Rental,Reports,RDB1,Counted Stock on Hire,only sometimes,rental.tsx:442
+ROR1,Screen,Rental,Reports,ROR1,On-Rent Register,menu or Ctrl K,
+ROR1-T1,Tab,Rental,Reports,ROR1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+ROR1-1,Box,Rental,Reports,ROR1,Material at Site on …,always,rental.tsx:463
+RUT1,Screen,Rental,Reports,RUT1,Utilisation and ROI,menu or Ctrl K,
+RUT1-T1,Tab,Rental,Reports,RUT1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RUT1-T4,Tab,Rental,Reports,RUT1,By Item,,rental.tsx:485
+RUT1-T5,Tab,Rental,Reports,RUT1,By Unit,,rental.tsx:485
+RUT1-T6,Tab,Rental,Reports,RUT1,Idle Units,,rental.tsx:485
+RUT1-1,Box,Rental,Reports,RUT1,"Utilisation by Item, … to …",only sometimes,rental.tsx:486
+RUT1-2,Box,Rental,Reports,RUT1,Units Idle … Days or More / Return on Each Unit,only sometimes,rental.tsx:490
 IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,
