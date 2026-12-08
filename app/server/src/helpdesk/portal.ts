@@ -37,7 +37,7 @@ export function quotedNumber(subject: string, prefix: string) {
 export const addrOf = (s: string) => { const m = /<([^>]+)>/.exec(s || ''); return (m ? m[1] : String(s || '')).trim().toLowerCase(); };
 
 export const HD_PORTAL_OPEN = ['/api/hd-portal/p/:key', '/api/hd-portal/p/:key/tickets', '/api/hd-portal/p/:key/kb', '/api/hd-portal/p/:key/kb/:id', '/api/hd-portal/p/:key/kb/:id/vote',
-  '/api/hd-portal/me/:token', '/api/hd-portal/me/:token/tickets', '/api/hd-portal/me/:token/tickets/:id', '/api/hd-portal/me/:token/tickets/:id/reply', '/api/hd-portal/me/:token/tickets/:id/solved',
+  '/api/hd-portal/me/:token', '/api/hd-portal/me/:token/tickets', '/api/hd-portal/me/:token/tickets/:id', '/api/hd-portal/me/:token/tickets/:id/reply', '/api/hd-portal/me/:token/tickets/:id/solved', '/api/hd-portal/me/:token/tickets/:id/rate', '/api/hd-portal/rate/:token',
   '/api/hd-portal/inbound/:key'];
 
 export function registerHelpdeskPortal(app: FastifyInstance, db: pg.Pool) {
@@ -76,9 +76,10 @@ export function registerHelpdeskPortal(app: FastifyInstance, db: pg.Pool) {
     const inbound = (await db.query(`select i.id, i.channel, i.sender, i.subject, left(i.body, 200) body, i.outcome, i.note, t.number ticket, to_char(i.received_at at time zone 'Asia/Kolkata','YYYY-MM-DD"T"HH24:MI') at
       from hd_inbound i left join hd_ticket t on t.id = i.ticket_id where i.company_id = $1 order by i.received_at desc limit 100`, [c])).rows;
     const mail = !!(await db.query(`select 1 from mail_setting where company_id = $1`, [c])).rowCount;
-    return { public_key: s.public_key, help_url: s.public_key ? `#/help/${s.public_key}` : null, intake_set: !!s.intake_hash, email_replies: s.email_replies, portal_on: s.portal_on, mail_ready: mail, links, inbound }; }));
+    return { csat_on: s.csat_on, site_url: s.site_url, public_key: s.public_key, help_url: s.public_key ? `#/help/${s.public_key}` : null, intake_set: !!s.intake_hash, email_replies: s.email_replies, portal_on: s.portal_on, mail_ready: mail, links, inbound }; }));
   app.put('/api/hd/portal', h(async (req) => { if (!ADMIN.includes(req.user?.role)) throw new Bad('Only the owner or accountant can change this', 403); const c = companyOf(req); await settings(c); const b: any = req.body || {};
-    await db.query(`update hd_setting set portal_on = $2, email_replies = $3, updated_at = now() where company_id = $1`, [c, b.portal_on !== false, !!b.email_replies]); return { ok: true }; }));
+    const site = typeof b.site_url === 'string' && /^https?:\/\/[^\s]{3,200}$/.test(b.site_url) ? b.site_url.replace(/#.*$/, '') : null;
+    await db.query(`update hd_setting set portal_on = $2, email_replies = $3, csat_on = $4, site_url = coalesce($5, site_url), updated_at = now() where company_id = $1`, [c, b.portal_on !== false, !!b.email_replies, b.csat_on !== false, site]); return { ok: true }; }));
   app.post('/api/hd/portal/help-link', h(async (req) => { if (!ADMIN.includes(req.user?.role)) throw new Bad('Only the owner or accountant can change this', 403); const c = companyOf(req); await settings(c);
     const key = randomBytes(24).toString('base64url'); await db.query(`update hd_setting set public_key = $2 where company_id = $1`, [c, key]);
     await audit(db, req, 'hd_setting', c, 'update', null, { help_link: 'new' }); return { public_key: key, help_url: `#/help/${key}` }; }));
@@ -107,6 +108,32 @@ export function registerHelpdeskPortal(app: FastifyInstance, db: pg.Pool) {
       await db.query(`insert into hd_outbound (ticket_id, to_addr, subject, status) values ($1,$2,$3,'sent')`, [t.id, t.contact_email, subject]); return 'sent';
     } catch (e: any) { await db.query(`insert into hd_outbound (ticket_id, to_addr, subject, status, error) values ($1,$2,$3,'failed',$4)`, [t.id, t.contact_email, subject, String(e?.message || e).slice(0, 300)]); return 'failed'; }
   };
+
+  // ---------- HDK-06 satisfaction rating ----------
+  /** On resolve: a one-ticket rating link, e-mailed (in the background) when e-mail replies are on. */
+  (app as any).hdAskRating = async (cl: pg.PoolClient | pg.Pool, c: string, t: any) => {
+    const s = await settings(c); if (!s.csat_on) return null;
+    const token = randomBytes(24).toString('base64url'); await cl.query(`update hd_ticket set csat_token_hash = $2 where id = $1`, [t.id, hash(token)]);
+    if (s.email_replies && t.contact_email) setTimeout(() => (app as any).hdMailReply(c, t, `Your ticket ${t.number} is resolved. How did we do? Rate us in one click: ${s.site_url || process.env.APP_URL || ''}#/rate/${token}\n\nIf it is not solved, just reply to this e-mail.`).catch(() => {}), 50);
+    return token;
+  };
+  const rate = async (c: string, t: any, b: any, who: string) => {
+    if (!['resolved', 'closed'].includes(t.status)) throw new Bad('You can rate a ticket once it is resolved', 409);
+    if (t.resolved_at && Date.now() - new Date(t.resolved_at).getTime() > 30 * 86400000) throw new Bad('Ratings are taken for 30 days after a ticket is resolved', 409);
+    const score = Number(b?.score); if (!Number.isInteger(score) || score < 1 || score > 5) throw new Bad('Pick 1 to 5 stars');
+    const comment = str(b?.comment, 1000) || null;
+    await db.query(`update hd_ticket set csat = $2, csat_comment = $3, csat_at = now() where id = $1`, [t.id, score, comment]);
+    await db.query(`insert into hd_message (ticket_id, kind, body, author) values ($1,'system',$2,'Numera')`, [t.id, `${who} rated this ${score}/5${score <= 2 ? ' (unhappy: follow up)' : ''}${comment ? `: "${comment}"` : ''}`]);
+    return { ok: true, score };
+  };
+  const byRating = async (token: string) => {
+    if (!TOKEN.test(token || '')) throw new Bad('This rating link is not valid', 404);
+    const t = (await db.query(`select t.*, c.name company from hd_ticket t join company c on c.id = t.company_id where t.csat_token_hash = $1`, [hash(token)])).rows[0];
+    if (!t || !(await moduleOn(db, t.company_id, 'helpdesk'))) throw new Bad('This rating link is not valid', 404); return t;
+  };
+  app.get('/api/hd-portal/rate/:token', h(async (req) => { const t = await byRating(req.params.token);
+    return { company: t.company, number: t.number, subject: t.subject, status: t.status, score: t.csat, comment: t.csat_comment }; }));
+  app.post('/api/hd-portal/rate/:token', h(async (req) => { const t = await byRating(req.params.token); return rate(t.company_id, t, req.body, t.contact_name || 'The customer'); }));
 
   // ---------- intake from e-mail and WhatsApp providers ----------
   app.post('/api/hd-portal/inbound/:key', h(async (req) => {
@@ -170,7 +197,8 @@ export function registerHelpdeskPortal(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/hd-portal/me/:token/tickets/:id', h(async (req) => { const l = await linkOf(req.params.token); const t = await ticketFor(l, req.params.id);
     const messages = (await db.query(`select m.kind, m.body, case when m.kind = 'reply' then coalesce(u.name, 'Support') else coalesce(m.author, 'You') end author, to_char(m.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD"T"HH24:MI') at
       from hd_message m left join app_user u on u.id = m.user_id where m.ticket_id = $1 and m.kind in ('reply','customer') order by m.created_at, m.id`, [t.id])).rows;
-    return { id: t.id, number: t.number, subject: t.subject, status: t.status, state: STATE[t.status] || t.status, rating: t.csat ?? null, messages }; }));
+    return { id: t.id, number: t.number, subject: t.subject, status: t.status, state: STATE[t.status] || t.status, rating: t.csat ?? null, rating_comment: t.csat_comment ?? null, messages }; }));
+  app.post('/api/hd-portal/me/:token/tickets/:id/rate', h(async (req) => { const l = await linkOf(req.params.token); const t = await ticketFor(l, req.params.id); return rate(l.company_id, t, req.body, l.name); }));
   app.post('/api/hd-portal/me/:token/tickets', h(async (req) => { const l = await linkOf(req.params.token); const b: any = req.body || {};
     const r = await desk().create({ headers: {} }, l.company_id, { subject: b.subject, description: b.description, channel: 'portal', customer_id: l.customer_id, contact_name: l.name, contact_email: l.email, contact_phone: l.phone }, { id: null, name: l.name });
     return { id: r.id, number: r.number }; }));

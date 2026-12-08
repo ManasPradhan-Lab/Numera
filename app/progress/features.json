@@ -6759,6 +6759,33 @@
      "hdk05"
     ]
    }
+  },
+  {
+   "id": "HDK-06",
+   "module": "Helpdesk",
+   "name": "Satisfaction ratings and helpdesk reports",
+   "desc": "Rating link when a ticket is resolved (e-mailed, or sent by WhatsApp from the ticket), 1 to 5 stars and a comment, also from the customer's own page; low ratings noted on the ticket; reports by date range: volume by day, SLA kept for first response and resolution, median and average times in working hours, by agent, team, channel, priority and category, backlog ageing, satisfaction spread and comments, CSV export",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_ticket",
+     "hd_setting"
+    ],
+    "api": [
+     "GET /api/hd/reports",
+     "POST /api/hd/tickets/:id/rating-link",
+     "GET /api/hd-portal/rate/:token",
+     "POST /api/hd-portal/rate/:token",
+     "POST /api/hd-portal/me/:token/tickets/:id/rate"
+    ],
+    "screen": [
+     "helpdesk",
+     "helpcentre"
+    ],
+    "tests": [
+     "hdk06"
+    ]
+   }
   }
  ]
 }
