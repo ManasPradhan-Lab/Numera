@@ -18,7 +18,9 @@ export const MODULES: Module[] = [
     { name: 'Tax Compliance', items: [i('MSM1', 'MSME Payments', 'msme', 'MSM1'), i('MSM2', 'MSME Tax Disallowance', 'msme', 'MSM2'), i('MSM3', 'MSME Form I', 'msme', 'MSM3'), i('CAL1', 'Compliance Calendar', 'compliance'), i('RD01', 'Compliance Radar', 'radar'), i('NT01', 'GST Notices', 'notices'), i('NTA1', 'Notice Assistant', 'noticeai')] },
     { name: 'TDS and TCS', items: [i('TD01', 'TDS and TCS', 'tds')] }] },
   { name: 'Compliance', groups: [
-    { name: 'Licences and Renewals', items: [i('LID1', 'Licence Dashboard', 'licences', 'LID1'), i('LIR1', 'Licence Register', 'licences', 'LIR1'), i('LRN1', 'Renewals', 'licences', 'LRN1'), i('LIO1', 'Conditions and Returns', 'licences', 'LIO1'), i('LIS1', 'Inspections and Notices', 'licences', 'LIS1'), i('LIF1', 'Licence Fees', 'licences', 'LIF1'), i('LIT1', 'Licence Settings', 'licences', 'LIT1')] }] },
+    { name: 'Licences and Renewals', items: [i('LID1', 'Licence Dashboard', 'licences', 'LID1'), i('LIR1', 'Licence Register', 'licences', 'LIR1'), i('LRN1', 'Renewals', 'licences', 'LRN1'), i('LIO1', 'Conditions and Returns', 'licences', 'LIO1'), i('LIS1', 'Inspections and Notices', 'licences', 'LIS1'), i('LIF1', 'Licence Fees', 'licences', 'LIF1'), i('LIT1', 'Licence Settings', 'licences', 'LIT1')] },
+    { name: 'Labour Laws', items: [i('LBD1', 'Labour Dashboard', 'labour', 'LBD1'), i('LBK1', 'Labour Code Checks', 'labour', 'LBK1'), i('LBE1', 'Establishments and Settings', 'labour', 'LBE1'), i('LBP1', 'Employee Labour Details', 'labour', 'LBP1'), i('LBW1', 'Minimum Wages', 'labour', 'LBW1'), i('LBC1', 'Contract Labour', 'labour', 'LBC1')] },
+    { name: 'Labour Registers', items: [i('LBR1', 'Registers', 'labour', 'LBR1'), i('LBF1', 'Labour Returns and Dues', 'labour', 'LBF1'), i('LBB1', 'Bonus', 'labour', 'LBB1'), i('LBG1', 'Gratuity', 'labour', 'LBG1'), i('LBM1', 'Maternity Benefit', 'labour', 'LBM1'), i('LBA1', 'Accidents and Inspections', 'labour', 'LBA1')] }] },
   { name: 'Finance', groups: [
     { name: 'Treasury', items: [i('TL01', 'Loans and Limits', 'treasury', 'TL01'), i('DP01', 'Drawing Power', 'treasury', 'DP01'), i('LG01', 'LCs and Guarantees', 'treasury', 'LG01'), i('FD01', 'FDs and Investments', 'treasury', 'FD01')] },
     { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing', 'costing', 'STC1'), i('PPF1', 'Plant and Product Profit', 'costing', 'PPF1'), i('MIS1', 'Board MIS Pack', 'costing', 'MIS1')] },
@@ -163,7 +165,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor', 'Product lifecycle'] },
   Fleet: { mods: ['Fleet management'] },
   ESG: { mods: ['ESG and BRSR'] },
-  Compliance: { mods: ['Licences and renewals'] },
+  Compliance: { mods: ['Licences and renewals', 'Labour law compliance'] },
   HRMS: { mods: ['Payroll and HR', 'Staff planning'] },
   Reports: { ids: REPORTS },
   Settings: { mods: ['Platform services', 'Editions'] },
