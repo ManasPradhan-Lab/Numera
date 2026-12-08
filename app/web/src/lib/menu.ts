@@ -81,6 +81,12 @@ export const MODULES: Module[] = [
     { name: 'Trips and Fuel', items: [i('FTR1', 'Trip Sheets', 'fleet', 'FTR1'), i('FTL1', 'Tolls and Advances', 'fleet', 'FTL1'), i('FFU1', 'Fuel Log', 'fleet', 'FFU1'), i('FMI1', 'Mileage Checks', 'fleet', 'FMI1')] },
     { name: 'Service and Tyres', items: [i('FSV1', 'Service Plans and Due', 'fleet', 'FSV1'), i('FJC1', 'Job Cards and Defects', 'fleet', 'FJC1'), i('FTY1', 'Tyres', 'fleet', 'FTY1')] },
     { name: 'Costs', items: [i('FCS1', 'Cost per Km', 'fleet', 'FCS1'), i('FPB1', 'Post to Books', 'fleet', 'FPB1')] }] },
+  { name: 'ESG', groups: [
+    { name: 'Overview', items: [i('ESD1', 'ESG Dashboard', 'esg', 'ESD1')] },
+    { name: 'Environment', items: [i('EAC1', 'Energy and Emissions', 'esg', 'EAC1'), i('EGH1', 'GHG Inventory', 'esg', 'EGH1'), i('ES31', 'Scope 3 from Spend', 'esg', 'ES31'), i('EWT1', 'Water', 'esg', 'EWT1'), i('EWS1', 'Waste', 'esg', 'EWS1')] },
+    { name: 'Social and Governance', items: [i('ESO1', 'Workforce and Safety', 'esg', 'ESO1'), i('EGV1', 'Governance Register', 'esg', 'EGV1'), i('EVC1', 'Value Chain Partners', 'esg', 'EVC1')] },
+    { name: 'Reports', items: [i('EBR1', 'BRSR Report', 'esg', 'EBR1'), i('EBC1', 'BRSR Core', 'esg', 'EBC1'), i('ESC1', 'MSME ESG Scorecard', 'esg', 'ESC1'), i('ETG1', 'Targets', 'esg', 'ETG1')] },
+    { name: 'Setup', items: [i('ESS1', 'ESG Settings and Sites', 'esg', 'ESS1'), i('EFL1', 'Factors and Maps', 'esg', 'EFL1')] }] },
   { name: 'Production', groups: [
     { name: 'Manufacturing', items: [i('BOM1', 'Bill of Materials', 'boms'), i('PRD1', 'Production Orders', 'productionorders'), i('MRP1', 'Material Planning', 'mfgplan', 'MRP1'), i('WIP1', 'Work in Progress', 'mfgplan', 'WIP1'), i('JW01', 'Job Work Out', 'jobwork', 'JW01'), i('JW02', 'Job Work In', 'jobwork', 'JW02'), i('CS01', 'Product Costing', 'mfgplan', 'CS01'), i('SCR1', 'Scrap and By-products', 'mfgplan', 'SCR1')] },
     { name: 'Quality', items: [i('QC01', 'Inspections', 'quality', 'QC01'), i('QCP1', 'Inspection Plans', 'quality', 'QCP1'), i('QCR1', 'Rejection Analysis', 'quality', 'QCR1')] },
@@ -126,6 +132,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Inventory: { mods: ['Inventory and warehouse', 'Front desk', 'Warehouse operations', 'Logistics'] },
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor'] },
   Fleet: { mods: ['Fleet management'] },
+  ESG: { mods: ['ESG and BRSR'] },
   HRMS: { mods: ['Payroll and HR'] },
   Reports: { ids: REPORTS },
   Settings: { mods: ['Platform services', 'Editions'] },

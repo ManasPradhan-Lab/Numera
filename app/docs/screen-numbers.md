@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-410 screens, 125 tabs, 1119 boxes, forms and pop-ups.
+425 screens, 126 tabs, 1162 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1115,6 +1115,70 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `FPB1` | Screen | **Post to Books** (Costs) | menu or Ctrl K |  |
 | `FPB1-1` | Box | Not Yet in Books | always | fleet.tsx:543 |
 | `FPB1-2` | Box | Posted | always | fleet.tsx:547 |
+
+## ESG
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `ESD1` | Screen | **ESG Dashboard** (Overview) | menu or Ctrl K |  |
+| `ESD1-1` | Box | Emissions and Energy by Month | always | esg.tsx:68 |
+| `ESD1-2` | Box | Score by Pillar | always | esg.tsx:70 |
+| `ESD1-3` | Box | Quickest Gains | always | esg.tsx:72 |
+| `EAC1` | Screen | **Energy and Emissions** (Environment) | menu or Ctrl K |  |
+| `EAC1-1` | Box | Entries | always | esg.tsx:97 |
+| `EAC1-2` | Form or pop-up | Change Entry / New Entry | when opened | esg.tsx:101 |
+| `EAC1-3` | Form or pop-up | Import Rows | when opened | esg.tsx:115 |
+| `EGH1` | Screen | **GHG Inventory** (Environment) | menu or Ctrl K |  |
+| `EGH1-1` | Box | By Source | always | esg.tsx:131 |
+| `EGH1-2` | Box | By Site | always | esg.tsx:133 |
+| `EGH1-3` | Box | Year on Year | always | esg.tsx:135 |
+| `EGH1-4` | Box | By Month | always | esg.tsx:140 |
+| `ES31` | Screen | **Scope 3 from Spend** (Environment) | menu or Ctrl K |  |
+| `ES31-1` | Box | By Category | always | esg.tsx:151 |
+| `ES31-2` | Box | Spend by Ledger | always | esg.tsx:154 |
+| `EWT1` | Screen | **Water** (Environment) | menu or Ctrl K |  |
+| `EWT1-1` | Box | Entries | always | esg.tsx:171 |
+| `EWT1-2` | Form or pop-up | Change Entry / New Entry | when opened | esg.tsx:174 |
+| `EWS1` | Screen | **Waste** (Environment) | menu or Ctrl K |  |
+| `EWS1-1` | Box | Entries | always | esg.tsx:197 |
+| `EWS1-2` | Form or pop-up | Change Entry / New Entry | when opened | esg.tsx:200 |
+| `ESO1` | Screen | **Workforce and Safety** (Social and Governance) | menu or Ctrl K |  |
+| `ESO1-1` | Box | Workforce at Year End | always | esg.tsx:224 |
+| `ESO1-2` | Box | Pay, Benefits and Training | always | esg.tsx:227 |
+| `ESO1-3` | Box | Safety Incidents | always | esg.tsx:231 |
+| `ESO1-4` | Form or pop-up | ‹number› / New Incident | when opened | esg.tsx:235 |
+| `EGV1` | Screen | **Governance Register** (Social and Governance) | menu or Ctrl K |  |
+| `EGV1-1` | Box | Policies (NGRBC Principles) | always | esg.tsx:266 |
+| `EGV1-2` | Box | Register | always | esg.tsx:268 |
+| `EGV1-3` | Form or pop-up | Change Entry / New Entry | when opened | esg.tsx:271 |
+| `EVC1` | Screen | **Value Chain Partners** (Social and Governance) | menu or Ctrl K |  |
+| `EVC1-1` | Box | Suppliers | always | esg.tsx:295 |
+| `EVC1-2` | Box | Customers | always | esg.tsx:295 |
+| `EVC1-3` | Form or pop-up | ‹name› | when opened | esg.tsx:296 |
+| `EBR1` | Screen | **BRSR Report** (Reports) | menu or Ctrl K |  |
+| `EBR1-T1` | Tab | (one tab for each secs) |  | esg.tsx:325 |
+| `EBR1-1` | Box | … | always | esg.tsx:326 |
+| `EBC1` | Screen | **BRSR Core** (Reports) | menu or Ctrl K |  |
+| `EBC1-1` | Box | Attributes | always | esg.tsx:339 |
+| `ESC1` | Screen | **MSME ESG Scorecard** (Reports) | menu or Ctrl K |  |
+| `ESC1-1` | Box | Environment | always | esg.tsx:358 |
+| `ESC1-2` | Box | Social | always | esg.tsx:358 |
+| `ESC1-3` | Box | Governance | always | esg.tsx:358 |
+| `ESC1-4` | Box | What to Do Next | always | esg.tsx:359 |
+| `ETG1` | Screen | **Targets** (Reports) | menu or Ctrl K |  |
+| `ETG1-1` | Box | Targets | always | esg.tsx:372 |
+| `ETG1-2` | Form or pop-up | Change Target / New Target | when opened | esg.tsx:376 |
+| `ESS1` | Screen | **ESG Settings and Sites** (Setup) | menu or Ctrl K |  |
+| `ESS1-1` | Box | Settings | always | esg.tsx:400 |
+| `ESS1-2` | Box | Sites | always | esg.tsx:411 |
+| `ESS1-3` | Form or pop-up | ‹name› / New Site | when opened | esg.tsx:415 |
+| `EFL1` | Screen | **Factors and Maps** (Setup) | menu or Ctrl K |  |
+| `EFL1-1` | Box | Factors | always | esg.tsx:437 |
+| `EFL1-2` | Box | Fuel and Power Items | always | esg.tsx:439 |
+| `EFL1-3` | Box | Scope 3 Ledger Maps | always | esg.tsx:442 |
+| `EFL1-4` | Form or pop-up | ‹code› / New Factor | when opened | esg.tsx:446 |
+| `EFL1-5` | Form or pop-up | Fuel or Power Item | when opened | esg.tsx:460 |
+| `EFL1-6` | Form or pop-up | Scope 3 Ledger | when opened | esg.tsx:465 |
 
 ## Production
 

@@ -1047,6 +1047,65 @@ FCS1-1,Box,Fleet,Costs,FCS1,By Vehicle,always,fleet.tsx:522
 FPB1,Screen,Fleet,Costs,FPB1,Post to Books,menu or Ctrl K,
 FPB1-1,Box,Fleet,Costs,FPB1,Not Yet in Books,always,fleet.tsx:543
 FPB1-2,Box,Fleet,Costs,FPB1,Posted,always,fleet.tsx:547
+ESD1,Screen,ESG,Overview,ESD1,ESG Dashboard,menu or Ctrl K,
+ESD1-1,Box,ESG,Overview,ESD1,Emissions and Energy by Month,always,esg.tsx:68
+ESD1-2,Box,ESG,Overview,ESD1,Score by Pillar,always,esg.tsx:70
+ESD1-3,Box,ESG,Overview,ESD1,Quickest Gains,always,esg.tsx:72
+EAC1,Screen,ESG,Environment,EAC1,Energy and Emissions,menu or Ctrl K,
+EAC1-1,Box,ESG,Environment,EAC1,Entries,always,esg.tsx:97
+EAC1-2,Form or pop-up,ESG,Environment,EAC1,Change Entry / New Entry,when opened,esg.tsx:101
+EAC1-3,Form or pop-up,ESG,Environment,EAC1,Import Rows,when opened,esg.tsx:115
+EGH1,Screen,ESG,Environment,EGH1,GHG Inventory,menu or Ctrl K,
+EGH1-1,Box,ESG,Environment,EGH1,By Source,always,esg.tsx:131
+EGH1-2,Box,ESG,Environment,EGH1,By Site,always,esg.tsx:133
+EGH1-3,Box,ESG,Environment,EGH1,Year on Year,always,esg.tsx:135
+EGH1-4,Box,ESG,Environment,EGH1,By Month,always,esg.tsx:140
+ES31,Screen,ESG,Environment,ES31,Scope 3 from Spend,menu or Ctrl K,
+ES31-1,Box,ESG,Environment,ES31,By Category,always,esg.tsx:151
+ES31-2,Box,ESG,Environment,ES31,Spend by Ledger,always,esg.tsx:154
+EWT1,Screen,ESG,Environment,EWT1,Water,menu or Ctrl K,
+EWT1-1,Box,ESG,Environment,EWT1,Entries,always,esg.tsx:171
+EWT1-2,Form or pop-up,ESG,Environment,EWT1,Change Entry / New Entry,when opened,esg.tsx:174
+EWS1,Screen,ESG,Environment,EWS1,Waste,menu or Ctrl K,
+EWS1-1,Box,ESG,Environment,EWS1,Entries,always,esg.tsx:197
+EWS1-2,Form or pop-up,ESG,Environment,EWS1,Change Entry / New Entry,when opened,esg.tsx:200
+ESO1,Screen,ESG,Social and Governance,ESO1,Workforce and Safety,menu or Ctrl K,
+ESO1-1,Box,ESG,Social and Governance,ESO1,Workforce at Year End,always,esg.tsx:224
+ESO1-2,Box,ESG,Social and Governance,ESO1,"Pay, Benefits and Training",always,esg.tsx:227
+ESO1-3,Box,ESG,Social and Governance,ESO1,Safety Incidents,always,esg.tsx:231
+ESO1-4,Form or pop-up,ESG,Social and Governance,ESO1,‹number› / New Incident,when opened,esg.tsx:235
+EGV1,Screen,ESG,Social and Governance,EGV1,Governance Register,menu or Ctrl K,
+EGV1-1,Box,ESG,Social and Governance,EGV1,Policies (NGRBC Principles),always,esg.tsx:266
+EGV1-2,Box,ESG,Social and Governance,EGV1,Register,always,esg.tsx:268
+EGV1-3,Form or pop-up,ESG,Social and Governance,EGV1,Change Entry / New Entry,when opened,esg.tsx:271
+EVC1,Screen,ESG,Social and Governance,EVC1,Value Chain Partners,menu or Ctrl K,
+EVC1-1,Box,ESG,Social and Governance,EVC1,Suppliers,always,esg.tsx:295
+EVC1-2,Box,ESG,Social and Governance,EVC1,Customers,always,esg.tsx:295
+EVC1-3,Form or pop-up,ESG,Social and Governance,EVC1,‹name›,when opened,esg.tsx:296
+EBR1,Screen,ESG,Reports,EBR1,BRSR Report,menu or Ctrl K,
+EBR1-T1,Tab,ESG,Reports,EBR1,(one tab for each secs),,esg.tsx:325
+EBR1-1,Box,ESG,Reports,EBR1,…,always,esg.tsx:326
+EBC1,Screen,ESG,Reports,EBC1,BRSR Core,menu or Ctrl K,
+EBC1-1,Box,ESG,Reports,EBC1,Attributes,always,esg.tsx:339
+ESC1,Screen,ESG,Reports,ESC1,MSME ESG Scorecard,menu or Ctrl K,
+ESC1-1,Box,ESG,Reports,ESC1,Environment,always,esg.tsx:358
+ESC1-2,Box,ESG,Reports,ESC1,Social,always,esg.tsx:358
+ESC1-3,Box,ESG,Reports,ESC1,Governance,always,esg.tsx:358
+ESC1-4,Box,ESG,Reports,ESC1,What to Do Next,always,esg.tsx:359
+ETG1,Screen,ESG,Reports,ETG1,Targets,menu or Ctrl K,
+ETG1-1,Box,ESG,Reports,ETG1,Targets,always,esg.tsx:372
+ETG1-2,Form or pop-up,ESG,Reports,ETG1,Change Target / New Target,when opened,esg.tsx:376
+ESS1,Screen,ESG,Setup,ESS1,ESG Settings and Sites,menu or Ctrl K,
+ESS1-1,Box,ESG,Setup,ESS1,Settings,always,esg.tsx:400
+ESS1-2,Box,ESG,Setup,ESS1,Sites,always,esg.tsx:411
+ESS1-3,Form or pop-up,ESG,Setup,ESS1,‹name› / New Site,when opened,esg.tsx:415
+EFL1,Screen,ESG,Setup,EFL1,Factors and Maps,menu or Ctrl K,
+EFL1-1,Box,ESG,Setup,EFL1,Factors,always,esg.tsx:437
+EFL1-2,Box,ESG,Setup,EFL1,Fuel and Power Items,always,esg.tsx:439
+EFL1-3,Box,ESG,Setup,EFL1,Scope 3 Ledger Maps,always,esg.tsx:442
+EFL1-4,Form or pop-up,ESG,Setup,EFL1,‹code› / New Factor,when opened,esg.tsx:446
+EFL1-5,Form or pop-up,ESG,Setup,EFL1,Fuel or Power Item,when opened,esg.tsx:460
+EFL1-6,Form or pop-up,ESG,Setup,EFL1,Scope 3 Ledger,when opened,esg.tsx:465
 BOM1,Screen,Production,Manufacturing,BOM1,Bill of Materials,menu or Ctrl K,
 BOM1-1,Box,Production,Manufacturing,BOM1,Edit ‹name› / New Bill of Materials,always,manufacturing.tsx:37
 BOM1-2,Box,Production,Manufacturing,BOM1,Inputs and Outputs,always,manufacturing.tsx:44

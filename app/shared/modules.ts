@@ -66,6 +66,9 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'fleet', name: 'Fleet', area: 'Fleet', about: 'Vehicles, drivers, renewals, challans and claims, fuel and mileage, trips and tolls, service, tyres, cost per km, driver phone',
     groups: ['Fleet/Overview', 'Fleet/Vehicles', 'Fleet/Renewals', 'Fleet/Trips and Fuel', 'Fleet/Service and Tyres', 'Fleet/Costs'], api: ['/api/fleet'] },
 
+  { key: 'esg', name: 'ESG and BRSR', area: 'ESG', about: 'Emissions (Scope 1, 2, 3), energy, water, waste, workforce and safety, governance register, value chain, SEBI BRSR and BRSR Core, MSME ESG scorecard, targets',
+    groups: ['ESG/Overview', 'ESG/Environment', 'ESG/Social and Governance', 'ESG/Reports', 'ESG/Setup'], api: ['/api/esg'] },
+
   { key: 'manufacturing', name: 'Manufacturing', area: 'Production', about: 'Bills of material, production orders, material planning, WIP, job work, scrap',
     groups: ['Production/Manufacturing'], api: ['/api/production-orders', '/api/mfg', '/api/jobwork'], needs: ['inventory'] },
   { key: 'quality', name: 'Quality', area: 'Production', about: 'Inspections, inspection plans, rejection analysis', groups: ['Production/Quality'], api: ['/api/qc'], needs: ['inventory'] },
