@@ -44,6 +44,9 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'rental', name: 'Equipment Rental', area: 'Rental', about: 'Rental items and units, rates, quotes and bookings with availability, deliveries and returns, deposits, rent billing with GST, utilisation',
     groups: ['Rental/Bookings', 'Rental/Operations', 'Rental/Billing', 'Rental/Assets', 'Rental/Reports'], api: ['/api/rent'] },
 
+  { key: 'marketing', name: 'Marketing', area: 'Marketing', about: 'Contacts, lists and segments, consent, templates, email/SMS/WhatsApp campaigns, journeys, surveys and forms',
+    groups: ['Marketing/Audience', 'Marketing/Campaigns', 'Marketing/Automation', 'Marketing/Surveys and Forms', 'Marketing/Reports', 'Marketing/Setup'], api: ['/api/mkt'] },
+
   { key: 'purchase', name: 'Purchase', area: 'Purchase', about: 'Purchase orders, goods receipt, bills, returns, landed cost, bill of entry, supplier scores',
     groups: ['Purchase/Documents', 'Purchase/Checks'], api: ['/api/landed-costs', '/api/bills-of-entry', '/api/suppliers/scores'] },
   { key: 'sourcing', name: 'Sourcing', area: 'Purchase', about: 'RFQs, quote comparison, rate and vendor contracts', groups: ['Purchase/Sourcing'], api: ['/api/sourcing'], needs: ['purchase'] },

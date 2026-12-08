@@ -68,7 +68,7 @@ export async function mailHostIp(host: string) {
 }
 
 type Cfg = { invoice_subject?: string | null; invoice_body?: string | null; host: string; port: number; security: string; username: string | null; password: Buffer | null; from_name: string | null; from_email: string; reply_to: string | null; bcc_self: boolean };
-type Msg = { to: string[]; cc?: string[]; subject: string; text: string; attachments?: { filename: string; content: Buffer; contentType: string }[] };
+type Msg = { to: string[]; cc?: string[]; subject: string; text: string; html?: string; headers?: Record<string, string>; noBcc?: boolean; attachments?: { filename: string; content: Buffer; contentType: string }[] };
 
 /** Sends one message through the company's mail server. Throws with the server's answer when it is refused. */
 export async function smtpSend(cfg: Cfg, m: Msg) {
@@ -81,7 +81,7 @@ export async function smtpSend(cfg: Cfg, m: Msg) {
   });
   try {
     const r = await t.sendMail({ from: cfg.from_name ? { name: cfg.from_name, address: cfg.from_email } : cfg.from_email, replyTo: cfg.reply_to || undefined,
-      to: m.to, cc: m.cc?.length ? m.cc : undefined, bcc: cfg.bcc_self ? cfg.from_email : undefined, subject: m.subject, text: m.text, attachments: m.attachments });
+      to: m.to, cc: m.cc?.length ? m.cc : undefined, bcc: cfg.bcc_self && !m.noBcc ? cfg.from_email : undefined, subject: m.subject, text: m.text, html: m.html, headers: m.headers, attachments: m.attachments });
     return String(r.messageId || '');
   } finally { t.close(); }
 }
