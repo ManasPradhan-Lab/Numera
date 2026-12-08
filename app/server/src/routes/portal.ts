@@ -107,7 +107,7 @@ export function registerPortal(app: FastifyInstance, db: pg.Pool) {
     const c = companyOf(req); const lg = (req.query as any)?.ledger || null;
     return (await db.query(`select p.id, p.ledger_id, l.name party, to_char(p.created_at at time zone 'Asia/Kolkata','YYYY-MM-DD') made_on, to_char(p.expires_on,'YYYY-MM-DD') expires_on,
         p.revoked_at is not null revoked, p.expires_on < current_date expired, p.views, to_char(p.last_seen_at at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') last_seen, u.name made_by
-      from portal_link p join ledger l on l.id = p.ledger_id left join app_user u on u.id = p.created_by where p.company_id = $1 and ($2::uuid is null or p.ledger_id = $2) order by p.created_at desc limit 300`, [c, lg])).rows;
+      from portal_link p join ledger l on l.id = p.ledger_id left join app_user u on u.id = p.created_by where p.company_id = $1 and not p.session and ($2::uuid is null or p.ledger_id = $2) order by p.created_at desc limit 300`, [c, lg])).rows;
   }));
   app.post('/api/portal/links', h(async (req) => {
     const c = companyOf(req); const b: any = req.body || {};
@@ -115,7 +115,7 @@ export function registerPortal(app: FastifyInstance, db: pg.Pool) {
     if (!l) throw new Bad('Choose a customer or supplier');
     mustEdit(req, l.grp === 'sc' ? 'pur' : 'sales');   // BUG-23: a supplier's link is purchase work (VE01)
     const days = Math.round(Number(b.days ?? 90)); if (!(days >= 1 && days <= 366)) throw new Bad('A link can last 1 to 366 days');
-    if (b.replace !== false) await db.query(`update portal_link set revoked_at = now() where company_id = $1 and ledger_id = $2 and revoked_at is null`, [c, l.id]);
+    if (b.replace !== false) await db.query(`update portal_link set revoked_at = now() where company_id = $1 and ledger_id = $2 and revoked_at is null and not session`, [c, l.id]);
     const token = randomBytes(30).toString('base64url');
     const r = (await db.query(`insert into portal_link (company_id, ledger_id, token_hash, created_by, expires_on) values ($1,$2,$3,$4,current_date + $5::int) returning id, to_char(expires_on,'YYYY-MM-DD') expires_on`,
       [c, l.id, hash(token), req.user.id, days])).rows[0];
@@ -124,7 +124,7 @@ export function registerPortal(app: FastifyInstance, db: pg.Pool) {
   }));
   app.post('/api/portal/links/:id/revoke', h(async (req) => {
     mustEdit(req, 'sales'); const c = companyOf(req);
-    const r = await db.query(`update portal_link set revoked_at = now() where id = $1 and company_id = $2 and revoked_at is null`, [req.params.id, c]); if (!r.rowCount) throw new Bad('Link not found or already withdrawn', 404);
+    const r = await db.query(`update portal_link set revoked_at = now() where id = $1 and company_id = $2 and revoked_at is null and not session`, [req.params.id, c]); if (!r.rowCount) throw new Bad('Link not found or already withdrawn', 404);
     await audit(db, req, 'portal_link', req.params.id, 'cancel', null, null); return { ok: true };
   }));
   app.get('/api/portal/notices', h(async (req) => {
