@@ -6,9 +6,11 @@ import { labDb } from './common.ts';
 import { registerLabourSetup } from './setup.ts';
 import { registerLabourRegisters } from './registers.ts';
 import { registerLabourCases } from './cases.ts';
-import { registerLabourChecks } from './checks.ts';
+import { registerLabourChecks, labourCalendar } from './checks.ts';
+import { calendarSources } from '../routes/compliance.ts';
 
 export function registerLabour(app: FastifyInstance, db: pg.Pool) {
   const L = labDb(db);
   registerLabourSetup(app, db, L); registerLabourRegisters(app, db, L); registerLabourCases(app, db, L); registerLabourChecks(app, db, L);
+  calendarSources.set('labour', labourCalendar);   // wages, PF, ESI, contractor wages, annual return, bonus and notice replies show in CAL1
 }

@@ -19,6 +19,8 @@ export const MODULE_DEFS: ModuleDef[] = [
     groups: ['Accounting/GST Returns', 'Accounting/GST Documents'], api: ['/api/gst/gstr1', '/api/gst/gstr3b', '/api/gst/gstr2b', '/api/gst/gstr9', '/api/gst/ims', '/api/gst/itc-register', '/api/gst/checks', '/api/gst/cmp08', '/api/gst/qrmp', '/api/gst/audit', '/api/einvoice', '/api/ewaybill', '/api/itc04'] },
   { key: 'compliance', name: 'Tax Compliance', area: 'Accounting', about: 'MSME payments and 43B(h), compliance calendar and radar, GST notices',
     groups: ['Accounting/Tax Compliance'], api: ['/api/msme', '/api/compliance', '/api/radar', '/api/gst/notices', '/api/gst/notice-ai'] },
+  { key: 'licences', name: 'Licences and Renewals', area: 'Compliance', about: 'Factory licence, pollution consents, FSSAI, fire NOC, trade, shops, IEC, BIS, drug, legal metrology, CLRA and more: register by site, expiry alerts and reminders, document vault, renewal workflow, fees and penalties to the books, licence returns and conditions, inspections and notices, compliance score',
+    groups: ['Compliance/Licences and Renewals'], api: ['/api/lic'] },
   { key: 'labour', name: 'Labour Law Compliance', area: 'Compliance', about: 'Labour codes checks, establishments and registrations, minimum wages, statutory registers, contract labour, bonus, gratuity, maternity, accidents, inspections, labour returns',
     groups: ['Compliance/Labour Laws', 'Compliance/Labour Registers'], api: ['/api/labour'], needs: ['hrms'] },
   { key: 'tds', name: 'TDS and TCS', area: 'Accounting', about: 'Deduction register, challans, returns and certificates',
@@ -135,10 +137,10 @@ export function moduleOfApi(path: string): string | null {
 export const PRESETS: { key: string; name: string; modules: string[] }[] = [
   { key: 'accounting', name: 'Accounting only', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory'] },
   { key: 'accounting_hrms', name: 'Accounting and HRMS', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory', 'hrms', 'payroll', 'claims', 'labour'] },
-  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'pos', 'crm', 'dealers', 'fieldsales', 'whatsapp', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims', 'labour'] },
+  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'pos', 'crm', 'dealers', 'fieldsales', 'whatsapp', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims', 'labour', 'licences'] },
   { key: 'manufacturing', name: 'Manufacturing', modules: TOGGLEABLE.filter(k => !['pos', 'fieldsales', 'projects'].includes(k)) },
-  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'whatsapp', 'purchase', 'hrms', 'payroll', 'claims', 'labour', 'documents'] },
-  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'customerportal', 'rental', 'inventory', 'hrms', 'payroll', 'claims', 'labour'] },
-  { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims', 'labour'] },
+  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'whatsapp', 'purchase', 'hrms', 'payroll', 'claims', 'labour', 'labour', 'documents'] },
+  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'customerportal', 'rental', 'inventory', 'hrms', 'payroll', 'claims', 'labour', 'labour'] },
+  { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims', 'labour', 'labour'] },
   { key: 'everything', name: 'Everything', modules: [...TOGGLEABLE] },
 ];

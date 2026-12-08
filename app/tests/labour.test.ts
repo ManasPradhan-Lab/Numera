@@ -168,6 +168,8 @@ test('lbr09.accidents_inspections_dues: registers, replies due, returns calendar
   ok(await S.call('PUT', '/api/labour/filings', { key: 'OSHAR|2026', done_on: '2027-02-10', ref: 'ACK-1' }));
   assert.equal(ok(await S.call('GET', '/api/labour/dues?from=2027-02-01&to=2027-03-31')).items.find((x: any) => x.key === 'OSHAR|2026').ref, 'ACK-1');
   ok(await S.call('PUT', '/api/labour/filings', { key: 'OSHAR|2026', done: false }));
+  const cal = ok(await S.call('GET', '/api/compliance/calendar?from=2026-10-01&to=2027-03-31')); const ci = (key: string) => cal.items.find((x: any) => x.key === key);
+  assert.equal(ci('WAGES|2026-10').status, 'done_late'); assert.equal(ci('PF|2026-10').status, 'overdue'); assert.equal(ci('OSHAR|2026').area, 'Labour'); assert.ok(!cal.items.some((x: any) => x.key.startsWith('FL|')));
   ok(await S.call('PUT', '/api/labour/inspections/' + id.ins, { establishment_id: id.plant, kind: 'notice', law: 'Code on Wages', what: 'Registers to be produced', received_on: '2026-11-10', reply_due: '2026-11-25', replied_on: '2026-11-20' }));
 });
 

@@ -38,7 +38,7 @@ test('launcher. switched-off modules and profiles hide tiles', () => {
   assert.ok(visibleTiles(MODULES, () => true, () => true, { console: true }).some(t => t.tile.key === 'console'));
 });
 test('launcher. a group no tile claims gets a More Apps tile', () => {
-  const menus = [...MODULES, { name: 'Test Menu', groups: [{ name: 'Licences', items: [{ code: 'LIC1', title: 'Licences', screen: 'x' }] }] }];
+  const menus = [...MODULES, { name: 'Legal', groups: [{ name: 'Contracts', items: [{ code: 'LGL1', title: 'Contracts', screen: 'x' }] }] }];
   const v = visibleTiles(menus, () => true, () => true);
-  const t = v.find(x => x.tile.cat === 'more'); assert.ok(t); assert.equal(t!.tile.name, 'Licences'); assert.deepEqual(t!.codes, ['LIC1']);
+  const t = v.find(x => x.tile.cat === 'more'); assert.ok(t); assert.equal(t!.tile.name, 'Contracts'); assert.deepEqual(t!.codes, ['LGL1']);
 });

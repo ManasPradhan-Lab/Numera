@@ -150,3 +150,10 @@ export function registerLabourChecks(app: FastifyInstance, db: pg.Pool, L: LabDb
       duties: d.company.duties.filter(x => x.applies) };
   }));
 }
+
+/** Labour dues for the Compliance Calendar (CAL1): everything but registrations, which the Licences register carries. Marked
+ *  done on the labour screens (auto), so CAL1 only works out overdue and due soon. */
+export async function labourCalendar(db: pg.Pool | pg.PoolClient, c: string, from: string, to: string): Promise<Due[]> {
+  return (await labourDues(db as pg.Pool, c, from, to)).filter(x => x.area !== 'Registrations')
+    .map(x => ({ ...x, area: x.area === 'Labour' ? 'Labour' : `Labour · ${x.area}`, auto: true, status: x.status === 'done' ? 'done' : undefined }));
+}

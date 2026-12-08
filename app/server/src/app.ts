@@ -151,6 +151,7 @@ import { registerFleet } from './fleet/index.ts';
 import { registerEcommerce } from './ecom/index.ts';
 import { registerPlm } from './plm/index.ts';
 import { registerEsg } from './esg/index.ts';
+import { registerLicencesModule } from './lic/index.ts';
 import { registerLabour } from './labour/index.ts';
 import { registerService } from './routes/service.ts';
 import { registerPrintTemplates } from './routes/printtemplates.ts';
@@ -191,6 +192,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerEcommerce(app, db, { scheduler: opts.scheduler });   // ECM-01..10 eCommerce sync
   if (db) registerPlm(app, db);     // PLM-01..08 product lifecycle management
   if (db) registerEsg(app, db);     // ESG-01..10 ESG and BRSR reporting
+  if (db) registerLicencesModule(app, db, { scheduler: opts.scheduler });   // LIC-01..08 licences and renewals (Compliance menu)
   if (db) registerLabour(app, db);  // LBR-01..10 labour law compliance (Compliance menu)
   if (db) registerWarehouse(app, db);
   if (db) registerSecretarial(app, db);

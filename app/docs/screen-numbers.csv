@@ -259,6 +259,38 @@ TD01-T3,Tab,Accounting,TDS and TCS,TD01,Quarterly Statement,,tds.tsx:39
 TD01-T4,Tab,Accounting,TDS and TCS,TD01,Party Limits,,tds.tsx:39
 TD01-T5,Tab,Accounting,TDS and TCS,TD01,Lower Deduction Certificates,,tds.tsx:39
 TD01-1,Form or pop-up,Accounting,TDS and TCS,TD01,Add Certificate,when opened,tds.tsx:100
+LID1,Screen,Compliance,Licences and Renewals,LID1,Licence Dashboard,menu or Ctrl K,
+LID1-1,Box,Compliance,Licences and Renewals,LID1,Needs Attention,always,licences.tsx:56
+LID1-2,Box,Compliance,Licences and Renewals,LID1,Returns and Conditions Due (60 Days),always,licences.tsx:61
+LID1-3,Box,Compliance,Licences and Renewals,LID1,Compliance Score by Site,always,licences.tsx:64
+LID1-4,Box,Compliance,Licences and Renewals,LID1,By Kind and Authority,always,licences.tsx:68
+LIR1,Screen,Compliance,Licences and Renewals,LIR1,Licence Register,menu or Ctrl K,
+LIR1-T1,Tab,Compliance,Licences and Renewals,LIR1,Details,,licences.tsx:136
+LIR1-T2,Tab,Compliance,Licences and Renewals,LIR1,Files (…),,licences.tsx:136
+LIR1-T3,Tab,Compliance,Licences and Renewals,LIR1,Returns (…),,licences.tsx:136
+LIR1-T4,Tab,Compliance,Licences and Renewals,LIR1,Renewals and History,,licences.tsx:136
+LIR1-1,Box,Compliance,Licences and Renewals,LIR1,Licences,always,licences.tsx:107
+LIR1-2,Form or pop-up,Compliance,Licences and Renewals,LIR1,‹title› / New Licence,when opened,licences.tsx:112
+LIR1-3,Form or pop-up,Compliance,Licences and Renewals,LIR1,‹title›,when opened,licences.tsx:135
+LIR1-4,Form or pop-up,Compliance,Licences and Renewals,LIR1,Import from Excel,when opened,licences.tsx:100
+LRN1,Screen,Compliance,Licences and Renewals,LRN1,Renewals,menu or Ctrl K,
+LRN1-1,Box,Compliance,Licences and Renewals,LRN1,"Due to Renew, Not Started",only sometimes,licences.tsx:186
+LRN1-2,Box,Compliance,Licences and Renewals,LRN1,Renewals,always,licences.tsx:189
+LRN1-3,Form or pop-up,Compliance,Licences and Renewals,LRN1,‹number›· ‹title›,when opened,licences.tsx:193
+LIO1,Screen,Compliance,Licences and Renewals,LIO1,Conditions and Returns,menu or Ctrl K,
+LIO1-1,Box,Compliance,Licences and Renewals,LIO1,Due Dates,always,licences.tsx:237
+LIO1-2,Form or pop-up,Compliance,Licences and Renewals,LIO1,New Return or Condition,when opened,licences.tsx:230
+LIS1,Screen,Compliance,Licences and Renewals,LIS1,Inspections and Notices,menu or Ctrl K,
+LIS1-1,Box,Compliance,Licences and Renewals,LIS1,Inspections and Notices,always,licences.tsx:264
+LIS1-2,Form or pop-up,Compliance,Licences and Renewals,LIS1,…· … / New Inspection or Notice,when opened,licences.tsx:269
+LIF1,Screen,Compliance,Licences and Renewals,LIF1,Licence Fees,menu or Ctrl K,
+LIF1-1,Box,Compliance,Licences and Renewals,LIF1,Fees and Penalties Paid,always,licences.tsx:297
+LIF1-2,Box,Compliance,Licences and Renewals,LIF1,Prepaid Fees to Spread,always,licences.tsx:302
+LIT1,Screen,Compliance,Licences and Renewals,LIT1,Licence Settings,menu or Ctrl K,
+LIT1-1,Form or pop-up,Compliance,Licences and Renewals,LIT1,Reminders and Books,when opened,licences.tsx:321
+LIT1-2,Box,Compliance,Licences and Renewals,LIT1,Kinds of Licence,always,licences.tsx:339
+LIT1-3,Form or pop-up,Compliance,Licences and Renewals,LIT1,New Kind of Licence,when opened,licences.tsx:327
+LIT1-4,Box,Compliance,Licences and Renewals,LIT1,Reminders Sent,always,licences.tsx:344
 LBD1,Screen,Compliance,Labour Laws,LBD1,Labour Dashboard,menu or Ctrl K,
 LBD1-1,Box,Compliance,Labour Laws,LBD1,Issues to Fix,always,labour.tsx:68
 LBD1-2,Box,Compliance,Labour Laws,LBD1,Overdue and Due Soon,always,labour.tsx:69
