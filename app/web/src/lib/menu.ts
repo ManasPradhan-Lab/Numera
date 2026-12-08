@@ -52,6 +52,7 @@ export const MODULES: Module[] = [
   { name: 'Helpdesk', groups: [
     { name: 'Tickets', items: [i('HDT1', 'Ticket Inbox', 'helpdesk', 'HDT1'), i('HDP1', 'Portal and Channels', 'helpdesk', 'HDP1')] },
     { name: 'Knowledge Base', items: [i('HKB1', 'Articles', 'helpdesk', 'HKB1')] },
+    { name: 'Reports', items: [i('HDA1', 'Helpdesk Reports', 'helpdesk', 'HDA1')] },
     { name: 'SLA and Automation', items: [i('HDS1', 'SLA Policies', 'helpdesk', 'HDS1'), i('HDR1', 'Rules', 'helpdesk', 'HDR1'), i('HDK1', 'Canned Replies', 'helpdesk', 'HDK1'), i('HDC1', 'Teams and Working Hours', 'helpdesk', 'HDC1')] }] },
   { name: 'Marketing', groups: [
     { name: 'Audience', items: [i('MKA1', 'Contacts', 'marketing', 'MKA1'), i('MKL1', 'Lists and Segments', 'marketing', 'MKL1'), i('MKX1', 'Do-Not-Contact List', 'marketing', 'MKX1')] },

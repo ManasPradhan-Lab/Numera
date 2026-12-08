@@ -833,5 +833,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Helpdesk HDK-04 and 05: public help centre with answers and a ticket form, private customer links to follow and answer tickets, e-mail and WhatsApp intake that threads replies safely, replies e-mailed through the company's mail server, and a knowledge base with search, votes and answers suggested on each ticket."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Helpdesk HDK-06: customers rate a resolved ticket from 1 to 5 stars with a comment (link e-mailed or sent from the ticket, or on their own page); unhappy ratings are flagged on the ticket. New Helpdesk Reports screen: tickets raised and resolved by day, SLA kept, response and resolution times in working hours, by agent, team, channel, priority and category, backlog ageing and what customers said."
  }
 ]
