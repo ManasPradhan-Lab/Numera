@@ -207,3 +207,9 @@ export function registerMktJourneys(app: FastifyInstance, db: pg.Pool) {
     const r = await db.query(`update mkt_journey_run set status = 'exited', ended_at = now(), log = log || jsonb_build_array(jsonb_build_object('at', now(), 'did', 'Taken off by hand')) where id = $1 and journey_id = $2 and status = 'active'`, [req.params.run, j.id]);
     if (!r.rowCount) throw new Bad('That run is not active', 409); return { ok: true }; }));
 }
+
+/** Starts a contact on the active journeys started by this form or survey (or by any form / any survey). */
+export async function enrollFor(db: Db, c: string, trigger: 'form' | 'survey', id: string, contactId: string) {
+  const js = (await db.query(`select * from mkt_journey where company_id = $1 and status = 'active' and trigger = $2 and (trigger_value is null or trigger_value = $3)`, [c, trigger, id])).rows;
+  let n = 0; for (const j of js) n += await enroll(db, j, [contactId], trigger === 'form' ? 'filled a sign-up form' : 'answered a survey'); return n;
+}

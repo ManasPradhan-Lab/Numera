@@ -84,7 +84,7 @@ import { CrmMoreScreens, EnquiryForm } from './screens/crmplus';
 import { HrmsMoreScreens } from './screens/hrmsplus';
 import { VendorPortalScreens, VendorApp, VendorInvite } from './screens/vendorportal';
 import { VmsScreens, SupplierRegister, SupplierApplication } from './screens/vms';
-import { MarketingScreens, Unsubscribe } from './screens/marketing';
+import { MarketingScreens, Unsubscribe, SurveyPage, SignupPage, ConfirmEmail } from './screens/marketing';
 import { RentalScreens } from './screens/rental';
 import { SubsScreens } from './screens/subs';
 import { HelpdeskScreens } from './screens/helpdesk';
@@ -201,6 +201,9 @@ function App() {
   if (route.screen === 'vendor') return <VendorApp />;
   if (route.screen === 'vendor-invite' && route.tab) return <VendorInvite token={route.tab} />;
   if (route.screen === 'unsubscribe' && route.tab) return <Unsubscribe token={route.tab} />;
+  if (route.screen === 'survey' && route.tab) return <SurveyPage token={route.tab} />;
+  if (route.screen === 'signup' && route.tab) return <SignupPage token={route.tab} />;
+  if (route.screen === 'confirm' && route.tab) return <ConfirmEmail token={route.tab} />;
   if (route.screen === 'supplier-register' && route.tab) return <SupplierRegister token={route.tab} />;
   if (route.screen === 'supplier-application' && route.tab) return <SupplierApplication token={route.tab} />;
   if (route.screen === 'help' && route.tab) return <HelpCentre token={route.tab} />;

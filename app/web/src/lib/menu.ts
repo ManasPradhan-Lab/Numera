@@ -59,8 +59,8 @@ export const MODULES: Module[] = [
     { name: 'Audience', items: [i('MKA1', 'Contacts', 'marketing', 'MKA1'), i('MKL1', 'Lists and Segments', 'marketing', 'MKL1'), i('MKX1', 'Do-Not-Contact List', 'marketing', 'MKX1')] },
     { name: 'Campaigns', items: [i('MKC1', 'Campaigns', 'marketing', 'MKC1'), i('MKT1', 'Templates', 'marketing', 'MKT1')] },
     { name: 'Automation', items: [i('MKJ1', 'Journeys', 'marketing', 'MKJ1')] },
-    { name: 'Surveys and Forms', items: [i('MKV1', 'Surveys'), i('MKF1', 'Sign-up Forms')] },
-    { name: 'Reports', items: [i('MKD1', 'Marketing Dashboard'), i('MKM1', 'Message Log', 'marketing', 'MKM1')] },
+    { name: 'Surveys and Forms', items: [i('MKV1', 'Surveys', 'marketing', 'MKV1'), i('MKF1', 'Sign-up Forms', 'marketing', 'MKF1')] },
+    { name: 'Reports', items: [i('MKD1', 'Marketing Dashboard', 'marketing', 'MKD1'), i('MKM1', 'Message Log', 'marketing', 'MKM1')] },
     { name: 'Setup', items: [i('MKP1', 'Sending Services', 'marketing', 'MKP1'), i('MKG1', 'Marketing Settings', 'marketing', 'MKG1')] }] },
   { name: 'Rental', groups: [
     { name: 'Bookings', items: [i('RBK1', 'Quotes and Bookings', 'rental', 'RBK1'), i('RAV1', 'Availability Calendar', 'rental', 'RAV1'), i('RRQ1', 'Hire Requests', 'rental', 'RRQ1')] },

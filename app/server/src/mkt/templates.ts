@@ -5,7 +5,7 @@ import type pg from 'pg';
 import { Bad, audit, companyOf, h, mustEdit, str } from '../routes/common.ts';
 import { CHANNELS, type Channel, isUuid, settingOf, showPhone } from './common.ts';
 
-export const MERGE: Record<string, string> = { name: 'Full name', first_name: 'First name', firm: 'Firm', city: 'City', email: 'Email', phone: 'Mobile', company: 'Our company name', sender: 'Sender name', unsubscribe_url: 'Unsubscribe link (email)' };
+export const MERGE: Record<string, string> = { name: 'Full name', first_name: 'First name', firm: 'Firm', city: 'City', email: 'Email', phone: 'Mobile', company: 'Our company name', sender: 'Sender name', unsubscribe_url: 'Unsubscribe link (email)', contact_key: 'Contact key (for personal survey links)' };
 const BLOCKS = ['heading', 'text', 'button', 'image', 'divider'];
 const esc = (s: string) => s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]!));
 const okUrl = (u: string) => /^https:\/\/[^\s<>"']+$/i.test(u) || /^\{\{\w+\}\}$/.test(u);
@@ -15,9 +15,9 @@ export const fillMerge = (t: string, v: Record<string, string>) => String(t ?? '
 export const placeholders = (t: string) => [...String(t ?? '').matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map(m => m[1]);
 
 /** Merge values for one contact. */
-export function mergeValues(k: { name?: string | null; firm?: string | null; city?: string | null; email?: string | null; phone?: string | null }, company: string, sender: string | null, unsubUrl = '') {
+export function mergeValues(k: { name?: string | null; firm?: string | null; city?: string | null; email?: string | null; phone?: string | null; unsub_token?: string | null }, company: string, sender: string | null, unsubUrl = '') {
   const name = (k.name || '').trim();
-  return { name, first_name: name.split(/\s+/)[0] || name, firm: k.firm || '', city: k.city || '', email: k.email || '', phone: showPhone(k.phone), company, sender: sender || company, unsubscribe_url: unsubUrl };
+  return { name, first_name: name.split(/\s+/)[0] || name, firm: k.firm || '', city: k.city || '', email: k.email || '', phone: showPhone(k.phone), company, sender: sender || company, unsubscribe_url: unsubUrl, contact_key: k.unsub_token || 'preview' };
 }
 
 /** GSM-7 or Unicode, characters and SMS parts (160/153 GSM, 70/67 Unicode). */
