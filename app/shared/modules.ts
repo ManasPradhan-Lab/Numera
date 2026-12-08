@@ -68,6 +68,8 @@ export const MODULE_DEFS: ModuleDef[] = [
 
   { key: 'ecommerce', name: 'eCommerce Sync', area: 'eCommerce', about: 'Amazon, Flipkart, Meesho, Shopify and WooCommerce orders, stock, returns, payouts, GST TCS and TDS reconciliation into the books',
     groups: ['eCommerce/Overview', 'eCommerce/Channels', 'eCommerce/Orders', 'eCommerce/Payments', 'eCommerce/Tax'], api: ['/api/ecom'] },
+  { key: 'esg', name: 'ESG and BRSR', area: 'ESG', about: 'Emissions (Scope 1, 2, 3), energy, water, waste, workforce and safety, governance register, value chain, SEBI BRSR and BRSR Core, MSME ESG scorecard, targets',
+    groups: ['ESG/Overview', 'ESG/Environment', 'ESG/Social and Governance', 'ESG/Reports', 'ESG/Setup'], api: ['/api/esg'] },
 
   { key: 'manufacturing', name: 'Manufacturing', area: 'Production', about: 'Bills of material, production orders, material planning, WIP, job work, scrap',
     groups: ['Production/Manufacturing'], api: ['/api/production-orders', '/api/mfg', '/api/jobwork'], needs: ['inventory'] },
