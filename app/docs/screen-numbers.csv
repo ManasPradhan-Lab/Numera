@@ -791,8 +791,8 @@ MKT1-2,Box,Marketing,Campaigns,MKT1,Preview,only sometimes,marketing.tsx:258
 MKT1-3,Form or pop-up,Marketing,Campaigns,MKT1,Send a Test to Yourself,when opened,marketing.tsx:261
 MKJ1,Screen,Marketing,Automation,MKJ1,Journeys,menu or Ctrl K,
 MKJ1-T1,Tab,Marketing,Automation,MKJ1,(one tab for each tabs),,marketing.tsx:19
-MKJ1-1,Form or pop-up,Marketing,Automation,MKJ1,‹name› / New Journey,when opened,marketing.tsx:444
-MKJ1-2,Box,Marketing,Automation,MKJ1,People (…),only sometimes,marketing.tsx:471
+MKJ1-1,Form or pop-up,Marketing,Automation,MKJ1,‹name› / New Journey,when opened,marketing.tsx:446
+MKJ1-2,Box,Marketing,Automation,MKJ1,People (…),only sometimes,marketing.tsx:473
 MKV1,Screen,Marketing,Surveys and Forms,MKV1,Surveys,not built yet,
 MKF1,Screen,Marketing,Surveys and Forms,MKF1,Sign-up Forms,not built yet,
 MKD1,Screen,Marketing,Reports,MKD1,Marketing Dashboard,not built yet,
@@ -1425,9 +1425,9 @@ CNS7-4,Box,Outside the menus,Console (Numera staff),CNS7,Demo companies,always,c
 CNS8,Screen,Outside the menus,Console (Numera staff),CNS8,Console: Console Log,"Open #/console/CNS8 (staff sign-in), or Console at the top right",
 CNS8-1,Box,Outside the menus,Console (Numera staff),CNS8,Changes,always,console.tsx:431
 UNS1,Screen,Outside the menus,Public pages,UNS1,Unsubscribe (marketing),Unsubscribe link at the foot of a marketing email: #/unsubscribe/<token>,
-UNS1-1,Form or pop-up,Outside the menus,Public pages,UNS1,Stop Messages from ‹company›,when opened,marketing.tsx:487
-UNS1-2,Box,Outside the menus,Public pages,UNS1,Link Not Valid,only sometimes,marketing.tsx:486
-UNS1-3,Box,Outside the menus,Public pages,UNS1,Done,only sometimes,marketing.tsx:486
+UNS1-1,Form or pop-up,Outside the menus,Public pages,UNS1,Stop Messages from ‹company›,when opened,marketing.tsx:489
+UNS1-2,Box,Outside the menus,Public pages,UNS1,Link Not Valid,only sometimes,marketing.tsx:488
+UNS1-3,Box,Outside the menus,Public pages,UNS1,Done,only sometimes,marketing.tsx:488
 HLR1,Screen,Outside the menus,Portals,HLR1,Rate Your Ticket (customer's rating page),"Resolve a ticket, then Rating Link on it (also e-mailed when e-mail replies are on)",
 HLR1-1,Box,Outside the menus,Portals,HLR1,Your Rating,always,helpcentre.tsx:87
 HLP1,Screen,Outside the menus,Portals,HLP1,Help Centre (customers' page),Open the help centre link made in HDP1,
