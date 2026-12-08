@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { signedIn } from './session.ts';
 import { bestPrice, running, windows, qtyOn, hireDays, freeByDay } from '../server/src/rent/calc.ts';
+import { daysOn } from '../server/src/rent/reports.ts';
 import { todayIst } from '../server/src/routes/common.ts';
 
 let S: Awaited<ReturnType<typeof signedIn>>;
@@ -182,4 +183,27 @@ test('rnt05.flow: deposit received as a liability, set off against the rent invo
   assert.equal(ok(await S.call('GET', `/api/rent/bookings/${id.b}`)).status, 'closed');
   const list = ok(await S.call('GET', '/api/rent/deposits')); const row = list.bookings.find((x: any) => x.id === id.b); assert.deepEqual([row.received, row.adjusted, row.refunded, row.held], [20000, 15000, 5000, 0]);
   assert.equal(list.entries.filter((e: any) => e.booking_id === id.b).length, 3);
+});
+
+test('rnt07.flow: dashboard, on-rent register by site, late returns, utilisation and ROI, idle units', async () => {
+  assert.equal(daysOn([{ kind: 'out', date: '2026-12-01', qty: 2 }, { kind: 'in', date: '2026-12-05', qty: 1 }], '2026-12-03', '2026-12-10'), 2 + 2 + 2 + 5);   // return day counted
+  assert.equal(daysOn([{ kind: 'out', date: '2026-12-01', qty: 1 }, { kind: 'in', date: '2026-12-05', qty: 1 }], '2026-12-01', '2026-12-10', false), 4);
+  // a late hire: 10 props out 5 days ago, agreed end 2 days ago
+  const b3 = ok(await S.call('POST', '/api/rent/bookings', { ledger_id: id.cust, site: 'Late Site', start_on: day(-5), end_on: day(-2), billing: 'end', lines: [{ rent_item_id: id.props, qty: 10, period: 'day', rate: 2 }] }));
+  ok(await S.call('POST', `/api/rent/bookings/${b3.id}/confirm`, {})); ok(await S.call('POST', `/api/rent/bookings/${b3.id}/deliver`, { date: day(-5), lines: [{ line_id: b3.lines[0].id, qty: 10 }] }));
+  const d = ok(await S.call('GET', '/api/rent/dashboard'));
+  assert.ok(d.overdue.some((x: any) => x.number === b3.number && x.late === 2)); assert.ok(d.bookings.active >= 2); assert.equal(d.months.length, 6);
+  assert.ok(d.money.billed_month > 0); assert.ok(d.units.fleet >= 1); assert.ok(d.bulk.some((x: any) => x.id === id.props && x.on >= 110));
+  const reg = ok(await S.call('GET', `/api/rent/on-rent?date=${day(0)}`));
+  const late = reg.rows.find((r: any) => r.booking === b3.number); assert.equal(late.qty, 10); assert.equal(late.late, 2); assert.equal(late.site, 'Late Site'); assert.equal(late.days, 6);
+  assert.ok(reg.summary.late >= 1);
+  const before = ok(await S.call('GET', `/api/rent/on-rent?date=${day(-6)}`)); assert.ok(!before.rows.some((r: any) => r.booking === b3.number));       // not out yet then
+  assert.equal((await S.call('GET', `/api/rent/on-rent?date=${day(1)}`)).status, 400);
+  const u = ok(await S.call('GET', `/api/rent/utilisation?from=${day(-70)}&to=${day(0)}&idle=1`));
+  const props = u.items.find((i: any) => i.id === id.props); assert.ok(props.on_days >= 100 * 71 + 10 * 6); assert.equal(props.capacity, props.owned * 71);
+  assert.equal(props.pct, Math.round(props.on_days * 10000 / props.capacity) / 100); assert.ok(props.revenue > 0);
+  const gen = u.items.find((i: any) => i.id === id.gen); const units = u.units.filter((x: any) => x.item === gen.name);
+  assert.ok(Math.abs(units.reduce((a: number, x: any) => a + x.revenue, 0) - gen.revenue) < 0.05 * units.length);                            // unit revenue adds up to the item
+  assert.ok(units.every((x: any) => x.on_days <= x.available_days)); assert.ok(u.idle.every((x: any) => x.status === 'available' && x.idle_days >= 1));
+  assert.equal((await S.call('GET', `/api/rent/utilisation?from=${day(0)}&to=${day(-1)}`)).status, 400);
 });
