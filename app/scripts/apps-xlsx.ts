@@ -14,7 +14,8 @@ const KIND: Record<string, string> = { phone: 'Phone app', module: 'Module app (
 
 // Portals opened by a personal link that Numera makes for each customer, dealer or supplier (no fixed link).
 const PORTALS: [string, string, string, string][] = [
-  ['Customer Portal', '/#/portal/<link>', 'Customers: their invoices, statement, payments', 'Sales › Customer Portal (PRT1): make a link for the customer'],
+  ['Customer Portal (private link)', '/#/portal/<link>', 'Customers without a sign-in: invoices, statement, UPI, subscriptions, hires', 'Sales › Masters › Customer Links (PRT1): make a link for the customer'],
+  ['Customer Portal (sign-in)', '/app/customer/  or  /#/customer', 'Customers\' staff: invoices, statement, pay online, quotations, Form 16A, disputes, tickets', 'Sales › Customer Portal › Portal Sign-ins (CPU1): invite the customer'],
   ['Supplier quick link', '/#/supplier/<link>', 'A supplier without a login: send invoices, see unpaid bills', 'Purchase › Vendors (VE01): open the vendor, Make Link'],
   ['Supplier registration', '/#/supplier-register/<link>', 'New suppliers applying to be registered', 'Vendors › Registration Links and Settings (VRL1)'],
   ['Supplier Portal invitation', '/#/vendor-invite/<link>', "Supplier staff setting their password", 'Vendors › Portal Logins (VPL1): invite a login'],

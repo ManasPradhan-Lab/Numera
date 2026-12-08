@@ -35,6 +35,8 @@ export const MODULE_DEFS: ModuleDef[] = [
     groups: ['Sales/Dealers'], api: ['/api/dealers', '/api/dealers-summary', '/api/dealer-orders', '/api/dealer-claims', '/api/dealer-schemes', '/api/dealer-secondary', '/api/dealer-applications', '/api/dealer-apply-link', '/api/dealer-payments', '/api/dealer-returns', '/api/dms', '/api/field'], needs: ['sales'] },
   { key: 'fieldsales', name: 'Field and Van Sales', area: 'Sales', about: 'Salesmen with vans, van load and day-end, beat calls', groups: ['Sales/Field Sales'], api: ['/api/van'], needs: ['sales', 'inventory'] },
   { key: 'subscriptions', name: 'Subscriptions and Recurring Billing', area: 'Sales', about: 'Plans, add-ons, coupons, subscriptions with trials and renewals, billing runs', groups: ['Sales/Subscriptions'], api: ['/api/subs'], needs: ['sales'] },
+  { key: 'customerportal', name: 'Customer Portal', area: 'Sales', about: 'Customer sign-ins; invoices, statement and ageing; pay online through a gateway; accept quotations; Form 16A, balance confirmations and disputes; subscriptions, rentals and tickets in one place',
+    groups: ['Sales/Customer Portal'], api: ['/api/cportal'], needs: ['sales'] },
   { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
   { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
 
@@ -63,6 +65,9 @@ export const MODULE_DEFS: ModuleDef[] = [
 
   { key: 'fleet', name: 'Fleet', area: 'Fleet', about: 'Vehicles, drivers, renewals, challans and claims, fuel and mileage, trips and tolls, service, tyres, cost per km, driver phone',
     groups: ['Fleet/Overview', 'Fleet/Vehicles', 'Fleet/Renewals', 'Fleet/Trips and Fuel', 'Fleet/Service and Tyres', 'Fleet/Costs'], api: ['/api/fleet'] },
+
+  { key: 'esg', name: 'ESG and BRSR', area: 'ESG', about: 'Emissions (Scope 1, 2, 3), energy, water, waste, workforce and safety, governance register, value chain, SEBI BRSR and BRSR Core, MSME ESG scorecard, targets',
+    groups: ['ESG/Overview', 'ESG/Environment', 'ESG/Social and Governance', 'ESG/Reports', 'ESG/Setup'], api: ['/api/esg'] },
 
   { key: 'manufacturing', name: 'Manufacturing', area: 'Production', about: 'Bills of material, production orders, material planning, WIP, job work, scrap',
     groups: ['Production/Manufacturing'], api: ['/api/production-orders', '/api/mfg', '/api/jobwork'], needs: ['inventory'] },
@@ -123,10 +128,10 @@ export function moduleOfApi(path: string): string | null {
 export const PRESETS: { key: string; name: string; modules: string[] }[] = [
   { key: 'accounting', name: 'Accounting only', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory'] },
   { key: 'accounting_hrms', name: 'Accounting and HRMS', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory', 'hrms', 'payroll', 'claims'] },
-  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'pos', 'crm', 'dealers', 'fieldsales', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
+  { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'pos', 'crm', 'dealers', 'fieldsales', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
   { key: 'manufacturing', name: 'Manufacturing', modules: TOGGLEABLE.filter(k => !['pos', 'fieldsales', 'projects'].includes(k)) },
-  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
-  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'rental', 'inventory', 'hrms', 'payroll', 'claims'] },
+  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
+  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'customerportal', 'rental', 'inventory', 'hrms', 'payroll', 'claims'] },
   { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims'] },
   { key: 'everything', name: 'Everything', modules: [...TOGGLEABLE] },
 ];

@@ -32,6 +32,14 @@ export async function seedDemoUsers(client: pg.Client) {
         await client.query(`insert into vendor_login (company_id, ledger_id, email, name, is_admin, password_hash, created_by) values ($1,$2,$3,$4,true,$5,$6)`, [co, led, d.email, d.name, hash, demo.id]);
         added++; return;
       }
+      if (d.link === 'customer') {   // CPT-01: the customer portal has its own sign-ins, per customer ledger
+        if ((await client.query('select 1 from cp_login where company_id = $1 and lower(email) = $2', [co, d.email])).rowCount) return;
+        let led = (await client.query(`select l.id from ledger l join account_group g on g.id = l.group_id where l.company_id = $1 and g.code = 'sd' and l.is_active order by l.created_at limit 1`, [co])).rows[0]?.id;
+        if (!led) led = (await client.query(`insert into ledger (company_id, group_id, name, is_bill_wise) select $1, id, 'Demo Customer Pvt Ltd', true from account_group where company_id = $1 and code = 'sd' returning id`, [co])).rows[0]?.id;
+        if (!led) throw new Error('no Sundry Debtors group');
+        await client.query(`insert into cp_login (company_id, ledger_id, email, name, is_admin, password_hash, created_by) values ($1,$2,$3,$4,true,$5,$6)`, [co, led, d.email, d.name, hash, demo.id]);
+        added++; return;
+      }
       const u = (await client.query(`insert into app_user (tenant_id, email, name, status, password_hash, password_changed_at) values ($1,$2,$3,'active',$4, now())
         on conflict (email) do nothing returning id`, [demo.tenant_id, d.email, d.name, hash])).rows[0]?.id;
       if (!u) return;   // already there: leave it as it is

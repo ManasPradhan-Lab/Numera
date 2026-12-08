@@ -7786,6 +7786,469 @@
    }
   },
   {
+   "id": "CPT-01",
+   "module": "Customer portal",
+   "name": "Customer sign-ins",
+   "desc": "Customer contacts sign in with e-mail and password at #/customer: staff invite (one-time link), customer admin adds colleagues, one login across companies, lockout, 12 h session with 60 min idle end",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_login",
+     "cp_session"
+    ],
+    "api": [
+     "POST /api/cp/login",
+     "GET /api/cp/me",
+     "POST /api/cp/invite/:token",
+     "POST /api/cp/users",
+     "GET /api/cportal/logins",
+     "POST /api/cportal/logins"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt01"
+    ]
+   }
+  },
+  {
+   "id": "CPT-02",
+   "module": "Customer portal",
+   "name": "Account, statement and ageing",
+   "desc": "Home with balance, overdue and ageing buckets, invoices and notes with search and PDF, statement for any period with CSV download, payments received",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_event"
+    ],
+    "api": [
+     "GET /api/cp/home",
+     "GET /api/cp/invoices",
+     "GET /api/cp/invoices/:id/pdf",
+     "GET /api/cp/statement",
+     "GET /api/cp/ageing",
+     "GET /api/cp/receipts"
+    ],
+    "screen": [
+     "customerapp"
+    ],
+    "tests": [
+     "cpt02"
+    ]
+   }
+  },
+  {
+   "id": "CPT-03",
+   "module": "Customer portal",
+   "name": "Pay online",
+   "desc": "Gateway adapter (built-in test mode, Razorpay), pick bills and part pay, signed webhook, receipt posted against the bills automatically with gateway charges, no double posting",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_payment",
+     "cp_webhook"
+    ],
+    "api": [
+     "POST /api/cp/pay",
+     "POST /api/cp/gateway/:hook",
+     "GET /api/cportal/payments",
+     "POST /api/cportal/payments/:id/post"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt03"
+    ]
+   }
+  },
+  {
+   "id": "CPT-04",
+   "module": "Customer portal",
+   "name": "Quotations and orders",
+   "desc": "Accept a quotation with typed-name signature and PO number, decline or ask changes; staff make the sales order in one click; order status with delivered and pending; order again",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_quote_reply",
+     "cp_reorder"
+    ],
+    "api": [
+     "GET /api/cp/quotes",
+     "POST /api/cp/quotes/:id/reply",
+     "GET /api/cp/orders",
+     "POST /api/cp/reorders",
+     "POST /api/cportal/quotes/:id/order",
+     "POST /api/cportal/reorders/:id/:act"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt04"
+    ]
+   }
+  },
+  {
+   "id": "CPT-05",
+   "module": "Customer portal",
+   "name": "Form 16A, balance confirmations, documents",
+   "desc": "Customer uploads Form 16A, staff book TDS Receivable against the bills; balance confirmation confirm or differ; documents shared and uploaded",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_tds",
+     "cp_confirm",
+     "cp_doc"
+    ],
+    "api": [
+     "POST /api/cp/tds",
+     "POST /api/cportal/tds/:id/:act",
+     "POST /api/cportal/confirmations",
+     "POST /api/cp/confirmations/:id",
+     "POST /api/cp/docs",
+     "POST /api/cportal/docs"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt05"
+    ]
+   }
+  },
+  {
+   "id": "CPT-06",
+   "module": "Customer portal",
+   "name": "Disputes",
+   "desc": "Dispute on an invoice (reason, amount), conversation, disputed bill out of reminders, resolve with credit note or reject",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_dispute"
+    ],
+    "api": [
+     "POST /api/cp/disputes",
+     "POST /api/cp/disputes/:id/reply",
+     "GET /api/cportal/disputes",
+     "POST /api/cportal/disputes/:id/:act"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt06"
+    ]
+   }
+  },
+  {
+   "id": "CPT-07",
+   "module": "Customer portal",
+   "name": "One place for other modules",
+   "desc": "Subscriptions, rental hires and helpdesk tickets in the same sign-in when those modules are on",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_ticket"
+    ],
+    "api": [
+     "GET /api/cp/via/:mod",
+     "GET /api/cp/tickets",
+     "POST /api/cp/tickets",
+     "POST /api/cp/tickets/:id/reply"
+    ],
+    "screen": [
+     "customerapp"
+    ],
+    "tests": [
+     "cpt07"
+    ]
+   }
+  },
+  {
+   "id": "CPT-08",
+   "module": "Customer portal",
+   "name": "Seller side and module",
+   "desc": "Portal inbox, sign-ins, online payments, quote answers, disputes, Form 16A, confirmations, documents, activity log, settings; module customerportal on/off",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_setting"
+    ],
+    "api": [
+     "GET /api/cportal/inbox",
+     "GET /api/cportal/activity",
+     "PUT /api/cportal/settings"
+    ],
+    "screen": [
+     "cportal"
+    ],
+    "tests": [
+     "cpt08"
+    ]
+   }
+  },
+  {
+   "id": "ESG-01",
+   "module": "ESG and BRSR",
+   "name": "Setup: sites, settings and emission factors",
+   "desc": "Factors. On first use each company gets Indian starting factors: CEA CO2 baseline grid factor (0.727 kg/kWh, v20 for 2023-24), IPCC 2006 fuel factors with net calorific values (diesel, petrol, LPG, PNG, coal, furnace oil, biomass), vehicle fuels, AR5 refrigerant GWPs (R-22, R-410A, R-32, R-134a), rooftop solar and green power at zero, and rough spend-based Scope 3 factors per rupee. Every factor shows its source and year and can be changed; \"work out again\" recalculates entries of years not locked. Settings. PPP rate (IMF, rupees per international dollar) for BRSR Core PPP intensity, output un",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "esg_settings",
+     "esg_site",
+     "esg_factor",
+     "esg_item_map",
+     "esg_spend_map",
+     "esg_lock"
+    ],
+    "api": [
+     "GET /api/esg/settings",
+     "PUT /api/esg/settings",
+     "GET /api/esg/sites",
+     "POST /api/esg/sites",
+     "PUT /api/esg/sites/:id",
+     "POST /api/esg/sites/from-branches",
+     "GET /api/esg/factors",
+     "POST /api/esg/factors",
+     "PUT /api/esg/factors/:id",
+     "GET /api/esg/maps",
+     "PUT /api/esg/maps/item",
+     "PUT /api/esg/maps/spend",
+     "POST /api/esg/maps/suggest",
+     "POST /api/esg/lock"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg01"
+    ]
+   }
+  },
+  {
+   "id": "ESG-02",
+   "module": "ESG and BRSR",
+   "name": "Energy and emissions data (Scope 1 and 2)",
+   "desc": "Entries. Month, site, what was used (factor) and quantity; kg CO2e and GJ are worked out with the factor at save time. Optional amount, note and evidence (bill, meter photo or PDF up to 3 MB). Pull from bills. Purchase bills of mapped fuel and power items become entries (quantity × units per item), one per bill and factor, never twice; the site follows the bill's branch. Pull fleet fuel. Each diesel, petrol or CNG fill in the Fleet fuel log becomes a mobile combustion entry; electric vehicles are skipped. Import. Rows pasted from Excel (month, site, code, quantity, amount, note); every row is ",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "esg_activity"
+    ],
+    "api": [
+     "GET /api/esg/activity",
+     "POST /api/esg/activity",
+     "PUT /api/esg/activity/:id",
+     "DELETE /api/esg/activity/:id",
+     "GET /api/esg/activity/:id/evidence",
+     "POST /api/esg/approve",
+     "POST /api/esg/activity/import",
+     "POST /api/esg/pull/books",
+     "POST /api/esg/pull/fleet"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg02"
+    ]
+   }
+  },
+  {
+   "id": "ESG-03",
+   "module": "ESG and BRSR",
+   "name": "Scope 3 and GHG inventory",
+   "desc": "Scope 3 from spend. Debits to mapped ledgers in the year × the category factor per rupee; plus Scope 3 activity entries (air km, tonne-km); plus employee commuting estimated as average headcount × km each way × 2 × working days. Inventory. Scope 1, 2 and 3 by source, site and month, energy in GJ with renewable share, intensity per ₹ crore, per US$ million PPP and per unit of output, against the previous year; draft entries counted.",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/esg/metrics"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg03"
+    ]
+   }
+  },
+  {
+   "id": "ESG-04",
+   "module": "ESG and BRSR",
+   "name": "Water and waste",
+   "desc": "Water. Withdrawal by source (surface, ground, third party, seawater, rain, other), discharge by destination and treatment level, recycled water, by month and site, with a flag for water-stressed areas. Consumption = withdrawal − discharge. Waste. BRSR categories (plastic, e-waste, bio-medical, C&D, battery, radioactive, other hazardous, other non-hazardous) and what was done (recycled, re-used, other recovery, incinerated, landfilled, other disposal, stored). Hazardous, e-waste, bio-medical, battery and radioactive waste need the authorised handler.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "esg_water",
+     "esg_waste"
+    ],
+    "api": [
+     "GET /api/esg/water",
+     "POST /api/esg/water",
+     "PUT /api/esg/water/:id",
+     "DELETE /api/esg/water/:id",
+     "GET /api/esg/waste",
+     "POST /api/esg/waste",
+     "PUT /api/esg/waste/:id",
+     "DELETE /api/esg/waste/:id"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg04"
+    ]
+   }
+  },
+  {
+   "id": "ESG-05",
+   "module": "ESG and BRSR",
+   "name": "Workforce and safety",
+   "desc": "From HRMS. Employees and workers (by department list in settings) at year end by gender, permanent and other (fixed-term), leavers and turnover rate on the average of opening and closing headcount, PF and ESI cover, training hours attended per person. From payroll. Gross wages of posted runs, share paid to women (BRSR Core 6), median yearly pay by gender. Safety register. Lost-time injuries (need days lost), recordable, high-consequence, fatalities, near misses, first aid; numbered SI/0001. LTIFR = (LTI + high-consequence + fatalities) × 10^6 ÷ person-hours (typed, or estimated as average head",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "esg_safety"
+    ],
+    "api": [
+     "GET /api/esg/safety",
+     "POST /api/esg/safety",
+     "PUT /api/esg/safety/:id"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg05"
+    ]
+   }
+  },
+  {
+   "id": "ESG-06",
+   "module": "ESG and BRSR",
+   "name": "Governance register and policies",
+   "desc": "Policies. One row per NGRBC principle: policy, board approved, web link, extends to value chain (BRSR Section B). Register. Complaints by stakeholder group (filed, pending at year end, including older ones still pending), fines and penalties with amount, bribery and conflict-of-interest cases, cyber incidents, data breaches, product recalls, green credits. From the books. Days of accounts payable (creditors at year end ÷ purchases and expenses × 365), purchases from MSMEs and from within India, top-10 supplier and customer concentration, related-party purchases (supplier onboarding flag); cust",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "esg_gov",
+     "esg_policy"
+    ],
+    "api": [
+     "GET /api/esg/gov",
+     "POST /api/esg/gov",
+     "PUT /api/esg/gov/:id",
+     "GET /api/esg/policies",
+     "PUT /api/esg/policies/:p"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg06"
+    ]
+   }
+  },
+  {
+   "id": "ESG-07",
+   "module": "ESG and BRSR",
+   "name": "Value chain partners",
+   "desc": "Who. Suppliers and customers each with 2% or more of the year's purchases or sales, biggest first until 75% is covered (SEBI March 2025 value chain rule), straight from posted bills and invoices. Questionnaire. Ten yes / partly / no questions per supplier (GHG measured, target, renewable, PCB consents, hazardous waste, PF/ESI, child labour, safety, code of conduct, certification), weighted score out of 100 kept per year.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "esg_partner"
+    ],
+    "api": [
+     "GET /api/esg/partners",
+     "PUT /api/esg/partners/:ledger"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg07"
+    ]
+   }
+  },
+  {
+   "id": "ESG-08",
+   "module": "ESG and BRSR",
+   "name": "BRSR report and BRSR Core",
+   "desc": "BRSR. Section A, Section B and the nine principles of Section C in the SEBI numbering; each question answered from Numera data (tables for current and previous year) or typed (text, number, yes/no), with \"only unanswered\", export and print. Typed answers save when leaving the box; a locked year refuses changes. BRSR Core. The nine attributes with KPIs for reasonable assurance: GHG, water, energy, waste, wellbeing and safety, gender (wages to women, POSH), inclusive development (MSME and India sourcing, smaller towns), fairness (data breaches, payable days), openness (concentration, related par",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "esg_answer"
+    ],
+    "api": [
+     "GET /api/esg/brsr",
+     "PUT /api/esg/answers",
+     "GET /api/esg/brsr-core"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg08"
+    ]
+   }
+  },
+  {
+   "id": "ESG-09",
+   "module": "ESG and BRSR",
+   "name": "MSME ESG scorecard",
+   "desc": "Questions. 24 questions banks, buyers and rating agencies ask small companies, in Environment (40), Social (30) and Governance (30). Numera answers what its data shows (months measured, renewable use, targets, water, waste recovered, PF cover, women share, safety, training, policies, days payable, fines, breaches); a typed answer wins. Score. Weighted score per pillar, overall out of 100, grade A (80+), B (60+), C (40+), D; gaps sorted by the points each would add, with a tip; previous year shown.",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/esg/scorecard"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg09"
+    ]
+   }
+  },
+  {
+   "id": "ESG-10",
+   "module": "ESG and BRSR",
+   "name": "Targets and ESG dashboard",
+   "desc": "Targets. Scope 1, 2, 1+2, 3, energy, water, waste, LTIFR as a % cut from a base year; renewable share, waste recovered, women share, training hours as a level to reach. Progress = how far along the way, with met / on track (50%+) / behind. Dashboard. Scope 1+2 with change on last year, Scope 3, intensity, energy, renewable share, water, waste, people, LTIFR, fines, pending complaints, BRSR answered, scorecard and quickest gains, drafts to approve and months with no data.",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "esg_target"
+    ],
+    "api": [
+     "GET /api/esg/targets",
+     "POST /api/esg/targets",
+     "PUT /api/esg/targets/:id",
+     "DELETE /api/esg/targets/:id",
+     "GET /api/esg/dashboard"
+    ],
+    "screen": [
+     "esg"
+    ],
+    "tests": [
+     "esg10"
+    ]
+   }
+  },
+  {
    "id": "PLM-01",
    "module": "Product lifecycle",
    "name": "Parts and products",

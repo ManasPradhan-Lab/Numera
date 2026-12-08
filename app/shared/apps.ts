@@ -2,7 +2,7 @@
 // (own name, icon and colour), while all of them run the same Numera code and share one sign-in per device.
 //  - phone apps open the phone app (#/m) with only that app's tabs;
 //  - module apps open the full screens with only that module in the top menu;
-//  - erp opens everything; console and supplier open their own sign-in pages.
+//  - erp opens everything; console, supplier and customer open their own sign-in pages.
 // Used by the API (page and manifest at /app/<key>/), the screens (what to show) and scripts/apps-xlsx.ts (the list).
 export type AppKind = 'phone' | 'module' | 'web' | 'portal';
 export type AppDef = {
@@ -39,12 +39,14 @@ export const APPS: AppDef[] = [
   { key: 'inventory', name: 'Numera Inventory', short: 'Inventory', kind: 'module', module: 'Inventory', color: '#8A5A00', who: 'Store, warehouse, gate office', what: 'Items, stock, warehouse, gate, logistics.', login: 'store@numera.ai' },
   { key: 'fleet', name: 'Numera Fleet', short: 'Fleet', kind: 'module', module: 'Fleet', color: '#2E6B2E', who: 'Fleet manager', what: 'Vehicles, drivers, documents, fuel, trips, service and fleet costs.', login: 'fleet@numera.ai' },
   { key: 'plm', name: 'Numera PLM', short: 'PLM', kind: 'module', module: 'Production', color: '#2F5D8A', who: 'Design and engineering', what: 'Parts, BOM revisions, drawings, change requests and engineering change orders with approvals and impact, beside production.', start: '#/plm/PLD1', login: 'store@numera.ai' },
+  { key: 'esg', name: 'Numera ESG', short: 'ESG', kind: 'module', module: 'ESG', color: '#1E7A4C', who: 'Sustainability and compliance team, CFO', what: 'Emissions, energy, water, waste, people and safety, governance; SEBI BRSR and BRSR Core; MSME ESG scorecard.', login: 'esg@numera.ai' },
   { key: 'production', name: 'Numera Production', short: 'Production', kind: 'module', module: 'Production', color: '#5A5A5A', who: 'Production, quality, maintenance', what: 'BOMs, production, shop floor, quality and plant maintenance.', login: 'store@numera.ai' },
   { key: 'hrms', name: 'Numera HRMS', short: 'HRMS', kind: 'module', module: 'HRMS', color: '#6D3FC0', who: 'HR and payroll team', what: 'Employees, attendance, shifts, leave, payroll, F&F, hiring and appraisals.', login: 'hrms@numera.ai' },
   { key: 'reports', name: 'Numera Reports', short: 'Reports', kind: 'module', module: 'Reports', color: '#334155', who: 'Management, auditors', what: 'Reports, analytics, report builder and the CA review checklist.', login: 'auditor@numera.ai' },
   // Separate sign-ins
   { key: 'console', name: 'Numera Console', short: 'Console', kind: 'web', color: '#111827', who: 'Numera staff', what: 'Customers, companies, module activation, trials and demos.', start: '#/console', login: 'owner@numera.ai' },
   { key: 'supplier', name: 'Numera Supplier Portal', short: 'Suppliers', kind: 'portal', color: '#5B4B8A', who: "Suppliers' staff", what: 'Purchase orders to accept, dispatch notices, bills, payments and balance confirmations.', start: '#/vendor', login: 'supplier@numera.ai' },
+  { key: 'customer', name: 'Numera Customer Portal', short: 'Customers', kind: 'portal', color: '#0E7C66', who: "Customers' staff", what: 'Invoices, statement and ageing, pay online, quotations and orders, Form 16A, disputes, support tickets, subscriptions and hires.', start: '#/customer', login: 'customer@numera.ai' },
 ];
 export const appByKey = (k?: string | null) => APPS.find(a => a.key === k);
 /** The app a page address belongs to: /app/<key>/... */
@@ -52,7 +54,7 @@ export const appFromPath = (path: string) => appByKey(/^\/app\/([a-z-]+)/.exec(p
 
 /** Demo sign-ins (Manas, 8 Dec 2026): one per job and module, only the ones needed. Added by db:migrate to the demo company.
  *  role = system role; profile = permission profile narrowing it to one module; link = what the login is linked to. */
-export type DemoUser = { email: string; name: string; role: string; profile?: { name: string; perms: Record<string, string> }; link?: 'employee' | 'driver' | 'salesman' | 'vendor'; console?: boolean; apps: string };
+export type DemoUser = { email: string; name: string; role: string; profile?: { name: string; perms: Record<string, string> }; link?: 'employee' | 'driver' | 'salesman' | 'vendor' | 'customer'; console?: boolean; apps: string };
 export const DEMO_USERS: DemoUser[] = [
   { email: 'owner@numera.ai', name: 'Rajesh Sharma', role: 'owner', console: true, apps: 'Owner phone app, ERP, every module, Console' },
   { email: 'accounts@numera.ai', name: 'Anita Desai', role: 'accountant', apps: 'Accounts phone app, Accounting, Finance' },
@@ -63,11 +65,13 @@ export const DEMO_USERS: DemoUser[] = [
   { email: 'helpdesk@numera.ai', name: 'Neha Gupta', role: 'sales', profile: { name: 'Demo: Helpdesk only', perms: { Helpdesk: 'vcedx', Reports: 'v' } }, apps: 'Helpdesk' },
   { email: 'marketing@numera.ai', name: 'Kavya Iyer', role: 'accountant', profile: { name: 'Demo: Marketing only', perms: { Marketing: 'vcedax', Reports: 'vx' } }, apps: 'Marketing' },
   { email: 'fleet@numera.ai', name: 'Arjun Mehta', role: 'accountant', profile: { name: 'Demo: Fleet only', perms: { Fleet: 'vcedax', Reports: 'vx' } }, apps: 'Fleet' },
+  { email: 'esg@numera.ai', name: 'Meera Kulkarni', role: 'accountant', profile: { name: 'Demo: ESG only', perms: { ESG: 'vcedax', Reports: 'vx' } }, apps: 'ESG' },
   { email: 'auditor@numera.ai', name: 'CA Rohit Jain', role: 'ca_reviewer', apps: 'Reports, read-only everything' },
   { email: 'employee@numera.ai', name: 'Amit Verma', role: 'employee', link: 'employee', apps: 'Numera Me phone app' },
   { email: 'gate@numera.ai', name: 'Ramesh Yadav', role: 'guard', apps: 'Gate phone app' },
   { email: 'driver@numera.ai', name: 'Sanjay Pawar', role: 'employee', link: 'driver', apps: 'Driver phone app' },
   { email: 'supplier@numera.ai', name: 'Kiran Joshi', role: 'vendor', link: 'vendor', apps: 'Supplier Portal (its own sign-in)' },
+  { email: 'customer@numera.ai', name: 'Anil Kulkarni', role: 'customer', link: 'customer', apps: 'Customer Portal (its own sign-in)' },
 ];
 /** Default password of the demo sign-ins (Manas asked for it); DEMO_USERS_PASSWORD on the host overrides it. */
 export const DEMO_USERS_PASSWORD = 'myP@ssw0rd';

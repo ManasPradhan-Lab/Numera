@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-407 screens, 135 tabs, 1106 boxes, forms and pop-ups.
+434 screens, 137 tabs, 1188 boxes, forms and pop-ups.
 
 
 ## Home
@@ -422,7 +422,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PT01-3` | Form or pop-up | Pictures | when opened | printtemplates.tsx:78 |
 | `PT01-4` | Form or pop-up | Customers Using This Template | when opened | printtemplates.tsx:83 |
 | `PT01-5` | Form or pop-up | Preview· … /· sample invoice | when opened | printtemplates.tsx:90 |
-| `PRT1` | Screen | **Customer Portal** (Masters) | menu or Ctrl K |  |
+| `PRT1` | Screen | **Customer Links** (Masters) | menu or Ctrl K |  |
 | `PRT1-1` | Form or pop-up | New Link | when opened | portal.tsx:74 |
 | `PRT2` | Screen | **Payments Reported** (Masters) | menu or Ctrl K |  |
 | `SM01` | Screen | **Salesmen and Beats** (Masters) | menu or Ctrl K |  |
@@ -445,6 +445,25 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SC01-5` | Box | Schemes | only sometimes | dealers.tsx:180 |
 | `SC01-6` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealers.tsx:183 |
 | `SC01-7` | Form or pop-up | New Scheme | when opened | dealers.tsx:193 |
+| `CPI1` | Screen | **Portal Inbox** (Customer Portal) | menu or Ctrl K |  |
+| `CPI1-1` | Box | Waiting for You | always | cportal.tsx:38 |
+| `CPU1` | Screen | **Portal Sign-ins** (Customer Portal) | menu or Ctrl K |  |
+| `CPU1-2` | Box | Invite a Customer | always | cportal.tsx:48 |
+| `CPO1` | Screen | **Online Payments** (Customer Portal) | menu or Ctrl K |  |
+| `CPQ1` | Screen | **Quote Answers and Reorders** (Customer Portal) | menu or Ctrl K |  |
+| `CPQ1-3` | Box | Answers on Quotations | always | cportal.tsx:76 |
+| `CPQ1-4` | Box | Requests to Order Again | always | cportal.tsx:82 |
+| `CPD1` | Screen | **Disputes** (Customer Portal) | menu or Ctrl K |  |
+| `CPD1-5` | Form or pop-up | ‹number›· ‹customer›· ‹bill name› | when opened | cportal.tsx:97 |
+| `CPF1` | Screen | **Form 16A from Customers** (Customer Portal) | menu or Ctrl K |  |
+| `CPB1` | Screen | **Balance Confirmations** (Customer Portal) | menu or Ctrl K |  |
+| `CPB1-6` | Box | Ask Customers to Confirm | always | cportal.tsx:120 |
+| `CPW1` | Screen | **Shared Documents** (Customer Portal) | menu or Ctrl K |  |
+| `CPW1-7` | Box | Share a Document | always | cportal.tsx:132 |
+| `CPL1` | Screen | **Portal Activity** (Customer Portal) | menu or Ctrl K |  |
+| `CPG1` | Screen | **Portal Settings** (Customer Portal) | menu or Ctrl K |  |
+| `CPG1-8` | Box | What Customers See | always | cportal.tsx:157 |
+| `CPG1-9` | Box | Payment Gateway | always | cportal.tsx:159 |
 | `POS1` | Screen | **Counter Billing** (POS) | menu or Ctrl K |  |
 | `POS1-1` | Box | Open a Shift on ‹name› | always | pos.tsx:53 |
 | `POS2` | Screen | **Shifts and Day-end** (POS) | menu or Ctrl K |  |
@@ -1097,6 +1116,70 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `FPB1-1` | Box | Not Yet in Books | always | fleet.tsx:543 |
 | `FPB1-2` | Box | Posted | always | fleet.tsx:547 |
 
+## ESG
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `ESD1` | Screen | **ESG Dashboard** (Overview) | menu or Ctrl K |  |
+| `ESD1-1` | Box | Emissions and Energy by Month | always | esg.tsx:68 |
+| `ESD1-2` | Box | Score by Pillar | always | esg.tsx:70 |
+| `ESD1-3` | Box | Quickest Gains | always | esg.tsx:72 |
+| `EAC1` | Screen | **Energy and Emissions** (Environment) | menu or Ctrl K |  |
+| `EAC1-1` | Box | Entries | always | esg.tsx:97 |
+| `EAC1-2` | Form or pop-up | Change Entry / New Entry | when opened | esg.tsx:101 |
+| `EAC1-3` | Form or pop-up | Import Rows | when opened | esg.tsx:115 |
+| `EGH1` | Screen | **GHG Inventory** (Environment) | menu or Ctrl K |  |
+| `EGH1-1` | Box | By Source | always | esg.tsx:131 |
+| `EGH1-2` | Box | By Site | always | esg.tsx:133 |
+| `EGH1-3` | Box | Year on Year | always | esg.tsx:135 |
+| `EGH1-4` | Box | By Month | always | esg.tsx:140 |
+| `ES31` | Screen | **Scope 3 from Spend** (Environment) | menu or Ctrl K |  |
+| `ES31-1` | Box | By Category | always | esg.tsx:151 |
+| `ES31-2` | Box | Spend by Ledger | always | esg.tsx:154 |
+| `EWT1` | Screen | **Water** (Environment) | menu or Ctrl K |  |
+| `EWT1-1` | Box | Entries | always | esg.tsx:171 |
+| `EWT1-2` | Form or pop-up | Change Entry / New Entry | when opened | esg.tsx:174 |
+| `EWS1` | Screen | **Waste** (Environment) | menu or Ctrl K |  |
+| `EWS1-1` | Box | Entries | always | esg.tsx:197 |
+| `EWS1-2` | Form or pop-up | Change Entry / New Entry | when opened | esg.tsx:200 |
+| `ESO1` | Screen | **Workforce and Safety** (Social and Governance) | menu or Ctrl K |  |
+| `ESO1-1` | Box | Workforce at Year End | always | esg.tsx:224 |
+| `ESO1-2` | Box | Pay, Benefits and Training | always | esg.tsx:227 |
+| `ESO1-3` | Box | Safety Incidents | always | esg.tsx:231 |
+| `ESO1-4` | Form or pop-up | ‹number› / New Incident | when opened | esg.tsx:235 |
+| `EGV1` | Screen | **Governance Register** (Social and Governance) | menu or Ctrl K |  |
+| `EGV1-1` | Box | Policies (NGRBC Principles) | always | esg.tsx:266 |
+| `EGV1-2` | Box | Register | always | esg.tsx:268 |
+| `EGV1-3` | Form or pop-up | Change Entry / New Entry | when opened | esg.tsx:271 |
+| `EVC1` | Screen | **Value Chain Partners** (Social and Governance) | menu or Ctrl K |  |
+| `EVC1-1` | Box | Suppliers | always | esg.tsx:295 |
+| `EVC1-2` | Box | Customers | always | esg.tsx:295 |
+| `EVC1-3` | Form or pop-up | ‹name› | when opened | esg.tsx:296 |
+| `EBR1` | Screen | **BRSR Report** (Reports) | menu or Ctrl K |  |
+| `EBR1-T1` | Tab | (one tab for each secs) |  | esg.tsx:325 |
+| `EBR1-1` | Box | … | always | esg.tsx:326 |
+| `EBC1` | Screen | **BRSR Core** (Reports) | menu or Ctrl K |  |
+| `EBC1-1` | Box | Attributes | always | esg.tsx:339 |
+| `ESC1` | Screen | **MSME ESG Scorecard** (Reports) | menu or Ctrl K |  |
+| `ESC1-1` | Box | Environment | always | esg.tsx:358 |
+| `ESC1-2` | Box | Social | always | esg.tsx:358 |
+| `ESC1-3` | Box | Governance | always | esg.tsx:358 |
+| `ESC1-4` | Box | What to Do Next | always | esg.tsx:359 |
+| `ETG1` | Screen | **Targets** (Reports) | menu or Ctrl K |  |
+| `ETG1-1` | Box | Targets | always | esg.tsx:372 |
+| `ETG1-2` | Form or pop-up | Change Target / New Target | when opened | esg.tsx:376 |
+| `ESS1` | Screen | **ESG Settings and Sites** (Setup) | menu or Ctrl K |  |
+| `ESS1-1` | Box | Settings | always | esg.tsx:400 |
+| `ESS1-2` | Box | Sites | always | esg.tsx:411 |
+| `ESS1-3` | Form or pop-up | ‹name› / New Site | when opened | esg.tsx:415 |
+| `EFL1` | Screen | **Factors and Maps** (Setup) | menu or Ctrl K |  |
+| `EFL1-1` | Box | Factors | always | esg.tsx:437 |
+| `EFL1-2` | Box | Fuel and Power Items | always | esg.tsx:439 |
+| `EFL1-3` | Box | Scope 3 Ledger Maps | always | esg.tsx:442 |
+| `EFL1-4` | Form or pop-up | ‹code› / New Factor | when opened | esg.tsx:446 |
+| `EFL1-5` | Form or pop-up | Fuel or Power Item | when opened | esg.tsx:460 |
+| `EFL1-6` | Form or pop-up | Scope 3 Ledger | when opened | esg.tsx:465 |
+
 ## Production
 
 | No. | Kind | Name | Shows | Source |
@@ -1550,10 +1633,43 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CPT1-3` | Box | Invoices | always | portal.tsx:43 |
 | `CPT1-4` | Form or pop-up | Tax Invoice ‹number›· … | when opened | portal.tsx:45 |
 | `CPT1-5` | Box | Statement from … | always | portal.tsx:49 |
-| `CPT1-6` | Box | Your Subscriptions | always | subsportal.tsx:26 |
-| `CPT1-7` | Box | Your Requests | only sometimes | subsportal.tsx:47 |
-| `CPT1-8` | Box | Equipment on Hire | always | rentpublic.tsx:72 |
-| `CPT1-9` | Box | Your Hire Requests | only sometimes | rentpublic.tsx:93 |
+| `CPT1-6` | Box | Your Subscriptions | always | subsportal.tsx:28 |
+| `CPT1-7` | Box | Your Requests | only sometimes | subsportal.tsx:49 |
+| `CPT1-8` | Box | Equipment on Hire | always | rentpublic.tsx:74 |
+| `CPT1-9` | Box | Your Hire Requests | only sometimes | rentpublic.tsx:95 |
+| `CPT2` | Screen | **Customer Portal (signed-in customer)** (Portals) | Open #/customer and sign in (invite from CPU1) |  |
+| `CPT2-T1` | Tab | (one tab for each filter(([k]) => show(k))) |  | customerapp.tsx:57 |
+| `CPT2-1` | Box | Sign In | always | customerapp.tsx:69 |
+| `CPT2-2` | Box | To Do | always | customerapp.tsx:80 |
+| `CPT2-3` | Box | What You Owe by Age | always | customerapp.tsx:82 |
+| `CPT2-4` | Box | Recent Entries | always | customerapp.tsx:84 |
+| `CPT2-5` | Form or pop-up | Tax Invoice / ‹type› ‹number›· … | when opened | customerapp.tsx:99 |
+| `CPT2-6` | Box | Your Subscriptions | always | subsportal.tsx:28 |
+| `CPT2-7` | Box | Your Requests | only sometimes | subsportal.tsx:49 |
+| `CPT2-8` | Box | Equipment on Hire | always | rentpublic.tsx:74 |
+| `CPT2-9` | Box | Your Hire Requests | only sometimes | rentpublic.tsx:95 |
+| `CPT2-16` | Form or pop-up | Test Payment ‹number› | when opened | customerapp.tsx:132 |
+| `CPT2-17` | Form or pop-up | Choose What to Pay | when opened | customerapp.tsx:135 |
+| `CPT2-18` | Box | Payments Made Here | only sometimes | customerapp.tsx:142 |
+| `CPT2-19` | Box | Statement of Account | always | customerapp.tsx:148 |
+| `CPT2-20` | Box | Payments We Received | only sometimes | customerapp.tsx:153 |
+| `CPT2-21` | Form or pop-up | Quotation ‹number›· … | when opened | customerapp.tsx:165 |
+| `CPT2-22` | Box | Quotations | only sometimes | customerapp.tsx:173 |
+| `CPT2-23` | Form or pop-up | Order Again from ‹number› | when opened | customerapp.tsx:176 |
+| `CPT2-24` | Box | Your Orders | only sometimes | customerapp.tsx:180 |
+| `CPT2-25` | Box | Reorder Requests | only sometimes | customerapp.tsx:184 |
+| `CPT2-26` | Box | Please Confirm Your Balance (one box for each: .1, .2 ...) | always | customerapp.tsx:198 |
+| `CPT2-27` | Form or pop-up | TDS Certificates (Form 16A) | when opened | customerapp.tsx:203 |
+| `CPT2-28` | Box | Documents | always | customerapp.tsx:216 |
+| `CPT2-29` | Form or pop-up | ‹number›· ‹bill name›· ‹reason name› … | when opened | customerapp.tsx:229 |
+| `CPT2-30` | Box | Disputes | always | customerapp.tsx:234 |
+| `CPT2-31` | Form or pop-up | Raise a Ticket | when opened | customerapp.tsx:244 |
+| `CPT2-32` | Form or pop-up | ‹number›· ‹subject› | when opened | customerapp.tsx:247 |
+| `CPT2-33` | Box | Your Tickets | always | customerapp.tsx:251 |
+| `CPT2-34` | Box | Change Password | always | customerapp.tsx:261 |
+| `CPT2-35` | Box | People of ‹customer› | always | customerapp.tsx:264 |
+| `CIV1` | Screen | **Customer Portal invite (set password)** (Portals) | Open an invite link made in CPU1 |  |
+| `CIV1-1` | Form or pop-up | Set Your Password | when opened | customerapp.tsx:38 |
 | `SPT1` | Screen | **Supplier Portal (supplier's page)** (Portals) | Open a vendor's own page link from VE01 |  |
 | `SPT1-1` | Form or pop-up | Send an Invoice | when opened | vendors.tsx:28 |
 | `SPT1-2` | Box | Invoices You Sent | only sometimes | vendors.tsx:37 |
@@ -1631,8 +1747,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RBP1-2` | Form or pop-up | What You Need | when opened | rentpublic.tsx:37 |
 | `RBP1-3` | Form or pop-up | Your Details and Site | when opened | rentpublic.tsx:44 |
 | `SSP1` | Screen | **Subscription Sign-up Page (customer's page)** (Portals) | Open a sign-up page link from SSG1 |  |
-| `SSP1-1` | Form or pop-up | Choose a Plan | when opened | subsportal.tsx:65 |
-| `SSP1-2` | Form or pop-up | Your Business | when opened | subsportal.tsx:69 |
+| `SSP1-1` | Form or pop-up | Choose a Plan | when opened | subsportal.tsx:67 |
+| `SSP1-2` | Form or pop-up | Your Business | when opened | subsportal.tsx:71 |
 | `SRS1` | Screen | **Supplier Application Status (supplier's page)** (Portals) | Open the status link shown after registering |  |
 | `SRS1-1` | Box | Your Firm | always | vms.tsx:661 |
 | `SRS1-2` | Box | Tax and MSME | always | vms.tsx:665 |

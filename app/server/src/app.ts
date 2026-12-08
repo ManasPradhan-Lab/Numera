@@ -142,11 +142,13 @@ import { registerRentReports } from './rent/reports.ts';
 import { registerRentPortal } from './rent/portal.ts';
 import { registerSubscriptions } from './subs/index.ts';
 import { registerHelpdesk } from './helpdesk/desk.ts';
+import { registerCustomerPortal } from './cportal/index.ts';
 import { registerHelpdeskPortal } from './helpdesk/portal.ts';
 import { registerTimesheets } from './timesheets/week.ts';
 import { registerLogistics } from './routes/logistics.ts';
 import { registerFleet } from './fleet/index.ts';
 import { registerPlm } from './plm/index.ts';
+import { registerEsg } from './esg/index.ts';
 import { registerService } from './routes/service.ts';
 import { registerPrintTemplates } from './routes/printtemplates.ts';
 import { registerMail } from './routes/mail.ts';
@@ -184,6 +186,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerLogistics(app, db);
   if (db) registerFleet(app, db);   // FLT-01..10 fleet management
   if (db) registerPlm(app, db);     // PLM-01..08 product lifecycle management
+  if (db) registerEsg(app, db);     // ESG-01..10 ESG and BRSR reporting
   if (db) registerWarehouse(app, db);
   if (db) registerSecretarial(app, db);
   if (db) registerDocuments(app, db);
@@ -209,6 +212,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerSubscriptions(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdesk(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdeskPortal(app, db);
+  if (db) registerCustomerPortal(app, db);   // CPT-01..08
   if (db) registerTimesheets(app, db);   // TSH-01..03
   if (db) registerMigrate(app, db);
   if (db) registerApprovalsMore(app, db, { scheduler: opts.scheduler });
