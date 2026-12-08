@@ -1,6 +1,7 @@
 // AQ01 Approvals, AQR1 Approval Rules (PLT-03) and AQD1 Stand-in Approvers (PLT-32).
 import { useState } from 'react';
 import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
+import { WaButton } from '../lib/wa';
 import { api } from '../lib/api';
 import type { Ctx } from '../shell/Shell';
 
@@ -44,7 +45,7 @@ export function Approvals({ tab, go, toast }: Ctx) {
           <td>{q.requested_by_name}<small>{q.reason}</small>{q.escalated_at && q.status === 'pending' && <span className="pill bad">Escalated</span>}</td>
           <td>{q.withdrawn ? <span className="pill">Cancelled meanwhile</span> : <span className={'pill ' + (q.status === 'approved' ? 'ok' : q.status === 'rejected' ? 'bad' : 'warn')}>{q.status === 'pending' ? `${q.steps.filter((s: any) => s.decision === 'approve').length} of ${q.levels}` : q.status === 'approved' ? 'Approved' : 'Rejected'}</span>}
             {q.steps.length > 0 && <small>{q.steps.map((s: any) => `${s.name || 'Owner'}: ${s.decision}${s.note ? ` (${s.note})` : ''}`).join('; ')}</small>}</td>
-          <td className="row-act"><button className="btn t" onClick={() => open(q)}>Open</button>{q.can_decide && <button className="btn t" onClick={() => pick(q)}>Decide{q.on_behalf_of ? ` for ${q.on_behalf_of}` : ''}</button>}</td></tr>)
+          <td className="row-act"><button className="btn t" onClick={() => open(q)}>Open</button>{q.can_decide && <button className="btn t" onClick={() => pick(q)}>Decide{q.on_behalf_of ? ` for ${q.on_behalf_of}` : ''}</button>}{q.status === 'pending' && !q.withdrawn && <WaButton kind="approval" id={q.id} toast={toast} className="btn t" label="Ask on WhatsApp" />}</td></tr>)
           : <tr><td colSpan={6} className="empty">{list ? 'Nothing here.' : 'Loading…'}</td></tr>}</tbody></table></div></div></div>
       {sel && <div className="col view"><div className="cd"><h2 data-sn="1">{sel.number} · ₹{f2(sel.amount)}</h2><dl className="kv"><dt>Entry</dt><dd>{sel.type_name}</dd><dt>Party</dt><dd>{sel.party}</dd><dt>Asked by</dt><dd>{sel.requested_by_name}</dd><dt>Why held</dt><dd>{sel.reason}</dd>{det?.narration && <><dt>Narration</dt><dd>{det.narration}</dd></>}</dl>
         {det?.lines?.length > 0 && <table className="rp"><tbody>{det.lines.map((l: any, i: number) => <tr key={i}><td>{l.date ? ddmmyyyy(l.date) + ' · ' : ''}{l.what}{l.qty != null && <small>{l.qty} × {f2(l.rate)}</small>}{l.note && <small>{l.note}</small>}</td><td>{l.side || ''}</td><td className="num">{f2(l.amount)}</td></tr>)}</tbody></table>}

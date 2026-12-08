@@ -350,11 +350,11 @@ DC01-5,Box,Sales,Documents,DC01,Totals,always,orders.tsx:187
 DC01-6,Box,Sales,Documents,DC01,Pending for this party,always,orders.tsx:97
 DC01-7,Box,Sales,Documents,DC01,‹title›s,always,orders.tsx:189
 SI01,Screen,Sales,Documents,SI01,Sales Invoice,menu or Ctrl K,
-SI01-1,Box,Sales,Documents,SI01,Customer / Supplier and Details,always,invoice.tsx:84
-SI01-2,Box,Sales,Documents,SI01,Items,always,invoice.tsx:103
-SI01-3,Box,Sales,Documents,SI01,Narration,always,invoice.tsx:139
-SI01-4,Box,Sales,Documents,SI01,Totals,always,invoice.tsx:142
-SI01-5,Box,Sales,Documents,SI01,Recent ‹title›s,always,invoice.tsx:149
+SI01-1,Box,Sales,Documents,SI01,Customer / Supplier and Details,always,invoice.tsx:85
+SI01-2,Box,Sales,Documents,SI01,Items,always,invoice.tsx:104
+SI01-3,Box,Sales,Documents,SI01,Narration,always,invoice.tsx:140
+SI01-4,Box,Sales,Documents,SI01,Totals,always,invoice.tsx:143
+SI01-5,Box,Sales,Documents,SI01,Recent ‹title›s,always,invoice.tsx:150
 SI01-6,Box,Sales,Documents,SI01,Pending for this party,always,orders.tsx:97
 AIV1,Screen,Sales,Documents,AIV1,Invoice by Typing or Voice,menu or Ctrl K,
 AIV1-1,Box,Sales,Documents,AIV1,AI is not available yet,always,ai.tsx:36
@@ -378,7 +378,7 @@ RIN1-5,Box,Sales,Documents,RIN1,Totals,always,orders.tsx:187
 RIN1-6,Box,Sales,Documents,RIN1,Pending for this party,always,orders.tsx:97
 RIN1-7,Box,Sales,Documents,RIN1,‹title›s,always,orders.tsx:189
 IP01,Screen,Sales,Documents,IP01,Invoice Print,menu or Ctrl K,
-IP01-1,Box,Sales,Documents,IP01,Email Invoice ‹number›,always,invoice.tsx:197
+IP01-1,Box,Sales,Documents,IP01,Email Invoice ‹number›,always,invoice.tsx:198
 OV01,Screen,Sales,Documents,OV01,Order / Challan View,menu or Ctrl K,
 OV01-1,Box,Sales,Documents,OV01,Made from this document,only sometimes,orders.tsx:238
 CU01,Screen,Sales,Masters,CU01,Customers,menu or Ctrl K,
@@ -623,11 +623,11 @@ GR02-5,Box,Purchase,Documents,GR02,Totals,always,orders.tsx:187
 GR02-6,Box,Purchase,Documents,GR02,Pending for this party,always,orders.tsx:97
 GR02-7,Box,Purchase,Documents,GR02,‹title›s,always,orders.tsx:189
 PI01,Screen,Purchase,Documents,PI01,Purchase Bill,menu or Ctrl K,
-PI01-1,Box,Purchase,Documents,PI01,Customer / Supplier and Details,always,invoice.tsx:84
-PI01-2,Box,Purchase,Documents,PI01,Items,always,invoice.tsx:103
-PI01-3,Box,Purchase,Documents,PI01,Narration,always,invoice.tsx:139
-PI01-4,Box,Purchase,Documents,PI01,Totals,always,invoice.tsx:142
-PI01-5,Box,Purchase,Documents,PI01,Recent ‹title›s,always,invoice.tsx:149
+PI01-1,Box,Purchase,Documents,PI01,Customer / Supplier and Details,always,invoice.tsx:85
+PI01-2,Box,Purchase,Documents,PI01,Items,always,invoice.tsx:104
+PI01-3,Box,Purchase,Documents,PI01,Narration,always,invoice.tsx:140
+PI01-4,Box,Purchase,Documents,PI01,Totals,always,invoice.tsx:143
+PI01-5,Box,Purchase,Documents,PI01,Recent ‹title›s,always,invoice.tsx:150
 PI01-6,Box,Purchase,Documents,PI01,Pending for this party,always,orders.tsx:97
 PR01,Screen,Purchase,Documents,PR01,Purchase Return,menu or Ctrl K,
 PR01-1,Form or pop-up,Purchase,Documents,PR01,‹number›· ‹dealer›,when opened,dealerplus.tsx:154
@@ -850,6 +850,68 @@ MKP1-1,Form or pop-up,Marketing,Setup,MKP1,‹name› / Add Sending Service,when
 MKG1,Screen,Marketing,Setup,MKG1,Marketing Settings,menu or Ctrl K,
 MKG1-T1,Tab,Marketing,Setup,MKG1,(one tab for each tabs),,marketing.tsx:20
 MKG1-1,Form or pop-up,Marketing,Setup,MKG1,Rules,when opened,marketing.tsx:319
+WAI1,Screen,WhatsApp,Inbox,WAI1,Team Inbox,menu or Ctrl K,
+WAI1-T1,Tab,WhatsApp,Inbox,WAI1,(one tab for each tabs),,whatsapp.tsx:29
+WAI1-T3,Tab,WhatsApp,Inbox,WAI1,Open (…),,whatsapp.tsx:62
+WAI1-T4,Tab,WhatsApp,Inbox,WAI1,Mine (…),,whatsapp.tsx:62
+WAI1-T5,Tab,WhatsApp,Inbox,WAI1,Unassigned (…),,whatsapp.tsx:62
+WAI1-T6,Tab,WhatsApp,Inbox,WAI1,Resolved,,whatsapp.tsx:62
+WAI1-T7,Tab,WhatsApp,Inbox,WAI1,All,,whatsapp.tsx:62
+WAI1-1,Box,WhatsApp,Inbox,WAI1,Chats· … unread,always,whatsapp.tsx:64
+WAI1-2,Box,WhatsApp,Inbox,WAI1,Start a Chat,always,whatsapp.tsx:77
+WAI1-3,Box,WhatsApp,Inbox,WAI1,…,always,whatsapp.tsx:109
+WAI1-4,Box,WhatsApp,Inbox,WAI1,Who and Actions,always,whatsapp.tsx:125
+WAI1-5,Box,WhatsApp,Inbox,WAI1,‹name›,only sometimes,whatsapp.tsx:141
+WAB1,Screen,WhatsApp,Inbox,WAB1,Send and Broadcast,menu or Ctrl K,
+WAB1-T1,Tab,WhatsApp,Inbox,WAB1,(one tab for each tabs),,whatsapp.tsx:29
+WAB1-1,Box,WhatsApp,Inbox,WAB1,Send to One Number,always,whatsapp.tsx:159
+WAB1-2,Box,WhatsApp,Inbox,WAB1,Broadcast to Opted-in People,always,whatsapp.tsx:168
+WAB1-3,Box,WhatsApp,Inbox,WAB1,Payslips for a Month,always,whatsapp.tsx:165
+WAO1,Screen,WhatsApp,Commerce,WAO1,Chat Orders,menu or Ctrl K,
+WAO1-T1,Tab,WhatsApp,Commerce,WAO1,(one tab for each tabs),,whatsapp.tsx:29
+WAO1-1,Form or pop-up,WhatsApp,Commerce,WAO1,Order ‹number›,when opened,whatsapp.tsx:191
+WAP1,Screen,WhatsApp,Commerce,WAP1,Payment Links,menu or Ctrl K,
+WAP1-T1,Tab,WhatsApp,Commerce,WAP1,(one tab for each tabs),,whatsapp.tsx:29
+WAP1-1,Form or pop-up,WhatsApp,Commerce,WAP1,…· ‹note›,when opened,whatsapp.tsx:219
+WAK1,Screen,WhatsApp,Commerce,WAK1,Catalogue,menu or Ctrl K,
+WAK1-T1,Tab,WhatsApp,Commerce,WAK1,(one tab for each tabs),,whatsapp.tsx:29
+WAK1-1,Box,WhatsApp,Commerce,WAK1,On WhatsApp,always,whatsapp.tsx:239
+WAK1-2,Box,WhatsApp,Commerce,WAK1,Items,only sometimes,whatsapp.tsx:244
+WAK1-3,Form or pop-up,WhatsApp,Commerce,WAK1,‹name›,when opened,whatsapp.tsx:246
+WAC1,Screen,WhatsApp,Audience,WAC1,Opt-ins and Contacts,menu or Ctrl K,
+WAC1-T1,Tab,WhatsApp,Audience,WAC1,(one tab for each tabs),,whatsapp.tsx:29
+WAC1-1,Box,WhatsApp,Audience,WAC1,Contacts with a Mobile,always,whatsapp.tsx:271
+WAC1-2,Form or pop-up,WhatsApp,Audience,WAC1,‹name› / Add Contact,when opened,whatsapp.tsx:277
+WAC1-3,Box,WhatsApp,Audience,WAC1,Consent Changes,always,whatsapp.tsx:275
+WAC1-4,Box,WhatsApp,Audience,WAC1,Opt-in Link and QR,always,whatsapp.tsx:282
+WAT1,Screen,WhatsApp,Audience,WAT1,WhatsApp Templates,menu or Ctrl K,
+WAT1-T1,Tab,WhatsApp,Audience,WAT1,(one tab for each tabs),,whatsapp.tsx:29
+WAT1-1,Form or pop-up,WhatsApp,Audience,WAT1,‹name› / New Template …,when opened,whatsapp.tsx:305
+WAT1-2,Form or pop-up,WhatsApp,Audience,WAT1,Buttons (up to 3),when opened,whatsapp.tsx:315
+WAU1,Screen,WhatsApp,Automation,WAU1,Auto-replies and Bot,menu or Ctrl K,
+WAU1-T1,Tab,WhatsApp,Automation,WAU1,(one tab for each tabs),,whatsapp.tsx:29
+WAU1-1,Box,WhatsApp,Automation,WAU1,Keyword Rules,always,whatsapp.tsx:340
+WAU1-2,Form or pop-up,WhatsApp,Automation,WAU1,‹name› / New Rule,when opened,whatsapp.tsx:352
+WAU1-3,Form or pop-up,WhatsApp,Automation,WAU1,"Welcome, Away and Routing",when opened,whatsapp.tsx:343
+WAU1-4,Box,WhatsApp,Automation,WAU1,Quick Replies for the Team,always,whatsapp.tsx:361
+WAD1,Screen,WhatsApp,Reports,WAD1,WhatsApp Dashboard,menu or Ctrl K,
+WAD1-T1,Tab,WhatsApp,Reports,WAD1,(one tab for each tabs),,whatsapp.tsx:29
+WAD1-1,Box,WhatsApp,Reports,WAD1,Messages per Day (14 days),always,whatsapp.tsx:377
+WAD1-2,Box,WhatsApp,Reports,WAD1,Team,always,whatsapp.tsx:380
+WAD1-3,Box,WhatsApp,Reports,WAD1,Commerce and Set-up,always,whatsapp.tsx:381
+WAM1,Screen,WhatsApp,Reports,WAM1,WhatsApp Message Log,menu or Ctrl K,
+WAM1-T1,Tab,WhatsApp,Reports,WAM1,(one tab for each tabs),,whatsapp.tsx:29
+WAX1,Screen,WhatsApp,Reports,WAX1,WhatsApp Costs,menu or Ctrl K,
+WAX1-T1,Tab,WhatsApp,Reports,WAX1,(one tab for each tabs),,whatsapp.tsx:29
+WAX1-1,Box,WhatsApp,Reports,WAX1,By What It Was For,only sometimes,whatsapp.tsx:415
+WAX1-2,Box,WhatsApp,Reports,WAX1,By Number,only sometimes,whatsapp.tsx:417
+WAX1-3,Box,WhatsApp,Reports,WAX1,Last 6 Months,only sometimes,whatsapp.tsx:419
+WAS1,Screen,WhatsApp,Setup,WAS1,WhatsApp Setup,menu or Ctrl K,
+WAS1-T1,Tab,WhatsApp,Setup,WAS1,(one tab for each tabs),,whatsapp.tsx:29
+WAS1-1,Box,WhatsApp,Setup,WAS1,Numbers,always,whatsapp.tsx:439
+WAS1-2,Form or pop-up,WhatsApp,Setup,WAS1,‹name› / Add Number,when opened,whatsapp.tsx:449
+WAS1-3,Form or pop-up,WhatsApp,Setup,WAS1,Template for Each Business Message,when opened,whatsapp.tsx:444
+WAS1-4,Form or pop-up,WhatsApp,Setup,WAS1,"Office Hours, Team and Costs",when opened,whatsapp.tsx:460
 RBK1,Screen,Rental,Bookings,RBK1,Quotes and Bookings,menu or Ctrl K,
 RBK1-T1,Tab,Rental,Bookings,RBK1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
 RBK1-1,Form or pop-up,Rental,Bookings,RBK1,Change … / New Quote,when opened,rental.tsx:68
@@ -949,7 +1011,7 @@ IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,
 ST01,Screen,Inventory,Stock,ST01,Stock Summary,menu or Ctrl K,
-ST01-1,Box,Inventory,Stock,ST01,Opening Stock,always,invoice.tsx:314
+ST01-1,Box,Inventory,Stock,ST01,Opening Stock,always,invoice.tsx:315
 KT01,Screen,Inventory,Stock,KT01,Kits,menu or Ctrl K,
 KT01-1,Form or pop-up,Inventory,Stock,KT01,‹name› / New kit,when opened,kits.tsx:33
 IVM1,Screen,Inventory,Stock,IVM1,Stock-only Mode,menu or Ctrl K,
@@ -1317,26 +1379,26 @@ SKL1,Screen,HRMS,Performance,SKL1,Skills Matrix,menu or Ctrl K,
 SKL1-1,Box,HRMS,Performance,SKL1,Skills,always,hrmsplus.tsx:201
 SKL1-2,Box,HRMS,Performance,SKL1,Matrix,always,hrmsplus.tsx:203
 PY01,Screen,HRMS,Payroll,PY01,Run Payroll,menu or Ctrl K,
-PY01-1,Form or pop-up,HRMS,Payroll,PY01,‹name›: this month only,when opened,payroll.tsx:66
-PY01-2,Box,HRMS,Payroll,PY01,Earlier Runs,only sometimes,payroll.tsx:71
+PY01-1,Form or pop-up,HRMS,Payroll,PY01,‹name›: this month only,when opened,payroll.tsx:67
+PY01-2,Box,HRMS,Payroll,PY01,Earlier Runs,only sometimes,payroll.tsx:72
 SST1,Screen,HRMS,Payroll,SST1,Salary Structures,menu or Ctrl K,
-SST1-1,Form or pop-up,HRMS,Payroll,SST1,‹name›,when opened,payroll.tsx:92
+SST1-1,Form or pop-up,HRMS,Payroll,SST1,‹name›,when opened,payroll.tsx:93
 PHD1,Screen,HRMS,Payroll,PHD1,Pay Heads,menu or Ctrl K,
-PHD1-1,Form or pop-up,HRMS,Payroll,PHD1,New Pay Head / ‹name›,when opened,payroll.tsx:115
+PHD1-1,Form or pop-up,HRMS,Payroll,PHD1,New Pay Head / ‹name›,when opened,payroll.tsx:116
 PSL1,Screen,HRMS,Payroll,PSL1,Payslips,menu or Ctrl K,
 LN01,Screen,HRMS,Payroll,LN01,Loans and Advances,menu or Ctrl K,
-LN01-1,Form or pop-up,HRMS,Payroll,LN01,New Loan or Advance,when opened,payroll.tsx:292
+LN01-1,Form or pop-up,HRMS,Payroll,LN01,New Loan or Advance,when opened,payroll.tsx:293
 GRT1,Screen,HRMS,Payroll,GRT1,Gratuity,menu or Ctrl K,
 STA1,Screen,HRMS,Statutory,STA1,"PF, ESI and PT",menu or Ctrl K,
-STA1-1,Form or pop-up,HRMS,Statutory,STA1,Pay … for …,when opened,payroll.tsx:175
-STA1-2,Form or pop-up,HRMS,Statutory,STA1,Provident Fund,when opened,payroll.tsx:180
-STA1-3,Form or pop-up,HRMS,Statutory,STA1,ESI,when opened,payroll.tsx:184
-STA1-4,Form or pop-up,HRMS,Statutory,STA1,Professional Tax and LWF,when opened,payroll.tsx:186
+STA1-1,Form or pop-up,HRMS,Statutory,STA1,Pay … for …,when opened,payroll.tsx:176
+STA1-2,Form or pop-up,HRMS,Statutory,STA1,Provident Fund,when opened,payroll.tsx:181
+STA1-3,Form or pop-up,HRMS,Statutory,STA1,ESI,when opened,payroll.tsx:185
+STA1-4,Form or pop-up,HRMS,Statutory,STA1,Professional Tax and LWF,when opened,payroll.tsx:187
 TAX1,Screen,HRMS,Statutory,TAX1,Income Tax on Salary,menu or Ctrl K,
-TAX1-1,Form or pop-up,HRMS,Statutory,TAX1,‹name›,when opened,payroll.tsx:209
+TAX1-1,Form or pop-up,HRMS,Statutory,TAX1,‹name›,when opened,payroll.tsx:210
 F130,Screen,HRMS,Statutory,F130,Form 130 (TDS Certificate),menu or Ctrl K,
 F138,Screen,HRMS,Statutory,F138,Form 138 (Quarterly TDS),menu or Ctrl K,
-F138-1,Box,HRMS,Statutory,F138,Deposits,only sometimes,payroll.tsx:271
+F138-1,Box,HRMS,Statutory,F138,Deposits,only sometimes,payroll.tsx:272
 EC01,Screen,HRMS,Claims,EC01,Expense Claims,menu or Ctrl K,
 EC01-1,Form or pop-up,HRMS,Claims,EC01,New Claim,when opened,claims.tsx:38
 EC01-2,Form or pop-up,HRMS,Claims,EC01,‹number›· ‹title›,when opened,claims.tsx:51
@@ -1413,7 +1475,7 @@ AUT4-7,Box,Reports,Review,AUT4,Entered More Than ‹late days› Days After Thei
 AR01,Screen,Reports,Outstanding,AR01,Receivables Ageing,menu or Ctrl K,
 AP01,Screen,Reports,Outstanding,AP01,Payables Ageing,menu or Ctrl K,
 RM01,Screen,Reports,Outstanding,RM01,Payment Reminders,menu or Ctrl K,
-RM01-1,Form or pop-up,Reports,Outstanding,RM01,‹levelName› to ‹name›,when opened,reminders.tsx:41
+RM01-1,Form or pop-up,Reports,Outstanding,RM01,‹levelName› to ‹name›,when opened,reminders.tsx:42
 CD01,Screen,Reports,Outstanding,CD01,Collections,menu or Ctrl K,
 CD01-1,Form or pop-up,Reports,Outstanding,CD01,Promise from ‹name›,when opened,collections.tsx:32
 CD01-2,Box,Reports,Outstanding,CD01,Customers,always,collections.tsx:38
@@ -1492,13 +1554,13 @@ RF01-6,Box,Settings,Setup,RF01,Invoice Email Wording,always,mail.tsx:55
 RF01-7,Box,Settings,Setup,RF01,Send a Test,always,mail.tsx:62
 RF01-8,Box,Settings,Setup,RF01,WhatsApp,always,mail.tsx:65
 AQ01,Screen,Settings,Setup,AQ01,Approvals,menu or Ctrl K,
-AQ01-1,Form or pop-up,Settings,Setup,AQ01,‹number›· ₹…,when opened,approvals.tsx:49
+AQ01-1,Form or pop-up,Settings,Setup,AQ01,‹number›· ₹…,when opened,approvals.tsx:50
 AQ01-4,Form or pop-up,Settings,Setup,AQ01,‹number›· ‹title›,when opened,documents.tsx:119
 AQR1,Screen,Settings,Setup,AQR1,Approval Rules,menu or Ctrl K,
-AQR1-1,Form or pop-up,Settings,Setup,AQR1,Change Rule / New Rule,when opened,approvals.tsx:63
+AQR1-1,Form or pop-up,Settings,Setup,AQR1,Change Rule / New Rule,when opened,approvals.tsx:64
 AQR1-4,Form or pop-up,Settings,Setup,AQR1,‹number›· ‹title›,when opened,documents.tsx:119
 AQD1,Screen,Settings,Setup,AQD1,Stand-in Approvers,menu or Ctrl K,
-AQD1-2,Form or pop-up,Settings,Setup,AQD1,New Stand-in,when opened,approvals.tsx:79
+AQD1-2,Form or pop-up,Settings,Setup,AQD1,New Stand-in,when opened,approvals.tsx:80
 AQD1-4,Form or pop-up,Settings,Setup,AQD1,‹number›· ‹title›,when opened,documents.tsx:119
 FLD1,Screen,Settings,Setup,FLD1,Custom Fields,menu or Ctrl K,
 FLD1-1,Form or pop-up,Settings,Setup,FLD1,Change Field / New Field,when opened,customfields.tsx:35
@@ -1742,6 +1804,10 @@ MSC1,Screen,Outside the menus,Public pages,MSC1,Confirm email (marketing double 
 MSC1-1,Box,Outside the menus,Public pages,MSC1,Confirm Your Email,only sometimes,marketing.tsx:644
 MSC1-2,Box,Outside the menus,Public pages,MSC1,Link Not Valid,only sometimes,marketing.tsx:643
 MSC1-3,Box,Outside the menus,Public pages,MSC1,Confirmed,only sometimes,marketing.tsx:643
+WPY1,Screen,Outside the menus,Public pages,WPY1,Pay by link (WhatsApp payment page),Payment link sent on WhatsApp from WAP1: #/pay/<token>,
+WPY1-1,Form or pop-up,Outside the menus,Public pages,WPY1,Pay …,when opened,whatsapp.tsx:485
+WPY1-2,Box,Outside the menus,Public pages,WPY1,Link Not Valid,only sometimes,whatsapp.tsx:484
+WPY1-3,Box,Outside the menus,Public pages,WPY1,Thank You,only sometimes,whatsapp.tsx:484
 UNS1,Screen,Outside the menus,Public pages,UNS1,Unsubscribe (marketing),Unsubscribe link at the foot of a marketing email: #/unsubscribe/<token>,
 UNS1-1,Form or pop-up,Outside the menus,Public pages,UNS1,Stop Messages from ‹company›,when opened,marketing.tsx:656
 UNS1-2,Box,Outside the menus,Public pages,UNS1,Link Not Valid,only sometimes,marketing.tsx:655

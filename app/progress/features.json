@@ -8697,6 +8697,234 @@
      "ecom09"
     ]
    }
+  },
+  {
+   "id": "WA-01",
+   "module": "WhatsApp",
+   "name": "WhatsApp setup and numbers",
+   "desc": "Meta Cloud API, Gupshup, Interakt and WATI numbers on the shared sending services (test mode by default), webhook link and verify token, quality and limit check, office hours, holidays, team assignment, module switch",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_setting",
+     "wa_number"
+    ],
+    "api": [
+     "GET /api/wa/numbers",
+     "POST /api/wa/numbers",
+     "PUT /api/wa/settings"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa01"
+    ]
+   }
+  },
+  {
+   "id": "WA-02",
+   "module": "WhatsApp",
+   "name": "WhatsApp templates with approval status",
+   "desc": "Templates on the shared template table: category, header, footer, buttons, Meta rules checked, submit to Meta and sync status (draft, with Meta, approved, rejected, paused), starter set linked to purposes",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_purpose",
+     "mkt_template"
+    ],
+    "api": [
+     "GET /api/wa/templates",
+     "POST /api/wa/templates/:id/submit"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa02"
+    ]
+   }
+  },
+  {
+   "id": "WA-03",
+   "module": "WhatsApp",
+   "name": "WhatsApp opt-in and opt-out",
+   "desc": "STOP and START by reply, offers only to opted-in contacts, proof needed for staff opt-in, opt-in link and QR, consent log shared with Marketing",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_consent_log"
+    ],
+    "api": [
+     "GET /api/wa/contacts",
+     "PUT /api/wa/contacts/:id/consent"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa03"
+    ]
+   }
+  },
+  {
+   "id": "WA-04",
+   "module": "WhatsApp",
+   "name": "One WhatsApp service for every module",
+   "desc": "Send invoice with customer link, payment reminder (logged in RM01), payslip and month of payslips, approval with Approve/Reject buttons, OTP, broadcast to a list; buttons on invoice print, reminders, payslips and approvals",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_message",
+     "wa_otp"
+    ],
+    "api": [
+     "POST /api/wa/send/invoice/:id",
+     "POST /api/wa/send/reminder/:ledger",
+     "POST /api/wa/otp/send"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa04"
+    ]
+   }
+  },
+  {
+   "id": "WA-05",
+   "module": "WhatsApp",
+   "name": "Two-way team inbox",
+   "desc": "Conversations with 24-hour window, reply, template outside the window, notes, assign (round robin), labels, resolve, customer 360 from the books, quick replies, keyboard first",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_conversation",
+     "wa_quick_reply"
+    ],
+    "api": [
+     "GET /api/wa/conversations",
+     "POST /api/wa/conversations/:id/reply"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa05"
+    ]
+   }
+  },
+  {
+   "id": "WA-06",
+   "module": "WhatsApp",
+   "name": "Helpdesk and CRM routing",
+   "desc": "Complaint words open a helpdesk ticket, agent replies go back on WhatsApp, unknown numbers become CRM leads, delivery and read status from the webhook",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_message"
+    ],
+    "api": [
+     "POST /api/wa-pub/hook/:token",
+     "POST /api/wa/conversations/:id/ticket"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa06"
+    ]
+   }
+  },
+  {
+   "id": "WA-07",
+   "module": "WhatsApp",
+   "name": "Chat orders and payment links",
+   "desc": "Catalogue, ORDER messages to sales orders, UPI or Razorpay payment links, customer reports UTR, receipt voucher posted",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_catalog",
+     "wa_order",
+     "wa_pay_link"
+    ],
+    "api": [
+     "GET /api/wa/orders",
+     "POST /api/wa/pay-links",
+     "GET /api/wa-pub/pay/:token"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa07"
+    ]
+   }
+  },
+  {
+   "id": "WA-08",
+   "module": "WhatsApp",
+   "name": "Cost per conversation",
+   "desc": "Meta India rates by category, free service allowance, cost by purpose and month, monthly spend limit holds offers, alert",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_message"
+    ],
+    "api": [
+     "GET /api/wa/costs"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa08"
+    ]
+   }
+  },
+  {
+   "id": "WA-09",
+   "module": "WhatsApp",
+   "name": "Auto-replies and bot",
+   "desc": "Keyword rules: menu, balance, statement, last invoice, order status, catalogue, human hand-over; welcome and away messages; approvals by reply",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_auto_rule"
+    ],
+    "api": [
+     "GET /api/wa/rules",
+     "POST /api/wa/rules"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa09"
+    ]
+   }
+  },
+  {
+   "id": "WA-10",
+   "module": "WhatsApp",
+   "name": "WhatsApp dashboard and message log",
+   "desc": "Messages in and out, delivered and read rates, orders, 14-day trend, spend alert, message log with filters and CSV",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "wa_message"
+    ],
+    "api": [
+     "GET /api/wa/dashboard",
+     "GET /api/wa/messages"
+    ],
+    "screen": [
+     "whatsapp"
+    ],
+    "tests": [
+     "wa10"
+    ]
+   }
   }
  ]
 }

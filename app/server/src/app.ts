@@ -133,6 +133,7 @@ import { registerVmsEarlyPay } from './vms/earlypay.ts';
 import { registerVmsPerformance } from './vms/performance.ts';
 import { registerVmsDashboard } from './vms/dashboard.ts';
 import { registerMarketing } from './mkt/index.ts';
+import { registerWhatsApp } from './wa/index.ts';
 import { registerRentItems } from './rent/items.ts';
 import { registerRentBookings } from './rent/bookings.ts';
 import { registerRentMoves } from './rent/moves.ts';
@@ -210,6 +211,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerVmsPerformance(app, db);
   if (db) registerVmsDashboard(app, db);
   if (db) registerMarketing(app, db, { scheduler: opts.scheduler });
+  if (db) registerWhatsApp(app, db);   // WA-01..10 WhatsApp Business: one service for every module
   if (db) { registerRentItems(app, db); registerRentBookings(app, db); registerRentMoves(app, db); registerRentDeposits(app, db); registerRentBilling(app, db); registerRentReports(app, db); registerRentPortal(app, db); }
   if (db) registerSubscriptions(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdesk(app, db, { scheduler: opts.scheduler });

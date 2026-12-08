@@ -1,6 +1,7 @@
 // RM01 Payment Reminders: customers with overdue bills, a reminder letter in three levels, and the follow-up log.
 import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
+import { WaButton } from '../lib/wa';
 import { inr, plain, csv, ExportMenu } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
@@ -47,6 +48,7 @@ export function Reminders({ toast }: Ctx) {
           {mailCfg?.set && L.customer.email && <button className="btn" disabled={busy} onClick={emailNow} title="Sends from Numera through the mail server (ML01) and logs it">{busy ? 'Sending…' : 'Send Email Now'}</button>}
           <a className="btn" href={mail}>Open in Email{L.customer.email ? '' : ' (no address saved)'}</a>
           {wa ? <a className="btn" href={wa} target="_blank" rel="noreferrer" onClick={logWa}>Open in WhatsApp</a> : <span className="muted">No phone saved for WhatsApp</span>}
+          {L.customer.phone && <WaButton kind="reminder" id={L.customer.id} body={{ level: level || L.level }} toast={toast} label="Send on WhatsApp Now" />}
           <button className="btn" onClick={() => window.print()}>Print Letter</button></div>
         <div className="tools rp-bar no-print" style={{ marginTop: 12, alignItems: 'flex-end' }}>
           <label className="rp-d"><span>Sent by</span><select className="in" value={f.channel} onChange={e => setF({ ...f, channel: e.target.value })}>{CH.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

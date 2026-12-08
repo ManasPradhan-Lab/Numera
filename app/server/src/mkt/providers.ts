@@ -31,9 +31,11 @@ export type Provider = { id: string | null; company_id: string; channel: Channel
 export type Out = { to: string; subject?: string | null; text: string; html?: string; params?: string[]; tpl?: any; unsubUrl?: string; dltEntity?: string | null };
 
 // The HTTP call, swapped in tests so nothing leaves the machine.
-type Http = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{ status: number; text: string }>;
+export type Http = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{ status: number; text: string }>;
 let http: Http = async (url, init) => { const r = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) }); return { status: r.status, text: await r.text() }; };
 export const setMktHttpForTests = (f: Http) => { const old = http; http = f; return () => { http = old; }; };
+/** The same HTTP call for other modules' adapters (WhatsApp), so one test switch covers every provider call. */
+export const providerHttp: Http = (url, init) => http(url, init);
 
 const form = (o: Record<string, any>) => new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)])).toString();
 const json = (t: string) => { try { return JSON.parse(t); } catch { return {}; } };
@@ -173,7 +175,15 @@ export function registerMktProviders(app: FastifyInstance, db: pg.Pool) {
   app.get('/api/mkt-pub/hook/:token', h(async (req, reply) => { const p = await hookProv(req.params.token); const q: any = req.query || {};
     if (q['hub.mode'] === 'subscribe' && q['hub.verify_token'] === req.params.token) return reply.type('text/plain').send(String(q['hub.challenge'] ?? ''));   // Meta's check
     return { ok: true, provider: p.name }; }));
-  app.post('/api/mkt-pub/hook/:token', h(async (req) => { const p = await hookProv(req.params.token); const { statuses, replies } = parseHook(p.kind, req.body);
+  app.post('/api/mkt-pub/hook/:token', h(async (req) => { const p = await hookProv(req.params.token);
+    // a WhatsApp number set up here also feeds the WhatsApp inbox when that module is on (inbox first: it answers START/STOP)
+    const wa = p.channel === 'whatsapp' ? await (app as any).waInbound?.(p, req.body) : null;
+    return { ok: true, ...(await applyMktHook(db, p, req.body)), ...(wa ? { whatsapp: wa } : {}) }; }));
+}
+
+/** Delivery reports and STOP replies for campaign messages (mkt_message). Also called by the WhatsApp module's own webhook. */
+export async function applyMktHook(db: pg.Pool, p: any, b: any) {
+  const { statuses, replies } = parseHook(p.kind, b);
     let updated = 0, stopped = 0;
     for (const s of statuses.slice(0, 1000)) {
       const col = s.status === 'delivered' ? ', delivered_at = coalesce(delivered_at, now())' : s.status === 'read' ? ', delivered_at = coalesce(delivered_at, now()), read_at = coalesce(read_at, now())' : '';
@@ -193,5 +203,5 @@ export function registerMktProviders(app: FastifyInstance, db: pg.Pool) {
       if (k) { if (await setConsent(db, p.company_id, k, p.channel, 'no', 'stop reply', r.text.slice(0, 100), null)) stopped++; }
       else { await db.query(`insert into mkt_suppression (company_id, kind, value, channel, reason) values ($1,'phone',$2,$3,'stop_reply') on conflict do nothing`, [p.company_id, phone, p.channel]); stopped++; }
     }
-    return { ok: true, updated, stopped }; }));
+  return { updated, stopped };
 }
