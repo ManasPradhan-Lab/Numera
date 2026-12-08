@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-332 screens, 91 tabs, 901 boxes, forms and pop-ups.
+344 screens, 96 tabs, 909 boxes, forms and pop-ups.
 
 
 ## Home
@@ -770,6 +770,36 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `HDC1-1` | Box | Teams | always | helpdesk.tsx:234 |
 | `HDC1-2` | Form or pop-up | ‹name› / New Team | when opened | helpdesk.tsx:248 |
 | `HDC1-3` | Form or pop-up | Working Hours | when opened | helpdesk.tsx:238 |
+
+## Rental
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `RBK1` | Screen | **Quotes and Bookings** (Bookings) | menu or Ctrl K |  |
+| `RBK1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RBK1-1` | Form or pop-up | Change … / New Quote | when opened | rental.tsx:68 |
+| `RBK1-2` | Form or pop-up | ‹number›· ‹customer› | when opened | rental.tsx:89 |
+| `RBK1-3` | Form or pop-up | Checks | when opened | rental.tsx:97 |
+| `RAV1` | Screen | **Availability Calendar** (Bookings) | menu or Ctrl K |  |
+| `RAV1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RAV1-1` | Box | Free Each Day· … to … | always | rental.tsx:127 |
+| `RDL1` | Screen | **Deliveries to Site** (Operations) | not built yet |  |
+| `RRN1` | Screen | **Returns and Inspection** (Operations) | not built yet |  |
+| `RBL1` | Screen | **Rent Bills** (Billing) | not built yet |  |
+| `RDP1` | Screen | **Security Deposits** (Billing) | not built yet |  |
+| `RIT1` | Screen | **Rental Items and Rates** (Assets) | menu or Ctrl K |  |
+| `RIT1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RIT1-1` | Form or pop-up | ‹name› / New Rental Item | when opened | rental.tsx:155 |
+| `RIT1-2` | Form or pop-up | Customer Rates | when opened | rental.tsx:174 |
+| `RUN1` | Screen | **Units Board** (Assets) | menu or Ctrl K |  |
+| `RUN1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RUN1-1` | Form or pop-up | Unit … / New Unit | when opened | rental.tsx:210 |
+| `RST1` | Screen | **Rental Settings** (Assets) | menu or Ctrl K |  |
+| `RST1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RST1-1` | Form or pop-up | Hire Rules | when opened | rental.tsx:239 |
+| `RDB1` | Screen | **Rental Dashboard** (Reports) | not built yet |  |
+| `ROR1` | Screen | **On-Rent Register** (Reports) | not built yet |  |
+| `RUT1` | Screen | **Utilisation and ROI** (Reports) | not built yet |  |
 
 ## Inventory
 
