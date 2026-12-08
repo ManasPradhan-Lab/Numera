@@ -6495,6 +6495,90 @@
    }
   },
   {
+   "id": "SUB-05",
+   "module": "Subscriptions",
+   "name": "Usage and meter billing",
+   "desc": "Metered plans (per unit, bands, units included, minimum charge), counted or meter readings, CSV import, usage billed once per period",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_usage"
+    ],
+    "api": [
+     "POST /api/subs/usage"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs05"
+    ]
+   }
+  },
+  {
+   "id": "SUB-06",
+   "module": "Subscriptions",
+   "name": "Renewal worklist, reminders and quotes",
+   "desc": "Renewals due in 90 days with value and stage, renewal quotation for the next term, reminders by e-mail/WhatsApp, automatic reminders",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_reminder"
+    ],
+    "api": [
+     "GET /api/subs/renewals"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs06"
+    ]
+   }
+  },
+  {
+   "id": "SUB-07",
+   "module": "Subscriptions",
+   "name": "Mandates, collections and dunning",
+   "desc": "UPI Autopay / e-NACH / card / PDC mandate register, collections list and receipts, dunning steps (reminder, pause)",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_mandate"
+    ],
+    "api": [
+     "POST /api/subs/dunning/run"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs07"
+    ]
+   }
+  },
+  {
+   "id": "SUB-08",
+   "module": "Subscriptions",
+   "name": "Revenue recognition (Ind AS 115)",
+   "desc": "Deferred income by service days, month-end true-up journal to Income Received in Advance, waterfall and unbilled",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_revrec"
+    ],
+    "api": [
+     "POST /api/subs/revrec/post"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs08"
+    ]
+   }
+  },
+  {
    "id": "CON-01",
    "module": "Platform services",
    "name": "Console for Numera staff",

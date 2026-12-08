@@ -22,13 +22,13 @@ export async function settle(db: pg.Pool, c: string, on = todayIst()) {
   await db.query(`update sub_subscription set status = 'expired' where company_id = $1 and not auto_renew and term_end < $2 and status in ('trial','active')`, [c, on]);
 }
 
-export const planCols = `p.id, p.code, p.name, p.kind, p.item_id, p.period_months, p.pricing, p.price::float price, p.tiers, p.setup_fee::float setup_fee, p.trial_days, p.unit_name, p.description, p.active`;
+export const planCols = `p.id, p.code, p.name, p.kind, p.item_id, p.period_months, p.pricing, p.price::float price, p.tiers, p.setup_fee::float setup_fee, p.trial_days, p.unit_name, p.description, p.active, p.included_units::float included_units, p.min_charge::float min_charge, p.meter`;
 export async function loadSub(db: pg.Pool | pg.PoolClient, c: string, id: string) {
   const s = isUuid(id) ? (await db.query(`select s.*, l.name customer, cp.code coupon_code, cp.kind coupon_kind, cp.value::float coupon_value, s.escalation_pct::float escalation_pct
     from sub_subscription s join ledger l on l.id = s.customer_id left join sub_coupon cp on cp.id = s.coupon_id where s.id = $1 and s.company_id = $2`, [id, c])).rows[0] : null;
   if (!s) throw new Bad('No subscription like that', 404);
   for (const k of ['start_date', 'trial_end', 'anchor_date', 'term_end', 'billed_until', 'pause_from', 'cancel_at']) s[k] = ymd(s[k]);
-  s.lines = (await db.query(`select sl.id, sl.plan_id, sl.qty::float qty, sl.price::float price, to_char(sl.from_date,'YYYY-MM-DD') from_date, to_char(sl.to_date,'YYYY-MM-DD') to_date, p.code, p.name, p.kind, p.item_id, p.period_months, p.pricing, p.price::float plan_price, p.tiers, p.setup_fee::float setup_fee, p.trial_days, p.unit_name
+  s.lines = (await db.query(`select sl.id, sl.plan_id, sl.qty::float qty, sl.price::float price, to_char(sl.from_date,'YYYY-MM-DD') from_date, to_char(sl.to_date,'YYYY-MM-DD') to_date, p.code, p.name, p.kind, p.item_id, p.period_months, p.pricing, p.price::float plan_price, p.tiers, p.setup_fee::float setup_fee, p.trial_days, p.unit_name, p.included_units::float included_units, p.min_charge::float min_charge, p.meter
     from sub_line sl join sub_plan p on p.id = sl.plan_id where sl.subscription_id = $1 order by sl.from_date, p.kind, p.name`, [s.id])).rows;
   return s;
 }
@@ -46,34 +46,36 @@ export function registerSubsCore(app: FastifyInstance, db: pg.Pool) {
   const cleanPlan = async (c: string, b: any) => {
     const code = str(b.code, 30).toUpperCase(), name = str(b.name, 120); if (!code) throw new Bad('Give the plan a short code'); if (!name) throw new Bad('Give the plan a name');
     const kind = b.kind === 'addon' ? 'addon' : 'plan'; const period = Number(b.period_months); if (!PERIODS[period]) throw new Bad('Choose the billing period: monthly, quarterly, half-yearly, yearly, 2 or 3 years');
-    const pricing = ['flat', 'per_unit', 'tiered', 'volume'].includes(b.pricing) ? b.pricing : 'flat'; const price = Number(b.price || 0); if (!(price >= 0)) throw new Bad('The price cannot be negative');
+    const pricing = ['flat', 'per_unit', 'tiered', 'volume', 'metered'].includes(b.pricing) ? b.pricing : 'flat'; const price = Number(b.price || 0); if (!(price >= 0)) throw new Bad('The price cannot be negative');
     let tiers: Tier[] = [];
-    if (pricing === 'tiered' || pricing === 'volume') {
+    if (pricing === 'tiered' || pricing === 'volume' || (pricing === 'metered' && Array.isArray(b.tiers) && b.tiers.some((t: any) => t && t.price !== '' && t.price != null))) {
       tiers = (Array.isArray(b.tiers) ? b.tiers : []).filter((t: any) => t && t.price !== '' && t.price != null).map((t: any) => ({ upto: t.upto === '' || t.upto == null ? null : Number(t.upto), price: Number(t.price) }));
       if (!tiers.length) throw new Bad('Give the price bands: up to how many units, at what price each');
       if (tiers.some(t => !(t.price >= 0) || (t.upto != null && !(t.upto > 0)))) throw new Bad('Each band needs a price (0 or more) and an upper limit above 0 (the last may be open)');
       tiers.sort((a, b) => (a.upto ?? Infinity) - (b.upto ?? Infinity)); if (tiers.slice(0, -1).some(t => t.upto == null)) throw new Bad('Only the last band can be open-ended');
       if (new Set(tiers.map(t => t.upto)).size !== tiers.length) throw new Bad('Two bands have the same upper limit');
-    } else if (!(price > 0) && pricing === 'per_unit') throw new Bad('Give the price per unit');
+    } else if (!(price > 0) && (pricing === 'per_unit' || pricing === 'metered')) throw new Bad('Give the price per unit');
+    const included = pricing === 'metered' ? Number(b.included_units || 0) : 0, minCharge = pricing === 'metered' ? Number(b.min_charge || 0) : 0;
+    if (!(included >= 0) || !(minCharge >= 0)) throw new Bad('Units included and the minimum charge cannot be negative');
     const setup = Number(b.setup_fee || 0); if (!(setup >= 0)) throw new Bad('The setup fee cannot be negative');
     const trial = Math.round(Number(b.trial_days || 0)); if (!(trial >= 0 && trial <= 365)) throw new Bad('Trial days are 0 to 365');
     const it = await B.serviceItem(c, b.item_id);
     if (it.gst == null) throw new Bad(`Set the GST rate of ${it.name} first (Items, IT01)`);
-    return { code, name, kind, period, pricing, price, tiers, setup, trial, item: it.id, unit: str(b.unit_name, 30) || null, desc: str(b.description, 500) || null, active: b.active !== false };
+    return { code, name, kind, period, pricing, price, tiers, setup, trial, item: it.id, unit: str(b.unit_name, 30) || null, desc: str(b.description, 500) || null, active: b.active !== false, included, minCharge, meter: pricing === 'metered' && b.meter === true };
   };
   app.get('/api/subs/plans', h(async (req) => (await db.query(`select ${planCols}, i.name item, i.hsn sac,
       (select count(distinct sl.subscription_id)::int from sub_line sl join sub_subscription s on s.id = sl.subscription_id where sl.plan_id = p.id and s.status in ('trial','active','paused') and (sl.to_date is null or sl.to_date >= current_date)) subscribers
     from sub_plan p join item i on i.id = p.item_id where p.company_id = $1 order by p.kind, p.active desc, p.name`, [companyOf(req)])).rows));
   app.post('/api/subs/plans', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const x = await cleanPlan(c, req.body || {});
-    const r = await db.query(`insert into sub_plan (company_id, code, name, kind, item_id, period_months, pricing, price, tiers, setup_fee, trial_days, unit_name, description, active) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning id`,
-      [c, x.code, x.name, x.kind, x.item, x.period, x.pricing, x.price, JSON.stringify(x.tiers), x.setup, x.trial, x.unit, x.desc, x.active]).catch(e => { if (e.code === '23505') throw new Bad(`Code ${x.code} is already used`); throw e; });
+    const r = await db.query(`insert into sub_plan (company_id, code, name, kind, item_id, period_months, pricing, price, tiers, setup_fee, trial_days, unit_name, description, active, included_units, min_charge, meter) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) returning id`,
+      [c, x.code, x.name, x.kind, x.item, x.period, x.pricing, x.price, JSON.stringify(x.tiers), x.setup, x.trial, x.unit, x.desc, x.active, x.included, x.minCharge, x.meter]).catch(e => { if (e.code === '23505') throw new Bad(`Code ${x.code} is already used`); throw e; });
     await audit(db, req, 'sub_plan', r.rows[0].id, 'insert', null, x); return { id: r.rows[0].id }; }));
   app.put('/api/subs/plans/:id', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const x = await cleanPlan(c, req.body || {});
     const old = isUuid(req.params.id) ? (await db.query(`select * from sub_plan where id = $1 and company_id = $2`, [req.params.id, c])).rows[0] : null; if (!old) throw new Bad('No plan like that', 404);
     // Running subscriptions keep their period: the period cannot change once a plan is in use.
     if (old.period_months !== x.period && (await db.query(`select 1 from sub_line where plan_id = $1 limit 1`, [old.id])).rowCount) throw new Bad('The plan is in use: its billing period cannot change (make a new plan)');
-    await db.query(`update sub_plan set code = $3, name = $4, kind = $5, item_id = $6, period_months = $7, pricing = $8, price = $9, tiers = $10, setup_fee = $11, trial_days = $12, unit_name = $13, description = $14, active = $15 where id = $1 and company_id = $2`,
-      [old.id, c, x.code, x.name, x.kind, x.item, x.period, x.pricing, x.price, JSON.stringify(x.tiers), x.setup, x.trial, x.unit, x.desc, x.active]).catch(e => { if (e.code === '23505') throw new Bad(`Code ${x.code} is already used`); throw e; });
+    await db.query(`update sub_plan set code = $3, name = $4, kind = $5, item_id = $6, period_months = $7, pricing = $8, price = $9, tiers = $10, setup_fee = $11, trial_days = $12, unit_name = $13, description = $14, active = $15, included_units = $16, min_charge = $17, meter = $18 where id = $1 and company_id = $2`,
+      [old.id, c, x.code, x.name, x.kind, x.item, x.period, x.pricing, x.price, JSON.stringify(x.tiers), x.setup, x.trial, x.unit, x.desc, x.active, x.included, x.minCharge, x.meter]).catch(e => { if (e.code === '23505') throw new Bad(`Code ${x.code} is already used`); throw e; });
     await audit(db, req, 'sub_plan', old.id, 'update', { price: +old.price, pricing: old.pricing }, { price: x.price, pricing: x.pricing }); return { ok: true }; }));
 
   // ---------- SUB-01 coupons ----------
@@ -111,9 +113,9 @@ export function registerSubsCore(app: FastifyInstance, db: pg.Pool) {
     for (const [i, l] of (Array.isArray(lines) ? lines : []).filter((l: any) => l && l.plan_id).entries()) {
       const p = isUuid(l.plan_id) ? (await db.query(`select ${planCols} from sub_plan p where p.id = $1 and p.company_id = $2`, [l.plan_id, c])).rows[0] : null;
       if (!p) throw new Bad(`Line ${i + 1}: choose a plan`); if (!p.active) throw new Bad(`${p.name} is no longer sold`);
-      const qty = r3(Number(l.qty ?? 1)); if (!(qty > 0)) throw new Bad(`${p.name}: give the quantity`); if (p.pricing === 'flat' && qty !== 1) throw new Bad(`${p.name} has one flat price: quantity is 1`);
+      const qty = r3(Number(l.qty ?? 1)); if (!(qty > 0)) throw new Bad(`${p.name}: give the quantity`); if (['flat', 'metered'].includes(p.pricing) && qty !== 1) throw new Bad(`${p.name} ${p.pricing === 'flat' ? 'has one flat price' : 'is charged on usage'}: quantity is 1`);
       const price = l.price === '' || l.price == null ? null : Number(l.price); if (price != null && !(price >= 0)) throw new Bad(`${p.name}: the agreed price cannot be negative`);
-      if (price != null && ['tiered', 'volume'].includes(p.pricing)) throw new Bad(`${p.name} is priced by bands: change the bands, not the price`);
+      if (price != null && (['tiered', 'volume'].includes(p.pricing) || (p.pricing === 'metered' && p.tiers.length))) throw new Bad(`${p.name} is priced by bands: change the bands, not the price`);
       if (p.period_months !== months) throw new Bad(`${p.name} is billed ${PERIODS[p.period_months].toLowerCase()}: it cannot go on a ${PERIODS[months].toLowerCase()} bill`);
       if (out.some(o => o.plan.id === p.id)) throw new Bad(`${p.name} is on the list twice: change its quantity instead`);
       out.push({ plan: p, qty, price });
