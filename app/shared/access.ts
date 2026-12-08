@@ -3,16 +3,16 @@
 export const ACTIONS = [['v', 'View'], ['c', 'Create'], ['e', 'Edit'], ['d', 'Delete / Cancel'], ['a', 'Approve'], ['x', 'Export / Print']] as const;
 export type Act = 'v' | 'c' | 'e' | 'd' | 'a' | 'x';
 export type Perms = Record<string, string>;   // "Module" or "Module/Group" -> letters
-export const MODULE_NAMES = ['Accounting', 'Finance', 'Sales', 'Purchase', 'Vendors', 'Inventory', 'Production', 'HRMS', 'Reports', 'Settings'] as const;
+export const MODULE_NAMES = ['Accounting', 'Finance', 'Sales', 'Purchase', 'Vendors', 'Helpdesk', 'Inventory', 'Production', 'HRMS', 'Reports', 'Settings'] as const;
 export const BASE_ROLES = ['accountant', 'ca_reviewer', 'sales', 'purchase', 'store', 'viewer', 'guard', 'employee'] as const;
 
 const ALL = 'vcedax';
 /** What each system role can reach, by module (a profile on that role can only narrow it). */
 export const ROLE_DEFAULTS: Record<string, Perms> = {
   owner: Object.fromEntries(MODULE_NAMES.map(m => [m, ALL])),
-  accountant: { Accounting: ALL, Finance: ALL, Sales: ALL, Purchase: ALL, Vendors: ALL, Inventory: ALL, Production: ALL, HRMS: ALL, Reports: 'vx', Settings: 'vcex' },
+  accountant: { Accounting: ALL, Finance: ALL, Sales: ALL, Purchase: ALL, Vendors: ALL, Helpdesk: ALL, Inventory: ALL, Production: ALL, HRMS: ALL, Reports: 'vx', Settings: 'vcex' },
   ca_reviewer: Object.fromEntries(MODULE_NAMES.map(m => [m, 'vx'])),
-  sales: { Sales: 'vcedx', Inventory: 'v', Reports: 'vx' },
+  sales: { Sales: 'vcedx', Helpdesk: 'vcedx', Inventory: 'v', Reports: 'vx' },
   purchase: { Purchase: 'vcedx', Vendors: 'vcedx', Inventory: 'v', Reports: 'vx' },
   store: { Inventory: 'vcedx', Production: 'vce', Purchase: 'v', Reports: 'v' },
   viewer: { Reports: 'vx' },
@@ -54,6 +54,7 @@ put('Purchase/Documents', 'landed-costs', 'bills-of-entry');
 put('Purchase/Sourcing', 'sourcing');
 put('Purchase/Checks', 'suppliers');
 put('Vendors', 'vms', 'vendors', 'vendor-logins', 'vendor-changes', 'vendor-queries', 'vendor-confirmations', 'vendor-asns', 'vendor-acks', 'vendor-portal');
+put('Helpdesk', 'hd');
 put('Inventory/Stock', 'stock', 'items', 'item-groups', 'godowns', 'kits', 'serials', 'reorder', 'season-events', 'inventory');
 put('Inventory/Gate', 'visitors');
 put('Inventory/Warehouse', 'warehouse');

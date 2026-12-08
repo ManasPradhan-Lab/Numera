@@ -703,6 +703,25 @@ VQ01-1,Form or pop-up,Vendors,Vendor Portal,VQ01,‹number›· ‹subject›,wh
 VCR1,Screen,Vendors,Vendor Portal,VCR1,Change Requests,menu or Ctrl K,
 VCR1-1,Form or pop-up,Vendors,Vendor Portal,VCR1,…· ‹supplier›,when opened,vendorportal.tsx:129
 BCF1,Screen,Vendors,Vendor Portal,BCF1,Balance Confirmations,menu or Ctrl K,
+HDT1,Screen,Helpdesk,Tickets,HDT1,Ticket Inbox,menu or Ctrl K,
+HDT1-T1,Tab,Helpdesk,Tickets,HDT1,(one tab for each entries(VIEWS)),,helpdesk.tsx:53
+HDT1-T7,Tab,Helpdesk,Tickets,HDT1,Reply to Customer,,helpdesk.tsx:111
+HDT1-T8,Tab,Helpdesk,Tickets,HDT1,Internal Note,,helpdesk.tsx:111
+HDT1-T9,Tab,Helpdesk,Tickets,HDT1,Customer Said,,helpdesk.tsx:111
+HDT1-1,Form or pop-up,Helpdesk,Tickets,HDT1,New Ticket,when opened,helpdesk.tsx:61
+HDT1-2,Box,Helpdesk,Tickets,HDT1,‹number›· ‹subject›,always,helpdesk.tsx:92
+HDT1-3,Box,Helpdesk,Tickets,HDT1,Conversation,always,helpdesk.tsx:108
+HDT1-4,Box,Helpdesk,Tickets,HDT1,Customer·,only sometimes,helpdesk.tsx:120
+HDS1,Screen,Helpdesk,SLA and Automation,HDS1,SLA Policies,menu or Ctrl K,
+HDS1-1,Form or pop-up,Helpdesk,SLA and Automation,HDS1,‹name› / New SLA Policy,when opened,helpdesk.tsx:142
+HDR1,Screen,Helpdesk,SLA and Automation,HDR1,Rules,menu or Ctrl K,
+HDR1-1,Form or pop-up,Helpdesk,SLA and Automation,HDR1,‹name› / New Rule,when opened,helpdesk.tsx:177
+HDK1,Screen,Helpdesk,SLA and Automation,HDK1,Canned Replies,menu or Ctrl K,
+HDK1-1,Form or pop-up,Helpdesk,SLA and Automation,HDK1,‹title› / New Canned Reply,when opened,helpdesk.tsx:210
+HDC1,Screen,Helpdesk,SLA and Automation,HDC1,Teams and Working Hours,menu or Ctrl K,
+HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:234
+HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:248
+HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:238
 IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,
