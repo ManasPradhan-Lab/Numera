@@ -4,7 +4,7 @@
 // Where the demo books have no employee, driver, salesman or supplier for a sign-in to be linked to, a demo one is added.
 import type pg from 'pg';
 import { DEMO_USERS, DEMO_USERS_PASSWORD } from '../shared/apps.ts';
-import { hashPassword, passwordProblem } from '../server/src/auth.ts';
+import { hashPassword, passwordProblem, verifyPassword } from '../server/src/auth.ts';
 
 export async function seedDemoUsers(client: pg.Client) {
   if (process.env.DEMO_USERS === 'off') return;
@@ -66,6 +66,19 @@ export async function seedDemoUsers(client: pg.Client) {
         else await client.query('insert into salesman (company_id, name, user_id) values ($1,$2,$3)', [co, d.name, u]);
       }
     });
+    // BUG-103: the default password is in the public repo. Once DEMO_USERS_PASSWORD is set, any demo sign-in still on the
+    // default moves to it and its open sessions end, so a live demo is not open to anyone who reads the code.
+    if (pw !== DEMO_USERS_PASSWORD) {
+      const emails = DEMO_USERS.map(d => d.email.toLowerCase()); let moved = 0;
+      for (const t of ['app_user', 'vendor_login', 'cp_login']) {
+        const rows = (await client.query(`select id, password_hash from ${t} where lower(email) = any($1)`, [emails])).rows;
+        for (const r of rows) if (r.password_hash && await verifyPassword(DEMO_USERS_PASSWORD, r.password_hash)) {
+          await client.query(`update ${t} set password_hash = $2 where id = $1`, [r.id, hash]); moved++;
+          await client.query(t === 'app_user' ? 'delete from app_session where user_id = $1' : `delete from ${t === 'cp_login' ? 'cp_session' : 'vendor_session'} where login_id = $1`, [r.id]);
+        }
+      }
+      if (moved) console.log(`demo sign-ins moved off the default password: ${moved}`);
+    }
     await client.query('commit');
   } catch (e) { await client.query('rollback'); throw e; }
   if (added) console.log(`demo sign-ins added: ${added} (password ${process.env.DEMO_USERS_PASSWORD ? 'from DEMO_USERS_PASSWORD' : 'default'})`);
