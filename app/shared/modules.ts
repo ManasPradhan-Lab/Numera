@@ -66,6 +66,8 @@ export const MODULE_DEFS: ModuleDef[] = [
 
   { key: 'manufacturing', name: 'Manufacturing', area: 'Production', about: 'Bills of material, production orders, material planning, WIP, job work, scrap',
     groups: ['Production/Manufacturing'], api: ['/api/production-orders', '/api/mfg', '/api/jobwork'], needs: ['inventory'] },
+  { key: 'plm', name: 'Product Lifecycle (PLM)', area: 'Production', about: 'Parts with lifecycle and revisions, BOM revisions, drawings and documents with check-out, change requests, engineering change orders with approvals, change impact on production, stock and cost',
+    groups: ['Production/Product Lifecycle', 'Production/Engineering Changes'], api: ['/api/plm'] },
   { key: 'quality', name: 'Quality', area: 'Production', about: 'Inspections, inspection plans, rejection analysis', groups: ['Production/Quality'], api: ['/api/qc'], needs: ['inventory'] },
   { key: 'maintenance', name: 'Plant Maintenance', area: 'Production', about: 'Machines, preventive maintenance, breakdowns, spares and downtime', groups: ['Production/Maintenance'], api: ['/api/maintenance'] },
   { key: 'shopfloor', name: 'Shop Floor', area: 'Production', about: 'Floor entry and machine efficiency (OEE)', groups: ['Production/Shop Floor'], api: ['/api/shopfloor'] },
