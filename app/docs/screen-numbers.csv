@@ -638,6 +638,71 @@ MG01,Screen,Sales,Checks,MG01,Margin Guard,menu or Ctrl K,
 MG01-T1,Tab,Sales,Checks,MG01,All,,marginguard.tsx:26
 MG01-T2,Tab,Sales,Checks,MG01,Below Cost,,marginguard.tsx:26
 MG01-T3,Tab,Sales,Checks,MG01,Below Minimum,,marginguard.tsx:26
+GTD1,Screen,Tenders,Overview,GTD1,Tenders Dashboard,menu or Ctrl K,
+GTD1-1,Box,Tenders,Overview,GTD1,Bids Due This Week,always,tenders.tsx:67
+GTD1-2,Box,Tenders,Overview,GTD1,New Tenders Matching Your Watch-lists,always,tenders.tsx:70
+GTD1-3,Box,Tenders,Overview,GTD1,Government Money Waiting,always,tenders.tsx:72
+GTD1-4,Box,Tenders,Overview,GTD1,Bid Documents to Renew,always,tenders.tsx:75
+GTR1,Screen,Tenders,Overview,GTR1,Tender Reports,menu or Ctrl K,
+GTR1-T1,Tab,Tenders,Overview,GTR1,(one tab for each entries(NAMES)),,tenders.tsx:88
+GTR1-1,Box,Tenders,Overview,GTR1,Win Rate by …,always,tenders.tsx:89
+GTR1-2,Box,Tenders,Overview,GTR1,Why Bids Were Lost,always,tenders.tsx:92
+GTR1-3,Box,Tenders,Overview,GTR1,Month by Month,always,tenders.tsx:93
+GTF1,Screen,Tenders,Bidding,GTF1,Tender Finder,menu or Ctrl K,
+GTF1-T1,Tab,Tenders,Bidding,GTF1,New,,tenders.tsx:135
+GTF1-T2,Tab,Tenders,Bidding,GTF1,Open,,tenders.tsx:135
+GTF1-T3,Tab,Tenders,Bidding,GTF1,Due in 7 Days,,tenders.tsx:135
+GTF1-T4,Tab,Tenders,Bidding,GTF1,All,,tenders.tsx:135
+GTF1-1,Box,Tenders,Bidding,GTF1,Tenders,always,tenders.tsx:137
+GTF1-2,Box,Tenders,Bidding,GTF1,Watch-lists,always,tenders.tsx:141
+GTF1-3,Form or pop-up,Tenders,Bidding,GTF1,New Tender,when opened,tenders.tsx:144
+GTF1-4,Form or pop-up,Tenders,Bidding,GTF1,Paste a List of Tenders,when opened,tenders.tsx:146
+GTF1-5,Form or pop-up,Tenders,Bidding,GTF1,‹name› / New Watch-list,when opened,tenders.tsx:151
+GTB1,Screen,Tenders,Bidding,GTB1,Bids,menu or Ctrl K,
+GTB1-T1,Tab,Tenders,Bidding,GTB1,Open,,tenders.tsx:175
+GTB1-T2,Tab,Tenders,Bidding,GTB1,Due in 7 Days,,tenders.tsx:175
+GTB1-T3,Tab,Tenders,Bidding,GTB1,All,,tenders.tsx:175
+GTB1-T4,Tab,Tenders,Bidding,GTB1,Details and Dates,,tenders.tsx:184
+GTB1-T5,Tab,Tenders,Bidding,GTB1,Go / No-Go,,tenders.tsx:184
+GTB1-T6,Tab,Tenders,Bidding,GTB1,Checklist and Eligibility,,tenders.tsx:184
+GTB1-T7,Tab,Tenders,Bidding,GTB1,Price,,tenders.tsx:184
+GTB1-T8,Tab,Tenders,Bidding,GTB1,Results,,tenders.tsx:184
+GTB1-1,Box,Tenders,Bidding,GTB1,Bids,always,tenders.tsx:177
+GTB1-2,Form or pop-up,Tenders,Bidding,GTB1,‹number›· ‹title›,when opened,tenders.tsx:181
+GTK1,Screen,Tenders,Bidding,GTK1,Results and Competitors,menu or Ctrl K,
+GTK1-1,Box,Tenders,Bidding,GTK1,Competitors,always,tenders.tsx:282
+GTK1-2,Form or pop-up,Tenders,Bidding,GTK1,‹name› / New Competitor,when opened,tenders.tsx:285
+GTE1,Screen,Tenders,Bank Security,GTE1,EMD and Bid Security,menu or Ctrl K,
+GTE1-1,Box,Tenders,Bank Security,GTE1,EMD Register / Performance Security Register,always,tenders.tsx:304
+GTE1-2,Form or pop-up,Tenders,Bank Security,GTE1,Record EMD / Record Performance Security,when opened,tenders.tsx:310
+GTE1-3,Form or pop-up,Tenders,Bank Security,GTE1,‹tender number› / ‹order no›· …,when opened,tenders.tsx:325
+GTP1,Screen,Tenders,Bank Security,GTP1,Performance Security,menu or Ctrl K,
+GTP1-1,Box,Tenders,Bank Security,GTP1,EMD Register / Performance Security Register,always,tenders.tsx:304
+GTP1-2,Form or pop-up,Tenders,Bank Security,GTP1,Record EMD / Record Performance Security,when opened,tenders.tsx:310
+GTP1-3,Form or pop-up,Tenders,Bank Security,GTP1,‹tender number› / ‹order no›· …,when opened,tenders.tsx:325
+GTO1,Screen,Tenders,Orders and Payments,GTO1,GeM Orders and Contracts,menu or Ctrl K,
+GTO1-T1,Tab,Tenders,Orders and Payments,GTO1,Open,,tenders.tsx:348
+GTO1-T2,Tab,Tenders,Orders and Payments,GTO1,Delivered,,tenders.tsx:348
+GTO1-T3,Tab,Tenders,Orders and Payments,GTO1,Closed,,tenders.tsx:348
+GTO1-T4,Tab,Tenders,Orders and Payments,GTO1,All,,tenders.tsx:348
+GTO1-1,Box,Tenders,Orders and Payments,GTO1,Orders,always,tenders.tsx:349
+GTO1-2,Form or pop-up,Tenders,Orders and Payments,GTO1,New Order,when opened,tenders.tsx:353
+GTO1-3,Form or pop-up,Tenders,Orders and Payments,GTO1,‹order no›· ‹buyer org›,when opened,tenders.tsx:375
+GTC1,Screen,Tenders,Orders and Payments,GTC1,CRAC and Payments,menu or Ctrl K,
+GTC1-T1,Tab,Tenders,Orders and Payments,GTC1,Open,,tenders.tsx:410
+GTC1-T2,Tab,Tenders,Orders and Payments,GTC1,CRAC Overdue,,tenders.tsx:410
+GTC1-T3,Tab,Tenders,Orders and Payments,GTC1,Payment Overdue,,tenders.tsx:410
+GTC1-T4,Tab,Tenders,Orders and Payments,GTC1,Paid,,tenders.tsx:410
+GTC1-T5,Tab,Tenders,Orders and Payments,GTC1,All,,tenders.tsx:410
+GTC1-1,Box,Tenders,Orders and Payments,GTC1,Consignee Invoices,always,tenders.tsx:411
+GTC1-2,Box,Tenders,Orders and Payments,GTC1,By Buyer (not paid),always,tenders.tsx:415
+GTC1-3,Form or pop-up,Tenders,Orders and Payments,GTC1,‹invoice no›· ‹buyer org›,when opened,tenders.tsx:417
+GTL1,Screen,Tenders,Setup,GTL1,Bid Document Library,menu or Ctrl K,
+GTL1-1,Box,Tenders,Setup,GTL1,Documents,always,tenders.tsx:443
+GTL1-2,Form or pop-up,Tenders,Setup,GTL1,‹title› / Add Document,when opened,tenders.tsx:448
+GTS1,Screen,Tenders,Setup,GTS1,Tender Profile and Settings,menu or Ctrl K,
+GTS1-1,Box,Tenders,Setup,GTS1,Tender Profile,always,tenders.tsx:467
+GTS1-2,Box,Tenders,Setup,GTS1,Days and Rates,always,tenders.tsx:480
 PO01,Screen,Purchase,Documents,PO01,Purchase Order,menu or Ctrl K,
 PO01-1,Box,Purchase,Documents,PO01,Customer / Supplier and Details,always,orders.tsx:148
 PO01-2,Box,Purchase,Documents,PO01,Items,always,orders.tsx:159

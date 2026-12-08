@@ -91,6 +91,7 @@ export const TILES: Tile[] = [
   { key: 'subscriptions', name: 'Subscriptions', cat: 'sales', menu: 'Sales', groups: ['Subscriptions'], icon: I.repeat, about: 'Plans, renewals, billing runs, mandates' },
   { key: 'customerportal', name: 'Customer Portal', cat: 'sales', menu: 'Sales', groups: ['Customer Portal'], icon: I.portal, about: 'Customer sign-ins, online payments, disputes, Form 16A' },
   { key: 'ecommerce', name: 'eCommerce', cat: 'sales', menu: 'eCommerce', icon: I.basket, about: 'Marketplace orders, stock, returns, payouts, TCS' },
+  { key: 'tenders', name: 'Government Tenders', cat: 'sales', menu: 'Tenders', icon: I.doc, about: 'GeM and portal tenders, bids, EMD, GeM orders, CRAC and payments' },
   { key: 'purchase', name: 'Purchase', cat: 'buy', menu: 'Purchase', groups: ['Documents', 'Checks'], icon: I.cart, about: 'Purchase orders, goods receipt, bills, landed cost' },
   { key: 'sourcing', name: 'Sourcing', cat: 'buy', menu: 'Purchase', groups: ['Sourcing'], icon: I.search, about: 'RFQs, quote comparison, rate and vendor contracts' },
   { key: 'vendors', name: 'Vendors', cat: 'buy', menu: 'Vendors', groups: ['Supplier Onboarding', 'Compliance and Risk', 'Invoices', 'Tenders and Auctions', 'Payables', 'Performance', 'Vendor Master'], icon: I.handshake, about: 'Onboarding, compliance, 3-way match, tenders, pay runs' },
