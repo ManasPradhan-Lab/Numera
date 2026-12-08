@@ -758,6 +758,31 @@ HDC1,Screen,Helpdesk,SLA and Automation,HDC1,Teams and Working Hours,menu or Ctr
 HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:240
 HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:254
 HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:244
+RBK1,Screen,Rental,Bookings,RBK1,Quotes and Bookings,menu or Ctrl K,
+RBK1-T1,Tab,Rental,Bookings,RBK1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RBK1-1,Form or pop-up,Rental,Bookings,RBK1,Change … / New Quote,when opened,rental.tsx:68
+RBK1-2,Form or pop-up,Rental,Bookings,RBK1,‹number›· ‹customer›,when opened,rental.tsx:89
+RBK1-3,Form or pop-up,Rental,Bookings,RBK1,Checks,when opened,rental.tsx:97
+RAV1,Screen,Rental,Bookings,RAV1,Availability Calendar,menu or Ctrl K,
+RAV1-T1,Tab,Rental,Bookings,RAV1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RAV1-1,Box,Rental,Bookings,RAV1,Free Each Day· … to …,always,rental.tsx:127
+RDL1,Screen,Rental,Operations,RDL1,Deliveries to Site,not built yet,
+RRN1,Screen,Rental,Operations,RRN1,Returns and Inspection,not built yet,
+RBL1,Screen,Rental,Billing,RBL1,Rent Bills,not built yet,
+RDP1,Screen,Rental,Billing,RDP1,Security Deposits,not built yet,
+RIT1,Screen,Rental,Assets,RIT1,Rental Items and Rates,menu or Ctrl K,
+RIT1-T1,Tab,Rental,Assets,RIT1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RIT1-1,Form or pop-up,Rental,Assets,RIT1,‹name› / New Rental Item,when opened,rental.tsx:155
+RIT1-2,Form or pop-up,Rental,Assets,RIT1,Customer Rates,when opened,rental.tsx:174
+RUN1,Screen,Rental,Assets,RUN1,Units Board,menu or Ctrl K,
+RUN1-T1,Tab,Rental,Assets,RUN1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RUN1-1,Form or pop-up,Rental,Assets,RUN1,Unit … / New Unit,when opened,rental.tsx:210
+RST1,Screen,Rental,Assets,RST1,Rental Settings,menu or Ctrl K,
+RST1-T1,Tab,Rental,Assets,RST1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RST1-1,Form or pop-up,Rental,Assets,RST1,Hire Rules,when opened,rental.tsx:239
+RDB1,Screen,Rental,Reports,RDB1,Rental Dashboard,not built yet,
+ROR1,Screen,Rental,Reports,ROR1,On-Rent Register,not built yet,
+RUT1,Screen,Rental,Reports,RUT1,Utilisation and ROI,not built yet,
 IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,
