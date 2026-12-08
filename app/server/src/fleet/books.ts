@@ -5,6 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { Bad, audit } from '../routes/common.ts';
 import { sysLedger } from '../routes/gst.ts';
+import { moduleOn } from '../lib/console.ts';
 
 export const EXPENSE: Record<string, [string, string]> = {   // head -> [system code, ledger name] under Indirect Expenses
   fuel: ['flt_fuel', 'Vehicle Fuel'], service: ['flt_repair', 'Vehicle Repairs and Maintenance'], tyres: ['flt_tyres', 'Vehicle Tyres'],
@@ -20,15 +21,13 @@ export function books(app: FastifyInstance, db: pg.Pool) {
   };
   const groupOf = async (c: string, ledger: string) => (await db.query(`with recursive up(id, parent_id, code) as (select g.id, g.parent_id, g.code from ledger l join account_group g on g.id = l.group_id where l.id = $2 and l.company_id = $1
       union all select g.id, g.parent_id, g.code from account_group g join up on g.id = up.parent_id) select array_agg(code) codes from up`, [c, ledger])).rows[0]?.codes as string[] | null;
-  return {
+  const api = {
     call,
-    /** Is another module switched on for this company? Uses the admin console's switch when it is installed; on otherwise. */
-    async moduleOn(c: string, key: string): Promise<boolean> {
-      try { const p = '../lib/console.ts'; const m: any = await import(p); if (typeof m.moduleOn === 'function') return !!(await m.moduleOn(db, c, key)); } catch { /* console not installed */ }
-      return true;
-    },
+    /** Is another module switched on for this company (Console module activation)? */
+    moduleOn: (c: string, key: string) => moduleOn(db, c, key),
     /** The expense ledger for a fleet cost head (made once, under Indirect Expenses). */
-    expenseLedger: (c: string, head: string) => { const e = EXPENSE[head]; if (!e) throw new Bad('No such cost head'); return sysLedger(db, c, e[0], e[1], 'ie'); },
+    expenseLedger: async (c: string, head: string) => { const e = EXPENSE[head]; if (!e) throw new Bad('No such cost head'); const id = await sysLedger(db, c, e[0], e[1], 'ie');
+      await db.query(`update ledger set cost_centres_on = true where id = $1 and not cost_centres_on`, [id]); return id; },
     incomeLedger: (c: string) => sysLedger(db, c, INCOME[0], INCOME[1], 'ii'),
     /** The driver's advance account under Loans and Advances (asset). */
     driverLedger: (c: string, d: { id: string; name: string }) => sysLedger(db, c, 'flt_drv_' + d.id.slice(0, 8), `Driver Advance - ${d.name}`, 'la'),
@@ -42,14 +41,13 @@ export function books(app: FastifyInstance, db: pg.Pool) {
       const have = (await db.query(`select id from cost_centre where company_id = $1 and lower(name) = lower($2)`, [c, name])).rows[0]?.id; if (have) return have;
       const cat = (await db.query(`insert into cost_category (company_id, name) values ($1,'Vehicles') on conflict (company_id, name) do update set name = excluded.name returning id`, [c])).rows[0].id;
       const r = (await db.query(`insert into cost_centre (company_id, category_id, name) values ($1,$2,$3) returning id`, [c, cat, name])).rows[0];
-      await db.query(`update company set cost_centres_on = true where id = $1 and not cost_centres_on`, [c]);
       await audit(db, req, 'cost_centre', r.id, 'insert', null, { name, category: 'Vehicles', by: 'fleet' }); return r.id;
     },
     /** One voucher: debit lines (each may carry a cost centre), one credit ledger. Cash or bank -> payment; anything else -> journal.
      *  A receipt when money comes in (credit lines given instead of debit). Returns id, number and whether it waits for approval. */
     async post(req: FastifyRequest, c: string, p: { date: string; narration: string; credit_ledger_id: string; lines: { ledger_id: string; amount: number; cost_centre_id?: string | null; narration?: string }[]; receipt?: boolean }) {
       const r2 = (n: number) => Math.round(n * 100) / 100;
-      const kind = await this.ledgerKind(c, p.credit_ledger_id); const total = r2(p.lines.reduce((s, l) => s + l.amount, 0)); if (!(total > 0)) throw new Bad('Nothing to post');
+      const kind = await api.ledgerKind(c, p.credit_ledger_id); const total = r2(p.lines.reduce((s, l) => s + l.amount, 0)); if (!(total > 0)) throw new Bad('Nothing to post');
       const lines: any[] = p.lines.filter(l => l.amount > 0).map(l => ({ ledger_id: l.ledger_id, [p.receipt ? 'cr' : 'dr']: r2(l.amount), narration: l.narration, cost: l.cost_centre_id ? [{ cost_centre_id: l.cost_centre_id, amount: r2(l.amount) }] : [] }));
       const money = kind === 'cash' || kind === 'bank';
       lines.push({ ledger_id: p.credit_ledger_id, [p.receipt ? 'dr' : 'cr']: total, ...(kind === 'bank' ? { bank: { mode: 'neft', instrument_date: p.date } } : {}),
@@ -79,14 +77,14 @@ export function books(app: FastifyInstance, db: pg.Pool) {
     },
     /** Logistics trips (LOG-02) on this vehicle number not yet on a fleet trip sheet. */
     async dispatchesFor(c: string, reg: string) {
-      if (!(await this.moduleOn(c, 'logistics'))) return [];
+      if (!(await api.moduleOn(c, 'logistics'))) return [];
       return (await db.query(`select d.id, d.number, to_char(d.date,'YYYY-MM-DD') date, d.route, d.driver, d.status, d.freight_expected::float freight
         from dispatch d where d.company_id = $1 and d.status in ('dispatched','delivered') and upper(regexp_replace(coalesce(d.vehicle_no,''), '[\\s\\-.]', '', 'g')) = $2
           and not exists (select 1 from fleet_trip t where t.dispatch_id = d.id and t.status <> 'cancelled') order by d.date desc limit 50`, [c, reg]).catch(() => ({ rows: [] }))).rows;
     },
     /** Van sales days (SAL-31) of the salesman whose van is this vehicle's godown, not yet on a trip sheet. */
     async vanDaysFor(c: string, godown: string | null) {
-      if (!godown || !(await this.moduleOn(c, 'vansales'))) return [];
+      if (!godown || !(await api.moduleOn(c, 'fieldsales'))) return [];
       return (await db.query(`select vd.id, vd.number, to_char(vd.day,'YYYY-MM-DD') date, s.name salesman, vd.status from van_day vd join salesman s on s.id = vd.salesman_id
         where vd.company_id = $1 and s.van_godown_id = $2 and not exists (select 1 from fleet_trip t where t.van_day_id = vd.id and t.status <> 'cancelled') order by vd.day desc limit 30`, [c, godown]).catch(() => ({ rows: [] }))).rows;
     },
@@ -99,5 +97,6 @@ export function books(app: FastifyInstance, db: pg.Pool) {
     /** Is this login linked to an employee? Used to find the driver on the phone. */
     async employeeOfUser(c: string, user: string) { return (await db.query(`select id from employee where company_id = $1 and user_id = $2`, [c, user]).catch(() => ({ rows: [] }))).rows[0]?.id as string | undefined; },
   };
+  return api;
 }
 export type Books = ReturnType<typeof books>;

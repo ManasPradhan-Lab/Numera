@@ -54,6 +54,9 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'warehouse', name: 'Warehouse', area: 'Inventory', about: 'Bins, put-away, pick lists, pack and dispatch', groups: ['Inventory/Warehouse'], api: ['/api/warehouse'], needs: ['inventory'] },
   { key: 'logistics', name: 'Logistics', area: 'Inventory', about: 'Transporters, freight bills, dispatch planning, proof of delivery', groups: ['Inventory/Logistics'], api: ['/api/logistics'] },
 
+  { key: 'fleet', name: 'Fleet', area: 'Fleet', about: 'Vehicles, drivers, renewals, challans and claims, fuel and mileage, trips and tolls, service, tyres, cost per km, driver phone',
+    groups: ['Fleet/Overview', 'Fleet/Vehicles', 'Fleet/Renewals', 'Fleet/Trips and Fuel', 'Fleet/Service and Tyres', 'Fleet/Costs'], api: ['/api/fleet'] },
+
   { key: 'manufacturing', name: 'Manufacturing', area: 'Production', about: 'Bills of material, production orders, material planning, WIP, job work, scrap',
     groups: ['Production/Manufacturing'], api: ['/api/production-orders', '/api/mfg', '/api/jobwork'], needs: ['inventory'] },
   { key: 'quality', name: 'Quality', area: 'Production', about: 'Inspections, inspection plans, rejection analysis', groups: ['Production/Quality'], api: ['/api/qc'], needs: ['inventory'] },

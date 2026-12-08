@@ -135,6 +135,7 @@ import { registerVmsDashboard } from './vms/dashboard.ts';
 import { registerSubscriptions } from './subs/index.ts';
 import { registerHelpdesk } from './helpdesk/desk.ts';
 import { registerLogistics } from './routes/logistics.ts';
+import { registerFleet } from './fleet/index.ts';
 import { registerService } from './routes/service.ts';
 import { registerPrintTemplates } from './routes/printtemplates.ts';
 import { registerMail } from './routes/mail.ts';
@@ -169,6 +170,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerInternalAudit(app, db);
   if (db) registerService(app, db);
   if (db) registerLogistics(app, db);
+  if (db) registerFleet(app, db);   // FLT-01..10 fleet management
   if (db) registerWarehouse(app, db);
   if (db) registerSecretarial(app, db);
   if (db) registerDocuments(app, db);
