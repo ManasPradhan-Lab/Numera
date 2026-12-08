@@ -6772,6 +6772,77 @@
      "console"
     ]
    }
+  },
+  {
+   "id": "HDK-04",
+   "module": "Helpdesk",
+   "name": "Help centre, customer ticket portal and channels",
+   "desc": "Public help centre per company (published answers and a form to raise a ticket, bot trap, 5 an hour per contact); private links for customer contacts to follow, answer and mark solved their tickets (customer-wide or own e-mail/mobile, never internal notes); intake address for e-mail and WhatsApp providers (quoted ticket number or the contact's latest open WhatsApp ticket joins it, only from that ticket's contact); replies e-mailed through the company's mail server with a log",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_contact_link",
+     "hd_inbound",
+     "hd_outbound"
+    ],
+    "api": [
+     "GET /api/hd/portal",
+     "PUT /api/hd/portal",
+     "POST /api/hd/portal/help-link",
+     "POST /api/hd/portal/intake-key",
+     "POST /api/hd/contact-links",
+     "POST /api/hd/contact-links/:id/revoke",
+     "POST /api/hd-portal/inbound/:key",
+     "GET /api/hd-portal/p/:key",
+     "POST /api/hd-portal/p/:key/tickets",
+     "GET /api/hd-portal/me/:token",
+     "GET /api/hd-portal/me/:token/tickets/:id",
+     "POST /api/hd-portal/me/:token/tickets",
+     "POST /api/hd-portal/me/:token/tickets/:id/reply",
+     "POST /api/hd-portal/me/:token/tickets/:id/solved"
+    ],
+    "screen": [
+     "helpdesk",
+     "helpcentre"
+    ],
+    "tests": [
+     "hdk04"
+    ]
+   }
+  },
+  {
+   "id": "HDK-05",
+   "module": "Helpdesk",
+   "name": "Knowledge base",
+   "desc": "Categories; articles in draft or published, for customers or staff only, with tags; search by words (title, tags, text); views and helpful votes from the help centre; answers suggested on a ticket from its words and used as a reply or note",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_kb_category",
+     "hd_kb_article"
+    ],
+    "api": [
+     "GET /api/hd/kb/categories",
+     "POST /api/hd/kb/categories",
+     "PUT /api/hd/kb/categories/:id",
+     "DELETE /api/hd/kb/categories/:id",
+     "GET /api/hd/kb/articles",
+     "POST /api/hd/kb/articles",
+     "PUT /api/hd/kb/articles/:id",
+     "DELETE /api/hd/kb/articles/:id",
+     "GET /api/hd/kb/suggest",
+     "GET /api/hd-portal/p/:key/kb",
+     "GET /api/hd-portal/p/:key/kb/:id",
+     "POST /api/hd-portal/p/:key/kb/:id/vote"
+    ],
+    "screen": [
+     "helpdesk",
+     "helpcentre"
+    ],
+    "tests": [
+     "hdk05"
+    ]
+   }
   }
  ]
 }

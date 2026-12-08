@@ -38,8 +38,8 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
   { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
 
-  { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, SLA policies on working hours, rules, canned replies, teams',
-    groups: ['Helpdesk/Tickets', 'Helpdesk/SLA and Automation'], api: ['/api/hd'] },
+  { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, help centre and customer ticket links, e-mail and WhatsApp intake, knowledge base, SLA policies on working hours, rules, canned replies, teams',
+    groups: ['Helpdesk/Tickets', 'Helpdesk/Knowledge Base', 'Helpdesk/SLA and Automation'], api: ['/api/hd', '/api/hd-portal'] },
 
   { key: 'purchase', name: 'Purchase', area: 'Purchase', about: 'Purchase orders, goods receipt, bills, returns, landed cost, bill of entry, supplier scores',
     groups: ['Purchase/Documents', 'Purchase/Checks'], api: ['/api/landed-costs', '/api/bills-of-entry', '/api/suppliers/scores'] },
