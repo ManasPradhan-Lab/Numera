@@ -159,7 +159,7 @@ test('console: a demo is a copy of a ready company with its own sign-in; reset p
   const d = ok(await S.call('POST', '/api/console/demos', { prospect: 'Mehta Distributors', email, days: 5, source_company: S.company }));
   made.push(d.tenant_id);
   const o = await as(email, d.temp_password); assert.equal(o.status, 200);
-  const names = () => o.call('GET', '/api/ledgers').then(r => r.body.map((x: any) => x.name));
+  const names = () => o.call('GET', '/api/ledgers').then((r: any) => r.body.map((x: any) => x.name));
   assert.ok((await names()).includes('Demo Customer One'));
   const me = ok(await o.call('GET', '/api/auth/me')).user; assert.equal(me.account.kind, 'demo'); assert.equal(me.account.days_left, 5);
   assert.equal(me.modules_off.length, 0);
