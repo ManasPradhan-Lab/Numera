@@ -50,4 +50,4 @@ Live since 7 Dec 2026: https://numera-demo-fq89r.ondigitalocean.app (app numera-
 
 ## Demo sign-ins per app
 
-`db:migrate` adds one sign-in per job and module to the demo company (list and links: `docs/apps.md`, `npm run apps:xlsx`). Set `DEMO_USERS_PASSWORD` on the host to use a password other than the default.
+`db:migrate` adds one sign-in per job and module to the demo company (list and links: `docs/apps.md`, `npm run apps:xlsx`). Set `DEMO_USERS_PASSWORD` on the host to use a password other than the default. **Do this on any site others can reach: the default is in this public repo.** Setting it later also moves sign-ins still on the default to it (and ends their sessions) on the next deploy. `DEMO_USERS=off` adds none.
