@@ -78,6 +78,10 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
       add({ code: 'doc_signoff', level: 'warn', area: 'Documents', title: `${ds.my_turn} document${ds.my_turn > 1 ? 's' : ''} waiting for your sign-off`, detail: 'See Document Approvals', count: ds.my_turn, go: 'DOC2' });
     }
 
+    // FLT-10: fleet documents expired or due, services overdue, vehicles reported unsafe, fuel fills to check, challans unpaid (skipped when Fleet is off).
+    const fl = await get('/api/fleet/alerts');
+    if (fl) for (const a of fl) add({ ...a, area: 'Fleet' });
+
     const snoozed = new Map((await db.query(`select code, to_char(until,'YYYY-MM-DD') u from alert_snooze where user_id = $1 and company_id = $2 and until >= $3`, [req.user.id, c, on])).rows.map((x: any) => [x.code, x.u]));
     const order = { error: 0, warn: 1, info: 2 };
     const alerts = out.map(a => ({ ...a, snoozed_until: snoozed.get(a.code) || null })).sort((a, b) => order[a.level] - order[b.level]);

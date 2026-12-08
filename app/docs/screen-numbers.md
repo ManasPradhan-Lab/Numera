@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-372 screens, 114 tabs, 987 boxes, forms and pop-ups.
+387 screens, 118 tabs, 1034 boxes, forms and pop-ups.
 
 
 ## Home
@@ -995,6 +995,70 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `POD1` | Screen | **Proof of Delivery** (Logistics) | menu or Ctrl K |  |
 | `POD1-1` | Form or pop-up | ‹doc›· ‹party› | when opened | logistics.tsx:141 |
 
+## Fleet
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `FDB1` | Screen | **Fleet Dashboard** (Overview) | menu or Ctrl K |  |
+| `FDB1-1` | Box | This Month by Head | always | fleet.tsx:67 |
+| `FDB1-2` | Box | Highest Cost per Km (Month) | always | fleet.tsx:71 |
+| `FDB1-3` | Box | Last Six Months | always | fleet.tsx:73 |
+| `FVH1` | Screen | **Vehicles** (Vehicles) | menu or Ctrl K |  |
+| `FVH1-1` | Box | Fleet | always | fleet.tsx:90 |
+| `FVH1-2` | Form or pop-up | ‹reg no› / New Vehicle | when opened | fleet.tsx:96 |
+| `FVH1-3` | Form or pop-up | ‹reg›· … | when opened | fleet.tsx:122 |
+| `FDV1` | Screen | **Drivers** (Vehicles) | menu or Ctrl K |  |
+| `FDV1-1` | Box | Drivers | always | fleet.tsx:144 |
+| `FDV1-2` | Form or pop-up | ‹name› / New Driver | when opened | fleet.tsx:151 |
+| `FRN1` | Screen | **Vehicle Papers** (Renewals) | menu or Ctrl K |  |
+| `FRN1-1` | Box | To Renew | always | fleet.tsx:181 |
+| `FRN1-2` | Box | Documents of a Vehicle | always | fleet.tsx:184 |
+| `FRN1-3` | Form or pop-up | Renew … / Add Document | when opened | fleet.tsx:188 |
+| `FCH1` | Screen | **Challans and Accidents** (Renewals) | menu or Ctrl K |  |
+| `FCH1-T1` | Tab | Traffic Challans |  | fleet.tsx:215 |
+| `FCH1-T2` | Tab | Accidents and Claims |  | fleet.tsx:215 |
+| `FCH1-1` | Box | Challans | only sometimes | fleet.tsx:217 |
+| `FCH1-2` | Box | Incidents | only sometimes | fleet.tsx:220 |
+| `FCH1-3` | Form or pop-up | New Challan | when opened | fleet.tsx:223 |
+| `FCH1-4` | Form or pop-up | Challan ‹challan no› | when opened | fleet.tsx:233 |
+| `FCH1-5` | Form or pop-up | … | when opened | fleet.tsx:239 |
+| `FTR1` | Screen | **Trip Sheets** (Trips and Fuel) | menu or Ctrl K |  |
+| `FTR1-1` | Box | Trips | always | fleet.tsx:274 |
+| `FTR1-2` | Form or pop-up | New Trip | when opened | fleet.tsx:278 |
+| `FTR1-3` | Form or pop-up | ‹number›· ‹reg› | when opened | fleet.tsx:294 |
+| `FTL1` | Screen | **Tolls and Advances** (Trips and Fuel) | menu or Ctrl K |  |
+| `FTL1-T1` | Tab | Driver Accounts |  | fleet.tsx:326 |
+| `FTL1-T2` | Tab | FASTag Tolls |  | fleet.tsx:326 |
+| `FTL1-1` | Form or pop-up | Drivers | when opened | fleet.tsx:327 |
+| `FTL1-2` | Form or pop-up | ‹driver› | when opened | fleet.tsx:329 |
+| `FTL1-3` | Form or pop-up | Paste FASTag Statement | when opened | fleet.tsx:336 |
+| `FTL1-4` | Form or pop-up | Tolls (60 Days) | when opened | fleet.tsx:340 |
+| `FFU1` | Screen | **Fuel Log** (Trips and Fuel) | menu or Ctrl K |  |
+| `FFU1-1` | Box | Fills (60 Days) | always | fleet.tsx:358 |
+| `FFU1-2` | Form or pop-up | New Fill | when opened | fleet.tsx:363 |
+| `FFU1-3` | Form or pop-up | Pump or Fuel-Card Statement | when opened | fleet.tsx:377 |
+| `FMI1` | Screen | **Mileage Checks** (Trips and Fuel) | menu or Ctrl K |  |
+| `FMI1-1` | Box | By Vehicle | always | fleet.tsx:397 |
+| `FMI1-2` | Form or pop-up | ‹reg›: Tank to Tank | when opened | fleet.tsx:401 |
+| `FSV1` | Screen | **Service Plans and Due** (Service and Tyres) | menu or Ctrl K |  |
+| `FSV1-1` | Box | Due and Overdue | always | fleet.tsx:418 |
+| `FSV1-2` | Box | Plans of the Vehicle | only sometimes | fleet.tsx:421 |
+| `FSV1-3` | Form or pop-up | ‹name› / New Service Plan | when opened | fleet.tsx:424 |
+| `FJC1` | Screen | **Job Cards and Defects** (Service and Tyres) | menu or Ctrl K |  |
+| `FJC1-1` | Box | Job Cards | always | fleet.tsx:446 |
+| `FJC1-2` | Box | Defects Reported | always | fleet.tsx:449 |
+| `FJC1-3` | Form or pop-up | New Job Card | when opened | fleet.tsx:453 |
+| `FJC1-4` | Form or pop-up | ‹number›· ‹reg› | when opened | fleet.tsx:462 |
+| `FTY1` | Screen | **Tyres** (Service and Tyres) | menu or Ctrl K |  |
+| `FTY1-1` | Box | Tyre Register | always | fleet.tsx:491 |
+| `FTY1-2` | Form or pop-up | New Tyre | when opened | fleet.tsx:494 |
+| `FTY1-3` | Form or pop-up | Tyre ‹serial no› | when opened | fleet.tsx:501 |
+| `FCS1` | Screen | **Cost per Km** (Costs) | menu or Ctrl K |  |
+| `FCS1-1` | Box | By Vehicle | always | fleet.tsx:522 |
+| `FPB1` | Screen | **Post to Books** (Costs) | menu or Ctrl K |  |
+| `FPB1-1` | Box | Not Yet in Books | always | fleet.tsx:543 |
+| `FPB1-2` | Box | Posted | always | fleet.tsx:547 |
+
 ## Production
 
 | No. | Kind | Name | Shows | Source |
@@ -1569,4 +1633,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MME1-7` | Form or pop-up | Letter |  | mobile.tsx |
 | `MME1-8` | Form or pop-up | Resign |  | mobile.tsx |
 | `MME1-9` | Form or pop-up | My Resignation |  | mobile.tsx |
+| `MDV1` | Screen | **Drive tab (drivers)** (Phone app) |  | mobile.tsx |
+| `MDV1-1` | Form or pop-up | Daily Vehicle Check |  | mobile.tsx |
+| `MDV1-2` | Form or pop-up | Start Trip |  | mobile.tsx |
+| `MDV1-3` | Form or pop-up | Trip Expense |  | mobile.tsx |
+| `MDV1-4` | Form or pop-up | End Trip |  | mobile.tsx |
+| `MDV1-5` | Form or pop-up | Fuel Fill |  | mobile.tsx |
+| `MDV1-6` | Form or pop-up | Report a Problem |  | mobile.tsx |
 | `MCO1` | Screen | **Choose Company** (Phone app) |  | mobile.tsx |
