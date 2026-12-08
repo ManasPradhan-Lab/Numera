@@ -6172,6 +6172,132 @@
      "audit."
     ]
    }
+  },
+  {
+   "id": "USR-01",
+   "module": "Platform services",
+   "name": "Users and login settings",
+   "desc": "Owner manages every user of the company in one place: designation, department, employee code, menu language, start screen; login valid from/to, sign-in hours (India time), days of the week, allowed office network; must change password; reset password, sign out everywhere, switch off or unlock; per-company access end date and back-dated entry limit",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "user_setting",
+     "user_company"
+    ],
+    "api": [
+     "GET /api/access/users",
+     "POST /api/access/users",
+     "PUT /api/access/users/:id",
+     "POST /api/access/users/:id/password",
+     "POST /api/access/users/:id/signout",
+     "POST /api/access/users/:id/status"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.users",
+     "access.login",
+     "access.limits"
+    ]
+   }
+  },
+  {
+   "id": "USR-02",
+   "module": "Platform services",
+   "name": "Permission profiles",
+   "desc": "Named profiles on top of a system role with rights per menu module or group and action (view, create, edit, delete/cancel, approve, export); a profile only narrows its role; enforced on every API request; menus and screens without View are hidden",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "access_profile"
+    ],
+    "api": [
+     "GET /api/access/profiles",
+     "POST /api/access/profiles",
+     "PUT /api/access/profiles/:id",
+     "DELETE /api/access/profiles/:id"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.map",
+     "access.clamp",
+     "access.profiles",
+     "access.enforce"
+    ]
+   }
+  },
+  {
+   "id": "USR-03",
+   "module": "Platform services",
+   "name": "External user management",
+   "desc": "One list of everyone outside the business who can reach the company: CA and auditor logins (with end dates, invite with profile), supplier portal logins, customer portal links, dealer order links, supplier registration links; switch off or take away",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "company_invite",
+     "vendor_login",
+     "portal_link"
+    ],
+    "api": [
+     "GET /api/access/external",
+     "POST /api/access/external/:kind/:id/:act",
+     "PUT /api/access/external/outside/:id",
+     "POST /api/access/external/invite"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.external"
+    ]
+   }
+  },
+  {
+   "id": "USR-04",
+   "module": "Platform services",
+   "name": "Sessions and sign-ins",
+   "desc": "Who is signed in now (address, browser, last active) with End; every sign-in attempt with result, failed only filter",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "app_session",
+     "login_event"
+    ],
+    "api": [
+     "GET /api/access/sessions",
+     "POST /api/access/sessions/:id/end"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.sessions"
+    ]
+   }
+  },
+  {
+   "id": "USR-05",
+   "module": "Platform services",
+   "name": "Access review",
+   "desc": "Who can do what by menu (V C E D A X) for each person, with points for the auditor: makes and approves, outside logins, end dates, never signed in or idle 90 days, password never changed; download for the auditor",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "access_profile"
+    ],
+    "api": [
+     "GET /api/access/review"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.sessions"
+    ]
+   }
   }
  ]
 }
