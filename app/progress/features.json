@@ -6495,6 +6495,135 @@
    }
   },
   {
+   "id": "SUB-05",
+   "module": "Subscriptions",
+   "name": "Usage and meter billing",
+   "desc": "Metered plans (per unit, bands, units included, minimum charge), counted or meter readings, CSV import, usage billed once per period",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_usage"
+    ],
+    "api": [
+     "POST /api/subs/usage"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs05"
+    ]
+   }
+  },
+  {
+   "id": "SUB-06",
+   "module": "Subscriptions",
+   "name": "Renewal worklist, reminders and quotes",
+   "desc": "Renewals due in 90 days with value and stage, renewal quotation for the next term, reminders by e-mail/WhatsApp, automatic reminders",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_reminder"
+    ],
+    "api": [
+     "GET /api/subs/renewals"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs06"
+    ]
+   }
+  },
+  {
+   "id": "SUB-07",
+   "module": "Subscriptions",
+   "name": "Mandates, collections and dunning",
+   "desc": "UPI Autopay / e-NACH / card / PDC mandate register, collections list and receipts, dunning steps (reminder, pause)",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_mandate"
+    ],
+    "api": [
+     "POST /api/subs/dunning/run"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs07"
+    ]
+   }
+  },
+  {
+   "id": "SUB-08",
+   "module": "Subscriptions",
+   "name": "Revenue recognition (Ind AS 115)",
+   "desc": "Deferred income by service days, month-end true-up journal to Income Received in Advance, waterfall and unbilled",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_revrec"
+    ],
+    "api": [
+     "POST /api/subs/revrec/post"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs08"
+    ]
+   }
+  },
+  {
+   "id": "SUB-09",
+   "module": "Subscriptions",
+   "name": "Customer self-service and sign-up pages",
+   "desc": "Subscriptions on the customer portal link; change plan, pause, resume, cancel requests applied by the team or on their own; hosted sign-up pages that make the customer and subscription",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_request",
+     "sub_signup_page",
+     "sub_signup"
+    ],
+    "api": [
+     "POST /api/subs-portal/v/:token/request",
+     "POST /api/subs-portal/s/:key"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs09"
+    ]
+   }
+  },
+  {
+   "id": "SUB-10",
+   "module": "Subscriptions",
+   "name": "MRR, ARR, churn and retention analytics",
+   "desc": "MRR/ARR, monthly movement (new, expansion, contraction, churn, reactivation), ARPU, logo and revenue churn, NRR/GRR, trial conversion, plan mix, cohorts, renewals due",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_line"
+    ],
+    "api": [
+     "GET /api/subs/analytics"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs10"
+    ]
+   }
+  },
+  {
    "id": "CON-01",
    "module": "Platform services",
    "name": "Console for Numera staff",
@@ -6686,6 +6815,538 @@
     ],
     "tests": [
      "console"
+    ]
+   }
+  },
+  {
+   "id": "HDK-04",
+   "module": "Helpdesk",
+   "name": "Help centre, customer ticket portal and channels",
+   "desc": "Public help centre per company (published answers and a form to raise a ticket, bot trap, 5 an hour per contact); private links for customer contacts to follow, answer and mark solved their tickets (customer-wide or own e-mail/mobile, never internal notes); intake address for e-mail and WhatsApp providers (quoted ticket number or the contact's latest open WhatsApp ticket joins it, only from that ticket's contact); replies e-mailed through the company's mail server with a log",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_contact_link",
+     "hd_inbound",
+     "hd_outbound"
+    ],
+    "api": [
+     "GET /api/hd/portal",
+     "PUT /api/hd/portal",
+     "POST /api/hd/portal/help-link",
+     "POST /api/hd/portal/intake-key",
+     "POST /api/hd/contact-links",
+     "POST /api/hd/contact-links/:id/revoke",
+     "POST /api/hd-portal/inbound/:key",
+     "GET /api/hd-portal/p/:key",
+     "POST /api/hd-portal/p/:key/tickets",
+     "GET /api/hd-portal/me/:token",
+     "GET /api/hd-portal/me/:token/tickets/:id",
+     "POST /api/hd-portal/me/:token/tickets",
+     "POST /api/hd-portal/me/:token/tickets/:id/reply",
+     "POST /api/hd-portal/me/:token/tickets/:id/solved"
+    ],
+    "screen": [
+     "helpdesk",
+     "helpcentre"
+    ],
+    "tests": [
+     "hdk04"
+    ]
+   }
+  },
+  {
+   "id": "HDK-05",
+   "module": "Helpdesk",
+   "name": "Knowledge base",
+   "desc": "Categories; articles in draft or published, for customers or staff only, with tags; search by words (title, tags, text); views and helpful votes from the help centre; answers suggested on a ticket from its words and used as a reply or note",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_kb_category",
+     "hd_kb_article"
+    ],
+    "api": [
+     "GET /api/hd/kb/categories",
+     "POST /api/hd/kb/categories",
+     "PUT /api/hd/kb/categories/:id",
+     "DELETE /api/hd/kb/categories/:id",
+     "GET /api/hd/kb/articles",
+     "POST /api/hd/kb/articles",
+     "PUT /api/hd/kb/articles/:id",
+     "DELETE /api/hd/kb/articles/:id",
+     "GET /api/hd/kb/suggest",
+     "GET /api/hd-portal/p/:key/kb",
+     "GET /api/hd-portal/p/:key/kb/:id",
+     "POST /api/hd-portal/p/:key/kb/:id/vote"
+    ],
+    "screen": [
+     "helpdesk",
+     "helpcentre"
+    ],
+    "tests": [
+     "hdk05"
+    ]
+   }
+  },
+  {
+   "id": "RNT-01",
+   "module": "Equipment rental",
+   "name": "Rental items, units and rates",
+   "desc": "Rental catalogue of numbered units (hour meter, depot, cost, own or hired in from another firm) and counted bulk stock (props, plates); kits; SAC and GST rate of the goods; hour/day/week/month list rates and customer contract rates; cheapest mix of rates for a hire; minimum days; deposit per unit; units board with repair and retire; settings",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_setting",
+     "rent_item",
+     "rent_rate",
+     "rent_unit"
+    ],
+    "api": [
+     "GET /api/rent/settings",
+     "PUT /api/rent/settings",
+     "GET /api/rent/lookups",
+     "GET /api/rent/items",
+     "GET /api/rent/items/:id",
+     "POST /api/rent/items",
+     "PUT /api/rent/items/:id",
+     "PUT /api/rent/items/:id/contract",
+     "GET /api/rent/price",
+     "GET /api/rent/units",
+     "POST /api/rent/units",
+     "PUT /api/rent/units/:id",
+     "POST /api/rent/units/:id/status"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt01"
+    ]
+   }
+  },
+  {
+   "id": "RNT-02",
+   "module": "Equipment rental",
+   "name": "Quotes, bookings and availability",
+   "desc": "Quote to hold to confirmed booking; stock checked day by day with buffer days and kit parts; availability calendar; holds lapse after set days; site, contact, billing cycle, deposit and transport; KYC (GSTIN/PAN) and credit limit checks with owner override and reason; extend or shorten with re-check; cancel with reason",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_booking",
+     "rent_booking_line"
+    ],
+    "api": [
+     "GET /api/rent/availability",
+     "POST /api/rent/check",
+     "GET /api/rent/bookings",
+     "GET /api/rent/bookings/:id",
+     "POST /api/rent/bookings",
+     "PUT /api/rent/bookings/:id",
+     "POST /api/rent/bookings/:id/hold",
+     "POST /api/rent/bookings/:id/confirm",
+     "POST /api/rent/bookings/:id/extend",
+     "POST /api/rent/bookings/:id/cancel"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt02"
+    ]
+   }
+  },
+  {
+   "id": "RNT-03",
+   "module": "Equipment rental",
+   "name": "Deliveries to site",
+   "desc": "Rental delivery challan (goods sent on hire, not a sale), units picked by number or scan, partial deliveries, transport charge, vehicle and driver, e-way bill number, received-by, unit swap mid-hire",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_move",
+     "rent_move_line"
+    ],
+    "api": [
+     "GET /api/rent/to-deliver",
+     "GET /api/rent/bookings/:id/on-hire",
+     "POST /api/rent/bookings/:id/deliver",
+     "GET /api/rent/moves",
+     "GET /api/rent/moves/:id"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt03"
+    ]
+   }
+  },
+  {
+   "id": "RNT-04",
+   "module": "Equipment rental",
+   "name": "Returns and inspection",
+   "desc": "Partial returns; condition (OK, cleaning, damaged, missing); damage and shortage charges at replacement value; late return fees; hour meter in and out with extra hours; unit to repair",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_move",
+     "rent_move_line"
+    ],
+    "api": [
+     "POST /api/rent/bookings/:id/return",
+     "POST /api/rent/bookings/:id/swap"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt04"
+    ]
+   }
+  },
+  {
+   "id": "RNT-05",
+   "module": "Equipment rental",
+   "name": "Security deposits",
+   "desc": "Deposit received to Rental Security Deposits (a liability); adjusted against rent and charges; refund of the balance; advance rent",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_deposit"
+    ],
+    "api": [
+     "GET /api/rent/deposits",
+     "GET /api/rent/bookings/:id/deposit",
+     "POST /api/rent/bookings/:id/deposit"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt05"
+    ]
+   }
+  },
+  {
+   "id": "RNT-06",
+   "module": "Equipment rental",
+   "name": "Rent billing with GST",
+   "desc": "Monthly, weekly or end-of-hire bills from the day-wise running hire (each delivery and return changes the rent from that day), pro-rata, Sundays free option, transport, damage and late charges, as a sales invoice of the hire service (SAC 9973, GST at the rate of the goods), e-invoice ready",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_bill"
+    ],
+    "api": [
+     "GET /api/rent/bookings/:id/bill-preview",
+     "POST /api/rent/bookings/:id/bill",
+     "POST /api/rent/bill-run",
+     "GET /api/rent/bills",
+     "GET /api/rent/to-bill"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt06"
+    ]
+   }
+  },
+  {
+   "id": "RNT-07",
+   "module": "Equipment rental",
+   "name": "Rental dashboard and reports",
+   "desc": "On-rent register, overdue returns, material at each site by customer, utilisation %, revenue and ROI per unit, idle units, hired-in units due back",
+   "phase": 4
+  },
+  {
+   "id": "RNT-08",
+   "module": "Equipment rental",
+   "name": "Customer self-service and phone",
+   "desc": "Customer booking request page with live availability, customer portal tab for hires and pickup requests, phone cards for drivers (deliver, return, photos)",
+   "phase": 4
+  },
+  {
+   "id": "MKT-01",
+   "module": "Marketing",
+   "name": "Marketing audience: contacts, lists and segments",
+   "desc": "Own contact list (one per email or mobile) brought in from CRM leads, customers in the books and contact persons, or imported from CSV with merge; tags; fixed lists; segments from rules including books data (bought in last N days, not bought for N days, sales in 365 days, amount owed, lead stage); works without CRM; switchable per company",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_contact",
+     "mkt_list",
+     "mkt_list_member"
+    ],
+    "api": [
+     "GET /api/mkt/summary",
+     "GET /api/mkt/contacts",
+     "GET /api/mkt/contacts/:id",
+     "POST /api/mkt/contacts",
+     "PUT /api/mkt/contacts/:id",
+     "POST /api/mkt/contacts/import",
+     "POST /api/mkt/contacts/sync",
+     "POST /api/mkt/contacts/tag",
+     "GET /api/mkt/tags",
+     "GET /api/mkt/lists",
+     "POST /api/mkt/lists",
+     "PUT /api/mkt/lists/:id",
+     "DELETE /api/mkt/lists/:id",
+     "GET /api/mkt/lists/:id/members",
+     "POST /api/mkt/lists/:id/members",
+     "POST /api/mkt/segments/preview"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt01"
+    ]
+   }
+  },
+  {
+   "id": "MKT-02",
+   "module": "Marketing",
+   "name": "Consent and compliance",
+   "desc": "Consent per channel (email, SMS, WhatsApp) with how and proof, append-only consent record (DPDP Act 2023); do-not-contact list kept after erasure as hashes; unsubscribe page and one-click unsubscribe for mail apps; STOP replies; export and erase on request; quiet hours for promotional messages (TRAI 10:00-21:00), weekly cap per person, DLT entity ID",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_setting",
+     "mkt_consent_log",
+     "mkt_suppression"
+    ],
+    "api": [
+     "GET /api/mkt/settings",
+     "PUT /api/mkt/settings",
+     "POST /api/mkt/contacts/:id/consent",
+     "GET /api/mkt/contacts/:id/export",
+     "POST /api/mkt/contacts/:id/erase",
+     "GET /api/mkt/suppression",
+     "POST /api/mkt/suppression",
+     "DELETE /api/mkt/suppression",
+     "GET /api/mkt-pub/unsub/:token",
+     "POST /api/mkt-pub/unsub/:token"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt02"
+    ]
+   }
+  },
+  {
+   "id": "MKT-03",
+   "module": "Marketing",
+   "name": "Message templates",
+   "desc": "Email from blocks (heading, text, button, image, line) with merge fields, sender address and unsubscribe footer; SMS with TRAI DLT template ID, header and part count (GSM/Unicode); WhatsApp templates as approved by Meta (name, language, category, buttons, approval state); preview with warnings; Hindi and regional languages",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_template"
+    ],
+    "api": [
+     "GET /api/mkt/templates",
+     "GET /api/mkt/templates/:id",
+     "POST /api/mkt/templates",
+     "PUT /api/mkt/templates/:id",
+     "POST /api/mkt/templates/:id/archive",
+     "POST /api/mkt/templates/preview"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt03"
+    ]
+   }
+  },
+  {
+   "id": "MKT-04",
+   "module": "Marketing",
+   "name": "Sending services",
+   "desc": "Email through the company mail server; SMS (MSG91, Gupshup, Kaleyra, Twilio) and WhatsApp (Meta Cloud API, Interakt, WATI, Gupshup) adapters with sealed keys; test mode by default (nothing sent, no cost); set-up check without sending; test send to yourself; delivery and read reports and STOP replies by webhook; message log with cost",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_provider",
+     "mkt_message"
+    ],
+    "api": [
+     "GET /api/mkt/providers",
+     "POST /api/mkt/providers",
+     "PUT /api/mkt/providers/:id",
+     "DELETE /api/mkt/providers/:id",
+     "POST /api/mkt/providers/:id/check",
+     "POST /api/mkt/test-send",
+     "GET /api/mkt/messages",
+     "GET /api/mkt-pub/hook/:token",
+     "POST /api/mkt-pub/hook/:token"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt04"
+    ]
+   }
+  },
+  {
+   "id": "MKT-05",
+   "module": "Marketing",
+   "name": "Campaigns",
+   "desc": "One-off email, SMS or WhatsApp campaigns to lists and segments; schedule; batches; consent, opt-out, quiet hours and weekly cap applied per person with reasons; A/B test of subject or message; approval before large sends; cost estimate",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_campaign"
+    ],
+    "api": [
+     "GET /api/mkt/campaigns",
+     "POST /api/mkt/campaigns"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt05"
+    ]
+   }
+  },
+  {
+   "id": "MKT-06",
+   "module": "Marketing",
+   "name": "Tracking and attribution",
+   "desc": "Email opens and clicks, delivered and read, bounces; leads created and sales invoices from recipients after the campaign; cost and return per campaign; contact timeline",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_click"
+    ],
+    "api": [
+     "GET /api/mkt/campaigns/:id/report"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt06"
+    ]
+   }
+  },
+  {
+   "id": "MKT-07",
+   "module": "Marketing",
+   "name": "Automation journeys",
+   "desc": "Journeys started by new lead, lead stage, new customer, tag, form or survey answer, birthday, no purchase in N days; wait, send, branch on opened/clicked, tag, CRM task; ready-made journeys",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_journey",
+     "mkt_journey_run"
+    ],
+    "api": [
+     "GET /api/mkt/journeys",
+     "POST /api/mkt/journeys"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt07"
+    ]
+   }
+  },
+  {
+   "id": "MKT-08",
+   "module": "Marketing",
+   "name": "Surveys and NPS",
+   "desc": "Survey builder (text, choice, rating, NPS 0-10, yes/no), public link and send by campaign, one answer per person, results per question, NPS and CSAT, detractor follow-up task",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_survey",
+     "mkt_survey_answer"
+    ],
+    "api": [
+     "GET /api/mkt/surveys",
+     "POST /api/mkt/surveys"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt08"
+    ]
+   }
+  },
+  {
+   "id": "MKT-09",
+   "module": "Marketing",
+   "name": "Sign-up forms",
+   "desc": "Public sign-up form with link, embed code and QR code; consent ticks per channel; double opt-in by email; spam guard",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_form"
+    ],
+    "api": [
+     "GET /api/mkt/forms",
+     "POST /api/mkt/forms"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt09"
+    ]
+   }
+  },
+  {
+   "id": "MKT-10",
+   "module": "Marketing",
+   "name": "Marketing dashboard",
+   "desc": "Sent, reached, opened, clicked, read, leads and revenue by channel and month; list growth and opt-outs; best time to send",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/mkt/dashboard"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt10"
+    ]
+   }
+  },
+  {
+   "id": "HDK-06",
+   "module": "Helpdesk",
+   "name": "Satisfaction ratings and helpdesk reports",
+   "desc": "Rating link when a ticket is resolved (e-mailed, or sent by WhatsApp from the ticket), 1 to 5 stars and a comment, also from the customer's own page; low ratings noted on the ticket; reports by date range: volume by day, SLA kept for first response and resolution, median and average times in working hours, by agent, team, channel, priority and category, backlog ageing, satisfaction spread and comments, CSV export",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_ticket",
+     "hd_setting"
+    ],
+    "api": [
+     "GET /api/hd/reports",
+     "POST /api/hd/tickets/:id/rating-link",
+     "GET /api/hd-portal/rate/:token",
+     "POST /api/hd-portal/rate/:token",
+     "POST /api/hd-portal/me/:token/tickets/:id/rate"
+    ],
+    "screen": [
+     "helpdesk",
+     "helpcentre"
+    ],
+    "tests": [
+     "hdk06"
     ]
    }
   },

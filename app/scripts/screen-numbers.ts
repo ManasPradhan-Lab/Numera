@@ -29,6 +29,7 @@ export const EXTRA: Record<string, { title: string; module: string; group: strin
   VIN1: { title: 'Vendor Portal invitation (set password)', module: 'Outside the menus', group: 'Portals', how: 'Open the link made by Invite Supplier in VPL1' },
   ENQ1: { title: 'Campaign enquiry form', module: 'Outside the menus', group: 'Portals', how: 'Open the link made by Form Link in CPN1' },
   SRG1: { title: 'Supplier Registration (supplier\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open the registration or invite link made in VRL1' },
+  SSP1: { title: 'Subscription Sign-up Page (customer\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open a sign-up page link from SSG1' },
   SRS1: { title: 'Supplier Application Status (supplier\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open the status link shown after registering' },
   CNS1: { title: 'Console: Overview', module: 'Outside the menus', group: 'Console (Numera staff)', how: 'Open #/console/CNS1 (staff sign-in), or Console at the top right' },
   CNS2: { title: 'Console: Customers', module: 'Outside the menus', group: 'Console (Numera staff)', how: 'Open #/console/CNS2 (staff sign-in), or Console at the top right' },
@@ -38,8 +39,12 @@ export const EXTRA: Record<string, { title: string; module: string; group: strin
   CNS6: { title: 'Console: Trials', module: 'Outside the menus', group: 'Console (Numera staff)', how: 'Open #/console/CNS6 (staff sign-in), or Console at the top right' },
   CNS7: { title: 'Console: Demos', module: 'Outside the menus', group: 'Console (Numera staff)', how: 'Open #/console/CNS7 (staff sign-in), or Console at the top right' },
   CNS8: { title: 'Console: Console Log', module: 'Outside the menus', group: 'Console (Numera staff)', how: 'Open #/console/CNS8 (staff sign-in), or Console at the top right' },
+  UNS1: { title: 'Unsubscribe (marketing)', module: 'Outside the menus', group: 'Public pages', how: 'Unsubscribe link at the foot of a marketing email: #/unsubscribe/<token>' },
+  HLR1: { title: 'Rate Your Ticket (customer\'s rating page)', module: 'Outside the menus', group: 'Portals', how: 'Resolve a ticket, then Rating Link on it (also e-mailed when e-mail replies are on)' },
+  HLP1: { title: 'Help Centre (customers\' page)', module: 'Outside the menus', group: 'Portals', how: 'Open the help centre link made in HDP1' },
+  HLM1: { title: 'My Tickets (customer contact\'s page)', module: 'Outside the menus', group: 'Portals', how: 'Open a customer link made in HDP1 or Portal Link on a ticket' },
 };
-const ROOTS_EXTRA: Record<string, string> = { Login: 'LGN1', FirstRun: 'LGN1', CustomerPortal: 'CPT1', SupplierPortal: 'SPT1', RfqQuote: 'SQT1', DealerPortal: 'DPT1', VendorApp: 'VSP1', VendorInvite: 'VIN1', DealerApply: 'DAA1', EnquiryForm: 'ENQ1', SupplierRegister: 'SRG1', SupplierApplication: 'SRS1', Console: 'CNS1', CnsOverview: 'CNS1', CnsCustomers: 'CNS2', CnsNewCustomer: 'CNS2', CnsCustomer: 'CNS2', CnsCompanies: 'CNS3', CnsModuleGrid: 'CNS4', CnsPlans: 'CNS5', CnsTrials: 'CNS6', CnsDemos: 'CNS7', CnsLog: 'CNS8' };
+const ROOTS_EXTRA: Record<string, string> = { Login: 'LGN1', SubscribePage: 'SSP1', PortalSubscriptions: 'CPT1', FirstRun: 'LGN1', CustomerPortal: 'CPT1', SupplierPortal: 'SPT1', RfqQuote: 'SQT1', DealerPortal: 'DPT1', VendorApp: 'VSP1', VendorInvite: 'VIN1', DealerApply: 'DAA1', EnquiryForm: 'ENQ1', SupplierRegister: 'SRG1', SupplierApplication: 'SRS1', Console: 'CNS1', CnsOverview: 'CNS1', CnsCustomers: 'CNS2', CnsNewCustomer: 'CNS2', CnsCustomer: 'CNS2', CnsCompanies: 'CNS3', CnsModuleGrid: 'CNS4', CnsPlans: 'CNS5', CnsTrials: 'CNS6', CnsDemos: 'CNS7', CnsLog: 'CNS8', HelpCentre: 'HLP1', HelpMe: 'HLM1', RateTicket: 'HLR1', Unsubscribe: 'UNS1' };
 const SKIP_FILES = new Set(['mobile.tsx']); // the phone app numbers its own tabs and forms (M-codes, see SHELL_AND_PHONE)
 // Fixed numbers outside screens/ (top bar pop-ups, phone app). Kept here so the list is complete.
 export const SHELL_AND_PHONE: [string, string, string][] = [

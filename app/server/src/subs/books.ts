@@ -6,6 +6,7 @@ import type pg from 'pg';
 import { randomBytes, createHash } from 'node:crypto';
 import { Bad } from '../routes/common.ts';
 import { pendingBills } from '../routes/vouchers.ts';
+import { smtpSend } from '../routes/mail.ts';
 
 /** Who a books call runs as: the signed-in request's cookie, or a short sign-in made for an automatic run. */
 export type As = { cookie?: string; authorization?: string };
@@ -54,6 +55,41 @@ export function books(app: FastifyInstance, db: pg.Pool) {
     },
     /** Status of an invoice (posted, pending approval, cancelled...). */
     voucherStatus: async (id: string) => (await db.query(`select status from voucher where id = $1`, [id])).rows[0]?.status as string | undefined,
+    /** A receipt from a customer into a bank, settling its invoices by number. */
+    async receipt(as: As, p: { date: string; bank_ledger_id: string; party_id: string; mode: string; ref?: string | null; bills: { bill_name: string; amount: number }[]; narration: string }) {
+      const total = Math.round(p.bills.reduce((a, b) => a + b.amount, 0) * 100) / 100;
+      const v = await call(as, 'POST', '/api/vouchers', { type: 'receipt', date: p.date, narration: p.narration, lines: [
+        { ledger_id: p.bank_ledger_id, dr: total, bank: { mode: p.mode, instrument_no: p.ref || undefined, instrument_date: p.date } },
+        { ledger_id: p.party_id, cr: total, bills: p.bills.map(b => ({ ref_type: 'against', bill_name: b.bill_name, amount: b.amount })) }] });
+      return { id: v.id as string, number: v.number as string, total };
+    },
+    /** A quotation (Sales › Quotation) with service lines. */
+    async quotation(as: As, q: { date: string; party_id: string; due_date?: string; narration: string; lines: { item_id: string; qty: number; rate: number; description?: string }[] }) {
+      const d = await call(as, 'POST', '/api/orders', { kind: 'quotation', ...q }); return { id: d.id as string, number: d.number as string };
+    },
+    /** A journal voucher (dr/cr lines). */
+    async journal(as: As, j: { date: string; narration: string; lines: { ledger_id: string; dr?: number; cr?: number }[] }) {
+      const v = await call(as, 'POST', '/api/vouchers', { type: 'journal', ...j }); return { id: v.id as string, number: v.number as string };
+    },
+    /** A ledger by system code, else by name, else made under the group with that code. */
+    async ledgerFor(c: string, code: string, name: string, group: string) {
+      return (await db.query(`select id from ledger where company_id = $1 and system_code = $2`, [c, code])).rows[0]?.id as string
+        ?? (await db.query(`select id from ledger where company_id = $1 and lower(name) = lower($2)`, [c, name])).rows[0]?.id
+        ?? (await db.query(`insert into ledger (company_id, group_id, system_code, name) select $1, id, $2, $3 from account_group where company_id = $1 and code = $4 returning id`, [c, code, name, group])).rows[0].id;
+    },
+    /** The income ledger a sales invoice or credit note was booked to (its largest income line). */
+    incomeLedgerOf: async (voucher: string) => (await db.query(`select vl.ledger_id from voucher_line vl join ledger l on l.id = vl.ledger_id join account_group g on g.id = l.group_id
+      where vl.voucher_id = $1 and g.nature = 'I' order by (vl.cr + vl.dr) desc limit 1`, [voucher])).rows[0]?.ledger_id as string | undefined,
+    /** A customer's e-mail and mobile from its ledger. */
+    contactOf: async (ledger: string) => { const r = (await db.query(`select name, contact->>'email' email, contact->>'phone' phone from ledger where id = $1`, [ledger])).rows[0]; return r as { name: string; email: string | null; phone: string | null }; },
+    /** Sends a plain e-mail through the company's own mail server (Settings › Email Settings) and logs it. Null when none is set up. */
+    async sendMail(c: string, m: { to: string; subject: string; body: string; ledger_id?: string | null; user?: string | null }) {
+      const cfg = (await db.query('select * from mail_setting where company_id = $1', [c])).rows[0]; if (!cfg) return null;
+      const id = (await db.query(`insert into mail_log (company_id, kind, ledger_id, to_addr, subject, body, auto, status, created_by) values ($1,'reminder',$2,$3,$4,$5,$6,'queued',$7) returning id`,
+        [c, m.ledger_id ?? null, m.to, m.subject, m.body, !m.user, m.user ?? null])).rows[0].id;
+      try { const mid = await smtpSend(cfg, { to: m.to, subject: m.subject, text: m.body } as any); await db.query(`update mail_log set status = 'sent', attempts = attempts + 1, message_id = $2, sent_at = now() where id = $1`, [id, mid]); return { ok: true as const };
+      } catch (e: any) { await db.query(`update mail_log set status = 'failed', error = $2, attempts = attempts + 1 where id = $1`, [id, String(e?.message || e).slice(0, 300)]); return { ok: false as const, error: String(e?.message || e) }; }
+    },
     /** A customer's open bills (unpaid invoices), oldest first. */
     openBills: (ledger: string) => pendingBills(db, ledger),
   };

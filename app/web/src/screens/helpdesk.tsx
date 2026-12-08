@@ -5,7 +5,8 @@ import { useLoad, send, ddmmyyyy, amt, DateInput } from '../lib/ui';
 import { csv } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
-const TABS: Record<string, string> = { HDT1: 'Ticket Inbox', HDS1: 'SLA Policies', HDR1: 'Rules', HDK1: 'Canned Replies', HDC1: 'Teams and Working Hours' };
+const TABS: Record<string, string> = { HDT1: 'Ticket Inbox', HDP1: 'Portal and Channels', HKB1: 'Knowledge Base', HDA1: 'Helpdesk Reports', HDS1: 'SLA Policies', HDR1: 'Rules', HDK1: 'Canned Replies', HDC1: 'Teams and Working Hours' };
+const GROUP: Record<string, string> = { HDT1: 'Tickets', HDP1: 'Tickets', HKB1: 'Knowledge Base', HDA1: 'Reports' };
 const STATUS: Record<string, [string, string]> = { new: ['New', 'warn'], open: ['Open', 'warn'], pending: ['Waiting on customer', 'mute'], on_hold: ['On hold', 'mute'], resolved: ['Resolved', 'ok'], closed: ['Closed', 'mute'], merged: ['Merged', 'mute'] };
 const PRI: Record<string, [string, string]> = { urgent: ['Urgent', 'bad'], high: ['High', 'warn'], medium: ['Medium', 'info'], low: ['Low', 'mute'] };
 const CH: Record<string, string> = { phone: 'Phone', email: 'E-mail', portal: 'Portal', whatsapp: 'WhatsApp', web: 'Web form', walk_in: 'Walk-in', manual: 'Other' };
@@ -24,8 +25,8 @@ const useCustomers = () => { const { data } = useLoad<any[]>('/api/ledgers'); re
 export function HelpdeskScreens(c: Ctx) {
   const t = c.tab && TABS[c.tab] ? c.tab : 'HDT1';
   return <div>
-    <div className="path">Helpdesk › {t === 'HDT1' ? 'Tickets' : 'SLA and Automation'} › <b>{TABS[t]}</b></div>
-    {t === 'HDT1' && <Inbox {...c} />}{t === 'HDS1' && <Slas {...c} />}{t === 'HDR1' && <Rules {...c} />}{t === 'HDK1' && <Canned {...c} />}{t === 'HDC1' && <Teams {...c} />}
+    <div className="path">Helpdesk › {GROUP[t] || 'SLA and Automation'} › <b>{TABS[t]}</b></div>
+    {t === 'HDT1' && <Inbox {...c} />}{t === 'HDP1' && <Channels {...c} />}{t === 'HKB1' && <Kb {...c} />}{t === 'HDA1' && <Reports {...c} />}{t === 'HDS1' && <Slas {...c} />}{t === 'HDR1' && <Rules {...c} />}{t === 'HDK1' && <Canned {...c} />}{t === 'HDC1' && <Teams {...c} />}
   </div>;
 }
 
@@ -78,9 +79,10 @@ function Inbox({ go, toast }: Ctx) {
 }
 
 function Ticket({ id, close, changed, toast, go, teams, agents, customers }: { id: string; close: () => void; changed: () => void; toast: (m: string) => void; go: (k: string) => void; teams: any[]; agents: any[]; customers: any[] }) {
-  const { data: t, reload } = useLoad<any>(`/api/hd/tickets/${id}`); const { data: canned } = useLoad<any[]>('/api/hd/canned');
+  const { data: t, reload } = useLoad<any>(`/api/hd/tickets/${id}`); const { data: canned } = useLoad<any[]>('/api/hd/canned'); const { data: sug } = useLoad<any[]>(`/api/hd/kb/suggest?ticket=${id}`);
+  const [link, setLink] = useState('');
   const [mode, setMode] = useState<'reply' | 'note' | 'customer'>('reply'); const [text, setText] = useState(''); const [after, setAfter] = useState('pending'); const [msg, setMsg] = useState(''); const [merge, setMerge] = useState(''); const [eng, setEng] = useState('');
-  useEffect(() => { setText(''); setMsg(''); setMerge(''); }, [id]);
+  useEffect(() => { setText(''); setMsg(''); setMerge(''); setLink(''); }, [id]);
   const run = async (fn: () => Promise<any>, m: string) => { setMsg(''); try { await fn(); toast(m); reload(); changed(); } catch (e: any) { setMsg(e.message); } };
   if (!t) return <div className="col view"><div className="cd"><p className="note">Loading…</p></div></div>;
   const live = !['closed', 'merged'].includes(t.status);
@@ -92,6 +94,7 @@ function Ticket({ id, close, changed, toast, go, teams, agents, customers }: { i
     <div className="cd"><h2 data-sn="2">{t.number} · {t.subject}</h2>
       <p className="note"><Pill m={STATUS} s={t.status} /> <Pill m={PRI} s={t.priority} /> {TYPE[t.type]} by {CH[t.channel]}, opened {when(t.opened)}.{t.sla ? ` SLA: ${t.sla}.` : ''}
         {t.status !== 'resolved' && t.status !== 'closed' && <> First response {t.first_response ? `given ${when(t.first_response)}` : `due ${when(t.first_due)}`}{t.first_late ? ' (late)' : ''}; resolve by {when(t.resolve_due)}{t.resolve_late ? ' (late)' : ''}{t.paused ? ', clock stopped' : ''}.</>}
+        {t.csat ? ` Customer rated it ${'★'.repeat(t.csat)}${'☆'.repeat(5 - t.csat)}${t.csat_comment ? `: "${t.csat_comment}"` : ''}.` : ''}
         {t.merged_number && ` Merged into ${t.merged_number}.`}{t.merged?.length ? ` Took in ${t.merged.map((m: any) => m.number).join(', ')}.` : ''}</p>
       {live && <div className="fg">
         <label className="fld"><span>Status</span><select className="in" value={t.status} onChange={e => run(() => send('POST', `/api/hd/tickets/${t.id}/status`, { status: e.target.value }), 'Status changed')}>{['new', 'open', 'pending', 'on_hold', 'resolved', 'closed'].filter(s => s !== 'new' || t.status === 'new').map(s => <option key={s} value={s}>{STATUS[s][0]}</option>)}</select></label>
@@ -115,8 +118,13 @@ function Ticket({ id, close, changed, toast, go, teams, agents, customers }: { i
       <Err msg={msg} />
       <div className="foot">{live && <><button className="btn" onClick={() => go('HDK1')}>Canned Replies</button>{t.customer_id && !t.service_ticket_id && <><input className="in" placeholder="Engineer" value={eng} onChange={e => setEng(e.target.value)} aria-label="Engineer" /><button className="btn" onClick={() => run(() => send('POST', `/api/hd/tickets/${t.id}/field-service`, { engineer: eng }), 'Engineer visit opened in Service Tickets')}>Send Engineer</button></>}
         <input className="in" placeholder="Merge into HD/…" value={merge} onChange={e => setMerge(e.target.value)} aria-label="Merge into ticket" /><button className="btn" disabled={!merge} onClick={() => run(byNumber, 'Merged')}>Merge</button></>}
+        <button className="btn" onClick={() => run(async () => { const r = await send('POST', '/api/hd/contact-links', { ticket_id: t.id }); setLink(location.origin + location.pathname + r.url); }, 'Portal link made')}>Portal Link</button>
+        {['resolved', 'closed'].includes(t.status) && <button className="btn" onClick={() => run(async () => { const r = await send('POST', `/api/hd/tickets/${t.id}/rating-link`); setLink(location.origin + location.pathname + r.url); }, 'Rating link made')}>Rating Link</button>}
         <span className="r"></span><button className="btn" onClick={close}>Close</button>{live && <button className="btn p" disabled={!text.trim()} onClick={post}>{mode === 'reply' ? 'Send Reply' : mode === 'note' ? 'Add Note' : 'Log Message'}</button>}</div>
     </div>
+    {link && <div className="cd"><p className="note">{link.includes('#/rate/') ? 'Send this link to the customer to rate the help they got (the previous rating link stops working):' : 'Send this private link to the customer: they can follow and answer their tickets there.'} <span className="mono">{link}</span></p></div>}
+    {!!sug?.length && <div className="cd"><h2 data-sn="5">Suggested Answers</h2><div className="tw"><table className="rp"><tbody>{sug.map(a => <tr key={a.id}><td><b>{a.title}</b>{a.visibility === 'internal' && <small>internal only</small>}<small>{a.body.slice(0, 140)}…</small></td>
+      <td><button className="btn" onClick={() => { setMode(a.visibility === 'internal' ? 'note' : 'reply'); setText(x => (x ? x + '\n\n' : '') + a.body); }}>Use</button></td></tr>)}</tbody></table></div></div>}
     {t.customer && <div className="cd"><h2 data-sn="4">Customer · {t.customer_id && customers.find(l => l.id === t.customer_id)?.name}</h2>
       <p className="note">Balance {t.customer.balance > 0 ? `₹${amt(t.customer.balance)} receivable` : t.customer.balance < 0 ? `₹${amt(-t.customer.balance)} advance` : 'nil'} · {t.customer.open_tickets} other open ticket{t.customer.open_tickets === 1 ? '' : 's'}</p>
       <div className="tw"><table className="rp"><tbody>{t.customer.tickets.map((x: any) => <tr key={x.id}><td className="mono">{x.number}</td><td className="wr">{x.subject}</td><td>{ddmmyyyy(x.opened)}</td><td><Pill m={STATUS} s={x.status} /></td></tr>)}
@@ -254,5 +262,122 @@ function Teams({ go, toast }: Ctx) {
           <td><input type="checkbox" checked={!!has(p.id)} onChange={() => toggle(p.id)} aria-label={`${p.name} member`} /></td>
           <td><input type="checkbox" disabled={!has(p.id)} checked={!!has(p.id) && !has(p.id).active} onChange={e => setF({ ...f, members: f.members.map((m: any) => m.user_id === p.id ? { ...m, active: !e.target.checked } : m) })} aria-label={`${p.name} away`} /></td></tr>)}</tbody></table></div>
         <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={saveTeam}>Save Team</button></div></div></div>}
+    </div></>;
+}
+
+// ---------- HDP1 ----------
+function Channels({ go, toast }: Ctx) {
+  const { data: d, reload } = useLoad<any>('/api/hd/portal'); const cus = useCustomers();
+  const [intake, setIntake] = useState(''); const [f, setF] = useState<any>(null); const [made, setMade] = useState(''); const [msg, setMsg] = useState('');
+  const full = (h: string) => location.origin + location.pathname + h;
+  const run = async (fn: () => Promise<any>, m: string) => { setMsg(''); try { await fn(); toast(m); reload(); } catch (e: any) { setMsg(e.message); } };
+  const OUT: Record<string, [string, string]> = { new: ['New ticket', 'ok'], reply: ['Added to ticket', 'ok'], ignored: ['Ignored', 'mute'] };
+  if (!d) return <p className="note">Loading…</p>;
+  const cfg = { portal_on: d.portal_on, email_replies: d.email_replies, csat_on: d.csat_on, site_url: location.origin + location.pathname };   // links in e-mails use this address
+  return <>
+    <div className="ph"><div><h1>Portal and Channels</h1><p>Where tickets come from. The help centre is a public page with your published answers and a form to raise a ticket. Each customer contact can have a private link to follow and answer their own tickets. E-mail and WhatsApp providers post incoming messages to the intake address.</p></div></div>
+    <Tabs t="HDP1" go={go} />
+    <div className="ent"><div className="col view">
+      <div className="cd"><h2 data-sn="1">Help Centre and E-mail</h2>
+        <div className="fg"><label className="chkl"><input type="checkbox" checked={d.portal_on} onChange={e => run(() => send('PUT', '/api/hd/portal', { ...cfg, portal_on: e.target.checked }), 'Saved')} />Help centre and customer links open</label>
+          <label className="chkl"><input type="checkbox" checked={d.email_replies} onChange={e => run(() => send('PUT', '/api/hd/portal', { ...cfg, email_replies: e.target.checked }), 'Saved')} />E-mail replies to the customer</label>
+          <label className="chkl"><input type="checkbox" checked={d.csat_on} onChange={e => run(() => send('PUT', '/api/hd/portal', { ...cfg, csat_on: e.target.checked }), 'Saved')} />Ask for a rating when a ticket is resolved</label></div>
+        <p className="note">{d.help_url ? <>Help centre: <a className="mono" href={d.help_url} target="_blank" rel="noreferrer">{full(d.help_url)}</a></> : 'No help centre link yet.'}
+          {d.site_url && <> Links in e-mails open {d.site_url}.</>}
+          {d.email_replies && !d.mail_ready && <> E-mail replies need the mail server: <button className="lnk" onClick={() => go('ML01')}>Email Settings</button>.</>}</p>
+        <div className="foot"><button className="btn" onClick={() => run(() => send('POST', '/api/hd/portal/help-link'), 'New help centre link made')}>{d.help_url ? 'New Help Centre Link' : 'Make Help Centre Link'}</button>
+          <button className="btn" onClick={() => run(async () => { const r = await send('POST', '/api/hd/portal/intake-key'); setIntake(location.origin + r.url); }, 'New intake address made')}>{d.intake_set ? 'New Intake Address' : 'Make Intake Address'}</button></div>
+        {intake && <p className="note">Give this address to your e-mail forwarding (inbound parse) or WhatsApp provider. It is shown only now; the old one stops working. Post JSON: {'{ channel: "email" | "whatsapp", from, name, subject, text }'}. <span className="mono">{intake}</span></p>}
+        <Err msg={msg} /></div>
+      <div className="cd"><h2 data-sn="2">Customer Links</h2><div className="tw"><table className="rp"><thead><tr><th>Contact</th><th>Customer</th><th>Made</th><th>Last Seen</th><th></th></tr></thead>
+        <tbody>{d.links.length ? d.links.map((l: any) => <tr key={l.id}><td>{l.name}<small>{[l.email, l.phone].filter(Boolean).join(' · ')}</small></td><td>{l.customer || ''}</td><td>{ddmmyyyy(l.made)}</td><td>{when(l.seen)}</td>
+          <td>{l.revoked ? <span className="pill mute">Withdrawn</span> : <button className="btn" onClick={() => run(() => send('POST', `/api/hd/contact-links/${l.id}/revoke`), 'Link withdrawn')}>Withdraw</button>}</td></tr>)
+          : <tr><td colSpan={5} className="empty">No links yet. Make one here or from a ticket (Portal Link).</td></tr>}</tbody></table></div>
+        <div className="foot"><span className="r"></span><button className="btn p" onClick={() => { setMade(''); setF({ customer_id: '', name: '', email: '', phone: '' }); }}>New Link</button></div></div>
+      <div className="cd"><h2 data-sn="3">Messages Received</h2><div className="tw"><table className="rp"><thead><tr><th>When</th><th>From</th><th>Message</th><th>Result</th></tr></thead>
+        <tbody>{d.inbound.length ? d.inbound.map((i: any) => <tr key={i.id}><td>{when(i.at)}<small>{i.channel === 'email' ? 'E-mail' : 'WhatsApp'}</small></td><td>{i.sender}</td><td className="wr">{i.subject ? <b>{i.subject} </b> : null}{i.body}</td>
+          <td><Pill m={OUT} s={i.outcome} />{i.ticket ? <small>{i.ticket}</small> : i.note ? <small>{i.note}</small> : null}</td></tr>)
+          : <tr><td colSpan={4} className="empty">Nothing received yet.</td></tr>}</tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2 data-sn="4">New Customer Link</h2><div className="fg">
+        <label className="fld"><span>Customer</span><select className="in" autoFocus value={f.customer_id} onChange={e => setF({ ...f, customer_id: e.target.value })}><option value="">Not a customer in the books</option>{cus.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+        <label className="fld"><span>Contact Name</span><input className="in" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
+        <label className="fld"><span>E-mail</span><input className="in" type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
+        <label className="fld"><span>Mobile</span><input className="in" inputMode="tel" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label></div>
+        <p className="note">With a customer, the link shows all that customer's tickets; without one, only tickets from this e-mail or mobile.</p>
+        {made && <p className="note">Send this link to the contact: <span className="mono">{made}</span></p>}
+        <Err msg={msg} /><div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={() => run(async () => { const r = await send('POST', '/api/hd/contact-links', f); setMade(full(r.url)); }, 'Link made')}>Make Link</button></div></div></div>}
+    </div></>;
+}
+
+// ---------- HDA1 (HDK-06) ----------
+const mins = (m: number | null) => m == null ? '–' : hm(m);
+const pc = (x: number | null) => x == null ? '–' : `${x}%`;
+function Reports({ go }: Ctx) {
+  const [from, setFrom] = useState(''); const [to, setTo] = useState(''); const [by, setBy] = useState('agents');
+  const { data: r, err: error } = useLoad<any>(`/api/hd/reports?from=${from}&to=${to}`);
+  const BY: Record<string, string> = { agents: 'Agents', teams: 'Teams', channels: 'Channels', priorities: 'Priorities', categories: 'Categories' };
+  const name = (k: string, n: string) => k === 'channels' ? CH[n] || n : k === 'priorities' ? PRI[n]?.[0] || n : n;
+  if (error) return <ul className="errs"><li>{String(error)}</li></ul>;
+  if (!r) return <p className="note">Loading…</p>;
+  const T = r.totals; const max = Math.max(1, ...r.days.map((d: any) => Math.max(d.created, d.resolved)));
+  const rows = r[by] as any[];
+  return <>
+    <div className="ph"><div><h1>Helpdesk Reports</h1><p>Tickets raised from {ddmmyyyy(r.from)} to {ddmmyyyy(r.to)}: how many, how fast (in working hours, time waiting on the customer left out), SLA kept, and what customers said.</p></div>
+      <div className="tools rp-bar"><label className="rp-d"><span>From</span><DateInput className="in" value={from || r.from} onChange={e => setFrom(e.target.value)} /></label><label className="rp-d"><span>To</span><DateInput className="in" value={to || r.to} onChange={e => setTo(e.target.value)} /></label>
+        
+        <button className="btn" onClick={() => csv(`Helpdesk report ${BY[by]} ${r.from} to ${r.to}`, [['Name', 'Tickets', 'Open', 'Resolved', 'First response met %', 'Resolution met %', 'Avg first response (min)', 'Avg resolution (min)', 'CSAT avg', 'Ratings'], ...rows.map(x => [name(by, x.name), x.tickets, x.open, x.resolved, x.fr_met_pct ?? '', x.res_met_pct ?? '', x.fr_avg ?? '', x.res_avg ?? '', x.csat_avg ?? '', x.csat_n])])}>Export CSV</button></div></div>
+    <Tabs t="HDA1" go={go} />
+    <section className="kp">
+      <div><small>Tickets</small><b>{T.tickets}</b></div><div><small>Resolved</small><b>{T.resolved}</b></div><div><small>Backlog Now</small><b>{T.backlog}</b></div>
+      <div><small>First Response in SLA</small><b>{pc(T.fr_met_pct)}</b></div><div><small>Resolved in SLA</small><b>{pc(T.res_met_pct)}</b></div>
+      <div><small>Median First Response</small><b>{mins(T.fr_median)}</b></div><div><small>Median Resolution</small><b>{mins(T.res_median)}</b></div>
+      <div><small>Satisfaction ({T.csat_n} rated)</small><b>{T.csat_avg == null ? '–' : `${T.csat_avg}/5 · ${pc(T.csat_pct)} happy`}</b></div></section>
+    <div className="cd"><h2 data-sn="1">Raised and Resolved by Day</h2>
+        <div className="hd-bars" role="img" aria-label="Tickets raised and resolved each day">{r.days.map((d: any) => <div key={d.day} title={`${ddmmyyyy(d.day)}: ${d.created} raised, ${d.resolved} resolved`}>
+          <i className="in" style={{ height: `${100 * d.created / max}%` }} /><i className="out" style={{ height: `${100 * d.resolved / max}%` }} /></div>)}</div>
+        <p className="note"><span className="hd-key in" /> Raised <span className="hd-key out" /> Resolved</p></div>
+      <div className="cd"><h2 data-sn="2">Breakdown</h2>
+        <div className="tabs">{Object.entries(BY).map(([k, n], i) => <button key={k} data-sn={'T' + (i + 1)} className={by === k ? 'on' : ''} onClick={() => setBy(k)}>{n}</button>)}</div>
+        <div className="tw"><table className="rp"><thead><tr><th>{BY[by].replace(/ies$/, 'y').replace(/s$/, '')}</th><th className="num">Tickets</th><th className="num">Open</th><th className="num">Resolved</th><th className="num">First Response in SLA</th><th className="num">Resolved in SLA</th><th className="num">Avg First Response</th><th className="num">Avg Resolution</th><th className="num">Satisfaction</th></tr></thead>
+          <tbody>{rows.length ? rows.map(x => <tr key={x.name}><td>{name(by, x.name)}</td><td className="num">{x.tickets}</td><td className="num">{x.open}</td><td className="num">{x.resolved}</td><td className="num">{pc(x.fr_met_pct)}</td><td className="num">{pc(x.res_met_pct)}</td>
+            <td className="num">{mins(x.fr_avg)}</td><td className="num">{mins(x.res_avg)}</td><td className="num">{x.csat_avg ?? '–'}{x.csat_n ? <small>{x.csat_n} rated</small> : null}</td></tr>)
+            : <tr><td colSpan={9} className="empty">No tickets in these dates.</td></tr>}</tbody></table></div></div>
+    <div className="g2">
+        <div className="cd"><h2 data-sn="3">Backlog Ageing</h2><div className="tw"><table className="rp"><thead><tr><th>Open for</th>{PRIS.map(p => <th key={p} className="num">{PRI[p][0]}</th>)}<th className="num">Total</th></tr></thead>
+          <tbody>{r.ageing.map((a: any) => <tr key={a.name}><td>{a.name}</td>{PRIS.map(p => <td key={p} className="num">{a[p] || ''}</td>)}<td className="num"><b>{a.total}</b></td></tr>)}</tbody></table></div></div>
+        <div className="cd"><h2 data-sn="4">What Customers Said</h2>
+          <p className="note">{r.csat.dist.slice().reverse().map((x: any) => `${x.score}★ ${x.n}`).join(' · ')}</p>
+          <div className="tw"><table className="rp"><tbody>{r.csat.comments.length ? r.csat.comments.map((x: any) => <tr key={x.id}><td className="mono">{x.number}<small>{ddmmyyyy(x.at)}</small></td><td><span className={'pill ' + (x.csat <= 2 ? 'bad' : x.csat === 3 ? 'warn' : 'ok')}>{x.csat}★</span></td><td className="wr">{x.csat_comment || 'No comment'}<small>{x.subject}{x.agent ? ` · ${x.agent}` : ''}</small></td></tr>)
+            : <tr><td className="empty">No ratings in these dates. Customers get a rating link when a ticket is resolved.</td></tr>}</tbody></table></div></div></div>
+  </>;
+}
+
+// ---------- HKB1 ----------
+function Kb({ go, toast }: Ctx) {
+  const [q, setQ] = useState(''); const { data: list, reload } = useLoad<any[]>(`/api/hd/kb/articles${q ? '?q=' + encodeURIComponent(q) : ''}`); const { data: cats, reload: reloadCats } = useLoad<any[]>('/api/hd/kb/categories');
+  const [f, setF] = useState<any>(null); const [cat, setCat] = useState(''); const [msg, setMsg] = useState('');
+  const save = async () => { setMsg(''); try { await send(f.id ? 'PUT' : 'POST', '/api/hd/kb/articles' + (f.id ? '/' + f.id : ''), f); toast('Article saved'); setF(null); reload(); reloadCats(); } catch (e: any) { setMsg(e.message); } };
+  const del = async () => { try { await send('DELETE', '/api/hd/kb/articles/' + f.id); toast('Article removed'); setF(null); reload(); reloadCats(); } catch (e: any) { setMsg(e.message); } };
+  const addCat = async () => { setMsg(''); try { await send('POST', '/api/hd/kb/categories', { name: cat, sort: cats?.length ?? 0 }); setCat(''); reloadCats(); } catch (e: any) { setMsg(e.message); } };
+  const ST: Record<string, [string, string]> = { draft: ['Draft', 'mute'], published: ['Published', 'ok'] };
+  return <>
+    <div className="ph"><div><h1>Knowledge Base</h1><p>Answers to common questions. Published public articles show on the help centre; internal ones are for staff only. Articles that fit a ticket's words are suggested on the ticket.</p></div>
+      <div className="tools rp-bar"><input className="in" placeholder="Search articles" value={q} onChange={e => setQ(e.target.value)} aria-label="Search articles" />
+        <button className="btn p" onClick={() => { setMsg(''); setF({ title: '', body: '', category_id: '', status: 'draft', visibility: 'public', tags: '' }); }}>New Article</button></div></div>
+    <Tabs t="HKB1" go={go} />
+    <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Article</th><th>Category</th><th>Status</th><th className="num">Views</th><th className="num">Helpful</th><th>Updated</th></tr></thead>
+      <tbody>{list?.length ? list.map(a => <tr key={a.id} className="click" onClick={() => { setMsg(''); setF({ ...a, category_id: a.category_id || '', tags: (a.tags || []).join(', ') }); }}><td><b>{a.title}</b>{a.visibility === 'internal' && <small>internal only</small>}</td><td>{a.category || ''}</td>
+        <td><Pill m={ST} s={a.status} /></td><td className="num">{a.views}</td><td className="num">{a.helpful + a.not_helpful ? `${Math.round(a.helpful / (a.helpful + a.not_helpful) * 100)}%` : ''}</td><td>{ddmmyyyy(a.updated)}<small>{a.updated_by || ''}</small></td></tr>)
+        : <tr><td colSpan={6} className="empty">{list ? 'No articles yet.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
+      <div className="cd"><h2 data-sn="2">Categories</h2><div className="tw"><table className="rp"><tbody>{(cats ?? []).map(k => <tr key={k.id}><td>{k.name}</td><td className="num">{k.articles} article{k.articles === 1 ? '' : 's'}</td></tr>)}
+        <tr><td><input className="in" placeholder="New category" value={cat} onChange={e => setCat(e.target.value)} aria-label="New category" /></td><td><button className="btn" disabled={!cat} onClick={addCat}>Add</button></td></tr></tbody></table></div></div></div>
+      {f && <div className="col view"><div className="cd"><h2 data-sn="1">{f.id ? f.title : 'New Article'}</h2><div className="fg">
+        <label className="fld wide"><span>Title</span><input className="in" autoFocus value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
+        <label className="fld"><span>Category</span><select className="in" value={f.category_id} onChange={e => setF({ ...f, category_id: e.target.value })}><option value="">None</option>{(cats ?? []).map(k => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
+        <label className="fld"><span>Status</span><select className="in" value={f.status} onChange={e => setF({ ...f, status: e.target.value })}><option value="draft">Draft</option><option value="published">Published</option></select></label>
+        <label className="fld"><span>Who Sees It</span><select className="in" value={f.visibility} onChange={e => setF({ ...f, visibility: e.target.value })}><option value="public">Customers and staff</option><option value="internal">Staff only</option></select></label>
+        <label className="fld"><span>Tags</span><input className="in" value={f.tags} onChange={e => setF({ ...f, tags: e.target.value })} /></label>
+        <label className="fld wide"><span>Article</span><textarea className="in" rows={12} value={f.body} onChange={e => setF({ ...f, body: e.target.value })} /></label></div>
+        <Err msg={msg} /><div className="foot">{f.id && <button className="btn" onClick={del}>Remove</button>}<span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save Article</button></div></div></div>}
     </div></>;
 }

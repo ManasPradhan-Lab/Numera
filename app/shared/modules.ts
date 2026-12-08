@@ -38,8 +38,14 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
   { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
 
-  { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, SLA policies on working hours, rules, canned replies, teams',
-    groups: ['Helpdesk/Tickets', 'Helpdesk/SLA and Automation'], api: ['/api/hd'] },
+  { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, help centre and customer ticket links, e-mail and WhatsApp intake, knowledge base, satisfaction ratings and reports, SLA policies on working hours, rules, canned replies, teams',
+    groups: ['Helpdesk/Tickets', 'Helpdesk/Knowledge Base', 'Helpdesk/Reports', 'Helpdesk/SLA and Automation'], api: ['/api/hd', '/api/hd-portal'] },
+
+  { key: 'rental', name: 'Equipment Rental', area: 'Rental', about: 'Rental items and units, rates, quotes and bookings with availability, deliveries and returns, deposits, rent billing with GST, utilisation',
+    groups: ['Rental/Bookings', 'Rental/Operations', 'Rental/Billing', 'Rental/Assets', 'Rental/Reports'], api: ['/api/rent'] },
+
+  { key: 'marketing', name: 'Marketing', area: 'Marketing', about: 'Contacts, lists and segments, consent, templates, email/SMS/WhatsApp campaigns, journeys, surveys and forms',
+    groups: ['Marketing/Audience', 'Marketing/Campaigns', 'Marketing/Automation', 'Marketing/Surveys and Forms', 'Marketing/Reports', 'Marketing/Setup'], api: ['/api/mkt'] },
 
   { key: 'purchase', name: 'Purchase', area: 'Purchase', about: 'Purchase orders, goods receipt, bills, returns, landed cost, bill of entry, supplier scores',
     groups: ['Purchase/Documents', 'Purchase/Checks'], api: ['/api/landed-costs', '/api/bills-of-entry', '/api/suppliers/scores'] },
@@ -117,6 +123,7 @@ export const PRESETS: { key: string; name: string; modules: string[] }[] = [
   { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'pos', 'crm', 'dealers', 'fieldsales', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
   { key: 'manufacturing', name: 'Manufacturing', modules: TOGGLEABLE.filter(k => !['pos', 'fieldsales', 'projects'].includes(k)) },
   { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'crm', 'projects', 'service', 'helpdesk', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
+  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'rental', 'inventory', 'hrms', 'payroll', 'claims'] },
   { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims'] },
   { key: 'everything', name: 'Everything', modules: [...TOGGLEABLE] },
 ];
