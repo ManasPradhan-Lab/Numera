@@ -49,9 +49,9 @@ html.m-on body { display: block; overflow: auto; }
 .m-seg button { flex: 1; min-height: 40px; border: 0; border-radius: var(--r-sm); background: none; font: inherit; color: var(--muted); cursor: pointer; }
 .m-seg button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-pop); }
 .m-chip { display: inline-block; padding: 2px 8px; border-radius: var(--r-pill); background: var(--soft); color: var(--muted); font-size: var(--fs-xs); text-transform: capitalize; font-family: var(--font); }
-.m-chip.m-approved, .m-chip.m-paid, .m-chip.m-posted { color: var(--ok); }
-.m-chip.m-pending, .m-chip.m-submitted { color: var(--warn); }
-.m-chip.m-rejected, .m-chip.m-cancelled { color: var(--bad); }
+.m-chip.m-approved, .m-chip.m-paid, .m-chip.m-posted, .m-chip.m-done { color: var(--ok); }
+.m-chip.m-pending, .m-chip.m-submitted, .m-chip.m-issues, .m-chip.m-high { color: var(--warn); }
+.m-chip.m-rejected, .m-chip.m-cancelled, .m-chip.m-unsafe { color: var(--bad); }
 .m-due { color: var(--bad); }
 .m-warn { color: var(--warn); font-size: var(--fs-sm); margin: 4px 0; }
 .m-total { display: flex; justify-content: space-between; padding: 12px 0 4px; border-top: 2px solid var(--line-strong); font-weight: 700; font-size: var(--fs-md); }

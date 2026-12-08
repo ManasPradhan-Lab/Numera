@@ -59,8 +59,8 @@ export const MODULES: Module[] = [
   { name: 'Fleet', groups: [
     { name: 'Overview', items: [i('FDB1', 'Fleet Dashboard', 'fleet', 'FDB1')] },
     { name: 'Vehicles', items: [i('FVH1', 'Vehicles', 'fleet', 'FVH1'), i('FDV1', 'Drivers', 'fleet', 'FDV1')] },
-    { name: 'Renewals', items: [i('FRN1', 'Documents and Renewals', 'fleet', 'FRN1'), i('FCH1', 'Challans and Accidents', 'fleet', 'FCH1')] },
-    { name: 'Trips and Fuel', items: [i('FTR1', 'Trip Sheets', 'fleet', 'FTR1'), i('FTL1', 'Tolls and Driver Accounts', 'fleet', 'FTL1'), i('FFU1', 'Fuel Log', 'fleet', 'FFU1'), i('FMI1', 'Mileage Checks', 'fleet', 'FMI1')] },
+    { name: 'Renewals', items: [i('FRN1', 'Vehicle Papers', 'fleet', 'FRN1'), i('FCH1', 'Challans and Accidents', 'fleet', 'FCH1')] },
+    { name: 'Trips and Fuel', items: [i('FTR1', 'Trip Sheets', 'fleet', 'FTR1'), i('FTL1', 'Tolls and Advances', 'fleet', 'FTL1'), i('FFU1', 'Fuel Log', 'fleet', 'FFU1'), i('FMI1', 'Mileage Checks', 'fleet', 'FMI1')] },
     { name: 'Service and Tyres', items: [i('FSV1', 'Service Plans and Due', 'fleet', 'FSV1'), i('FJC1', 'Job Cards and Defects', 'fleet', 'FJC1'), i('FTY1', 'Tyres', 'fleet', 'FTY1')] },
     { name: 'Costs', items: [i('FCS1', 'Cost per Km', 'fleet', 'FCS1'), i('FPB1', 'Post to Books', 'fleet', 'FPB1')] }] },
   { name: 'Production', groups: [
