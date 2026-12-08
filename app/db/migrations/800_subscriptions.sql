@@ -7,7 +7,7 @@ create table if not exists sub_plan (
   code           text not null,
   name           text not null,
   kind           text not null default 'plan' check (kind in ('plan','addon')),
-  item_id        uuid not null references item(id),                       -- service item: SAC and GST rate for the invoice
+  item_id        uuid not null references item(id) deferrable initially deferred,                       -- service item: SAC and GST rate for the invoice
   period_months  int not null default 1 check (period_months in (1,3,6,12,24,36)),
   pricing        text not null default 'flat' check (pricing in ('flat','per_unit','tiered','volume')),
   price          numeric(18,2) not null default 0 check (price >= 0),      -- flat: per period; per unit: per unit per period
@@ -39,7 +39,8 @@ create table if not exists sub_coupon (
 create table if not exists sub_setting (
   company_id     uuid primary key references company(id) on delete cascade,
   consolidate    boolean not null default true,     -- one invoice per customer and date for all its subscriptions
-  run_as         uuid references app_user(id) on delete set null,
+  auto_run       boolean not null default true,     -- raise due invoices every hour on their own
+  run_as         uuid references app_user(id) on delete set null,   -- automatic runs sign in as this user (default: who made the subscription)
   updated_at     timestamptz not null default now()
 );
 
@@ -47,7 +48,7 @@ create table if not exists sub_subscription (
   id              uuid primary key default gen_random_uuid(),
   company_id      uuid not null references company(id) on delete cascade,
   number          text not null,                                         -- SUB/0001
-  customer_id     uuid not null references ledger(id),
+  customer_id     uuid not null references ledger(id) deferrable initially deferred,
   status          text not null default 'active' check (status in ('trial','active','paused','cancelled','expired')),
   start_date      date not null,
   trial_end       date,
@@ -80,7 +81,7 @@ create index if not exists sub_subscription_due on sub_subscription (company_id,
 create table if not exists sub_line (
   id              uuid primary key default gen_random_uuid(),
   subscription_id uuid not null references sub_subscription(id) on delete cascade,
-  plan_id         uuid not null references sub_plan(id),
+  plan_id         uuid not null references sub_plan(id) on delete cascade,
   qty             numeric(18,3) not null default 1 check (qty > 0),
   price           numeric(18,2),                                         -- agreed price per unit per plan period; empty = plan price
   from_date       date not null,
@@ -107,7 +108,7 @@ create table if not exists sub_bill (
   number          text,
   kind            text not null check (kind in ('invoice','credit')),
   date            date not null,
-  customer_id     uuid not null references ledger(id),
+  customer_id     uuid not null references ledger(id) deferrable initially deferred,
   amount          numeric(18,2) not null,         -- taxable value
   total           numeric(18,2),
   run_id          uuid,
@@ -120,6 +121,7 @@ create table if not exists sub_bill_line (
   bill_id         uuid not null references sub_bill(id) on delete cascade,
   subscription_id uuid not null references sub_subscription(id) on delete cascade,
   sub_line_id     uuid references sub_line(id) on delete set null,
+  against_id      uuid references sub_bill_line(id) on delete cascade,   -- credit: the invoice line it reduces
   line_no         int not null,                   -- line of the voucher
   what            text not null check (what in ('recurring','setup','proration','credit')),
   period_from     date,

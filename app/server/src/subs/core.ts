@@ -28,7 +28,7 @@ export async function loadSub(db: pg.Pool | pg.PoolClient, c: string, id: string
     from sub_subscription s join ledger l on l.id = s.customer_id left join sub_coupon cp on cp.id = s.coupon_id where s.id = $1 and s.company_id = $2`, [id, c])).rows[0] : null;
   if (!s) throw new Bad('No subscription like that', 404);
   for (const k of ['start_date', 'trial_end', 'anchor_date', 'term_end', 'billed_until', 'pause_from', 'cancel_at']) s[k] = ymd(s[k]);
-  s.lines = (await db.query(`select sl.id, sl.plan_id, sl.qty::float qty, sl.price::float price, to_char(sl.from_date,'YYYY-MM-DD') from_date, to_char(sl.to_date,'YYYY-MM-DD') to_date, ${planCols.replace(/p\.id, /, '')}
+  s.lines = (await db.query(`select sl.id, sl.plan_id, sl.qty::float qty, sl.price::float price, to_char(sl.from_date,'YYYY-MM-DD') from_date, to_char(sl.to_date,'YYYY-MM-DD') to_date, p.code, p.name, p.kind, p.item_id, p.period_months, p.pricing, p.price::float plan_price, p.tiers, p.setup_fee::float setup_fee, p.trial_days, p.unit_name
     from sub_line sl join sub_plan p on p.id = sl.plan_id where sl.subscription_id = $1 order by sl.from_date, p.kind, p.name`, [s.id])).rows;
   return s;
 }
@@ -114,7 +114,7 @@ export function registerSubsCore(app: FastifyInstance, db: pg.Pool) {
       const qty = r3(Number(l.qty ?? 1)); if (!(qty > 0)) throw new Bad(`${p.name}: give the quantity`); if (p.pricing === 'flat' && qty !== 1) throw new Bad(`${p.name} has one flat price: quantity is 1`);
       const price = l.price === '' || l.price == null ? null : Number(l.price); if (price != null && !(price >= 0)) throw new Bad(`${p.name}: the agreed price cannot be negative`);
       if (price != null && ['tiered', 'volume'].includes(p.pricing)) throw new Bad(`${p.name} is priced by bands: change the bands, not the price`);
-      if (p.period_months !== months && (months % p.period_months !== 0 && p.period_months % months !== 0)) throw new Bad(`${p.name} is billed ${PERIODS[p.period_months].toLowerCase()}: it cannot go on a ${PERIODS[months].toLowerCase()} bill`);
+      if (p.period_months !== months) throw new Bad(`${p.name} is billed ${PERIODS[p.period_months].toLowerCase()}: it cannot go on a ${PERIODS[months].toLowerCase()} bill`);
       if (out.some(o => o.plan.id === p.id)) throw new Bad(`${p.name} is on the list twice: change its quantity instead`);
       out.push({ plan: p, qty, price });
     }
@@ -128,7 +128,7 @@ export function registerSubsCore(app: FastifyInstance, db: pg.Pool) {
         (select coalesce(sum(bl.amount),0)::float from sub_bill_line bl where bl.subscription_id = s.id) billed
       from sub_subscription s join ledger l on l.id = s.customer_id where s.company_id = $1 order by s.created_at desc`, [c])).rows;
     // Monthly value of each running subscription: its lines today, at the agreed prices, spread per month.
-    const lines = (await db.query(`select sl.subscription_id, sl.qty::float qty, sl.price::float price, ${planCols} from sub_line sl join sub_plan p on p.id = sl.plan_id join sub_subscription s on s.id = sl.subscription_id
+    const lines = (await db.query(`select sl.subscription_id, sl.qty::float qty, coalesce(sl.price, p.price)::float price, p.pricing, p.tiers, p.period_months from sub_line sl join sub_plan p on p.id = sl.plan_id join sub_subscription s on s.id = sl.subscription_id
       where s.company_id = $1 and sl.from_date <= greatest(current_date, s.start_date) and (sl.to_date is null or sl.to_date >= greatest(current_date, s.start_date))`, [c])).rows;
     const mrr = new Map<string, number>(); for (const l of lines) mrr.set(l.subscription_id, (mrr.get(l.subscription_id) ?? 0) + perPeriod(l as Plan, l.qty, 1, l.price));
     const out = rows.map((s: any) => ({ ...s, mrr: ['active', 'trial'].includes(s.status) || (s.status === 'paused' && false) ? r2(mrr.get(s.id) ?? 0) : 0 }));
@@ -203,25 +203,29 @@ export function registerSubsCore(app: FastifyInstance, db: pg.Pool) {
     // lines carry on from the resume day
     await event(db, s.id, 'resumed', { on, term_end: termEnd }, req.user?.id); return { on, term_end: termEnd }; }));
 
-  /** Credit the part of already-billed periods from day `from`, for a share of each line (1 = all of it). Returns the credit notes made. */
-  const creditFrom = async (as: As, s: any, from: string, share: (subLineId: string) => number, reason: string) => {
-    const rows = (await db.query(`select bl.*, bl.qty::float qty, bl.amount::float amount, to_char(bl.period_from,'YYYY-MM-DD') pf, to_char(bl.period_to,'YYYY-MM-DD') pt, b.voucher_id, b.number
-      from sub_bill_line bl join sub_bill b on b.id = bl.bill_id where bl.subscription_id = $1 and bl.what in ('recurring','proration') and b.kind = 'invoice' and bl.period_to >= $2 and b.voucher_id is not null order by b.date, bl.line_no`, [s.id, from])).rows;
+  /** Credit the part of already-billed periods from day `from`: for each plan a share (1 = all of it) of what is still billed
+   *  and not yet credited for those days. One GST credit note per invoice. Returns the credit notes made. */
+  const creditFrom = async (as: As, s: any, from: string, share: (planId: string) => number, reason: string) => {
+    const rows = (await db.query(`select bl.id, bl.line_no, bl.sub_line_id, sl.plan_id, bl.qty::float qty, to_char(bl.period_from,'YYYY-MM-DD') pf, to_char(bl.period_to,'YYYY-MM-DD') pt, b.voucher_id, b.number,
+        coalesce((select json_agg(json_build_object('qty', -x.qty::float, 'pf', to_char(x.period_from,'YYYY-MM-DD'), 'pt', to_char(x.period_to,'YYYY-MM-DD'))) from sub_bill_line x where x.against_id = bl.id), '[]') credits
+      from sub_bill_line bl join sub_bill b on b.id = bl.bill_id join sub_line sl on sl.id = bl.sub_line_id
+      where bl.subscription_id = $1 and bl.what in ('recurring','proration') and b.kind = 'invoice' and bl.period_to >= $2 and b.voucher_id is not null order by b.date, bl.line_no`, [s.id, from])).rows;
     const byVoucher = new Map<string, any[]>();
-    for (const r of rows) { const k = share(r.sub_line_id); if (!(k > 0)) continue; const ov = overlap(r.pf, r.pt, from, null); if (!ov) continue;
-      const f = daysIn(ov.from, ov.to) / daysIn(r.pf, r.pt); const list = byVoucher.get(r.voucher_id) ?? []; list.push({ ...r, f: f * k, ov }); byVoucher.set(r.voucher_id, list); }
-    const made: any[] = [];
+    for (const r of rows) { const k = share(r.plan_id); if (!(k > 0)) continue; const ov = overlap(r.pf, r.pt, from, null); if (!ov) continue;
+      const left = r.qty * daysIn(ov.from, ov.to) / daysIn(r.pf, r.pt) - r.credits.reduce((a: number, x: any) => { const o = overlap(x.pf, x.pt, from, null); return a + (o ? x.qty * daysIn(o.from, o.to) / daysIn(x.pf, x.pt) : 0); }, 0);
+      const q = r3(left * k); if (!(q > 0)) continue;
+      const list = byVoucher.get(r.voucher_id) ?? []; list.push({ ...r, q, ov }); byVoucher.set(r.voucher_id, list); }
+    const made: any[] = []; const on = todayIst();
     for (const [vid, list] of byVoucher) {
       if ((await B.voucherStatus(vid)) !== 'posted') throw new Bad(`${list[0].number} is not posted (waiting for approval or cancelled): sort it out first`);
       const inv = await B.invoiceLines(vid); const lines: any[] = [];
-      for (const r of list) { const il = inv.find(x => x.line_no === r.line_no); if (!il) continue; const q = Math.min(r3(il.qty * r.f), r3(il.qty - il.credited)); if (q > 0) lines.push({ line_no: r.line_no, qty: q, r, il }); }
+      for (const r of list) { const il = inv.find(x => x.line_no === r.line_no); if (!il) continue; const q = Math.min(r.q, r3(il.qty - il.credited)); if (q > 0) lines.push({ line_no: r.line_no, qty: q, r, il }); }
       if (!lines.length) continue;
-      const on = maxD(todayIst(), list[0].ov.from > todayIst() ? todayIst() : todayIst());
       const cn = await B.creditNote(as, { date: on, against_id: vid, reason: `${s.number}: ${reason}`.slice(0, 300), lines: lines.map(l => ({ line_no: l.line_no, qty: l.qty })) });
-      const amount = r2(lines.reduce((a, l) => a + (l.qty === l.il.qty && !l.il.credited ? l.il.taxable : r2(l.qty * l.il.rate)), 0));
+      const amount = r2(lines.reduce((a, l) => a + r2(l.qty * l.il.rate), 0));
       const bill = (await db.query(`insert into sub_bill (company_id, voucher_id, number, kind, date, customer_id, amount, total) values ($1,$2,$3,'credit',$4,$5,$6,$7) returning id`, [s.company_id, cn.id, cn.number, on, s.customer_id, -amount, -cn.total])).rows[0];
-      for (const [i, l] of lines.entries()) await db.query(`insert into sub_bill_line (bill_id, subscription_id, sub_line_id, line_no, what, period_from, period_to, qty, rate, amount) values ($1,$2,$3,$4,'credit',$5,$6,$7,$8,$9)`,
-        [bill.id, s.id, l.r.sub_line_id, i + 1, l.r.ov.from, l.r.ov.to, -l.qty, l.il.rate, -r2(l.qty * l.il.rate)]);
+      for (const [i, l] of lines.entries()) await db.query(`insert into sub_bill_line (bill_id, subscription_id, sub_line_id, against_id, line_no, what, period_from, period_to, qty, rate, amount) values ($1,$2,$3,$4,$5,'credit',$6,$7,$8,$9,$10)`,
+        [bill.id, s.id, l.r.sub_line_id, l.r.id, i + 1, l.r.ov.from, l.r.ov.to, -l.qty, l.il.rate, -r2(l.qty * l.il.rate)]);
       made.push({ id: cn.id, number: cn.number, total: cn.total, against: list[0].number });
     }
     return made; };
@@ -268,11 +272,11 @@ export function registerSubsCore(app: FastifyInstance, db: pg.Pool) {
     if (from < s.billed_until) {
       const months = s.period_months; const charge: any[] = []; const less = new Map<string, number>();
       for (const d of diffs) {
-        const planRow = d.now?.plan ?? d.old; const oldAmt = d.old ? perPeriod(d.old as Plan, d.old.qty, months, d.old.price) : 0; const newAmt = d.now ? perPeriod(planRow as Plan, d.now.qty, months, d.now.price) : 0;
+        const planRow = d.now?.plan ?? d.old; const oldAmt = d.old ? perPeriod(d.old as Plan, d.old.qty, months, d.old.price ?? d.old.plan_price) : 0; const newAmt = d.now ? perPeriod(planRow as Plan, d.now.qty, months, d.now.price) : 0;
         if (newAmt > oldAmt) { // charge the extra for each period part from `from` to the end of what is billed
           let p = from; while (p < s.billed_until) { const full = periodOf(p, s.anchor_date, months, s.align); const to = full.to < s.billed_until ? full.to : addDays(s.billed_until, -1);
             const amt = r2((newAmt - oldAmt) * daysIn(p, to) / daysIn(full.from, full.to)); if (amt > 0) charge.push({ plan: planRow, from: p, to, amt, qtyText: d.old ? `${d.old.qty} → ${d.now!.qty}` : `${d.now!.qty} added` }); p = addDays(to, 1); }
-        } else if (newAmt < oldAmt && d.old) less.set(d.old.id, (oldAmt - newAmt) / oldAmt);
+        } else if (newAmt < oldAmt && d.old) less.set(d.plan, (oldAmt - newAmt) / oldAmt);
       }
       if (charge.length) {
         const inv = await B.salesInvoice(as, { date: on, party_id: s.customer_id, ref_no: s.ref_no, narration: `${s.number} change from ${dmy(from)}`,
