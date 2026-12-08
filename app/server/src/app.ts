@@ -136,6 +136,7 @@ import { registerRentItems } from './rent/items.ts';
 import { registerRentBookings } from './rent/bookings.ts';
 import { registerSubscriptions } from './subs/index.ts';
 import { registerHelpdesk } from './helpdesk/desk.ts';
+import { registerHelpdeskPortal } from './helpdesk/portal.ts';
 import { registerLogistics } from './routes/logistics.ts';
 import { registerService } from './routes/service.ts';
 import { registerPrintTemplates } from './routes/printtemplates.ts';
@@ -194,6 +195,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) { registerRentItems(app, db); registerRentBookings(app, db); }
   if (db) registerSubscriptions(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdesk(app, db, { scheduler: opts.scheduler });
+  if (db) registerHelpdeskPortal(app, db);
   if (db) registerMigrate(app, db);
   if (db) registerApprovalsMore(app, db, { scheduler: opts.scheduler });
   if (db) registerMsme(app, db, { scheduler: opts.scheduler });

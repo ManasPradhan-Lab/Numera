@@ -13,11 +13,12 @@ export const isDate = (v: any): v is string => typeof v === 'string' && /^\d{4}-
 export const dmy = (s: string) => s.split('-').reverse().join('-');
 
 export type Tier = { upto: number | null; price: number };
-export type Plan = { pricing: 'flat' | 'per_unit' | 'tiered' | 'volume'; price: number; tiers: Tier[]; period_months: number };
+export type Plan = { pricing: 'flat' | 'per_unit' | 'tiered' | 'volume' | 'metered'; price: number; tiers: Tier[]; period_months: number; included_units?: number; min_charge?: number };
 
 /** Price of `qty` units for one of the plan's own periods. Tiered: each unit at its band's price (graduated).
  *  Volume: every unit at the price of the band the whole quantity falls in. */
 export function planAmount(p: Plan, qty: number, price?: number | null) {
+  if (p.pricing === 'metered') return 0;   // charged on usage (usageAmount), nothing up front
   if (p.pricing === 'flat') return r2(price ?? p.price);
   if (p.pricing === 'per_unit') return r2((price ?? p.price) * qty);
   const tiers = [...p.tiers].sort((a, b) => (a.upto ?? Infinity) - (b.upto ?? Infinity));
@@ -65,4 +66,15 @@ export const overlap = (from: string, to: string, lf: string, lt: string | null)
 export function couponPct(c: { kind: 'percent' | 'amount'; value: number } | null, gross: number) {
   if (!c || gross <= 0) return 0; if (c.kind === 'percent') return Math.min(100, c.value);
   return Math.min(100, Math.round(c.value / gross * 100 * 10000) / 10000);
+}
+
+/** Charge for `used` units of a metered plan in a period (or `share` of one): units above those included, at the price per
+ *  unit or by its bands (graduated), never less than the minimum charge. */
+export function usageAmount(p: Plan, used: number, share = 1, price?: number | null) {
+  const free = (p.included_units ?? 0) * share; const billable = Math.max(0, r3(used - free));
+  const tiers = [...(p.tiers ?? [])].sort((a, b) => (a.upto ?? Infinity) - (b.upto ?? Infinity));
+  let amt = 0;
+  if (tiers.length) { let left = billable, below = 0; for (const t of tiers) { const cap = t.upto == null ? Infinity : t.upto - below; const n = Math.min(left, cap); if (n > 0) amt += n * t.price; left -= n; below = t.upto ?? below; if (left <= 0) break; } }
+  else amt = billable * (price ?? p.price);
+  return { billable, amount: r2(Math.max(amt, (p.min_charge ?? 0) * share)) };
 }
