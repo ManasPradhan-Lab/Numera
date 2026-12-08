@@ -217,7 +217,8 @@ test('fleet10.dashboard: counts, month costs, alerts; switched off: routes 403 a
   await S.db.query(`insert into company_module (company_id, module_key, enabled) values ($1,'fleet',false) on conflict (company_id, module_key) do update set enabled = false`, [S.company]); forget();
   try {
     assert.equal((await S.call('GET', '/api/fleet/vehicles')).status, 403);
-    assert.equal((await driverCall('GET', '/api/fleet-driver/me')).status, 403);
+    assert.equal(ok(await driverCall('GET', '/api/fleet-driver/me')).driver, null);   // the Drive tab hides
+    assert.equal((await driverCall('POST', '/api/fleet-driver/defect', { description: 'x' })).status, 403);
     const a2 = ok(await S.call('GET', '/api/alerts')); assert.ok(!(a2.alerts ?? a2).some((a: any) => String(a.code).startsWith('fleet_')));
   } finally { await S.db.query(`delete from company_module where company_id = $1 and module_key = 'fleet'`, [S.company]); forget(); }
 });

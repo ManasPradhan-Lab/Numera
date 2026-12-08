@@ -14,7 +14,9 @@ type TripApi = { open: (req: any, c: string, b: any) => Promise<any>; close: (re
 
 export function registerFleetDriver(app: FastifyInstance, db: pg.Pool, B: Books, T: TripApi) {
   /** The signed-in user's driver record and vehicle; 403 when fleet is off or the login is not a driver. */
-  const me = async (req: any) => { const c = companyOf(req); if (!(await B.moduleOn(c, 'fleet'))) throw new Bad('Fleet is not switched on for this company', 403);
+  const me = async (req: any, quiet = false) => { const c = companyOf(req);
+    // Switched off: the phone's own check answers "no driver" (the Drive tab hides); every action is refused.
+    if (!(await B.moduleOn(c, 'fleet'))) { if (quiet) return { c, d: null, v: null }; throw new Bad('Fleet is not switched on for this company', 403); }
     const emp = await B.employeeOfUser(c, req.user.id);
     const d = (await db.query(`select id, name, advance_ledger_id, to_char(licence_expiry,'YYYY-MM-DD') licence_expiry, to_char(medical_expiry,'YYYY-MM-DD') medical_expiry from fleet_driver
       where company_id = $1 and active and (user_id = $2 or ($3::uuid is not null and employee_id = $3)) order by user_id = $2 desc limit 1`, [c, req.user.id, emp ?? null])).rows[0];
@@ -23,7 +25,7 @@ export function registerFleetDriver(app: FastifyInstance, db: pg.Pool, B: Books,
     return { c, d, v }; };
   const need = async (req: any) => { const m = await me(req); if (!m.d) throw new Bad('Your login is not linked to a driver: the office links it in Fleet › Drivers (FDV1)', 403); if (!m.v) throw new Bad('No vehicle is given to you now: ask the office', 400); return m as { c: string; d: any; v: any }; };
   // Driver actions are written with the driver's login; mustEdit is not asked because a driver usually has the Employee role.
-  app.get('/api/fleet-driver/me', h(async (req) => { const { c, d, v } = await me(req); if (!d) return { driver: null };
+  app.get('/api/fleet-driver/me', h(async (req) => { const { c, d, v } = await me(req, true); if (!d) return { driver: null };
     const on = todayIst();
     const [trip, docs, insp, bal, fills, defects] = await Promise.all([
       v ? db.query(`select id, number, from_place, to_place, purpose, to_char(start_on,'YYYY-MM-DD') start_on, start_odo::float start_odo, coalesce((select sum(amount) from fleet_trip_expense e where e.trip_id = t.id and e.paid_by = 'driver'),0)::float spent
