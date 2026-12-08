@@ -3,6 +3,7 @@
 import { PORTAL_OPEN } from './routes/portal.ts';
 import { SYNC_OPEN } from './routes/sync.ts';
 import { DESKTOP_OPEN } from './routes/desktop.ts';
+import { MKT_OPEN } from './mkt/index.ts';
 import { scrypt as _scrypt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -131,7 +132,7 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
   });
 
   // Every /api route except these needs a signed-in user
-  const open = new Set(['/api/health', '/api/progress', '/api/auth/login', '/api/auth/logout', '/api/auth/me', ...PORTAL_OPEN, ...SYNC_OPEN, ...DESKTOP_OPEN]);
+  const open = new Set(['/api/health', '/api/progress', '/api/auth/login', '/api/auth/logout', '/api/auth/me', ...PORTAL_OPEN, ...SYNC_OPEN, ...DESKTOP_OPEN, ...MKT_OPEN]);
   // INV-14: a request runs in its own scope; a user limited to some godowns carries that list down to every stock move.
   app.addHook('onRequest', (_req, _reply, done) => scope.run({}, done));
   app.addHook('preHandler', async (req, reply) => {

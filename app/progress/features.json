@@ -7066,6 +7066,262 @@
    "name": "Customer self-service and phone",
    "desc": "Customer booking request page with live availability, customer portal tab for hires and pickup requests, phone cards for drivers (deliver, return, photos)",
    "phase": 4
+  },
+  {
+   "id": "MKT-01",
+   "module": "Marketing",
+   "name": "Marketing audience: contacts, lists and segments",
+   "desc": "Own contact list (one per email or mobile) brought in from CRM leads, customers in the books and contact persons, or imported from CSV with merge; tags; fixed lists; segments from rules including books data (bought in last N days, not bought for N days, sales in 365 days, amount owed, lead stage); works without CRM; switchable per company",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_contact",
+     "mkt_list",
+     "mkt_list_member"
+    ],
+    "api": [
+     "GET /api/mkt/summary",
+     "GET /api/mkt/contacts",
+     "GET /api/mkt/contacts/:id",
+     "POST /api/mkt/contacts",
+     "PUT /api/mkt/contacts/:id",
+     "POST /api/mkt/contacts/import",
+     "POST /api/mkt/contacts/sync",
+     "POST /api/mkt/contacts/tag",
+     "GET /api/mkt/tags",
+     "GET /api/mkt/lists",
+     "POST /api/mkt/lists",
+     "PUT /api/mkt/lists/:id",
+     "DELETE /api/mkt/lists/:id",
+     "GET /api/mkt/lists/:id/members",
+     "POST /api/mkt/lists/:id/members",
+     "POST /api/mkt/segments/preview"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt01"
+    ]
+   }
+  },
+  {
+   "id": "MKT-02",
+   "module": "Marketing",
+   "name": "Consent and compliance",
+   "desc": "Consent per channel (email, SMS, WhatsApp) with how and proof, append-only consent record (DPDP Act 2023); do-not-contact list kept after erasure as hashes; unsubscribe page and one-click unsubscribe for mail apps; STOP replies; export and erase on request; quiet hours for promotional messages (TRAI 10:00-21:00), weekly cap per person, DLT entity ID",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_setting",
+     "mkt_consent_log",
+     "mkt_suppression"
+    ],
+    "api": [
+     "GET /api/mkt/settings",
+     "PUT /api/mkt/settings",
+     "POST /api/mkt/contacts/:id/consent",
+     "GET /api/mkt/contacts/:id/export",
+     "POST /api/mkt/contacts/:id/erase",
+     "GET /api/mkt/suppression",
+     "POST /api/mkt/suppression",
+     "DELETE /api/mkt/suppression",
+     "GET /api/mkt-pub/unsub/:token",
+     "POST /api/mkt-pub/unsub/:token"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt02"
+    ]
+   }
+  },
+  {
+   "id": "MKT-03",
+   "module": "Marketing",
+   "name": "Message templates",
+   "desc": "Email from blocks (heading, text, button, image, line) with merge fields, sender address and unsubscribe footer; SMS with TRAI DLT template ID, header and part count (GSM/Unicode); WhatsApp templates as approved by Meta (name, language, category, buttons, approval state); preview with warnings; Hindi and regional languages",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_template"
+    ],
+    "api": [
+     "GET /api/mkt/templates",
+     "GET /api/mkt/templates/:id",
+     "POST /api/mkt/templates",
+     "PUT /api/mkt/templates/:id",
+     "POST /api/mkt/templates/:id/archive",
+     "POST /api/mkt/templates/preview"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt03"
+    ]
+   }
+  },
+  {
+   "id": "MKT-04",
+   "module": "Marketing",
+   "name": "Sending services",
+   "desc": "Email through the company mail server; SMS (MSG91, Gupshup, Kaleyra, Twilio) and WhatsApp (Meta Cloud API, Interakt, WATI, Gupshup) adapters with sealed keys; test mode by default (nothing sent, no cost); set-up check without sending; test send to yourself; delivery and read reports and STOP replies by webhook; message log with cost",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_provider",
+     "mkt_message"
+    ],
+    "api": [
+     "GET /api/mkt/providers",
+     "POST /api/mkt/providers",
+     "PUT /api/mkt/providers/:id",
+     "DELETE /api/mkt/providers/:id",
+     "POST /api/mkt/providers/:id/check",
+     "POST /api/mkt/test-send",
+     "GET /api/mkt/messages",
+     "GET /api/mkt-pub/hook/:token",
+     "POST /api/mkt-pub/hook/:token"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt04"
+    ]
+   }
+  },
+  {
+   "id": "MKT-05",
+   "module": "Marketing",
+   "name": "Campaigns",
+   "desc": "One-off email, SMS or WhatsApp campaigns to lists and segments; schedule; batches; consent, opt-out, quiet hours and weekly cap applied per person with reasons; A/B test of subject or message; approval before large sends; cost estimate",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_campaign"
+    ],
+    "api": [
+     "GET /api/mkt/campaigns",
+     "POST /api/mkt/campaigns"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt05"
+    ]
+   }
+  },
+  {
+   "id": "MKT-06",
+   "module": "Marketing",
+   "name": "Tracking and attribution",
+   "desc": "Email opens and clicks, delivered and read, bounces; leads created and sales invoices from recipients after the campaign; cost and return per campaign; contact timeline",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_click"
+    ],
+    "api": [
+     "GET /api/mkt/campaigns/:id/report"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt06"
+    ]
+   }
+  },
+  {
+   "id": "MKT-07",
+   "module": "Marketing",
+   "name": "Automation journeys",
+   "desc": "Journeys started by new lead, lead stage, new customer, tag, form or survey answer, birthday, no purchase in N days; wait, send, branch on opened/clicked, tag, CRM task; ready-made journeys",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_journey",
+     "mkt_journey_run"
+    ],
+    "api": [
+     "GET /api/mkt/journeys",
+     "POST /api/mkt/journeys"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt07"
+    ]
+   }
+  },
+  {
+   "id": "MKT-08",
+   "module": "Marketing",
+   "name": "Surveys and NPS",
+   "desc": "Survey builder (text, choice, rating, NPS 0-10, yes/no), public link and send by campaign, one answer per person, results per question, NPS and CSAT, detractor follow-up task",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_survey",
+     "mkt_survey_answer"
+    ],
+    "api": [
+     "GET /api/mkt/surveys",
+     "POST /api/mkt/surveys"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt08"
+    ]
+   }
+  },
+  {
+   "id": "MKT-09",
+   "module": "Marketing",
+   "name": "Sign-up forms",
+   "desc": "Public sign-up form with link, embed code and QR code; consent ticks per channel; double opt-in by email; spam guard",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "mkt_form"
+    ],
+    "api": [
+     "GET /api/mkt/forms",
+     "POST /api/mkt/forms"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt09"
+    ]
+   }
+  },
+  {
+   "id": "MKT-10",
+   "module": "Marketing",
+   "name": "Marketing dashboard",
+   "desc": "Sent, reached, opened, clicked, read, leads and revenue by channel and month; list growth and opt-outs; best time to send",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/mkt/dashboard"
+    ],
+    "screen": [
+     "marketing"
+    ],
+    "tests": [
+     "mkt10"
+    ]
+   }
   }
  ]
 }

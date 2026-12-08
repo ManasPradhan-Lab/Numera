@@ -132,6 +132,7 @@ import { registerVmsPayRuns } from './vms/payruns.ts';
 import { registerVmsEarlyPay } from './vms/earlypay.ts';
 import { registerVmsPerformance } from './vms/performance.ts';
 import { registerVmsDashboard } from './vms/dashboard.ts';
+import { registerMarketing } from './mkt/index.ts';
 import { registerRentItems } from './rent/items.ts';
 import { registerRentBookings } from './rent/bookings.ts';
 import { registerRentMoves } from './rent/moves.ts';
@@ -195,6 +196,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerVmsEarlyPay(app, db);
   if (db) registerVmsPerformance(app, db);
   if (db) registerVmsDashboard(app, db);
+  if (db) registerMarketing(app, db, { scheduler: opts.scheduler });
   if (db) { registerRentItems(app, db); registerRentBookings(app, db); registerRentMoves(app, db); registerRentDeposits(app, db); registerRentBilling(app, db); }
   if (db) registerSubscriptions(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdesk(app, db, { scheduler: opts.scheduler });
