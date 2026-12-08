@@ -6300,6 +6300,104 @@
    }
   },
   {
+   "id": "HDK-01",
+   "module": "Helpdesk",
+   "name": "Helpdesk tickets and inbox",
+   "desc": "Tickets from phone, e-mail, portal, WhatsApp and walk-ins; customer found from mobile or e-mail; views (mine, unassigned, overdue); replies, internal notes, what the customer said; merge; tags, category, team and agent; warranty or AMC cover from the serial; send an engineer (service ticket); customer balance, tickets and invoices on the ticket",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_ticket",
+     "hd_message",
+     "hd_team",
+     "hd_team_member"
+    ],
+    "api": [
+     "GET /api/hd/tickets",
+     "GET /api/hd/tickets/:id",
+     "POST /api/hd/tickets",
+     "PUT /api/hd/tickets/:id",
+     "POST /api/hd/tickets/:id/reply",
+     "POST /api/hd/tickets/:id/note",
+     "POST /api/hd/tickets/:id/customer",
+     "POST /api/hd/tickets/:id/status",
+     "POST /api/hd/tickets/:id/merge",
+     "POST /api/hd/tickets/:id/field-service",
+     "GET /api/hd/summary",
+     "GET /api/hd/agents"
+    ],
+    "screen": [
+     "helpdesk"
+    ],
+    "tests": [
+     "hdk01"
+    ]
+   }
+  },
+  {
+   "id": "HDK-02",
+   "module": "Helpdesk",
+   "name": "SLA policies and working hours",
+   "desc": "Working hours by weekday and holidays (or 24x7); SLA policies by priority for one customer, for AMC customers, or default; AMC response time honoured; clock stops while waiting on the customer and due times move on; first response and resolution breaches; escalation to team lead then second level; auto-close of resolved tickets",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_setting",
+     "hd_holiday",
+     "hd_sla"
+    ],
+    "api": [
+     "GET /api/hd/settings",
+     "PUT /api/hd/settings",
+     "POST /api/hd/holidays",
+     "DELETE /api/hd/holidays/:day",
+     "GET /api/hd/slas",
+     "POST /api/hd/slas",
+     "PUT /api/hd/slas/:id",
+     "POST /api/hd/sweep"
+    ],
+    "screen": [
+     "helpdesk"
+    ],
+    "tests": [
+     "hdk02"
+    ]
+   }
+  },
+  {
+   "id": "HDK-03",
+   "module": "Helpdesk",
+   "name": "Assignment, rules and canned replies",
+   "desc": "Teams with round-robin or least-loaded assignment, members away skipped; rules on new ticket or customer reply (subject words, channel, priority, customer, e-mail domain) that set priority, type, category, team, agent, tags or add a note; canned replies with placeholders and use count",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_rule",
+     "hd_canned"
+    ],
+    "api": [
+     "GET /api/hd/teams",
+     "POST /api/hd/teams",
+     "PUT /api/hd/teams/:id",
+     "GET /api/hd/rules",
+     "POST /api/hd/rules",
+     "PUT /api/hd/rules/:id",
+     "DELETE /api/hd/rules/:id",
+     "GET /api/hd/canned",
+     "POST /api/hd/canned",
+     "PUT /api/hd/canned/:id",
+     "DELETE /api/hd/canned/:id",
+     "GET /api/hd/canned/:id/fill"
+    ],
+    "screen": [
+     "helpdesk"
+    ],
+    "tests": [
+     "hdk03"
+    ]
+   }
+  },
+  {
    "id": "CON-01",
    "module": "Platform services",
    "name": "Console for Numera staff",

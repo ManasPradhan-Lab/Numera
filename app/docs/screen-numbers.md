@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-322 screens, 87 tabs, 879 boxes, forms and pop-ups.
+327 screens, 91 tabs, 889 boxes, forms and pop-ups.
 
 
 ## Home
@@ -18,12 +18,12 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `HOME` | Screen | **Dashboard** | menu or Ctrl K |  |
-| `HOME-1` | Box | Sales and Purchases by Month | only sometimes | home.tsx:92 |
-| `HOME-2` | Box | Top Customers This Year | only sometimes | home.tsx:93 |
-| `HOME-3` | Box | Top Items This Year | only sometimes | home.tsx:97 |
-| `HOME-4` | Box | Cash and Bank | only sometimes | home.tsx:102 |
-| `HOME-5` | Box | Customers Owe, by Age | only sometimes | home.tsx:105 |
-| `HOME-6` | Box | We Owe Suppliers, by Age | only sometimes | home.tsx:106 |
+| `HOME-1` | Box | Sales and Purchases by Month | only sometimes | home.tsx:94 |
+| `HOME-2` | Box | Top Customers This Year | only sometimes | home.tsx:95 |
+| `HOME-3` | Box | Top Items This Year | only sometimes | home.tsx:99 |
+| `HOME-4` | Box | Cash and Bank | only sometimes | home.tsx:104 |
+| `HOME-5` | Box | Customers Owe, by Age | only sometimes | home.tsx:107 |
+| `HOME-6` | Box | We Owe Suppliers, by Age | only sometimes | home.tsx:108 |
 
 ## Accounting
 
@@ -730,6 +730,30 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VCR1-1` | Form or pop-up | …· ‹supplier› | when opened | vendorportal.tsx:129 |
 | `BCF1` | Screen | **Balance Confirmations** (Vendor Portal) | menu or Ctrl K |  |
 
+## Helpdesk
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `HDT1` | Screen | **Ticket Inbox** (Tickets) | menu or Ctrl K |  |
+| `HDT1-T1` | Tab | (one tab for each entries(VIEWS)) |  | helpdesk.tsx:53 |
+| `HDT1-T7` | Tab | Reply to Customer |  | helpdesk.tsx:111 |
+| `HDT1-T8` | Tab | Internal Note |  | helpdesk.tsx:111 |
+| `HDT1-T9` | Tab | Customer Said |  | helpdesk.tsx:111 |
+| `HDT1-1` | Form or pop-up | New Ticket | when opened | helpdesk.tsx:61 |
+| `HDT1-2` | Box | ‹number›· ‹subject› | always | helpdesk.tsx:92 |
+| `HDT1-3` | Box | Conversation | always | helpdesk.tsx:108 |
+| `HDT1-4` | Box | Customer· | only sometimes | helpdesk.tsx:120 |
+| `HDS1` | Screen | **SLA Policies** (SLA and Automation) | menu or Ctrl K |  |
+| `HDS1-1` | Form or pop-up | ‹name› / New SLA Policy | when opened | helpdesk.tsx:142 |
+| `HDR1` | Screen | **Rules** (SLA and Automation) | menu or Ctrl K |  |
+| `HDR1-1` | Form or pop-up | ‹name› / New Rule | when opened | helpdesk.tsx:177 |
+| `HDK1` | Screen | **Canned Replies** (SLA and Automation) | menu or Ctrl K |  |
+| `HDK1-1` | Form or pop-up | ‹title› / New Canned Reply | when opened | helpdesk.tsx:210 |
+| `HDC1` | Screen | **Teams and Working Hours** (SLA and Automation) | menu or Ctrl K |  |
+| `HDC1-1` | Box | Teams | always | helpdesk.tsx:234 |
+| `HDC1-2` | Form or pop-up | ‹name› / New Team | when opened | helpdesk.tsx:248 |
+| `HDC1-3` | Form or pop-up | Working Hours | when opened | helpdesk.tsx:238 |
+
 ## Inventory
 
 | No. | Kind | Name | Shows | Source |
@@ -1301,14 +1325,14 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SRS1-6` | Box | Declarations | always | vms.tsx:675 |
 | `SRS1-7` | Box | Status | always | vms.tsx:705 |
 | `CNS1` | Screen | **Console: Overview** (Console (Numera staff)) | Open #/console/CNS1 (staff sign-in), or Console at the top right |  |
-| `CNS1-1` | Box | Ending within 7 days | always | console.tsx:78 |
-| `CNS1-2` | Box | Module use (companies with it on) | always | console.tsx:82 |
-| `CNS1-3` | Box | Recent changes | always | console.tsx:84 |
-| `CNS1-9` | Box | Numera Console | always | console.tsx:41 |
+| `CNS1-1` | Box | Ending within 7 days | always | console.tsx:79 |
+| `CNS1-2` | Box | Module use (companies with it on) | always | console.tsx:83 |
+| `CNS1-3` | Box | Recent changes | always | console.tsx:85 |
+| `CNS1-9` | Box | Numera Console | always | console.tsx:42 |
 | `CNS2` | Screen | **Console: Customers** (Console (Numera staff)) | Open #/console/CNS2 (staff sign-in), or Console at the top right |  |
-| `CNS2-1` | Box | Customers | always | console.tsx:108 |
-| `CNS2-2` | Box | ‹name› is ready | always | console.tsx:135 |
-| `CNS2-3` | Box | New Customer | always | console.tsx:139 |
+| `CNS2-1` | Box | Customers | always | console.tsx:109 |
+| `CNS2-2` | Box | ‹name› is ready | always | console.tsx:136 |
+| `CNS2-3` | Box | New Customer | always | console.tsx:140 |
 | `CNS2-11` | Box | New password | only sometimes | console.tsx:183 |
 | `CNS2-12` | Form or pop-up | Customer details | when opened | console.tsx:184 |
 | `CNS2-13` | Box | Subscription | always | console.tsx:192 |
