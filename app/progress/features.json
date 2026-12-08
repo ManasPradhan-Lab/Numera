@@ -8249,6 +8249,214 @@
    }
   },
   {
+   "id": "PLM-01",
+   "module": "Product lifecycle",
+   "name": "Parts and products",
+   "desc": "Engineering part master: part number (own or PRT series), name, category, unit, make or buy, lifecycle (concept, design, prototype, released, obsolete) with revision letter, link to the stock item, owner, lead time, unit cost for parts not in stock, approved makers with maker part numbers, supplier and preferred maker, compliance tags (RoHS, REACH, BIS...); moves before release without a change order; take parts and BOMs from existing manufacturing BOMs",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "plm_part",
+     "plm_part_mfr",
+     "plm_part_rev"
+    ],
+    "api": [
+     "GET /api/plm/parts",
+     "POST /api/plm/parts",
+     "PUT /api/plm/parts/:id",
+     "POST /api/plm/parts/:id/lifecycle",
+     "POST /api/plm/parts/from-boms"
+    ],
+    "screen": [
+     "plm"
+    ],
+    "tests": [
+     "plm02",
+     "plm01"
+    ]
+   }
+  },
+  {
+   "id": "PLM-02",
+   "module": "Product lifecycle",
+   "name": "BOM revisions, compare and where-used",
+   "desc": "Engineering BOM per part kept as revisions (draft, in review, released, superseded; one released at a time); lines with quantity, wastage and position; loop and obsolete-part checks; first release direct, later revisions only by change order; release makes the default manufacturing BOM when the part has a stock item; compare two revisions with cost; indented multi-level view; where-used up to the top products",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "plm_bom",
+     "plm_bom_line"
+    ],
+    "api": [
+     "GET /api/plm/boms",
+     "POST /api/plm/boms",
+     "PUT /api/plm/boms/:id",
+     "POST /api/plm/boms/:id/release",
+     "GET /api/plm/boms/compare",
+     "GET /api/plm/boms/:id/tree",
+     "GET /api/plm/where-used/:id"
+    ],
+    "screen": [
+     "plm"
+    ],
+    "tests": [
+     "plm03"
+    ]
+   }
+  },
+  {
+   "id": "PLM-03",
+   "module": "Product lifecycle",
+   "name": "Drawings and documents",
+   "desc": "Numbered drawings, specifications, CAD models, datasheets, test reports and work instructions on a part, with a revision letter; every uploaded file kept as a version (up to 10 MB) and downloadable; check-out and check-in so two people do not work on the same file; release freezes a revision; a released document of a released part is revised or retired only by a change order",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "plm_doc",
+     "plm_doc_file"
+    ],
+    "api": [
+     "GET /api/plm/docs",
+     "POST /api/plm/docs",
+     "POST /api/plm/docs/:id/checkout",
+     "POST /api/plm/docs/:id/files",
+     "POST /api/plm/docs/:id/release",
+     "POST /api/plm/docs/:id/revise"
+    ],
+    "screen": [
+     "plm"
+    ],
+    "tests": [
+     "plm06"
+    ]
+   }
+  },
+  {
+   "id": "PLM-04",
+   "module": "Product lifecycle",
+   "name": "Change requests",
+   "desc": "Anyone in the company raises a change request on a part (defect or field failure, cost reduction, improvement, customer, supplier, compliance) with priority and the complaint or CAPA it came from; engineering accepts, rejects with a reason or reopens; one click turns it into a change order",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "plm_ecr"
+    ],
+    "api": [
+     "GET /api/plm/ecrs",
+     "POST /api/plm/ecrs",
+     "POST /api/plm/ecrs/:id/decide",
+     "POST /api/plm/ecrs/:id/convert"
+    ],
+    "screen": [
+     "plm"
+    ],
+    "tests": [
+     "plm07"
+    ]
+   }
+  },
+  {
+   "id": "PLM-05",
+   "module": "Product lifecycle",
+   "name": "Engineering change orders",
+   "desc": "Change orders of four kinds: BOM change (new revision copied from the released one and edited inside the order), document revision or retirement, lifecycle move, make obsolete; title, reason, priority, owner, due date, effective date, old stock disposition; apply supersedes the old revision, makes the new manufacturing BOM the default, moves open production orders not yet started, updates the standard cost from the rolled-up cost, retires documents and manufacturing BOMs of an obsolete part",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "plm_eco",
+     "plm_eco_event"
+    ],
+    "api": [
+     "GET /api/plm/ecos",
+     "POST /api/plm/ecos",
+     "PUT /api/plm/ecos/:id",
+     "POST /api/plm/ecos/:id/apply",
+     "POST /api/plm/ecos/:id/cancel"
+    ],
+    "screen": [
+     "plm"
+    ],
+    "tests": [
+     "plm04",
+     "plm05"
+    ]
+   }
+  },
+  {
+   "id": "PLM-06",
+   "module": "Product lifecycle",
+   "name": "Change impact",
+   "desc": "Before applying: cost per unit now and after (rolled up through every level from stock rates or unit costs), change per year on a given or last-12-months quantity, parts added, removed and changed, stock and value of removed parts and whether they are used elsewhere, open purchase orders for them, open production orders on the present BOM, assemblies above and drawings to check; warnings",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "plm_bom",
+     "plm_eco"
+    ],
+    "api": [
+     "GET /api/plm/ecos/:id/impact"
+    ],
+    "screen": [
+     "plm"
+    ],
+    "tests": [
+     "plm05",
+     "plm07"
+    ]
+   }
+  },
+  {
+   "id": "PLM-07",
+   "module": "Product lifecycle",
+   "name": "Change stages and approvers",
+   "desc": "Stages for each kind of change order (draft first), each with no approval, any one approver or every approver, and named approvers (none named = anyone who may edit); approve or reject with comments, reject sends the order back to draft; waiting-for-me list; a stage cannot be removed while an order sits on it",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "plm_stage",
+     "plm_eco_event"
+    ],
+    "api": [
+     "GET /api/plm/stages",
+     "PUT /api/plm/stages/:kind",
+     "POST /api/plm/ecos/:id/approve",
+     "POST /api/plm/ecos/:id/reject",
+     "POST /api/plm/ecos/:id/move"
+    ],
+    "screen": [
+     "plm"
+    ],
+    "tests": [
+     "plm05",
+     "plm04"
+    ]
+   }
+  },
+  {
+   "id": "PLM-08",
+   "module": "Product lifecycle",
+   "name": "PLM dashboard, product history and alerts",
+   "desc": "Dashboard of parts by lifecycle, open change orders by stage, waiting for my approval, past due, approved to apply, new change requests, average days to apply, documents checked out and releases this month; full history of a part (revisions, BOMs, documents, requests, orders, where-used); PLM alerts in the app Alerts; module can be switched off without breaking manufacturing",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "plm_part_rev",
+     "plm_eco"
+    ],
+    "api": [
+     "GET /api/plm/dashboard",
+     "GET /api/plm/alerts",
+     "GET /api/plm/parts/:id"
+    ],
+    "screen": [
+     "plm"
+    ],
+    "tests": [
+     "plm08"
+    ]
+   }
+  },
+  {
    "id": "ECM-01",
    "module": "eCommerce sync",
    "name": "Channels and connectors",

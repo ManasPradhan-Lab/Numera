@@ -81,6 +81,9 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     // FLT-10: fleet documents expired or due, services overdue, vehicles reported unsafe, fuel fills to check, challans unpaid (skipped when Fleet is off).
     const fl = await get('/api/fleet/alerts');
     if (fl) for (const a of fl) add({ ...a, area: 'Fleet' });
+    // PLM-08: change orders waiting for this user, past due or approved and not applied; new change requests (skipped when PLM is off).
+    const plm = await get('/api/plm/alerts');
+    if (plm) for (const a of plm) add({ ...a, area: 'PLM' });
 
     // ECM-09: channel SKUs not mapped, shipped orders not invoiced, payouts not in the books, late returns, sync errors (skipped when eCommerce is off).
     const ec = await get('/api/ecom/alerts');

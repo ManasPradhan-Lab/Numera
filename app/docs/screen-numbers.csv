@@ -1200,6 +1200,52 @@ OEE1,Screen,Production,Shop Floor,OEE1,Machine Efficiency (OEE),menu or Ctrl K,
 OEE1-7,Box,Production,Shop Floor,OEE1,Stoppage Losses,only sometimes,shopfloor.tsx:115
 OEE1-8,Box,Production,Shop Floor,OEE1,Rejection Reasons,only sometimes,shopfloor.tsx:116
 OEE1-9,Box,Production,Shop Floor,OEE1,Breakdowns Logged in Maintenance,only sometimes,shopfloor.tsx:117
+PLD1,Screen,Production,Product Lifecycle,PLD1,PLM Dashboard,menu or Ctrl K,
+PLD1-1,Box,Production,Product Lifecycle,PLD1,Open Change Orders,always,plm.tsx:55
+PLD1-2,Box,Production,Product Lifecycle,PLD1,By Stage,always,plm.tsx:59
+PLD1-3,Box,Production,Product Lifecycle,PLD1,Released This Month,always,plm.tsx:61
+PLD1-4,Box,Production,Product Lifecycle,PLD1,Documents Checked Out,always,plm.tsx:64
+PLP1,Screen,Production,Product Lifecycle,PLP1,Parts and Products,menu or Ctrl K,
+PLP1-1,Box,Production,Product Lifecycle,PLP1,Parts,always,plm.tsx:90
+PLP1-2,Form or pop-up,Production,Product Lifecycle,PLP1,…· … / New Part,when opened,plm.tsx:96
+PLP1-3,Form or pop-up,Production,Product Lifecycle,PLP1,‹number›· ‹name›,when opened,plm.tsx:120
+PLB1,Screen,Production,Product Lifecycle,PLB1,BOM Revisions,menu or Ctrl K,
+PLB1-1,Box,Production,Product Lifecycle,PLB1,Revisions,always,plm.tsx:165
+PLB1-2,Form or pop-up,Production,Product Lifecycle,PLB1,New BOM Revision,when opened,plm.tsx:168
+PLB1-3,Form or pop-up,Production,Product Lifecycle,PLB1,‹part number›· Rev ‹rev›,when opened,plm.tsx:173
+PLW1,Screen,Production,Product Lifecycle,PLW1,Where Used,menu or Ctrl K,
+PLW1-1,Box,Production,Product Lifecycle,PLW1,…· … / Used In,always,plm.tsx:197
+PLF1,Screen,Production,Product Lifecycle,PLF1,Drawings and Documents,menu or Ctrl K,
+PLF1-1,Box,Production,Product Lifecycle,PLF1,Documents,always,plm.tsx:216
+PLF1-2,Form or pop-up,Production,Product Lifecycle,PLF1,New Document,when opened,plm.tsx:220
+PLF1-3,Form or pop-up,Production,Product Lifecycle,PLF1,‹number›· Rev ‹rev›,when opened,plm.tsx:228
+PLR1,Screen,Production,Engineering Changes,PLR1,Change Requests,menu or Ctrl K,
+PLR1-T1,Tab,Production,Engineering Changes,PLR1,New,,plm.tsx:258
+PLR1-T2,Tab,Production,Engineering Changes,PLR1,Accepted,,plm.tsx:258
+PLR1-T3,Tab,Production,Engineering Changes,PLR1,Change Orders,,plm.tsx:258
+PLR1-T4,Tab,Production,Engineering Changes,PLR1,Rejected,,plm.tsx:258
+PLR1-T5,Tab,Production,Engineering Changes,PLR1,All,,plm.tsx:258
+PLR1-1,Box,Production,Engineering Changes,PLR1,Requests,always,plm.tsx:259
+PLR1-2,Form or pop-up,Production,Engineering Changes,PLR1,Raise a Change Request,when opened,plm.tsx:263
+PLR1-3,Form or pop-up,Production,Engineering Changes,PLR1,‹number›· ‹title›,when opened,plm.tsx:271
+PLE1,Screen,Production,Engineering Changes,PLE1,Change Orders,menu or Ctrl K,
+PLE1-T1,Tab,Production,Engineering Changes,PLE1,Open,,plm.tsx:304
+PLE1-T2,Tab,Production,Engineering Changes,PLE1,Waiting for Me,,plm.tsx:304
+PLE1-T3,Tab,Production,Engineering Changes,PLE1,Applied,,plm.tsx:304
+PLE1-T4,Tab,Production,Engineering Changes,PLE1,Cancelled,,plm.tsx:304
+PLE1-T5,Tab,Production,Engineering Changes,PLE1,All,,plm.tsx:304
+PLE1-1,Box,Production,Engineering Changes,PLE1,Change Orders,always,plm.tsx:305
+PLE1-2,Form or pop-up,Production,Engineering Changes,PLE1,New Change Order,when opened,plm.tsx:310
+PLE1-3,Form or pop-up,Production,Engineering Changes,PLE1,‹number›· ‹title›,when opened,plm.tsx:322
+PLI1,Screen,Production,Engineering Changes,PLI1,Change Impact,menu or Ctrl K,
+PLI1-1,Box,Production,Engineering Changes,PLI1,Parts Changed,only sometimes,plm.tsx:374
+PLI1-2,Box,Production,Engineering Changes,PLI1,Removed or Reduced Parts,only sometimes,plm.tsx:376
+PLI1-3,Box,Production,Engineering Changes,PLI1,Open Production Orders,only sometimes,plm.tsx:379
+PLI1-4,Box,Production,Engineering Changes,PLI1,Assemblies Above,only sometimes,plm.tsx:382
+PLI1-5,Box,Production,Engineering Changes,PLI1,Drawings and Documents of the Part,only sometimes,plm.tsx:383
+PLS1,Screen,Production,Engineering Changes,PLS1,Change Stages and Approvers,menu or Ctrl K,
+PLS1-T1,Tab,Production,Engineering Changes,PLS1,(one tab for each entries(EKIND)),,plm.tsx:395
+PLS1-1,Box,Production,Engineering Changes,PLS1,Stages· …,always,plm.tsx:396
 EM01,Screen,HRMS,People,EM01,Employees,menu or Ctrl K,
 EM01-1,Form or pop-up,HRMS,People,EM01,‹name› / New Employee,when opened,hr.tsx:41
 ORG1,Screen,HRMS,People,ORG1,Organisation,menu or Ctrl K,
