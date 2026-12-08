@@ -37,6 +37,8 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'subscriptions', name: 'Subscriptions and Recurring Billing', area: 'Sales', about: 'Plans, add-ons, coupons, subscriptions with trials and renewals, billing runs', groups: ['Sales/Subscriptions'], api: ['/api/subs'], needs: ['sales'] },
   { key: 'customerportal', name: 'Customer Portal', area: 'Sales', about: 'Customer sign-ins; invoices, statement and ageing; pay online through a gateway; accept quotations; Form 16A, balance confirmations and disputes; subscriptions, rentals and tickets in one place',
     groups: ['Sales/Customer Portal'], api: ['/api/cportal'], needs: ['sales'] },
+  { key: 'appointments', name: 'Appointments', area: 'Sales', about: 'Appointment types with price and GST, staff and rooms, weekly hours and time off, public booking page, move or cancel by link, WhatsApp and e-mail confirmations and reminders, pay while booking, desk calendar, check-in, GST invoice, reports',
+    groups: ['Sales/Appointments'], api: ['/api/apt'] },
   { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
   { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
 
@@ -93,6 +95,8 @@ export const MODULE_DEFS: ModuleDef[] = [
     groups: ['HRMS/People', 'HRMS/Hiring', 'HRMS/Time and Leave', 'HRMS/Performance'],
     api: ['/api/hrms', '/api/hr/attendance', '/api/hr/holidays', '/api/hr/leave-balance', '/api/hr/leave-types', '/api/hr/leaves', '/api/me/assets', '/api/me/att-requests', '/api/me/exit', '/api/me/letters', '/api/me/resign', '/api/me/trainings', '/api/me/leaves'] },
   { key: 'payroll', name: 'Payroll', area: 'HRMS', about: 'Payroll runs, salary structures, payslips, loans, PF, ESI, PT, salary TDS', groups: ['HRMS/Payroll', 'HRMS/Statutory'], api: ['/api/payroll', '/api/me/payslips'], needs: ['hrms'] },
+  { key: 'staffplan', name: 'Staff Planning', area: 'HRMS', about: 'Planning board of shifts by person across projects, helpdesk teams, service tickets, rental bookings and the appointment desk; open shifts, templates, copy week, auto-plan, conflicts with leave, holidays, weekly off and the 48-hour week; publish on WhatsApp; my schedule, take, swap and drop; hours, cost and HR roster',
+    groups: ['HRMS/Staff Planning'], api: ['/api/pln'] },
   { key: 'claims', name: 'Expense Claims and Travel', area: 'HRMS', about: 'Expense claims, trips and travel policy', groups: ['HRMS/Claims'], api: ['/api/claims', '/api/trips', '/api/travel', '/api/me/travel', '/api/me/expense-heads'], needs: ['hrms'] },
 ];
 
@@ -135,8 +139,9 @@ export const PRESETS: { key: string; name: string; modules: string[] }[] = [
   { key: 'accounting_hrms', name: 'Accounting and HRMS', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'purchase', 'inventory', 'hrms', 'payroll', 'claims'] },
   { key: 'trading', name: 'Trading and distribution', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'pos', 'crm', 'dealers', 'fieldsales', 'whatsapp', 'purchase', 'sourcing', 'vendors', 'inventory', 'gate', 'warehouse', 'logistics', 'hrms', 'payroll', 'claims'] },
   { key: 'manufacturing', name: 'Manufacturing', modules: TOGGLEABLE.filter(k => !['pos', 'fieldsales', 'projects'].includes(k)) },
-  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'whatsapp', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
-  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'customerportal', 'rental', 'inventory', 'hrms', 'payroll', 'claims'] },
-  { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims'] },
+  { key: 'services', name: 'Services', modules: ['banking', 'gst', 'compliance', 'tds', 'planning', 'assets', 'sales', 'customerportal', 'crm', 'projects', 'service', 'helpdesk', 'timesheets', 'whatsapp', 'appointments', 'staffplan', 'purchase', 'hrms', 'payroll', 'claims', 'documents'] },
+  { key: 'rental', name: 'Equipment rental business', modules: ['banking', 'gst', 'compliance', 'tds', 'assets', 'sales', 'customerportal', 'rental', 'staffplan', 'inventory', 'hrms', 'payroll', 'claims'] },
+  { key: 'hrms_only', name: 'HRMS and payroll only', modules: ['hrms', 'payroll', 'claims', 'staffplan'] },
+  { key: 'appointments_only', name: 'Appointments and staff planning only', modules: ['appointments', 'staffplan', 'whatsapp', 'customerportal', 'sales'] },
   { key: 'everything', name: 'Everything', modules: [...TOGGLEABLE] },
 ];

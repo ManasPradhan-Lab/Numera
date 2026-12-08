@@ -20,6 +20,9 @@ export const PURPOSES: Record<string, { label: string; category: Category; sampl
   order: { label: 'Order received', category: 'utility', vars: ['name', 'number', 'amount'], sample: 'Dear {{name}}, we have received your order {{number}} for ₹{{amount}}. We will confirm dispatch soon.' },
   payment: { label: 'Payment link', category: 'utility', vars: ['name', 'amount', 'link'], sample: 'Dear {{name}}, please pay ₹{{amount}} using this link: {{link}} . Thank you.' },
   ticket: { label: 'Support ticket update', category: 'utility', vars: ['name', 'number', 'text'], sample: 'Dear {{name}}, update on your ticket {{number}}: {{text}} . Reply here if you need anything else.' },
+  appointment: { label: 'Appointment booked, reminder or change', category: 'utility', vars: ['name', 'what', 'when', 'number', 'link'],
+    sample: 'Dear {{name}}, your {{what}} is on {{when}} (booking {{number}}). To move or cancel: {{link}} .' },
+  shift: { label: 'Work schedule published', category: 'utility', vars: ['name', 'week', 'shifts'], sample: 'Hello {{name}}, your work schedule for the week of {{week}}: {{shifts}} .' },
   optin: { label: 'Welcome after opt-in', category: 'marketing', vars: ['name'], sample: 'Thank you {{name}}! You will now get our offers and updates on WhatsApp. Reply STOP any time to stop them.' },
 };
 export const DEFAULT_RATES: Record<Category, number> = { marketing: 0.8631, utility: 0.115, authentication: 0.115, service: 0.115 };
