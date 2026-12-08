@@ -398,7 +398,7 @@ ul.notes{margin:0;padding:10px 14px 10px 32px;font-size:var(--fs-grid);line-heig
 .hd-m small{display:block;color:var(--muted);font-size:var(--fs-xs);margin-bottom:2px}
 .hd-m.customer{background:var(--soft)}.hd-m.reply{background:var(--brand-soft);margin-left:24px}
 .hd-m.note{background:var(--warn-s);margin-left:24px}.hd-m.system{border-style:dashed;color:var(--muted);font-size:var(--fs-sm)}
-.kp>div.click{cursor:pointer}.kp>div.on{box-shadow:inset 0 -2px 0 var(--brand)}
+.kp>div.click{cursor:pointer}
 /* USR-01..05 users and access: section titles inside a form, the rights grid, action letters */
 .frm>h3.wide,.frm>.wide{grid-column:1/-1}.frm>h3{margin:6px 0 0;font-size:var(--fs-sm);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .acc-mx td.ctr,.acc-mx th.ctr{text-align:center;width:9%}.acc-mx tr.acc-sub td{background:var(--bg)}.acc-ind{padding-inline-start:22px;display:inline-block}

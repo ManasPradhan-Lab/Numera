@@ -29,10 +29,10 @@ export function HelpdeskScreens(c: Ctx) {
   </div>;
 }
 
-function Summary({ view, setView }: { view: string; setView: (v: string) => void }) {
+function Summary({ setView }: { setView: (v: string) => void }) {
   const { data: s } = useLoad<any>('/api/hd/summary'); if (!s) return null;
   const k: [string, string, number][] = [['mine', 'My Open', s.mine], ['unassigned', 'Unassigned', s.unassigned], ['overdue', 'Overdue', s.overdue], ['open', 'Due Today', s.due_today], ['open', 'Waiting on Customer', s.pending], ['resolved', 'Resolved Today', s.resolved_today]];
-  return <section className="kp">{k.map(([v, l, n]) => <div key={l} className={'click' + (view === v ? ' on' : '')} onClick={() => setView(v)}><small>{l}</small><b>{n}</b></div>)}</section>;
+  return <section className="kp">{k.map(([v, l, n]) => <div key={l} className="click" onClick={() => setView(v)}><small>{l}</small><b>{n}</b></div>)}</section>;
 }
 
 // ---------- HDT1 ----------
@@ -49,7 +49,7 @@ function Inbox({ go, toast }: Ctx) {
       <div className="tools rp-bar"><input className="in" placeholder="Search number, subject, customer, serial" value={q} onChange={e => setQ(e.target.value)} aria-label="Search tickets" />
         <button className="btn" onClick={exp} disabled={!list?.length}>Export</button>
         <button className="btn p" onClick={() => { setMsg(''); setSelId(null); setF({ subject: '', description: '', channel: 'phone', priority: 'medium', type: 'question', customer_id: '', contact_name: '', contact_phone: '', contact_email: '', item_id: '', serial_no: '', team_id: '', agent_id: '' }); }}>New Ticket</button></div></div>
-    <Tabs t="HDT1" go={go} /><Summary view={view} setView={setView} />
+    <Tabs t="HDT1" go={go} /><Summary setView={setView} />
     <div className="cd"><div className="tabs">{Object.entries(VIEWS).map(([k, n], i) => <button key={k} data-sn={'T' + (i + 1)} className={k === view ? 'on' : ''} onClick={() => setView(k)}>{n}</button>)}</div></div>
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Ticket</th><th>Subject</th><th>Customer</th><th>Priority</th><th>Agent</th><th>Due</th><th>Status</th></tr></thead>
       <tbody>{list?.length ? list.map(t => <tr key={t.id} className={'click' + (t.id === selId ? ' sel' : '')} onClick={() => { setF(null); setSelId(t.id); }}><td className="mono">{t.number}<small>{CH[t.channel]} · {when(t.opened)}</small></td>
@@ -179,16 +179,16 @@ function Rules({ go, toast }: Ctx) {
         <label className="fld"><span>When</span><select className="in" value={f.event} onChange={e => setF({ ...f, event: e.target.value })}><option value="created">A ticket comes in</option><option value="customer_reply">The customer replies</option></select></label>
         <label className="fld"><span>Order</span><input className="in num" inputMode="numeric" value={f.sort} onChange={e => setF({ ...f, sort: Number(e.target.value) || 0 })} /></label>
         <label className="chkl"><input type="checkbox" checked={f.active} onChange={e => setF({ ...f, active: e.target.checked })} />In use</label></div>
-        <div className="tw"><table className="rp"><thead><tr><th>If</th><th></th><th>Value</th><th></th></tr></thead><tbody>{f.conditions.map((c: any, i: number) => <tr key={i}>
-          <td><select className="in" value={c.field} onChange={e => upd('conditions', i, { field: e.target.value })} aria-label="Field">{Object.entries(data.fields).map(([k, n]) => <option key={k} value={k}>{n as string}</option>)}</select></td>
-          <td><select className="in" value={c.op} onChange={e => upd('conditions', i, { op: e.target.value })} aria-label="Test">{Object.entries(data.ops).map(([k, n]) => <option key={k} value={k}>{n as string}</option>)}</select></td>
-          <td><input className="in" value={c.value} onChange={e => upd('conditions', i, { value: e.target.value })} aria-label="Value" /></td>
-          <td><button className="del" title="Remove" onClick={() => setF({ ...f, conditions: f.conditions.filter((_: any, j: number) => j !== i) })}>✕</button></td></tr>)}</tbody></table></div>
+        {f.conditions.map((c: any, i: number) => <div className="fg" key={'c' + i}>
+          <label className="fld"><span>{i ? 'And if' : 'If'}</span><select className="in" value={c.field} onChange={e => upd('conditions', i, { field: e.target.value })}>{Object.entries(data.fields).map(([k, n]) => <option key={k} value={k}>{n as string}</option>)}</select></label>
+          <label className="fld"><span>Test</span><select className="in" value={c.op} onChange={e => upd('conditions', i, { op: e.target.value })}>{Object.entries(data.ops).map(([k, n]) => <option key={k} value={k}>{n as string}</option>)}</select></label>
+          <label className="fld wide"><span>Value</span><input className="in" value={c.value} onChange={e => upd('conditions', i, { value: e.target.value })} /></label>
+          <button className="btn" onClick={() => setF({ ...f, conditions: f.conditions.filter((_: any, j: number) => j !== i) })}>Remove Condition</button></div>)}
         <div className="foot"><button className="btn" onClick={() => setF({ ...f, conditions: [...f.conditions, { field: 'text', op: 'contains', value: '' }] })}>Add Condition</button></div>
-        <div className="tw"><table className="rp"><thead><tr><th>Then</th><th>Value</th><th></th></tr></thead><tbody>{f.actions.map((a: any, i: number) => <tr key={i}>
-          <td><select className="in" value={a.do} onChange={e => upd('actions', i, { do: e.target.value, value: '' })} aria-label="Action">{Object.entries(data.actions).map(([k, n]) => <option key={k} value={k}>{n as string}</option>)}</select></td>
-          <td>{valueField(a, v => upd('actions', i, { value: v }))}</td>
-          <td><button className="del" title="Remove" onClick={() => setF({ ...f, actions: f.actions.filter((_: any, j: number) => j !== i) })}>✕</button></td></tr>)}</tbody></table></div>
+        {f.actions.map((a: any, i: number) => <div className="fg" key={'a' + i}>
+          <label className="fld"><span>{i ? 'And then' : 'Then'}</span><select className="in" value={a.do} onChange={e => upd('actions', i, { do: e.target.value, value: '' })}>{Object.entries(data.actions).map(([k, n]) => <option key={k} value={k}>{n as string}</option>)}</select></label>
+          <label className="fld"><span>Value</span>{valueField(a, v => upd('actions', i, { value: v }))}</label>
+          <button className="btn" onClick={() => setF({ ...f, actions: f.actions.filter((_: any, j: number) => j !== i) })}>Remove Action</button></div>)}
         <Err msg={msg} /><div className="foot"><button className="btn" onClick={() => setF({ ...f, actions: [...f.actions, { do: 'add_tag', value: '' }] })}>Add Action</button>{f.id && <button className="btn" onClick={del}>Remove Rule</button>}
           <span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={save}>Save Rule</button></div></div></div>}
     </div></>;
