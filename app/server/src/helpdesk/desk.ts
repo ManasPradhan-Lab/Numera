@@ -11,6 +11,7 @@ import { Bad, audit, companyOf, h, str } from '../routes/common.ts';
 import { moduleOn } from '../lib/console.ts';
 import { addWorking, workingBetween, DEFAULT_TARGETS, PRIORITIES, type Cal } from './hours.ts';
 import { registerHelpdeskReports } from './reports.ts';
+import { registerHelpdeskPlans } from './plans.ts';
 
 export const STATUSES = ['new', 'open', 'pending', 'on_hold', 'resolved', 'closed', 'merged'];
 export const ACTIVE = ['new', 'open', 'pending', 'on_hold'];
@@ -167,9 +168,9 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
   app.put('/api/hd/slas/:id', h(async (req) => saveSla(req, req.params.id)));
 
   /** The policy for a ticket: the customer's own, else AMC customers' (contract in force), else the default; null = built-in targets. */
-  const slaFor = async (c: string, customerId: string | null, onAmc: boolean) => {
+  const slaFor = async (c: string, customerId: string | null, onAmc: boolean, planSla: string | null = null) => {
     const all = (await db.query(`select id, name, targets, customer_id, for_amc, is_default, escalate_l2 from hd_sla where company_id = $1 and active`, [c])).rows;
-    return (customerId && all.find((s: any) => s.customer_id === customerId)) || (onAmc && all.find((s: any) => s.for_amc)) || all.find((s: any) => s.is_default) || null;
+    return (planSla && all.find((s: any) => s.id === planSla)) || (customerId && all.find((s: any) => s.customer_id === customerId)) || (onAmc && all.find((s: any) => s.for_amc)) || all.find((s: any) => s.is_default) || null;
   };
   const targetsOf = (sla: any, priority: string) => (sla?.targets?.[priority]) || DEFAULT_TARGETS[priority];
   const dues = (cal: Cal, from: number, sla: any, priority: string) => { const t = targetsOf(sla, priority);
@@ -222,7 +223,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
     const live = ACTIVE.includes(t.status) && !t.paused_at;
     const firstLate = t.first_breached || (live && !t.first_response_at && t.first_due_at && new Date(t.first_due_at).getTime() < now);
     const resolveLate = t.resolve_breached || (live && t.resolve_due_at && new Date(t.resolve_due_at).getTime() < now);
-    return { id: t.id, number: t.number, csat: t.csat ?? null, csat_comment: t.csat_comment ?? null, subject: t.subject, description: t.description, channel: t.channel, status: t.status, priority: t.priority, type: t.type, category: t.category, tags: t.tags,
+    return { id: t.id, number: t.number, plan_id: t.plan_id ?? null, csat: t.csat ?? null, csat_comment: t.csat_comment ?? null, subject: t.subject, description: t.description, channel: t.channel, status: t.status, priority: t.priority, type: t.type, category: t.category, tags: t.tags,
       team_id: t.team_id, team: t.team, agent_id: t.agent_id, agent: t.agent, customer_id: t.customer_id, customer: t.customer, contact_name: t.contact_name, contact_email: t.contact_email, contact_phone: t.contact_phone,
       item_id: t.item_id, item: t.item, serial_no: t.serial_no, cover: t.cover, contract: t.contract, sla: t.sla, opened: t.opened, first_due: t.first_due, resolve_due: t.resolve_due, first_response: t.first_response,
       resolved: t.resolved, updated: t.updated, paused: !!t.paused_at, first_late: !!firstLate, resolve_late: !!resolveLate, escalation: t.escalation, merged_number: t.merged_number, service_ticket: t.service_ticket, service_ticket_id: t.service_ticket_id };
@@ -314,14 +315,16 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
     try { await cl.query('begin');
       const rr = await runRules(cl, c, 'created', t); t = rr.ticket;
       t.agent_id = await autoAssign(cl, t) ?? t.agent_id;
-      const sla = await slaFor(c, customerId, cov?.cover === 'amc'); const cal = await calOf(c); const now = Date.now();
+      const plan = customerId ? await (app as any).hdPlanFor?.(c, customerId) : null;   // HDK-07: the customer's support plan
+      const sla = await slaFor(c, customerId, cov?.cover === 'amc', plan?.sla_id ?? null); const cal = await calOf(c); const now = Date.now();
       // an AMC promising a response time faster than the SLA wins for the first response
       const d = dues(cal, now, sla, t.priority); if (cov?.response_hours && cov.cover === 'amc') { const amc = new Date(now + cov.response_hours * 36e5); if (amc < d.resolve) d.resolve = amc; if (amc < d.first) d.first = amc; }
       const s = await settingsOf(c); const number = await nextNumber(cl, c, s.prefix);
       const id = (await cl.query(`insert into hd_ticket (company_id, number, subject, description, channel, status, priority, type, category, tags, team_id, agent_id, customer_id, contact_name, contact_email, contact_phone,
-          item_id, serial_no, cover, warranty_id, contract_id, sla_id, first_due_at, resolve_due_at, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25) returning id`,
+          item_id, serial_no, cover, warranty_id, contract_id, sla_id, first_due_at, resolve_due_at, created_by, plan_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26) returning id`,
         [c, number, t.subject, t.description, t.channel, t.agent_id ? 'open' : 'new', t.priority, t.type, t.category, t.tags, t.team_id, t.agent_id, t.customer_id, t.contact_name, t.contact_email, t.contact_phone,
-          t.item_id, t.serial_no, t.cover, cov?.warranty_id ?? null, cov?.contract_id ?? null, sla?.id ?? null, d.first, d.resolve, by.id])).rows[0].id;
+          t.item_id, t.serial_no, t.cover, cov?.warranty_id ?? null, cov?.contract_id ?? null, sla?.id ?? null, d.first, d.resolve, by.id, plan?.id ?? null])).rows[0].id;
+      if (plan) await sysNote(cl, id, `Support plan: ${plan.name}`);
       if (t.description) await cl.query(`insert into hd_message (ticket_id, kind, body, user_id, author) values ($1,'customer',$2,null,$3)`, [id, t.description, t.contact_name || 'Customer']);
       if (cov?.detail) await sysNote(cl, id, cov.detail);
       for (const n of rr.notes) await cl.query(`insert into hd_message (ticket_id, kind, body, author) values ($1,'note',$2,'Numera')`, [id, n]);
@@ -466,7 +469,7 @@ export function registerHelpdesk(app: FastifyInstance, db: pg.Pool, opts: { sche
   app.post('/api/hd/sweep', h(async (req) => { mustAdmin(req); return hdSweep(db, companyOf(req)); }));
   if (opts.scheduler) { const tick = () => hdSweep(db).catch(e => app.log.error(e)); setTimeout(tick, 30000).unref(); setInterval(tick, 5 * 60000).unref(); }
 
-  registerHelpdeskReports(app, db, calOf);
+  registerHelpdeskReports(app, db, calOf); registerHelpdeskPlans(app, db);
   (app as any).hdCreateTicket = createTicket; (app as any).hdCustomerSays = customerSays; (app as any).hdSetStatus = setStatus;
 }
 

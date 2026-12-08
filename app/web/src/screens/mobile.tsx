@@ -625,22 +625,105 @@ function ChooseCompany({ toast }: { toast: (t: string) => void }) {
 }
 
 /* Tab icons: simple line drawings in the text colour (currentColor). */
+/* ---------- Drive (FLT-09): the driver's vehicle, papers, daily check, trip, fuel, defects and advance ---------- */
+const dataUrl = (f: File) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(new Error('Could not read the photo')); r.readAsDataURL(f); });
+const docNote = (k: any) => !k ? undefined : k.status === 'expired' ? `expired ${-k.days} day${k.days === -1 ? '' : 's'} ago` : k.status === 'due' ? `ends in ${k.days} day${k.days === 1 ? '' : 's'}` : undefined;
+function Drive({ toast }: { toast: (t: string) => void }) {
+  const d = useLoad<any>('/api/fleet-driver/me'); const [view, setView] = useState(''); const [busy, setBusy] = useState(false);
+  const [f, setF] = useState<any>({}); const [chk, setChk] = useState<Record<string, { ok: boolean; note: string }>>({}); const [photo, setPhoto] = useState<File | null>(null);
+  const x = d.data; const v = x?.vehicle; const trip = x?.trip;
+  const open = (k: string, init: any = {}) => { setF(init); setPhoto(null); setView(k); };
+  const close = () => { setView(''); d.reload(); };
+  const run = async (label: string, url: string, body: any, ok: string) => { setBusy(true);
+    try { const r = await saveOrKeep(label, [{ method: 'POST', url, body }]); toast(r?.[0] ? ok : KEPT); close(); } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
+  const back = <button className="m-link" onClick={() => setView('')}>Close</button>;
+  if (d.err) return <Card title="Drive"><Empty>{d.err}</Empty></Card>;
+  if (!x) return null;
+  if (!x.driver) return <Card title="Drive"><Empty>Your login is not linked to a driver. The office links it in Fleet › Drivers (FDV1).</Empty></Card>;
+  if (view === 'check') { const list: string[] = x.checklist; const all = list.every(i => chk[i]);
+    return <Card sn="MDV1-1" push title="Daily Vehicle Check" right={back}>
+      {list.map(i => <div key={i} className="m-item"><Row a={i} b={<span className="m-btns"><button className={'m-btn' + (chk[i]?.ok === true ? ' p' : '')} onClick={() => setChk({ ...chk, [i]: { ok: true, note: '' } })}>OK</button>
+          <button className={'m-btn' + (chk[i]?.ok === false ? ' p' : '')} onClick={() => setChk({ ...chk, [i]: { ok: false, note: chk[i]?.note || '' } })}>Not OK</button></span>} />
+        {chk[i]?.ok === false && <L label="What is wrong"><input value={chk[i].note} onChange={e => setChk({ ...chk, [i]: { ok: false, note: e.target.value } })} /></L>}</div>)}
+      <L label="Odometer (km)"><input inputMode="decimal" value={f.odometer || ''} onChange={e => setF({ ...f, odometer: e.target.value })} /></L>
+      <button className="m-btn p wide" disabled={busy || !all} onClick={() => run('Vehicle check', '/api/fleet-driver/inspection', { odometer: f.odometer, items: list.map(i => ({ item: i, ok: chk[i].ok, note: chk[i].note })) }, 'Check saved')}>Save Check</button>
+    </Card>; }
+  if (view === 'start') return <Card sn="MDV1-2" push title="Start Trip" right={back}>
+    <div className="m-two"><L label="From"><input value={f.from_place || ''} onChange={e => setF({ ...f, from_place: e.target.value })} /></L><L label="To"><input value={f.to_place || ''} onChange={e => setF({ ...f, to_place: e.target.value })} /></L></div>
+    <L label="Purpose"><input value={f.purpose || ''} onChange={e => setF({ ...f, purpose: e.target.value })} /></L>
+    <L label="Odometer now (km)"><input inputMode="decimal" value={f.start_odo ?? ''} onChange={e => setF({ ...f, start_odo: e.target.value })} /></L>
+    <button className="m-btn p wide" disabled={busy} onClick={() => run('Start trip', '/api/fleet-driver/trip/start', { ...f, start_odo: Number(f.start_odo) }, 'Trip started')}>Start Trip</button>
+  </Card>;
+  if (view === 'exp') return <Card sn="MDV1-3" push title="Trip Expense" right={back}>
+    <L label="For"><select value={f.head || 'toll'} onChange={e => setF({ ...f, head: e.target.value })}>{Object.entries(x.heads as Record<string, string>).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></L>
+    <L label="Amount (₹)"><input inputMode="decimal" value={f.amount || ''} onChange={e => setF({ ...f, amount: e.target.value })} /></L>
+    <L label="Note"><input value={f.note || ''} onChange={e => setF({ ...f, note: e.target.value })} /></L>
+    <button className="m-btn p wide" disabled={busy} onClick={() => run('Trip expense', '/api/fleet-driver/trip/expense', { head: f.head || 'toll', amount: Number(f.amount), note: f.note }, 'Expense added')}>Add Expense</button>
+  </Card>;
+  if (view === 'end') return <Card sn="MDV1-4" push title={`End Trip ${trip?.number || ''}`} right={back}>
+    <p className="m-sub">Started at {trip?.start_odo} km · you spent ₹ {inr(trip?.spent, 2)} on this trip</p>
+    <L label="Odometer now (km)"><input inputMode="decimal" value={f.end_odo ?? ''} onChange={e => setF({ ...f, end_odo: e.target.value })} /></L>
+    <L label="Note"><input value={f.note || ''} onChange={e => setF({ ...f, note: e.target.value })} /></L>
+    <button className="m-btn p wide" disabled={busy} onClick={() => run('End trip', '/api/fleet-driver/trip/end', { end_odo: Number(f.end_odo), note: f.note }, 'Trip ended')}>End Trip</button>
+  </Card>;
+  if (view === 'fuel') return <Card sn="MDV1-5" push title="Fuel Fill" right={back}>
+    <div className="m-two"><L label="Odometer (km)"><input inputMode="decimal" value={f.odometer || ''} onChange={e => setF({ ...f, odometer: e.target.value })} /></L><L label={v?.fuel === 'cng' ? 'Kg' : 'Litres'}><input inputMode="decimal" value={f.litres || ''} onChange={e => setF({ ...f, litres: e.target.value })} /></L></div>
+    <div className="m-two"><L label="Amount (₹)"><input inputMode="decimal" value={f.amount || ''} onChange={e => setF({ ...f, amount: e.target.value })} /></L>
+      <L label="Paid by"><select value={f.pay_mode || 'driver'} onChange={e => setF({ ...f, pay_mode: e.target.value })}><option value="driver">Me (cash)</option><option value="card">Fuel card</option><option value="credit">Pump credit</option></select></L></div>
+    <L label="Station"><input value={f.station || ''} onChange={e => setF({ ...f, station: e.target.value })} /></L>
+    <label className="m-check"><input type="checkbox" checked={f.full_tank !== false} onChange={e => setF({ ...f, full_tank: e.target.checked })} /> Tank filled full</label>
+    <label className="m-btn m-file">{photo ? 'Bill: ' + photo.name : 'Add Bill Photo'}<input type="file" accept="image/*" capture="environment" onChange={e => setPhoto(e.target.files?.[0] || null)} /></label>
+    <button className="m-btn p wide" disabled={busy} onClick={async () => run('Fuel fill', '/api/fleet-driver/fuel', { ...f, full_tank: f.full_tank !== false, photo: photo ? await dataUrl(photo) : undefined }, 'Fuel saved')}>Save Fuel</button>
+  </Card>;
+  if (view === 'defect') return <Card sn="MDV1-6" push title="Report a Problem" right={back}>
+    <L label="What is wrong"><input value={f.description || ''} onChange={e => setF({ ...f, description: e.target.value })} /></L>
+    <L label="How bad"><select value={f.severity || 'low'} onChange={e => setF({ ...f, severity: e.target.value })}><option value="low">Can wait</option><option value="high">Needs repair soon</option><option value="unsafe">Not safe to drive</option></select></L>
+    <label className="m-btn m-file">{photo ? 'Photo: ' + photo.name : 'Add Photo'}<input type="file" accept="image/*" capture="environment" onChange={e => setPhoto(e.target.files?.[0] || null)} /></label>
+    <button className="m-btn p wide" disabled={busy} onClick={async () => run('Defect', '/api/fleet-driver/defect', { description: f.description, severity: f.severity || 'low', photo: photo ? await dataUrl(photo) : undefined }, 'Problem reported')}>Report</button>
+  </Card>;
+  const bad = (x.docs as any[]).filter(k => ['expired', 'due'].includes(k.status));
+  return <>
+    <Card title={v ? `${v.reg} · ${v.kind[0].toUpperCase() + v.kind.slice(1)}` : x.driver.name}>
+      {!v ? <Empty>No vehicle is given to you now. Ask the office.</Empty> : <>
+        <Row a="Odometer" b={`${inr(v.odometer)} km`} />
+        <Row a="Today's check" b={x.inspected_today ? <Chip s={x.inspected_today === 'ok' ? 'done' : 'issues'} /> : 'not done'} onClick={() => { setChk({}); open('check', { odometer: v.odometer }); }} />
+        <Row a="My advance account" b={'₹ ' + inr(Math.abs(x.balance), 2)} sub={x.balance >= 0 ? 'with you, to account for' : 'the company owes you'} />
+      </>}
+    </Card>
+    {v && <Card title={trip ? `Trip ${trip.number}` : 'Trip'}>
+      {trip ? <><p className="m-sub">{[trip.from_place, trip.to_place].filter(Boolean).join(' to ')} · since {ddmmyyyy(trip.start_on)} · spent ₹ {inr(trip.spent, 2)}</p>
+        <div className="m-btns"><button className="m-btn" onClick={() => open('exp', { head: 'toll' })}>Add Expense</button><button className="m-btn p" onClick={() => open('end', { end_odo: v.odometer })}>End Trip</button></div></>
+        : <button className="m-btn p wide" onClick={() => open('start', { start_odo: v.odometer })}>Start Trip</button>}
+    </Card>}
+    {v && <div className="m-btns"><button className="m-btn" onClick={() => open('fuel', { odometer: '', pay_mode: 'driver' })}>Fuel</button><button className="m-btn" onClick={() => open('defect', { severity: 'low' })}>Report a Problem</button></div>}
+    <Card title="Papers">
+      {x.driver.licence_expiry && <Row a="My driving licence" b={ddmmyyyy(x.driver.licence_expiry)} sub={docNote(x.driver.licence)} />}
+      {(x.docs as any[]).map((k, i) => <Row key={i} a={k.name} b={k.valid_to ? ddmmyyyy(k.valid_to) : ''} sub={docNote(k)} />)}
+      {bad.length > 0 && <p className="m-sub">{bad.length} paper{bad.length > 1 ? 's' : ''} need renewing: tell the office.</p>}
+    </Card>
+    {(x.defects as any[]).length > 0 && <Card title="Open problems">{x.defects.map((k: any, i: number) => <Row key={i} a={k.description} b={<Chip s={k.severity} />} sub={k.status === 'job' ? 'in the workshop' : 'reported'} />)}</Card>}
+    {(x.fills as any[]).length > 0 && <Card title="Last fuel fills">{x.fills.map((k: any, i: number) => <Row key={i} a={ddmmyyyy(k.date)} b={'₹ ' + inr(k.amount, 2)} sub={`${k.litres} l${k.flags?.length ? ' · ' + k.flags.join(', ') : ''}`} />)}</Card>}
+  </>;
+}
+
 const I = (d: string) => <svg className="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 const ICONS: Record<string, ReactNode> = {
   home: I('M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10'), hire: I('M1 16V6h13v10M14 9h4l4 4v3h-8M5.5 19a2 2 0 100-4 2 2 0 000 4M17.5 19a2 2 0 100-4 2 2 0 000 4'), approve: I('M4 12l5 5L20 6'), add: I('M12 5v14M5 12h14'), leads: I('M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3 3 0 100-6 3 3 0 000 6M21 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8'),
+  drive: I('M5 17h14M6 17l1.5-5h9L18 17M7 12l1.5-4h7L17 12M7.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3M16.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3'),
   beat: I('M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5'), stock: I('M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8'), gate: I('M4 21V4h11v17M15 6h5v15M11 12h.01M2 21h20'), ask: I('M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z'), me: I('M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8'),
 };
 
 const PULL = 64;   // how far to pull down before letting go refreshes
 
 // Screen numbers of the phone app's tabs (docs/screen-numbers.md)
-const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', beat: 'MBT1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', hire: 'MHR1', ask: 'MAK1', me: 'MME1' };
+const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', beat: 'MBT1', drive: 'MDV1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', hire: 'MHR1', ask: 'MAK1', me: 'MME1' };
 export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOut: () => void }) {
   const { msg, toast } = useToast();
   const role = me.role || '';
   const go = (t: string) => { location.hash = '#/m/' + t; };
   setPhoneUser(me); OFF = (me as any)?.modules_off || [];
   const home = useLoad<any>('/api/me/home');
+  const drv = useLoad<any>(on('fleet') && !OFFICE.includes(role) ? '/api/fleet-driver/me' : null);
   const online = useOnline(); const jobs = useQueue(); const [showQ, setShowQ] = useState(false);
   const [gen, setGen] = useState(0);                       // bumping it draws the screen again: every list loads afresh
   // BUG-29: staff who manage a team (any role, the employee role included) get Approve for their team's leave and claims.
@@ -656,6 +739,8 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
     ...(['owner', 'accountant'].includes(role) ? [{ key: 'add', label: 'Add', icon: ICONS.add, view: () => <Add toast={toast} role={role} /> }] : []),
     // SAL-31: salesmen work their beat (the quick sale is inside it when the login is not linked to a salesman)
     ...(role === 'sales' && on('fieldsales') ? [{ key: 'beat', label: 'Beat', icon: ICONS.beat, view: () => <Beat toast={toast} /> }] : []),
+    // FLT-09: a login linked to a driver gets Drive, whatever its role
+    ...(on('fleet') && drv.data?.driver ? [{ key: 'drive', label: 'Drive', icon: ICONS.drive, view: () => <Drive toast={toast} /> }] : []),
     ...((role === 'sales' || role === 'owner') && on('crm') ? [{ key: 'leads', label: 'Leads', icon: ICONS.leads, view: () => <Leads toast={toast} /> }] : []),
     ...(['store', 'purchase'].includes(role) && on('inventory') ? [{ key: 'stock', label: 'Stock', icon: ICONS.stock, view: () => <Stock /> }] : []),
     // RNT-08: the rental yard and its drivers send and take back goods on hire
@@ -665,7 +750,9 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
     { key: 'me', label: 'Me', icon: ICONS.me, view: () => <MeTab me={me} toast={toast} onSignOut={signOut} /> },
   ];
   // Keep the bottom bar to five tabs: the owner's leads stay on the full screens.
-  const tabs = role === 'owner' ? all.filter(t => t.key !== 'leads') : all;
+  // A driver who also has other tabs keeps Drive: Ask, then Leads, give way to stay at five.
+  let tabs = role === 'owner' ? all.filter(t => t.key !== 'leads') : all;
+  for (const k of ['ask', 'leads', 'stock']) if (tabs.length > 5) tabs = tabs.filter(t => t.key !== k);
   const cur = tabs.find(t => t.key === tab) || tabs[0];
   const idx = tabs.indexOf(cur);
   const needCo = /company/i.test(home.err || '');

@@ -7389,6 +7389,327 @@
      "hdk06"
     ]
    }
+  },
+  {
+   "id": "FLT-01",
+   "module": "Fleet management",
+   "name": "Vehicle register",
+   "desc": "Every vehicle with registration number (checked and shown in the RTO style), kind, fuel, seats, tank, expected mileage, owned/leased/hired; links to its own cost centre, the fixed asset, the vehicle loan and the van godown; odometer readings with meter change; driver assignment history; dispatches and van days of the vehicle",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_vehicle",
+     "fleet_odometer",
+     "fleet_assignment"
+    ],
+    "api": [
+     "GET /api/fleet/vehicles",
+     "GET /api/fleet/vehicles/:id",
+     "GET /api/fleet/lists",
+     "POST /api/fleet/vehicles",
+     "PUT /api/fleet/vehicles/:id",
+     "POST /api/fleet/vehicles/:id/odometer",
+     "POST /api/fleet/vehicles/:id/assign"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet01"
+    ]
+   }
+  },
+  {
+   "id": "FLT-02",
+   "module": "Fleet management",
+   "name": "Drivers",
+   "desc": "Driver master with licence number and expiry, medical, phone, employee and login link, advance ledger; driver score from challans, accidents and flagged fuel fills; running balance",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_driver"
+    ],
+    "api": [
+     "GET /api/fleet/drivers",
+     "POST /api/fleet/drivers",
+     "PUT /api/fleet/drivers/:id"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet02"
+    ]
+   }
+  },
+  {
+   "id": "FLT-03",
+   "module": "Fleet management",
+   "name": "Renewals, challans and accidents",
+   "desc": "RC, insurance, PUC, fitness, permits, road tax and FASTag papers with renewal history and file; due list with 30/15/7-day reminders including driver licences; traffic challans with payment and recovery from the driver; accidents with insurance claim tracking",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_document",
+     "fleet_challan",
+     "fleet_incident"
+    ],
+    "api": [
+     "GET /api/fleet/renewals",
+     "GET /api/fleet/documents",
+     "POST /api/fleet/documents",
+     "GET /api/fleet/documents/:id/file",
+     "DELETE /api/fleet/documents/:id",
+     "GET /api/fleet/challans",
+     "POST /api/fleet/challans",
+     "POST /api/fleet/challans/:id/status",
+     "GET /api/fleet/incidents",
+     "POST /api/fleet/incidents",
+     "PUT /api/fleet/incidents/:id"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet03"
+    ]
+   }
+  },
+  {
+   "id": "FLT-04",
+   "module": "Fleet management",
+   "name": "Fuel log and mileage checks",
+   "desc": "Fuel fills with bill photo and paying mode; mileage by the full-tank method against the expected figure; checks for overfill beyond the tank, rate out of band, odometer going back and low mileage; pump or fuel-card statement import that matches and adds fills",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_fuel"
+    ],
+    "api": [
+     "GET /api/fleet/fuel",
+     "POST /api/fleet/fuel",
+     "DELETE /api/fleet/fuel/:id",
+     "GET /api/fleet/fuel/:id/photo",
+     "GET /api/fleet/mileage",
+     "POST /api/fleet/fuel/import"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet04"
+    ]
+   }
+  },
+  {
+   "id": "FLT-05",
+   "module": "Fleet management",
+   "name": "Trip sheets, tolls and driver advances",
+   "desc": "Trips started from a dispatch, a van day or freely; advance, expenses by head (toll, parking, loading, bhatta, police/RTO, repair, food); FASTag statement import placed on the open trip; closing settles the driver's account; driver advance ledger with recoveries and cash returned",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_trip",
+     "fleet_trip_expense",
+     "fleet_toll",
+     "fleet_driver_txn"
+    ],
+    "api": [
+     "GET /api/fleet/trips",
+     "GET /api/fleet/trips/:id",
+     "GET /api/fleet/trip-sources/:vehicle",
+     "POST /api/fleet/trips",
+     "POST /api/fleet/trips/:id/expenses",
+     "DELETE /api/fleet/trips/:id/expenses/:eid",
+     "POST /api/fleet/trips/:id/close",
+     "POST /api/fleet/trips/:id/cancel",
+     "GET /api/fleet/tolls",
+     "POST /api/fleet/tolls/import",
+     "GET /api/fleet/driver-accounts",
+     "GET /api/fleet/drivers/:id/account",
+     "POST /api/fleet/drivers/:id/txn"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet05"
+    ]
+   }
+  },
+  {
+   "id": "FLT-06",
+   "module": "Fleet management",
+   "name": "Service plans, job cards and defects",
+   "desc": "Service plans by km or days whichever first, with standard sets for heavy and light vehicles; due list; workshop job cards with labour, outside work and parts issued from stock, GST, closing resets the plans; defects from drivers and daily inspections, unsafe puts the vehicle in the shop",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_service_plan",
+     "fleet_job",
+     "fleet_defect",
+     "fleet_inspection"
+    ],
+    "api": [
+     "GET /api/fleet/service-plans",
+     "GET /api/fleet/service-due",
+     "POST /api/fleet/service-plans",
+     "PUT /api/fleet/service-plans/:id",
+     "GET /api/fleet/jobs",
+     "GET /api/fleet/jobs/:id",
+     "POST /api/fleet/jobs",
+     "POST /api/fleet/jobs/:id/parts",
+     "POST /api/fleet/jobs/:id/close",
+     "POST /api/fleet/jobs/:id/cancel",
+     "GET /api/fleet/defects",
+     "GET /api/fleet/defects/:id/photo",
+     "POST /api/fleet/defects",
+     "POST /api/fleet/defects/:id/dismiss",
+     "GET /api/fleet/inspections",
+     "GET /api/fleet/checklist"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet06"
+    ]
+   }
+  },
+  {
+   "id": "FLT-07",
+   "module": "Fleet management",
+   "name": "Tyres",
+   "desc": "Tyre register by serial with position on a vehicle; fit, rotate, remove, retread and scrap with km run on each fitting; cost per km of each tyre; one tyre per position",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_tyre",
+     "fleet_tyre_move"
+    ],
+    "api": [
+     "GET /api/fleet/tyres",
+     "GET /api/fleet/tyres/:id/history",
+     "POST /api/fleet/tyres",
+     "POST /api/fleet/tyres/:id/move"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet07"
+    ]
+   }
+  },
+  {
+   "id": "FLT-08",
+   "module": "Fleet management",
+   "name": "Cost per km and posting to books",
+   "desc": "Cost per km by vehicle and head (fuel, service, tyres, papers spread over their period, fines, tolls and trip costs, depreciation from the fixed asset); posting of unposted costs as one voucher per paying account with each vehicle's cost centre; GST s.17(5) blocked credit for passenger vehicles of 13 seats or less",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_posting"
+    ],
+    "api": [
+     "GET /api/fleet/costs",
+     "GET /api/fleet/costs/trend",
+     "GET /api/fleet/unposted",
+     "POST /api/fleet/post",
+     "POST /api/fleet/jobs/:id/booked",
+     "GET /api/fleet/postings"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet08"
+    ]
+   }
+  },
+  {
+   "id": "FLT-09",
+   "module": "Fleet management",
+   "name": "Driver phone tab",
+   "desc": "Drive tab in the phone app for any login linked to a driver: own vehicle and papers, daily checklist (problems become defects), start and end trip, trip expenses, fuel with bill photo, report a problem with photo, advance balance; works offline through the phone queue",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_inspection",
+     "fleet_defect"
+    ],
+    "api": [
+     "GET /api/fleet-driver/me",
+     "POST /api/fleet-driver/inspection",
+     "POST /api/fleet-driver/defect",
+     "POST /api/fleet-driver/fuel",
+     "POST /api/fleet-driver/trip/start",
+     "POST /api/fleet-driver/trip/expense",
+     "POST /api/fleet-driver/trip/end"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet09"
+    ]
+   }
+  },
+  {
+   "id": "FLT-10",
+   "module": "Fleet management",
+   "name": "Fleet dashboard and alerts",
+   "desc": "Dashboard of vehicles in use, workshop, papers expired and due, service due, open job cards, unsafe reports, fuel fills to check, challans, claims, open trips, idle vehicles, driver balances and costs not in books; month cost by head and six-month trend; fleet alerts in the app's Alerts",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "fleet_vehicle",
+     "fleet_document",
+     "fleet_posting"
+    ],
+    "api": [
+     "GET /api/fleet/dashboard",
+     "GET /api/fleet/alerts"
+    ],
+    "screen": [
+     "fleet"
+    ],
+    "tests": [
+     "fleet10"
+    ]
+   }
+  },
+  {
+   "id": "HDK-07",
+   "module": "Helpdesk",
+   "name": "Support plans and billing of ticket time",
+   "desc": "Time logged on tickets into the shared timesheet; support plans with an allowance of hours or tickets per month, quarter, year or term, their own SLA and a rate above the allowance; new tickets join the plan; use per period; invoices for overage and for time-and-material customers at the hourly rate, marking time billed",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_plan",
+     "hd_plan_bill",
+     "timesheet"
+    ],
+    "api": [
+     "GET /api/hd/plans",
+     "POST /api/hd/plans",
+     "PUT /api/hd/plans/:id",
+     "GET /api/hd/plans/:id",
+     "GET /api/hd/tickets/:id/time",
+     "POST /api/hd/tickets/:id/time",
+     "DELETE /api/hd/time/:id",
+     "GET /api/hd/billing",
+     "PUT /api/hd/billing/settings",
+     "POST /api/hd/billing/invoice"
+    ],
+    "screen": [
+     "helpdesk"
+    ],
+    "tests": [
+     "hdk07"
+    ]
+   }
   }
  ]
 }
