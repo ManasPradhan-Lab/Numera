@@ -62,11 +62,13 @@ function Ageing({ d, overdueFrom = 1 }: { d: any; overdueFrom?: number }) {
 export function Home({ go }: Ctx) {
   const [d, setD] = useState<any>(null);
   useEffect(() => { api('/api/dashboard').then(setD).catch(() => setD(false)); }, []);
+  // the signed-in person's first name (was fixed text; every customer now has their own users)
+  const [who, setWho] = useState(''); useEffect(() => { api<any>('/api/auth/me').then(r => setWho(String(r?.user?.name || '').split(' ')[0])).catch(() => {}); }, []);
   const hr = new Date().getHours();
   const chg = d && d.month.salesLast > 0 ? Math.round((d.month.sales - d.month.salesLast) / d.month.salesLast * 100) : null;
   return <>
     <div className="path">Home › <b>Dashboard</b></div>
-    <div className="ph"><div><h1>{hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening'}, Manas</h1>
+    <div className="ph"><div><h1>{hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening'}{who ? ', ' + who : ''}</h1>
       <p>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}{d ? ` · ${d.fy.label}, figures up to today` : ''}</p></div>
       <div className="tools"><button className="btn" onClick={() => go('DB01')}><Icon k="doc" />Day Book</button><button className="btn p" onClick={() => go('SI01')}><Icon k="plus" />New Sales Invoice</button></div></div>
     {d === false && <p className="note">The dashboard could not be loaded. Check that the server is running.</p>}

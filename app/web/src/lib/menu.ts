@@ -1,5 +1,5 @@
 // Top menu, side panel and screen codes. A code with `screen` opens that screen; others say "not built yet".
-export type Item = { code: string; title: string; screen?: string; tab?: string };
+export type Item = { code: string; title: string; screen?: string; tab?: string; group?: string };
 export type Group = { name: string; items: Item[] };
 export type Module = { name: string; groups: Group[] };
 const i = (code: string, title: string, screen?: string, tab?: string): Item => ({ code, title, screen, tab });
@@ -32,6 +32,7 @@ export const MODULES: Module[] = [
     { name: 'Projects', items: [i('PJ01', 'Projects', 'projects'), i('TS01', 'Timesheets', 'timesheets')] },
     { name: 'Dealers', items: [i('DLR1', 'Dealers', 'dealers', 'DLR1'), i('DLO1', 'Dealer Orders', 'dealers', 'DLO1'), i('SEC1', 'Secondary Sales', 'dealers', 'SEC1'), i('SCL1', 'Scheme Claims', 'dealers', 'SCL1'), i('FV01', 'Field Visits', 'dealers', 'FV01'), i('DAP1', 'Dealer Applications', 'dealermore', 'DAP1'), i('TGT1', 'Territories and Targets', 'dealermore', 'TGT1'), i('DRT1', 'Dealer Returns', 'dealermore', 'DRT1'), i('DPN1', 'Dealer Payments', 'dealermore', 'DPN1')] },
     { name: 'Field Sales', items: [i('VAN1', 'Salesmen and Vans', 'vansales', 'VAN1'), i('VAN2', 'Van Load and Day-end', 'vansales', 'VAN2'), i('VAN3', 'Beat Calls', 'vansales', 'VAN3')] },
+    { name: 'Subscriptions', items: [i('SUB1', 'Subscriptions', 'subs', 'SUB1'), i('SBR1', 'Billing Run', 'subs', 'SBR1'), i('SBI1', 'Subscription Invoices', 'subs', 'SBI1'), i('SPP1', 'Plans and Add-ons', 'subs', 'SPP1'), i('SCU1', 'Coupons', 'subs', 'SCU1')] },
     { name: 'Service', items: [i('AMC1', 'AMC Contracts', 'service', 'AMC1'), i('WAR1', 'Warranty', 'service', 'WAR1'), i('TKT1', 'Service Tickets', 'service', 'TKT1'), i('CPA1', 'Complaints and CAPA', 'service', 'CPA1')] },
     { name: 'Exports', items: [i('SB01', 'Shipping Bills and LUT', 'exim', 'SB01'), i('ICN1', 'Export Incentives', 'exim', 'ICN1'), i('BRC1', 'Foreign Payments', 'exim', 'BRC1'), i('ADV1', 'Advance and EPCG Licences', 'exim', 'ADV1')] },
     { name: 'Checks', items: [i('MG01', 'Margin Guard', 'marginguard')] }] },
@@ -48,6 +49,9 @@ export const MODULES: Module[] = [
     { name: 'Performance', items: [i('VSS1', 'Supplier Scorecard', 'vms', 'VSS1'), i('VSC1', 'Corrective Actions', 'vms', 'VSC1'), i('VSN1', 'Announcements', 'vms', 'VSN1')] },
     { name: 'Vendor Master', items: [i('VE01', 'Vendors', 'vendors', 'VE01'), i('VUP1', 'Bills from Vendors', 'vendors', 'VUP1')] },
     { name: 'Vendor Portal', items: [i('VPL1', 'Portal Logins', 'vendorportal', 'VPL1'), i('VPO1', 'Order Acceptance', 'vendorportal', 'VPO1'), i('ASN1', 'Dispatch Notices', 'vendorportal', 'ASN1'), i('VQ01', 'Vendor Queries', 'vendorportal', 'VQ01'), i('VCR1', 'Change Requests', 'vendorportal', 'VCR1'), i('BCF1', 'Balance Confirmations', 'vendorportal', 'BCF1')] }] },
+  { name: 'Helpdesk', groups: [
+    { name: 'Tickets', items: [i('HDT1', 'Ticket Inbox', 'helpdesk', 'HDT1')] },
+    { name: 'SLA and Automation', items: [i('HDS1', 'SLA Policies', 'helpdesk', 'HDS1'), i('HDR1', 'Rules', 'helpdesk', 'HDR1'), i('HDK1', 'Canned Replies', 'helpdesk', 'HDK1'), i('HDC1', 'Teams and Working Hours', 'helpdesk', 'HDC1')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },
     { name: 'Gate', items: [i('VR01', 'Visitor Register', 'visitors', 'VR01'), i('GK01', 'Gate Kiosk', 'visitors', 'GK01')] },
     { name: 'Warehouse', items: [i('PUT1', 'Put-away', 'warehouse', 'PUT1'), i('PCK1', 'Pick Lists', 'warehouse', 'PCK1'), i('PKD1', 'Pack and Dispatch', 'warehouse', 'PKD1')] },
@@ -73,11 +77,12 @@ export const MODULES: Module[] = [
     { name: 'Review', items: [i('CAR1', 'CA Review Checklist', 'careview'), i('AUT1', 'Audit Trail Report', 'auditreport', 'AUT1'), i('AUT2', 'Entries Changed', 'auditreport', 'AUT2'), i('AUT3', 'Masters and Settings Changed', 'auditreport', 'AUT3'), i('AUT4', 'Entered Late', 'auditreport', 'AUT4')] },
     { name: 'Outstanding', items: [i('AR01', 'Receivables Ageing', 'receivables'), i('AP01', 'Payables Ageing', 'payables'), i('RM01', 'Payment Reminders', 'reminders'), i('CD01', 'Collections', 'collections'), i('IN01', 'Interest on Overdue', 'interest'), i('LP01', 'Late-payer Insights', 'payinsights', 'LP01'), i('CCH1', 'Collection Coach', 'payinsights', 'CCH1')] }] },
   { name: 'Settings', groups: [
-    { name: 'Setup', items: [i('CP01', 'Company Profile', 'companyprofile'), i('NC01', 'New Company', 'newcompany'), i('DS01', 'Digital Signature', 'dsc'), i('ML01', 'Email Settings', 'mail', 'ML01'), i('ML02', 'Sent Mail', 'mail', 'ML02'), i('AIS1', 'AI Helpers', 'aitools', 'AIS1'), i('DSK1', 'This Computer', 'desktop', 'DSK1'), i('SYN1', 'Desktop Sync Keys', 'desktop', 'SYN1'), i('CO01', 'Company Settings', 'settings', 'settings'), i('API1', 'API and Webhooks', 'integrations'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('US01', 'Users and Roles', 'settings', 'roles'), i('US02', 'Company Users', 'companyusers'), i('AQ01', 'Approvals', 'approvals', 'AQ01'), i('AQR1', 'Approval Rules', 'approvals', 'AQR1'), i('AQD1', 'Stand-in Approvers', 'approvals', 'AQD1'), i('FLD1', 'Custom Fields', 'customfields', 'FLD1'), i('FLD2', 'Find by Field', 'customfields', 'FLD2'), i('AD01', 'Add-ons', 'addons'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches'), i('IMP1', 'Import Data', 'importdata'), i('MIG1', 'Move from Tally or Busy', 'migrate'), i('EXP1', 'Export Data', 'exportdata'), i('BK01', 'Backup and Restore', 'backups'), i('AU01', 'Edit Log', 'audittrail'), i('PW01', 'Change Password', 'changepassword')] },
+    { name: 'Setup', items: [i('CP01', 'Company Profile', 'companyprofile'), i('NC01', 'New Company', 'newcompany'), i('DS01', 'Digital Signature', 'dsc'), i('ML01', 'Email Settings', 'mail', 'ML01'), i('ML02', 'Sent Mail', 'mail', 'ML02'), i('AIS1', 'AI Helpers', 'aitools', 'AIS1'), i('DSK1', 'This Computer', 'desktop', 'DSK1'), i('SYN1', 'Desktop Sync Keys', 'desktop', 'SYN1'), i('CO01', 'Company Settings', 'settings', 'settings'), i('API1', 'API and Webhooks', 'integrations'), i('RF01', 'GST States, Units, Rates', 'settings', 'reference'), i('AQ01', 'Approvals', 'approvals', 'AQ01'), i('AQR1', 'Approval Rules', 'approvals', 'AQR1'), i('AQD1', 'Stand-in Approvers', 'approvals', 'AQD1'), i('FLD1', 'Custom Fields', 'customfields', 'FLD1'), i('FLD2', 'Find by Field', 'customfields', 'FLD2'), i('AD01', 'Add-ons', 'addons'), i('NS01', 'Number Series', 'numberseries'), i('GS01', 'GSTINs and Branches', 'branches'), i('IMP1', 'Import Data', 'importdata'), i('MIG1', 'Move from Tally or Busy', 'migrate'), i('EXP1', 'Export Data', 'exportdata'), i('BK01', 'Backup and Restore', 'backups'), i('AU01', 'Edit Log', 'audittrail')] },
+    { name: 'Users and Access', items: [i('USR1', 'Users', 'access', 'USR1'), i('USR2', 'Permission Profiles', 'access', 'USR2'), i('USR3', 'External Users', 'access', 'USR3'), i('USR4', 'Sessions and Sign-ins', 'access', 'USR4'), i('USR5', 'Access Review', 'access', 'USR5'), i('US02', 'Company Users', 'companyusers'), i('US01', 'Roles', 'settings', 'roles'), i('PW01', 'Change Password', 'changepassword')] },
     { name: 'Practice', items: [i('CA01', 'My Clients', 'myclients')] }] },
 ];
 export const CODES: Record<string, Item & { module: string }> = { HOME: { code: 'HOME', title: 'Dashboard', screen: 'home', module: 'Home' } };
-for (const m of MODULES) for (const g of m.groups) for (const it of g.items) if (!CODES[it.code]) CODES[it.code] = { ...it, module: m.name };
+for (const m of MODULES) for (const g of m.groups) for (const it of g.items) if (!CODES[it.code]) CODES[it.code] = { ...it, module: m.name, group: g.name };
 // Build Progress is not in the app's menus (Manas, 7 Dec 2026): it only opens on the published progress page.
 CODES.BP01 = { code: 'BP01', title: 'Build Progress', screen: 'progress', module: 'Home' };
 export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab : '');
@@ -87,9 +92,10 @@ const REPORTS = ['ACC-14', 'ACC-25', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PL
 const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS'] },
   Finance: { mods: ['Treasury', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
-  Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Exports and imports'] },
+  Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Subscriptions', 'Exports and imports'] },
   Purchase: { mods: ['Purchase', 'Sourcing'] },
   Vendors: { mods: ['Vendor portal', 'Vendor management'] },
+  Helpdesk: { mods: ['Helpdesk', 'Timesheets'] },
   Inventory: { mods: ['Inventory and warehouse', 'Front desk', 'Warehouse operations', 'Logistics'] },
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor'] },
   HRMS: { mods: ['Payroll and HR'] },
