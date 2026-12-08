@@ -3,6 +3,7 @@
 // sales see leads, store sees stock, the guard keeps the gate; everyone has Me (leave, payslips, claims).
 // EDN-03: it feels like an app on the phone: splash, sliding screens, pull to refresh, swipe between tabs, entries kept when there
 // is no signal (sent by themselves later, never twice), figures shown at once from the last visit, and push notifications.
+import type { AppDef } from '../../../shared/apps';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, inr } from '../lib/api';
 import { send, ddmmyyyy } from '../lib/ui';
@@ -717,7 +718,7 @@ const PULL = 64;   // how far to pull down before letting go refreshes
 
 // Screen numbers of the phone app's tabs (docs/screen-numbers.md)
 const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', beat: 'MBT1', drive: 'MDV1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', hire: 'MHR1', ask: 'MAK1', me: 'MME1' };
-export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOut: () => void }) {
+export function MobileApp({ me, tab, onSignOut, app }: { me: Me; tab?: string; onSignOut: () => void; app?: AppDef }) {
   const { msg, toast } = useToast();
   const role = me.role || '';
   const go = (t: string) => { location.hash = '#/m/' + t; };
@@ -751,7 +752,10 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   ];
   // Keep the bottom bar to five tabs: the owner's leads stay on the full screens.
   // A driver who also has other tabs keeps Drive: Ask, then Leads, give way to stay at five.
-  let tabs = role === 'owner' ? all.filter(t => t.key !== 'leads') : all;
+  // APP-01: an app link (/app/gate/ ...) shows only that app's tabs
+  const inApp = app?.tabs ? all.filter(t => app.tabs!.includes(t.key)) : all;
+  const missing = !!app?.main && !inApp.some(t => t.key === app.main);
+  let tabs = role === 'owner' && !app?.tabs ? inApp.filter(t => t.key !== 'leads') : inApp;
   for (const k of ['ask', 'leads', 'stock']) if (tabs.length > 5) tabs = tabs.filter(t => t.key !== k);
   const cur = tabs.find(t => t.key === tab) || tabs[0];
   const idx = tabs.indexOf(cur);
@@ -819,13 +823,14 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   useEffect(() => { scrollTo(0, 0); setShowQ(false); }, [cur.key]);
   const stale = home.stale && !online;
   return <div className="m-app">
-    {splash && <div className={'m-splash' + (leaving ? ' out' : '')} aria-hidden="true"><img src="/icon.svg" alt="" className="m-splash-logo" /><div className="m-splash-name">Numera</div>{home.data?.company && <div className="m-splash-co">{home.data.company}</div>}</div>}
+    {splash && <div className={'m-splash' + (leaving ? ' out' : '')} aria-hidden="true"><img src="/icon.svg" alt="" className="m-splash-logo" /><div className="m-splash-name">{app?.name || 'Numera'}</div>{home.data?.company && <div className="m-splash-co">{home.data.company}</div>}</div>}
     <header className="m-top"><span className="m-logo">N</span><span className="m-co">{home.data?.company || 'Numera'}</span>
       {!online && <span className="m-chip m-off">offline</span>}
       {!!jobs.length && <button className="m-chip m-wait" onClick={() => setShowQ(v => !v)} aria-label={`${jobs.length} entries waiting to send`}>{jobs.length} waiting</button>}
       <span className="m-role">{role.replace('_', ' ')}</span><span className="m-sn" title="Screen number">{needCo ? 'MCO1' : SN[cur.key]}</span></header>
     <div className="m-pull" style={{ height: pull, opacity: Math.min(1, pull / PULL) }} aria-hidden="true">
       <span className={'m-spin' + (pull >= PULL ? ' ready' : '')} style={{ transform: `rotate(${pull * 4}deg)` }} /></div>
+    {missing && cur.key === 'home' && <div className="m-stale">This is the {app!.name} app. Your sign-in ({role.replace('_', ' ') || 'no role'}) does not have its {app!.main} screen: ask the office to give you access.</div>}
     {stale && <div className="m-stale">No signal · figures from {ago(home.stale!)}</div>}
     <main ref={mainRef} key={cur.key + ':' + gen + ':' + showQ} className={'m-main' + (dir ? ' m-in-' + dir : '')}>
       {showQ ? <Waiting jobs={jobs} toast={toast} close={() => setShowQ(false)} /> : needCo ? <ChooseCompany toast={toast} /> : cur.view()}</main>

@@ -1,4 +1,5 @@
 // Sign-in screen. Same ink bar and white panel as the rest of Numera; slim controls.
+import { appFromPath } from '../../../shared/apps';
 import { useEffect, useState } from 'react';
 import { LOGO } from '../shell/Shell';
 
@@ -62,7 +63,7 @@ export function Login({ onDone, expired }: { onDone: () => void; expired?: boole
     <div className="top"><div className="brand">{LOGO}</div></div>
     <div className="login" style={{ '--sn': '"LGN1"' } as React.CSSProperties}>
       <form className="cd" onSubmit={submit}>
-        <h2 data-sn="2">Sign in to Numera</h2>
+        <h2 data-sn="2">Sign in to {appFromPath(location.pathname)?.name || 'Numera'}</h2>
         <div className="lf">
           <label>Email<input type="email" autoComplete="username" required autoFocus value={email} onChange={e => setEmail(e.target.value)} /></label>
           <label>Password<input type="password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)} /></label>

@@ -156,6 +156,7 @@ import { registerConsole } from './routes/console.ts';
 import pg from 'pg';
 import { join } from 'node:path';
 import { buildProgress, ROOT } from './progress.ts';
+import { registerApps } from './routes/apps.ts';
 
 export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean; desktop?: DesktopCtx } = {}) {
   const app = Fastify({ logger: opts.logger ?? false });
@@ -212,6 +213,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerVanSales(app, db);
   if (db) registerAuditReport(app, db, { scheduler: opts.scheduler });
 
+  registerApps(app, ROOT);   // APP-01 one link per app: /app/<key>/
   // Built screens (npm run build). In development use `npm run dev` (Vite on :5310 with live reload).
   app.register(fstatic, { root: join(ROOT, 'web/dist'), index: 'index.html' });
 

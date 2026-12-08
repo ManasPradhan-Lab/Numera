@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { migrate } from './migrator.ts';
 import { hashPassword, passwordProblem } from '../server/src/auth.ts';
+import { seedDemoUsers } from './demo-users.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = process.env.DATABASE_URL;
@@ -48,4 +49,6 @@ try {
   // CON-01: Numera staff who may open the Console (#/console): the hosted owner and CONSOLE_ADMINS (comma-separated emails).
   const staff = [ownerEmail, ...(process.env.CONSOLE_ADMINS || '').split(',')].map(e => e?.trim().toLowerCase()).filter(Boolean);
   if (staff.length) { const r = await client.query(`update app_user set console_role = 'admin' where lower(email) = any($1) and console_role is null`, [staff]); if (r.rowCount) console.log(`console access given to ${r.rowCount} sign-in(s)`); }
+  // APP-02: demo sign-ins per job and module (owner@numera.ai, hrms@numera.ai, gate@numera.ai ...) on the demo company
+  await seedDemoUsers(client);
 } finally { await client.end(); }
