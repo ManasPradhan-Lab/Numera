@@ -55,7 +55,7 @@ export const MODULES: Module[] = [
     { name: 'SLA and Automation', items: [i('HDS1', 'SLA Policies', 'helpdesk', 'HDS1'), i('HDR1', 'Rules', 'helpdesk', 'HDR1'), i('HDK1', 'Canned Replies', 'helpdesk', 'HDK1'), i('HDC1', 'Teams and Working Hours', 'helpdesk', 'HDC1')] }] },
   { name: 'Rental', groups: [
     { name: 'Bookings', items: [i('RBK1', 'Quotes and Bookings', 'rental', 'RBK1'), i('RAV1', 'Availability Calendar', 'rental', 'RAV1')] },
-    { name: 'Operations', items: [i('RDL1', 'Deliveries to Site'), i('RRN1', 'Returns and Inspection')] },
+    { name: 'Operations', items: [i('RDL1', 'Deliveries to Site', 'rental', 'RDL1'), i('RRN1', 'Returns and Inspection', 'rental', 'RRN1')] },
     { name: 'Billing', items: [i('RBL1', 'Rent Bills'), i('RDP1', 'Security Deposits')] },
     { name: 'Assets', items: [i('RIT1', 'Rental Items and Rates', 'rental', 'RIT1'), i('RUN1', 'Units Board', 'rental', 'RUN1'), i('RST1', 'Rental Settings', 'rental', 'RST1')] },
     { name: 'Reports', items: [i('RDB1', 'Rental Dashboard'), i('ROR1', 'On-Rent Register'), i('RUT1', 'Utilisation and ROI')] }] },

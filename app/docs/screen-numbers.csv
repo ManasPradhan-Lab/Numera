@@ -766,8 +766,17 @@ RBK1-3,Form or pop-up,Rental,Bookings,RBK1,Checks,when opened,rental.tsx:97
 RAV1,Screen,Rental,Bookings,RAV1,Availability Calendar,menu or Ctrl K,
 RAV1-T1,Tab,Rental,Bookings,RAV1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
 RAV1-1,Box,Rental,Bookings,RAV1,Free Each Day· … to …,always,rental.tsx:127
-RDL1,Screen,Rental,Operations,RDL1,Deliveries to Site,not built yet,
-RRN1,Screen,Rental,Operations,RRN1,Returns and Inspection,not built yet,
+RDL1,Screen,Rental,Operations,RDL1,Deliveries to Site,menu or Ctrl K,
+RDL1-T1,Tab,Rental,Operations,RDL1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RDL1-1,Box,Rental,Operations,RDL1,To Send,only sometimes,rental.tsx:287
+RDL1-2,Form or pop-up,Rental,Operations,RDL1,Send ‹number›· ‹customer›,when opened,rental.tsx:292
+RDL1-3,Box,Rental,Operations,RDL1,Delivery Challans / Return Notes,always,rental.tsx:269
+RRN1,Screen,Rental,Operations,RRN1,Returns and Inspection,menu or Ctrl K,
+RRN1-T1,Tab,Rental,Operations,RRN1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RRN1-1,Box,Rental,Operations,RRN1,On Hire,only sometimes,rental.tsx:328
+RRN1-2,Form or pop-up,Rental,Operations,RRN1,Back from ‹number›· ‹customer›,when opened,rental.tsx:333
+RRN1-3,Box,Rental,Operations,RRN1,Delivery Challans / Return Notes,always,rental.tsx:269
+RRN1-4,Form or pop-up,Rental,Operations,RRN1,Swap a Unit,when opened,rental.tsx:346
 RBL1,Screen,Rental,Billing,RBL1,Rent Bills,not built yet,
 RDP1,Screen,Rental,Billing,RDP1,Security Deposits,not built yet,
 RIT1,Screen,Rental,Assets,RIT1,Rental Items and Rates,menu or Ctrl K,
