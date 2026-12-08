@@ -24,6 +24,7 @@ const STATUS: Record<string, [string, string]> = { active: ['Active', 'ok'], sus
 const AREAS = [...new Set(MODULE_DEFS.filter(m => !m.core).map(m => m.area))];
 const TOG = MODULE_DEFS.filter(m => !m.core);
 const nm = (k: string) => MODULE_DEFS.find(m => m.key === k)?.name || k;
+const ddIst = (t: string) => new Date(t).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata' }).replaceAll('/', '-');
 const ago = (t?: string | null) => { if (!t) return 'never'; const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 2 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 const left = (d: number | null | undefined) => d == null ? '' : d < 0 ? `ended ${-d} d ago` : d === 0 ? 'ends today' : `${d} d left`;
 const fyStart = () => { const d = new Date(); return `${d.getMonth() < 3 ? d.getFullYear() - 1 : d.getFullYear()}-04-01`; };
@@ -52,7 +53,7 @@ export function Console({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOu
       <main key={tab}>
         <div className="path">Console › <b>{cur.title}</b></div>
         {cur.code === 'CNS1' && <CnsOverview {...ctx} />}
-        {cur.code === 'CNS2' && (arg ? <CnsCustomer {...ctx} id={arg} /> : <CnsCustomers {...ctx} />)}
+        {cur.code === 'CNS2' && (arg && arg !== 'new' ? <CnsCustomer {...ctx} id={arg} /> : <CnsCustomers {...ctx} />)}
         {cur.code === 'CNS3' && <CnsCompanies {...ctx} />}
         {cur.code === 'CNS4' && <CnsModuleGrid {...ctx} />}
         {cur.code === 'CNS5' && <CnsPlans {...ctx} />}
@@ -169,7 +170,6 @@ function CnsCustomer({ id, go, toast, me }: C & { id: string }) {
   const [pw, setPw] = useState<{ email: string; temp_password: string } | null>(null); const [msg, setMsg] = useState('');
   const [sub, setSub] = useState<any>(null); const [co, setCo] = useState<any>(null); const [ed, setEd] = useState<any>(null); const [user, setUser] = useState<any>(null);
   const run = async (fn: () => Promise<any>, ok: string | ((r: any) => string)) => { setMsg(''); try { const r = await fn(); toast(typeof ok === 'string' ? ok : ok(r)); reload(); return r; } catch (e: any) { setMsg(e.message); } };
-  if (id === 'new') return <CnsCustomers go={go} toast={toast} arg="new" tab="CNS2" me={me} />;
   if (err) return <div className="cd empty">{err} <a href="#/console/CNS2">Back to customers</a></div>; if (!d) return null;
   const t = d.customer, st = d.state, cur = d.subscriptions.find((s: any) => s.status === 'active') || d.subscriptions[0];
   const status = (s: string) => run(() => send('POST', `/api/console/customers/${id}/status`, { status: s }), s === 'active' ? `${t.name} is active again` : s === 'suspended' ? `${t.name} is on hold: its users are signed out` : `${t.name} closed`);
@@ -232,7 +232,7 @@ function CnsCustomer({ id, go, toast, me }: C & { id: string }) {
     {d.demo && <div className="cd"><h2 data-sn="16">Demo</h2><p className="cd-pad">Copy of {d.demo.source_name || 'a company that is gone'} for {d.demo.prospect} · ends {ddmmyyyy(d.demo.expires_on)} · reset {d.demo.resets} time{d.demo.resets === 1 ? '' : 's'} · <a href="#/console/CNS7">Manage in Demos</a></p></div>}
 
     <div className="cd"><h2 data-sn="17">Changes to this customer</h2><div className="tw"><table className="rp"><tbody>
-      {d.log.length ? d.log.map((l: any, i: number) => <tr key={i}><td>{ddmmyyyy(l.at)} {new Date(l.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}<small>{l.admin_email}</small></td><td>{label(l.action)}<small>{l.company}</small></td><td><small>{detail(l.detail)}</small></td></tr>) : <tr><td className="empty">No changes yet.</td></tr>}
+      {d.log.length ? d.log.map((l: any, i: number) => <tr key={i}><td>{ddIst(l.at)} {new Date(l.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })}<small>{l.admin_email}</small></td><td>{label(l.action)}<small>{l.company}</small></td><td><small>{detail(l.detail)}</small></td></tr>) : <tr><td className="empty">No changes yet.</td></tr>}
     </tbody></table></div></div>
   </>;
 }
@@ -429,7 +429,7 @@ function CnsLog({}: C) {
     <div className="ph"><div><h1>Console Log</h1><p>Every change made in the Console: who, when, to which customer or company.</p></div>
       <div className="tools"><select className="in" aria-label="Kind" value={a} onChange={e => setA(e.target.value)}><option value="">Everything</option>{['customer', 'subscription', 'trial', 'company', 'user', 'modules', 'plan', 'demo'].map(x => <option key={x} value={x}>{x[0].toUpperCase() + x.slice(1)}</option>)}</select></div></div>
     <div className="cd"><h2 data-sn="1">Changes</h2><div className="tw"><table className="rp"><thead><tr><th>When</th><th>By</th><th>What</th><th>Customer</th><th>Company</th><th>Details</th></tr></thead><tbody>
-      {(data || []).map(l => <tr key={l.id}><td>{ddmmyyyy(l.at)} {new Date(l.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td><td>{l.admin_email}</td><td>{label(l.action)}</td>
+      {(data || []).map(l => <tr key={l.id}><td>{ddIst(l.at)} {new Date(l.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })}</td><td>{l.admin_email}</td><td>{label(l.action)}</td>
         <td>{l.tenant_id ? <a href={`#/console/CNS2:${l.tenant_id}`}>{l.customer}</a> : ''}</td><td>{l.company}</td><td><small>{detail(l.detail)}</small></td></tr>)}
       {data && !data.length && <tr><td colSpan={6} className="empty">Nothing yet.</td></tr>}</tbody></table></div></div>
   </>;

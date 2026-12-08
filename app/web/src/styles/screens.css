@@ -429,3 +429,5 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 .cns-m{display:flex;gap:6px;align-items:center;font-size:var(--fs-grid);padding:2px 0}
 .cns-all{font-weight:400;font-size:var(--fs-sm);margin-inline-start:14px;color:var(--muted)}
 .acc-mx tr.cns-off td{opacity:.55}
+.cns-t{align-self:center}
+.ph .tools>input.in{width:220px}
