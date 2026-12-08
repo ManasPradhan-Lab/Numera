@@ -7010,14 +7010,48 @@
    "module": "Equipment rental",
    "name": "Security deposits",
    "desc": "Deposit received to Rental Security Deposits (a liability); adjusted against rent and charges; refund of the balance; advance rent",
-   "phase": 4
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_deposit"
+    ],
+    "api": [
+     "GET /api/rent/deposits",
+     "GET /api/rent/bookings/:id/deposit",
+     "POST /api/rent/bookings/:id/deposit"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt05"
+    ]
+   }
   },
   {
    "id": "RNT-06",
    "module": "Equipment rental",
    "name": "Rent billing with GST",
    "desc": "Monthly, weekly or end-of-hire bills from the day-wise running hire (each delivery and return changes the rent from that day), pro-rata, Sundays free option, transport, damage and late charges, as a sales invoice of the hire service (SAC 9973, GST at the rate of the goods), e-invoice ready",
-   "phase": 4
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_bill"
+    ],
+    "api": [
+     "GET /api/rent/bookings/:id/bill-preview",
+     "POST /api/rent/bookings/:id/bill",
+     "POST /api/rent/bill-run",
+     "GET /api/rent/bills",
+     "GET /api/rent/to-bill"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt06"
+    ]
+   }
   },
   {
    "id": "RNT-07",

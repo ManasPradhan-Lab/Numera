@@ -10,7 +10,7 @@ import { bestPrice, hireDays, isDate, r2, ymd, type Rates } from './calc.ts';
 export const PERIODS = ['hour', 'day', 'week', 'month'] as const;
 const isUuid = (v: any) => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
 const numOr = (v: any, what: string, dflt: number | null = null) => { if (v === '' || v == null) return dflt; const n = Number(v); if (!Number.isFinite(n) || n < 0) throw new Bad(`${what} must be a number, 0 or more`); return r2(n); };
-export const SETTING_DEFAULT = { buffer_days: 0, month_basis: 'calendar', count_return_day: true, sunday_free: false, late_fee_pct: 100, hold_days: 3, deposit_ledger_id: null as string | null, terms: null as string | null };
+export const SETTING_DEFAULT = { buffer_days: 0, month_basis: 'calendar', count_return_day: true, sunday_free: false, late_fee_pct: 0, hold_days: 3, deposit_ledger_id: null as string | null, terms: null as string | null };
 export async function rentSettings(db: pg.Pool | pg.PoolClient, c: string) {
   const s = (await db.query(`select buffer_days, month_basis, count_return_day, sunday_free, late_fee_pct::float late_fee_pct, hold_days, deposit_ledger_id, terms from rent_setting where company_id = $1`, [c])).rows[0];
   return (s ?? { ...SETTING_DEFAULT }) as typeof SETTING_DEFAULT;
