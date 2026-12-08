@@ -1,7 +1,8 @@
 // Numera shell: ink top bar with module menus, side panel, code search, status bar.
 // Layout classes come from styles/app.css (approved home page); no styling here.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MODULES, CODES, hashFor, moduleFeatures, type Item } from '../lib/menu';
+import { MODULES as ALL_MODULES, CODES, hashFor, moduleFeatures, type Item, type Module } from '../lib/menu';
+import { lettersFor } from '../../../shared/access';
 import { Icon } from '../lib/icons';
 import { tr, both, uiLang, setUiLang } from '../lib/uilang';
 import { api, onLive, snapshot } from '../lib/api';
@@ -22,8 +23,22 @@ export const LOGO = <span style={{ display: 'contents' }} dangerouslySetInnerHTM
 const SHORTCUTS: [string, string][] = [['Ctrl K', 'Search menus or type a screen code'], ['Enter', 'Next field (Shift+Enter goes back)'], ['Tab', 'Next field or button'],
   ['Ctrl S / Ctrl Enter', 'Save: presses the blue button'], ['Esc', 'Close the open form or menu'], ['↑ ↓', 'Move in lists and grids; Enter opens a row'],
   ['Alt ← →', 'Switch tabs on a screen'], ['Alt M', 'Email the open invoice'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
-export type Me = { name: string; email: string; role: string | null } | null;
+export type Me = { name: string; email: string; role: string | null; access?: { profile: { id: string; name: string; perms: Record<string, string> } | null; must_change?: boolean; home?: string | null }; modules_off?: string[]; groups_off?: string[]; console_role?: string | null;
+  account?: { kind: string; plan: string | null; ends_on: string | null; days_left: number | null; read_only: string | null } } | null;
+/** CON-03: the menus without the groups of modules switched off for this company (from /api/auth/me), and the codes they hid. */
+export function menusFor(me?: Me): { menus: Module[]; offCodes: Set<string> } {
+  const off = new Set(me?.groups_off || []); const offCodes = new Set<string>(); const onCodes = new Set<string>();
+  const menus = ALL_MODULES.map(m => ({ ...m, groups: m.groups.filter(g => { const hide = off.has(m.name + '/' + g.name); for (const it of g.items) (hide ? offCodes : onCodes).add(it.code); return !hide; }) }))
+    .filter(m => m.name === 'Home' || m.groups.length);
+  for (const c of onCodes) offCodes.delete(c);   // a code also shown in a group that is on stays open
+  return { menus, offCodes };
+}
 export function Shell({ route, screens, me, onSignOut }: { route: { screen: string; tab?: string }; screens: Record<string, (c: Ctx) => ReactNode>; me?: Me; onSignOut?: () => void }) {
+  const { menus: MODULES, offCodes } = useMemo(() => menusFor(me), [me]);
+  // A screen (and tab) is shut when every menu entry that opens it belongs to a module switched off for this company.
+  const shut = useMemo(() => { const its = Object.values(CODES).filter(c => c.screen === route.screen && (!route.tab || !c.tab || c.tab === route.tab));
+    const exact = its.filter(c => route.tab ? c.tab === route.tab : true); const pool = exact.length ? exact : its;
+    return pool.length > 0 && pool.every(c => offCodes.has(c.code)) ? pool[0] : null; }, [route, offCodes]);
   const current = useMemo(() => Object.values(CODES).find(c => c.screen === route.screen && (!route.tab || c.tab === route.tab)) || CODES.HOME, [route]);
   const [mod, setMod] = useState(current.module);
   const [lng, setLng] = useState(uiLang()); // PLT-10: menu language
@@ -49,6 +64,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const go = (code: string) => {
     setDd(null); setQ('');
     const it = CODES[code]; if (!it) { toast(`No screen called ${code}`); return; }
+    if (offCodes.has(code)) { toast(`${code} · ${it.title} is not switched on for this company`); return; }
     if (!it.screen || !screens[it.screen]) { toast(`${code} · ${it.title}: coming soon.`); return; }
     location.hash = hashFor(it);
   };
@@ -74,7 +90,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     return () => { clearInterval(t); off(); removeEventListener('keydown', key); offKeys(); };
   }, []);
 
-  const menuHits = q.trim() ? Object.values(CODES).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || both(c.title).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
+  const menuHits = q.trim() ? Object.values(CODES).filter(c => !offCodes.has(c.code)).filter(c => c.code.toLowerCase().startsWith(q.trim().toLowerCase()) || both(c.title).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
   // PLT-15: records from the books as well as screens, after a short pause in typing.
   const [found, setFound] = useState<any>(null); const sTimer = useRef<number>(0);
   useEffect(() => { clearTimeout(sTimer.current); const t = q.trim(); if (!me || t.length < 2 || CODES[t.toUpperCase()]) { setFound(null); return; }
@@ -110,9 +126,15 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     else if (e.key === 'Tab') setDd(null);
   };
   const built = (it: Item) => !!(it.screen && screens[it.screen]);
+  // USR-02: a permission profile hides the menus and screens it gives no View right on.
+  const perms = me?.access?.profile?.perms;
+  const canSee = (it: Item) => { const c = CODES[it.code]; return !perms || ['PW01', 'CA01'].includes(it.code) || !c?.group || lettersFor(perms, `${c.module}/${c.group}`).includes('v'); };
+  // USR-01: a user's own start screen, once per sign-in, when the address names none
+  useEffect(() => { const h = me?.access?.home; if (h && CODES[h] && (!location.hash || location.hash === '#/home') && !sessionStorage.getItem('nm-home-done')) { sessionStorage.setItem('nm-home-done', '1'); go(h); } }, [me?.access?.home]);
+  const modSeen = (name: string) => name === 'Home' || MODULES.find(x => x.name === name)!.groups.some(g => g.items.some(canSee));
   const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{tr(it.title)}<code>{it.code}</code></button>;
   const y = company ? +company.fy.slice(3, 7) : 0;
-  const screen = screens[route.screen] || screens.home;
+  const screen = shut ? () => <NotOn item={shut} me={me} /> : screens[route.screen] || screens.home;
   // Screen numbers (docs/screen-numbers.md): the screen's code, or its open tab (CODE-T2), at the left of the status bar.
   const sn = current.code !== 'HOME' || route.screen === 'home' ? current.code : Object.values(CODES).find(c => c.screen === route.screen)?.code || route.screen.toUpperCase();
   const [snTab, setSnTab] = useState('');
@@ -128,7 +150,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       <button className="hb" aria-label="Menu" onClick={e => { e.stopPropagation(); setMenuOpen(o => !o); }}><Icon k="menu" /></button>
       <div className="brand">{LOGO}</div>
       <nav className="mods" onMouseLeave={() => { clearTimeout(hov.current); hov.current = window.setTimeout(() => setDd(null), 250); }}>
-        {MODULES.map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
+        {MODULES.filter(m => modSeen(m.name)).map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
           onMouseEnter={e => { const el = e.currentTarget; clearTimeout(hov.current); hov.current = window.setTimeout(() => openDd(m.name, el), 180); }}
           data-mod={m.name} onClick={() => { setMod(m.name); setDd(null); }} onKeyDown={e => modKey(e, m.name)}>{tr(m.name)}</button></div>)}
       </nav>
@@ -152,11 +174,11 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
           {(al?.alerts || []).map(a => <div key={a.code} className={'al-i ' + a.level + (a.snoozed_until ? ' off' : '')}><div><b>{a.title}</b><small>{a.area} · {a.detail}</small></div>
             <div className="al-a"><button className="btn t" onClick={() => { setAlOpen(false); go(a.go); }}>Open</button>
               {a.level !== 'info' && (a.snoozed_until ? <button className="btn t" onClick={() => snooze(a.code, 0)}>Show again</button> : <button className="btn t" onClick={() => snooze(a.code, 1)}>Later today</button>)}</div></div>)}
-          {!al && <p className="note">Alerts are not available.</p>}</div>}<button className="lng" title={lng === 'hi' ? 'Menus in English' : 'मेनू हिन्दी में (Menus in Hindi)'} aria-label="Menu language" onClick={flipLang}>{lng === 'hi' ? 'EN' : 'हि'}</button><button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
+          {!al && <p className="note">Alerts are not available.</p>}</div>}<button className="lng" title={lng === 'hi' ? 'Menus in English' : 'मेनू हिन्दी में (Menus in Hindi)'} aria-label="Menu language" onClick={flipLang}>{lng === 'hi' ? 'EN' : 'हि'}</button>{me?.console_role && <a className="lng" href="#/console" title="Numera Console: customers, subscriptions, trials, demos, modules">Console</a>}<button className="av" title={me ? `${me.name} (${me.role || 'user'}) · click to sign out` : 'Published copy'} onClick={() => me && onSignOut?.()}>{me ? me.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'MP'}</button></div>
     </div>
     <div className={'dd' + (dd ? ' o' : '')} style={dd ? { left: dd.left, top: dd.top } : undefined} onKeyDown={ddKey}
       onMouseEnter={() => clearTimeout(hov.current)} onMouseLeave={() => { hov.current = window.setTimeout(() => setDd(null), 250); }}>
-      {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{tr(g.name)}</div>{g.items.map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{tr(it.title)}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
+      {dd && MODULES.find(x => x.name === dd.m)!.groups.filter(g => g.items.some(canSee)).map(g => <div key={g.name}><div className="dh">{tr(g.name)}</div>{g.items.filter(canSee).map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{tr(it.title)}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
     </div>
     <div className={'wrap' + (menuOpen ? ' m' : '')} onClick={() => { setDd(null); setCoOpen(false); }}>
       <aside><div className="co-side"><button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); setCoOpen(!coOpen); }}><b title={company?.name}>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · Switch company' : ''}</small></button>
@@ -167,22 +189,34 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
         <h3>Home</h3>
         <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />{tr('Dashboard')}</button>
         {snapshot() && sideItem(CODES.BP01)}
-        <h6>Favourites</h6>{['LD01', 'GR01', 'CC01', 'CO01'].map(c => sideItem(CODES[c]))}
-        {recent.length > 0 && <><h6>Recently Opened</h6>{recent.map(c => sideItem(CODES[c]))}</>}
+        <h6>Favourites</h6>{['LD01', 'GR01', 'CC01', 'CO01'].filter(c => canSee(CODES[c]) && !offCodes.has(c)).map(c => sideItem(CODES[c]))}
+        {recent.filter(c => !offCodes.has(c) && canSee(CODES[c])).length > 0 && <><h6>Recently Opened</h6>{recent.filter(c => !offCodes.has(c) && canSee(CODES[c])).map(c => sideItem(CODES[c]))}</>}
         <div className="sep" /><h6>Modules</h6>
-        {MODULES.slice(1).map(m => {
+        {MODULES.slice(1).filter(m => modSeen(m.name)).map(m => {
           return <button key={m.name} className="si" onClick={() => setMod(m.name)} title={m.name}>
             <Icon k="list" />{tr(m.name)}</button>; })}
       </> : <>
         <h3>{tr(mod)}</h3>
-        {MODULES.find(x => x.name === mod)!.groups.map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.map(sideItem)}</div>)}
+        {(MODULES.find(x => x.name === mod) || { groups: [] as Module['groups'] }).groups.filter(g => g.items.some(canSee)).map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.filter(canSee).map(sideItem)}</div>)}
         <div className="sep" /><button className="si" onClick={() => setMod('Home')}><Icon k="home" />Back to Home</button>
       </>}</aside>
-      <main key={route.screen + (route.tab || '')} style={{ '--sn': JSON.stringify(sn) } as React.CSSProperties}>{screen({ tab: route.tab, company, toast, go })}</main>
+      <main key={route.screen + (route.tab || '')} style={{ '--sn': JSON.stringify(sn) } as React.CSSProperties}>{me?.account?.read_only ? <div className="cd acc-warn"><b>Read-only.</b> {me.account.read_only}</div>
+        : me?.account?.kind === 'trial' && me.account.days_left != null && me.account.days_left <= 7 ? <div className="cd acc-warn">Free trial: {me.account.days_left === 0 ? 'ends today' : `${me.account.days_left} day${me.account.days_left === 1 ? '' : 's'} left`}. Ask Numera to start your subscription.</div>
+        : me?.account?.kind === 'demo' && me.account.days_left != null ? <div className="cd acc-warn">Demo company: changes are fine to try; it ends {me.account.days_left === 0 ? 'today' : `in ${me.account.days_left} day${me.account.days_left === 1 ? '' : 's'}`}.</div> : null}{me?.access?.must_change && current.code !== 'PW01' && <div className="cd acc-warn"><b>Please change your password.</b> The owner set it for you; choose your own now. <button className="btn p" onClick={() => go('PW01')}>Change Password</button></div>}
+        {canSee(current) ? screen({ tab: route.tab, company, toast, go }) : <div className="cd empty">Your permission profile ({me?.access?.profile?.name}) does not include {current.title} ({current.code}). Ask the owner if you need it.</div>}</main>
     </div>
     <footer><span className="sn" title="Screen number: quote it when you report a problem. Boxes show their own number before their title.">{snTab ? snTab.split(' ').map(t => sn + '-' + t).join(' ') : sn}</span><span className={net.ok ? 'ok' : 'bad'}>{net.text}</span><span className="h">User <code>{me ? me.email.split('@')[0].toUpperCase() : 'VIEW'}</code></span>
       {y > 0 && <span className="h">Period 01-04-{y} to 31-03-{y + 1}</span>}
       <span className="r">{clock.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></footer>
     <div className={'toast' + (msg ? ' o' : '')}>{msg}</div>
   </>;
+}
+
+/** CON-03: in place of a screen whose module is switched off for this company. */
+function NotOn({ item, me }: { item: Item & { module: string }; me?: Me }) {
+  return <div className="cd empty" data-snf="OFF1">
+    <h1>{item.title} is not switched on</h1>
+    <p>{item.module} › {item.title} ({item.code}) is part of a module this company does not have{me?.account?.plan ? ` on the ${me.account.plan} plan` : ''}. Your data is kept; ask Numera to switch it on and it comes back as it was.</p>
+    <p><a href="#/home">Back to Home</a></p>
+  </div>;
 }

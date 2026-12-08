@@ -6172,6 +6172,522 @@
      "audit."
     ]
    }
+  },
+  {
+   "id": "USR-01",
+   "module": "Platform services",
+   "name": "Users and login settings",
+   "desc": "Owner manages every user of the company in one place: designation, department, employee code, menu language, start screen; login valid from/to, sign-in hours (India time), days of the week, allowed office network; must change password; reset password, sign out everywhere, switch off or unlock; per-company access end date and back-dated entry limit",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "user_setting",
+     "user_company"
+    ],
+    "api": [
+     "GET /api/access/users",
+     "POST /api/access/users",
+     "PUT /api/access/users/:id",
+     "POST /api/access/users/:id/password",
+     "POST /api/access/users/:id/signout",
+     "POST /api/access/users/:id/status"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.users",
+     "access.login",
+     "access.limits"
+    ]
+   }
+  },
+  {
+   "id": "USR-02",
+   "module": "Platform services",
+   "name": "Permission profiles",
+   "desc": "Named profiles on top of a system role with rights per menu module or group and action (view, create, edit, delete/cancel, approve, export); a profile only narrows its role; enforced on every API request; menus and screens without View are hidden",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "access_profile"
+    ],
+    "api": [
+     "GET /api/access/profiles",
+     "POST /api/access/profiles",
+     "PUT /api/access/profiles/:id",
+     "DELETE /api/access/profiles/:id"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.map",
+     "access.clamp",
+     "access.profiles",
+     "access.enforce"
+    ]
+   }
+  },
+  {
+   "id": "USR-03",
+   "module": "Platform services",
+   "name": "External user management",
+   "desc": "One list of everyone outside the business who can reach the company: CA and auditor logins (with end dates, invite with profile), supplier portal logins, customer portal links, dealer order links, supplier registration links; switch off or take away",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "company_invite",
+     "vendor_login",
+     "portal_link"
+    ],
+    "api": [
+     "GET /api/access/external",
+     "POST /api/access/external/:kind/:id/:act",
+     "PUT /api/access/external/outside/:id",
+     "POST /api/access/external/invite"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.external"
+    ]
+   }
+  },
+  {
+   "id": "USR-04",
+   "module": "Platform services",
+   "name": "Sessions and sign-ins",
+   "desc": "Who is signed in now (address, browser, last active) with End; every sign-in attempt with result, failed only filter",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "app_session",
+     "login_event"
+    ],
+    "api": [
+     "GET /api/access/sessions",
+     "POST /api/access/sessions/:id/end"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.sessions"
+    ]
+   }
+  },
+  {
+   "id": "USR-05",
+   "module": "Platform services",
+   "name": "Access review",
+   "desc": "Who can do what by menu (V C E D A X) for each person, with points for the auditor: makes and approves, outside logins, end dates, never signed in or idle 90 days, password never changed; download for the auditor",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "access_profile"
+    ],
+    "api": [
+     "GET /api/access/review"
+    ],
+    "screen": [
+     "access"
+    ],
+    "tests": [
+     "access.sessions"
+    ]
+   }
+  },
+  {
+   "id": "HDK-01",
+   "module": "Helpdesk",
+   "name": "Helpdesk tickets and inbox",
+   "desc": "Tickets from phone, e-mail, portal, WhatsApp and walk-ins; customer found from mobile or e-mail; views (mine, unassigned, overdue); replies, internal notes, what the customer said; merge; tags, category, team and agent; warranty or AMC cover from the serial; send an engineer (service ticket); customer balance, tickets and invoices on the ticket",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_ticket",
+     "hd_message",
+     "hd_team",
+     "hd_team_member"
+    ],
+    "api": [
+     "GET /api/hd/tickets",
+     "GET /api/hd/tickets/:id",
+     "POST /api/hd/tickets",
+     "PUT /api/hd/tickets/:id",
+     "POST /api/hd/tickets/:id/reply",
+     "POST /api/hd/tickets/:id/note",
+     "POST /api/hd/tickets/:id/customer",
+     "POST /api/hd/tickets/:id/status",
+     "POST /api/hd/tickets/:id/merge",
+     "POST /api/hd/tickets/:id/field-service",
+     "GET /api/hd/summary",
+     "GET /api/hd/agents"
+    ],
+    "screen": [
+     "helpdesk"
+    ],
+    "tests": [
+     "hdk01"
+    ]
+   }
+  },
+  {
+   "id": "HDK-02",
+   "module": "Helpdesk",
+   "name": "SLA policies and working hours",
+   "desc": "Working hours by weekday and holidays (or 24x7); SLA policies by priority for one customer, for AMC customers, or default; AMC response time honoured; clock stops while waiting on the customer and due times move on; first response and resolution breaches; escalation to team lead then second level; auto-close of resolved tickets",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_setting",
+     "hd_holiday",
+     "hd_sla"
+    ],
+    "api": [
+     "GET /api/hd/settings",
+     "PUT /api/hd/settings",
+     "POST /api/hd/holidays",
+     "DELETE /api/hd/holidays/:day",
+     "GET /api/hd/slas",
+     "POST /api/hd/slas",
+     "PUT /api/hd/slas/:id",
+     "POST /api/hd/sweep"
+    ],
+    "screen": [
+     "helpdesk"
+    ],
+    "tests": [
+     "hdk02"
+    ]
+   }
+  },
+  {
+   "id": "HDK-03",
+   "module": "Helpdesk",
+   "name": "Assignment, rules and canned replies",
+   "desc": "Teams with round-robin or least-loaded assignment, members away skipped; rules on new ticket or customer reply (subject words, channel, priority, customer, e-mail domain) that set priority, type, category, team, agent, tags or add a note; canned replies with placeholders and use count",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_rule",
+     "hd_canned"
+    ],
+    "api": [
+     "GET /api/hd/teams",
+     "POST /api/hd/teams",
+     "PUT /api/hd/teams/:id",
+     "GET /api/hd/rules",
+     "POST /api/hd/rules",
+     "PUT /api/hd/rules/:id",
+     "DELETE /api/hd/rules/:id",
+     "GET /api/hd/canned",
+     "POST /api/hd/canned",
+     "PUT /api/hd/canned/:id",
+     "DELETE /api/hd/canned/:id",
+     "GET /api/hd/canned/:id/fill"
+    ],
+    "screen": [
+     "helpdesk"
+    ],
+    "tests": [
+     "hdk03"
+    ]
+   }
+  },
+  {
+   "id": "SUB-01",
+   "module": "Subscriptions",
+   "name": "Plans, add-ons and coupons",
+   "desc": "Subscription price book: plans and add-ons billed monthly to every 3 years, flat, per-unit, tiered or volume pricing, setup fee, free trial, service item with SAC and GST; coupons (% or amount, number of bills, validity, uses)",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_plan",
+     "sub_coupon"
+    ],
+    "api": [
+     "GET /api/subs/plans",
+     "POST /api/subs/plans",
+     "POST /api/subs/coupons"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs01"
+    ]
+   }
+  },
+  {
+   "id": "SUB-02",
+   "module": "Subscriptions",
+   "name": "Subscriptions and contracts",
+   "desc": "Customer subscriptions with plans and quantities, agreed prices, term, auto-renew, notice, price rise at renewal, trial, pause and resume, cancel now, at period end or term end, withdraw cancellation, AMC contract link, history",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_subscription",
+     "sub_line",
+     "sub_event"
+    ],
+    "api": [
+     "GET /api/subs",
+     "POST /api/subs",
+     "POST /api/subs/:id/pause",
+     "POST /api/subs/:id/cancel"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs02"
+    ]
+   }
+  },
+  {
+   "id": "SUB-03",
+   "module": "Subscriptions",
+   "name": "Recurring billing runs",
+   "desc": "GST invoices for every period due: in advance or arrears, calendar (financial-year) or anniversary periods with part-period by days, setup fee, coupons, one invoice per customer, renewal with escalation, end of term, preview, hourly automatic run",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_bill",
+     "sub_bill_line",
+     "sub_run",
+     "sub_setting"
+    ],
+    "api": [
+     "GET /api/subs/billing/preview",
+     "POST /api/subs/billing/run",
+     "GET /api/subs/bills"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs03"
+    ]
+   }
+  },
+  {
+   "id": "SUB-04",
+   "module": "Subscriptions",
+   "name": "Plan changes with proration",
+   "desc": "Upgrade, downgrade or quantity change now (part-period invoice for the extra, GST credit note against the invoice for the reduction) or from the next period or renewal; credit on cancellation",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_bill_line"
+    ],
+    "api": [
+     "POST /api/subs/:id/change"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs04"
+    ]
+   }
+  },
+  {
+   "id": "CON-01",
+   "module": "Platform services",
+   "name": "Console for Numera staff",
+   "desc": "Separate admin portal (#/console) above every customer account, only for staff sign-ins (admin changes, support looks); overview of customers, trials, demos, on hold, companies, users online, what ends this week, module use, recent changes",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "console_log"
+    ],
+    "api": [
+     "GET /api/console/me",
+     "GET /api/console/overview"
+    ],
+    "screen": [
+     "console"
+    ],
+    "tests": [
+     "console"
+    ]
+   }
+  },
+  {
+   "id": "CON-02",
+   "module": "Platform services",
+   "name": "Customers and their companies",
+   "desc": "Create a customer account with owner sign-in (password made and shown once), first company and plan; edit contact; put on hold (signs everyone out, no sign-in) or close; add companies and owner sign-ins; reset passwords; all companies list",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "tenant",
+     "console_log"
+    ],
+    "api": [
+     "GET /api/console/customers",
+     "POST /api/console/customers",
+     "GET /api/console/customers/:id",
+     "PUT /api/console/customers/:id",
+     "POST /api/console/customers/:id/status",
+     "POST /api/console/customers/:id/companies",
+     "POST /api/console/customers/:id/owner",
+     "POST /api/console/users/:id/password",
+     "GET /api/console/companies"
+    ],
+    "screen": [
+     "console"
+    ],
+    "tests": [
+     "console"
+    ]
+   }
+  },
+  {
+   "id": "CON-03",
+   "module": "Platform services",
+   "name": "Module activation per company",
+   "desc": "35 modules (Accounting Core always on) switched on or off per company in a keyboard grid with sets (Accounting only, Accounting + HRMS, Trading, Manufacturing, Services, HRMS only, Everything); needs and needed-by applied; a switched-off module disappears from menus, Ctrl K, side panel, phone app, and its API answers 403; data kept",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "company_module"
+    ],
+    "api": [
+     "GET /api/console/modules",
+     "POST /api/console/modules",
+     "POST /api/console/modules/reset"
+    ],
+    "screen": [
+     "console",
+     "Shell"
+    ],
+    "tests": [
+     "console",
+     "modules"
+    ]
+   }
+  },
+  {
+   "id": "CON-04",
+   "module": "Platform services",
+   "name": "Plans and subscriptions",
+   "desc": "Plans as sets of modules with limits on companies and users and trial days (prices later); subscription history per customer (paid, trial, demo, free; start and end dates; own limits); plan limits enforced when adding companies and users",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "console_plan",
+     "console_subscription"
+    ],
+    "api": [
+     "GET /api/console/plans",
+     "POST /api/console/plans",
+     "PUT /api/console/plans/:code",
+     "POST /api/console/customers/:id/subscription",
+     "PUT /api/console/customers/:id/subscription"
+    ],
+    "screen": [
+     "console"
+    ],
+    "tests": [
+     "console"
+    ]
+   }
+  },
+  {
+   "id": "CON-05",
+   "module": "Platform services",
+   "name": "Trial management",
+   "desc": "Start a customer as a free trial for the plan's trial days; list with days left, entries made, last use; extend, convert to a paid plan, or end; after the end date the books are read-only (changes refused with a clear message) until extended or converted",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "console_subscription"
+    ],
+    "api": [
+     "GET /api/console/trials",
+     "POST /api/console/customers/:id/trial"
+    ],
+    "screen": [
+     "console"
+    ],
+    "tests": [
+     "console"
+    ]
+   }
+  },
+  {
+   "id": "CON-06",
+   "module": "Platform services",
+   "name": "Demo management",
+   "desc": "A demo account for a prospect is a full copy of a chosen demo company, with its own sign-in and end date; reset puts the copy back; extend, end (sign-in refused after) or remove; the source company is never touched",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "demo_account"
+    ],
+    "api": [
+     "GET /api/console/demos",
+     "POST /api/console/demos",
+     "POST /api/console/demos/:id/reset",
+     "POST /api/console/demos/:id/extend",
+     "POST /api/console/demos/:id/end",
+     "DELETE /api/console/demos/:id",
+     "POST /api/console/demo-sources"
+    ],
+    "screen": [
+     "console"
+    ],
+    "tests": [
+     "console"
+    ]
+   }
+  },
+  {
+   "id": "CON-07",
+   "module": "Platform services",
+   "name": "Account gate on every request",
+   "desc": "Every signed-in request checks the account: on hold, closed or ended demo cannot sign in or call the API; ended trial is read-only; switched-off modules' own APIs answer 403; /api/auth/me returns modules off, menu groups off, plan and days left",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "company_module"
+    ],
+    "api": [
+     "GET /api/auth/me"
+    ],
+    "screen": [
+     "Shell"
+    ],
+    "tests": [
+     "console",
+     "modules"
+    ]
+   }
+  },
+  {
+   "id": "CON-08",
+   "module": "Platform services",
+   "name": "Console log",
+   "desc": "Every Console change (customers, plans, trials, demos, module switches, passwords) logged with who and when; filter by kind; per-customer history",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "console_log"
+    ],
+    "api": [
+     "GET /api/console/log"
+    ],
+    "screen": [
+     "console"
+    ],
+    "tests": [
+     "console"
+    ]
+   }
   }
  ]
 }

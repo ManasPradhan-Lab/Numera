@@ -77,10 +77,13 @@ function TeamAttendance({ toast }: { toast: (t: string) => void }) {
     {no?.id === r.id ? <><L label="Reason for rejecting"><input autoFocus value={no.note} onChange={x => setNo({ ...no, note: x.target.value })} /></L><div className="m-btns"><button className="m-btn" onClick={() => setNo(null)}>Back</button><button className="m-btn p" onClick={() => act(r.id, 'reject', no.note)}>Reject</button></div></>
       : <div className="m-btns"><button className="m-btn" onClick={() => setNo({ id: r.id, note: '' })}>Reject</button><button className="m-btn p" onClick={() => act(r.id, 'approve')}>Approve</button></div>}</div>)}</Card>;
 }
+// CON-03: modules switched off for this company (from sign-in); their tabs, cards and loads are left out.
+let OFF: string[] = [];
+const on = (k: string) => !OFF.includes(k);
 function Approve({ toast, office, entries = true }: { toast: (t: string) => void; office: boolean; entries?: boolean }) {
   const a = useLoad<any[]>(entries ? '/api/approvals/mine' : null);
-  const l = useLoad<any>('/api/me/leaves');
-  const c = useLoad<any[]>('/api/claims?status=submitted');
+  const l = useLoad<any>(on('hrms') ? '/api/me/leaves' : null);
+  const c = useLoad<any[]>(on('claims') ? '/api/claims?status=submitted' : null);
   const act = async (url: string, body: any, done: () => void, ok: string) => {
     let b = body;
     if (body && body.ask) { const note = prompt('Reason for rejecting'); if (!note) return; b = { ...body, ask: undefined, reasonKey: undefined, [body.reasonKey || 'note']: note }; }
@@ -88,7 +91,7 @@ function Approve({ toast, office, entries = true }: { toast: (t: string) => void
   };
   const btns = (yes: () => void, no: () => void) => <div className="m-btns"><button className="m-btn" onClick={no}>Reject</button><button className="m-btn p" onClick={yes}>Approve</button></div>;
   const claims = (c.data || []).filter(x => (x.mine_to_approve || office) && !x.in_approval);
-  const tr = useLoad<any[]>('/api/trips?status=submitted'); const trips = (tr.data || []).filter(x => x.mine_to_approve || office);
+  const tr = useLoad<any[]>(on('claims') ? '/api/trips?status=submitted' : null); const trips = (tr.data || []).filter(x => x.mine_to_approve || office);
   // PLT-32: tap an entry to see what it holds (lines, bills attached, who decided so far) before deciding.
   const [open, setOpen] = useState<string>(''); const [det, setDet] = useState<any>(null);
   const show = async (id: string) => { if (open === id) { setOpen(''); return; } setOpen(id); setDet(null); try { setDet(await api(`/api/approvals/${id}`)); } catch (e: any) { toast(e.message); } };
@@ -293,13 +296,13 @@ function Gate({ toast }: { toast: (t: string) => void }) {
 
 /* ---------- Me: leave, payslips, claims ---------- */
 function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; onSignOut: () => void }) {
-  const e = useLoad<any>('/api/me/employee'); const lv = useLoad<any>('/api/me/leaves'); const ps = useLoad<any[]>('/api/me/payslips');
-  const cl = useLoad<any[]>(e.data?.employee ? '/api/claims' : null);
-  const tv = useLoad<any>(e.data?.employee ? '/api/me/travel' : null); const [trip, setTrip] = useState<any>(null);
+  const e = useLoad<any>('/api/me/employee'); const lv = useLoad<any>(on('hrms') ? '/api/me/leaves' : null); const ps = useLoad<any[]>(on('payroll') ? '/api/me/payslips' : null);
+  const cl = useLoad<any[]>(e.data?.employee && on('claims') ? '/api/claims' : null);
+  const tv = useLoad<any>(e.data?.employee && on('claims') ? '/api/me/travel' : null); const [trip, setTrip] = useState<any>(null);
   const [view, setView] = useState<'' | 'leave' | 'slip' | 'claim' | 'trip' | 'tripclaim' | 'att' | 'letter' | 'resign'>(''); const [slip, setSlip] = useState<any>(null);
   // HR-13..16: attendance corrections, letters, items with me, training, resignation
-  const ar = useLoad<any>(e.data?.employee ? '/api/me/att-requests' : null); const lt = useLoad<any[]>(e.data?.employee ? '/api/me/letters' : null);
-  const as = useLoad<any[]>(e.data?.employee ? '/api/me/assets' : null); const tr = useLoad<any>(e.data?.employee ? '/api/me/trainings' : null); const ex = useLoad<any>(e.data?.employee ? '/api/me/exit' : null);
+  const hr = !!e.data?.employee && on('hrms'); const ar = useLoad<any>(hr ? '/api/me/att-requests' : null); const lt = useLoad<any[]>(hr ? '/api/me/letters' : null);
+  const as = useLoad<any[]>(hr ? '/api/me/assets' : null); const tr = useLoad<any>(hr ? '/api/me/trainings' : null); const ex = useLoad<any>(hr ? '/api/me/exit' : null);
   const [af, setAf] = useState({ date: today(), kind: 'missed_punch', in_time: '', out_time: '', reason: '' }); const [letter, setLetter] = useState<any>(null);
   const [rf, setRf] = useState({ resign_on: today(), reason: '', sure: false });
   const askAtt = async () => { try { await send('POST', '/api/me/att-requests', af); toast('Sent to your manager'); setView(''); ar.reload(); } catch (x: any) { toast(x.message); } };
@@ -354,23 +357,23 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
   return <>
     <Card title={me.name}><p className="m-sub">{emp ? [emp.code, emp.designation, emp.department, emp.manager && 'reports to ' + emp.manager].filter(Boolean).join(' · ') : me.email}</p></Card>
     {emp ? <>
-      <Card title="Leave" right={<button className="m-link" onClick={() => setView('leave')}>Apply</button>}>
+      {on('hrms') && <><Card title="Leave" right={<button className="m-link" onClick={() => setView('leave')}>Apply</button>}>
         {bal.filter(b => b.paid !== false).map(b => <Row key={b.code} a={b.name} b={`${b.balance} days`} sub={b.pending ? `${b.pending} waiting for approval` : undefined} />)}
         {(lv.data?.mine || []).slice(0, 6).map((r: any) => <div key={r.id} className="m-item"><Row a={`${r.type_name} · ${r.days} d`} b={<Chip s={r.status} />} sub={ddmmyyyy(r.from_date) + (r.to_date !== r.from_date ? ' to ' + ddmmyyyy(r.to_date) : '')} />
           {r.status === 'pending' && <div className="m-btns"><button className="m-btn" onClick={() => cancel(r.id)}>Cancel Request</button></div>}</div>)}
       </Card>
       <Card title="Attendance Corrections" right={<button className="m-link" onClick={() => setView('att')}>Ask</button>}>
         {!ar.data ? null : !ar.data.mine.length ? <Empty>Missed a punch or worked outside? Ask here.</Empty> : ar.data.mine.slice(0, 5).map((r: any) => <Row key={r.id} a={`${ddmmyyyy(r.date)} · ${ATT_KIND[r.kind]}`} b={<Chip s={r.status} />} sub={r.note || r.reason} />)}
-      </Card>
-      <Card title="Payslips">{!ps.data ? null : !ps.data.length ? <Empty>No payslips yet.</Empty> : ps.data.map(s => <Row key={s.id} a={s.month_name} b={'₹ ' + inr(s.net, 2)} onClick={() => openSlip(s.id)} />)}</Card>
-      <Card title="Trips" right={<button className="m-link" onClick={() => setView('trip')}>New</button>}>
+      </Card></>}
+      {on('payroll') && <Card title="Payslips">{!ps.data ? null : !ps.data.length ? <Empty>No payslips yet.</Empty> : ps.data.map(s => <Row key={s.id} a={s.month_name} b={'₹ ' + inr(s.net, 2)} onClick={() => openSlip(s.id)} />)}</Card>}
+      {on('claims') && <><Card title="Trips" right={<button className="m-link" onClick={() => setView('trip')}>New</button>}>
         {!tv.data ? null : !tv.data.trips.length ? <Empty>No trips yet. Ask for one before you travel.</Empty> : tv.data.trips.slice(0, 8).map((x: any) => <div key={x.id} className="m-item">
           <Row a={`${x.from_city} to ${x.to_city}`} b={<Chip s={x.status} />} sub={`${x.number} · ${ddmmyyyy(x.start_date)}${x.days > 1 ? ` · ${x.days} days` : ''}${x.advance_paid ? ` · advance ₹ ${inr(x.advance_paid, 2)}` : ''}${x.recover_amount ? ` · ₹ ${inr(x.recover_amount, 2)} from salary` : ''}`} />
           {x.status === 'approved' && <div className="m-btns"><button className="m-btn p" onClick={() => { setTrip(x); setView('tripclaim'); }}>Claim for Trip</button></div>}</div>)}
       </Card>
       <Card title="Expense Claims" right={<button className="m-link" onClick={() => setView('claim')}>New</button>}>
         {!cl.data ? null : !mine.length ? <Empty>No claims yet.</Empty> : mine.slice(0, 10).map(x => <Row key={x.id} a={x.title} b={<Chip s={x.status} />} sub={`${x.number} · ₹ ${inr(x.total, 2)}`} />)}
-      </Card>
+      </Card></>}
       {lt.data?.length ? <Card title="My Letters">{lt.data.map((l: any) => <Row key={l.id} a={l.title} b={ddmmyyyy(l.issued_on)} sub={l.number} onClick={() => { setLetter(l); setView('letter'); }} />)}</Card> : null}
       {as.data?.length ? <Card title="Items with Me">{as.data.map((x: any, i: number) => <Row key={i} a={x.description} b={x.returned_on ? 'Returned' : ''} sub={[x.serial_no, 'since ' + ddmmyyyy(x.issued_on)].filter(Boolean).join(' · ')} />)}</Card> : null}
       {tr.data && (tr.data.trainings.length || tr.data.skills.length) ? <Card title="Training and Skills">
@@ -384,7 +387,7 @@ function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; o
       </Card> : null}
     </> : e.data && <Card><Empty>Your login is not linked to an employee record, so leave, payslips and claims are not shown. Ask the office to link it.</Empty></Card>}
     <PhoneCard toast={toast} />
-    {emp && ex.data !== undefined && !(ex.data && ['raised', 'accepted', 'cleared'].includes(ex.data.status)) && <button className="m-btn wide" onClick={() => setView('resign')}>Resign</button>}
+    {emp && hr && ex.data !== undefined && !(ex.data && ['raised', 'accepted', 'cleared'].includes(ex.data.status)) && <button className="m-btn wide" onClick={() => setView('resign')}>Resign</button>}
     <button className="m-btn wide" onClick={() => { location.hash = '#/home'; }}>Open Full Screens</button>
     <button className="m-btn wide" onClick={onSignOut}>Sign Out</button>
   </>;
@@ -582,7 +585,7 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
   const { msg, toast } = useToast();
   const role = me.role || '';
   const go = (t: string) => { location.hash = '#/m/' + t; };
-  setPhoneUser(me);
+  setPhoneUser(me); OFF = (me as any)?.modules_off || [];
   const home = useLoad<any>('/api/me/home');
   const online = useOnline(); const jobs = useQueue(); const [showQ, setShowQ] = useState(false);
   const [gen, setGen] = useState(0);                       // bumping it draws the screen again: every list loads afresh
@@ -598,10 +601,10 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
     ...(OFFICE.includes(role) || ['purchase', 'sales'].includes(role) || teamWaiting ? [{ key: 'approve', label: 'Approve', icon: ICONS.approve, view: () => <Approve toast={toast} office={['owner', 'accountant'].includes(role)} entries={entries} /> }] : []),
     ...(['owner', 'accountant'].includes(role) ? [{ key: 'add', label: 'Add', icon: ICONS.add, view: () => <Add toast={toast} role={role} /> }] : []),
     // SAL-31: salesmen work their beat (the quick sale is inside it when the login is not linked to a salesman)
-    ...(role === 'sales' ? [{ key: 'beat', label: 'Beat', icon: ICONS.beat, view: () => <Beat toast={toast} /> }] : []),
-    ...(role === 'sales' || role === 'owner' ? [{ key: 'leads', label: 'Leads', icon: ICONS.leads, view: () => <Leads toast={toast} /> }] : []),
-    ...(['store', 'purchase'].includes(role) ? [{ key: 'stock', label: 'Stock', icon: ICONS.stock, view: () => <Stock /> }] : []),
-    ...(role === 'guard' ? [{ key: 'gate', label: 'Gate', icon: ICONS.gate, view: () => <Gate toast={toast} /> }] : []),
+    ...(role === 'sales' && on('fieldsales') ? [{ key: 'beat', label: 'Beat', icon: ICONS.beat, view: () => <Beat toast={toast} /> }] : []),
+    ...((role === 'sales' || role === 'owner') && on('crm') ? [{ key: 'leads', label: 'Leads', icon: ICONS.leads, view: () => <Leads toast={toast} /> }] : []),
+    ...(['store', 'purchase'].includes(role) && on('inventory') ? [{ key: 'stock', label: 'Stock', icon: ICONS.stock, view: () => <Stock /> }] : []),
+    ...(role === 'guard' && on('gate') ? [{ key: 'gate', label: 'Gate', icon: ICONS.gate, view: () => <Gate toast={toast} /> }] : []),
     ...(OFFICE.includes(role) ? [{ key: 'ask', label: 'Ask', icon: ICONS.ask, view: () => <Ask /> }] : []),
     { key: 'me', label: 'Me', icon: ICONS.me, view: () => <MeTab me={me} toast={toast} onSignOut={signOut} /> },
   ];
