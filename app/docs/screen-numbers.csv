@@ -1068,18 +1068,6 @@ RF01-5,Box,Settings,Setup,RF01,Automatic Sending,always,mail.tsx:49
 RF01-6,Box,Settings,Setup,RF01,Invoice Email Wording,always,mail.tsx:55
 RF01-7,Box,Settings,Setup,RF01,Send a Test,always,mail.tsx:62
 RF01-8,Box,Settings,Setup,RF01,WhatsApp,always,mail.tsx:65
-US01,Screen,Settings,Setup,US01,Users and Roles,menu or Ctrl K,
-US01-1,Box,Settings,Setup,US01,GST states (‹length›),only sometimes,settings.tsx:43
-US01-2,Box,Settings,Setup,US01,GST rates (‹length›),only sometimes,settings.tsx:44
-US01-3,Box,Settings,Setup,US01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
-US01-4,Box,Settings,Setup,US01,Mail Server …,always,mail.tsx:37
-US01-5,Box,Settings,Setup,US01,Automatic Sending,always,mail.tsx:49
-US01-6,Box,Settings,Setup,US01,Invoice Email Wording,always,mail.tsx:55
-US01-7,Box,Settings,Setup,US01,Send a Test,always,mail.tsx:62
-US01-8,Box,Settings,Setup,US01,WhatsApp,always,mail.tsx:65
-US02,Screen,Settings,Setup,US02,Company Users,menu or Ctrl K,
-US02-1,Form or pop-up,Settings,Setup,US02,Waiting to Accept,when opened,practice.tsx:52
-US02-2,Box,Settings,Setup,US02,Give Access,always,practice.tsx:54
 AQ01,Screen,Settings,Setup,AQ01,Approvals,menu or Ctrl K,
 AQ01-1,Form or pop-up,Settings,Setup,AQ01,‹number›· ₹…,when opened,approvals.tsx:49
 AQ01-4,Form or pop-up,Settings,Setup,AQ01,‹number›· ‹title›,when opened,documents.tsx:119
@@ -1117,7 +1105,37 @@ BK01-1,Box,Settings,Setup,BK01,Restored,only sometimes,backups.tsx:25
 BK01-2,Box,Settings,Setup,BK01,Backups of This Company,always,backups.tsx:27
 BK01-3,Box,Settings,Setup,BK01,Restore From a File,always,backups.tsx:33
 AU01,Screen,Settings,Setup,AU01,Edit Log,menu or Ctrl K,
-PW01,Screen,Settings,Setup,PW01,Change Password,menu or Ctrl K,
+USR1,Screen,Settings,Users and Access,USR1,Users,menu or Ctrl K,
+USR1-1,Form or pop-up,Settings,Users and Access,USR1,‹name› / New user,when opened,access.tsx:66
+USR2,Screen,Settings,Users and Access,USR2,Permission Profiles,menu or Ctrl K,
+USR2-1,Box,Settings,Users and Access,USR2,Permission Profiles,only sometimes,access.tsx:146
+USR2-2,Box,Settings,Users and Access,USR2,System Roles,only sometimes,access.tsx:151
+USR2-3,Form or pop-up,Settings,Users and Access,USR2,‹name›,when opened,access.tsx:155
+USR2-4,Form or pop-up,Settings,Users and Access,USR2,‹name› / New permission profile,when opened,access.tsx:158
+USR3,Screen,Settings,Users and Access,USR3,External Users,menu or Ctrl K,
+USR3-1,Box,Settings,Users and Access,USR3,"CAs, Auditors and Other Outside Logins",always,access.tsx:184
+USR3-2,Box,Settings,Users and Access,USR3,Supplier Portal Logins,always,access.tsx:194
+USR3-3,Box,Settings,Users and Access,USR3,Customer Portal Links,always,access.tsx:199
+USR3-4,Box,Settings,Users and Access,USR3,Dealer Order Links,always,access.tsx:203
+USR3-5,Box,Settings,Users and Access,USR3,Supplier Registration Links,always,access.tsx:208
+USR4,Screen,Settings,Users and Access,USR4,Sessions and Sign-ins,menu or Ctrl K,
+USR4-1,Box,Settings,Users and Access,USR4,Signed In Now,always,access.tsx:226
+USR4-2,Box,Settings,Users and Access,USR4,Sign-in Attempts,always,access.tsx:230
+USR5,Screen,Settings,Users and Access,USR5,Access Review,menu or Ctrl K,
+USR5-1,Box,Settings,Users and Access,USR5,Who Can Do What,always,access.tsx:249
+US02,Screen,Settings,Users and Access,US02,Company Users,menu or Ctrl K,
+US02-1,Form or pop-up,Settings,Users and Access,US02,Waiting to Accept,when opened,practice.tsx:52
+US02-2,Box,Settings,Users and Access,US02,Give Access,always,practice.tsx:54
+US01,Screen,Settings,Users and Access,US01,Roles,menu or Ctrl K,
+US01-1,Box,Settings,Users and Access,US01,GST states (‹length›),only sometimes,settings.tsx:43
+US01-2,Box,Settings,Users and Access,US01,GST rates (‹length›),only sometimes,settings.tsx:44
+US01-3,Box,Settings,Users and Access,US01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
+US01-4,Box,Settings,Users and Access,US01,Mail Server …,always,mail.tsx:37
+US01-5,Box,Settings,Users and Access,US01,Automatic Sending,always,mail.tsx:49
+US01-6,Box,Settings,Users and Access,US01,Invoice Email Wording,always,mail.tsx:55
+US01-7,Box,Settings,Users and Access,US01,Send a Test,always,mail.tsx:62
+US01-8,Box,Settings,Users and Access,US01,WhatsApp,always,mail.tsx:65
+PW01,Screen,Settings,Users and Access,PW01,Change Password,menu or Ctrl K,
 CA01,Screen,Settings,Practice,CA01,My Clients,menu or Ctrl K,
 CA01-1,Box,Settings,Practice,CA01,Invitations,only sometimes,practice.tsx:18
 LGN1,Screen,Outside the menus,Sign in,LGN1,Sign In and First-time Setup,Open Numera when signed out,
@@ -1209,6 +1227,40 @@ SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.t
 SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:672
 SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:675
 SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:705
+CNS1,Screen,Outside the menus,Console (Numera staff),CNS1,Console: Overview,"Open #/console/CNS1 (staff sign-in), or Console at the top right",
+CNS1-1,Box,Outside the menus,Console (Numera staff),CNS1,Ending within 7 days,always,console.tsx:78
+CNS1-2,Box,Outside the menus,Console (Numera staff),CNS1,Module use (companies with it on),always,console.tsx:82
+CNS1-3,Box,Outside the menus,Console (Numera staff),CNS1,Recent changes,always,console.tsx:84
+CNS1-9,Box,Outside the menus,Console (Numera staff),CNS1,Numera Console,always,console.tsx:41
+CNS2,Screen,Outside the menus,Console (Numera staff),CNS2,Console: Customers,"Open #/console/CNS2 (staff sign-in), or Console at the top right",
+CNS2-1,Box,Outside the menus,Console (Numera staff),CNS2,Customers,always,console.tsx:108
+CNS2-2,Box,Outside the menus,Console (Numera staff),CNS2,‹name› is ready,always,console.tsx:135
+CNS2-3,Box,Outside the menus,Console (Numera staff),CNS2,New Customer,always,console.tsx:139
+CNS2-11,Box,Outside the menus,Console (Numera staff),CNS2,New password,only sometimes,console.tsx:183
+CNS2-12,Form or pop-up,Outside the menus,Console (Numera staff),CNS2,Customer details,when opened,console.tsx:184
+CNS2-13,Box,Outside the menus,Console (Numera staff),CNS2,Subscription,always,console.tsx:192
+CNS2-14,Box,Outside the menus,Console (Numera staff),CNS2,Companies,always,console.tsx:211
+CNS2-15,Box,Outside the menus,Console (Numera staff),CNS2,Users,always,console.tsx:224
+CNS2-16,Box,Outside the menus,Console (Numera staff),CNS2,Demo,only sometimes,console.tsx:232
+CNS2-17,Box,Outside the menus,Console (Numera staff),CNS2,Changes to this customer,always,console.tsx:234
+CNS3,Screen,Outside the menus,Console (Numera staff),CNS3,Console: Companies,"Open #/console/CNS3 (staff sign-in), or Console at the top right",
+CNS3-1,Box,Outside the menus,Console (Numera staff),CNS3,Companies,always,console.tsx:258
+CNS4,Screen,Outside the menus,Console (Numera staff),CNS4,Console: Module Activation,"Open #/console/CNS4 (staff sign-in), or Console at the top right",
+CNS4-1,Box,Outside the menus,Console (Numera staff),CNS4,Companies and modules,always,console.tsx:301
+CNS4-2,Box,Outside the menus,Console (Numera staff),CNS4,What will change,only sometimes,console.tsx:320
+CNS5,Screen,Outside the menus,Console (Numera staff),CNS5,Console: Plans and Subscriptions,"Open #/console/CNS5 (staff sign-in), or Console at the top right",
+CNS5-1,Form or pop-up,Outside the menus,Console (Numera staff),CNS5,New plan / ‹name›,when opened,console.tsx:341
+CNS5-2,Box,Outside the menus,Console (Numera staff),CNS5,Plans,always,console.tsx:353
+CNS5-3,Box,Outside the menus,Console (Numera staff),CNS5,Subscriptions,always,console.tsx:357
+CNS6,Screen,Outside the menus,Console (Numera staff),CNS6,Console: Trials,"Open #/console/CNS6 (staff sign-in), or Console at the top right",
+CNS6-1,Box,Outside the menus,Console (Numera staff),CNS6,Trials,always,console.tsx:376
+CNS7,Screen,Outside the menus,Console (Numera staff),CNS7,Console: Demos,"Open #/console/CNS7 (staff sign-in), or Console at the top right",
+CNS7-1,Box,Outside the menus,Console (Numera staff),CNS7,Demo ready,only sometimes,console.tsx:399
+CNS7-2,Form or pop-up,Outside the menus,Console (Numera staff),CNS7,New demo,when opened,console.tsx:400
+CNS7-3,Box,Outside the menus,Console (Numera staff),CNS7,Demos,always,console.tsx:409
+CNS7-4,Box,Outside the menus,Console (Numera staff),CNS7,Demo companies,always,console.tsx:417
+CNS8,Screen,Outside the menus,Console (Numera staff),CNS8,Console: Console Log,"Open #/console/CNS8 (staff sign-in), or Console at the top right",
+CNS8-1,Box,Outside the menus,Console (Numera staff),CNS8,Changes,always,console.tsx:431
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx

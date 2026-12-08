@@ -118,6 +118,7 @@ import { MsmeScreens } from './screens/msme';
 import { TravelScreens } from './screens/travel';
 import { VanSalesScreens } from './screens/vansales';
 import { AuditReportScreens } from './screens/auditreport';
+import { AccessScreens } from './screens/access';
 import { Backups } from './screens/backups';
 import { ExportData } from './screens/exports';
 import { Einvoice } from './screens/einvoice';
@@ -134,6 +135,7 @@ import { NumberSeries, Branches, CompanyProfile } from './screens/setup';
 import { MailScreens } from './screens/mail';
 import { PrintTemplates } from './screens/printtemplates';
 import { snapshot, startLive } from './lib/api';
+import { Console } from './screens/console';
 
 const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   home: c => <Home {...c} />, progress: c => <Progress {...c} />, settings: c => <Settings {...c} />,
@@ -155,6 +157,7 @@ const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   travel: c => <TravelScreens {...c} />,
   vansales: c => <VanSalesScreens {...c} />,
   auditreport: c => <AuditReportScreens {...c} />,
+  access: c => <AccessScreens {...c} />,
   careview: c => <CaReview {...c} />,
   mail: c => <MailScreens {...c} />,
   printtemplates: c => <PrintTemplates {...c} />,
@@ -173,10 +176,10 @@ function App() {
   const [route, setRoute] = useState(parse);
   // The published copy has no server: it shows embedded data without sign-in.
   const [me, setMe] = useState<Me | undefined>(snapshot() ? null : undefined);
-  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? j.user : false as any)).catch(() => setMe((offlineMe() || false) as any));   // EDN-03: no signal = open the phone app as the last person
+  const check = () => fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(j => setMe(j ? { ...j.user, access: j.access } : false as any)).catch(() => setMe((offlineMe() || false) as any));   // EDN-03: no signal = open the phone app as the last person
   const [expired, setExpired] = useState(false);
   useEffect(() => { const f = () => setRoute(parse()); addEventListener('hashchange', f); startLive(); if (!snapshot()) check();
-    const out = () => { setExpired(true); setMe(false as any); }; addEventListener('nm-signed-out', out);
+    const out = () => { setExpired(true); setMe(false as any); }; addEventListener('nm-signed-out', out); addEventListener('nm-password-changed', check);
     return () => { removeEventListener('hashchange', f); removeEventListener('nm-signed-out', out); }; }, []);
   if (route.screen === 'portal' && route.tab) return <CustomerPortal token={route.tab} />;
   if (route.screen === 'supplier' && route.tab) return <SupplierPortal token={route.tab} />;
@@ -191,6 +194,8 @@ function App() {
   if (me === undefined) return null;
   if ((me as any) === false) return <Login expired={expired} onDone={() => { setExpired(false); check(); }} />;
   const signOut = () => fetch('/api/auth/logout', { method: 'POST' }).then(() => setMe(false as any));
+  // CON-01: the Numera Console (staff only; the screen itself checks) at #/console/<code>.
+  if (route.screen === 'console' && me) return <Console me={me} tab={route.tab} onSignOut={signOut} />;
   // The phone app: at #/m, for staff and guard logins always, and on a phone's first screen.
   const phone = me && (route.screen === 'm' || ['employee', 'guard'].includes(me.role || '') || (route.screen === 'home' && !location.hash && matchMedia('(max-width: 640px)').matches));
   if (phone && me) return <MobileApp me={me} tab={route.tab} onSignOut={signOut} />;

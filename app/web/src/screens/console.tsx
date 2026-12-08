@@ -38,7 +38,7 @@ export function Console({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOu
   const toast = (t: string) => { setMsg(t); window.setTimeout(() => setMsg(''), 3000); };
   const go = (c: string, id?: string) => { location.hash = '#/console/' + c + (id ? ':' + id : ''); };
   if (m === null) return null;
-  if (m === false) return <div className="login"><div className="cd"><h2 data-sn="1">Numera Console</h2><p className="cd-pad">This sign-in is not Numera staff. <a href="#/home">Back to the app</a></p></div></div>;
+  if (m === false) return <div className="login"><div className="cd"><h2 data-sn="9">Numera Console</h2><p className="cd-pad">This sign-in is not Numera staff. <a href="#/home">Back to the app</a></p></div></div>;
   const ctx: C = { tab: cur.code, go, toast, arg, me: m };
   return <>
     <div className="top">
@@ -51,14 +51,14 @@ export function Console({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOu
         <div className="sep" /><button className="si" onClick={() => { location.hash = '#/home'; }}>Back to the App</button></aside>
       <main key={tab}>
         <div className="path">Console › <b>{cur.title}</b></div>
-        {cur.code === 'CNS1' && <Overview {...ctx} />}
-        {cur.code === 'CNS2' && (arg ? <Customer {...ctx} id={arg} /> : <Customers {...ctx} />)}
-        {cur.code === 'CNS3' && <Companies {...ctx} />}
-        {cur.code === 'CNS4' && <ModuleGrid {...ctx} />}
-        {cur.code === 'CNS5' && <Plans {...ctx} />}
-        {cur.code === 'CNS6' && <Trials {...ctx} />}
-        {cur.code === 'CNS7' && <Demos {...ctx} />}
-        {cur.code === 'CNS8' && <Log {...ctx} />}
+        {cur.code === 'CNS1' && <CnsOverview {...ctx} />}
+        {cur.code === 'CNS2' && (arg ? <CnsCustomer {...ctx} id={arg} /> : <CnsCustomers {...ctx} />)}
+        {cur.code === 'CNS3' && <CnsCompanies {...ctx} />}
+        {cur.code === 'CNS4' && <CnsModuleGrid {...ctx} />}
+        {cur.code === 'CNS5' && <CnsPlans {...ctx} />}
+        {cur.code === 'CNS6' && <CnsTrials {...ctx} />}
+        {cur.code === 'CNS7' && <CnsDemos {...ctx} />}
+        {cur.code === 'CNS8' && <CnsLog {...ctx} />}
       </main>
     </div>
     <footer><span className="sn">{cur.code}</span><span className="h">Staff <code>{m.email}</code> · {m.role === 'admin' ? 'Admin' : 'Support (view only)'}</span></footer>
@@ -67,7 +67,7 @@ export function Console({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOu
 }
 
 /* ---------- CNS1 Overview ---------- */
-function Overview({ go }: C) {
+function CnsOverview({ go }: C) {
   const { data: d, err } = useLoad<any>('/api/console/overview');
   if (err) return <div className="cd empty">{err}</div>; if (!d) return null; const c = d.counts;
   const max = Math.max(1, ...d.module_use.map((x: any) => x.companies));
@@ -94,7 +94,7 @@ const ACTIONS: Record<string, string> = { 'customer.create': 'Customer created',
 const label = (a: string) => ACTIONS[a] || a;
 
 /* ---------- CNS2 Customers ---------- */
-function Customers({ go, arg, toast, me }: C) {
+function CnsCustomers({ go, arg, toast, me }: C) {
   const { data, err, reload } = useLoad<any[]>('/api/console/customers'); const [q, setQ] = useState(''); const [type, setType] = useState('');
   const [adding, setAdding] = useState(arg === 'new');
   const rows = (data || []).filter(r => (!type || r.account_type === type || r.status === type) && (!q || [r.name, r.contact_email, r.contact_name, r.city, r.plan_name].join(' ').toLowerCase().includes(q.toLowerCase())));
@@ -104,7 +104,7 @@ function Customers({ go, arg, toast, me }: C) {
       <div className="tools"><input className="in" placeholder="Search name, email, city" aria-label="Search customers" value={q} onChange={e => setQ(e.target.value)} />
         <select className="in" aria-label="Type" value={type} onChange={e => setType(e.target.value)}><option value="">All</option><option value="customer">Customers</option><option value="trial">Trials</option><option value="demo">Demos</option><option value="suspended">On hold</option></select>
         {me.role === 'admin' && <button className="btn p" onClick={() => setAdding(true)}>New Customer</button>}</div></div>
-    {adding && <NewCustomer toast={toast} close={() => setAdding(false)} done={id => { reload(); go('CNS2', id); }} />}
+    {adding && <CnsNewCustomer toast={toast} close={() => setAdding(false)} done={id => { reload(); go('CNS2', id); }} />}
     <div className="cd"><h2 data-sn="1">Customers <span className="pill info">{rows.length}</span></h2><div className="tw"><table className="rp"><thead><tr><th>Customer</th><th>Type</th><th>Status</th><th>Plan</th><th>Ends</th><th className="num">Companies</th><th className="num">Users</th><th>Last used</th></tr></thead><tbody>
       {rows.map(r => <tr key={r.id} className="click" tabIndex={0} onClick={() => go('CNS2', r.id)} onKeyDown={e => e.key === 'Enter' && go('CNS2', r.id)}>
         <td><b>{r.name}</b><small>{[r.contact_name, r.contact_email, r.contact_phone, r.city].filter(Boolean).join(' · ')}</small></td><td>{TYPE[r.account_type]}</td><td><Pill s={r.status} /></td>
@@ -118,7 +118,7 @@ function Customers({ go, arg, toast, me }: C) {
 function usePlans() { return useLoad<any[]>('/api/console/plans').data || []; }
 function useStates() { return (useLoad<any>('/api/reference').data?.states || []).filter((s: any) => !['96', '97', '99'].includes(s.code)); }
 
-function NewCustomer({ toast, close, done }: { toast: (t: string) => void; close: () => void; done: (id: string) => void }) {
+function CnsNewCustomer({ toast, close, done }: { toast: (t: string) => void; close: () => void; done: (id: string) => void }) {
   const plans = usePlans(); const states = useStates();
   const [f, setF] = useState<any>({ name: '', kind: 'business', account_type: 'customer', plan_code: 'ACCOUNTING', days: '', ends_on: '', contact_phone: '', city: '', owner_name: '', owner_email: '', owner_password: '',
     co_name: '', state: '27', constitution: 'pvt_ltd', industry: 'trade', books_from: fyStart(), preset: '' });
@@ -163,13 +163,13 @@ function NewCustomer({ toast, close, done }: { toast: (t: string) => void; close
     <div className="foot"><span className="r" /><button className="btn" onClick={close}>Cancel</button><button className="btn p" disabled={busy || !f.name.trim() || !f.owner_email.trim()} onClick={save}>{busy ? 'Creating…' : 'Create Customer'}</button></div></div>;
 }
 
-function Customer({ id, go, toast, me }: C & { id: string }) {
+function CnsCustomer({ id, go, toast, me }: C & { id: string }) {
   const { data: d, err, reload } = useLoad<any>('/api/console/customers/' + id); const plans = usePlans(); const states = useStates();
   const admin = me.role === 'admin';
   const [pw, setPw] = useState<{ email: string; temp_password: string } | null>(null); const [msg, setMsg] = useState('');
   const [sub, setSub] = useState<any>(null); const [co, setCo] = useState<any>(null); const [ed, setEd] = useState<any>(null); const [user, setUser] = useState<any>(null);
   const run = async (fn: () => Promise<any>, ok: string | ((r: any) => string)) => { setMsg(''); try { const r = await fn(); toast(typeof ok === 'string' ? ok : ok(r)); reload(); return r; } catch (e: any) { setMsg(e.message); } };
-  if (id === 'new') return <Customers go={go} toast={toast} arg="new" tab="CNS2" me={me} />;
+  if (id === 'new') return <CnsCustomers go={go} toast={toast} arg="new" tab="CNS2" me={me} />;
   if (err) return <div className="cd empty">{err} <a href="#/console/CNS2">Back to customers</a></div>; if (!d) return null;
   const t = d.customer, st = d.state, cur = d.subscriptions.find((s: any) => s.status === 'active') || d.subscriptions[0];
   const status = (s: string) => run(() => send('POST', `/api/console/customers/${id}/status`, { status: s }), s === 'active' ? `${t.name} is active again` : s === 'suspended' ? `${t.name} is on hold: its users are signed out` : `${t.name} closed`);
@@ -180,8 +180,8 @@ function Customer({ id, go, toast, me }: C & { id: string }) {
         {admin && <button className="btn" onClick={() => setEd({ name: t.name, contact_name: t.contact_name || '', contact_email: t.contact_email || '', contact_phone: t.contact_phone || '', city: t.city || '', notes: t.notes || '' })}>Edit Details</button>}
         {admin && (t.status === 'active' ? <button className="btn" onClick={() => status('suspended')}>Put On Hold</button> : <button className="btn p" onClick={() => status('active')}>Make Active</button>)}</div></div>
     {msg && <div className="cd"><ul className="errs"><li>{msg}</li></ul></div>}
-    {pw && <div className="cd"><h2 data-sn="1">New password</h2><p className="cd-pad">{pw.email}: <code className="cns-pw">{pw.temp_password}</code> (shown once; their other sign-ins were ended)</p><div className="foot"><span className="r" /><button className="btn" onClick={() => setPw(null)}>Done</button></div></div>}
-    {ed && <div className="cd"><h2 data-sn="2">Customer details</h2><div className="fg">
+    {pw && <div className="cd"><h2 data-sn="11">New password</h2><p className="cd-pad">{pw.email}: <code className="cns-pw">{pw.temp_password}</code> (shown once; their other sign-ins were ended)</p><div className="foot"><span className="r" /><button className="btn" onClick={() => setPw(null)}>Done</button></div></div>}
+    {ed && <div className="cd"><h2 data-sn="12">Customer details</h2><div className="fg">
       {(['name', 'contact_name', 'contact_email', 'contact_phone', 'city'] as const).map(k => <label key={k} className="fld"><span>{{ name: 'Customer name', contact_name: 'Contact person', contact_email: 'Email', contact_phone: 'Phone', city: 'City' }[k]}</span><input className="in" value={ed[k]} onChange={e => setEd({ ...ed, [k]: e.target.value })} /></label>)}
       <label className="fld"><span>Notes</span><input className="in" value={ed.notes} onChange={e => setEd({ ...ed, notes: e.target.value })} /></label></div>
       <div className="foot"><span className="r" /><button className="btn" onClick={() => setEd(null)}>Cancel</button><button className="btn p" onClick={() => run(() => send('PUT', '/api/console/customers/' + id, ed), 'Saved').then(r => r && setEd(null))}>Save</button></div></div>}
@@ -189,7 +189,7 @@ function Customer({ id, go, toast, me }: C & { id: string }) {
     <section className="kp"><div><small>Plan</small><b>{st.plan_name || 'None'}</b></div><div><small>{t.account_type === 'trial' ? 'Trial ends' : t.account_type === 'demo' ? 'Demo ends' : 'Renews or ends'}</small><b>{st.ends_on ? ddmmyyyy(st.ends_on) : 'No end'}</b><small>{left(st.days_left)}</small></div>
       <div><small>Companies</small><b>{d.companies.length}{st.max_companies ? ` / ${st.max_companies}` : ''}</b></div><div><small>Users</small><b>{d.users.filter((u: any) => u.status !== 'disabled').length}{st.max_users ? ` / ${st.max_users}` : ''}</b></div></section>
 
-    <div className="cd"><h2 data-sn="3">Subscription{admin && <button className="btn t" onClick={() => setSub({ plan_code: cur?.plan_code || 'ACCOUNTING', kind: 'paid', starts_on: new Date().toISOString().slice(0, 10), ends_on: '', max_companies: '', max_users: '', notes: '', keep_switches: false })}>Change Plan</button>}</h2>
+    <div className="cd"><h2 data-sn="13">Subscription{admin && <button className="btn t" onClick={() => setSub({ plan_code: cur?.plan_code || 'ACCOUNTING', kind: 'paid', starts_on: new Date().toISOString().slice(0, 10), ends_on: '', max_companies: '', max_users: '', notes: '', keep_switches: false })}>Change Plan</button>}</h2>
       {cur && admin && <div className="foot">{cur.kind === 'trial' && cur.status === 'active' && <><button className="btn" onClick={() => run(() => send('POST', `/api/console/customers/${id}/trial`, { action: 'extend', days: 7 }), r => `Trial now ends ${ddmmyyyy(r.ends_on)}`)}>Extend Trial 7 Days</button>
           <button className="btn" onClick={() => run(() => send('POST', `/api/console/customers/${id}/trial`, { action: 'convert', plan_code: cur.plan_code }), 'Converted to a paid subscription')}>Convert to Paid</button>
           <button className="btn" onClick={() => run(() => send('POST', `/api/console/customers/${id}/trial`, { action: 'end' }), 'Trial ended: the books are now read-only')}>End Trial</button></>}
@@ -208,7 +208,7 @@ function Customer({ id, go, toast, me }: C & { id: string }) {
         {d.subscriptions.map((s: any) => <tr key={s.id} className={s.status === 'active' ? 'on' : ''}><td><b>{s.plan_name}</b><small>{s.notes}</small></td><td>{s.kind}</td><td>{s.status}</td><td>{ddmmyyyy(s.starts_on)}</td><td>{ddmmyyyy(s.ends_on) || 'No end'}</td><td className="num">{s.max_companies ?? 'plan'}</td><td className="num">{s.max_users ?? 'plan'}</td><td>{s.by}</td></tr>)}
         {!d.subscriptions.length && <tr><td colSpan={8} className="empty">No subscription: every module is on and there are no limits.</td></tr>}</tbody></table></div></div>
 
-    <div className="cd"><h2 data-sn="4">Companies{admin && <button className="btn t" onClick={() => setCo({ name: '', state: '27', constitution: 'pvt_ltd', industry: 'trade', books_from: fyStart() })}>Add Company</button>}</h2>
+    <div className="cd"><h2 data-sn="14">Companies{admin && <button className="btn t" onClick={() => setCo({ name: '', state: '27', constitution: 'pvt_ltd', industry: 'trade', books_from: fyStart() })}>Add Company</button>}</h2>
       {co && <><div className="fg">
         <label className="fld"><span>Company name <i>*</i></span><input className="in" autoFocus value={co.name} onChange={e => setCo({ ...co, name: e.target.value })} /></label>
         <label className="fld"><span>Type of business</span><select className="in" value={co.constitution} onChange={e => setCo({ ...co, constitution: e.target.value })}>{CONS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
@@ -221,7 +221,7 @@ function Customer({ id, go, toast, me }: C & { id: string }) {
           <td><small>{c.modules_on.length} of {TOG.length}: {c.modules_on.map(nm).join(', ') || 'Accounting Core only'}</small></td><td className="row-act"><button className="btn t" onClick={() => go('CNS4', c.id)}>Set Modules</button></td></tr>)}
       </tbody></table></div></div>
 
-    <div className="cd"><h2 data-sn="5">Users{admin && <button className="btn t" onClick={() => setUser({ name: '', email: '' })}>Add Owner Sign-in</button>}</h2>
+    <div className="cd"><h2 data-sn="15">Users{admin && <button className="btn t" onClick={() => setUser({ name: '', email: '' })}>Add Owner Sign-in</button>}</h2>
       {user && <><div className="fg"><label className="fld"><span>Name</span><input className="in" autoFocus value={user.name} onChange={e => setUser({ ...user, name: e.target.value })} /></label>
         <label className="fld"><span>Email <i>*</i></span><input className="in" type="email" value={user.email} onChange={e => setUser({ ...user, email: e.target.value })} /></label></div>
         <div className="foot"><span className="r" /><button className="btn" onClick={() => setUser(null)}>Cancel</button><button className="btn p" onClick={() => run(() => send('POST', `/api/console/customers/${id}/owner`, user), 'Sign-in added').then(r => { if (r) { setUser(null); setPw(r); } })}>Add Sign-in</button></div></>}
@@ -229,9 +229,9 @@ function Customer({ id, go, toast, me }: C & { id: string }) {
         {d.users.map((u: any) => <tr key={u.id}><td><b>{u.name}</b><small>{u.email}</small></td><td>{u.roles}</td><td>{u.status}</td><td>{ago(u.last_login_at)}</td>
           <td className="row-act">{admin && <button className="btn t" onClick={() => run(() => send('POST', `/api/console/users/${u.id}/password`, {}), 'New password made').then(r => r && setPw(r))}>Reset Password</button>}</td></tr>)}</tbody></table></div></div>
 
-    {d.demo && <div className="cd"><h2 data-sn="6">Demo</h2><p className="cd-pad">Copy of {d.demo.source_name || 'a company that is gone'} for {d.demo.prospect} · ends {ddmmyyyy(d.demo.expires_on)} · reset {d.demo.resets} time{d.demo.resets === 1 ? '' : 's'} · <a href="#/console/CNS7">Manage in Demos</a></p></div>}
+    {d.demo && <div className="cd"><h2 data-sn="16">Demo</h2><p className="cd-pad">Copy of {d.demo.source_name || 'a company that is gone'} for {d.demo.prospect} · ends {ddmmyyyy(d.demo.expires_on)} · reset {d.demo.resets} time{d.demo.resets === 1 ? '' : 's'} · <a href="#/console/CNS7">Manage in Demos</a></p></div>}
 
-    <div className="cd"><h2 data-sn="7">Changes to this customer</h2><div className="tw"><table className="rp"><tbody>
+    <div className="cd"><h2 data-sn="17">Changes to this customer</h2><div className="tw"><table className="rp"><tbody>
       {d.log.length ? d.log.map((l: any, i: number) => <tr key={i}><td>{ddmmyyyy(l.at)} {new Date(l.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}<small>{l.admin_email}</small></td><td>{label(l.action)}<small>{l.company}</small></td><td><small>{detail(l.detail)}</small></td></tr>) : <tr><td className="empty">No changes yet.</td></tr>}
     </tbody></table></div></div>
   </>;
@@ -248,7 +248,7 @@ const detail = (d: any) => { if (!d) return ''; if (d.on || d.off) return [d.on?
   return Object.entries(d).filter(([, v]) => v != null && typeof v !== 'object').map(([k, v]) => `${k.replace(/_/g, ' ')}: ${k.endsWith('_on') ? ddmmyyyy(String(v)) : v}`).join(' · '); };
 
 /* ---------- CNS3 Companies ---------- */
-function Companies({ go }: C) {
+function CnsCompanies({ go }: C) {
   const { data, err } = useLoad<any>('/api/console/companies'); const [q, setQ] = useState('');
   if (err) return <div className="cd empty">{err}</div>;
   const rows = (data?.rows || []).filter((r: any) => !q || (r.name + ' ' + r.customer).toLowerCase().includes(q.toLowerCase()));
@@ -265,7 +265,7 @@ function Companies({ go }: C) {
 
 /* ---------- CNS4 Module Activation grid ---------- */
 type Cell = { on: boolean; set: boolean };
-function ModuleGrid({ toast, arg, me }: C) {
+function CnsModuleGrid({ toast, arg, me }: C) {
   const { data, err, reload } = useLoad<any>('/api/console/modules');
   const [q, setQ] = useState(''); const [cust, setCust] = useState(''); const [area, setArea] = useState('');
   const [pend, setPend] = useState<Record<string, Record<string, boolean>>>({}); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
@@ -281,7 +281,7 @@ function ModuleGrid({ toast, arg, me }: C) {
     for (const r of data?.rows || []) if (pend[r.id]) { const { now, next } = after(r); for (const m of TOG) if (next[m.key] !== now[m.key]) { out.push({ company_id: r.id, module_key: m.key, enabled: next[m.key] }); if (!(m.key in pend[r.id])) auto++; } }
     return { out, auto }; }, [pend, data]);
   const flip = (r: any, k: string) => { if (!admin) return; const { next, now } = after(r); const v = !next[k];
-    setPend(p => { const x = { ...(p[r.id] || {}) }; if (v === now[k] && !(r.modules[k].on !== v)) delete x[k]; else x[k] = v; const o = { ...p, [r.id]: x }; if (!Object.keys(x).length) delete o[r.id]; return o; }); };
+    setPend(p => { const x = { ...(p[r.id] || {}) }; if (v === now[k] && !(r.modules[k].on !== v)) delete x[k]; else x[k] = v; const o: Record<string, Record<string, boolean>> = { ...p, [r.id]: x }; if (!Object.keys(x).length) delete o[r.id]; return o; }); };
   const setRow = (r: any, keys: string[] | null) => { if (!admin) return; setPend(p => ({ ...p, [r.id]: Object.fromEntries(TOG.map(m => [m.key, keys ? keys.includes(m.key) || m.key === 'core' : false])) })); };
   const setCol = (k: string) => { if (!admin) return; const anyOff = rows.some(r => !after(r).next[k]); setPend(p => { const o = { ...p }; for (const r of rows) o[r.id] = { ...(o[r.id] || {}), [k]: anyOff }; return o; }); };
   const save = async () => { setMsg(''); setBusy(true);
@@ -326,7 +326,7 @@ function ModuleGrid({ toast, arg, me }: C) {
 }
 
 /* ---------- CNS5 Plans and Subscriptions ---------- */
-function Plans({ toast, me, go }: C) {
+function CnsPlans({ toast, me, go }: C) {
   const { data, err, reload } = useLoad<any[]>('/api/console/plans'); const cus = useLoad<any[]>('/api/console/customers').data || [];
   const [ed, setEd] = useState<any>(null); const [msg, setMsg] = useState(''); const admin = me.role === 'admin';
   const open = (p?: any) => setEd(p ? { ...p, isNew: false, all_modules: p.modules.includes('*'), modules: p.modules.includes('*') ? [] : p.modules, max_companies: p.max_companies ?? '', max_users: p.max_users ?? '' }
@@ -361,7 +361,7 @@ function Plans({ toast, me, go }: C) {
 }
 
 /* ---------- CNS6 Trials ---------- */
-function Trials({ toast, go, me }: C) {
+function CnsTrials({ toast, go, me }: C) {
   const { data, err, reload } = useLoad<any>('/api/console/trials'); const plans = usePlans(); const [conv, setConv] = useState<Record<string, string>>({}); const [msg, setMsg] = useState('');
   const [f, setF] = useState(''); const admin = me.role === 'admin';
   const act = async (id: string, body: any, ok: (r: any) => string) => { setMsg(''); try { const r = await send('POST', `/api/console/customers/${id}/trial`, body); toast(ok(r)); reload(); } catch (e: any) { setMsg(e.message); } };
@@ -387,7 +387,7 @@ function Trials({ toast, go, me }: C) {
 }
 
 /* ---------- CNS7 Demos ---------- */
-function Demos({ toast, me }: C) {
+function CnsDemos({ toast, me }: C) {
   const { data, err, reload } = useLoad<any>('/api/console/demos'); const plans = usePlans(); const admin = me.role === 'admin';
   const [f, setF] = useState({ prospect: '', email: '', phone: '', days: '7', source_company: '', plan_code: 'ENTERPRISE' }); const [msg, setMsg] = useState(''); const [made, setMade] = useState<any>(null); const [busy, setBusy] = useState('');
   const run = async (key: string, fn: () => Promise<any>, ok: (r: any) => string) => { setMsg(''); setBusy(key); try { const r = await fn(); toast(ok(r)); reload(); return r; } catch (e: any) { setMsg(e.message); } finally { setBusy(''); } };
@@ -422,7 +422,7 @@ function Demos({ toast, me }: C) {
 }
 
 /* ---------- CNS8 Console Log ---------- */
-function Log({}: C) {
+function CnsLog({}: C) {
   const [a, setA] = useState(''); const { data, err } = useLoad<any[]>('/api/console/log' + (a ? '?action=' + a : ''));
   if (err) return <div className="cd empty">{err}</div>;
   return <>

@@ -2,6 +2,7 @@
 // Layout classes come from styles/app.css (approved home page); no styling here.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MODULES as ALL_MODULES, CODES, hashFor, moduleFeatures, type Item, type Module } from '../lib/menu';
+import { lettersFor } from '../../../shared/access';
 import { Icon } from '../lib/icons';
 import { tr, both, uiLang, setUiLang } from '../lib/uilang';
 import { api, onLive, snapshot } from '../lib/api';
@@ -22,7 +23,7 @@ export const LOGO = <span style={{ display: 'contents' }} dangerouslySetInnerHTM
 const SHORTCUTS: [string, string][] = [['Ctrl K', 'Search menus or type a screen code'], ['Enter', 'Next field (Shift+Enter goes back)'], ['Tab', 'Next field or button'],
   ['Ctrl S / Ctrl Enter', 'Save: presses the blue button'], ['Esc', 'Close the open form or menu'], ['↑ ↓', 'Move in lists and grids; Enter opens a row'],
   ['Alt ← →', 'Switch tabs on a screen'], ['Alt M', 'Email the open invoice'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
-export type Me = { name: string; email: string; role: string | null; modules_off?: string[]; groups_off?: string[]; console_role?: string | null;
+export type Me = { name: string; email: string; role: string | null; access?: { profile: { id: string; name: string; perms: Record<string, string> } | null; must_change?: boolean; home?: string | null }; modules_off?: string[]; groups_off?: string[]; console_role?: string | null;
   account?: { kind: string; plan: string | null; ends_on: string | null; days_left: number | null; read_only: string | null } } | null;
 /** CON-03: the menus without the groups of modules switched off for this company (from /api/auth/me), and the codes they hid. */
 export function menusFor(me?: Me): { menus: Module[]; offCodes: Set<string> } {
@@ -125,6 +126,12 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     else if (e.key === 'Tab') setDd(null);
   };
   const built = (it: Item) => !!(it.screen && screens[it.screen]);
+  // USR-02: a permission profile hides the menus and screens it gives no View right on.
+  const perms = me?.access?.profile?.perms;
+  const canSee = (it: Item) => { const c = CODES[it.code]; return !perms || ['PW01', 'CA01'].includes(it.code) || !c?.group || lettersFor(perms, `${c.module}/${c.group}`).includes('v'); };
+  // USR-01: a user's own start screen, once per sign-in, when the address names none
+  useEffect(() => { const h = me?.access?.home; if (h && CODES[h] && (!location.hash || location.hash === '#/home') && !sessionStorage.getItem('nm-home-done')) { sessionStorage.setItem('nm-home-done', '1'); go(h); } }, [me?.access?.home]);
+  const modSeen = (name: string) => name === 'Home' || MODULES.find(x => x.name === name)!.groups.some(g => g.items.some(canSee));
   const sideItem = (it: Item) => <button key={it.code} className={'si' + (current.code === it.code ? ' on' : '')} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}><Icon k={it.code === 'BP01' ? 'build' : it.screen ? 'list' : 'doc'} />{tr(it.title)}<code>{it.code}</code></button>;
   const y = company ? +company.fy.slice(3, 7) : 0;
   const screen = shut ? () => <NotOn item={shut} me={me} /> : screens[route.screen] || screens.home;
@@ -143,7 +150,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       <button className="hb" aria-label="Menu" onClick={e => { e.stopPropagation(); setMenuOpen(o => !o); }}><Icon k="menu" /></button>
       <div className="brand">{LOGO}</div>
       <nav className="mods" onMouseLeave={() => { clearTimeout(hov.current); hov.current = window.setTimeout(() => setDd(null), 250); }}>
-        {MODULES.map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
+        {MODULES.filter(m => modSeen(m.name)).map(m => <div key={m.name} className={m.name === mod ? 'on' : ''}><button
           onMouseEnter={e => { const el = e.currentTarget; clearTimeout(hov.current); hov.current = window.setTimeout(() => openDd(m.name, el), 180); }}
           data-mod={m.name} onClick={() => { setMod(m.name); setDd(null); }} onKeyDown={e => modKey(e, m.name)}>{tr(m.name)}</button></div>)}
       </nav>
@@ -171,7 +178,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     </div>
     <div className={'dd' + (dd ? ' o' : '')} style={dd ? { left: dd.left, top: dd.top } : undefined} onKeyDown={ddKey}
       onMouseEnter={() => clearTimeout(hov.current)} onMouseLeave={() => { hov.current = window.setTimeout(() => setDd(null), 250); }}>
-      {dd && MODULES.find(x => x.name === dd.m)!.groups.map(g => <div key={g.name}><div className="dh">{tr(g.name)}</div>{g.items.map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{tr(it.title)}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
+      {dd && MODULES.find(x => x.name === dd.m)!.groups.filter(g => g.items.some(canSee)).map(g => <div key={g.name}><div className="dh">{tr(g.name)}</div>{g.items.filter(canSee).map(it => <button key={it.code} disabled={!built(it)} title={built(it) ? undefined : 'Coming soon: being built'} onClick={() => go(it.code)}>{tr(it.title)}{!built(it) && <em className="soon">Soon</em>}<code>{it.code}</code></button>)}</div>)}
     </div>
     <div className={'wrap' + (menuOpen ? ' m' : '')} onClick={() => { setDd(null); setCoOpen(false); }}>
       <aside><div className="co-side"><button className="co" title="Switch company" aria-expanded={coOpen} onClick={e => { e.stopPropagation(); setCoOpen(!coOpen); }}><b title={company?.name}>{company?.name || 'Numera'}</b><small>{company ? company.fy + ' · Switch company' : ''}</small></button>
@@ -182,18 +189,19 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
         <h3>Home</h3>
         <button className={'si' + (current.code === 'HOME' ? ' on' : '')} onClick={() => go('HOME')}><Icon k="grid" />{tr('Dashboard')}</button>
         {snapshot() && sideItem(CODES.BP01)}
-        <h6>Favourites</h6>{['LD01', 'GR01', 'CC01', 'CO01'].map(c => sideItem(CODES[c]))}
-        {recent.filter(c => !offCodes.has(c)).length > 0 && <><h6>Recently Opened</h6>{recent.filter(c => !offCodes.has(c)).map(c => sideItem(CODES[c]))}</>}
+        <h6>Favourites</h6>{['LD01', 'GR01', 'CC01', 'CO01'].filter(c => canSee(CODES[c]) && !offCodes.has(c)).map(c => sideItem(CODES[c]))}
+        {recent.filter(c => !offCodes.has(c) && canSee(CODES[c])).length > 0 && <><h6>Recently Opened</h6>{recent.filter(c => !offCodes.has(c) && canSee(CODES[c])).map(c => sideItem(CODES[c]))}</>}
         <div className="sep" /><h6>Modules</h6>
-        {MODULES.slice(1).map(m => {
+        {MODULES.slice(1).filter(m => modSeen(m.name)).map(m => {
           return <button key={m.name} className="si" onClick={() => setMod(m.name)} title={m.name}>
             <Icon k="list" />{tr(m.name)}</button>; })}
       </> : <>
         <h3>{tr(mod)}</h3>
-        {(MODULES.find(x => x.name === mod) || { groups: [] as Module['groups'] }).groups.map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.map(sideItem)}</div>)}
+        {(MODULES.find(x => x.name === mod) || { groups: [] as Module['groups'] }).groups.filter(g => g.items.some(canSee)).map(g => <div key={g.name}><h6>{tr(g.name)}</h6>{g.items.filter(canSee).map(sideItem)}</div>)}
         <div className="sep" /><button className="si" onClick={() => setMod('Home')}><Icon k="home" />Back to Home</button>
       </>}</aside>
-      <main key={route.screen + (route.tab || '')} style={{ '--sn': JSON.stringify(sn) } as React.CSSProperties}>{screen({ tab: route.tab, company, toast, go })}</main>
+      <main key={route.screen + (route.tab || '')} style={{ '--sn': JSON.stringify(sn) } as React.CSSProperties}>{me?.access?.must_change && current.code !== 'PW01' && <div className="cd acc-warn"><b>Please change your password.</b> The owner set it for you; choose your own now. <button className="btn p" onClick={() => go('PW01')}>Change Password</button></div>}
+        {canSee(current) ? screen({ tab: route.tab, company, toast, go }) : <div className="cd empty">Your permission profile ({me?.access?.profile?.name}) does not include {current.title} ({current.code}). Ask the owner if you need it.</div>}</main>
     </div>
     <footer><span className="sn" title="Screen number: quote it when you report a problem. Boxes show their own number before their title.">{snTab ? snTab.split(' ').map(t => sn + '-' + t).join(' ') : sn}</span><span className={net.ok ? 'ok' : 'bad'}>{net.text}</span><span className="h">User <code>{me ? me.email.split('@')[0].toUpperCase() : 'VIEW'}</code></span>
       {y > 0 && <span className="h">Period 01-04-{y} to 31-03-{y + 1}</span>}
