@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-425 screens, 126 tabs, 1162 boxes, forms and pop-ups.
+434 screens, 137 tabs, 1188 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1243,6 +1243,52 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `OEE1-7` | Box | Stoppage Losses | only sometimes | shopfloor.tsx:115 |
 | `OEE1-8` | Box | Rejection Reasons | only sometimes | shopfloor.tsx:116 |
 | `OEE1-9` | Box | Breakdowns Logged in Maintenance | only sometimes | shopfloor.tsx:117 |
+| `PLD1` | Screen | **PLM Dashboard** (Product Lifecycle) | menu or Ctrl K |  |
+| `PLD1-1` | Box | Open Change Orders | always | plm.tsx:55 |
+| `PLD1-2` | Box | By Stage | always | plm.tsx:59 |
+| `PLD1-3` | Box | Released This Month | always | plm.tsx:61 |
+| `PLD1-4` | Box | Documents Checked Out | always | plm.tsx:64 |
+| `PLP1` | Screen | **Parts and Products** (Product Lifecycle) | menu or Ctrl K |  |
+| `PLP1-1` | Box | Parts | always | plm.tsx:90 |
+| `PLP1-2` | Form or pop-up | …· … / New Part | when opened | plm.tsx:96 |
+| `PLP1-3` | Form or pop-up | ‹number›· ‹name› | when opened | plm.tsx:120 |
+| `PLB1` | Screen | **BOM Revisions** (Product Lifecycle) | menu or Ctrl K |  |
+| `PLB1-1` | Box | Revisions | always | plm.tsx:165 |
+| `PLB1-2` | Form or pop-up | New BOM Revision | when opened | plm.tsx:168 |
+| `PLB1-3` | Form or pop-up | ‹part number›· Rev ‹rev› | when opened | plm.tsx:173 |
+| `PLW1` | Screen | **Where Used** (Product Lifecycle) | menu or Ctrl K |  |
+| `PLW1-1` | Box | …· … / Used In | always | plm.tsx:197 |
+| `PLF1` | Screen | **Drawings and Documents** (Product Lifecycle) | menu or Ctrl K |  |
+| `PLF1-1` | Box | Documents | always | plm.tsx:216 |
+| `PLF1-2` | Form or pop-up | New Document | when opened | plm.tsx:220 |
+| `PLF1-3` | Form or pop-up | ‹number›· Rev ‹rev› | when opened | plm.tsx:228 |
+| `PLR1` | Screen | **Change Requests** (Engineering Changes) | menu or Ctrl K |  |
+| `PLR1-T1` | Tab | New |  | plm.tsx:258 |
+| `PLR1-T2` | Tab | Accepted |  | plm.tsx:258 |
+| `PLR1-T3` | Tab | Change Orders |  | plm.tsx:258 |
+| `PLR1-T4` | Tab | Rejected |  | plm.tsx:258 |
+| `PLR1-T5` | Tab | All |  | plm.tsx:258 |
+| `PLR1-1` | Box | Requests | always | plm.tsx:259 |
+| `PLR1-2` | Form or pop-up | Raise a Change Request | when opened | plm.tsx:263 |
+| `PLR1-3` | Form or pop-up | ‹number›· ‹title› | when opened | plm.tsx:271 |
+| `PLE1` | Screen | **Change Orders** (Engineering Changes) | menu or Ctrl K |  |
+| `PLE1-T1` | Tab | Open |  | plm.tsx:304 |
+| `PLE1-T2` | Tab | Waiting for Me |  | plm.tsx:304 |
+| `PLE1-T3` | Tab | Applied |  | plm.tsx:304 |
+| `PLE1-T4` | Tab | Cancelled |  | plm.tsx:304 |
+| `PLE1-T5` | Tab | All |  | plm.tsx:304 |
+| `PLE1-1` | Box | Change Orders | always | plm.tsx:305 |
+| `PLE1-2` | Form or pop-up | New Change Order | when opened | plm.tsx:310 |
+| `PLE1-3` | Form or pop-up | ‹number›· ‹title› | when opened | plm.tsx:322 |
+| `PLI1` | Screen | **Change Impact** (Engineering Changes) | menu or Ctrl K |  |
+| `PLI1-1` | Box | Parts Changed | only sometimes | plm.tsx:374 |
+| `PLI1-2` | Box | Removed or Reduced Parts | only sometimes | plm.tsx:376 |
+| `PLI1-3` | Box | Open Production Orders | only sometimes | plm.tsx:379 |
+| `PLI1-4` | Box | Assemblies Above | only sometimes | plm.tsx:382 |
+| `PLI1-5` | Box | Drawings and Documents of the Part | only sometimes | plm.tsx:383 |
+| `PLS1` | Screen | **Change Stages and Approvers** (Engineering Changes) | menu or Ctrl K |  |
+| `PLS1-T1` | Tab | (one tab for each entries(EKIND)) |  | plm.tsx:395 |
+| `PLS1-1` | Box | Stages· … | always | plm.tsx:396 |
 
 ## HRMS
 
