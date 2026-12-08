@@ -390,7 +390,7 @@ PT01-3,Form or pop-up,Sales,Masters,PT01,Pictures,when opened,printtemplates.tsx
 PT01-4,Form or pop-up,Sales,Masters,PT01,Customers Using This Template,when opened,printtemplates.tsx:83
 PT01-5,Form or pop-up,Sales,Masters,PT01,Preview· … /· sample invoice,when opened,printtemplates.tsx:90
 PRT1,Screen,Sales,Masters,PRT1,Customer Portal,menu or Ctrl K,
-PRT1-1,Form or pop-up,Sales,Masters,PRT1,New Link,when opened,portal.tsx:70
+PRT1-1,Form or pop-up,Sales,Masters,PRT1,New Link,when opened,portal.tsx:72
 PRT2,Screen,Sales,Masters,PRT2,Payments Reported,menu or Ctrl K,
 SM01,Screen,Sales,Masters,SM01,Salesmen and Beats,menu or Ctrl K,
 SM01-T1,Tab,Sales,Masters,SM01,Salesmen,,salesmen.tsx:39
@@ -536,6 +536,19 @@ SRV1,Screen,Sales,Subscriptions,SRV1,Revenue Recognition,menu or Ctrl K,
 SRV1-1,Box,Sales,Subscriptions,SRV1,Month-end Journal,always,subs.tsx:380
 SRV1-2,Box,Sales,Subscriptions,SRV1,When Deferred Revenue Becomes Income,always,subs.tsx:385
 SRV1-3,Box,Sales,Subscriptions,SRV1,Unbilled Revenue (Billed in Arrears),only sometimes,subs.tsx:379
+SSR1,Screen,Sales,Subscriptions,SSR1,Self-service Requests,menu or Ctrl K,
+SSR1-1,Form or pop-up,Sales,Subscriptions,SSR1,Apply: … on ‹number›,when opened,subs.tsx:408
+SSR1-2,Form or pop-up,Sales,Subscriptions,SSR1,Reply to ‹number›,when opened,subs.tsx:413
+SSG1,Screen,Sales,Subscriptions,SSG1,Sign-up Pages,menu or Ctrl K,
+SSG1-1,Form or pop-up,Sales,Subscriptions,SSG1,Edit Page / New Page,when opened,subs.tsx:429
+SSG1-2,Box,Sales,Subscriptions,SSG1,Sign-ups,always,subs.tsx:442
+SAN1,Screen,Sales,Subscriptions,SAN1,Subscription Analytics,menu or Ctrl K,
+SAN1-1,Box,Sales,Subscriptions,SAN1,MRR by Month,always,subs.tsx:465
+SAN1-2,Box,Sales,Subscriptions,SAN1,MRR Movement,always,subs.tsx:467
+SAN1-3,Box,Sales,Subscriptions,SAN1,MRR by Plan,always,subs.tsx:472
+SAN1-4,Box,Sales,Subscriptions,SAN1,Largest Customers,always,subs.tsx:473
+SAN1-5,Box,Sales,Subscriptions,SAN1,Cohorts (Subscriptions Still Live at Each Month End),only sometimes,subs.tsx:470
+SAN1-6,Box,Sales,Subscriptions,SAN1,Usage Billed (Not in MRR),only sometimes,subs.tsx:474
 SPP1,Screen,Sales,Subscriptions,SPP1,Plans and Add-ons,menu or Ctrl K,
 SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:189
 SCU1,Screen,Sales,Subscriptions,SCU1,Coupons,menu or Ctrl K,
@@ -786,8 +799,17 @@ RBK1-3,Form or pop-up,Rental,Bookings,RBK1,Checks,when opened,rental.tsx:97
 RAV1,Screen,Rental,Bookings,RAV1,Availability Calendar,menu or Ctrl K,
 RAV1-T1,Tab,Rental,Bookings,RAV1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
 RAV1-1,Box,Rental,Bookings,RAV1,Free Each Day· … to …,always,rental.tsx:127
-RDL1,Screen,Rental,Operations,RDL1,Deliveries to Site,not built yet,
-RRN1,Screen,Rental,Operations,RRN1,Returns and Inspection,not built yet,
+RDL1,Screen,Rental,Operations,RDL1,Deliveries to Site,menu or Ctrl K,
+RDL1-T1,Tab,Rental,Operations,RDL1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RDL1-1,Box,Rental,Operations,RDL1,To Send,only sometimes,rental.tsx:287
+RDL1-2,Form or pop-up,Rental,Operations,RDL1,Send ‹number›· ‹customer›,when opened,rental.tsx:292
+RDL1-3,Box,Rental,Operations,RDL1,Delivery Challans / Return Notes,always,rental.tsx:269
+RRN1,Screen,Rental,Operations,RRN1,Returns and Inspection,menu or Ctrl K,
+RRN1-T1,Tab,Rental,Operations,RRN1,(one tab for each GROUP_TABS[g]),,rental.tsx:28
+RRN1-1,Box,Rental,Operations,RRN1,On Hire,only sometimes,rental.tsx:328
+RRN1-2,Form or pop-up,Rental,Operations,RRN1,Back from ‹number›· ‹customer›,when opened,rental.tsx:333
+RRN1-3,Box,Rental,Operations,RRN1,Delivery Challans / Return Notes,always,rental.tsx:269
+RRN1-4,Form or pop-up,Rental,Operations,RRN1,Swap a Unit,when opened,rental.tsx:346
 RBL1,Screen,Rental,Billing,RBL1,Rent Bills,not built yet,
 RDP1,Screen,Rental,Billing,RDP1,Security Deposits,not built yet,
 RIT1,Screen,Rental,Assets,RIT1,Rental Items and Rates,menu or Ctrl K,
@@ -1259,11 +1281,13 @@ LGN1,Screen,Outside the menus,Sign in,LGN1,Sign In and First-time Setup,Open Num
 LGN1-1,Box,Outside the menus,Sign in,LGN1,Set up Numera on this computer,always,login.tsx:26
 LGN1-2,Box,Outside the menus,Sign in,LGN1,Sign in to Numera,always,login.tsx:65
 CPT1,Screen,Outside the menus,Portals,CPT1,Customer Portal (customer's page),Open a portal link from PRT1,
-CPT1-1,Box,Outside the menus,Portals,CPT1,Bills Due,always,portal.tsx:27
-CPT1-2,Box,Outside the menus,Portals,CPT1,Payments You Told Us About,only sometimes,portal.tsx:37
-CPT1-3,Box,Outside the menus,Portals,CPT1,Invoices,always,portal.tsx:39
-CPT1-4,Form or pop-up,Outside the menus,Portals,CPT1,Tax Invoice ‹number›· …,when opened,portal.tsx:41
-CPT1-5,Box,Outside the menus,Portals,CPT1,Statement from …,always,portal.tsx:45
+CPT1-1,Box,Outside the menus,Portals,CPT1,Bills Due,always,portal.tsx:29
+CPT1-2,Box,Outside the menus,Portals,CPT1,Payments You Told Us About,only sometimes,portal.tsx:39
+CPT1-3,Box,Outside the menus,Portals,CPT1,Invoices,always,portal.tsx:41
+CPT1-4,Form or pop-up,Outside the menus,Portals,CPT1,Tax Invoice ‹number›· …,when opened,portal.tsx:43
+CPT1-5,Box,Outside the menus,Portals,CPT1,Statement from …,always,portal.tsx:47
+CPT1-6,Box,Outside the menus,Portals,CPT1,Your Subscriptions,always,subsportal.tsx:26
+CPT1-7,Box,Outside the menus,Portals,CPT1,Your Requests,only sometimes,subsportal.tsx:47
 SPT1,Screen,Outside the menus,Portals,SPT1,Supplier Portal (supplier's page),Open a vendor's own page link from VE01,
 SPT1-1,Form or pop-up,Outside the menus,Portals,SPT1,Send an Invoice,when opened,vendors.tsx:28
 SPT1-2,Box,Outside the menus,Portals,SPT1,Invoices You Sent,only sometimes,vendors.tsx:37
@@ -1336,6 +1360,9 @@ SRG1-4,Box,Outside the menus,Portals,SRG1,Bank Account for Payments,always,vms.t
 SRG1-5,Box,Outside the menus,Portals,SRG1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:672
 SRG1-6,Box,Outside the menus,Portals,SRG1,Declarations,always,vms.tsx:675
 SRG1-7,Box,Outside the menus,Portals,SRG1,Application ‹number› Sent,always,vms.tsx:688
+SSP1,Screen,Outside the menus,Portals,SSP1,Subscription Sign-up Page (customer's page),Open a sign-up page link from SSG1,
+SSP1-1,Form or pop-up,Outside the menus,Portals,SSP1,Choose a Plan,when opened,subsportal.tsx:65
+SSP1-2,Form or pop-up,Outside the menus,Portals,SSP1,Your Business,when opened,subsportal.tsx:69
 SRS1,Screen,Outside the menus,Portals,SRS1,Supplier Application Status (supplier's page),Open the status link shown after registering,
 SRS1-1,Box,Outside the menus,Portals,SRS1,Your Firm,always,vms.tsx:661
 SRS1-2,Box,Outside the menus,Portals,SRS1,Tax and MSME,always,vms.tsx:665

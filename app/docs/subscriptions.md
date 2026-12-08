@@ -21,5 +21,5 @@ Benchmark: `Numera subscriptions benchmark.xlsx` (52 features vs Zoho Billing, C
 | SUB-06 | Renewal worklist, reminders, renewal quotes | built |
 | SUB-07 | UPI Autopay / e-NACH mandate register, dunning | built |
 | SUB-08 | Revenue recognition (deferred revenue, Ind AS 115) | built |
-| SUB-09 | Customer self-service and sign-up page | next |
-| SUB-10 | MRR, ARR, churn and retention analytics | next |
+| SUB-09 | Customer self-service and sign-up page | built |
+| SUB-10 | MRR, ARR, churn and retention analytics | built |

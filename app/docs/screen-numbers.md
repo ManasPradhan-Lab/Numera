@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-366 screens, 103 tabs, 947 boxes, forms and pop-ups.
+370 screens, 105 tabs, 968 boxes, forms and pop-ups.
 
 
 ## Home
@@ -423,7 +423,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PT01-4` | Form or pop-up | Customers Using This Template | when opened | printtemplates.tsx:83 |
 | `PT01-5` | Form or pop-up | Preview· … /· sample invoice | when opened | printtemplates.tsx:90 |
 | `PRT1` | Screen | **Customer Portal** (Masters) | menu or Ctrl K |  |
-| `PRT1-1` | Form or pop-up | New Link | when opened | portal.tsx:70 |
+| `PRT1-1` | Form or pop-up | New Link | when opened | portal.tsx:72 |
 | `PRT2` | Screen | **Payments Reported** (Masters) | menu or Ctrl K |  |
 | `SM01` | Screen | **Salesmen and Beats** (Masters) | menu or Ctrl K |  |
 | `SM01-T1` | Tab | Salesmen |  | salesmen.tsx:39 |
@@ -569,6 +569,19 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SRV1-1` | Box | Month-end Journal | always | subs.tsx:380 |
 | `SRV1-2` | Box | When Deferred Revenue Becomes Income | always | subs.tsx:385 |
 | `SRV1-3` | Box | Unbilled Revenue (Billed in Arrears) | only sometimes | subs.tsx:379 |
+| `SSR1` | Screen | **Self-service Requests** (Subscriptions) | menu or Ctrl K |  |
+| `SSR1-1` | Form or pop-up | Apply: … on ‹number› | when opened | subs.tsx:408 |
+| `SSR1-2` | Form or pop-up | Reply to ‹number› | when opened | subs.tsx:413 |
+| `SSG1` | Screen | **Sign-up Pages** (Subscriptions) | menu or Ctrl K |  |
+| `SSG1-1` | Form or pop-up | Edit Page / New Page | when opened | subs.tsx:429 |
+| `SSG1-2` | Box | Sign-ups | always | subs.tsx:442 |
+| `SAN1` | Screen | **Subscription Analytics** (Subscriptions) | menu or Ctrl K |  |
+| `SAN1-1` | Box | MRR by Month | always | subs.tsx:465 |
+| `SAN1-2` | Box | MRR Movement | always | subs.tsx:467 |
+| `SAN1-3` | Box | MRR by Plan | always | subs.tsx:472 |
+| `SAN1-4` | Box | Largest Customers | always | subs.tsx:473 |
+| `SAN1-5` | Box | Cohorts (Subscriptions Still Live at Each Month End) | only sometimes | subs.tsx:470 |
+| `SAN1-6` | Box | Usage Billed (Not in MRR) | only sometimes | subs.tsx:474 |
 | `SPP1` | Screen | **Plans and Add-ons** (Subscriptions) | menu or Ctrl K |  |
 | `SPP1-1` | Form or pop-up | Plan … / New Plan | when opened | subs.tsx:189 |
 | `SCU1` | Screen | **Coupons** (Subscriptions) | menu or Ctrl K |  |
@@ -844,8 +857,17 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RAV1` | Screen | **Availability Calendar** (Bookings) | menu or Ctrl K |  |
 | `RAV1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
 | `RAV1-1` | Box | Free Each Day· … to … | always | rental.tsx:127 |
-| `RDL1` | Screen | **Deliveries to Site** (Operations) | not built yet |  |
-| `RRN1` | Screen | **Returns and Inspection** (Operations) | not built yet |  |
+| `RDL1` | Screen | **Deliveries to Site** (Operations) | menu or Ctrl K |  |
+| `RDL1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RDL1-1` | Box | To Send | only sometimes | rental.tsx:287 |
+| `RDL1-2` | Form or pop-up | Send ‹number›· ‹customer› | when opened | rental.tsx:292 |
+| `RDL1-3` | Box | Delivery Challans / Return Notes | always | rental.tsx:269 |
+| `RRN1` | Screen | **Returns and Inspection** (Operations) | menu or Ctrl K |  |
+| `RRN1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RRN1-1` | Box | On Hire | only sometimes | rental.tsx:328 |
+| `RRN1-2` | Form or pop-up | Back from ‹number›· ‹customer› | when opened | rental.tsx:333 |
+| `RRN1-3` | Box | Delivery Challans / Return Notes | always | rental.tsx:269 |
+| `RRN1-4` | Form or pop-up | Swap a Unit | when opened | rental.tsx:346 |
 | `RBL1` | Screen | **Rent Bills** (Billing) | not built yet |  |
 | `RDP1` | Screen | **Security Deposits** (Billing) | not built yet |  |
 | `RIT1` | Screen | **Rental Items and Rates** (Assets) | menu or Ctrl K |  |
@@ -1347,11 +1369,13 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `LGN1-1` | Box | Set up Numera on this computer | always | login.tsx:26 |
 | `LGN1-2` | Box | Sign in to Numera | always | login.tsx:65 |
 | `CPT1` | Screen | **Customer Portal (customer's page)** (Portals) | Open a portal link from PRT1 |  |
-| `CPT1-1` | Box | Bills Due | always | portal.tsx:27 |
-| `CPT1-2` | Box | Payments You Told Us About | only sometimes | portal.tsx:37 |
-| `CPT1-3` | Box | Invoices | always | portal.tsx:39 |
-| `CPT1-4` | Form or pop-up | Tax Invoice ‹number›· … | when opened | portal.tsx:41 |
-| `CPT1-5` | Box | Statement from … | always | portal.tsx:45 |
+| `CPT1-1` | Box | Bills Due | always | portal.tsx:29 |
+| `CPT1-2` | Box | Payments You Told Us About | only sometimes | portal.tsx:39 |
+| `CPT1-3` | Box | Invoices | always | portal.tsx:41 |
+| `CPT1-4` | Form or pop-up | Tax Invoice ‹number›· … | when opened | portal.tsx:43 |
+| `CPT1-5` | Box | Statement from … | always | portal.tsx:47 |
+| `CPT1-6` | Box | Your Subscriptions | always | subsportal.tsx:26 |
+| `CPT1-7` | Box | Your Requests | only sometimes | subsportal.tsx:47 |
 | `SPT1` | Screen | **Supplier Portal (supplier's page)** (Portals) | Open a vendor's own page link from VE01 |  |
 | `SPT1-1` | Form or pop-up | Send an Invoice | when opened | vendors.tsx:28 |
 | `SPT1-2` | Box | Invoices You Sent | only sometimes | vendors.tsx:37 |
@@ -1424,6 +1448,9 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:672 |
 | `SRG1-6` | Box | Declarations | always | vms.tsx:675 |
 | `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:688 |
+| `SSP1` | Screen | **Subscription Sign-up Page (customer's page)** (Portals) | Open a sign-up page link from SSG1 |  |
+| `SSP1-1` | Form or pop-up | Choose a Plan | when opened | subsportal.tsx:65 |
+| `SSP1-2` | Form or pop-up | Your Business | when opened | subsportal.tsx:69 |
 | `SRS1` | Screen | **Supplier Application Status (supplier's page)** (Portals) | Open the status link shown after registering |  |
 | `SRS1-1` | Box | Your Firm | always | vms.tsx:661 |
 | `SRS1-2` | Box | Tax and MSME | always | vms.tsx:665 |
