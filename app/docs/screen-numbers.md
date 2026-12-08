@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-314 screens, 87 tabs, 853 boxes, forms and pop-ups.
+319 screens, 87 tabs, 865 boxes, forms and pop-ups.
 
 
 ## Home
@@ -542,6 +542,23 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VAN3` | Screen | **Beat Calls** (Field Sales) | menu or Ctrl K |  |
 | `VAN3-1` | Box | By Salesman | only sometimes | vansales.tsx:103 |
 | `VAN3-2` | Box | Calls | only sometimes | vansales.tsx:107 |
+| `SUB1` | Screen | **Subscriptions** (Subscriptions) | menu or Ctrl K |  |
+| `SUB1-1` | Form or pop-up | New Subscription | when opened | subs.tsx:67 |
+| `SUB1-2` | Form or pop-up | ‹number›· ‹customer› | when opened | subs.tsx:85 |
+| `SUB1-3` | Form or pop-up | Plans | when opened | subs.tsx:93 |
+| `SUB1-4` | Form or pop-up | … | when opened | subs.tsx:96 |
+| `SUB1-5` | Form or pop-up | Invoices and Credit Notes | when opened | subs.tsx:112 |
+| `SUB1-6` | Form or pop-up | History | when opened | subs.tsx:117 |
+| `SBR1` | Screen | **Billing Run** (Subscriptions) | menu or Ctrl K |  |
+| `SBR1-1` | Box | Preview | always | subs.tsx:137 |
+| `SBR1-2` | Box | Raised | only sometimes | subs.tsx:145 |
+| `SBR1-3` | Box | Settings | always | subs.tsx:147 |
+| `SBR1-4` | Box | Past Runs | always | subs.tsx:151 |
+| `SBI1` | Screen | **Subscription Invoices** (Subscriptions) | menu or Ctrl K |  |
+| `SPP1` | Screen | **Plans and Add-ons** (Subscriptions) | menu or Ctrl K |  |
+| `SPP1-1` | Form or pop-up | Plan … / New Plan | when opened | subs.tsx:187 |
+| `SCU1` | Screen | **Coupons** (Subscriptions) | menu or Ctrl K |  |
+| `SCU1-1` | Form or pop-up | Coupon … / New Coupon | when opened | subs.tsx:222 |
 | `AMC1` | Screen | **AMC Contracts** (Service) | menu or Ctrl K |  |
 | `AMC1-1` | Form or pop-up | ‹number›· ‹customer› | when opened | service.tsx:55 |
 | `AMC1-2` | Form or pop-up | New Contract | when opened | service.tsx:67 |

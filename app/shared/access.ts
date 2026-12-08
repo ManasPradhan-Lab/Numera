@@ -47,6 +47,7 @@ put('Sales/Projects', 'projects', 'timesheets');
 put('Sales/Dealers', 'dealers', 'dms', 'field', 'dealer-orders', 'dealer-claims', 'dealer-schemes', 'dealer-returns', 'dealer-payments', 'dealer-applications', 'dealer-apply-link', 'dealers-summary', 'dealer-secondary');
 put('Sales/Field Sales', 'van');
 put('Sales/Service', 'service');
+put('Sales/Subscriptions', 'subs');
 put('Sales/Exports', 'exim');
 put('Sales/Checks', 'margin');
 put('Purchase/Documents', 'landed-costs', 'bills-of-entry');

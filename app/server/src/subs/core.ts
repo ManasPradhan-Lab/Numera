@@ -291,8 +291,9 @@ export function registerSubsCore(app: FastifyInstance, db: pg.Pool) {
     try { await cl.query('begin');
       const newIds = new Map<string, string>();
       for (const d of diffs) {
-        if (d.old) { if (d.old.from_date >= from) await cl.query(`delete from sub_line where id = $1 and not exists (select 1 from sub_bill_line where sub_line_id = $1)`, [d.old.id]).then(r => r.rowCount ? null : cl.query(`update sub_line set to_date = from_date where id = $1`, [d.old.id]));
-          else await cl.query(`update sub_line set to_date = $2 where id = $1`, [d.old.id, addDays(from, -1)]); }
+        // the old line ends the day before; one that starts that day ends before it starts (kept if billed, else removed)
+        if (d.old) { await cl.query(`update sub_line set to_date = $2 where id = $1`, [d.old.id, addDays(from, -1)]);
+          if (d.old.from_date >= from) await cl.query(`delete from sub_line where id = $1 and not exists (select 1 from sub_bill_line where sub_line_id = $1)`, [d.old.id]); }
         if (d.now) newIds.set(d.plan, (await cl.query(`insert into sub_line (subscription_id, plan_id, qty, price, from_date) values ($1,$2,$3,$4,$5) returning id`, [s.id, d.plan, d.now.qty, d.now.price, from])).rows[0].id);
       }
       if (invoice) for (const [i, x] of invoice.charge.entries()) await cl.query(`insert into sub_bill_line (bill_id, subscription_id, sub_line_id, line_no, what, period_from, period_to, qty, rate, amount) values ($1,$2,$3,$4,'proration',$5,$6,1,$7,$7)`,

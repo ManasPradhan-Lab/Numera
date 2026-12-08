@@ -120,6 +120,8 @@ test('subs04.change: upgrade charges the rest of the period, downgrade gives a G
   assert.equal(down.invoice, null); assert.ok(down.credits.length >= 1);
   const c1 = await sub('C'); assert.equal(c1.lines.filter((l: any) => !l.to_date).length, 1);
   assert.ok(c1.bills.some((b: any) => b.kind === 'credit' && b.amount < 0));
+  const f = daysIn(T, end) / daysIn(addDays(T, -10), end); const cr = c1.bills.filter((b: any) => b.kind === 'credit').reduce((a: number, b: any) => a + b.amount, 0);
+  assert.ok(Math.abs(cr + 3500 * f) < 1, `credit ${cr} vs ${-3500 * f}`);   // 3 of 4 users and the SMS pack, for the days left
   assert.match((await S.call('POST', `/api/subs/${id.C}/change`, { lines: [{ plan_id: id.crm, qty: 1 }] })).body.error, /Nothing changes/);
   // cancel A now: billed ahead, so a credit is asked for
   ok(await S.call('POST', '/api/subs/billing/run', { upto: T }));
