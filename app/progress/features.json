@@ -6579,6 +6579,51 @@
    }
   },
   {
+   "id": "SUB-09",
+   "module": "Subscriptions",
+   "name": "Customer self-service and sign-up pages",
+   "desc": "Subscriptions on the customer portal link; change plan, pause, resume, cancel requests applied by the team or on their own; hosted sign-up pages that make the customer and subscription",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_request",
+     "sub_signup_page",
+     "sub_signup"
+    ],
+    "api": [
+     "POST /api/subs-portal/v/:token/request",
+     "POST /api/subs-portal/s/:key"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs09"
+    ]
+   }
+  },
+  {
+   "id": "SUB-10",
+   "module": "Subscriptions",
+   "name": "MRR, ARR, churn and retention analytics",
+   "desc": "MRR/ARR, monthly movement (new, expansion, contraction, churn, reactivation), ARPU, logo and revenue churn, NRR/GRR, trial conversion, plan mix, cohorts, renewals due",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "sub_line"
+    ],
+    "api": [
+     "GET /api/subs/analytics"
+    ],
+    "screen": [
+     "subs"
+    ],
+    "tests": [
+     "subs10"
+    ]
+   }
+  },
+  {
    "id": "CON-01",
    "module": "Platform services",
    "name": "Console for Numera staff",

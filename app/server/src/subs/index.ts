@@ -7,6 +7,8 @@ import { registerSubsBilling } from './billing.ts';
 import { registerSubsUsage } from './usage.ts';
 import { registerSubsRenewals } from './renewals.ts';
 import { registerSubsRevRec } from './revrec.ts';
+import { registerSubsPortal } from './portal.ts';
+import { registerSubsAnalytics } from './analytics.ts';
 import { moduleOn } from '../lib/console.ts';
 
 export function registerSubscriptions(app: FastifyInstance, db: pg.Pool, opts: { scheduler?: boolean } = {}) {
@@ -16,4 +18,6 @@ export function registerSubscriptions(app: FastifyInstance, db: pg.Pool, opts: {
   registerSubsUsage(app, db);
   registerSubsRenewals(app, db, { scheduler: opts.scheduler, moduleOn: on });
   registerSubsRevRec(app, db);
+  registerSubsPortal(app, db, { moduleOn: on });
+  registerSubsAnalytics(app, db);   // SUB-09: public routes check the module is on
 }
