@@ -738,32 +738,39 @@ HDT1-T9,Tab,Helpdesk,Tickets,HDT1,Customer Said,,helpdesk.tsx:114
 HDT1-1,Form or pop-up,Helpdesk,Tickets,HDT1,New Ticket,when opened,helpdesk.tsx:62
 HDT1-2,Box,Helpdesk,Tickets,HDT1,‹number›· ‹subject›,always,helpdesk.tsx:94
 HDT1-3,Box,Helpdesk,Tickets,HDT1,Conversation,always,helpdesk.tsx:111
-HDT1-4,Box,Helpdesk,Tickets,HDT1,Customer·,only sometimes,helpdesk.tsx:128
-HDT1-5,Box,Helpdesk,Tickets,HDT1,Suggested Answers,only sometimes,helpdesk.tsx:126
+HDT1-4,Box,Helpdesk,Tickets,HDT1,Customer·,only sometimes,helpdesk.tsx:129
+HDT1-5,Box,Helpdesk,Tickets,HDT1,Suggested Answers,only sometimes,helpdesk.tsx:127
+HDT1-6,Box,Helpdesk,Tickets,HDT1,Time· ‹total› h (… h billable),always,helpdesk.tsx:364
 HDP1,Screen,Helpdesk,Tickets,HDP1,Portal and Channels,menu or Ctrl K,
-HDP1-1,Box,Helpdesk,Tickets,HDP1,Help Centre and E-mail,always,helpdesk.tsx:281
-HDP1-2,Box,Helpdesk,Tickets,HDP1,Customer Links,always,helpdesk.tsx:292
-HDP1-3,Box,Helpdesk,Tickets,HDP1,Messages Received,always,helpdesk.tsx:297
-HDP1-4,Form or pop-up,Helpdesk,Tickets,HDP1,New Customer Link,when opened,helpdesk.tsx:301
+HDP1-1,Box,Helpdesk,Tickets,HDP1,Help Centre and E-mail,always,helpdesk.tsx:282
+HDP1-2,Box,Helpdesk,Tickets,HDP1,Customer Links,always,helpdesk.tsx:293
+HDP1-3,Box,Helpdesk,Tickets,HDP1,Messages Received,always,helpdesk.tsx:298
+HDP1-4,Form or pop-up,Helpdesk,Tickets,HDP1,New Customer Link,when opened,helpdesk.tsx:302
 HKB1,Screen,Helpdesk,Knowledge Base,HKB1,Articles,menu or Ctrl K,
-HKB1-1,Form or pop-up,Helpdesk,Knowledge Base,HKB1,‹title› / New Article,when opened,helpdesk.tsx:374
-HKB1-2,Box,Helpdesk,Knowledge Base,HKB1,Categories,always,helpdesk.tsx:372
+HKB1-1,Form or pop-up,Helpdesk,Knowledge Base,HKB1,‹title› / New Article,when opened,helpdesk.tsx:467
+HKB1-2,Box,Helpdesk,Knowledge Base,HKB1,Categories,always,helpdesk.tsx:465
+HPL1,Screen,Helpdesk,Billing,HPL1,Support Plans,menu or Ctrl K,
+HPL1-1,Form or pop-up,Helpdesk,Billing,HPL1,‹name› / New Support Plan,when opened,helpdesk.tsx:395
+HPL1-2,Form or pop-up,Helpdesk,Billing,HPL1,‹name›· ‹customer›,when opened,helpdesk.tsx:408
+HTB1,Screen,Helpdesk,Billing,HTB1,Time Billing,menu or Ctrl K,
+HTB1-1,Box,Helpdesk,Billing,HTB1,To Bill,always,helpdesk.tsx:432
+HTB1-2,Box,Helpdesk,Billing,HTB1,Billing Settings,always,helpdesk.tsx:440
 HDA1,Screen,Helpdesk,Reports,HDA1,Helpdesk Reports,menu or Ctrl K,
-HDA1-T1,Tab,Helpdesk,Reports,HDA1,(one tab for each entries(BY)),,helpdesk.tsx:340
-HDA1-1,Box,Helpdesk,Reports,HDA1,Raised and Resolved by Day,always,helpdesk.tsx:335
-HDA1-2,Box,Helpdesk,Reports,HDA1,Breakdown,always,helpdesk.tsx:339
-HDA1-3,Box,Helpdesk,Reports,HDA1,Backlog Ageing,always,helpdesk.tsx:346
-HDA1-4,Box,Helpdesk,Reports,HDA1,What Customers Said,always,helpdesk.tsx:348
+HDA1-T1,Tab,Helpdesk,Reports,HDA1,(one tab for each entries(BY)),,helpdesk.tsx:341
+HDA1-1,Box,Helpdesk,Reports,HDA1,Raised and Resolved by Day,always,helpdesk.tsx:336
+HDA1-2,Box,Helpdesk,Reports,HDA1,Breakdown,always,helpdesk.tsx:340
+HDA1-3,Box,Helpdesk,Reports,HDA1,Backlog Ageing,always,helpdesk.tsx:347
+HDA1-4,Box,Helpdesk,Reports,HDA1,What Customers Said,always,helpdesk.tsx:349
 HDS1,Screen,Helpdesk,SLA and Automation,HDS1,SLA Policies,menu or Ctrl K,
-HDS1-1,Form or pop-up,Helpdesk,SLA and Automation,HDS1,‹name› / New SLA Policy,when opened,helpdesk.tsx:150
+HDS1-1,Form or pop-up,Helpdesk,SLA and Automation,HDS1,‹name› / New SLA Policy,when opened,helpdesk.tsx:151
 HDR1,Screen,Helpdesk,SLA and Automation,HDR1,Rules,menu or Ctrl K,
-HDR1-1,Form or pop-up,Helpdesk,SLA and Automation,HDR1,‹name› / New Rule,when opened,helpdesk.tsx:185
+HDR1-1,Form or pop-up,Helpdesk,SLA and Automation,HDR1,‹name› / New Rule,when opened,helpdesk.tsx:186
 HDK1,Screen,Helpdesk,SLA and Automation,HDK1,Canned Replies,menu or Ctrl K,
-HDK1-1,Form or pop-up,Helpdesk,SLA and Automation,HDK1,‹title› / New Canned Reply,when opened,helpdesk.tsx:218
+HDK1-1,Form or pop-up,Helpdesk,SLA and Automation,HDK1,‹title› / New Canned Reply,when opened,helpdesk.tsx:219
 HDC1,Screen,Helpdesk,SLA and Automation,HDC1,Teams and Working Hours,menu or Ctrl K,
-HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:242
-HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:256
-HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:246
+HDC1-1,Box,Helpdesk,SLA and Automation,HDC1,Teams,always,helpdesk.tsx:243
+HDC1-2,Form or pop-up,Helpdesk,SLA and Automation,HDC1,‹name› / New Team,when opened,helpdesk.tsx:257
+HDC1-3,Form or pop-up,Helpdesk,SLA and Automation,HDC1,Working Hours,when opened,helpdesk.tsx:247
 MKA1,Screen,Marketing,Audience,MKA1,Contacts,menu or Ctrl K,
 MKA1-T1,Tab,Marketing,Audience,MKA1,(one tab for each tabs),,marketing.tsx:19
 MKA1-1,Form or pop-up,Marketing,Audience,MKA1,‹name› / New Contact,when opened,marketing.tsx:71

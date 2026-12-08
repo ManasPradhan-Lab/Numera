@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-372 screens, 108 tabs, 977 boxes, forms and pop-ups.
+374 screens, 108 tabs, 982 boxes, forms and pop-ups.
 
 
 ## Home
@@ -786,32 +786,39 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `HDT1-1` | Form or pop-up | New Ticket | when opened | helpdesk.tsx:62 |
 | `HDT1-2` | Box | ‹number›· ‹subject› | always | helpdesk.tsx:94 |
 | `HDT1-3` | Box | Conversation | always | helpdesk.tsx:111 |
-| `HDT1-4` | Box | Customer· | only sometimes | helpdesk.tsx:128 |
-| `HDT1-5` | Box | Suggested Answers | only sometimes | helpdesk.tsx:126 |
+| `HDT1-4` | Box | Customer· | only sometimes | helpdesk.tsx:129 |
+| `HDT1-5` | Box | Suggested Answers | only sometimes | helpdesk.tsx:127 |
+| `HDT1-6` | Box | Time· ‹total› h (… h billable) | always | helpdesk.tsx:364 |
 | `HDP1` | Screen | **Portal and Channels** (Tickets) | menu or Ctrl K |  |
-| `HDP1-1` | Box | Help Centre and E-mail | always | helpdesk.tsx:281 |
-| `HDP1-2` | Box | Customer Links | always | helpdesk.tsx:292 |
-| `HDP1-3` | Box | Messages Received | always | helpdesk.tsx:297 |
-| `HDP1-4` | Form or pop-up | New Customer Link | when opened | helpdesk.tsx:301 |
+| `HDP1-1` | Box | Help Centre and E-mail | always | helpdesk.tsx:282 |
+| `HDP1-2` | Box | Customer Links | always | helpdesk.tsx:293 |
+| `HDP1-3` | Box | Messages Received | always | helpdesk.tsx:298 |
+| `HDP1-4` | Form or pop-up | New Customer Link | when opened | helpdesk.tsx:302 |
 | `HKB1` | Screen | **Articles** (Knowledge Base) | menu or Ctrl K |  |
-| `HKB1-1` | Form or pop-up | ‹title› / New Article | when opened | helpdesk.tsx:374 |
-| `HKB1-2` | Box | Categories | always | helpdesk.tsx:372 |
+| `HKB1-1` | Form or pop-up | ‹title› / New Article | when opened | helpdesk.tsx:467 |
+| `HKB1-2` | Box | Categories | always | helpdesk.tsx:465 |
+| `HPL1` | Screen | **Support Plans** (Billing) | menu or Ctrl K |  |
+| `HPL1-1` | Form or pop-up | ‹name› / New Support Plan | when opened | helpdesk.tsx:395 |
+| `HPL1-2` | Form or pop-up | ‹name›· ‹customer› | when opened | helpdesk.tsx:408 |
+| `HTB1` | Screen | **Time Billing** (Billing) | menu or Ctrl K |  |
+| `HTB1-1` | Box | To Bill | always | helpdesk.tsx:432 |
+| `HTB1-2` | Box | Billing Settings | always | helpdesk.tsx:440 |
 | `HDA1` | Screen | **Helpdesk Reports** (Reports) | menu or Ctrl K |  |
-| `HDA1-T1` | Tab | (one tab for each entries(BY)) |  | helpdesk.tsx:340 |
-| `HDA1-1` | Box | Raised and Resolved by Day | always | helpdesk.tsx:335 |
-| `HDA1-2` | Box | Breakdown | always | helpdesk.tsx:339 |
-| `HDA1-3` | Box | Backlog Ageing | always | helpdesk.tsx:346 |
-| `HDA1-4` | Box | What Customers Said | always | helpdesk.tsx:348 |
+| `HDA1-T1` | Tab | (one tab for each entries(BY)) |  | helpdesk.tsx:341 |
+| `HDA1-1` | Box | Raised and Resolved by Day | always | helpdesk.tsx:336 |
+| `HDA1-2` | Box | Breakdown | always | helpdesk.tsx:340 |
+| `HDA1-3` | Box | Backlog Ageing | always | helpdesk.tsx:347 |
+| `HDA1-4` | Box | What Customers Said | always | helpdesk.tsx:349 |
 | `HDS1` | Screen | **SLA Policies** (SLA and Automation) | menu or Ctrl K |  |
-| `HDS1-1` | Form or pop-up | ‹name› / New SLA Policy | when opened | helpdesk.tsx:150 |
+| `HDS1-1` | Form or pop-up | ‹name› / New SLA Policy | when opened | helpdesk.tsx:151 |
 | `HDR1` | Screen | **Rules** (SLA and Automation) | menu or Ctrl K |  |
-| `HDR1-1` | Form or pop-up | ‹name› / New Rule | when opened | helpdesk.tsx:185 |
+| `HDR1-1` | Form or pop-up | ‹name› / New Rule | when opened | helpdesk.tsx:186 |
 | `HDK1` | Screen | **Canned Replies** (SLA and Automation) | menu or Ctrl K |  |
-| `HDK1-1` | Form or pop-up | ‹title› / New Canned Reply | when opened | helpdesk.tsx:218 |
+| `HDK1-1` | Form or pop-up | ‹title› / New Canned Reply | when opened | helpdesk.tsx:219 |
 | `HDC1` | Screen | **Teams and Working Hours** (SLA and Automation) | menu or Ctrl K |  |
-| `HDC1-1` | Box | Teams | always | helpdesk.tsx:242 |
-| `HDC1-2` | Form or pop-up | ‹name› / New Team | when opened | helpdesk.tsx:256 |
-| `HDC1-3` | Form or pop-up | Working Hours | when opened | helpdesk.tsx:246 |
+| `HDC1-1` | Box | Teams | always | helpdesk.tsx:243 |
+| `HDC1-2` | Form or pop-up | ‹name› / New Team | when opened | helpdesk.tsx:257 |
+| `HDC1-3` | Form or pop-up | Working Hours | when opened | helpdesk.tsx:247 |
 
 ## Marketing
 

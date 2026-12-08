@@ -838,5 +838,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Helpdesk HDK-06: customers rate a resolved ticket from 1 to 5 stars with a comment (link e-mailed or sent from the ticket, or on their own page); unhappy ratings are flagged on the ticket. New Helpdesk Reports screen: tickets raised and resolved by day, SLA kept, response and resolution times in working hours, by agent, team, channel, priority and category, backlog ageing and what customers said."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Helpdesk HDK-07: agents log time on tickets (the same timesheet as projects). Support plans give a customer hours or tickets each month, quarter, year or term with their own SLA; new tickets join the plan. Time Billing makes sales invoices for use above the allowance and for customers billed by the hour."
  }
 ]
