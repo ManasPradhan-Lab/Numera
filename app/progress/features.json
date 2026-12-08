@@ -6916,14 +6916,49 @@
    "module": "Equipment rental",
    "name": "Deliveries to site",
    "desc": "Rental delivery challan (goods sent on hire, not a sale), units picked by number or scan, partial deliveries, transport charge, vehicle and driver, e-way bill number, received-by, unit swap mid-hire",
-   "phase": 4
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_move",
+     "rent_move_line"
+    ],
+    "api": [
+     "GET /api/rent/to-deliver",
+     "GET /api/rent/bookings/:id/on-hire",
+     "POST /api/rent/bookings/:id/deliver",
+     "GET /api/rent/moves",
+     "GET /api/rent/moves/:id"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt03"
+    ]
+   }
   },
   {
    "id": "RNT-04",
    "module": "Equipment rental",
    "name": "Returns and inspection",
    "desc": "Partial returns; condition (OK, cleaning, damaged, missing); damage and shortage charges at replacement value; late return fees; hour meter in and out with extra hours; unit to repair",
-   "phase": 4
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_move",
+     "rent_move_line"
+    ],
+    "api": [
+     "POST /api/rent/bookings/:id/return",
+     "POST /api/rent/bookings/:id/swap"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt04"
+    ]
+   }
   },
   {
    "id": "RNT-05",

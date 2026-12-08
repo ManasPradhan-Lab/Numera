@@ -32,12 +32,13 @@ export function dayValue(period: Period, rate: number, date: string, basis: 'cal
   return period === 'day' ? rate : period === 'week' ? rate / 7 : period === 'month' ? rate / (basis === 'calendar' ? daysInMonth(date) : 30) : 0;
 }
 
-export type Move = { kind: 'out' | 'in'; date: string; qty: number };
+export type Move = { kind: 'out' | 'in'; date: string; qty: number; swap?: boolean };
 /** Quantity on hire on `date` from the movements: out counts from its day; a return counts from the next day
- *  when the return day is charged (default), from the same day when it is not. */
+ *  when the return day is charged (default), from the same day when it is not. The unit back in a same-day swap
+ *  stops that day, so the day is charged once. */
 export function qtyOn(moves: Move[], date: string, countReturnDay = true) {
   let q = 0;
-  for (const m of moves) if (m.kind === 'out' ? m.date <= date : (countReturnDay ? m.date < date : m.date <= date)) q += m.kind === 'out' ? m.qty : -m.qty;
+  for (const m of moves) if (m.kind === 'out' ? m.date <= date : (countReturnDay && !m.swap ? m.date < date : m.date <= date)) q += m.kind === 'out' ? m.qty : -m.qty;
   return Math.max(0, q);
 }
 
