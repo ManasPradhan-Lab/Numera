@@ -34,7 +34,7 @@ test('launcher. switched-off modules and profiles hide tiles', () => {
   const noFleet = visibleTiles(MODULES.filter(m => m.name !== 'Fleet'), () => true, () => true);
   assert.ok(!noFleet.some(t => t.tile.key === 'fleet'));
   const hrOnly = visibleTiles(MODULES, c => CODES[c]?.module === 'HRMS', () => true);
-  assert.deepEqual(hrOnly.map(t => t.tile.key).sort(), ['dashboard', 'hrms', 'payroll']);
+  assert.deepEqual(hrOnly.map(t => t.tile.key).sort(), ['dashboard', 'hrms', 'payroll', 'staffplan']);
   assert.ok(visibleTiles(MODULES, () => true, () => true, { console: true }).some(t => t.tile.key === 'console'));
 });
 test('launcher. a group no tile claims gets a More Apps tile', () => {

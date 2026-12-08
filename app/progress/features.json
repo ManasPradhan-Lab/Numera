@@ -9631,6 +9631,288 @@
      "lbr10"
     ]
    }
+  },
+  {
+   "id": "APT-01",
+   "module": "Appointments",
+   "name": "Appointment types, staff hours and resources",
+   "desc": "Appointment types with duration, buffers before and after, price with GST rate and SAC, linked service item, pay online (none, optional, required), place (office, online, customer site), group seats, who gives it (customer picks, round-robin, least busy), notice and how far ahead, questions to ask; staff weekly hours per day with breaks, time off; rooms and equipment with how many at once",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "apt_setting",
+     "apt_type",
+     "apt_type_staff",
+     "apt_type_resource",
+     "apt_hours",
+     "apt_block",
+     "apt_resource"
+    ],
+    "api": [
+     "GET /api/apt/settings",
+     "PUT /api/apt/settings",
+     "POST /api/apt/settings/new-link",
+     "GET /api/apt/lists",
+     "GET /api/apt/types",
+     "POST /api/apt/types",
+     "PUT /api/apt/types/:id",
+     "GET /api/apt/hours",
+     "PUT /api/apt/hours/:emp",
+     "POST /api/apt/blocks",
+     "POST /api/apt/resources"
+    ],
+    "screen": [
+     "apt"
+    ],
+    "tests": [
+     "apt01",
+     "apt.rules"
+    ]
+   }
+  },
+  {
+   "id": "APT-02",
+   "module": "Appointments",
+   "name": "Free times that respect HR leave, holidays, shifts and rooms",
+   "desc": "Free start times per day from staff hours (or the HRMS shift and roster when no own hours), less approved leave, holidays, weekly offs, time off, planned shifts on other work, existing bookings with buffers and resources in use; slot step; notice and booking window; group seats left",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "apt_booking"
+    ],
+    "api": [
+     "GET /api/apt/slots",
+     "GET /api/apt/calendar"
+    ],
+    "screen": [
+     "apt"
+    ],
+    "tests": [
+     "apt02",
+     "apt.rules"
+    ]
+   }
+  },
+  {
+   "id": "APT-03",
+   "module": "Appointments",
+   "name": "Public booking page and the customer's own link",
+   "desc": "Booking page #/book/<key> with no sign-in: choose the appointment, the person, a day with free times and a time; questions; mobile or e-mail; spam guard (hidden field, per-mobile and per-minute limits); confirmation link #/my-booking/<token> to see, pay, move or cancel up to the cut-off hours",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "apt_booking"
+    ],
+    "api": [
+     "GET /api/apt-pub/p/:key",
+     "GET /api/apt-pub/p/:key/days",
+     "GET /api/apt-pub/p/:key/slots",
+     "POST /api/apt-pub/p/:key/book",
+     "GET /api/apt-pub/b/:token",
+     "POST /api/apt-pub/b/:token/move",
+     "POST /api/apt-pub/b/:token/cancel"
+    ],
+    "screen": [
+     "apt"
+    ],
+    "tests": [
+     "apt03"
+    ]
+   }
+  },
+  {
+   "id": "APT-04",
+   "module": "Appointments",
+   "name": "WhatsApp and e-mail confirmations and reminders",
+   "desc": "Confirmation, moved and cancelled messages by WhatsApp (shared WhatsApp service, purpose \"appointment\") and e-mail; reminders at set hours before (default 24 and 2), each sent once and logged; staff told of new and changed bookings; send again from the desk",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "apt_notice"
+    ],
+    "api": [
+     "POST /api/apt/bookings/:id/notify"
+    ],
+    "screen": [
+     "apt"
+    ],
+    "tests": [
+     "apt04"
+    ]
+   }
+  },
+  {
+   "id": "APT-05",
+   "module": "Appointments",
+   "name": "Pay while booking, receipt and GST invoice",
+   "desc": "Online payment through the customer-portal gateway (Razorpay or test), required or optional; signed webhook with amount check and de-duplication; unpaid required bookings let go after 30 minutes; paid amount posted as a receipt on account to the customer ledger; GST invoice from the service item after the visit",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "apt_webhook",
+     "apt_booking"
+    ],
+    "api": [
+     "POST /api/apt-pub/b/:token/pay",
+     "POST /api/apt-pub/gateway/:hook",
+     "POST /api/apt/bookings/:id/post-receipt",
+     "POST /api/apt/bookings/:id/invoice"
+    ],
+    "screen": [
+     "apt"
+    ],
+    "tests": [
+     "apt03",
+     "apt06.desk"
+    ]
+   }
+  },
+  {
+   "id": "APT-06",
+   "module": "Appointments",
+   "name": "Front desk, calendar and reports",
+   "desc": "Today at the desk (check in, done, no-show, move, cancel with reason), calendar by staff and week or day, bookings list with filters and CSV, new booking at the counter for a customer or walk-in; reports by type, staff and day with no-show rate and value",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "apt_booking"
+    ],
+    "api": [
+     "GET /api/apt/dashboard",
+     "GET /api/apt/bookings",
+     "POST /api/apt/bookings",
+     "POST /api/apt/bookings/:id/move",
+     "POST /api/apt/bookings/:id/status",
+     "GET /api/apt/reports"
+    ],
+    "screen": [
+     "apt"
+    ],
+    "tests": [
+     "apt06.desk",
+     "apt06.reports"
+    ]
+   }
+  },
+  {
+   "id": "STP-01",
+   "module": "Staff planning",
+   "name": "Planning roles and staff",
+   "desc": "Roles (cashier, technician, driver...) with colours; per person roles, cost per hour and most hours a week (48 under the labour codes)",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "pln_role",
+     "pln_member"
+    ],
+    "api": [
+     "GET /api/pln/lists",
+     "POST /api/pln/roles",
+     "PUT /api/pln/roles/:id",
+     "PUT /api/pln/members/:emp"
+    ],
+    "screen": [
+     "pln"
+    ],
+    "tests": [
+     "stp01"
+    ]
+   }
+  },
+  {
+   "id": "STP-02",
+   "module": "Staff planning",
+   "name": "Planning board with clashes",
+   "desc": "Week board of people by day with open shifts; shifts for projects, helpdesk teams, service tickets, rental bookings, appointments or other; night shifts; clashes for overlap, approved leave, holiday, weekly off, appointments booked, weekly hours, 11-hour rest, role and employment dates; hard clashes block unless \"plan anyway\"",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "pln_shift"
+    ],
+    "api": [
+     "GET /api/pln/board",
+     "POST /api/pln/shifts",
+     "PUT /api/pln/shifts/:id",
+     "DELETE /api/pln/shifts/:id"
+    ],
+    "screen": [
+     "pln"
+    ],
+    "tests": [
+     "stp02",
+     "stp.rules"
+    ]
+   }
+  },
+  {
+   "id": "STP-03",
+   "module": "Staff planning",
+   "name": "Templates, copy week, auto-plan and publish",
+   "desc": "Weekly shift templates with people needed and usual person; make a week from templates; copy last week (clashing people left open); auto-plan open shifts to free people with the role, fewest hours first; publish drafts and tell staff on WhatsApp or e-mail; push published shifts to the HRMS roster",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "pln_template"
+    ],
+    "api": [
+     "GET /api/pln/templates",
+     "POST /api/pln/templates",
+     "POST /api/pln/templates/generate",
+     "POST /api/pln/copy-week",
+     "POST /api/pln/auto-plan",
+     "POST /api/pln/publish",
+     "POST /api/pln/push-roster"
+    ],
+    "screen": [
+     "pln"
+    ],
+    "tests": [
+     "stp03"
+    ]
+   }
+  },
+  {
+   "id": "STP-04",
+   "module": "Staff planning",
+   "name": "My schedule, open shifts, swaps",
+   "desc": "Employee sees published shifts, asks to take an open shift, swap to a colleague or give one up; manager approves or refuses with checks again",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "pln_request"
+    ],
+    "api": [
+     "GET /api/me/schedule",
+     "POST /api/me/shift-requests",
+     "GET /api/pln/requests",
+     "POST /api/pln/requests/:id/decide"
+    ],
+    "screen": [
+     "pln"
+    ],
+    "tests": [
+     "stp04"
+    ]
+   }
+  },
+  {
+   "id": "STP-05",
+   "module": "Staff planning",
+   "name": "Planning analysis",
+   "desc": "Planned hours against capacity (weekly limit less leave) per person, utilisation, plan cost, by work and by role, open shifts left, absent or unmarked attendance for published shifts; CSV",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/pln/analysis"
+    ],
+    "screen": [
+     "pln"
+    ],
+    "tests": [
+     "stp05"
+    ]
+   }
   }
  ]
 }
