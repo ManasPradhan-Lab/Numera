@@ -7084,7 +7084,28 @@
    "module": "Equipment rental",
    "name": "Customer self-service and phone",
    "desc": "Customer booking request page with live availability, customer portal tab for hires and pickup requests, phone cards for drivers (deliver, return, photos)",
-   "phase": 4
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rent_request"
+    ],
+    "api": [
+     "GET /api/rent-pub/p/:key",
+     "POST /api/rent-pub/p/:key/check",
+     "POST /api/rent-pub/p/:key/request",
+     "GET /api/rent-pub/v/:token",
+     "POST /api/rent-pub/v/:token/request",
+     "GET /api/rent/requests",
+     "POST /api/rent/requests/:id/quote",
+     "POST /api/rent/page"
+    ],
+    "screen": [
+     "rental"
+    ],
+    "tests": [
+     "rnt08"
+    ]
+   }
   },
   {
    "id": "MKT-01",

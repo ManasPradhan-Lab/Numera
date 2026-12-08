@@ -139,6 +139,7 @@ import { registerRentMoves } from './rent/moves.ts';
 import { registerRentDeposits } from './rent/deposits.ts';
 import { registerRentBilling } from './rent/billing.ts';
 import { registerRentReports } from './rent/reports.ts';
+import { registerRentPortal } from './rent/portal.ts';
 import { registerSubscriptions } from './subs/index.ts';
 import { registerHelpdesk } from './helpdesk/desk.ts';
 import { registerHelpdeskPortal } from './helpdesk/portal.ts';
@@ -201,7 +202,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerVmsPerformance(app, db);
   if (db) registerVmsDashboard(app, db);
   if (db) registerMarketing(app, db, { scheduler: opts.scheduler });
-  if (db) { registerRentItems(app, db); registerRentBookings(app, db); registerRentMoves(app, db); registerRentDeposits(app, db); registerRentBilling(app, db); registerRentReports(app, db); }
+  if (db) { registerRentItems(app, db); registerRentBookings(app, db); registerRentMoves(app, db); registerRentDeposits(app, db); registerRentBilling(app, db); registerRentReports(app, db); registerRentPortal(app, db); }
   if (db) registerSubscriptions(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdesk(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdeskPortal(app, db);

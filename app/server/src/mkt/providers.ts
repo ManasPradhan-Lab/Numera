@@ -180,6 +180,11 @@ export function registerMktProviders(app: FastifyInstance, db: pg.Pool) {
       // never step back (read stays read when a late "delivered" arrives)
       const r = await db.query(`update mkt_message set status = $3 ${col} where provider_id = $1 and provider_ref = $2 and not (status = 'read' and $3 in ('sent','delivered')) and not (status = 'delivered' and $3 = 'sent')`, [p.id, s.ref, s.status]);
       updated += r.rowCount ?? 0;
+      if (s.status === 'bounced' && r.rowCount) {   // a hard bounce: stop mailing that address
+        const m = (await db.query(`select m.contact_id, m.to_addr from mkt_message m where m.provider_id = $1 and m.provider_ref = $2 and m.channel = 'email'`, [p.id, s.ref])).rows[0];
+        if (m) { if (m.contact_id) await db.query(`update mkt_contact set email_status = 'bounced', updated_at = now() where id = $1`, [m.contact_id]);
+          await db.query(`insert into mkt_suppression (company_id, kind, value, channel, reason) values ($1,'email',$2,'email','bounced') on conflict do nothing`, [p.company_id, m.to_addr]); }
+      }
     }
     const set = await settingOf(db, p.company_id);
     for (const r of replies.slice(0, 200)) {

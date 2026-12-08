@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-392 screens, 118 tabs, 1046 boxes, forms and pop-ups.
+395 screens, 121 tabs, 1062 boxes, forms and pop-ups.
 
 
 ## Home
@@ -423,7 +423,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PT01-4` | Form or pop-up | Customers Using This Template | when opened | printtemplates.tsx:83 |
 | `PT01-5` | Form or pop-up | Preview· … /· sample invoice | when opened | printtemplates.tsx:90 |
 | `PRT1` | Screen | **Customer Portal** (Masters) | menu or Ctrl K |  |
-| `PRT1-1` | Form or pop-up | New Link | when opened | portal.tsx:72 |
+| `PRT1-1` | Form or pop-up | New Link | when opened | portal.tsx:74 |
 | `PRT2` | Screen | **Payments Reported** (Masters) | menu or Ctrl K |  |
 | `SM01` | Screen | **Salesmen and Beats** (Masters) | menu or Ctrl K |  |
 | `SM01-T1` | Tab | Salesmen |  | salesmen.tsx:39 |
@@ -849,13 +849,20 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MKX1` | Screen | **Do-Not-Contact List** (Audience) | menu or Ctrl K |  |
 | `MKX1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
 | `MKX1-1` | Box | Add an Address | always | marketing.tsx:200 |
-| `MKC1` | Screen | **Campaigns** (Campaigns) | not built yet |  |
+| `MKC1` | Screen | **Campaigns** (Campaigns) | menu or Ctrl K |  |
+| `MKC1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
+| `MKC1-1` | Form or pop-up | … / New Campaign | when opened | marketing.tsx:357 |
+| `MKC1-2` | Box | Results | always | marketing.tsx:395 |
+| `MKC1-3` | Box | Recipients | always | marketing.tsx:414 |
 | `MKT1` | Screen | **Templates** (Campaigns) | menu or Ctrl K |  |
 | `MKT1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
 | `MKT1-1` | Form or pop-up | ‹name› / New … Template | when opened | marketing.tsx:232 |
 | `MKT1-2` | Box | Preview | only sometimes | marketing.tsx:258 |
 | `MKT1-3` | Form or pop-up | Send a Test to Yourself | when opened | marketing.tsx:261 |
-| `MKJ1` | Screen | **Journeys** (Automation) | not built yet |  |
+| `MKJ1` | Screen | **Journeys** (Automation) | menu or Ctrl K |  |
+| `MKJ1-T1` | Tab | (one tab for each tabs) |  | marketing.tsx:19 |
+| `MKJ1-1` | Form or pop-up | ‹name› / New Journey | when opened | marketing.tsx:446 |
+| `MKJ1-2` | Box | People (…) | only sometimes | marketing.tsx:473 |
 | `MKV1` | Screen | **Surveys** (Surveys and Forms) | not built yet |  |
 | `MKF1` | Screen | **Sign-up Forms** (Surveys and Forms) | not built yet |  |
 | `MKD1` | Screen | **Marketing Dashboard** (Reports) | not built yet |  |
@@ -880,6 +887,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RAV1` | Screen | **Availability Calendar** (Bookings) | menu or Ctrl K |  |
 | `RAV1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
 | `RAV1-1` | Box | Free Each Day· … to … | always | rental.tsx:127 |
+| `RRQ1` | Screen | **Hire Requests** (Bookings) | menu or Ctrl K |  |
+| `RRQ1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
+| `RRQ1-1` | Form or pop-up | Public Booking Page | when opened | rental.tsx:522 |
+| `RRQ1-2` | Form or pop-up | ‹number›: … | when opened | rental.tsx:530 |
 | `RDL1` | Screen | **Deliveries to Site** (Operations) | menu or Ctrl K |  |
 | `RDL1-T1` | Tab | (one tab for each GROUP_TABS[g]) |  | rental.tsx:28 |
 | `RDL1-1` | Box | To Send | only sometimes | rental.tsx:287 |
@@ -1478,13 +1489,15 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `LGN1-1` | Box | Set up Numera on this computer | always | login.tsx:26 |
 | `LGN1-2` | Box | Sign in to Numera | always | login.tsx:65 |
 | `CPT1` | Screen | **Customer Portal (customer's page)** (Portals) | Open a portal link from PRT1 |  |
-| `CPT1-1` | Box | Bills Due | always | portal.tsx:29 |
-| `CPT1-2` | Box | Payments You Told Us About | only sometimes | portal.tsx:39 |
-| `CPT1-3` | Box | Invoices | always | portal.tsx:41 |
-| `CPT1-4` | Form or pop-up | Tax Invoice ‹number›· … | when opened | portal.tsx:43 |
-| `CPT1-5` | Box | Statement from … | always | portal.tsx:47 |
+| `CPT1-1` | Box | Bills Due | always | portal.tsx:31 |
+| `CPT1-2` | Box | Payments You Told Us About | only sometimes | portal.tsx:41 |
+| `CPT1-3` | Box | Invoices | always | portal.tsx:43 |
+| `CPT1-4` | Form or pop-up | Tax Invoice ‹number›· … | when opened | portal.tsx:45 |
+| `CPT1-5` | Box | Statement from … | always | portal.tsx:49 |
 | `CPT1-6` | Box | Your Subscriptions | always | subsportal.tsx:26 |
 | `CPT1-7` | Box | Your Requests | only sometimes | subsportal.tsx:47 |
+| `CPT1-8` | Box | Equipment on Hire | always | rentpublic.tsx:72 |
+| `CPT1-9` | Box | Your Hire Requests | only sometimes | rentpublic.tsx:93 |
 | `SPT1` | Screen | **Supplier Portal (supplier's page)** (Portals) | Open a vendor's own page link from VE01 |  |
 | `SPT1-1` | Form or pop-up | Send an Invoice | when opened | vendors.tsx:28 |
 | `SPT1-2` | Box | Invoices You Sent | only sometimes | vendors.tsx:37 |
@@ -1557,6 +1570,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SRG1-5` | Box | Documents (PDF or photo, up to 2 MB each) | always | vms.tsx:672 |
 | `SRG1-6` | Box | Declarations | always | vms.tsx:675 |
 | `SRG1-7` | Box | Application ‹number› Sent | always | vms.tsx:688 |
+| `RBP1` | Screen | **Equipment Hire Request Page (customer's page)** (Portals) | Open the public booking page link from RRQ1: #/rent-book/<key> |  |
+| `RBP1-1` | Form or pop-up | When | when opened | rentpublic.tsx:34 |
+| `RBP1-2` | Form or pop-up | What You Need | when opened | rentpublic.tsx:37 |
+| `RBP1-3` | Form or pop-up | Your Details and Site | when opened | rentpublic.tsx:44 |
 | `SSP1` | Screen | **Subscription Sign-up Page (customer's page)** (Portals) | Open a sign-up page link from SSG1 |  |
 | `SSP1-1` | Form or pop-up | Choose a Plan | when opened | subsportal.tsx:65 |
 | `SSP1-2` | Form or pop-up | Your Business | when opened | subsportal.tsx:69 |
@@ -1603,9 +1620,9 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CNS8` | Screen | **Console: Console Log** (Console (Numera staff)) | Open #/console/CNS8 (staff sign-in), or Console at the top right |  |
 | `CNS8-1` | Box | Changes | always | console.tsx:431 |
 | `UNS1` | Screen | **Unsubscribe (marketing)** (Public pages) | Unsubscribe link at the foot of a marketing email: #/unsubscribe/<token> |  |
-| `UNS1-1` | Form or pop-up | Stop Messages from ‹company› | when opened | marketing.tsx:338 |
-| `UNS1-2` | Box | Link Not Valid | only sometimes | marketing.tsx:337 |
-| `UNS1-3` | Box | Done | only sometimes | marketing.tsx:337 |
+| `UNS1-1` | Form or pop-up | Stop Messages from ‹company› | when opened | marketing.tsx:489 |
+| `UNS1-2` | Box | Link Not Valid | only sometimes | marketing.tsx:488 |
+| `UNS1-3` | Box | Done | only sometimes | marketing.tsx:488 |
 | `HLR1` | Screen | **Rate Your Ticket (customer's rating page)** (Portals) | Resolve a ticket, then Rating Link on it (also e-mailed when e-mail replies are on) |  |
 | `HLR1-1` | Box | Your Rating | always | helpcentre.tsx:87 |
 | `HLP1` | Screen | **Help Centre (customers' page)** (Portals) | Open the help centre link made in HDP1 |  |
@@ -1639,6 +1656,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `MLD1` | Screen | **Leads tab** (Phone app) |  | mobile.tsx |
 | `MST1` | Screen | **Stock tab** (Phone app) |  | mobile.tsx |
 | `MGT1` | Screen | **Gate tab** (Phone app) |  | mobile.tsx |
+| `MHR1` | Screen | **Hire tab (rental yard and drivers)** (Phone app) |  | mobile.tsx |
+| `MHR1-1` | Form or pop-up | Deliver or Take Back |  | mobile.tsx |
+| `MHR1-2` | Form or pop-up | Pickups Asked |  | mobile.tsx |
+| `MHR1-3` | Form or pop-up | To Deliver |  | mobile.tsx |
+| `MHR1-4` | Form or pop-up | On Site |  | mobile.tsx |
 | `MAK1` | Screen | **Ask tab** (Phone app) |  | mobile.tsx |
 | `MME1` | Screen | **Me tab** (Phone app) |  | mobile.tsx |
 | `MME1-1` | Form or pop-up | Apply for Leave |  | mobile.tsx |
