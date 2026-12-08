@@ -159,6 +159,7 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
     const rate = (await db.query('select cost_rate::float r from staff_rate where company_id = $1 and user_id = $2', [c, req.user.id])).rows[0]?.r || 0;
     if (b.id) {
       const old = (await db.query('select * from timesheet where id = $1 and company_id = $2', [b.id, c])).rows[0]; if (!old) throw new Bad('No such entry', 404);
+      if (!old.project_id) throw new Bad('This time is not on a project: change it where it was logged (ticket or timesheet)', 409);
       if (old.user_id !== req.user.id && req.user.role !== 'owner') throw new Bad('Only the owner can change someone else\'s time', 403);
       if (old.billed_voucher_id && !(await db.query(`select 1 from voucher where id = $1 and status = 'cancelled'`, [old.billed_voucher_id])).rowCount) throw new Bad('This time is billed; cancel the invoice to change it', 409);
       await db.query('update timesheet set project_id = $2, task_id = $3, date = $4, hours = $5, note = $6, billable = $7 where id = $1', [old.id, p.id, task, b.date, hours, str(b.note, 300) || null, b.billable !== false]);
@@ -170,6 +171,7 @@ export function registerProjects(app: FastifyInstance, db: pg.Pool) {
 
   app.delete('/api/timesheets/:id', h(async (req) => {
     const c = companyOf(req); const old = (await db.query('select * from timesheet where id = $1 and company_id = $2', [req.params.id, c])).rows[0]; if (!old) throw new Bad('No such entry', 404);
+    if (!old.project_id) throw new Bad('This time is not on a project: remove it where it was logged (ticket or timesheet)', 409);
     if (old.user_id !== req.user.id && req.user.role !== 'owner') throw new Bad('Only the owner can remove someone else\'s time', 403);
     if (old.billed_voucher_id && !(await db.query(`select 1 from voucher where id = $1 and status = 'cancelled'`, [old.billed_voucher_id])).rowCount) throw new Bad('This time is billed', 409);
     await db.query('delete from timesheet where id = $1', [old.id]); return { ok: true };

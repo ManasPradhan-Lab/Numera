@@ -52,6 +52,7 @@ export const MODULES: Module[] = [
   { name: 'Helpdesk', groups: [
     { name: 'Tickets', items: [i('HDT1', 'Ticket Inbox', 'helpdesk', 'HDT1'), i('HDP1', 'Portal and Channels', 'helpdesk', 'HDP1')] },
     { name: 'Knowledge Base', items: [i('HKB1', 'Articles', 'helpdesk', 'HKB1')] },
+    { name: 'Billing', items: [i('HPL1', 'Support Plans', 'helpdesk', 'HPL1'), i('HTB1', 'Time Billing', 'helpdesk', 'HTB1')] },
     { name: 'Reports', items: [i('HDA1', 'Helpdesk Reports', 'helpdesk', 'HDA1')] },
     { name: 'SLA and Automation', items: [i('HDS1', 'SLA Policies', 'helpdesk', 'HDS1'), i('HDR1', 'Rules', 'helpdesk', 'HDR1'), i('HDK1', 'Canned Replies', 'helpdesk', 'HDK1'), i('HDC1', 'Teams and Working Hours', 'helpdesk', 'HDC1')] }] },
   { name: 'Marketing', groups: [
@@ -66,11 +67,18 @@ export const MODULES: Module[] = [
     { name: 'Operations', items: [i('RDL1', 'Deliveries to Site', 'rental', 'RDL1'), i('RRN1', 'Returns and Inspection', 'rental', 'RRN1')] },
     { name: 'Billing', items: [i('RBL1', 'Rent Bills', 'rental', 'RBL1'), i('RDP1', 'Security Deposits', 'rental', 'RDP1')] },
     { name: 'Assets', items: [i('RIT1', 'Rental Items and Rates', 'rental', 'RIT1'), i('RUN1', 'Units Board', 'rental', 'RUN1'), i('RST1', 'Rental Settings', 'rental', 'RST1')] },
-    { name: 'Reports', items: [i('RDB1', 'Rental Dashboard'), i('ROR1', 'On-Rent Register'), i('RUT1', 'Utilisation and ROI')] }] },
+    { name: 'Reports', items: [i('RDB1', 'Rental Dashboard', 'rental', 'RDB1'), i('ROR1', 'On-Rent Register', 'rental', 'ROR1'), i('RUT1', 'Utilisation and ROI', 'rental', 'RUT1')] }] },
   { name: 'Inventory', groups: [{ name: 'Stock', items: [i('IT01', 'Items', 'items'), i('GD01', 'Godowns', 'godowns'), i('ST01', 'Stock Summary', 'stocksummary'), i('KT01', 'Kits', 'kits'), i('IVM1', 'Stock-only Mode', 'invmode'), i('ST02', 'Stock Transfer', 'stocktransfer'), i('SJ01', 'Stock Journal', 'stockjournal'), i('PS01', 'Physical Stock', 'physicalstock'), i('RO01', 'Reorder', 'reorder'), i('FR01', 'Festival Reorder', 'festreorder', 'FR01'), i('FCL1', 'Festival Calendar', 'festreorder', 'FCL1'), i('EX02', 'Expiry', 'expiry'), i('SA02', 'Stock Ageing', 'stockageing'), i('MV01', 'Stock Movement', 'stockmovement'), i('SN01', 'Serial Numbers', 'serials'), i('BL01', 'Barcode Labels', 'barcodelabels')] },
     { name: 'Gate', items: [i('VR01', 'Visitor Register', 'visitors', 'VR01'), i('GK01', 'Gate Kiosk', 'visitors', 'GK01')] },
     { name: 'Warehouse', items: [i('PUT1', 'Put-away', 'warehouse', 'PUT1'), i('PCK1', 'Pick Lists', 'warehouse', 'PCK1'), i('PKD1', 'Pack and Dispatch', 'warehouse', 'PKD1')] },
     { name: 'Logistics', items: [i('TRN1', 'Transporters and Freight Rates', 'logistics', 'TRN1'), i('FRT1', 'Freight Bills', 'logistics', 'FRT1'), i('DSP1', 'Dispatch Planning', 'logistics', 'DSP1'), i('POD1', 'Proof of Delivery', 'logistics', 'POD1')] }] },
+  { name: 'Fleet', groups: [
+    { name: 'Overview', items: [i('FDB1', 'Fleet Dashboard', 'fleet', 'FDB1')] },
+    { name: 'Vehicles', items: [i('FVH1', 'Vehicles', 'fleet', 'FVH1'), i('FDV1', 'Drivers', 'fleet', 'FDV1')] },
+    { name: 'Renewals', items: [i('FRN1', 'Vehicle Papers', 'fleet', 'FRN1'), i('FCH1', 'Challans and Accidents', 'fleet', 'FCH1')] },
+    { name: 'Trips and Fuel', items: [i('FTR1', 'Trip Sheets', 'fleet', 'FTR1'), i('FTL1', 'Tolls and Advances', 'fleet', 'FTL1'), i('FFU1', 'Fuel Log', 'fleet', 'FFU1'), i('FMI1', 'Mileage Checks', 'fleet', 'FMI1')] },
+    { name: 'Service and Tyres', items: [i('FSV1', 'Service Plans and Due', 'fleet', 'FSV1'), i('FJC1', 'Job Cards and Defects', 'fleet', 'FJC1'), i('FTY1', 'Tyres', 'fleet', 'FTY1')] },
+    { name: 'Costs', items: [i('FCS1', 'Cost per Km', 'fleet', 'FCS1'), i('FPB1', 'Post to Books', 'fleet', 'FPB1')] }] },
   { name: 'Production', groups: [
     { name: 'Manufacturing', items: [i('BOM1', 'Bill of Materials', 'boms'), i('PRD1', 'Production Orders', 'productionorders'), i('MRP1', 'Material Planning', 'mfgplan', 'MRP1'), i('WIP1', 'Work in Progress', 'mfgplan', 'WIP1'), i('JW01', 'Job Work Out', 'jobwork', 'JW01'), i('JW02', 'Job Work In', 'jobwork', 'JW02'), i('CS01', 'Product Costing', 'mfgplan', 'CS01'), i('SCR1', 'Scrap and By-products', 'mfgplan', 'SCR1')] },
     { name: 'Quality', items: [i('QC01', 'Inspections', 'quality', 'QC01'), i('QCP1', 'Inspection Plans', 'quality', 'QCP1'), i('QCR1', 'Rejection Analysis', 'quality', 'QCR1')] },
@@ -115,6 +123,7 @@ const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
   Rental: { mods: ['Equipment rental'] },
   Inventory: { mods: ['Inventory and warehouse', 'Front desk', 'Warehouse operations', 'Logistics'] },
   Production: { mods: ['Manufacturing', 'Plant maintenance', 'Shop floor'] },
+  Fleet: { mods: ['Fleet management'] },
   HRMS: { mods: ['Payroll and HR'] },
   Reports: { ids: REPORTS },
   Settings: { mods: ['Platform services', 'Editions'] },

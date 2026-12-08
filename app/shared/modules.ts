@@ -38,8 +38,8 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
   { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
 
-  { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, help centre and customer ticket links, e-mail and WhatsApp intake, knowledge base, satisfaction ratings and reports, SLA policies on working hours, rules, canned replies, teams',
-    groups: ['Helpdesk/Tickets', 'Helpdesk/Knowledge Base', 'Helpdesk/Reports', 'Helpdesk/SLA and Automation'], api: ['/api/hd', '/api/hd-portal'] },
+  { key: 'helpdesk', name: 'Helpdesk', area: 'Helpdesk', about: 'Ticket inbox, help centre and customer ticket links, e-mail and WhatsApp intake, knowledge base, satisfaction ratings and reports, support plans and billing of ticket time, SLA policies on working hours, rules, canned replies, teams',
+    groups: ['Helpdesk/Tickets', 'Helpdesk/Knowledge Base', 'Helpdesk/Billing', 'Helpdesk/Reports', 'Helpdesk/SLA and Automation'], api: ['/api/hd', '/api/hd-portal'] },
 
   { key: 'rental', name: 'Equipment Rental', area: 'Rental', about: 'Rental items and units, rates, quotes and bookings with availability, deliveries and returns, deposits, rent billing with GST, utilisation',
     groups: ['Rental/Bookings', 'Rental/Operations', 'Rental/Billing', 'Rental/Assets', 'Rental/Reports'], api: ['/api/rent'] },
@@ -59,6 +59,9 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'gate', name: 'Gate and Visitors', area: 'Inventory', about: 'Visitor register and gate kiosk', groups: ['Inventory/Gate'], api: ['/api/visitors'] },
   { key: 'warehouse', name: 'Warehouse', area: 'Inventory', about: 'Bins, put-away, pick lists, pack and dispatch', groups: ['Inventory/Warehouse'], api: ['/api/warehouse'], needs: ['inventory'] },
   { key: 'logistics', name: 'Logistics', area: 'Inventory', about: 'Transporters, freight bills, dispatch planning, proof of delivery', groups: ['Inventory/Logistics'], api: ['/api/logistics'] },
+
+  { key: 'fleet', name: 'Fleet', area: 'Fleet', about: 'Vehicles, drivers, renewals, challans and claims, fuel and mileage, trips and tolls, service, tyres, cost per km, driver phone',
+    groups: ['Fleet/Overview', 'Fleet/Vehicles', 'Fleet/Renewals', 'Fleet/Trips and Fuel', 'Fleet/Service and Tyres', 'Fleet/Costs'], api: ['/api/fleet'] },
 
   { key: 'manufacturing', name: 'Manufacturing', area: 'Production', about: 'Bills of material, production orders, material planning, WIP, job work, scrap',
     groups: ['Production/Manufacturing'], api: ['/api/production-orders', '/api/mfg', '/api/jobwork'], needs: ['inventory'] },

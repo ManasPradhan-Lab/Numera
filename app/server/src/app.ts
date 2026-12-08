@@ -138,10 +138,12 @@ import { registerRentBookings } from './rent/bookings.ts';
 import { registerRentMoves } from './rent/moves.ts';
 import { registerRentDeposits } from './rent/deposits.ts';
 import { registerRentBilling } from './rent/billing.ts';
+import { registerRentReports } from './rent/reports.ts';
 import { registerSubscriptions } from './subs/index.ts';
 import { registerHelpdesk } from './helpdesk/desk.ts';
 import { registerHelpdeskPortal } from './helpdesk/portal.ts';
 import { registerLogistics } from './routes/logistics.ts';
+import { registerFleet } from './fleet/index.ts';
 import { registerService } from './routes/service.ts';
 import { registerPrintTemplates } from './routes/printtemplates.ts';
 import { registerMail } from './routes/mail.ts';
@@ -176,6 +178,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerInternalAudit(app, db);
   if (db) registerService(app, db);
   if (db) registerLogistics(app, db);
+  if (db) registerFleet(app, db);   // FLT-01..10 fleet management
   if (db) registerWarehouse(app, db);
   if (db) registerSecretarial(app, db);
   if (db) registerDocuments(app, db);
@@ -197,7 +200,7 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerVmsPerformance(app, db);
   if (db) registerVmsDashboard(app, db);
   if (db) registerMarketing(app, db, { scheduler: opts.scheduler });
-  if (db) { registerRentItems(app, db); registerRentBookings(app, db); registerRentMoves(app, db); registerRentDeposits(app, db); registerRentBilling(app, db); }
+  if (db) { registerRentItems(app, db); registerRentBookings(app, db); registerRentMoves(app, db); registerRentDeposits(app, db); registerRentBilling(app, db); registerRentReports(app, db); }
   if (db) registerSubscriptions(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdesk(app, db, { scheduler: opts.scheduler });
   if (db) registerHelpdeskPortal(app, db);
