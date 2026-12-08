@@ -1,6 +1,6 @@
 # Licences and renewals (LIC-01..08)
 
-Top menu **Compliance › Licences and Renewals** (module key `licences`, app link `/app/licences/`, demo sign-in `licences@numera.ai`).
+Top menu **Compliance › Licences and Renewals** (module key `licences`, app link `/app/compliance/` shared with Labour Law, demo sign-in `compliance@numera.ai`).
 Sold alone, in bundles or in the full ERP. The Labour Law module (separate thread) adds its own groups to the same Compliance menu.
 
 | Code | Screen | What |

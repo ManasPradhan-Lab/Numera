@@ -25,6 +25,7 @@
   --fs-total:28px;  /* amount to pay on the POS counter */
   --fs-print:9.5px; /* tables on paper: wide reports fit A4 */
   --fs-h1:22px;     /* page title */
+  --fs-lp:30px;     /* launch pad title */
 
   /* ---- Brand and bar ---- */
   --bar:#0B1220;          /* top bar */
@@ -43,6 +44,21 @@
   --brand-h:#1A56C8;      /* primary hover */
   --brand-t:#1A56C8;      /* links, text buttons */
   --brand-soft:#EAF1FD;   /* selected row, selected side item */
+
+  /* ---- Launch pad (APP1): section tints for app tiles (icon square background / icon colour) ---- */
+  --sec-fin-bg:#DCE6FA;--sec-fin-fg:#1F3F8A;
+  --sec-sales-bg:#D7F0EA;--sec-sales-fg:#0F6B57;
+  --sec-buy-bg:#FBEBD0;--sec-buy-fg:#8A5A0B;
+  --sec-mkt-bg:#FCE2D2;--sec-mkt-fg:#9A3F0E;
+  --sec-ops-bg:#E3E7EE;--sec-ops-fg:#334155;
+  --sec-people-bg:#F8DDE4;--sec-people-fg:#8E2446;
+  --sec-svc-bg:#E7E0F7;--sec-svc-fg:#4B3A8F;
+  --sec-comp-bg:#DDF0DA;--sec-comp-fg:#2F6B23;
+  --sec-plat-bg:#E6E8EC;--sec-plat-fg:#3A4150;
+  --sec-more-bg:#E6E8EC;--sec-more-fg:#3A4150;
+  --badge-warn-bg:#FDF0D5;--badge-warn-fg:#8A5A0B;
+  --badge-info-bg:#E3ECFD;--badge-info-fg:#1F4FB0;
+  --dot-warn:#D98A0B;--dot-bad:#E5484D;
 
   /* ---- Neutrals ---- */
   --bg:#F5F7FA;           /* page canvas */
