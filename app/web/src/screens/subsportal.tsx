@@ -12,14 +12,16 @@ const ST: Record<string, [string, string]> = { trial: ['Free trial', 'info'], ac
 const RQ: Record<string, [string, string]> = { pending: ['With us', 'info'], applied: ['Done', 'ok'], rejected: ['Not done', 'bad'], withdrawn: ['Withdrawn', ''] };
 const price = (p: any) => p.pricing === 'metered' ? 'charged on usage' : p.pricing === 'flat' ? `₹${f2(p.price)} ${p.period.toLowerCase()}` : p.pricing === 'per_unit' ? `₹${f2(p.price)} each (${p.unit_name || 'units'}), ${p.period.toLowerCase()}` : `by bands, ${p.period.toLowerCase()}`;
 
-export function PortalSubscriptions({ token }: { token: string }) {
+/** On the private-link page (token) or inside the signed-in customer portal (base = /api/cp/via/..., CPT-07). */
+export function PortalSubscriptions({ token, base }: { token?: string; base?: string }) {
+  const B = base ?? `/api/subs-portal/v/${token}`;
   const [d, setD] = useState<any>(null); const [ask, setAsk] = useState<any>(null); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
-  const load = () => get(`/api/subs-portal/v/${token}`).then(setD, () => setD(null));
-  useEffect(() => { load(); }, [token]);
+  const load = () => get(B).then(setD, () => setD(null));
+  useEffect(() => { load(); }, [B]);
   if (!d || !d.subscriptions.length) return null;
   const start = (s: any, kind: string) => { setMsg(''); setDone(''); setAsk({ s, kind, when: kind === 'cancel' ? 'period_end' : 'next_period', reason: '', lines: s.lines.map((l: any) => ({ plan_id: l.plan_id, qty: l.qty })) }); };
-  const sendIt = async () => { setMsg(''); try { const r = await post(`/api/subs-portal/v/${token}/request`, { subscription_id: ask.s.id, kind: ask.kind, when: ask.when, reason: ask.reason, lines: ask.lines }); setDone(r.message); setAsk(null); load(); } catch (e: any) { setMsg(e.message); } };
-  const withdraw = async (id: string) => { try { await post(`/api/subs-portal/v/${token}/request/${id}/withdraw`, {}); load(); } catch (e: any) { setMsg(e.message); } };
+  const sendIt = async () => { setMsg(''); try { const r = await post(`${B}/request`, { subscription_id: ask.s.id, kind: ask.kind, when: ask.when, reason: ask.reason, lines: ask.lines }); setDone(r.message); setAsk(null); load(); } catch (e: any) { setMsg(e.message); } };
+  const withdraw = async (id: string) => { try { await post(`${B}/request/${id}/withdraw`, {}); load(); } catch (e: any) { setMsg(e.message); } };
   const choices = (s: any) => d.plans.filter((p: any) => p.period_months === s.period_months);
   return <>
     {done && <div className="cd note ok">{done}</div>}

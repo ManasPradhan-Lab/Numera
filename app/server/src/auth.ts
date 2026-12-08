@@ -137,7 +137,7 @@ export function registerAuth(app: FastifyInstance, db: pg.Pool) {
   app.addHook('onRequest', (_req, _reply, done) => scope.run({}, done));
   app.addHook('preHandler', async (req, reply) => {
     const path = req.routeOptions.url || '';
-    if (!path.startsWith('/api') || open.has(path)) return;
+    if (!path.startsWith('/api') || open.has(path) || path.startsWith('/api/cp/')) return;   // CPT: the customer portal checks its own sign-in (cportal/core.ts)
     const u = await currentUser(db, req);
     if (!u) return reply.code(401).send({ error: 'Not signed in' });
     req.user = u;

@@ -7786,6 +7786,215 @@
    }
   },
   {
+   "id": "CPT-01",
+   "module": "Customer portal",
+   "name": "Customer sign-ins",
+   "desc": "Customer contacts sign in with e-mail and password at #/customer: staff invite (one-time link), customer admin adds colleagues, one login across companies, lockout, 12 h session with 60 min idle end",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_login",
+     "cp_session"
+    ],
+    "api": [
+     "POST /api/cp/login",
+     "GET /api/cp/me",
+     "POST /api/cp/invite/:token",
+     "POST /api/cp/users",
+     "GET /api/cportal/logins",
+     "POST /api/cportal/logins"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt01"
+    ]
+   }
+  },
+  {
+   "id": "CPT-02",
+   "module": "Customer portal",
+   "name": "Account, statement and ageing",
+   "desc": "Home with balance, overdue and ageing buckets, invoices and notes with search and PDF, statement for any period with CSV download, payments received",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_event"
+    ],
+    "api": [
+     "GET /api/cp/home",
+     "GET /api/cp/invoices",
+     "GET /api/cp/invoices/:id/pdf",
+     "GET /api/cp/statement",
+     "GET /api/cp/ageing",
+     "GET /api/cp/receipts"
+    ],
+    "screen": [
+     "customerapp"
+    ],
+    "tests": [
+     "cpt02"
+    ]
+   }
+  },
+  {
+   "id": "CPT-03",
+   "module": "Customer portal",
+   "name": "Pay online",
+   "desc": "Gateway adapter (built-in test mode, Razorpay), pick bills and part pay, signed webhook, receipt posted against the bills automatically with gateway charges, no double posting",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_payment",
+     "cp_webhook"
+    ],
+    "api": [
+     "POST /api/cp/pay",
+     "POST /api/cp/gateway/:hook",
+     "GET /api/cportal/payments",
+     "POST /api/cportal/payments/:id/post"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt03"
+    ]
+   }
+  },
+  {
+   "id": "CPT-04",
+   "module": "Customer portal",
+   "name": "Quotations and orders",
+   "desc": "Accept a quotation with typed-name signature and PO number, decline or ask changes; staff make the sales order in one click; order status with delivered and pending; order again",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_quote_reply",
+     "cp_reorder"
+    ],
+    "api": [
+     "GET /api/cp/quotes",
+     "POST /api/cp/quotes/:id/reply",
+     "GET /api/cp/orders",
+     "POST /api/cp/reorders",
+     "POST /api/cportal/quotes/:id/order",
+     "POST /api/cportal/reorders/:id/:act"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt04"
+    ]
+   }
+  },
+  {
+   "id": "CPT-05",
+   "module": "Customer portal",
+   "name": "Form 16A, balance confirmations, documents",
+   "desc": "Customer uploads Form 16A, staff book TDS Receivable against the bills; balance confirmation confirm or differ; documents shared and uploaded",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_tds",
+     "cp_confirm",
+     "cp_doc"
+    ],
+    "api": [
+     "POST /api/cp/tds",
+     "POST /api/cportal/tds/:id/:act",
+     "POST /api/cportal/confirmations",
+     "POST /api/cp/confirmations/:id",
+     "POST /api/cp/docs",
+     "POST /api/cportal/docs"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt05"
+    ]
+   }
+  },
+  {
+   "id": "CPT-06",
+   "module": "Customer portal",
+   "name": "Disputes",
+   "desc": "Dispute on an invoice (reason, amount), conversation, disputed bill out of reminders, resolve with credit note or reject",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_dispute"
+    ],
+    "api": [
+     "POST /api/cp/disputes",
+     "POST /api/cp/disputes/:id/reply",
+     "GET /api/cportal/disputes",
+     "POST /api/cportal/disputes/:id/:act"
+    ],
+    "screen": [
+     "cportal",
+     "customerapp"
+    ],
+    "tests": [
+     "cpt06"
+    ]
+   }
+  },
+  {
+   "id": "CPT-07",
+   "module": "Customer portal",
+   "name": "One place for other modules",
+   "desc": "Subscriptions, rental hires and helpdesk tickets in the same sign-in when those modules are on",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "hd_ticket"
+    ],
+    "api": [
+     "GET /api/cp/via/:mod",
+     "GET /api/cp/tickets",
+     "POST /api/cp/tickets",
+     "POST /api/cp/tickets/:id/reply"
+    ],
+    "screen": [
+     "customerapp"
+    ],
+    "tests": [
+     "cpt07"
+    ]
+   }
+  },
+  {
+   "id": "CPT-08",
+   "module": "Customer portal",
+   "name": "Seller side and module",
+   "desc": "Portal inbox, sign-ins, online payments, quote answers, disputes, Form 16A, confirmations, documents, activity log, settings; module customerportal on/off",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "cp_setting"
+    ],
+    "api": [
+     "GET /api/cportal/inbox",
+     "GET /api/cportal/activity",
+     "PUT /api/cportal/settings"
+    ],
+    "screen": [
+     "cportal"
+    ],
+    "tests": [
+     "cpt08"
+    ]
+   }
+  },
+  {
    "id": "ESG-01",
    "module": "ESG and BRSR",
    "name": "Setup: sites, settings and emission factors",
