@@ -29,6 +29,8 @@ export async function onHire(db: pg.Pool | pg.PoolClient, booking: string) {
   return lines;
 }
 
+/** Sales staff and the yard (store role, the phone app's Hire tab) send and take back goods. */
+const mayMove = (req: any) => { if (!['owner', 'accountant', 'sales', 'store'].includes(req.user?.role || '')) throw new Bad('Your role can view but not change this', 403); };
 export function registerRentMoves(app: FastifyInstance, db: pg.Pool) {
   const nextNo = async (cl: pg.PoolClient, c: string, prefix: string) => prefix + String(+(await cl.query(`select coalesce(max(substring(number from '([0-9]+)$')::int),0) n from rent_move where company_id = $1 and number like $2`, [c, prefix + '%'])).rows[0].n + 1).padStart(4, '0');
   const tx = async <T>(fn: (cl: pg.PoolClient) => Promise<T>) => { const cl = await db.connect(); try { await cl.query('begin'); const r = await fn(cl); await cl.query('commit'); return r; } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); } };
@@ -107,16 +109,16 @@ export function registerRentMoves(app: FastifyInstance, db: pg.Pool) {
     const free = (await db.query(`select u.id, u.unit_no, u.rent_item_id, u.meter::float meter, g.name depot from rent_unit u left join godown g on g.id = u.godown_id
       where u.company_id = $1 and u.status = 'available' and (u.hired_until is null or u.hired_until >= $2) and u.rent_item_id in (select rent_item_id from rent_booking_line where booking_id = $3) order by u.unit_no`, [c, todayIst(), b.id])).rows;
     return { id: b.id, number: b.number, status: b.status, customer: b.customer, site: b.site, start_on: b.s, end_on: b.e, lines: await onHire(db, b.id), free_units: free }; }));
-  app.post('/api/rent/bookings/:id/deliver', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const b = await bookingOf(c, (req.params as any).id); const body: any = req.body || {};
+  app.post('/api/rent/bookings/:id/deliver', h(async (req) => { mayMove(req); const c = companyOf(req); const b = await bookingOf(c, (req.params as any).id); const body: any = req.body || {};
     if (!['confirmed', 'active'].includes(b.status)) throw new Bad(b.status === 'quote' || b.status === 'hold' ? 'Confirm the booking first' : `This booking is ${b.status}`, 409);
     const hd = head(body); if (hd.date < b.s) throw new Bad(`The hire starts on ${b.s}: change the booking's dates to send earlier`); if (hd.date > b.e) throw new Bad(`The hire ended on ${b.e}: extend it first`);
     const r = await tx(cl => deliver(cl, req, c, b, hd, Array.isArray(body.lines) ? body.lines : []));
     await audit(db, req, 'rent_move', r.id, 'insert', null, { booking: b.number, kind: 'out', ...hd, lines: body.lines }); return r; }));
-  app.post('/api/rent/bookings/:id/return', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const b = await bookingOf(c, (req.params as any).id); const body: any = req.body || {};
+  app.post('/api/rent/bookings/:id/return', h(async (req) => { mayMove(req); const c = companyOf(req); const b = await bookingOf(c, (req.params as any).id); const body: any = req.body || {};
     if (b.status !== 'active') throw new Bad('Nothing is out on this booking', 409); const hd = head(body); if (hd.date > todayIst()) throw new Bad('A return cannot be dated in the future');
     const r = await tx(cl => takeBack(cl, req, c, b, hd, Array.isArray(body.lines) ? body.lines : []));
     await audit(db, req, 'rent_move', r.id, 'insert', null, { booking: b.number, kind: 'in', ...hd, lines: body.lines }); return r; }));
-  app.post('/api/rent/bookings/:id/swap', h(async (req) => { mustEdit(req, 'sales'); const c = companyOf(req); const b = await bookingOf(c, (req.params as any).id); const body: any = req.body || {};
+  app.post('/api/rent/bookings/:id/swap', h(async (req) => { mayMove(req); const c = companyOf(req); const b = await bookingOf(c, (req.params as any).id); const body: any = req.body || {};
     if (b.status !== 'active') throw new Bad('Nothing is out on this booking', 409); const hd = head(body); if (hd.date > todayIst()) throw new Bad('A swap cannot be dated in the future');
     const why = str(body.reason, 300); if (!why) throw new Bad('Say why the unit is swapped');
     const lines = await onHire(db, b.id); const l = lines.find(x => x.units.some((u: any) => u.id === body.out_unit_id)); if (!l) throw new Bad('Choose the unit coming back');

@@ -294,6 +294,60 @@ function Gate({ toast }: { toast: (t: string) => void }) {
   </>;
 }
 
+/* ---------- Hire (rental yard and drivers, RNT-08) ---------- */
+const COND: Record<string, string> = { ok: 'OK', clean: 'Needs cleaning', damaged: 'Damaged', missing: 'Missing' };
+function Hire({ toast }: { toast: (t: string) => void }) {
+  const v = useLoad<any[]>('/api/rent/to-deliver'); const rq = useLoad<any>('/api/rent/requests?status=new');
+  const [job, setJob] = useState<any>(null); const [f, setF] = useState<any>(null); const [busy, setBusy] = useState(false);
+  const rows = Array.isArray(v.data) ? v.data : []; const T = today();
+  const pickups = (rq.data?.requests ?? []).filter((r: any) => r.kind === 'pickup');
+  const toSend = rows.filter((b: any) => b.pending.length && b.start_on <= addD(T, 2)); const onSite = rows.filter((b: any) => b.on_hire > 0);
+  const open = async (b: any, kind: 'out' | 'in') => { try { const d = await api(`/api/rent/bookings/${b.id}/on-hire`); setJob({ ...d, kind, address: b.site_address });
+    setF({ vehicle: '', driver: '', received_by: '', lines: d.lines.map((l: any) => ({ line_id: l.id, qty: kind === 'out' ? String(Math.max(0, l.qty - l.delivered)) : String(l.on_hire), unit_ids: [] as string[], units: l.units.map((u: any) => ({ unit_id: u.id, back: false, meter: '', condition: 'ok', note: '' })), condition: 'ok', note: '' })) }); } catch (e: any) { toast(e.message); } };
+  const save = async () => { setBusy(true); try {
+    const lines = job.kind === 'out' ? f.lines.map((l: any) => ({ line_id: l.line_id, qty: Number(l.qty) || 0, unit_ids: l.unit_ids }))
+      : f.lines.flatMap((l: any, i: number) => job.lines[i].track === 'unit' ? l.units.filter((u: any) => u.back).map((u: any) => ({ line_id: l.line_id, unit_id: u.unit_id, meter: u.meter, condition: u.condition, note: u.note }))
+        : Number(l.qty) > 0 ? [{ line_id: l.line_id, qty: Number(l.qty), condition: l.condition, note: l.note }] : []);
+    const what = job.kind === 'out' ? 'Delivered' : 'Taken back';
+    const r = (await saveOrKeep(`${what}: ${job.number}`, [{ method: 'POST', url: `/api/rent/bookings/${job.id}/${job.kind === 'out' ? 'deliver' : 'return'}`, body: { date: T, vehicle: f.vehicle, driver: f.driver, received_by: f.received_by, lines } }]))?.[0];
+    toast(r ? `${what}: ${r.number}${r.charges ? ` · charges ₹${inr(r.charges)}` : ''}` : KEPT); setJob(null); setF(null); v.reload(); } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
+  const setLine = (i: number, x: any) => setF({ ...f, lines: f.lines.map((l: any, j: number) => j === i ? { ...l, ...x } : l) });
+  if (job && f) return <Card title={`${job.kind === 'out' ? 'Deliver' : 'Take Back'} ${job.number}`} sn="MHR1-1" push right={<button className="m-link" onClick={() => setJob(null)}>Close</button>}>
+    <Row a={job.customer} sub={[job.site, job.address].filter(Boolean).join(' · ')} />
+    {job.lines.map((l: any, i: number) => <div key={l.id} className="m-item">
+      <Row a={l.item} b={job.kind === 'out' ? `${r2(l.qty - l.delivered)} to send` : `${l.on_hire} on site`} />
+      {l.track === 'unit' ? (job.kind === 'out'
+        ? job.free_units.filter((u: any) => u.rent_item_id === l.rent_item_id).map((u: any) => <label key={u.id} className="m-check"><input type="checkbox" checked={f.lines[i].unit_ids.includes(u.id)}
+            onChange={e => setLine(i, { unit_ids: e.target.checked ? [...f.lines[i].unit_ids, u.id] : f.lines[i].unit_ids.filter((x: string) => x !== u.id) })} /> {u.unit_no}{u.depot ? ` · ${u.depot}` : ''}</label>)
+        : f.lines[i].units.map((u: any, k: number) => { const set = (x: any) => setLine(i, { units: f.lines[i].units.map((y: any, n: number) => n === k ? { ...y, ...x } : y) });
+            return <div key={u.unit_id}><label className="m-check"><input type="checkbox" checked={u.back} onChange={e => set({ back: e.target.checked })} /> {l.units[k].unit_no} back</label>
+              {u.back && <><L label="Hour Meter"><input inputMode="decimal" value={u.meter} onChange={e => set({ meter: e.target.value })} placeholder={l.units[k].meter_out != null ? `out at ${l.units[k].meter_out}` : ''} /></L>
+                <L label="Condition"><select value={u.condition} onChange={e => set({ condition: e.target.value })}>{Object.entries(COND).map(([k2, n]) => <option key={k2} value={k2}>{n}</option>)}</select></L>
+                {u.condition !== 'ok' && <L label="What Is Wrong"><input value={u.note} onChange={e => set({ note: e.target.value })} /></L>}</>}</div>; }))
+        : <><L label={`Quantity (${l.uqc})`}><input inputMode="decimal" value={f.lines[i].qty} onChange={e => setLine(i, { qty: e.target.value })} /></L>
+          {job.kind === 'in' && <><L label="Condition"><select value={f.lines[i].condition} onChange={e => setLine(i, { condition: e.target.value })}>{Object.entries(COND).map(([k2, n]) => <option key={k2} value={k2}>{n}</option>)}</select></L>
+            {f.lines[i].condition !== 'ok' && <L label="What Is Wrong"><input value={f.lines[i].note} onChange={e => setLine(i, { note: e.target.value })} /></L>}</>}</>}
+    </div>)}
+    <L label="Vehicle No."><input value={f.vehicle} onChange={e => setF({ ...f, vehicle: e.target.value.toUpperCase() })} /></L>
+    <L label="Driver"><input value={f.driver} onChange={e => setF({ ...f, driver: e.target.value })} /></L>
+    <L label={job.kind === 'out' ? 'Received By (at Site)' : 'Handed Over By'}><input value={f.received_by} onChange={e => setF({ ...f, received_by: e.target.value })} /></L>
+    <button className="m-btn p wide" disabled={busy} onClick={save}>{job.kind === 'out' ? 'Save Challan' : 'Save Return Note'}</button>
+  </Card>;
+  return <>
+    {!!pickups.length && <Card title={`Pickups Asked (${pickups.length})`} sn="MHR1-2">{pickups.map((r: any) => { const b = rows.find((x: any) => x.id === r.booking_id);
+      return <div key={r.id} className="m-item"><Row a={r.customer || r.name} b={r.start_on ? ddmmyyyy(r.start_on) : ''} sub={[r.booking, r.note].filter(Boolean).join(' · ')} />
+        {b && <div className="m-btns"><button className="m-btn" onClick={() => open(b, 'in')}>Take Back</button></div>}</div>; })}</Card>}
+    <Card title={`To Deliver (${toSend.length})`} sn="MHR1-3">{v.err ? <Empty>{v.err}</Empty> : !toSend.length ? <Empty>Nothing to send in the next two days.</Empty> : toSend.map((b: any) =>
+      <div key={b.id} className="m-item"><Row a={b.customer} b={ddmmyyyy(b.start_on)} sub={[b.number, b.site, b.pending.map((p: any) => `${p.qty} ${p.item}`).join(', ')].filter(Boolean).join(' · ')} />
+        {b.site_address && <p className="m-sub">{b.site_address}</p>}<div className="m-btns">{b.site_address && <a className="m-btn" href={`https://maps.google.com/?q=${encodeURIComponent(b.site_address)}`} target="_blank" rel="noreferrer">Map</a>}<button className="m-btn p" onClick={() => open(b, 'out')}>Deliver</button></div></div>)}</Card>
+    <Card title={`On Site (${onSite.length})`} sn="MHR1-4">{!onSite.length ? <Empty>Nothing is on hire.</Empty> : onSite.map((b: any) =>
+      <div key={b.id} className="m-item"><Row a={b.customer} b={b.overdue_days ? <span className="m-due">{b.overdue_days} days late</span> : `till ${ddmmyyyy(b.end_on)}`} sub={[b.number, b.site].filter(Boolean).join(' · ')} />
+        <div className="m-btns"><button className="m-btn" onClick={() => open(b, 'in')}>Take Back</button></div></div>)}</Card>
+  </>;
+}
+const addD = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
 /* ---------- Me: leave, payslips, claims ---------- */
 function MeTab({ me, toast, onSignOut }: { me: Me; toast: (t: string) => void; onSignOut: () => void }) {
   const e = useLoad<any>('/api/me/employee'); const lv = useLoad<any>(on('hrms') ? '/api/me/leaves' : null); const ps = useLoad<any[]>(on('payroll') ? '/api/me/payslips' : null);
@@ -654,7 +708,7 @@ function Drive({ toast }: { toast: (t: string) => void }) {
 
 const I = (d: string) => <svg className="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 const ICONS: Record<string, ReactNode> = {
-  home: I('M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10'), approve: I('M4 12l5 5L20 6'), add: I('M12 5v14M5 12h14'), leads: I('M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3 3 0 100-6 3 3 0 000 6M21 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8'),
+  home: I('M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10'), hire: I('M1 16V6h13v10M14 9h4l4 4v3h-8M5.5 19a2 2 0 100-4 2 2 0 000 4M17.5 19a2 2 0 100-4 2 2 0 000 4'), approve: I('M4 12l5 5L20 6'), add: I('M12 5v14M5 12h14'), leads: I('M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3 3 0 100-6 3 3 0 000 6M21 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8'),
   drive: I('M5 17h14M6 17l1.5-5h9L18 17M7 12l1.5-4h7L17 12M7.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3M16.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3'),
   beat: I('M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5'), stock: I('M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8'), gate: I('M4 21V4h11v17M15 6h5v15M11 12h.01M2 21h20'), ask: I('M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z'), me: I('M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8'),
 };
@@ -662,7 +716,7 @@ const ICONS: Record<string, ReactNode> = {
 const PULL = 64;   // how far to pull down before letting go refreshes
 
 // Screen numbers of the phone app's tabs (docs/screen-numbers.md)
-const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', beat: 'MBT1', drive: 'MDV1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', ask: 'MAK1', me: 'MME1' };
+const SN: Record<string, string> = { home: 'MHM1', approve: 'MAP1', add: 'MAD1', beat: 'MBT1', drive: 'MDV1', leads: 'MLD1', stock: 'MST1', gate: 'MGT1', hire: 'MHR1', ask: 'MAK1', me: 'MME1' };
 export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSignOut: () => void }) {
   const { msg, toast } = useToast();
   const role = me.role || '';
@@ -689,6 +743,8 @@ export function MobileApp({ me, tab, onSignOut }: { me: Me; tab?: string; onSign
     ...(on('fleet') && drv.data?.driver ? [{ key: 'drive', label: 'Drive', icon: ICONS.drive, view: () => <Drive toast={toast} /> }] : []),
     ...((role === 'sales' || role === 'owner') && on('crm') ? [{ key: 'leads', label: 'Leads', icon: ICONS.leads, view: () => <Leads toast={toast} /> }] : []),
     ...(['store', 'purchase'].includes(role) && on('inventory') ? [{ key: 'stock', label: 'Stock', icon: ICONS.stock, view: () => <Stock /> }] : []),
+    // RNT-08: the rental yard and its drivers send and take back goods on hire
+    ...(role === 'store' && on('rental') ? [{ key: 'hire', label: 'Hire', icon: ICONS.hire, view: () => <Hire toast={toast} /> }] : []),
     ...(role === 'guard' && on('gate') ? [{ key: 'gate', label: 'Gate', icon: ICONS.gate, view: () => <Gate toast={toast} /> }] : []),
     ...(OFFICE.includes(role) ? [{ key: 'ask', label: 'Ask', icon: ICONS.ask, view: () => <Ask /> }] : []),
     { key: 'me', label: 'Me', icon: ICONS.me, view: () => <MeTab me={me} toast={toast} onSignOut={signOut} /> },
