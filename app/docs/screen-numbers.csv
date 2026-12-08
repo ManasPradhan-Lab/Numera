@@ -509,6 +509,23 @@ VAN2-2,Form or pop-up,Sales,Field Sales,VAN2,‹number›· ‹salesman›· …
 VAN3,Screen,Sales,Field Sales,VAN3,Beat Calls,menu or Ctrl K,
 VAN3-1,Box,Sales,Field Sales,VAN3,By Salesman,only sometimes,vansales.tsx:103
 VAN3-2,Box,Sales,Field Sales,VAN3,Calls,only sometimes,vansales.tsx:107
+SUB1,Screen,Sales,Subscriptions,SUB1,Subscriptions,menu or Ctrl K,
+SUB1-1,Form or pop-up,Sales,Subscriptions,SUB1,New Subscription,when opened,subs.tsx:67
+SUB1-2,Form or pop-up,Sales,Subscriptions,SUB1,‹number›· ‹customer›,when opened,subs.tsx:85
+SUB1-3,Form or pop-up,Sales,Subscriptions,SUB1,Plans,when opened,subs.tsx:93
+SUB1-4,Form or pop-up,Sales,Subscriptions,SUB1,…,when opened,subs.tsx:96
+SUB1-5,Form or pop-up,Sales,Subscriptions,SUB1,Invoices and Credit Notes,when opened,subs.tsx:112
+SUB1-6,Form or pop-up,Sales,Subscriptions,SUB1,History,when opened,subs.tsx:117
+SBR1,Screen,Sales,Subscriptions,SBR1,Billing Run,menu or Ctrl K,
+SBR1-1,Box,Sales,Subscriptions,SBR1,Preview,always,subs.tsx:137
+SBR1-2,Box,Sales,Subscriptions,SBR1,Raised,only sometimes,subs.tsx:145
+SBR1-3,Box,Sales,Subscriptions,SBR1,Settings,always,subs.tsx:147
+SBR1-4,Box,Sales,Subscriptions,SBR1,Past Runs,always,subs.tsx:151
+SBI1,Screen,Sales,Subscriptions,SBI1,Subscription Invoices,menu or Ctrl K,
+SPP1,Screen,Sales,Subscriptions,SPP1,Plans and Add-ons,menu or Ctrl K,
+SPP1-1,Form or pop-up,Sales,Subscriptions,SPP1,Plan … / New Plan,when opened,subs.tsx:187
+SCU1,Screen,Sales,Subscriptions,SCU1,Coupons,menu or Ctrl K,
+SCU1-1,Form or pop-up,Sales,Subscriptions,SCU1,Coupon … / New Coupon,when opened,subs.tsx:222
 AMC1,Screen,Sales,Service,AMC1,AMC Contracts,menu or Ctrl K,
 AMC1-1,Form or pop-up,Sales,Service,AMC1,‹number›· ‹customer›,when opened,service.tsx:55
 AMC1-2,Form or pop-up,Sales,Service,AMC1,New Contract,when opened,service.tsx:67
