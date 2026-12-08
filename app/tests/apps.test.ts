@@ -48,6 +48,6 @@ test('each app installs as its own app: own id, scope, name and manifest link', 
 
 test('demo sign-ins: unique, valid roles, password allowed', () => {
   assert.equal(new Set(DEMO_USERS.map(u => u.email)).size, DEMO_USERS.length);
-  for (const u of DEMO_USERS) assert.ok(['owner', 'accountant', 'ca_reviewer', 'sales', 'purchase', 'store', 'viewer', 'guard', 'employee', 'vendor'].includes(u.role), u.email);
+  for (const u of DEMO_USERS) assert.ok(['owner', 'accountant', 'ca_reviewer', 'sales', 'purchase', 'store', 'viewer', 'guard', 'employee', 'vendor', 'customer'].includes(u.role), u.email);
   assert.equal(passwordProblem(DEMO_USERS_PASSWORD, 10), null);
 });

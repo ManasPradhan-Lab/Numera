@@ -59,15 +59,17 @@ export function RentBookPage({ pageKey }: { pageKey: string }) {
   </div>;
 }
 
-export function PortalRentals({ token }: { token: string }) {
+/** On the private-link page (token) or inside the signed-in customer portal (base = /api/cp/via/..., CPT-07). */
+export function PortalRentals({ token, base }: { token?: string; base?: string }) {
+  const B = base ?? `/api/rent-pub/v/${token}`;
   const [d, setD] = useState<any>(null); const [ask, setAsk] = useState<any>(null); const [msg, setMsg] = useState(''); const [done, setDone] = useState('');
-  const load = () => get(`/api/rent-pub/v/${token}`).then(setD, () => setD(null));
-  useEffect(() => { load(); }, [token]);
+  const load = () => get(B).then(setD, () => setD(null));
+  useEffect(() => { load(); }, [B]);
   if (!d || (!d.bookings.length && !d.requests.length)) return null;
   const start = (kind: string, b?: any) => { setMsg(''); setDone(''); setAsk({ kind, booking_id: b?.id ?? '', number: b?.number ?? '', date: today(), end_on: b ? plus(b.end_on, 30) : '', start_on: plus(today(), 1), qty: {} as Record<string, string>, site: b?.site ?? '', site_address: '', note: '' }); };
   const sendIt = async () => { setMsg(''); try { const lines = Object.entries(ask.qty).filter(([, q]) => Number(q) > 0).map(([rent_item_id, q]) => ({ rent_item_id, qty: Number(q) }));
-    const r = await post(`/api/rent-pub/v/${token}/request`, { ...ask, end_on: ask.kind === 'booking' ? ask.end_on || plus(ask.start_on, 29) : ask.end_on, lines }); setDone(r.message); setAsk(null); load(); } catch (e: any) { setMsg(e.message); } };
-  const withdraw = async (id: string) => { try { setDone((await post(`/api/rent-pub/v/${token}/request/${id}/withdraw`, {})).message); load(); } catch (e: any) { setMsg(e.message); } };
+    const r = await post(`${B}/request`, { ...ask, end_on: ask.kind === 'booking' ? ask.end_on || plus(ask.start_on, 29) : ask.end_on, lines }); setDone(r.message); setAsk(null); load(); } catch (e: any) { setMsg(e.message); } };
+  const withdraw = async (id: string) => { try { setDone((await post(`${B}/request/${id}/withdraw`, {})).message); load(); } catch (e: any) { setMsg(e.message); } };
   return <>
     <div className="cd"><h2 data-sn="8">Equipment on Hire</h2>{done && <p className="note ok">{done}</p>}
       <div className="tw"><table className="rp"><thead><tr><th>Hire</th><th>Items (on site now)</th><th>Dates</th><th className="num">Deposit Held</th><th></th></tr></thead>

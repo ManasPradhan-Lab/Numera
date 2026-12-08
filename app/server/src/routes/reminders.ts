@@ -1,4 +1,5 @@
 // RM01 Payment reminders: customers with overdue bills, a reminder letter in three levels, and a log of follow-ups.
+import { disputedBills } from '../cportal/disputes.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { Bad, companyOf, mustEdit, audit, str, num, h } from './common.ts';
@@ -13,9 +14,17 @@ const CHANNELS = ['letter', 'email', 'whatsapp', 'sms', 'phone', 'visit'];
 export const LEVELS = ['', 'Friendly reminder', 'Second reminder', 'Final reminder'];
 
 /** Overdue customers, with their last reminder and the level the next one should be. */
+/** A party's outstanding without the bills it disputes (their overdue amount taken off). */
+function withoutDisputed(p: any, held: Set<string>) {
+  if (!held.size) return p; const out = p.items.filter((i: any) => held.has(`${p.id}|${i.bill}`)); if (!out.length) return p;
+  const off = out.filter((i: any) => i.days > 0).reduce((a: number, i: any) => a + i.amount, 0);
+  return { ...p, items: p.items.filter((i: any) => !held.has(`${p.id}|${i.bill}`)), overdue: Math.round((p.overdue - off) * 100) / 100 };
+}
+
 export async function reminderList(db: pg.Pool | pg.PoolClient, c: string, to: string) {
   const o = await outstanding(db, c, { side: 'receivable', to, basis: 'due' });
-  const due = o.parties.filter((p: any) => p.overdue > 0.004);
+  const held = await disputedBills(db, c);   // CPT-06: a bill under dispute on the customer portal is not reminded
+  const due = o.parties.map((p: any) => withoutDisputed(p, held)).filter((p: any) => p.overdue > 0.004);
   const last = (await db.query(`select distinct on (ledger_id) ledger_id, to_char(reminded_on,'YYYY-MM-DD') reminded_on, channel, level, to_char(next_on,'YYYY-MM-DD') next_on
     from party_reminder where company_id = $1 and reminded_on <= $2 order by ledger_id, reminded_on desc, created_at desc`, [c, to])).rows;
   const counts = (await db.query(`select ledger_id, count(*)::int n, min(reminded_on) first from party_reminder where company_id = $1 and reminded_on <= $2 group by ledger_id`, [c, to])).rows;
@@ -38,7 +47,7 @@ export async function reminderLetter(db: pg.Pool | pg.PoolClient, c: string, id:
   if (!r) throw new Bad('This customer has nothing overdue on ' + dmy(to), 404);
   const level = [1, 2, 3].includes(Number(lvl)) ? Number(lvl) : r.level;
   const o = await outstanding(db, c, { side: 'receivable', to, basis: 'due' });
-  const p: any = o.parties.find((x: any) => x.id === r.id)!;
+  const p: any = withoutDisputed(o.parties.find((x: any) => x.id === r.id)!, await disputedBills(db, c));
   const bills: { bill: string; date: string; due: string; days: number; amount: number; fx: number | null }[] = p.items.filter((i: any) => i.days > 0).map((i: any) => ({ bill: i.bill, date: i.date, due: i.due, days: i.days, amount: i.amount, fx: null }));
   const co = (await db.query('select name from company where id = $1', [c])).rows[0];
   // A foreign-currency customer is reminded in its own currency (bills are kept in it).
