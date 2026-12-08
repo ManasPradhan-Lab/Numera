@@ -1,11 +1,11 @@
 No.,Kind,Module,Group,Screen,Name,Shows,Source
 HOME,Screen,Home,,HOME,Dashboard,menu or Ctrl K,
-HOME-1,Box,Home,,HOME,Sales and Purchases by Month,only sometimes,home.tsx:92
-HOME-2,Box,Home,,HOME,Top Customers This Year,only sometimes,home.tsx:93
-HOME-3,Box,Home,,HOME,Top Items This Year,only sometimes,home.tsx:97
-HOME-4,Box,Home,,HOME,Cash and Bank,only sometimes,home.tsx:102
-HOME-5,Box,Home,,HOME,"Customers Owe, by Age",only sometimes,home.tsx:105
-HOME-6,Box,Home,,HOME,"We Owe Suppliers, by Age",only sometimes,home.tsx:106
+HOME-1,Box,Home,,HOME,Sales and Purchases by Month,only sometimes,home.tsx:94
+HOME-2,Box,Home,,HOME,Top Customers This Year,only sometimes,home.tsx:95
+HOME-3,Box,Home,,HOME,Top Items This Year,only sometimes,home.tsx:99
+HOME-4,Box,Home,,HOME,Cash and Bank,only sometimes,home.tsx:104
+HOME-5,Box,Home,,HOME,"Customers Owe, by Age",only sometimes,home.tsx:107
+HOME-6,Box,Home,,HOME,"We Owe Suppliers, by Age",only sometimes,home.tsx:108
 JV01,Screen,Accounting,Vouchers,JV01,Journal Voucher,menu or Ctrl K,
 JV01-1,Box,Accounting,Vouchers,JV01,Voucher Details,always,voucher.tsx:190
 JV01-2,Box,Accounting,Vouchers,JV01,Lines,always,voucher.tsx:201
@@ -1144,21 +1144,21 @@ AU01,Screen,Settings,Setup,AU01,Edit Log,menu or Ctrl K,
 USR1,Screen,Settings,Users and Access,USR1,Users,menu or Ctrl K,
 USR1-1,Form or pop-up,Settings,Users and Access,USR1,‹name› / New user,when opened,access.tsx:66
 USR2,Screen,Settings,Users and Access,USR2,Permission Profiles,menu or Ctrl K,
-USR2-1,Box,Settings,Users and Access,USR2,Permission Profiles,only sometimes,access.tsx:143
-USR2-2,Box,Settings,Users and Access,USR2,System Roles,only sometimes,access.tsx:148
-USR2-3,Form or pop-up,Settings,Users and Access,USR2,‹name›,when opened,access.tsx:152
-USR2-4,Form or pop-up,Settings,Users and Access,USR2,‹name› / New permission profile,when opened,access.tsx:155
+USR2-1,Box,Settings,Users and Access,USR2,Permission Profiles,only sometimes,access.tsx:146
+USR2-2,Box,Settings,Users and Access,USR2,System Roles,only sometimes,access.tsx:151
+USR2-3,Form or pop-up,Settings,Users and Access,USR2,‹name›,when opened,access.tsx:155
+USR2-4,Form or pop-up,Settings,Users and Access,USR2,‹name› / New permission profile,when opened,access.tsx:158
 USR3,Screen,Settings,Users and Access,USR3,External Users,menu or Ctrl K,
-USR3-1,Box,Settings,Users and Access,USR3,"CAs, Auditors and Other Outside Logins",always,access.tsx:181
-USR3-2,Box,Settings,Users and Access,USR3,Supplier Portal Logins,always,access.tsx:191
-USR3-3,Box,Settings,Users and Access,USR3,Customer Portal Links,always,access.tsx:196
-USR3-4,Box,Settings,Users and Access,USR3,Dealer Order Links,always,access.tsx:200
-USR3-5,Box,Settings,Users and Access,USR3,Supplier Registration Links,always,access.tsx:205
+USR3-1,Box,Settings,Users and Access,USR3,"CAs, Auditors and Other Outside Logins",always,access.tsx:184
+USR3-2,Box,Settings,Users and Access,USR3,Supplier Portal Logins,always,access.tsx:194
+USR3-3,Box,Settings,Users and Access,USR3,Customer Portal Links,always,access.tsx:199
+USR3-4,Box,Settings,Users and Access,USR3,Dealer Order Links,always,access.tsx:203
+USR3-5,Box,Settings,Users and Access,USR3,Supplier Registration Links,always,access.tsx:208
 USR4,Screen,Settings,Users and Access,USR4,Sessions and Sign-ins,menu or Ctrl K,
-USR4-1,Box,Settings,Users and Access,USR4,Signed In Now,always,access.tsx:223
-USR4-2,Box,Settings,Users and Access,USR4,Sign-in Attempts,always,access.tsx:227
+USR4-1,Box,Settings,Users and Access,USR4,Signed In Now,always,access.tsx:226
+USR4-2,Box,Settings,Users and Access,USR4,Sign-in Attempts,always,access.tsx:230
 USR5,Screen,Settings,Users and Access,USR5,Access Review,menu or Ctrl K,
-USR5-1,Box,Settings,Users and Access,USR5,Who Can Do What,always,access.tsx:246
+USR5-1,Box,Settings,Users and Access,USR5,Who Can Do What,always,access.tsx:249
 US02,Screen,Settings,Users and Access,US02,Company Users,menu or Ctrl K,
 US02-1,Form or pop-up,Settings,Users and Access,US02,Waiting to Accept,when opened,practice.tsx:52
 US02-2,Box,Settings,Users and Access,US02,Give Access,always,practice.tsx:54
@@ -1263,6 +1263,40 @@ SRS1-4,Box,Outside the menus,Portals,SRS1,Bank Account for Payments,always,vms.t
 SRS1-5,Box,Outside the menus,Portals,SRS1,"Documents (PDF or photo, up to 2 MB each)",always,vms.tsx:672
 SRS1-6,Box,Outside the menus,Portals,SRS1,Declarations,always,vms.tsx:675
 SRS1-7,Box,Outside the menus,Portals,SRS1,Status,always,vms.tsx:705
+CNS1,Screen,Outside the menus,Console (Numera staff),CNS1,Console: Overview,"Open #/console/CNS1 (staff sign-in), or Console at the top right",
+CNS1-1,Box,Outside the menus,Console (Numera staff),CNS1,Ending within 7 days,always,console.tsx:79
+CNS1-2,Box,Outside the menus,Console (Numera staff),CNS1,Module use (companies with it on),always,console.tsx:83
+CNS1-3,Box,Outside the menus,Console (Numera staff),CNS1,Recent changes,always,console.tsx:85
+CNS1-9,Box,Outside the menus,Console (Numera staff),CNS1,Numera Console,always,console.tsx:42
+CNS2,Screen,Outside the menus,Console (Numera staff),CNS2,Console: Customers,"Open #/console/CNS2 (staff sign-in), or Console at the top right",
+CNS2-1,Box,Outside the menus,Console (Numera staff),CNS2,Customers,always,console.tsx:109
+CNS2-2,Box,Outside the menus,Console (Numera staff),CNS2,‹name› is ready,always,console.tsx:136
+CNS2-3,Box,Outside the menus,Console (Numera staff),CNS2,New Customer,always,console.tsx:140
+CNS2-11,Box,Outside the menus,Console (Numera staff),CNS2,New password,only sometimes,console.tsx:183
+CNS2-12,Form or pop-up,Outside the menus,Console (Numera staff),CNS2,Customer details,when opened,console.tsx:184
+CNS2-13,Box,Outside the menus,Console (Numera staff),CNS2,Subscription,always,console.tsx:192
+CNS2-14,Box,Outside the menus,Console (Numera staff),CNS2,Companies,always,console.tsx:211
+CNS2-15,Box,Outside the menus,Console (Numera staff),CNS2,Users,always,console.tsx:224
+CNS2-16,Box,Outside the menus,Console (Numera staff),CNS2,Demo,only sometimes,console.tsx:232
+CNS2-17,Box,Outside the menus,Console (Numera staff),CNS2,Changes to this customer,always,console.tsx:234
+CNS3,Screen,Outside the menus,Console (Numera staff),CNS3,Console: Companies,"Open #/console/CNS3 (staff sign-in), or Console at the top right",
+CNS3-1,Box,Outside the menus,Console (Numera staff),CNS3,Companies,always,console.tsx:258
+CNS4,Screen,Outside the menus,Console (Numera staff),CNS4,Console: Module Activation,"Open #/console/CNS4 (staff sign-in), or Console at the top right",
+CNS4-1,Box,Outside the menus,Console (Numera staff),CNS4,Companies and modules,always,console.tsx:301
+CNS4-2,Box,Outside the menus,Console (Numera staff),CNS4,What will change,only sometimes,console.tsx:320
+CNS5,Screen,Outside the menus,Console (Numera staff),CNS5,Console: Plans and Subscriptions,"Open #/console/CNS5 (staff sign-in), or Console at the top right",
+CNS5-1,Form or pop-up,Outside the menus,Console (Numera staff),CNS5,New plan / ‹name›,when opened,console.tsx:341
+CNS5-2,Box,Outside the menus,Console (Numera staff),CNS5,Plans,always,console.tsx:353
+CNS5-3,Box,Outside the menus,Console (Numera staff),CNS5,Subscriptions,always,console.tsx:357
+CNS6,Screen,Outside the menus,Console (Numera staff),CNS6,Console: Trials,"Open #/console/CNS6 (staff sign-in), or Console at the top right",
+CNS6-1,Box,Outside the menus,Console (Numera staff),CNS6,Trials,always,console.tsx:376
+CNS7,Screen,Outside the menus,Console (Numera staff),CNS7,Console: Demos,"Open #/console/CNS7 (staff sign-in), or Console at the top right",
+CNS7-1,Box,Outside the menus,Console (Numera staff),CNS7,Demo ready,only sometimes,console.tsx:399
+CNS7-2,Form or pop-up,Outside the menus,Console (Numera staff),CNS7,New demo,when opened,console.tsx:400
+CNS7-3,Box,Outside the menus,Console (Numera staff),CNS7,Demos,always,console.tsx:409
+CNS7-4,Box,Outside the menus,Console (Numera staff),CNS7,Demo companies,always,console.tsx:417
+CNS8,Screen,Outside the menus,Console (Numera staff),CNS8,Console: Console Log,"Open #/console/CNS8 (staff sign-in), or Console at the top right",
+CNS8-1,Box,Outside the menus,Console (Numera staff),CNS8,Changes,always,console.tsx:431
 TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/Shell.tsx
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx

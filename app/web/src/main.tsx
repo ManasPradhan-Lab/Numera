@@ -137,6 +137,7 @@ import { NumberSeries, Branches, CompanyProfile } from './screens/setup';
 import { MailScreens } from './screens/mail';
 import { PrintTemplates } from './screens/printtemplates';
 import { snapshot, startLive } from './lib/api';
+import { Console } from './screens/console';
 
 const screens: Record<string, (c: Ctx) => React.ReactNode> = {
   home: c => <Home {...c} />, progress: c => <Progress {...c} />, settings: c => <Settings {...c} />,
@@ -196,6 +197,8 @@ function App() {
   if (me === undefined) return null;
   if ((me as any) === false) return <Login expired={expired} onDone={() => { setExpired(false); check(); }} />;
   const signOut = () => fetch('/api/auth/logout', { method: 'POST' }).then(() => setMe(false as any));
+  // CON-01: the Numera Console (staff only; the screen itself checks) at #/console/<code>.
+  if (route.screen === 'console' && me) return <Console me={me} tab={route.tab} onSignOut={signOut} />;
   // The phone app: at #/m, for staff and guard logins always, and on a phone's first screen.
   const phone = me && (route.screen === 'm' || ['employee', 'guard'].includes(me.role || '') || (route.screen === 'home' && !location.hash && matchMedia('(max-width: 640px)').matches));
   if (phone && me) return <MobileApp me={me} tab={route.tab} onSignOut={signOut} />;

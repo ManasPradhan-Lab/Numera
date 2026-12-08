@@ -108,6 +108,9 @@ function Users({ toast, go }: { toast: (m: string) => void; go: (c: string) => v
 // ---------------- USR2 Permission profiles ----------------
 function Matrix({ perms, base, onChange, readOnly }: { perms: Perms; base: string; onChange?: (p: Perms) => void; readOnly?: boolean }) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  // CON-03: menus of modules switched off for this company are shown greyed, with a note (rights kept for when it is switched on).
+  const off: string[] = useLoad<any>('/api/auth/me').data?.user?.groups_off || [];
+  const isOff = (k: string) => k.includes('/') ? off.includes(k) : !!MODS.find(m => m.name === k)?.groups.length && MODS.find(m => m.name === k)!.groups.every(g => off.includes(`${k}/${g.name}`));
   const ceil = ROLE_DEFAULTS[base] || {};
   const top = (k: string) => lettersFor(ceil, k) || Object.entries(ceil).find(([c]) => c.startsWith(k + '/'))?.[1] || '';
   const flip = (k: string, l: string) => { const cur = lettersFor(perms, k); onChange?.({ ...perms, [k]: cur.includes(l) ? cur.replace(l, '') : 'vcedax'.split('').filter(x => cur.includes(x) || x === l).join('') }); };
@@ -115,9 +118,9 @@ function Matrix({ perms, base, onChange, readOnly }: { perms: Perms; base: strin
   const reset = (k: string) => { const p = { ...perms }; delete p[k]; onChange?.(p); };
   const row = (k: string, label: string, sub: boolean) => {
     const v = lettersFor(perms, k), own = k in perms, max = top(k);
-    return <tr key={k} className={sub ? 'acc-sub' : 'acc-mod'}>
+    return <tr key={k} className={(sub ? 'acc-sub' : 'acc-mod') + (isOff(k) ? ' cns-off' : '')} title={isOff(k) ? 'This module is not switched on for this company' : undefined}>
       <td>{sub ? <span className="acc-ind">{label}{own ? <small> · own rights</small> : <small> · as {k.split('/')[0]}</small>}</span>
-        : <button className="btn t" aria-expanded={!!open[k]} onClick={() => setOpen({ ...open, [k]: !open[k] })}>{open[k] ? '▾' : '▸'} <b>{label}</b></button>}</td>
+        : <button className="btn t" aria-expanded={!!open[k]} onClick={() => setOpen({ ...open, [k]: !open[k] })}>{open[k] ? '▾' : '▸'} <b>{label}</b></button>}{isOff(k) && <small> · module not switched on</small>}</td>
       {ACTIONS.map(([l, n]) => <td key={l} className="ctr"><input type="checkbox" aria-label={`${n} in ${k}`} checked={v.includes(l)} disabled={readOnly || !max.includes(l)} onChange={() => flip(k, l)} /></td>)}
       <td className="row-act">{!readOnly && <><button className="btn t" onClick={() => all(k)}>{v === max && max ? 'None' : 'All'}</button>{sub && own && <button className="btn t" onClick={() => reset(k)}>As Menu</button>}</>}</td></tr>;
   };
