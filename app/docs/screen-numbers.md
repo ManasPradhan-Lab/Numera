@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-314 screens, 87 tabs, 853 boxes, forms and pop-ups.
+319 screens, 91 tabs, 863 boxes, forms and pop-ups.
 
 
 ## Home
@@ -729,6 +729,30 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VCR1` | Screen | **Change Requests** (Vendor Portal) | menu or Ctrl K |  |
 | `VCR1-1` | Form or pop-up | …· ‹supplier› | when opened | vendorportal.tsx:129 |
 | `BCF1` | Screen | **Balance Confirmations** (Vendor Portal) | menu or Ctrl K |  |
+
+## Helpdesk
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `HDT1` | Screen | **Ticket Inbox** (Tickets) | menu or Ctrl K |  |
+| `HDT1-T1` | Tab | (one tab for each entries(VIEWS)) |  | helpdesk.tsx:53 |
+| `HDT1-T7` | Tab | Reply to Customer |  | helpdesk.tsx:111 |
+| `HDT1-T8` | Tab | Internal Note |  | helpdesk.tsx:111 |
+| `HDT1-T9` | Tab | Customer Said |  | helpdesk.tsx:111 |
+| `HDT1-1` | Form or pop-up | New Ticket | when opened | helpdesk.tsx:61 |
+| `HDT1-2` | Box | ‹number›· ‹subject› | always | helpdesk.tsx:92 |
+| `HDT1-3` | Box | Conversation | always | helpdesk.tsx:108 |
+| `HDT1-4` | Box | Customer· | only sometimes | helpdesk.tsx:120 |
+| `HDS1` | Screen | **SLA Policies** (SLA and Automation) | menu or Ctrl K |  |
+| `HDS1-1` | Form or pop-up | ‹name› / New SLA Policy | when opened | helpdesk.tsx:142 |
+| `HDR1` | Screen | **Rules** (SLA and Automation) | menu or Ctrl K |  |
+| `HDR1-1` | Form or pop-up | ‹name› / New Rule | when opened | helpdesk.tsx:177 |
+| `HDK1` | Screen | **Canned Replies** (SLA and Automation) | menu or Ctrl K |  |
+| `HDK1-1` | Form or pop-up | ‹title› / New Canned Reply | when opened | helpdesk.tsx:210 |
+| `HDC1` | Screen | **Teams and Working Hours** (SLA and Automation) | menu or Ctrl K |  |
+| `HDC1-1` | Box | Teams | always | helpdesk.tsx:234 |
+| `HDC1-2` | Form or pop-up | ‹name› / New Team | when opened | helpdesk.tsx:248 |
+| `HDC1-3` | Form or pop-up | Working Hours | when opened | helpdesk.tsx:238 |
 
 ## Inventory
 

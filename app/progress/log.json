@@ -823,5 +823,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Payables dashboard (VMS-10): what we owe and when, DPO, MSME bills at risk, holds, goods received not billed, spend by supplier and category, and the vendor work waiting. Vendor management VMS-01 to 10 complete."
+ },
+ {
+  "date": "2026-12-08",
+  "stage": "P4",
+  "text": "Helpdesk (HDK-01 to 03): customer tickets from every channel with replies, internal notes, merge and engineer visits; SLA policies on working hours with holidays, paused clock and two-level escalation; round-robin and least-loaded teams, triage rules and canned replies. Benchmarked against Freshdesk, Zoho Desk, Zendesk and Odoo."
  }
 ]
