@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { signedIn } from './session.ts';
 import { bestPrice, running, windows, qtyOn, hireDays, freeByDay } from '../server/src/rent/calc.ts';
 import { daysOn } from '../server/src/rent/reports.ts';
+import { quotePeriod } from '../server/src/rent/portal.ts';
+import { forget } from '../server/src/lib/console.ts';
 import { todayIst } from '../server/src/routes/common.ts';
 
 let S: Awaited<ReturnType<typeof signedIn>>;
@@ -206,4 +208,48 @@ test('rnt07.flow: dashboard, on-rent register by site, late returns, utilisation
   assert.ok(Math.abs(units.reduce((a: number, x: any) => a + x.revenue, 0) - gen.revenue) < 0.05 * units.length);                            // unit revenue adds up to the item
   assert.ok(units.every((x: any) => x.on_days <= x.available_days)); assert.ok(u.idle.every((x: any) => x.status === 'available' && x.idle_days >= 1));
   assert.equal((await S.call('GET', `/api/rent/utilisation?from=${day(0)}&to=${day(-1)}`)).status, 400);
+});
+
+test('rnt08.flow: public booking page with live availability, request to quote, customer portal hires and requests, store role delivers, module off closes both', async () => {
+  assert.equal(quotePeriod(40, { day: 1, month: 20 }), 'month'); assert.equal(quotePeriod(10, { day: 1, week: 5, month: 20 }), 'week'); assert.equal(quotePeriod(3, { week: 5 }), 'week');
+  const pub = async (method: string, url: string, payload?: any) => { const r = await S.app.inject({ method: method as any, url, payload }); return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : null }; };
+  const pg = ok(await S.call('POST', '/api/rent/page', { page_on: false, page_intro: 'Props and plates in Pune' })); assert.ok(pg.page_key.length >= 16);
+  assert.equal((await pub('GET', `/api/rent-pub/p/${pg.page_key}`)).status, 404);                                                       // closed
+  ok(await S.call('POST', '/api/rent/page', { page_on: true, page_intro: 'Props and plates in Pune' }));
+  const page = ok(await pub('GET', `/api/rent-pub/p/${pg.page_key}`)); assert.equal(page.intro, 'Props and plates in Pune'); const props = page.items.find((i: any) => i.id === id.props); assert.ok(props.rates.day != null);
+  const owned = (await S.db.query(`select qty_owned::float q from rent_item where id = $1`, [id.props])).rows[0].q;
+  const chk = ok(await pub('POST', `/api/rent-pub/p/${pg.page_key}/check`, { start_on: day(1), end_on: day(10), lines: [{ rent_item_id: id.props, qty: 5 }] })); assert.equal(chk.all_free, true); assert.equal(chk.days, 10); assert.ok(chk.amount > 0);
+  const big = ok(await pub('POST', `/api/rent-pub/p/${pg.page_key}/check`, { start_on: day(1), end_on: day(10), lines: [{ rent_item_id: id.props, qty: owned + 1 }] })); assert.equal(big.all_free, false);
+  assert.equal((await pub('POST', `/api/rent-pub/p/${pg.page_key}/check`, { start_on: day(-1), end_on: day(10), lines: [{ rent_item_id: id.props, qty: 5 }] })).status, 400);
+  const bad = { name: 'Om Constructions', phone: '12345', site_address: 'Plot 9, Wakad', start_on: day(1), end_on: day(40), lines: [{ rent_item_id: id.props, qty: 50 }] };
+  assert.equal((await pub('POST', `/api/rent-pub/p/${pg.page_key}/request`, bad)).status, 400);
+  const sent = ok(await pub('POST', `/api/rent-pub/p/${pg.page_key}/request`, { ...bad, phone: '98200 11223', state_code: '27', site: 'Wakad tower', agree: true }));
+  assert.ok(sent.number.startsWith('RRQ/'));
+  const list = ok(await S.call('GET', '/api/rent/requests')); const rq = list.requests.find((r: any) => r.number === sent.number); assert.equal(rq.kind, 'booking'); assert.equal(list.counts.booking >= 1, true);
+  const q = ok(await S.call('POST', `/api/rent/requests/${rq.id}/quote`, { new_customer: true }));
+  const bk = ok(await S.call('GET', `/api/rent/bookings/${q.booking_id}`)); assert.equal(bk.status, 'quote'); assert.equal(bk.customer, 'Om Constructions'); assert.equal(bk.lines[0].period, 'month'); assert.equal(bk.billing, 'monthly');
+  assert.equal((await S.call('POST', `/api/rent/requests/${rq.id}/quote`, { new_customer: true })).status, 409);                         // already done
+  // the customer portal: hires, on site, a pickup request; withdraw; the team marks it done
+  const tok = ok(await S.call('POST', '/api/portal/links', { ledger_id: id.cust, days: 30 })).token;
+  const mine = ok(await pub('GET', `/api/rent-pub/v/${tok}`)); const onSite = mine.bookings.find((b: any) => b.on_site); assert.ok(onSite); assert.ok(mine.items.length);
+  assert.equal((await pub('POST', `/api/rent-pub/v/${tok}/request`, { kind: 'pickup', booking_id: onSite.id, date: day(-1) })).status, 400);
+  const pk = ok(await pub('POST', `/api/rent-pub/v/${tok}/request`, { kind: 'pickup', booking_id: onSite.id, date: day(2), note: 'Slab done' }));
+  assert.equal((await pub('POST', `/api/rent-pub/v/${tok}/request`, { kind: 'pickup', booking_id: onSite.id, date: day(3) })).status, 400);  // asked already
+  const ext = ok(await pub('POST', `/api/rent-pub/v/${tok}/request`, { kind: 'extend', booking_id: onSite.id, end_on: day(200) }));
+  const again = ok(await pub('GET', `/api/rent-pub/v/${tok}`)); const er = again.requests.find((r: any) => r.number === ext.number);
+  ok(await pub('POST', `/api/rent-pub/v/${tok}/request/${er.id}/withdraw`, {})); assert.equal((await pub('POST', `/api/rent-pub/v/${tok}/request/${er.id}/withdraw`, {})).status, 409);
+  const pr = ok(await S.call('GET', '/api/rent/requests')).requests.find((r: any) => r.number === pk.number);
+  assert.equal((await S.call('POST', `/api/rent/requests/${pr.id}/done`, {})).status, 400); ok(await S.call('POST', `/api/rent/requests/${pr.id}/done`, { reply: 'Truck on the 2nd' }));
+  assert.equal(ok(await pub('GET', `/api/rent-pub/v/${tok}`)).requests.find((r: any) => r.number === pk.number).reply, 'Truck on the 2nd');
+  // the yard (store role) may send goods on hire
+  const role = (r: string) => S.db.query(`update user_company set role_id = (select id from role where tenant_id is null and code = $2) where user_id = $1`, [S.user, r]);
+  const yb = ok(await S.call('POST', '/api/rent/bookings', { ledger_id: id.cust, start_on: day(0), end_on: day(5), billing: 'end', lines: [{ rent_item_id: id.props, qty: 5, period: 'day', rate: 2 }] }));
+  ok(await S.call('POST', `/api/rent/bookings/${yb.id}/confirm`, {}));
+  await role('store'); ok(await S.call('POST', `/api/rent/bookings/${yb.id}/deliver`, { lines: [{ line_id: yb.lines[0].id, qty: 5 }], vehicle: 'mh12ab1234' }));
+  await role('guard'); assert.equal((await S.call('POST', `/api/rent/bookings/${yb.id}/return`, { lines: [{ line_id: yb.lines[0].id, qty: 5 }] })).status, 403);
+  await role('owner');
+  // module off: both doors close
+  await S.db.query(`insert into company_module (company_id, module_key, enabled) values ($1,'rental',false) on conflict (company_id, module_key) do update set enabled = false`, [S.company]); forget();
+  assert.equal((await pub('GET', `/api/rent-pub/p/${pg.page_key}`)).status, 404); assert.equal((await pub('GET', `/api/rent-pub/v/${tok}`)).status, 404);
+  await S.db.query(`delete from company_module where company_id = $1 and module_key = 'rental'`, [S.company]); forget();
 });

@@ -62,7 +62,7 @@ export const MODULES: Module[] = [
     { name: 'Reports', items: [i('MKD1', 'Marketing Dashboard'), i('MKM1', 'Message Log', 'marketing', 'MKM1')] },
     { name: 'Setup', items: [i('MKP1', 'Sending Services', 'marketing', 'MKP1'), i('MKG1', 'Marketing Settings', 'marketing', 'MKG1')] }] },
   { name: 'Rental', groups: [
-    { name: 'Bookings', items: [i('RBK1', 'Quotes and Bookings', 'rental', 'RBK1'), i('RAV1', 'Availability Calendar', 'rental', 'RAV1')] },
+    { name: 'Bookings', items: [i('RBK1', 'Quotes and Bookings', 'rental', 'RBK1'), i('RAV1', 'Availability Calendar', 'rental', 'RAV1'), i('RRQ1', 'Hire Requests', 'rental', 'RRQ1')] },
     { name: 'Operations', items: [i('RDL1', 'Deliveries to Site', 'rental', 'RDL1'), i('RRN1', 'Returns and Inspection', 'rental', 'RRN1')] },
     { name: 'Billing', items: [i('RBL1', 'Rent Bills', 'rental', 'RBL1'), i('RDP1', 'Security Deposits', 'rental', 'RDP1')] },
     { name: 'Assets', items: [i('RIT1', 'Rental Items and Rates', 'rental', 'RIT1'), i('RUN1', 'Units Board', 'rental', 'RUN1'), i('RST1', 'Rental Settings', 'rental', 'RST1')] },

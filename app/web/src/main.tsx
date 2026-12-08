@@ -115,6 +115,7 @@ import { SplitCompany } from './screens/split';
 import { NewCompany } from './screens/newcompany';
 import { CustomerPortal, PortalAdmin } from './screens/portal';
 import { SubscribePage } from './screens/subsportal';
+import { RentBookPage } from './screens/rentpublic';
 import { DigitalSignature } from './screens/dsc';
 import { AiTools } from './screens/ai';
 import { DesktopScreens } from './screens/desktop';
@@ -190,6 +191,7 @@ function App() {
     return () => { removeEventListener('hashchange', f); removeEventListener('nm-signed-out', out); }; }, []);
   if (route.screen === 'portal' && route.tab) return <CustomerPortal token={route.tab} />;
   if (route.screen === 'subscribe' && route.tab) return <SubscribePage pageKey={route.tab} />;
+  if (route.screen === 'rent-book' && route.tab) return <RentBookPage pageKey={route.tab} />;
   if (route.screen === 'supplier' && route.tab) return <SupplierPortal token={route.tab} />;
   if (route.screen === 'rfq' && route.tab) return <RfqQuote token={route.tab} />;
   if (route.screen === 'dealer' && route.tab) return <DealerPortal token={route.tab} />;
