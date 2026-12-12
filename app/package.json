@@ -12,6 +12,7 @@
     "db:reset": "tsx db/migrate.ts --reset",
     "dev": "concurrently -n api,web -c blue,cyan \"tsx watch server/src/index.ts\" \"vite\"",
     "build": "vite build",
+    "pages": "node scripts/pages.mjs",
     "start": "vite build && tsx server/src/index.ts",
     "test": "node --import tsx --test --test-reporter=./scripts/test-reporter.mjs tests/*.test.ts",
     "progress": "tsx scripts/progress.ts",

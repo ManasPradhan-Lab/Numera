@@ -5,3 +5,4 @@ dist/
 progress/out/
 .DS_Store
 scratch/
+pages/dist/
