@@ -1,0 +1,76 @@
+{
+ "id": "./#/m",
+ "name": "Numera",
+ "short_name": "Numera",
+ "description": "Numera accounts on your phone: approvals, money in and out, leave, payslips, claims and the gate register.",
+ "start_url": "./#/m",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#0B1220",
+ "theme_color": "#0B1220",
+ "categories": [
+  "business",
+  "finance",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "./icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "./icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "./icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "./icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Approve",
+   "url": "./#/m/approve",
+   "icons": [
+    {
+     "src": "./icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Add Entry",
+   "url": "./#/m/add",
+   "icons": [
+    {
+     "src": "./icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Leave and Payslips",
+   "url": "./#/m/me",
+   "icons": [
+    {
+     "src": "./icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
