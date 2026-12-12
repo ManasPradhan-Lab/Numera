@@ -101,7 +101,6 @@ export async function buildProgress(db: pg.Pool | null, routes: string[]) {
     ['Code on GitHub (Numera repo, app/ folder)', has('.git') || has('../.git'), has('.git') || has('../.git') ? 'git repository' : 'not yet in git'],
     ['Sign-in and sessions', routeSet.has('POST /api/auth/login'), routeSet.has('POST /api/auth/login') ? 'login route' : 'next step'],
     ['Runs locally on a Mac (one-command setup)', has('scripts/setup-mac.sh'), 'scripts/setup-mac.sh'],
-    ['Online hosting (Render, later)', !!process.env.DEPLOY_URL, process.env.DEPLOY_URL || 'later; needs your approval (paid)'],
   ].map(([label, done, detail]) => ({ label, done: !!done, detail }));
 
   // ---- stages

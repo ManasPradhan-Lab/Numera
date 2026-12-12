@@ -16,8 +16,8 @@ Adding an app: add it to `APPS`, run `npm run apps:icons` (needs Playwright) and
 `DEMO_USERS` in `shared/apps.ts`, added to the demo company by `npm run db:migrate` (`db/demo-users.ts`) wherever `demo@numera.local` exists.
 One per job and module (owner@, accounts@, hrms@, sales@, purchase@, store@, helpdesk@, marketing@, fleet@, auditor@, employee@, gate@, driver@, supplier@, customer@numera.ai).
 Module sign-ins use a permission profile named "Demo: <module> only". The employee and driver sign-ins are linked to an employee (and a fleet driver), the salesman to a salesman, the supplier to a supplier ledger, the customer to a customer ledger (portal sign-in); demo records are added where none are free.
-Password: `DEMO_USERS_PASSWORD` on the host, else the default in `DEMO_USERS_PASSWORD`. A sign-in that exists is left as it is. `DEMO_USERS=off` skips them.
+Password: `DEMO_USERS_PASSWORD` in `app/.env`, else the default in `DEMO_USERS_PASSWORD`. A sign-in that exists is left as it is. `DEMO_USERS=off` skips them.
 
 ## The list as Excel
 
-`npm run apps:xlsx` writes `progress/out/Numera apps and links.xlsx` (apps with demo and Mac links, demo sign-ins, portal links made per party). `APPS_XLSX_OUT=<path>` writes a second copy; `DEMO_URL` and `LOCAL_URL` change the two bases.
+`npm run apps:xlsx` writes `progress/out/Numera apps and links.xlsx` (apps with Mac links, demo sign-ins, portal links made per party). `APPS_XLSX_OUT=<path>` writes a second copy; `LOCAL_URL` changes the base.
