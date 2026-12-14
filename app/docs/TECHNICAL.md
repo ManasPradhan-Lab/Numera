@@ -2,7 +2,7 @@
 
 How Numera is built, filed under the same numbered feature tree as the functional specification: the architecture first, then for each module the tables, API routes, screens and tests that prove each feature. The module tables are made from `progress/features.json` and checked against the live database, the registered routes and the last test run.
 
-Last made: 14-Dec-2026, from `main` at d6e468a (2026-12-12). Database: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 495 tables, 63 functions, 10 triggers, 169 migrations applied. Tests: 757 of 757 pass (run 14/12/2026, 10:30:06).
+Last made: 14-Dec-2026, from `main` at 2212993 (2026-12-14). Database: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 495 tables, 63 functions, 10 triggers, 169 migrations applied. Tests: 757 of 757 pass (run 14/12/2026, 10:30:06).
 
 ## Design tree
 
