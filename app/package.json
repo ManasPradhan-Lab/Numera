@@ -22,7 +22,8 @@
     "desktop": "tsx server/src/desktop.ts",
     "features:xlsx": "tsx scripts/features-xlsx.ts",
     "apps:icons": "tsx scripts/app-icons.ts",
-    "apps:xlsx": "tsx scripts/apps-xlsx.ts"
+    "apps:xlsx": "tsx scripts/apps-xlsx.ts",
+    "docs": "tsx scripts/docs-build.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

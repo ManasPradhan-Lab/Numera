@@ -26,6 +26,22 @@ Open http://localhost:4310 . Build progress: http://localhost:4310/#/progress (c
 - `npm test`: run tests, save results for the progress screen
 - `npm run progress`: progress summary in the terminal
 - `npm run progress:snapshot`: one-file HTML copy of the progress screen (`progress/out/`)
+- `npm run docs`: the documentation set (below); run after `npm test`, after every feature or migration
+
+## Documentation
+The same set Medora keeps, made from the code, the specs and the live database by `npm run docs` (`scripts/docs-build.ts`); never edit the generated files by hand.
+
+| File | What |
+|---|---|
+| `docs/FUNCTIONAL.md` | What each module does: one numbered feature tree, each feature's spec and live status |
+| `docs/TECHNICAL.md` | Architecture, then tables, API routes, screens and tests per module |
+| `docs/USER-STORIES.md` | One story per feature with how we know it is done |
+| `docs/ER.md` | Every table by area, with diagrams and columns |
+| `docs/CONFIGURATION.md` | Links, the Mac, databases, environment and app settings, credentials, commands |
+| `docs/RELEASES.md` | What reached `main`, newest first |
+| `docs/site/numera-docs.html` | All six on one page with tabs (open in a browser) |
+
+Hand-written parts are in `docs/parts/` (product, architecture, machine, credentials). `DOCS_OUT=<folder>` writes a second copy (the Mac copy is `Smart Accounting/Numera documentation/`).
 
 ## How progress is measured
 A feature moves only when the app proves a step: its tables exist in the database, its API routes are registered,
