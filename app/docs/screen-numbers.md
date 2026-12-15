@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-512 screens, 183 tabs, 1401 boxes, forms and pop-ups.
+516 screens, 183 tabs, 1417 boxes, forms and pop-ups.
 
 
 ## Home
@@ -412,6 +412,26 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `FD01` | Screen | **FDs and Investments** (Treasury) | menu or Ctrl K |  |
 | `FD01-1` | Form or pop-up | New Investment | when opened | treasury.tsx:177 |
 | `FD01-2` | Form or pop-up | ‹name› | when opened | treasury.tsx:189 |
+| `TRD1` | Screen | **TReDS Dashboard** (TReDS) | menu or Ctrl K |  |
+| `TRD1-1` | Box | Invoices Worth Discounting | always | treds.tsx:41 |
+| `TRD1-2` | Box | Dues to the Platforms | always | treds.tsx:46 |
+| `TRD1-3` | Box | Supplier Units Waiting | always | treds.tsx:48 |
+| `TRP1` | Screen | **TReDS Platforms and Parties** (TReDS) | menu or Ctrl K |  |
+| `TRP1-1` | Box | Registrations | always | treds.tsx:66 |
+| `TRP1-2` | Box | Parties on TReDS | always | treds.tsx:70 |
+| `TRP1-3` | Form or pop-up | ‹name› / Add a Registration | when opened | treds.tsx:75 |
+| `TRP1-4` | Form or pop-up | Add a Party | when opened | treds.tsx:84 |
+| `TRP1-5` | Form or pop-up | TReDS Ledgers | when opened | treds.tsx:91 |
+| `TRS1` | Screen | **Invoices on TReDS** (TReDS) | menu or Ctrl K |  |
+| `TRS1-1` | Box | Units | always | treds.tsx:119 |
+| `TRS1-2` | Form or pop-up | New Unit / Record a Supplier Unit | when opened | treds.tsx:125 |
+| `TRS1-3` | Form or pop-up | ‹number› | when opened | treds.tsx:135 |
+| `TRS1-4` | Box | Bids | only sometimes | treds.tsx:141 |
+| `TRB1` | Screen | **Supplier Units to Pay** (TReDS) | menu or Ctrl K |  |
+| `TRB1-1` | Box | Units | always | treds.tsx:119 |
+| `TRB1-2` | Form or pop-up | New Unit / Record a Supplier Unit | when opened | treds.tsx:125 |
+| `TRB1-3` | Form or pop-up | ‹number› | when opened | treds.tsx:135 |
+| `TRB1-4` | Box | Bids | only sometimes | treds.tsx:141 |
 | `STC1` | Screen | **Standard Costing** (Costing and MIS) | menu or Ctrl K |  |
 | `STC1-1` | Box | Production Against Standard | always | costing.tsx:46 |
 | `STC1-2` | Box | Standard Costs | always | costing.tsx:51 |

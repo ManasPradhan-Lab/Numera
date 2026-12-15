@@ -24,6 +24,7 @@ export const MODULES: Module[] = [
     { name: 'Labour Registers', items: [i('LBR1', 'Registers', 'labour', 'LBR1'), i('LBF1', 'Labour Returns and Dues', 'labour', 'LBF1'), i('LBB1', 'Bonus', 'labour', 'LBB1'), i('LBG1', 'Gratuity', 'labour', 'LBG1'), i('LBM1', 'Maternity Benefit', 'labour', 'LBM1'), i('LBA1', 'Accidents and Inspections', 'labour', 'LBA1')] }] },
   { name: 'Finance', groups: [
     { name: 'Treasury', items: [i('TL01', 'Loans and Limits', 'treasury', 'TL01'), i('DP01', 'Drawing Power', 'treasury', 'DP01'), i('LG01', 'LCs and Guarantees', 'treasury', 'LG01'), i('FD01', 'FDs and Investments', 'treasury', 'FD01')] },
+    { name: 'TReDS', items: [i('TRD1', 'TReDS Dashboard', 'treds', 'TRD1'), i('TRP1', 'TReDS Platforms and Parties', 'treds', 'TRP1'), i('TRS1', 'Invoices on TReDS', 'treds', 'TRS1'), i('TRB1', 'Supplier Units to Pay', 'treds', 'TRB1')] },
     { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing', 'costing', 'STC1'), i('PPF1', 'Plant and Product Profit', 'costing', 'PPF1'), i('MIS1', 'Board MIS Pack', 'costing', 'MIS1')] },
     { name: 'Capex', items: [i('CPX1', 'Capex Projects', 'capex')] },
     { name: 'Internal Audit', items: [i('RCM1', 'Risks and Controls', 'internalaudit', 'RCM1'), i('CRO1', 'CARO 2020 Checklist', 'internalaudit', 'CRO1'), i('SOD1', 'Duties Check', 'internalaudit', 'SOD1'), i('AUQ1', 'Audit Queries', 'internalaudit', 'AUQ1')] },
@@ -151,8 +152,8 @@ export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab :
 // Which planned features (progress/features.json) belong to each top-menu module, for the % shown beside it.
 const REPORTS = ['ACC-14', 'ACC-25', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PLT-07', 'PLT-16', 'PLT-18'];
 const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
-  Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS'] },
-  Finance: { mods: ['Treasury', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
+  Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS', 'Bank feeds and UPI'] },
+  Finance: { mods: ['Treasury', 'TReDS', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
   Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Subscriptions', 'Exports and imports', 'Appointments'] },
   Tenders: { mods: ['Government tenders'] },
   Purchase: { mods: ['Purchase', 'Sourcing'] },

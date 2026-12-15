@@ -10112,6 +10112,168 @@
      "bfu07"
     ]
    }
+  },
+  {
+   "id": "TRD-01",
+   "module": "TReDS",
+   "name": "Platforms and parties",
+   "desc": "TReDS registrations on RXIL, M1xchange, Invoicemart, C2treds and DTX as seller, buyer or both, with registration number, designated bank, charges per unit (% with a minimum), annual fee and renewal; customers and suppliers on each platform with their code, limit and longest credit days",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "trd_platform",
+     "trd_counterparty",
+     "trd_setting"
+    ],
+    "api": [
+     "GET /api/trd/meta",
+     "GET /api/trd/platforms",
+     "POST /api/trd/platforms",
+     "PUT /api/trd/platforms/:id",
+     "GET /api/trd/parties",
+     "POST /api/trd/parties",
+     "DELETE /api/trd/parties/:id",
+     "PUT /api/trd/settings"
+    ],
+    "screen": [
+     "treds"
+    ],
+    "tests": [
+     "trd02"
+    ]
+   }
+  },
+  {
+   "id": "TRD-02",
+   "module": "TReDS",
+   "name": "Factoring units from open invoices",
+   "desc": "Factoring units made from a customer's open bill-wise invoices (whole or part), checked against open amounts, other live units, the party's limit and longest days; numbered FU/0001; draft, uploaded with the platform's unit id, accepted, rejected with a reason, expired or cancelled; drafts can be deleted",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "trd_unit",
+     "trd_unit_bill"
+    ],
+    "api": [
+     "GET /api/trd/bills",
+     "GET /api/trd/units",
+     "GET /api/trd/units/:id",
+     "POST /api/trd/units",
+     "POST /api/trd/units/:id/status",
+     "DELETE /api/trd/units/:id"
+    ],
+    "screen": [
+     "treds"
+    ],
+    "tests": [
+     "trd02"
+    ]
+   }
+  },
+  {
+   "id": "TRD-03",
+   "module": "TReDS",
+   "name": "Financier bids and the best one",
+   "desc": "Bids on accepted units with financier, rate, fee and validity; each bid's discount (actual days / 365) and cost; the cheapest live bid with net money after platform charges and GST, effective rate a year, and the saving or extra cost against drawing the cash credit for the same days",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "trd_bid"
+    ],
+    "api": [
+     "POST /api/trd/units/:id/bids",
+     "DELETE /api/trd/bids/:id",
+     "GET /api/trd/units/:id"
+    ],
+    "screen": [
+     "treds"
+    ],
+    "tests": [
+     "trd01",
+     "trd03"
+    ]
+   }
+  },
+  {
+   "id": "TRD-04",
+   "module": "TReDS",
+   "name": "Financing posted without recourse",
+   "desc": "Accepting a bid posts one journal: designated bank Dr net, Discount on TReDS Dr, TReDS Platform Charges Dr, GST on charges Dr, customer Cr against each invoice in the unit; other bids lapse; the buyer's payment to the financier on the due date marks the unit settled with nothing more to post",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/trd/units/:id/finance",
+     "POST /api/trd/units/:id/settle"
+    ],
+    "screen": [
+     "treds"
+    ],
+    "tests": [
+     "trd03"
+    ]
+   }
+  },
+  {
+   "id": "TRD-05",
+   "module": "TReDS",
+   "name": "Supplier units: accept and pay",
+   "desc": "Units our suppliers raised on us (FB/0001) from their open bills; acceptance tracked against the MSME 45-day limit; when financed, the supplier's bills move to TReDS Dues Payable by journal; on the due date a payment from the designated bank clears the dues with any platform charges and GST, late days shown",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/trd/units (side buy)",
+     "POST /api/trd/units/:id/status",
+     "POST /api/trd/units/:id/finance",
+     "POST /api/trd/units/:id/settle"
+    ],
+    "screen": [
+     "treds"
+    ],
+    "tests": [
+     "trd05"
+    ]
+   }
+  },
+  {
+   "id": "TRD-06",
+   "module": "TReDS",
+   "name": "Dues, calendar and alerts",
+   "desc": "Buyer dues to the platforms, MSME units to accept by day 45 and registration renewals in the Compliance Calendar; alerts for dues overdue or within 3 days, MSME units past 45 days, units waiting for acceptance, and a company over the buyer-mandate turnover not registered as a buyer",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/trd/alerts",
+     "GET /api/compliance/calendar"
+    ],
+    "screen": [
+     "treds"
+    ],
+    "tests": [
+     "trd05"
+    ]
+   }
+  },
+  {
+   "id": "TRD-07",
+   "module": "TReDS",
+   "name": "TReDS dashboard and invoices worth discounting",
+   "desc": "Money awaiting acceptance and open for bids, discounted this year, cost, effective rate and saving against the cash credit; dues to platforms and supplier units waiting; open invoices of customers on TReDS with 15 days or more to run, with estimated cost and the cash credit comparison",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/trd/dashboard"
+    ],
+    "screen": [
+     "treds"
+    ],
+    "tests": [
+     "trd07"
+    ]
+   }
   }
  ]
 }

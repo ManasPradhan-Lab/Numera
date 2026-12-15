@@ -93,6 +93,8 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'shopfloor', name: 'Shop Floor', area: 'Production', about: 'Floor entry and machine efficiency (OEE)', groups: ['Production/Shop Floor'], api: ['/api/shopfloor'] },
 
   { key: 'treasury', name: 'Treasury', area: 'Finance', about: 'Loans and limits, drawing power, LCs and guarantees, FDs and investments', groups: ['Finance/Treasury'], api: ['/api/treasury'] },
+  { key: 'treds', name: 'TReDS', area: 'Finance', about: 'TReDS invoice discounting on RXIL, M1xchange, Invoicemart, C2treds and DTX: factoring units from open invoices, financier bids ranked by cost, financing posted without recourse, supplier units accepted and paid on the due date, MSME 45-day and buyer mandate checks',
+    groups: ['Finance/TReDS'], api: ['/api/trd'] },
   { key: 'costing', name: 'Costing and MIS', area: 'Finance', about: 'Standard costing, plant and product profit, board MIS pack', groups: ['Finance/Costing and MIS'], api: ['/api/costing'] },
   { key: 'capex', name: 'Capex', area: 'Finance', about: 'Capex projects, budgets and capitalisation', groups: ['Finance/Capex'], api: ['/api/capex'], needs: ['assets'] },
   { key: 'audit', name: 'Internal Audit', area: 'Finance', about: 'Risks and controls, CARO 2020, duties check, audit queries', groups: ['Finance/Internal Audit'], api: ['/api/audit/caro', '/api/audit/controls', '/api/audit/duties', '/api/audit/queries', '/api/audit/summary'] },

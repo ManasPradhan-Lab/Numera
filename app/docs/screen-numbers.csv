@@ -379,6 +379,26 @@ LG01-2,Form or pop-up,Finance,Treasury,LG01,LC / Guarantee ‹number›,when ope
 FD01,Screen,Finance,Treasury,FD01,FDs and Investments,menu or Ctrl K,
 FD01-1,Form or pop-up,Finance,Treasury,FD01,New Investment,when opened,treasury.tsx:177
 FD01-2,Form or pop-up,Finance,Treasury,FD01,‹name›,when opened,treasury.tsx:189
+TRD1,Screen,Finance,TReDS,TRD1,TReDS Dashboard,menu or Ctrl K,
+TRD1-1,Box,Finance,TReDS,TRD1,Invoices Worth Discounting,always,treds.tsx:41
+TRD1-2,Box,Finance,TReDS,TRD1,Dues to the Platforms,always,treds.tsx:46
+TRD1-3,Box,Finance,TReDS,TRD1,Supplier Units Waiting,always,treds.tsx:48
+TRP1,Screen,Finance,TReDS,TRP1,TReDS Platforms and Parties,menu or Ctrl K,
+TRP1-1,Box,Finance,TReDS,TRP1,Registrations,always,treds.tsx:66
+TRP1-2,Box,Finance,TReDS,TRP1,Parties on TReDS,always,treds.tsx:70
+TRP1-3,Form or pop-up,Finance,TReDS,TRP1,‹name› / Add a Registration,when opened,treds.tsx:75
+TRP1-4,Form or pop-up,Finance,TReDS,TRP1,Add a Party,when opened,treds.tsx:84
+TRP1-5,Form or pop-up,Finance,TReDS,TRP1,TReDS Ledgers,when opened,treds.tsx:91
+TRS1,Screen,Finance,TReDS,TRS1,Invoices on TReDS,menu or Ctrl K,
+TRS1-1,Box,Finance,TReDS,TRS1,Units,always,treds.tsx:119
+TRS1-2,Form or pop-up,Finance,TReDS,TRS1,New Unit / Record a Supplier Unit,when opened,treds.tsx:125
+TRS1-3,Form or pop-up,Finance,TReDS,TRS1,‹number›,when opened,treds.tsx:135
+TRS1-4,Box,Finance,TReDS,TRS1,Bids,only sometimes,treds.tsx:141
+TRB1,Screen,Finance,TReDS,TRB1,Supplier Units to Pay,menu or Ctrl K,
+TRB1-1,Box,Finance,TReDS,TRB1,Units,always,treds.tsx:119
+TRB1-2,Form or pop-up,Finance,TReDS,TRB1,New Unit / Record a Supplier Unit,when opened,treds.tsx:125
+TRB1-3,Form or pop-up,Finance,TReDS,TRB1,‹number›,when opened,treds.tsx:135
+TRB1-4,Box,Finance,TReDS,TRB1,Bids,only sometimes,treds.tsx:141
 STC1,Screen,Finance,Costing and MIS,STC1,Standard Costing,menu or Ctrl K,
 STC1-1,Box,Finance,Costing and MIS,STC1,Production Against Standard,always,costing.tsx:46
 STC1-2,Box,Finance,Costing and MIS,STC1,Standard Costs,always,costing.tsx:51
