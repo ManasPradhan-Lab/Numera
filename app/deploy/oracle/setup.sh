@@ -50,7 +50,7 @@ services:
     image: postgres:17
     env_file: ./db.env
     restart: always
-    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=60", "-c", "timezone=Asia/Kolkata"]
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=60", "-c", "max_locks_per_transaction=1024", "-c", "timezone=Asia/Kolkata"]
     volumes:
       - numera-pg:/var/lib/postgresql/data
     healthcheck:
