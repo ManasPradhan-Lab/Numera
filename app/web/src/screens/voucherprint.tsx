@@ -46,7 +46,7 @@ export function VoucherPrint({ go, toast }: Ctx) {
     <div className="path no-print">Accounting › Vouchers › <b>{v.number}</b></div>
     <div className="ph no-print"><div><h1>{v.title} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
       <div className="tools"><button className="btn" onClick={() => go(back)}>Back</button>{sendable && <button className="btn" onClick={() => setMail(true)} title="Alt+M">Email or WhatsApp</button>}<button className="btn p" onClick={() => window.print()}>Print</button></div></div>
-    {sendable && mail && <SendPanel title={`Receipt ${v.number} to ${v.party.name}`} url={`/api/mail/receipt/${v.id}`} kind="receipt" share={{ voucher_id: v.id }} toast={toast} onClose={() => setMail(false)} sn="1" />}
+    {sendable && mail && <SendPanel title={`Receipt ${v.number} to ${v.party.name}`} url={`/api/mail/receipt/${v.id}`} kind="receipt" share={{ voucher_id: v.id }} toast={toast} onClose={() => setMail(false)} />}
     <div className="pt-paper pt-p-a4"><VoucherSheet v={v} /></div>
   </>;
 }

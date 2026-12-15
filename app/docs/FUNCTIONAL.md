@@ -4,7 +4,7 @@ What each module does, for whom, and the rules it follows, arranged as one numbe
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15). **346 of 401 features built** (86.2% overall). Release notes: `docs/RELEASES.md`.
+Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). **348 of 411 features built** (85.5% overall). Release notes: `docs/RELEASES.md`.
 
 ## Feature tree
 
@@ -36,9 +36,9 @@ Last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15). **346 of 401 featur
     - [3.5.1 Document vault with expiry](#f-doc-01) · [3.5.2 Document approvals](#f-doc-02)
   - [3.6 Capex projects](#f-3-6) — 1 of 1 built
     - [3.6.1 Capex projects](#f-cpx-01)
-- [4 Sales](#f-4) — 57 of 75 built
-  - [4.1 Sales and billing](#f-4-1) — 16 of 20 built
-    - [4.1.1 Quotations and sales orders](#f-sal-01) · [4.1.2 Delivery challans](#f-sal-02) · [4.1.3 GST invoice, bill of supply, export invoice](#f-sal-03) · [4.1.4 Credit and debit notes](#f-sal-04) · [4.1.5 Recurring invoices](#f-sal-05) · [4.1.6 Price lists and customer-wise rates](#f-sal-06) · [4.1.7 Schemes, discounts and free quantity](#f-sal-07) · [4.1.8 Credit limit check](#f-sal-08) · [4.1.9 UPI QR and payment links](#f-sal-09) · [4.1.10 WhatsApp and email sharing](#f-sal-10) · [4.1.11 Custom invoice templates](#f-sal-11) · [4.1.12 Salesman, beat and commission](#f-sal-12) · [4.1.13 Customer portal](#f-sal-13) · [4.1.14 Digital signature on invoices](#f-sal-14) · [4.1.15 Collections dashboard](#f-sal-15) · [4.1.16 Field and van sales: beats, outlet calls, van stock, collections on mobile](#f-sal-31) · [4.1.17 Next document in one click](#f-flw-01) · [4.1.18 Copy as new](#f-flw-02) · [4.1.19 Bill to / Ship to (delivery addresses)](#f-flw-04) · [4.1.20 Receive payment / pay bill from the invoice](#f-flw-05)
+- [4 Sales](#f-4) — 59 of 78 built
+  - [4.1 Sales and billing](#f-4-1) — 18 of 23 built
+    - [4.1.1 Quotations and sales orders](#f-sal-01) · [4.1.2 Delivery challans](#f-sal-02) · [4.1.3 GST invoice, bill of supply, export invoice](#f-sal-03) · [4.1.4 Credit and debit notes](#f-sal-04) · [4.1.5 Recurring invoices](#f-sal-05) · [4.1.6 Price lists and customer-wise rates](#f-sal-06) · [4.1.7 Schemes, discounts and free quantity](#f-sal-07) · [4.1.8 Credit limit check](#f-sal-08) · [4.1.9 UPI QR and payment links](#f-sal-09) · [4.1.10 WhatsApp and email sharing](#f-sal-10) · [4.1.11 Custom invoice templates](#f-sal-11) · [4.1.12 Salesman, beat and commission](#f-sal-12) · [4.1.13 Customer portal](#f-sal-13) · [4.1.14 Digital signature on invoices](#f-sal-14) · [4.1.15 Collections dashboard](#f-sal-15) · [4.1.16 Field and van sales: beats, outlet calls, van stock, collections on mobile](#f-sal-31) · [4.1.17 Next document in one click](#f-flw-01) · [4.1.18 Copy as new](#f-flw-02) · [4.1.19 Bill to / Ship to (delivery addresses)](#f-flw-04) · [4.1.20 Receive payment / pay bill from the invoice](#f-flw-05) · [4.1.21 Place of supply from the delivery address](#f-flw-07) · [4.1.22 Statement of account by print, PDF, email or WhatsApp](#f-flw-08) · [4.1.23 Send the receipt after saving](#f-flw-09)
   - [4.2 POS](#f-4-2) — 4 of 4 built
     - [4.2.1 Fast counter billing](#f-pos-01) · [4.2.2 Barcode scan billing](#f-pos-02) · [4.2.3 Cash drawer and day-end closing](#f-pos-03) · [4.2.4 Offline POS](#f-pos-04)
   - [4.3 CRM](#f-4-3) — 3 of 7 built
@@ -99,9 +99,11 @@ Last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15). **346 of 401 featur
 - [14 Fleet](#f-14) — 10 of 10 built
   - [14.1 Fleet management](#f-14-1) — 10 of 10 built
     - [14.1.1 Vehicle register](#f-flt-01) · [14.1.2 Drivers](#f-flt-02) · [14.1.3 Renewals, challans and accidents](#f-flt-03) · [14.1.4 Fuel log and mileage checks](#f-flt-04) · [14.1.5 Trip sheets, tolls and driver advances](#f-flt-05) · [14.1.6 Service plans, job cards and defects](#f-flt-06) · [14.1.7 Tyres](#f-flt-07) · [14.1.8 Cost per km and posting to books](#f-flt-08) · [14.1.9 Driver phone tab](#f-flt-09) · [14.1.10 Fleet dashboard and alerts](#f-flt-10)
-- [15 ESG](#f-15) — 8 of 10 built
+- [15 ESG](#f-15) — 8 of 23 built
   - [15.1 ESG and BRSR](#f-15-1) — 8 of 10 built
     - [15.1.1 Setup: sites, settings and emission factors](#f-esg-01) · [15.1.2 Energy and emissions data (Scope 1 and 2)](#f-esg-02) · [15.1.3 Scope 3 and GHG inventory](#f-esg-03) · [15.1.4 Water and waste](#f-esg-04) · [15.1.5 Workforce and safety](#f-esg-05) · [15.1.6 Governance register and policies](#f-esg-06) · [15.1.7 Value chain partners](#f-esg-07) · [15.1.8 BRSR report and BRSR Core](#f-esg-08) · [15.1.9 MSME ESG scorecard](#f-esg-09) · [15.1.10 Targets and ESG dashboard](#f-esg-10)
+  - [15.2 Print formats](#f-15-2) — 0 of 13 built
+    - [15.2.1 Quotations, orders and challans in the print template](#f-prn-01) · [15.2.2 Invoice print corrections](#f-prn-02) · [15.2.3 Export and SEZ place of supply](#f-prn-03) · [15.2.4 Invoice PDF matches the printed invoice](#f-prn-04) · [15.2.5 Voucher print (receipt, payment, journal, contra)](#f-prn-06) · [15.2.6 Reminder letter and payslip prints](#f-prn-08) · [15.2.7 Gate pass, visitor pass and barcode labels](#f-prn-09) · [15.2.8 Pick list and packing list prints](#f-prn-10) · [15.2.9 Export packing list with exporter IEC](#f-prn-11) · [15.2.10 HR letter print](#f-prn-12) · [15.2.11 Board meeting notice and minutes](#f-prn-13) · [15.2.12 Customer portal statement print](#f-prn-14) · [15.2.13 Report prints](#f-prn-15)
 - [16 Production](#f-16) — 21 of 21 built
   - [16.1 Manufacturing](#f-16-1) — 8 of 8 built
     - [16.1.1 Bill of materials](#f-mfg-01) · [16.1.2 Production entry and orders](#f-mfg-02) · [16.1.3 Work in progress](#f-mfg-03) · [16.1.4 Job work in and out (ITC-04)](#f-mfg-04) · [16.1.5 Scrap and by-products](#f-mfg-05) · [16.1.6 Material planning (MRP)](#f-mfg-06) · [16.1.7 Quality checks](#f-mfg-07) · [16.1.8 Product costing](#f-mfg-08)
@@ -111,13 +113,11 @@ Last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15). **346 of 401 featur
     - [16.3.1 Floor production entry](#f-sfc-01) · [16.3.2 Machine efficiency (OEE)](#f-sfc-02)
   - [16.4 Product lifecycle](#f-16-4) — 8 of 8 built
     - [16.4.1 Parts and products](#f-plm-01) · [16.4.2 BOM revisions, compare and where-used](#f-plm-02) · [16.4.3 Drawings and documents](#f-plm-03) · [16.4.4 Change requests](#f-plm-04) · [16.4.5 Engineering change orders](#f-plm-05) · [16.4.6 Change impact](#f-plm-06) · [16.4.7 Change stages and approvers](#f-plm-07) · [16.4.8 PLM dashboard, product history and alerts](#f-plm-08)
-- [17 HRMS](#f-17) — 11 of 29 built
+- [17 HRMS](#f-17) — 11 of 23 built
   - [17.1 Payroll and HR](#f-17-1) — 11 of 18 built
     - [17.1.1 Employees, attendance and leave](#f-hr-01) · [17.1.2 Salary structures and payslips](#f-hr-02) · [17.1.3 PF, ESI, professional tax, LWF](#f-hr-03) · [17.1.4 Salary TDS and Form 130](#f-hr-04) · [17.1.5 Gratuity, NPS, loans and advances](#f-hr-05) · [17.1.6 Expense claims](#f-hr-06) · [17.1.7 Biometric attendance import](#f-hr-07) · [17.1.8 Shifts and roster](#f-hr-08) · [17.1.9 Full and final settlement](#f-hr-09) · [17.1.10 Recruitment and onboarding](#f-hr-10) · [17.1.11 Appraisals](#f-hr-11) · [17.1.12 Organisation: departments, grades, positions, org chart](#f-hr-12) · [17.1.13 Attendance corrections (regularisation)](#f-hr-13) · [17.1.14 Training and skills matrix](#f-hr-14) · [17.1.15 HR letters and assets with people](#f-hr-15) · [17.1.16 Exit and clearance](#f-hr-16) · [17.1.17 HR analytics](#f-hr-17) · [17.1.18 Travel and expense: trips, advances, allowances, claims into payroll](#f-hr-31)
   - [17.2 Staff planning](#f-17-2) — 0 of 5 built
     - [17.2.1 Planning roles and staff](#f-stp-01) · [17.2.2 Planning board with clashes](#f-stp-02) · [17.2.3 Templates, copy week, auto-plan and publish](#f-stp-03) · [17.2.4 My schedule, open shifts, swaps](#f-stp-04) · [17.2.5 Planning analysis](#f-stp-05)
-  - [17.3 Print formats](#f-17-3) — 0 of 6 built
-    - [17.3.1 Quotations, orders and challans in the print template](#f-prn-01) · [17.3.2 Invoice print corrections](#f-prn-02) · [17.3.3 Export and SEZ place of supply](#f-prn-03) · [17.3.4 Invoice PDF matches the printed invoice](#f-prn-04) · [17.3.5 Voucher print (receipt, payment, journal, contra)](#f-prn-06) · [17.3.6 Reminder letter and payslip prints](#f-prn-08)
 - [18 Across the app](#f-18) — 57 of 64 built
   - [18.1 Platform services](#f-18-1) — 33 of 36 built
     - [18.1.1 Roles and permissions](#f-plt-01) · [18.1.2 Audit trail (edit log)](#f-plt-02) · [18.1.3 Approval workflows](#f-plt-03) · [18.1.4 Compliance calendar](#f-plt-04) · [18.1.5 Dashboards](#f-plt-05) · [18.1.6 Custom fields](#f-plt-06) · [18.1.7 Report builder](#f-plt-07) · [18.1.8 Open API and integrations](#f-plt-08) · [18.1.9 Tally and Excel import](#f-plt-09) · [18.1.10 Regional languages](#f-plt-10) · [18.1.11 Multi-company consolidation](#f-plt-11) · [18.1.12 Backup and restore](#f-plt-12) · [18.1.13 CA multi-client access](#f-plt-13) · [18.1.14 Data encryption and password policy](#f-plt-14) · [18.1.15 Global search](#f-plt-15) · [18.1.16 Saved report views and filters](#f-plt-16) · [18.1.17 Notifications and alerts](#f-plt-17) · [18.1.18 Export to Excel, PDF, JSON and XML](#f-plt-18) · [18.1.19 Customisation and add-ons](#f-plt-19) · [18.1.20 Split company data by year](#f-plt-20) · [18.1.21 Move from Tally or Busy in one step](#f-plt-31) · [18.1.22 Approval limits and phone approvals](#f-plt-32) · [18.1.23 Audit trail report for auditors (Companies Act rule 3(1), 11(g))](#f-plt-33) · [18.1.24 Users and login settings](#f-usr-01) · [18.1.25 Permission profiles](#f-usr-02) · [18.1.26 External user management](#f-usr-03) · [18.1.27 Sessions and sign-ins](#f-usr-04) · [18.1.28 Access review](#f-usr-05) · [18.1.29 Console for Numera staff](#f-con-01) · [18.1.30 Customers and their companies](#f-con-02) · [18.1.31 Module activation per company](#f-con-03) · [18.1.32 Plans and subscriptions](#f-con-04) · [18.1.33 Trial management](#f-con-05) · [18.1.34 Demo management](#f-con-06) · [18.1.35 Account gate on every request](#f-con-07) · [18.1.36 Console log](#f-con-08)
@@ -190,7 +190,7 @@ every step except the CA review is proven; "Done" means a CA has also signed it 
 | ESG | Overview, Environment, Social and Governance, Reports, Setup | 15 |
 | Production | Manufacturing, Quality, Maintenance, Shop Floor, Product Lifecycle, Engineering Changes | 26 |
 | HRMS | People, Hiring, Time and Leave, Staff Planning, Performance, Payroll, Statutory, Claims | 39 |
-| Reports | Ask, Books, Financial, Custom, Review, Outstanding | 30 |
+| Reports | Ask, Books, Financial, Custom, Review, Outstanding | 31 |
 | Settings | Setup, Users and Access, Practice | 33 |
 
 ## 0.2 Sellable modules
@@ -2289,13 +2289,13 @@ _Budget against spend for new projects, capital work in progress and capitalisat
 
 <a id="f-4"></a>
 
-# 4 Sales — 57 of 75 built
+# 4 Sales — 59 of 78 built
 
 Menu groups: **Documents** (QT01, SO01, DC01, SI01, AIV1, RI01, SR01, RIN1, IP01, OV01) · **Masters** (CU01, PT01, PRT1, PRT2, SM01, PL02, SC01) · **Customer Portal** (CPI1, CPU1, CPO1, CPQ1, CPD1, CPF1, CPB1, CPW1, CPL1, CPG1) · **POS** (POS1, POS2) · **CRM** (LE01, PP01, ACC1, TSK1, CPN1, FC01) · **Projects** (PJ01, TS01) · **Dealers** (DLR1, DLO1, SEC1, SCL1, FV01, DAP1, TGT1, DRT1, DPN1) · **Field Sales** (VAN1, VAN2, VAN3) · **Subscriptions** (SUB1, SBR1, SBI1, SUS1, SRN1, SCL2, SMD1, SRV1, SSR1, SSG1, SAN1, SPP1, SCU1) · **Appointments** (ADB1, ACA1, ABK1, ATY1, AAV1, ARS1, ARP1, ASE1) · **Service** (AMC1, WAR1, TKT1, CPA1) · **Exports** (SB01, ICN1, BRC1, ADV1) · **Checks** (MG01).
 
 <a id="f-4-1"></a>
 
-## 4.1 Sales and billing — 16 of 20 built
+## 4.1 Sales and billing — 18 of 23 built
 
 <a id="f-sal-01"></a>
 
@@ -2710,6 +2710,60 @@ _Receive Payment on a sales invoice and Pay Bill on a purchase bill open a recei
 
 #### Points for the CA panel
 - Part payments: the amount filled in is the full pending amount; the user changes it before saving.
+
+<a id="f-flw-07"></a>
+
+### 4.1.21 FLW-07 Place of supply from the delivery address — In progress (45%)
+
+_Choosing a Ship To address suggests the place of supply (IGST s.10(1)(a) delivery state for the buyer, s.10(1)(b) buyer's state for a third person) with a Use button; never changed by itself._ Phase 1.
+
+**Where:** Sales › Documents › `SI01` Sales Invoice
+
+**Still to prove:** database, screen.
+
+#### What it does
+- On a sales invoice (SI01) and on quotations, orders and challans, choosing a Ship To address can show a short note under it with a "Use <state>" button. Nothing changes until the user presses it.
+- Goods sent to the buyer (the address has no GSTIN, or a GSTIN with the buyer's own PAN): the suggestion is the state where the delivery ends, IGST Act s.10(1)(a).
+- Goods sent to another business on the buyer's direction (the address has a GSTIN with a different PAN): the suggestion is the buyer's own state, s.10(1)(b) ("bill to, ship to").
+- No note when the place of supply already matches.
+- Why: Tally and Zoho leave the place of supply to the user; a Pune buyer's Goa site billed as intra-state is a common error that becomes a wrong CGST/SGST split.
+
+#### Points for the CA panel
+- Goods only. For services (s.12) the recipient's registered location usually decides; the note does not look at whether the lines are services.
+- Delivery to the buyer's own registration in another state (same PAN, different GSTIN) is a distinct person under GST: the note suggests the delivery state, but often the invoice should be raised on that GSTIN instead. Please confirm the wording.
+
+<a id="f-flw-08"></a>
+
+### 4.1.22 FLW-08 Statement of account by print, PDF, email or WhatsApp — Built
+
+_SOA1: a customer's or supplier's account for a period with references, running balance and open bills; PDF; emailed with the PDF through the mail server or shared on WhatsApp, logged._ Phase 1.
+
+**Where:** Reports › Outstanding › `SOA1` Statement of Account
+
+#### What it does
+- Reports › Outstanding › Statement of Account (SOA1): choose a customer or supplier and a period.
+- Shows the opening balance, every invoice, receipt, payment, credit and debit note with its number and the party's reference (order or bill number), the running balance, totals and the closing balance with "due from you", "due from us" or "in your favour".
+- Below it, the bills still open with their dates, due dates and days overdue, and a line asking the party to report differences within 15 days.
+- Print (company letterhead, page numbers), Download PDF, and Email or WhatsApp (Alt+M): the email goes through the company's mail server (ML01) with the statement PDF attached and is logged in the sent log (ML02); WhatsApp opens a message with the balances and is logged too.
+- Ledgers that are not customers or suppliers are refused. Figures are those of the Ledger report (LR01).
+- Why: Zoho Books sends statements by email; Tally prints them; Numera had neither.
+
+#### Points for the CA panel
+- Should the statement also carry the closing balance confirmation format used at year end (balance confirmation for audit)?
+
+<a id="f-flw-09"></a>
+
+### 4.1.23 FLW-09 Send the receipt after saving — Built
+
+_Save and Send on a receipt voucher; the printed receipt goes to the customer by email with a PDF or on WhatsApp, logged._ Phase 1.
+
+**Where:** Accounting › Vouchers › `VP01` Voucher Print
+
+#### What it does
+- Receipt Voucher (RV01) has "Save and Send": it saves, opens the printed receipt (VP01) and the send box.
+- On VP01 a posted receipt shows "Email or WhatsApp" (Alt+M): the email carries the receipt as a PDF (amount in figures and words, mode and cheque number, bills it settles, "subject to realisation" for cheques) and is logged; WhatsApp opens a message with the same words (or sends through the WhatsApp module when it is on).
+- Only posted receipts can be sent; payment vouchers are refused.
+- Why: Zoho and Vyapar send a payment receipt as soon as the payment is recorded; customers ask for it to close their own books.
 
 <a id="f-4-2"></a>
 
@@ -6527,7 +6581,7 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-15"></a>
 
-# 15 ESG — 8 of 10 built
+# 15 ESG — 8 of 23 built
 
 Menu groups: **Overview** (ESD1) · **Environment** (EAC1, EGH1, ES31, EWT1, EWS1) · **Social and Governance** (ESO1, EGV1, EVC1) · **Reports** (EBR1, EBC1, ESC1, ETG1) · **Setup** (ESS1, EFL1).
 
@@ -6719,6 +6773,215 @@ All ESG code is in server/src/esg/ with its own esg_* tables (migration 1050). I
 
 #### Not covered yet
 - Reminders to data owners for missing months are not built yet.
+
+<a id="f-15-2"></a>
+
+## 15.2 Print formats — 0 of 13 built
+
+<a id="f-prn-01"></a>
+
+### 15.2.1 PRN-01 Quotations, orders and challans in the print template — In progress (45%)
+
+_OV01 prints quotations, sales orders, delivery challans (three copies, Rule 55), purchase orders, goods receipts and rejections in the party's PT01 template: logo, colour, signatory, signature, footer, per-document terms; our company is always the issuer; CGST/SGST or IGST columns._ Phase 4.
+
+**Where:** Sales › Documents › `OV01` Order / Challan View · Sales › Masters › `PT01` Invoice Templates
+
+**Still to prove:** database, screen.
+
+#### What it does
+- Quotation, sales order, delivery challan, purchase order, goods receipt, rejection in/out print in the party's template (PT01): logo, colour, font, size, signatory, signature picture, footer.
+- Our company is always the issuer on top; the party is in the box (Quotation to, Order from, Consignee, Order placed on, Received from, Returned to). Before, a purchase order showed the supplier on top and our name nowhere.
+- Tax columns as on invoices: CGST and SGST within the state, IGST otherwise.
+- Standard terms per document type in the template (Terms on a quotation / sales order / delivery challan / purchase order), used when the document has none.
+- Delivery challan: Original for Consignee, Duplicate for Transporter, Triplicate for Consigner (Rule 55), with a receiver's signature line. A quotation shows our bank account; a PO shows Deliver to and asks the supplier to quote the PO number.
+
+<a id="f-prn-02"></a>
+
+### 15.2.2 PRN-02 Invoice print corrections — In progress (45%)
+
+_Debit note for goods returned carries our name as issuer; export buyer shown as outside India; due date hidden on notes; Rule 46 gaps (our address, buyer address, HSN, words) shown above the sheet._ Phase 4.
+
+**Where:** Sales › Documents › `IP01` Invoice Print
+
+**Still to prove:** database, screen.
+
+#### What it does
+- A debit note for goods sent back to a supplier is issued by us: our name on top, the supplier in To (supplier). Before, the supplier's name was on top.
+- Export buyer without GSTIN shows Outside India (export) instead of Unregistered.
+- Credit and debit notes no longer show the original bill's due date.
+- Above the sheet (not printed): what Rule 46 needs but the masters lack (our address, the buyer's address for B2B or 50,000 and above, HSN/SAC, amount in words).
+
+<a id="f-prn-03"></a>
+
+### 15.2.3 PRN-03 Export and SEZ place of supply — In progress (45%)
+
+_An export to an overseas buyer defaults to place of supply 96 and takes IGST; a supply to an SEZ unit is inter-State (IGST Act s.7(5)) even within our state._ Phase 4.
+
+**Where:** Sales › Documents › `SI01` Sales Invoice
+
+**Still to prove:** database, screen.
+
+#### What it does
+- Sale to an overseas buyer with no state: place of supply 96 Foreign Country (it was our own state, which put CGST and SGST on an export with payment of tax).
+- Sale to an SEZ unit (or an export) is an inter-State supply under IGST Act s.7(5): IGST, even when the SEZ is in our state. Under LUT no tax, as before.
+
+<a id="f-prn-04"></a>
+
+### 15.2.4 PRN-04 Invoice PDF matches the printed invoice — In progress (45%)
+
+_PDF (email and signed): same title as print incl. export LUT/IGST declaration, copy marking, state names and codes, place of supply, reverse charge, tax per line, HSN summary, e-invoice IRN with signed QR code, UPI QR, credit/debit note reference and reason, certified line._ Phase 4.
+
+**Where:** Sales › Documents › `IP01` Invoice Print
+
+**Still to prove:** database, screen.
+
+#### What it does
+- Same title as the print: Tax Invoice, Bill of Supply (with the composition declaration), Credit Note, Debit Note, Export Invoice (supply under LUT without payment of IGST / with payment of IGST).
+- Original for Recipient marking, our state, the buyer's address, state name and code, place of supply with name, reverse charge Yes/No, order reference.
+- Lines show GST rate and tax amount (Rule 46) and the amount; other charges listed; HSN summary beside the totals; TCS and foreign currency value.
+- e-Invoice: IRN, Ack No. and date and the signed QR code drawn as a QR; practice IRNs say so. UPI QR code for the amount due.
+- Credit/debit note: Against <invoice> dated ..., reason. Amount in words; certified line.
+
+<a id="f-prn-06"></a>
+
+### 15.2.5 PRN-06 Voucher print (receipt, payment, journal, contra) — In progress (70%)
+
+_VP01 prints any voucher: our letterhead, the party who paid or was paid, bank and cheque/UPI details, lines with bill references, amount in figures and words, narration, Prepared/Checked/Approved or Receiver's signature and authorised signatory._ Phase 4.
+
+**Where:** Accounting › Vouchers › `VP01` Voucher Print
+
+**Still to prove:** database.
+
+#### What it does
+- Print button on an opened voucher (Receipt, Payment, Journal, Contra) and menu Accounting > Vouchers > Voucher Print.
+- Our letterhead (default print template's colour, logo, signatory and signature), voucher title, number, date, reference.
+- Receipt: Received with thanks from (name, address, GSTIN) and Received in (bank or cash, cheque/UPI number and date, 'subject to realisation' for cheques). Payment: Paid to and Paid from.
+- Every line with its bill references, totals, amount in figures and words, narration.
+- Signature boxes: Prepared by (the user who entered it), Checked by, Approved by (Receiver's signature on a payment), For <company> Authorised Signatory.
+- API: GET /api/vouchers/:id/print.
+
+<a id="f-prn-08"></a>
+
+### 15.2.6 PRN-08 Reminder letter and payslip prints — In progress (70%)
+
+_Payment reminder prints alone on a letterhead with the customer's address; payslip shows net pay in words; Form 130 no longer shows a minus zero._ Phase 4.
+
+**Where:** Reports › Outstanding › `RM01` Payment Reminders · HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT
+
+**Still to prove:** database.
+
+#### What it does
+- Payment reminder: printing shows only the letter, on our letterhead (name, address, phone, email, GSTIN), with the date and the customer's name and address.
+- Payslip: net pay in words under the net pay.
+- Form 130 Part B: 'Less tax deducted by this employer' shows 0 instead of -0 when nothing was deducted.
+
+<a id="f-prn-09"></a>
+
+### 15.2.7 PRN-09 Gate pass, visitor pass and barcode labels — In progress (35%)
+
+_Visitor and gate pass print alone on A5 with company name, purpose, ID and signature lines; barcode label price includes GST as the buyer pays it._ Phase 4.
+
+**Where:** Inventory › Gate › `VR01` Visitor Register · Inventory › Gate › `GK01` Gate Kiosk · Inventory › Stock › `SN01` Serial Numbers
+
+**Still to prove:** database, api, tests.
+
+#### What it does
+- Visitor and gate pass print alone on A5 with company name, purpose, ID and signature lines; barcode label price includes GST as the buyer pays it.
+
+#### Checked by
+- Rendered to PDF with sample data in Chromium print mode; tests: render only.
+
+<a id="f-prn-10"></a>
+
+### 15.2.8 PRN-10 Pick list and packing list prints — In progress (35%)
+
+_Warehouse pick list and packing list print alone on A4 portrait with the company name and checked-by lines, without the screen around them._ Phase 4.
+
+**Where:** Inventory › Warehouse › `PUT1` Put-away · Inventory › Warehouse › `PCK1` Pick Lists · Inventory › Warehouse › `PKD1` Pack and Dispatch
+
+**Still to prove:** database, api, tests.
+
+#### What it does
+- Warehouse pick list and packing list print alone on A4 portrait with the company name and checked-by lines, without the screen around them.
+
+#### Checked by
+- Rendered to PDF with sample data in Chromium print mode; tests: render only.
+
+<a id="f-prn-11"></a>
+
+### 15.2.9 PRN-11 Export packing list with exporter IEC — In progress (55%)
+
+_Company profile keeps the Importer-Exporter Code; the export packing list shows exporter (name, address, GSTIN, IEC) and consignee (address, country)._ Phase 4.
+
+**Where:** Sales › Exports › `SB01` Shipping Bills and LUT · Sales › Exports › `ICN1` Export Incentives · Sales › Exports › `BRC1` Foreign Payments · Sales › Exports › `ADV1` Advance and EPCG Licences
+
+**Still to prove:** database, tests.
+
+#### What it does
+- Company profile keeps the Importer-Exporter Code; the export packing list shows exporter (name, address, GSTIN, IEC) and consignee (address, country).
+
+#### Checked by
+- Rendered to PDF with sample data in Chromium print mode; tests: prn.iec.
+
+<a id="f-prn-12"></a>
+
+### 15.2.10 PRN-12 HR letter print — In progress (55%)
+
+_HR letters print alone on A4 under the company letterhead (name, address, phone, email, CIN)._ Phase 4.
+
+**Still to prove:** database, tests.
+
+#### What it does
+- HR letters print alone on A4 under the company letterhead (name, address, phone, email, CIN).
+
+#### Checked by
+- Rendered to PDF with sample data in Chromium print mode; tests: prn.minutes.
+
+<a id="f-prn-13"></a>
+
+### 15.2.11 PRN-13 Board meeting notice and minutes — In progress (55%)
+
+_Print gives the notice of meeting (agenda, date, place, by order of the Board) or the minutes (present, leave of absence, chair, business and result, minutes text, chairperson with date and place); minutes no longer cut at 200 characters._ Phase 4.
+
+**Where:** Finance › Secretarial › `MTG1` Meetings and Minutes · Finance › Secretarial › `REG1` Statutory Registers · Finance › Secretarial › `MCA1` MCA Filings
+
+**Still to prove:** database, tests.
+
+#### What it does
+- Print gives the notice of meeting (agenda, date, place, by order of the Board) or the minutes (present, leave of absence, chair, business and result, minutes text, chairperson with date and place); minutes no longer cut at 200 characters.
+
+#### Checked by
+- Rendered to PDF with sample data in Chromium print mode; tests: prn.minutes.
+
+<a id="f-prn-14"></a>
+
+### 15.2.12 PRN-14 Customer portal statement print — In progress (55%)
+
+_The statement of account in the customer portal prints alone on A4 with our name, the customer and the period._ Phase 4.
+
+**Still to prove:** database, tests.
+
+#### What it does
+- The statement of account in the customer portal prints alone on A4 with our name, the customer and the period.
+
+#### Checked by
+- Rendered to PDF with sample data in Chromium print mode; tests: render only.
+
+<a id="f-prn-15"></a>
+
+### 15.2.13 PRN-15 Report prints — In progress (35%)
+
+_Tab strips and empty answer boxes no longer print; typed answers print as text (BRSR, ESG scorecard); Board MIS pack prints whole on A4 portrait._ Phase 4.
+
+**Where:** Finance › Costing and MIS › `STC1` Standard Costing · Finance › Costing and MIS › `PPF1` Plant and Product Profit · Finance › Costing and MIS › `MIS1` Board MIS Pack · ESG › Overview › `ESD1` ESG Dashboard · ESG › Environment › `EAC1` Energy and Emissions · ESG › Environment › `EGH1` GHG Inventory · ESG › Environment › `ES31` Scope 3 from Spend · ESG › Environment › `EWT1` Water
+
+**Still to prove:** database, api, tests.
+
+#### What it does
+- Tab strips and empty answer boxes no longer print; typed answers print as text (BRSR, ESG scorecard); Board MIS pack prints whole on A4 portrait.
+
+#### Checked by
+- Rendered to PDF with sample data in Chromium print mode; tests: render only.
 
 <a id="f-16"></a>
 
@@ -7242,7 +7505,7 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-17"></a>
 
-# 17 HRMS — 11 of 29 built
+# 17 HRMS — 11 of 23 built
 
 Menu groups: **People** (EM01, ORG1, ORC1, HLT1, EAS1, EXT1, FNF1, HRA1) · **Hiring** (RC01, RC02, OB01) · **Time and Leave** (AT01, LV01, BIO1, SH01, RS01, ATR1) · **Staff Planning** (SPB1, SPO1, SPM1, SPY1, SPA1, SPS1) · **Performance** (APR1, TRG1, SKL1) · **Payroll** (PY01, SST1, PHD1, PSL1, LN01, GRT1) · **Statutory** (STA1, TAX1, F130, F138) · **Claims** (EC01, TRV1, TPL1).
 
@@ -7780,107 +8043,6 @@ Planned hours against capacity (weekly limit less leave) per person, utilisation
 
 #### Built to be sold on its own
 All planning code is in server/src/pln/ with its own pln_* tables (module key "staffplan"). It needs only employees; projects, helpdesk, service, rental, appointments, WhatsApp and the HRMS roster link in when they are on.
-
-<a id="f-17-3"></a>
-
-## 17.3 Print formats — 0 of 6 built
-
-<a id="f-prn-01"></a>
-
-### 17.3.1 PRN-01 Quotations, orders and challans in the print template — In progress (45%)
-
-_OV01 prints quotations, sales orders, delivery challans (three copies, Rule 55), purchase orders, goods receipts and rejections in the party's PT01 template: logo, colour, signatory, signature, footer, per-document terms; our company is always the issuer; CGST/SGST or IGST columns._ Phase 4.
-
-**Where:** Sales › Documents › `OV01` Order / Challan View · Sales › Masters › `PT01` Invoice Templates
-
-**Still to prove:** database, screen.
-
-#### What it does
-- Quotation, sales order, delivery challan, purchase order, goods receipt, rejection in/out print in the party's template (PT01): logo, colour, font, size, signatory, signature picture, footer.
-- Our company is always the issuer on top; the party is in the box (Quotation to, Order from, Consignee, Order placed on, Received from, Returned to). Before, a purchase order showed the supplier on top and our name nowhere.
-- Tax columns as on invoices: CGST and SGST within the state, IGST otherwise.
-- Standard terms per document type in the template (Terms on a quotation / sales order / delivery challan / purchase order), used when the document has none.
-- Delivery challan: Original for Consignee, Duplicate for Transporter, Triplicate for Consigner (Rule 55), with a receiver's signature line. A quotation shows our bank account; a PO shows Deliver to and asks the supplier to quote the PO number.
-
-<a id="f-prn-02"></a>
-
-### 17.3.2 PRN-02 Invoice print corrections — In progress (45%)
-
-_Debit note for goods returned carries our name as issuer; export buyer shown as outside India; due date hidden on notes; Rule 46 gaps (our address, buyer address, HSN, words) shown above the sheet._ Phase 4.
-
-**Where:** Sales › Documents › `IP01` Invoice Print
-
-**Still to prove:** database, screen.
-
-#### What it does
-- A debit note for goods sent back to a supplier is issued by us: our name on top, the supplier in To (supplier). Before, the supplier's name was on top.
-- Export buyer without GSTIN shows Outside India (export) instead of Unregistered.
-- Credit and debit notes no longer show the original bill's due date.
-- Above the sheet (not printed): what Rule 46 needs but the masters lack (our address, the buyer's address for B2B or 50,000 and above, HSN/SAC, amount in words).
-
-<a id="f-prn-03"></a>
-
-### 17.3.3 PRN-03 Export and SEZ place of supply — In progress (45%)
-
-_An export to an overseas buyer defaults to place of supply 96 and takes IGST; a supply to an SEZ unit is inter-State (IGST Act s.7(5)) even within our state._ Phase 4.
-
-**Where:** Sales › Documents › `SI01` Sales Invoice
-
-**Still to prove:** database, screen.
-
-#### What it does
-- Sale to an overseas buyer with no state: place of supply 96 Foreign Country (it was our own state, which put CGST and SGST on an export with payment of tax).
-- Sale to an SEZ unit (or an export) is an inter-State supply under IGST Act s.7(5): IGST, even when the SEZ is in our state. Under LUT no tax, as before.
-
-<a id="f-prn-04"></a>
-
-### 17.3.4 PRN-04 Invoice PDF matches the printed invoice — In progress (45%)
-
-_PDF (email and signed): same title as print incl. export LUT/IGST declaration, copy marking, state names and codes, place of supply, reverse charge, tax per line, HSN summary, e-invoice IRN with signed QR code, UPI QR, credit/debit note reference and reason, certified line._ Phase 4.
-
-**Where:** Sales › Documents › `IP01` Invoice Print
-
-**Still to prove:** database, screen.
-
-#### What it does
-- Same title as the print: Tax Invoice, Bill of Supply (with the composition declaration), Credit Note, Debit Note, Export Invoice (supply under LUT without payment of IGST / with payment of IGST).
-- Original for Recipient marking, our state, the buyer's address, state name and code, place of supply with name, reverse charge Yes/No, order reference.
-- Lines show GST rate and tax amount (Rule 46) and the amount; other charges listed; HSN summary beside the totals; TCS and foreign currency value.
-- e-Invoice: IRN, Ack No. and date and the signed QR code drawn as a QR; practice IRNs say so. UPI QR code for the amount due.
-- Credit/debit note: Against <invoice> dated ..., reason. Amount in words; certified line.
-
-<a id="f-prn-06"></a>
-
-### 17.3.5 PRN-06 Voucher print (receipt, payment, journal, contra) — In progress (70%)
-
-_VP01 prints any voucher: our letterhead, the party who paid or was paid, bank and cheque/UPI details, lines with bill references, amount in figures and words, narration, Prepared/Checked/Approved or Receiver's signature and authorised signatory._ Phase 4.
-
-**Where:** Accounting › Vouchers › `VP01` Voucher Print
-
-**Still to prove:** database.
-
-#### What it does
-- Print button on an opened voucher (Receipt, Payment, Journal, Contra) and menu Accounting > Vouchers > Voucher Print.
-- Our letterhead (default print template's colour, logo, signatory and signature), voucher title, number, date, reference.
-- Receipt: Received with thanks from (name, address, GSTIN) and Received in (bank or cash, cheque/UPI number and date, 'subject to realisation' for cheques). Payment: Paid to and Paid from.
-- Every line with its bill references, totals, amount in figures and words, narration.
-- Signature boxes: Prepared by (the user who entered it), Checked by, Approved by (Receiver's signature on a payment), For <company> Authorised Signatory.
-- API: GET /api/vouchers/:id/print.
-
-<a id="f-prn-08"></a>
-
-### 17.3.6 PRN-08 Reminder letter and payslip prints — In progress (70%)
-
-_Payment reminder prints alone on a letterhead with the customer's address; payslip shows net pay in words; Form 130 no longer shows a minus zero._ Phase 4.
-
-**Where:** Reports › Outstanding › `RM01` Payment Reminders · HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT
-
-**Still to prove:** database.
-
-#### What it does
-- Payment reminder: printing shows only the letter, on our letterhead (name, address, phone, email, GSTIN), with the date and the customer's name and address.
-- Payslip: net pay in words under the net pay.
-- Form 130 Part B: 'Less tax deducted by this employer' shows 0 instead of -0 when nothing was deducted.
 
 <a id="f-18"></a>
 
@@ -10072,4 +10234,13 @@ Points each spec asks the CA panel to confirm. Answer them in the spec; they bec
 **[FLW-06 Settle oldest bills first](#f-flw-06)**
 
 - Oldest is by bill date, not due date. Should disputed bills be skipped?
+
+**[FLW-07 Place of supply from the delivery address](#f-flw-07)**
+
+- Goods only. For services (s.12) the recipient's registered location usually decides; the note does not look at whether the lines are services.
+- Delivery to the buyer's own registration in another state (same PAN, different GSTIN) is a distinct person under GST: the note suggests the delivery state, but often the invoice should be raised on that GSTIN instead. Please confirm the wording.
+
+**[FLW-08 Statement of account by print, PDF, email or WhatsApp](#f-flw-08)**
+
+- Should the statement also carry the closing balance confirmation format used at year end (balance confirmation for audit)?
 

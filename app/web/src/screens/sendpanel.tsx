@@ -7,9 +7,9 @@ import { WaButton } from '../lib/wa';
 export const waLink = (phone: string, text: string) => phone ? `https://wa.me/${String(phone).replace(/\D/g, '').replace(/^(?!91)(\d{10})$/, '91$1')}?text=${encodeURIComponent(text)}` : '';
 
 type Props = { title: string; url: string; query?: string; extra?: Record<string, unknown>; kind: 'statement' | 'receipt'; share: { voucher_id?: string; ledger_id?: string };
-  toast: (m: string) => void; onClose: () => void; sn?: string };
+  toast: (m: string) => void; onClose: () => void };
 
-export function SendPanel({ title, url, query = '', extra = {}, kind, share, toast, onClose, sn = '9' }: Props) {
+export function SendPanel({ title, url, query = '', extra = {}, kind, share, toast, onClose }: Props) {
   const { data: p, reload } = useLoad<any>(url + (query ? '?' + query : ''));
   const [f, setF] = useState<any>(null); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
   useEffect(() => { if (p) setF({ to: p.to || '', cc: '', subject: p.subject, body: p.body }); }, [p]);
@@ -17,7 +17,7 @@ export function SendPanel({ title, url, query = '', extra = {}, kind, share, toa
   const go = async () => { setBusy(true); setMsg(''); try { await send('POST', url, { ...f, ...extra }); toast(`${title} emailed to ${f.to}`); reload(); onClose(); } catch (e: any) { setMsg(e.message); reload(); } finally { setBusy(false); } };
   const logWa = () => { send('POST', '/api/mail/share', { kind, ...share, to: p?.phone, subject: f?.subject }).then(() => reload()).catch(() => {}); };
   const wa = p && f ? waLink(p.phone, f.body) : '';
-  return <div className="cd no-print mail-panel"><h2 data-sn="3" data-sn={sn}>{title}</h2>
+  return <div className="cd no-print mail-panel"><h2 data-sn="3">{title}</h2>
     {!p || !f ? <p className="note cd-pad">Loading…</p> : <>
       {!p.configured && <p className="note cd-pad">The mail server is not set up yet, so Numera cannot send the email itself. The owner sets it once in Settings › Setup › Email Settings (ML01). Until then use Email App or WhatsApp.</p>}
       <div className="fg"><label className="fld"><span>To</span><input className="in" value={f.to} onChange={e => setF({ ...f, to: e.target.value })} placeholder="party@example.com" autoFocus /></label>

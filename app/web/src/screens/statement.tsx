@@ -33,7 +33,7 @@ export function Statement({ toast }: Ctx) {
       <button className="btn" onClick={() => download(`/api/statements/${id}/pdf?${qs}`, toast)}>Download PDF</button>
       <button className="btn p" onClick={() => setMail(true)} title="Alt+M">Email or WhatsApp</button></div>}
     {s && mail && <SendPanel title={`Statement of account for ${s.party.name}`} url={`/api/mail/statement/${id}`} query={`from=${s.from}&upto=${s.to}`} extra={{ from: s.from, upto: s.to }}
-      kind="statement" share={{ ledger_id: id }} toast={toast} onClose={() => setMail(false)} sn="3" />}
+      kind="statement" share={{ ledger_id: id }} toast={toast} onClose={() => setMail(false)} />}
     {s && <div className="cd soa"><h2 data-sn="1">Statement of account · {s.side === 'customer' ? 'Customer' : 'Supplier'}</h2>
       <div className="soa-head"><div><span className="muted">To</span><b>{s.party.name}</b>{[s.party.address, [s.party.city, s.party.pin].filter(Boolean).join(' - ')].filter(Boolean).map((x: string, i: number) => <div key={i}>{x}</div>)}{s.party.gstin && <div>GSTIN {s.party.gstin}</div>}</div>
         <div className="r"><b>Period {ddmmyyyy(s.from)} to {ddmmyyyy(s.to)}</b><div>Made on {ddmmyyyy(s.today)}</div></div></div>
