@@ -40,7 +40,7 @@ export function registerSetup(app: FastifyInstance, db: pg.Pool) {
   }));
 
   // ---------- Company profile (names, PAN, address: printed on invoices, needed for e-invoices and e-way bills) ----------
-  app.get('/api/company/profile', h(async (req) => (await db.query(`select c.id, c.name, c.legal_name, c.constitution, c.pan, c.cin, c.llpin, c.state_code, s.name state, c.address, c.phone, c.email
+  app.get('/api/company/profile', h(async (req) => (await db.query(`select c.id, c.name, c.legal_name, c.constitution, c.pan, c.cin, c.llpin, c.iec, c.state_code, s.name state, c.address, c.phone, c.email
     from company c left join state s on s.code = c.state_code where c.id = $1`, [companyOf(req)])).rows[0]));
   app.put('/api/company/profile', h(async (req) => {
     owner(req); const c = companyOf(req); const b = req.body || {};
@@ -53,8 +53,9 @@ export function registerSetup(app: FastifyInstance, db: pg.Pool) {
     const address = { line1: str(a.line1, 100), line2: str(a.line2, 100), city: str(a.city, 50), pin: str(a.pin, 6) };
     if (address.pin && !/^[1-9][0-9]{5}$/.test(address.pin)) throw new Bad('PIN code has 6 digits and does not start with 0');
     const email = str(b.email, 100) || null; if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Bad('Email is not in the right format');
-    const r = (await db.query(`update company set name = $2, legal_name = $3, pan = $4, cin = $5, address = $6, phone = $7, email = $8 where id = $1 returning id, name, legal_name, pan, cin, address, phone, email`,
-      [c, name, str(b.legal_name, 120) || null, pan, str(b.cin, 21).toUpperCase() || null, address, str(b.phone, 20) || null, email])).rows[0];
+    const iec = str(b.iec, 10).toUpperCase() || null; if (iec && !/^[A-Z0-9]{10}$/.test(iec)) throw new Bad('IEC has 10 letters or digits (usually the PAN)');
+    const r = (await db.query(`update company set name = $2, legal_name = $3, pan = $4, cin = $5, address = $6, phone = $7, email = $8, iec = $9 where id = $1 returning id, name, legal_name, pan, cin, address, phone, email, iec`,
+      [c, name, str(b.legal_name, 120) || null, pan, str(b.cin, 21).toUpperCase() || null, address, str(b.phone, 20) || null, email, iec])).rows[0];
     await audit(db, req, 'company', c, 'update', old, r); return r;
   }));
 

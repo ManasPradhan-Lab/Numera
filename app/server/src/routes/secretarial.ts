@@ -125,7 +125,7 @@ export function registerSecretarial(app: FastifyInstance, db: pg.Pool) {
     const agenda = 'agenda' in b ? cleanAgenda(b.agenda) : m.agenda; if (!agenda.length) throw new Bad('Give at least one agenda item');
     await db.query(`update cs_meeting set date=$2, time=$3, venue=$4, mode=$5, notice_on=$6, short_notice=$7, agenda=$8, chair=$9, minutes=$10, minutes_draft_on=$11 where id = $1`,
       [m.id, date, 'time' in b ? str(b.time) || null : m.time, 'venue' in b ? str(b.venue) || null : m.venue, ['physical', 'video', 'hybrid'].includes(b.mode) ? b.mode : m.mode, notice, 'short_notice' in b ? !!b.short_notice : m.short_notice,
-        JSON.stringify(agenda), 'chair' in b ? str(b.chair) || null : m.chair, 'minutes' in b ? str(b.minutes) || null : m.minutes, isDate(b.minutes_draft_on) ? b.minutes_draft_on : m.minutes_draft_on]);
+        JSON.stringify(agenda), 'chair' in b ? str(b.chair) || null : m.chair, 'minutes' in b ? str(b.minutes, 20000) || null : m.minutes, isDate(b.minutes_draft_on) ? b.minutes_draft_on : m.minutes_draft_on]);
     await audit(db, req, 'cs_meeting', m.id, 'update', null, { number: m.number }); return { ok: true }; }));
   // Held: attendance against directors in office on the day, quorum checked; results of each item.
   app.post('/api/cs/meetings/:id/held', h(async (req) => { mustEdit(req); const c = companyOf(req); const m = await mOf(c, req.params.id); const b: any = req.body || {}; const x = await co(c);
@@ -141,9 +141,9 @@ export function registerSecretarial(app: FastifyInstance, db: pg.Pool) {
     await db.query(`update cs_meeting set status = 'held', attendance = $2, agenda = $3, chair = $4, members_present = $5 where id = $1`, [m.id, JSON.stringify(att), JSON.stringify(agenda), chair, general(m.kind) ? Math.round(+b.members_present) : null]);
     await audit(db, req, 'cs_meeting', m.id, 'update', { status: 'planned' }, { status: 'held', present: present.length }); return { quorum: need, present: general(m.kind) ? +b.members_present : present.length }; }));
   app.post('/api/cs/meetings/:id/sign', h(async (req) => { mustEdit(req); const c = companyOf(req); const m = await mOf(c, req.params.id); const b: any = req.body || {};
-    if (m.status !== 'held') throw new Bad('Mark the meeting held first'); if (m.minutes_signed_on) throw new Bad('Already signed'); if (!m.minutes && !str(b.minutes)) throw new Bad('Write the minutes first');
+    if (m.status !== 'held') throw new Bad('Mark the meeting held first'); if (m.minutes_signed_on) throw new Bad('Already signed'); if (!m.minutes && !str(b.minutes, 20000)) throw new Bad('Write the minutes first');
     const on = isDate(b.signed_on) ? b.signed_on : todayIst(); if (on < m.date) throw new Bad('Minutes cannot be signed before the meeting');
-    await db.query(`update cs_meeting set minutes = coalesce($2, minutes), minutes_signed_on = $3, minutes_draft_on = coalesce(minutes_draft_on, $3) where id = $1`, [m.id, str(b.minutes) || null, on]);
+    await db.query(`update cs_meeting set minutes = coalesce($2, minutes), minutes_signed_on = $3, minutes_draft_on = coalesce(minutes_draft_on, $3) where id = $1`, [m.id, str(b.minutes, 20000) || null, on]);
     await audit(db, req, 'cs_meeting', m.id, 'update', null, { minutes_signed_on: on }); const late = days(m.date, on) > 30; return { late, days: days(m.date, on) }; }));
   app.post('/api/cs/meetings/:id/cancel', h(async (req) => { mustEdit(req); const c = companyOf(req); const m = await mOf(c, req.params.id); const why = str(req.body?.reason);
     if (m.status !== 'planned') throw new Bad(`The meeting is ${m.status}`); if (!why) throw new Bad('Give the reason');

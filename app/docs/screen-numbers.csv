@@ -384,19 +384,19 @@ AUQ1-1,Form or pop-up,Finance,Internal Audit,AUQ1,New Query,when opened,internal
 AUQ1-2,Form or pop-up,Finance,Internal Audit,AUQ1,‹number›· ‹area›,when opened,internalaudit.tsx:151
 AUQ1-3,Box,Finance,Internal Audit,AUQ1,Answer,only sometimes,internalaudit.tsx:153
 MTG1,Screen,Finance,Secretarial,MTG1,Meetings and Minutes,menu or Ctrl K,
-MTG1-1,Box,Finance,Secretarial,MTG1,Directors and Key Managerial Personnel,always,secretarial.tsx:59
-MTG1-2,Box,Finance,Secretarial,MTG1,Checks for FY,always,secretarial.tsx:63
-MTG1-3,Form or pop-up,Finance,Secretarial,MTG1,‹number›· …,when opened,secretarial.tsx:65
-MTG1-4,Form or pop-up,Finance,Secretarial,MTG1,Attendance,when opened,secretarial.tsx:69
-MTG1-5,Form or pop-up,Finance,Secretarial,MTG1,Minutes,when opened,secretarial.tsx:75
-MTG1-6,Form or pop-up,Finance,Secretarial,MTG1,New Meeting,when opened,secretarial.tsx:87
-MTG1-7,Form or pop-up,Finance,Secretarial,MTG1,Agenda,when opened,secretarial.tsx:96
-MTG1-8,Form or pop-up,Finance,Secretarial,MTG1,‹name› / New Director,when opened,secretarial.tsx:104
+MTG1-1,Box,Finance,Secretarial,MTG1,Directors and Key Managerial Personnel,always,secretarial.tsx:84
+MTG1-2,Box,Finance,Secretarial,MTG1,Checks for FY,always,secretarial.tsx:88
+MTG1-3,Form or pop-up,Finance,Secretarial,MTG1,‹number›· …,when opened,secretarial.tsx:90
+MTG1-4,Form or pop-up,Finance,Secretarial,MTG1,Attendance,when opened,secretarial.tsx:94
+MTG1-5,Form or pop-up,Finance,Secretarial,MTG1,Minutes,when opened,secretarial.tsx:100
+MTG1-6,Form or pop-up,Finance,Secretarial,MTG1,New Meeting,when opened,secretarial.tsx:112
+MTG1-7,Form or pop-up,Finance,Secretarial,MTG1,Agenda,when opened,secretarial.tsx:121
+MTG1-8,Form or pop-up,Finance,Secretarial,MTG1,‹name› / New Director,when opened,secretarial.tsx:129
 REG1,Screen,Finance,Secretarial,REG1,Statutory Registers,menu or Ctrl K,
-REG1-1,Box,Finance,Secretarial,REG1,…,always,secretarial.tsx:141
-REG1-2,Form or pop-up,Finance,Secretarial,REG1,‹party› / New Entry,when opened,secretarial.tsx:146
+REG1-1,Box,Finance,Secretarial,REG1,…,always,secretarial.tsx:166
+REG1-2,Form or pop-up,Finance,Secretarial,REG1,‹party› / New Entry,when opened,secretarial.tsx:171
 MCA1,Screen,Finance,Secretarial,MCA1,MCA Filings,menu or Ctrl K,
-MCA1-1,Form or pop-up,Finance,Secretarial,MCA1,‹form›· ‹what›,when opened,secretarial.tsx:175
+MCA1-1,Form or pop-up,Finance,Secretarial,MCA1,‹form›· ‹what›,when opened,secretarial.tsx:200
 DOC1,Screen,Finance,Documents,DOC1,Document Vault,menu or Ctrl K,
 DOC1-1,Form or pop-up,Finance,Documents,DOC1,‹number›· ‹title›,when opened,documents.tsx:58
 DOC1-2,Box,Finance,Documents,DOC1,Approvals,only sometimes,documents.tsx:63
@@ -704,17 +704,17 @@ SB01-1,Box,Sales,Exports,SB01,Letters of Undertaking,only sometimes,exim.tsx:58
 SB01-2,Form or pop-up,Sales,Exports,SB01,Letter of Undertaking,when opened,exim.tsx:60
 SB01-3,Form or pop-up,Sales,Exports,SB01,‹number›,when opened,exim.tsx:66
 SB01-4,Form or pop-up,Sales,Exports,SB01,Packing List,when opened,exim.tsx:74
-SB01-5,Box,Sales,Exports,SB01,Packing List,always,exim.tsx:86
+SB01-5,Box,Sales,Exports,SB01,Packing List,always,exim.tsx:87
 ICN1,Screen,Sales,Exports,ICN1,Export Incentives,menu or Ctrl K,
-ICN1-1,Form or pop-up,Sales,Exports,ICN1,‹sb no›,when opened,exim.tsx:113
+ICN1-1,Form or pop-up,Sales,Exports,ICN1,‹sb no›,when opened,exim.tsx:117
 BRC1,Screen,Sales,Exports,BRC1,Foreign Payments,menu or Ctrl K,
-BRC1-1,Form or pop-up,Sales,Exports,BRC1,‹sb no›,when opened,exim.tsx:151
-BRC1-2,Form or pop-up,Sales,Exports,BRC1,‹be no›,when opened,exim.tsx:161
+BRC1-1,Form or pop-up,Sales,Exports,BRC1,‹sb no›,when opened,exim.tsx:155
+BRC1-2,Form or pop-up,Sales,Exports,BRC1,‹be no›,when opened,exim.tsx:165
 ADV1,Screen,Sales,Exports,ADV1,Advance and EPCG Licences,menu or Ctrl K,
-ADV1-1,Form or pop-up,Sales,Exports,ADV1,New Licence,when opened,exim.tsx:193
-ADV1-2,Form or pop-up,Sales,Exports,ADV1,‹number›,when opened,exim.tsx:203
-ADV1-3,Box,Sales,Exports,ADV1,Exports Against It,only sometimes,exim.tsx:205
-ADV1-4,Box,Sales,Exports,ADV1,Duty-Free Imports,only sometimes,exim.tsx:206
+ADV1-1,Form or pop-up,Sales,Exports,ADV1,New Licence,when opened,exim.tsx:197
+ADV1-2,Form or pop-up,Sales,Exports,ADV1,‹number›,when opened,exim.tsx:207
+ADV1-3,Box,Sales,Exports,ADV1,Exports Against It,only sometimes,exim.tsx:209
+ADV1-4,Box,Sales,Exports,ADV1,Duty-Free Imports,only sometimes,exim.tsx:210
 MG01,Screen,Sales,Checks,MG01,Margin Guard,menu or Ctrl K,
 MG01-T1,Tab,Sales,Checks,MG01,All,,marginguard.tsx:26
 MG01-T2,Tab,Sales,Checks,MG01,Below Cost,,marginguard.tsx:26
@@ -1230,7 +1230,7 @@ VR01,Screen,Inventory,Gate,VR01,Visitor Register,menu or Ctrl K,
 VR01-1,Box,Inventory,Gate,VR01,Check In / New Gate Entry,always,visitors.tsx:31
 GK01,Screen,Inventory,Gate,GK01,Gate Kiosk,menu or Ctrl K,
 GK01-1,Box,Inventory,Gate,GK01,Check In / New Gate Entry,always,visitors.tsx:31
-GK01-2,Form or pop-up,Inventory,Gate,GK01,Check Out,when opened,visitors.tsx:78
+GK01-2,Form or pop-up,Inventory,Gate,GK01,Check Out,when opened,visitors.tsx:81
 PUT1,Screen,Inventory,Warehouse,PUT1,Put-away,menu or Ctrl K,
 PUT1-1,Box,Inventory,Warehouse,PUT1,Items,always,warehouse.tsx:44
 PUT1-2,Box,Inventory,Warehouse,PUT1,Bins,always,warehouse.tsx:48
@@ -1243,10 +1243,10 @@ PCK1,Screen,Inventory,Warehouse,PCK1,Pick Lists,menu or Ctrl K,
 PCK1-1,Form or pop-up,Inventory,Warehouse,PCK1,New Pick List,when opened,warehouse.tsx:92
 PCK1-2,Form or pop-up,Inventory,Warehouse,PCK1,‹number›· ‹doc›,when opened,warehouse.tsx:97
 PKD1,Screen,Inventory,Warehouse,PKD1,Pack and Dispatch,menu or Ctrl K,
-PKD1-1,Form or pop-up,Inventory,Warehouse,PKD1,Packing List ‹number›· ‹doc›,when opened,warehouse.tsx:126
-PKD1-2,Form or pop-up,Inventory,Warehouse,PKD1,Still to Pack,when opened,warehouse.tsx:130
-PKD1-3,Form or pop-up,Inventory,Warehouse,PKD1,Scan / Dispatch,when opened,warehouse.tsx:132
-PKD1-4,Form or pop-up,Inventory,Warehouse,PKD1,Close Package,when opened,warehouse.tsx:135
+PKD1-1,Form or pop-up,Inventory,Warehouse,PKD1,Packing List ‹number›· ‹doc›,when opened,warehouse.tsx:127
+PKD1-2,Form or pop-up,Inventory,Warehouse,PKD1,Still to Pack,when opened,warehouse.tsx:131
+PKD1-3,Form or pop-up,Inventory,Warehouse,PKD1,Scan / Dispatch,when opened,warehouse.tsx:133
+PKD1-4,Form or pop-up,Inventory,Warehouse,PKD1,Close Package,when opened,warehouse.tsx:136
 TRN1,Screen,Inventory,Logistics,TRN1,Transporters and Freight Rates,menu or Ctrl K,
 TRN1-1,Box,Inventory,Logistics,TRN1,Transporters,always,logistics.tsx:43
 TRN1-2,Box,Inventory,Logistics,TRN1,Freight Rates,always,logistics.tsx:47
@@ -1503,27 +1503,27 @@ HLT1-1,Box,HRMS,People,HLT1,Letters Issued,always,hrmsplus.tsx:224
 HLT1-2,Box,HRMS,People,HLT1,Templates,always,hrmsplus.tsx:227
 HLT1-3,Form or pop-up,HRMS,People,HLT1,New Letter,when opened,hrmsplus.tsx:229
 HLT1-4,Form or pop-up,HRMS,People,HLT1,‹number› ‹title›,when opened,hrmsplus.tsx:235
-HLT1-5,Form or pop-up,HRMS,People,HLT1,Template … / New Template,when opened,hrmsplus.tsx:238
+HLT1-5,Form or pop-up,HRMS,People,HLT1,Template … / New Template,when opened,hrmsplus.tsx:241
 EAS1,Screen,HRMS,People,EAS1,Assets with People,menu or Ctrl K,
-EAS1-1,Box,HRMS,People,EAS1,Items,always,hrmsplus.tsx:260
-EAS1-2,Form or pop-up,HRMS,People,EAS1,Give an Item,when opened,hrmsplus.tsx:263
-EAS1-3,Form or pop-up,HRMS,People,EAS1,…: ‹description›,when opened,hrmsplus.tsx:271
+EAS1-1,Box,HRMS,People,EAS1,Items,always,hrmsplus.tsx:263
+EAS1-2,Form or pop-up,HRMS,People,EAS1,Give an Item,when opened,hrmsplus.tsx:266
+EAS1-3,Form or pop-up,HRMS,People,EAS1,…: ‹description›,when opened,hrmsplus.tsx:274
 EXT1,Screen,HRMS,People,EXT1,Exits and Clearance,menu or Ctrl K,
-EXT1-1,Box,HRMS,People,EXT1,Exits,only sometimes,hrmsplus.tsx:294
-EXT1-2,Form or pop-up,HRMS,People,EXT1,New Exit,when opened,hrmsplus.tsx:298
-EXT1-3,Form or pop-up,HRMS,People,EXT1,‹number› ‹name›,when opened,hrmsplus.tsx:305
-EXT1-4,Form or pop-up,HRMS,People,EXT1,Exit Interview,when opened,hrmsplus.tsx:315
+EXT1-1,Box,HRMS,People,EXT1,Exits,only sometimes,hrmsplus.tsx:297
+EXT1-2,Form or pop-up,HRMS,People,EXT1,New Exit,when opened,hrmsplus.tsx:301
+EXT1-3,Form or pop-up,HRMS,People,EXT1,‹number› ‹name›,when opened,hrmsplus.tsx:308
+EXT1-4,Form or pop-up,HRMS,People,EXT1,Exit Interview,when opened,hrmsplus.tsx:318
 FNF1,Screen,HRMS,People,FNF1,Full and Final,menu or Ctrl K,
 FNF1-1,Form or pop-up,HRMS,People,FNF1,New Settlement,when opened,hrms.tsx:134
 FNF1-2,Form or pop-up,HRMS,People,FNF1,‹name› (‹code›),when opened,hrms.tsx:147
 HRA1,Screen,HRMS,People,HRA1,HR Analytics,menu or Ctrl K,
-HRA1-1,Box,HRMS,People,HRA1,Month by Month,always,hrmsplus.tsx:336
-HRA1-2,Box,HRMS,People,HRA1,Departments,always,hrmsplus.tsx:340
-HRA1-3,Box,HRMS,People,HRA1,Why People Left,always,hrmsplus.tsx:342
-HRA1-4,Box,HRMS,People,HRA1,Leave Taken,always,hrmsplus.tsx:343
-HRA1-5,Box,HRMS,People,HRA1,Tenure,always,hrmsplus.tsx:345
-HRA1-6,Box,HRMS,People,HRA1,Age (… without date of birth),always,hrmsplus.tsx:346
-HRA1-7,Box,HRMS,People,HRA1,Gender,always,hrmsplus.tsx:347
+HRA1-1,Box,HRMS,People,HRA1,Month by Month,always,hrmsplus.tsx:339
+HRA1-2,Box,HRMS,People,HRA1,Departments,always,hrmsplus.tsx:343
+HRA1-3,Box,HRMS,People,HRA1,Why People Left,always,hrmsplus.tsx:345
+HRA1-4,Box,HRMS,People,HRA1,Leave Taken,always,hrmsplus.tsx:346
+HRA1-5,Box,HRMS,People,HRA1,Tenure,always,hrmsplus.tsx:348
+HRA1-6,Box,HRMS,People,HRA1,Age (… without date of birth),always,hrmsplus.tsx:349
+HRA1-7,Box,HRMS,People,HRA1,Gender,always,hrmsplus.tsx:350
 RC01,Screen,HRMS,Hiring,RC01,Job Openings,menu or Ctrl K,
 RC01-1,Form or pop-up,HRMS,Hiring,RC01,‹title› / New Opening,when opened,hrms.tsx:171
 RC02,Screen,HRMS,Hiring,RC02,Candidates,menu or Ctrl K,
@@ -1854,22 +1854,22 @@ CPT2-16,Form or pop-up,Outside the menus,Portals,CPT2,Test Payment ‹number›,
 CPT2-17,Form or pop-up,Outside the menus,Portals,CPT2,Choose What to Pay,when opened,customerapp.tsx:135
 CPT2-18,Box,Outside the menus,Portals,CPT2,Payments Made Here,only sometimes,customerapp.tsx:142
 CPT2-19,Box,Outside the menus,Portals,CPT2,Statement of Account,always,customerapp.tsx:148
-CPT2-20,Box,Outside the menus,Portals,CPT2,Payments We Received,only sometimes,customerapp.tsx:153
-CPT2-21,Form or pop-up,Outside the menus,Portals,CPT2,Quotation ‹number›· …,when opened,customerapp.tsx:165
-CPT2-22,Box,Outside the menus,Portals,CPT2,Quotations,only sometimes,customerapp.tsx:173
-CPT2-23,Form or pop-up,Outside the menus,Portals,CPT2,Order Again from ‹number›,when opened,customerapp.tsx:176
-CPT2-24,Box,Outside the menus,Portals,CPT2,Your Orders,only sometimes,customerapp.tsx:180
-CPT2-25,Box,Outside the menus,Portals,CPT2,Reorder Requests,only sometimes,customerapp.tsx:184
-CPT2-26,Box,Outside the menus,Portals,CPT2,"Please Confirm Your Balance (one box for each: .1, .2 ...)",always,customerapp.tsx:198
-CPT2-27,Form or pop-up,Outside the menus,Portals,CPT2,TDS Certificates (Form 16A),when opened,customerapp.tsx:203
-CPT2-28,Box,Outside the menus,Portals,CPT2,Documents,always,customerapp.tsx:216
-CPT2-29,Form or pop-up,Outside the menus,Portals,CPT2,‹number›· ‹bill name›· ‹reason name› …,when opened,customerapp.tsx:229
-CPT2-30,Box,Outside the menus,Portals,CPT2,Disputes,always,customerapp.tsx:234
-CPT2-31,Form or pop-up,Outside the menus,Portals,CPT2,Raise a Ticket,when opened,customerapp.tsx:244
-CPT2-32,Form or pop-up,Outside the menus,Portals,CPT2,‹number›· ‹subject›,when opened,customerapp.tsx:247
-CPT2-33,Box,Outside the menus,Portals,CPT2,Your Tickets,always,customerapp.tsx:251
-CPT2-34,Box,Outside the menus,Portals,CPT2,Change Password,always,customerapp.tsx:261
-CPT2-35,Box,Outside the menus,Portals,CPT2,People of ‹customer›,always,customerapp.tsx:264
+CPT2-20,Box,Outside the menus,Portals,CPT2,Payments We Received,only sometimes,customerapp.tsx:155
+CPT2-21,Form or pop-up,Outside the menus,Portals,CPT2,Quotation ‹number›· …,when opened,customerapp.tsx:167
+CPT2-22,Box,Outside the menus,Portals,CPT2,Quotations,only sometimes,customerapp.tsx:175
+CPT2-23,Form or pop-up,Outside the menus,Portals,CPT2,Order Again from ‹number›,when opened,customerapp.tsx:178
+CPT2-24,Box,Outside the menus,Portals,CPT2,Your Orders,only sometimes,customerapp.tsx:182
+CPT2-25,Box,Outside the menus,Portals,CPT2,Reorder Requests,only sometimes,customerapp.tsx:186
+CPT2-26,Box,Outside the menus,Portals,CPT2,"Please Confirm Your Balance (one box for each: .1, .2 ...)",always,customerapp.tsx:200
+CPT2-27,Form or pop-up,Outside the menus,Portals,CPT2,TDS Certificates (Form 16A),when opened,customerapp.tsx:205
+CPT2-28,Box,Outside the menus,Portals,CPT2,Documents,always,customerapp.tsx:218
+CPT2-29,Form or pop-up,Outside the menus,Portals,CPT2,‹number›· ‹bill name›· ‹reason name› …,when opened,customerapp.tsx:231
+CPT2-30,Box,Outside the menus,Portals,CPT2,Disputes,always,customerapp.tsx:236
+CPT2-31,Form or pop-up,Outside the menus,Portals,CPT2,Raise a Ticket,when opened,customerapp.tsx:246
+CPT2-32,Form or pop-up,Outside the menus,Portals,CPT2,‹number›· ‹subject›,when opened,customerapp.tsx:249
+CPT2-33,Box,Outside the menus,Portals,CPT2,Your Tickets,always,customerapp.tsx:253
+CPT2-34,Box,Outside the menus,Portals,CPT2,Change Password,always,customerapp.tsx:263
+CPT2-35,Box,Outside the menus,Portals,CPT2,People of ‹customer›,always,customerapp.tsx:266
 CIV1,Screen,Outside the menus,Portals,CIV1,Customer Portal invite (set password),Open an invite link made in CPU1,
 CIV1-1,Form or pop-up,Outside the menus,Portals,CIV1,Set Your Password,when opened,customerapp.tsx:38
 SPT1,Screen,Outside the menus,Portals,SPT1,Supplier Portal (supplier's page),Open a vendor's own page link from VE01,

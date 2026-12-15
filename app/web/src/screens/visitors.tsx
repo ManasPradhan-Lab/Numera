@@ -11,7 +11,7 @@ const ST: Record<string, [string, string]> = { expected: ['Expected', 'info'], i
 const tm = (s: string | null) => s ? s.slice(11, 16) : '';
 const blank = () => ({ kind: 'visitor', name: '', phone: '', from_company: '', purpose: '', host_user_id: '', host_name: '', people: 1, id_type: '', id_no: '', vehicle_no: '', carrying: '', doc_ref: '', expected_on: '' });
 
-export function Visitors({ tab, go, toast }: Ctx) {
+export function Visitors({ tab, go, toast, company }: Ctx) {
   const t = tab && TABS[tab] ? tab : 'VR01';
   const [date, setDate] = useState(new Date().toLocaleDateString('en-CA')); const [st, setSt] = useState('');
   const { data: r, err, reload } = useLoad<any>(t === 'VR01' ? `/api/visitors?date=${date}${st ? '&status=' + st : ''}` : null);
@@ -47,9 +47,12 @@ export function Visitors({ tab, go, toast }: Ctx) {
     <div className="foot"><span className="r"></span>{t === 'VR01' && <button className="btn" onClick={() => setForm(false)}>Back</button>}
       {t === 'VR01' && <button className="btn" onClick={() => save(true)} disabled={!f.expected_on}>Note as Expected</button>}<button className="btn p" onClick={() => save(false)}>Check In and Print Pass</button></div></div>;
 
-  const passCard = pass && <div className="cd gk-pass"><div className="gk-no">{pass.pass_no}</div><dl className="kv"><dt>{KIND[pass.kind]}</dt><dd><b>{pass.name}</b>{pass.people > 1 ? ` + ${pass.people - 1}` : ''}</dd>
+  // PRN-09: the pass prints alone, with our name, the purpose and signature lines.
+  const passCard = pass && <div className="cd gk-pass">{company?.name && <div className="gk-co">{company.name}</div>}<div className="gk-kind">{pass.kind === 'visitor' ? 'Visitor Pass' : 'Gate Pass'}</div><div className="gk-no">{pass.pass_no}</div><dl className="kv"><dt>{KIND[pass.kind]}</dt><dd><b>{pass.name}</b>{pass.people > 1 ? ` + ${pass.people - 1}` : ''}</dd>
     {pass.from_company && <><dt>From</dt><dd>{pass.from_company}</dd></>}{pass.host && <><dt>To meet</dt><dd>{pass.host}</dd></>}{pass.vehicle_no && <><dt>Vehicle</dt><dd>{pass.vehicle_no}</dd></>}
-    <dt>In</dt><dd>{ddmmyyyy(pass.in_at.slice(0, 10))} {tm(pass.in_at)}</dd></dl><p className="note">Return this pass at the gate when leaving.</p>
+    {pass.purpose && <><dt>Purpose</dt><dd>{pass.purpose}</dd></>}{pass.carrying && <><dt>Carrying</dt><dd>{pass.carrying}</dd></>}{pass.id_type && pass.id_last4 && <><dt>ID</dt><dd>{pass.id_type.toUpperCase()} ending {pass.id_last4}</dd></>}
+    <dt>In</dt><dd>{ddmmyyyy(pass.in_at.slice(0, 10))} {tm(pass.in_at)}</dd><dt>Out</dt><dd></dd></dl><p className="note">Return this pass at the gate when leaving.</p>
+    <div className="gk-sign"><div>Visitor</div><div>Person met</div><div>Security</div></div>
     <div className="foot no-print"><span className="r"></span><button className="btn" onClick={() => setPass(null)}>Close</button><button className="btn p" onClick={() => window.print()}>Print Pass</button></div></div>;
 
   return <div>

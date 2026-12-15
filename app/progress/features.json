@@ -10193,6 +10193,133 @@
      "flw09"
     ]
    }
+  },
+  {
+   "id": "PRN-09",
+   "module": "Print formats",
+   "name": "Gate pass, visitor pass and barcode labels",
+   "desc": "Visitor and gate pass print alone on A5 with company name, purpose, ID and signature lines; barcode label price includes GST as the buyer pays it",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [
+     "visitors",
+     "serials"
+    ],
+    "tests": []
+   }
+  },
+  {
+   "id": "PRN-10",
+   "module": "Print formats",
+   "name": "Pick list and packing list prints",
+   "desc": "Warehouse pick list and packing list print alone on A4 portrait with the company name and checked-by lines, without the screen around them",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [
+     "warehouse"
+    ],
+    "tests": []
+   }
+  },
+  {
+   "id": "PRN-11",
+   "module": "Print formats",
+   "name": "Export packing list with exporter IEC",
+   "desc": "Company profile keeps the Importer-Exporter Code; the export packing list shows exporter (name, address, GSTIN, IEC) and consignee (address, country)",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "1650_company_iec.sql"
+    ],
+    "api": [
+     "PUT /api/company/profile",
+     "GET /api/exim/exports"
+    ],
+    "screen": [
+     "setup",
+     "exim"
+    ],
+    "tests": [
+     "prn.iec"
+    ]
+   }
+  },
+  {
+   "id": "PRN-12",
+   "module": "Print formats",
+   "name": "HR letter print",
+   "desc": "HR letters print alone on A4 under the company letterhead (name, address, phone, email, CIN)",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/hrms/letters/:id"
+    ],
+    "screen": [
+     "hrmsplus"
+    ],
+    "tests": [
+     "prn.minutes"
+    ]
+   }
+  },
+  {
+   "id": "PRN-13",
+   "module": "Print formats",
+   "name": "Board meeting notice and minutes",
+   "desc": "Print gives the notice of meeting (agenda, date, place, by order of the Board) or the minutes (present, leave of absence, chair, business and result, minutes text, chairperson with date and place); minutes no longer cut at 200 characters",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "PUT /api/cs/meetings/:id",
+     "POST /api/cs/meetings/:id/sign"
+    ],
+    "screen": [
+     "secretarial"
+    ],
+    "tests": [
+     "prn.minutes"
+    ]
+   }
+  },
+  {
+   "id": "PRN-14",
+   "module": "Print formats",
+   "name": "Customer portal statement print",
+   "desc": "The statement of account in the customer portal prints alone on A4 with our name, the customer and the period",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/cp/statement"
+    ],
+    "screen": [
+     "customerapp"
+    ],
+    "tests": []
+   }
+  },
+  {
+   "id": "PRN-15",
+   "module": "Print formats",
+   "name": "Report prints",
+   "desc": "Tab strips and empty answer boxes no longer print; typed answers print as text (BRSR, ESG scorecard); Board MIS pack prints whole on A4 portrait",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [],
+    "screen": [
+     "costing",
+     "esg",
+     "internalaudit"
+    ],
+    "tests": []
+   }
   }
  ]
 }

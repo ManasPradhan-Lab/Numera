@@ -417,19 +417,19 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `AUQ1-2` | Form or pop-up | ‹number›· ‹area› | when opened | internalaudit.tsx:151 |
 | `AUQ1-3` | Box | Answer | only sometimes | internalaudit.tsx:153 |
 | `MTG1` | Screen | **Meetings and Minutes** (Secretarial) | menu or Ctrl K |  |
-| `MTG1-1` | Box | Directors and Key Managerial Personnel | always | secretarial.tsx:59 |
-| `MTG1-2` | Box | Checks for FY | always | secretarial.tsx:63 |
-| `MTG1-3` | Form or pop-up | ‹number›· … | when opened | secretarial.tsx:65 |
-| `MTG1-4` | Form or pop-up | Attendance | when opened | secretarial.tsx:69 |
-| `MTG1-5` | Form or pop-up | Minutes | when opened | secretarial.tsx:75 |
-| `MTG1-6` | Form or pop-up | New Meeting | when opened | secretarial.tsx:87 |
-| `MTG1-7` | Form or pop-up | Agenda | when opened | secretarial.tsx:96 |
-| `MTG1-8` | Form or pop-up | ‹name› / New Director | when opened | secretarial.tsx:104 |
+| `MTG1-1` | Box | Directors and Key Managerial Personnel | always | secretarial.tsx:84 |
+| `MTG1-2` | Box | Checks for FY | always | secretarial.tsx:88 |
+| `MTG1-3` | Form or pop-up | ‹number›· … | when opened | secretarial.tsx:90 |
+| `MTG1-4` | Form or pop-up | Attendance | when opened | secretarial.tsx:94 |
+| `MTG1-5` | Form or pop-up | Minutes | when opened | secretarial.tsx:100 |
+| `MTG1-6` | Form or pop-up | New Meeting | when opened | secretarial.tsx:112 |
+| `MTG1-7` | Form or pop-up | Agenda | when opened | secretarial.tsx:121 |
+| `MTG1-8` | Form or pop-up | ‹name› / New Director | when opened | secretarial.tsx:129 |
 | `REG1` | Screen | **Statutory Registers** (Secretarial) | menu or Ctrl K |  |
-| `REG1-1` | Box | … | always | secretarial.tsx:141 |
-| `REG1-2` | Form or pop-up | ‹party› / New Entry | when opened | secretarial.tsx:146 |
+| `REG1-1` | Box | … | always | secretarial.tsx:166 |
+| `REG1-2` | Form or pop-up | ‹party› / New Entry | when opened | secretarial.tsx:171 |
 | `MCA1` | Screen | **MCA Filings** (Secretarial) | menu or Ctrl K |  |
-| `MCA1-1` | Form or pop-up | ‹form›· ‹what› | when opened | secretarial.tsx:175 |
+| `MCA1-1` | Form or pop-up | ‹form›· ‹what› | when opened | secretarial.tsx:200 |
 | `DOC1` | Screen | **Document Vault** (Documents) | menu or Ctrl K |  |
 | `DOC1-1` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:58 |
 | `DOC1-2` | Box | Approvals | only sometimes | documents.tsx:63 |
@@ -742,17 +742,17 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SB01-2` | Form or pop-up | Letter of Undertaking | when opened | exim.tsx:60 |
 | `SB01-3` | Form or pop-up | ‹number› | when opened | exim.tsx:66 |
 | `SB01-4` | Form or pop-up | Packing List | when opened | exim.tsx:74 |
-| `SB01-5` | Box | Packing List | always | exim.tsx:86 |
+| `SB01-5` | Box | Packing List | always | exim.tsx:87 |
 | `ICN1` | Screen | **Export Incentives** (Exports) | menu or Ctrl K |  |
-| `ICN1-1` | Form or pop-up | ‹sb no› | when opened | exim.tsx:113 |
+| `ICN1-1` | Form or pop-up | ‹sb no› | when opened | exim.tsx:117 |
 | `BRC1` | Screen | **Foreign Payments** (Exports) | menu or Ctrl K |  |
-| `BRC1-1` | Form or pop-up | ‹sb no› | when opened | exim.tsx:151 |
-| `BRC1-2` | Form or pop-up | ‹be no› | when opened | exim.tsx:161 |
+| `BRC1-1` | Form or pop-up | ‹sb no› | when opened | exim.tsx:155 |
+| `BRC1-2` | Form or pop-up | ‹be no› | when opened | exim.tsx:165 |
 | `ADV1` | Screen | **Advance and EPCG Licences** (Exports) | menu or Ctrl K |  |
-| `ADV1-1` | Form or pop-up | New Licence | when opened | exim.tsx:193 |
-| `ADV1-2` | Form or pop-up | ‹number› | when opened | exim.tsx:203 |
-| `ADV1-3` | Box | Exports Against It | only sometimes | exim.tsx:205 |
-| `ADV1-4` | Box | Duty-Free Imports | only sometimes | exim.tsx:206 |
+| `ADV1-1` | Form or pop-up | New Licence | when opened | exim.tsx:197 |
+| `ADV1-2` | Form or pop-up | ‹number› | when opened | exim.tsx:207 |
+| `ADV1-3` | Box | Exports Against It | only sometimes | exim.tsx:209 |
+| `ADV1-4` | Box | Duty-Free Imports | only sometimes | exim.tsx:210 |
 | `MG01` | Screen | **Margin Guard** (Checks) | menu or Ctrl K |  |
 | `MG01-T1` | Tab | All |  | marginguard.tsx:26 |
 | `MG01-T2` | Tab | Below Cost |  | marginguard.tsx:26 |
@@ -1313,7 +1313,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `VR01-1` | Box | Check In / New Gate Entry | always | visitors.tsx:31 |
 | `GK01` | Screen | **Gate Kiosk** (Gate) | menu or Ctrl K |  |
 | `GK01-1` | Box | Check In / New Gate Entry | always | visitors.tsx:31 |
-| `GK01-2` | Form or pop-up | Check Out | when opened | visitors.tsx:78 |
+| `GK01-2` | Form or pop-up | Check Out | when opened | visitors.tsx:81 |
 | `PUT1` | Screen | **Put-away** (Warehouse) | menu or Ctrl K |  |
 | `PUT1-1` | Box | Items | always | warehouse.tsx:44 |
 | `PUT1-2` | Box | Bins | always | warehouse.tsx:48 |
@@ -1326,10 +1326,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PCK1-1` | Form or pop-up | New Pick List | when opened | warehouse.tsx:92 |
 | `PCK1-2` | Form or pop-up | ‹number›· ‹doc› | when opened | warehouse.tsx:97 |
 | `PKD1` | Screen | **Pack and Dispatch** (Warehouse) | menu or Ctrl K |  |
-| `PKD1-1` | Form or pop-up | Packing List ‹number›· ‹doc› | when opened | warehouse.tsx:126 |
-| `PKD1-2` | Form or pop-up | Still to Pack | when opened | warehouse.tsx:130 |
-| `PKD1-3` | Form or pop-up | Scan / Dispatch | when opened | warehouse.tsx:132 |
-| `PKD1-4` | Form or pop-up | Close Package | when opened | warehouse.tsx:135 |
+| `PKD1-1` | Form or pop-up | Packing List ‹number›· ‹doc› | when opened | warehouse.tsx:127 |
+| `PKD1-2` | Form or pop-up | Still to Pack | when opened | warehouse.tsx:131 |
+| `PKD1-3` | Form or pop-up | Scan / Dispatch | when opened | warehouse.tsx:133 |
+| `PKD1-4` | Form or pop-up | Close Package | when opened | warehouse.tsx:136 |
 | `TRN1` | Screen | **Transporters and Freight Rates** (Logistics) | menu or Ctrl K |  |
 | `TRN1-1` | Box | Transporters | always | logistics.tsx:43 |
 | `TRN1-2` | Box | Freight Rates | always | logistics.tsx:47 |
@@ -1606,27 +1606,27 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `HLT1-2` | Box | Templates | always | hrmsplus.tsx:227 |
 | `HLT1-3` | Form or pop-up | New Letter | when opened | hrmsplus.tsx:229 |
 | `HLT1-4` | Form or pop-up | ‹number› ‹title› | when opened | hrmsplus.tsx:235 |
-| `HLT1-5` | Form or pop-up | Template … / New Template | when opened | hrmsplus.tsx:238 |
+| `HLT1-5` | Form or pop-up | Template … / New Template | when opened | hrmsplus.tsx:241 |
 | `EAS1` | Screen | **Assets with People** (People) | menu or Ctrl K |  |
-| `EAS1-1` | Box | Items | always | hrmsplus.tsx:260 |
-| `EAS1-2` | Form or pop-up | Give an Item | when opened | hrmsplus.tsx:263 |
-| `EAS1-3` | Form or pop-up | …: ‹description› | when opened | hrmsplus.tsx:271 |
+| `EAS1-1` | Box | Items | always | hrmsplus.tsx:263 |
+| `EAS1-2` | Form or pop-up | Give an Item | when opened | hrmsplus.tsx:266 |
+| `EAS1-3` | Form or pop-up | …: ‹description› | when opened | hrmsplus.tsx:274 |
 | `EXT1` | Screen | **Exits and Clearance** (People) | menu or Ctrl K |  |
-| `EXT1-1` | Box | Exits | only sometimes | hrmsplus.tsx:294 |
-| `EXT1-2` | Form or pop-up | New Exit | when opened | hrmsplus.tsx:298 |
-| `EXT1-3` | Form or pop-up | ‹number› ‹name› | when opened | hrmsplus.tsx:305 |
-| `EXT1-4` | Form or pop-up | Exit Interview | when opened | hrmsplus.tsx:315 |
+| `EXT1-1` | Box | Exits | only sometimes | hrmsplus.tsx:297 |
+| `EXT1-2` | Form or pop-up | New Exit | when opened | hrmsplus.tsx:301 |
+| `EXT1-3` | Form or pop-up | ‹number› ‹name› | when opened | hrmsplus.tsx:308 |
+| `EXT1-4` | Form or pop-up | Exit Interview | when opened | hrmsplus.tsx:318 |
 | `FNF1` | Screen | **Full and Final** (People) | menu or Ctrl K |  |
 | `FNF1-1` | Form or pop-up | New Settlement | when opened | hrms.tsx:134 |
 | `FNF1-2` | Form or pop-up | ‹name› (‹code›) | when opened | hrms.tsx:147 |
 | `HRA1` | Screen | **HR Analytics** (People) | menu or Ctrl K |  |
-| `HRA1-1` | Box | Month by Month | always | hrmsplus.tsx:336 |
-| `HRA1-2` | Box | Departments | always | hrmsplus.tsx:340 |
-| `HRA1-3` | Box | Why People Left | always | hrmsplus.tsx:342 |
-| `HRA1-4` | Box | Leave Taken | always | hrmsplus.tsx:343 |
-| `HRA1-5` | Box | Tenure | always | hrmsplus.tsx:345 |
-| `HRA1-6` | Box | Age (… without date of birth) | always | hrmsplus.tsx:346 |
-| `HRA1-7` | Box | Gender | always | hrmsplus.tsx:347 |
+| `HRA1-1` | Box | Month by Month | always | hrmsplus.tsx:339 |
+| `HRA1-2` | Box | Departments | always | hrmsplus.tsx:343 |
+| `HRA1-3` | Box | Why People Left | always | hrmsplus.tsx:345 |
+| `HRA1-4` | Box | Leave Taken | always | hrmsplus.tsx:346 |
+| `HRA1-5` | Box | Tenure | always | hrmsplus.tsx:348 |
+| `HRA1-6` | Box | Age (… without date of birth) | always | hrmsplus.tsx:349 |
+| `HRA1-7` | Box | Gender | always | hrmsplus.tsx:350 |
 | `RC01` | Screen | **Job Openings** (Hiring) | menu or Ctrl K |  |
 | `RC01-1` | Form or pop-up | ‹title› / New Opening | when opened | hrms.tsx:171 |
 | `RC02` | Screen | **Candidates** (Hiring) | menu or Ctrl K |  |
@@ -1977,22 +1977,22 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CPT2-17` | Form or pop-up | Choose What to Pay | when opened | customerapp.tsx:135 |
 | `CPT2-18` | Box | Payments Made Here | only sometimes | customerapp.tsx:142 |
 | `CPT2-19` | Box | Statement of Account | always | customerapp.tsx:148 |
-| `CPT2-20` | Box | Payments We Received | only sometimes | customerapp.tsx:153 |
-| `CPT2-21` | Form or pop-up | Quotation ‹number›· … | when opened | customerapp.tsx:165 |
-| `CPT2-22` | Box | Quotations | only sometimes | customerapp.tsx:173 |
-| `CPT2-23` | Form or pop-up | Order Again from ‹number› | when opened | customerapp.tsx:176 |
-| `CPT2-24` | Box | Your Orders | only sometimes | customerapp.tsx:180 |
-| `CPT2-25` | Box | Reorder Requests | only sometimes | customerapp.tsx:184 |
-| `CPT2-26` | Box | Please Confirm Your Balance (one box for each: .1, .2 ...) | always | customerapp.tsx:198 |
-| `CPT2-27` | Form or pop-up | TDS Certificates (Form 16A) | when opened | customerapp.tsx:203 |
-| `CPT2-28` | Box | Documents | always | customerapp.tsx:216 |
-| `CPT2-29` | Form or pop-up | ‹number›· ‹bill name›· ‹reason name› … | when opened | customerapp.tsx:229 |
-| `CPT2-30` | Box | Disputes | always | customerapp.tsx:234 |
-| `CPT2-31` | Form or pop-up | Raise a Ticket | when opened | customerapp.tsx:244 |
-| `CPT2-32` | Form or pop-up | ‹number›· ‹subject› | when opened | customerapp.tsx:247 |
-| `CPT2-33` | Box | Your Tickets | always | customerapp.tsx:251 |
-| `CPT2-34` | Box | Change Password | always | customerapp.tsx:261 |
-| `CPT2-35` | Box | People of ‹customer› | always | customerapp.tsx:264 |
+| `CPT2-20` | Box | Payments We Received | only sometimes | customerapp.tsx:155 |
+| `CPT2-21` | Form or pop-up | Quotation ‹number›· … | when opened | customerapp.tsx:167 |
+| `CPT2-22` | Box | Quotations | only sometimes | customerapp.tsx:175 |
+| `CPT2-23` | Form or pop-up | Order Again from ‹number› | when opened | customerapp.tsx:178 |
+| `CPT2-24` | Box | Your Orders | only sometimes | customerapp.tsx:182 |
+| `CPT2-25` | Box | Reorder Requests | only sometimes | customerapp.tsx:186 |
+| `CPT2-26` | Box | Please Confirm Your Balance (one box for each: .1, .2 ...) | always | customerapp.tsx:200 |
+| `CPT2-27` | Form or pop-up | TDS Certificates (Form 16A) | when opened | customerapp.tsx:205 |
+| `CPT2-28` | Box | Documents | always | customerapp.tsx:218 |
+| `CPT2-29` | Form or pop-up | ‹number›· ‹bill name›· ‹reason name› … | when opened | customerapp.tsx:231 |
+| `CPT2-30` | Box | Disputes | always | customerapp.tsx:236 |
+| `CPT2-31` | Form or pop-up | Raise a Ticket | when opened | customerapp.tsx:246 |
+| `CPT2-32` | Form or pop-up | ‹number›· ‹subject› | when opened | customerapp.tsx:249 |
+| `CPT2-33` | Box | Your Tickets | always | customerapp.tsx:253 |
+| `CPT2-34` | Box | Change Password | always | customerapp.tsx:263 |
+| `CPT2-35` | Box | People of ‹customer› | always | customerapp.tsx:266 |
 | `CIV1` | Screen | **Customer Portal invite (set password)** (Portals) | Open an invite link made in CPU1 |  |
 | `CIV1-1` | Form or pop-up | Set Your Password | when opened | customerapp.tsx:38 |
 | `SPT1` | Screen | **Supplier Portal (supplier's page)** (Portals) | Open a vendor's own page link from VE01 |  |
