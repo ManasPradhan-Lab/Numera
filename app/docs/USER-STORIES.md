@@ -4,13 +4,13 @@ One story per feature, with how we will know it is done, filed under the same nu
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). 348 of 411 stories built.
+Last made: 15-Dec-2026, from `main` at dfaaa17 (2026-12-15). 13 of 426 stories built.
 
 ## Story tree
 
-- [1 Accounting](#s-1): 1.1 Accounting US-ACC-01 to 06 · 1.2 GST compliance US-GST-01 to 20 · 1.3 TDS/TCS US-TDS-01 to 06 · 1.4 Fixed assets US-FA-01 to 02
+- [1 Accounting](#s-1): 1.1 Accounting US-ACC-01 to 06 · 1.2 GST compliance US-GST-01 to 20 · 1.3 TDS/TCS US-TDS-01 to 06 · 1.4 Fixed assets US-FA-01 to 02 · 1.5 Bank feeds and UPI US-BFU-01 to 08
 - [2 Compliance](#s-2): 2.1 Licences and renewals US-LIC-01 to 08 · 2.2 Labour law compliance US-LBR-01 to 10
-- [3 Finance](#s-3): 3.1 Treasury US-TRY-01 to 04 · 3.2 Costing and MIS US-CST-01 to 03 · 3.3 Internal audit US-IA-01 to 03 · 3.4 Company secretarial US-CS-01 to 02 · 3.5 Documents US-DOC-01 to 02 · 3.6 Capex projects US-CPX-01
+- [3 Finance](#s-3): 3.1 Treasury US-TRY-01 to 04 · 3.2 Costing and MIS US-CST-01 to 03 · 3.3 Internal audit US-IA-01 to 03 · 3.4 Company secretarial US-CS-01 to 02 · 3.5 Documents US-DOC-01 to 02 · 3.6 Capex projects US-CPX-01 · 3.7 TReDS US-TRD-01 to 07
 - [4 Sales](#s-4): 4.1 Sales and billing US-SAL-01 to 09 · 4.2 POS US-POS-01 to 04 · 4.3 CRM US-CRM-01 to 07 · 4.4 Projects and services US-PRJ-01 to 04 · 4.5 Exports and imports US-EXM-01 to 04 · 4.6 Dealer management US-DMS-01 to 08 · 4.7 Service and warranty US-SVC-01 to 04 · 4.8 Subscriptions US-SUB-01 to 10 · 4.9 Customer portal US-CPT-01 to 08 · 4.10 Appointments US-APT-01 to 06
 - [5 Tenders](#s-5): 5.1 Government tenders US-GEM-01 to 10
 - [6 Purchase](#s-6): 6.1 Purchase US-PUR-01 to 21 · 6.2 Sourcing US-SRC-01 to 03
@@ -35,7 +35,7 @@ Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). 348 of 411 stories
 
 <a id="s-acc-01"></a>
 
-### US-ACC-01 · Indian chart of accounts and groups — Built
+### US-ACC-01 · Indian chart of accounts and groups — In progress (75%)
 
 As the accountant, I want indian chart of accounts and groups: ready Indian ledger groups for proprietor, partnership, LLP and company.
 
@@ -48,7 +48,7 @@ Done when:
 
 <a id="s-acc-02"></a>
 
-### US-ACC-02 · All voucher types — Built
+### US-ACC-02 · All voucher types — In progress (75%)
 
 As the accountant, I want all voucher types: payment, receipt, contra, journal, sales, purchase, debit and credit notes.
 
@@ -64,7 +64,7 @@ Done when:
 
 <a id="s-acc-03"></a>
 
-### US-ACC-03 · Keyboard-first fast entry — Built
+### US-ACC-03 · Keyboard-first fast entry — In progress (75%)
 
 As the accountant, I want keyboard-first fast entry: tally-style keyboard entry and quick navigation, no mouse needed.
 
@@ -74,7 +74,7 @@ Done when:
 
 <a id="s-acc-04"></a>
 
-### US-ACC-04 · Multi-branch and multi-GSTIN — Built
+### US-ACC-04 · Multi-branch and multi-GSTIN — In progress (75%)
 
 As the accountant, I want multi-branch and multi-GSTIN: several branches and GST registrations in one company.
 
@@ -87,7 +87,7 @@ Done when:
 
 <a id="s-acc-05"></a>
 
-### US-ACC-05 · Cost centres and dimensions — Built
+### US-ACC-05 · Cost centres and dimensions — In progress (75%)
 
 As the accountant, I want cost centres and dimensions: tag entries by branch, project, department for reports.
 
@@ -98,7 +98,7 @@ Done when:
 
 <a id="s-acc-06"></a>
 
-### US-ACC-06 · Bank feeds and auto-reconciliation — Built
+### US-ACC-06 · Bank feeds and auto-reconciliation — In progress (75%)
 
 As the accountant, I want bank feeds and auto-reconciliation: import bank statements or feeds and match them to entries.
 
@@ -110,7 +110,7 @@ Done when:
 
 <a id="s-acc-07"></a>
 
-### US-ACC-07 · Receivables and payables ageing — Built
+### US-ACC-07 · Receivables and payables ageing — In progress (75%)
 
 As the accountant, I want receivables and payables ageing: outstanding by party and age bucket, with reminders.
 
@@ -122,7 +122,7 @@ Done when:
 
 <a id="s-acc-08"></a>
 
-### US-ACC-08 · Cheque printing and post-dated cheques — Built
+### US-ACC-08 · Cheque printing and post-dated cheques — In progress (75%)
 
 As the accountant, I want cheque printing and post-dated cheques: print cheques and track PDCs.
 
@@ -133,7 +133,7 @@ Done when:
 
 <a id="s-acc-09"></a>
 
-### US-ACC-09 · Interest on overdue amounts — Built
+### US-ACC-09 · Interest on overdue amounts — In progress (75%)
 
 As the accountant, I want interest on overdue amounts: calculate interest on late payments by party.
 
@@ -147,7 +147,7 @@ Done when:
 
 <a id="s-acc-10"></a>
 
-### US-ACC-10 · Budgets — Built
+### US-ACC-10 · Budgets — In progress (75%)
 
 As the accountant, I want budgets: budgets by ledger, cost centre and period, with variance.
 
@@ -176,7 +176,7 @@ Done when:
 
 <a id="s-acc-12"></a>
 
-### US-ACC-12 · Recurring journals and deferred revenue/expense — Built
+### US-ACC-12 · Recurring journals and deferred revenue/expense — In progress (75%)
 
 As the accountant, I want recurring journals and deferred revenue/expense: automatic recurring entries and spreading of income or cost.
 
@@ -190,7 +190,7 @@ Done when:
 
 <a id="s-acc-13"></a>
 
-### US-ACC-13 · Year-end closing and lock dates — Built
+### US-ACC-13 · Year-end closing and lock dates — In progress (75%)
 
 As the accountant, I want year-end closing and lock dates: close the year, carry balances forward, lock filed periods.
 
@@ -201,7 +201,7 @@ Done when:
 
 <a id="s-acc-14"></a>
 
-### US-ACC-14 · Schedule III financial statements — Built
+### US-ACC-14 · Schedule III financial statements — In progress (75%)
 
 As the accountant, I want schedule III financial statements: balance sheet and P&L; in Schedule III and LLP/proprietor formats.
 
@@ -214,7 +214,7 @@ Done when:
 
 <a id="s-acc-15"></a>
 
-### US-ACC-15 · Bill-wise details and pending bills — Built
+### US-ACC-15 · Bill-wise details and pending bills — In progress (75%)
 
 As the accountant, I want bill-wise details and pending bills: track each bill against payments, sort pending bills by due date.
 
@@ -227,7 +227,7 @@ Done when:
 
 <a id="s-acc-16"></a>
 
-### US-ACC-16 · Optional, memo, reversing and post-dated vouchers — Built
+### US-ACC-16 · Optional, memo, reversing and post-dated vouchers — In progress (75%)
 
 As the accountant, I want optional, memo, reversing and post-dated vouchers: draft entries that do not hit books until confirmed, auto-reversing and future-dated entries.
 
@@ -240,7 +240,7 @@ Done when:
 
 <a id="s-acc-17"></a>
 
-### US-ACC-17 · Voucher templates (voucher classes) — Built
+### US-ACC-17 · Voucher templates (voucher classes) — In progress (75%)
 
 As the accountant, I want voucher templates (voucher classes): predefined ledger splits and defaults per voucher type.
 
@@ -252,7 +252,7 @@ Done when:
 
 <a id="s-acc-18"></a>
 
-### US-ACC-18 · Separate voucher number series — Built
+### US-ACC-18 · Separate voucher number series — In progress (75%)
 
 As the accountant, I want separate voucher number series: numbering per GST registration, branch or device, kept on insert and delete.
 
@@ -265,7 +265,7 @@ Done when:
 
 <a id="s-acc-19"></a>
 
-### US-ACC-19 · Cost categories and job costing — Built
+### US-ACC-19 · Cost categories and job costing — In progress (75%)
 
 As the accountant, I want cost categories and job costing: allocate income and cost to jobs and categories.
 
@@ -279,7 +279,7 @@ Done when:
 
 <a id="s-acc-20"></a>
 
-### US-ACC-20 · Bank reconciliation statement and cheque register — Built
+### US-ACC-20 · Bank reconciliation statement and cheque register — In progress (75%)
 
 As the accountant, I want bank reconciliation statement and cheque register: manual and auto BRS, cheque register, deposit slips.
 
@@ -290,7 +290,7 @@ Done when:
 
 <a id="s-acc-21"></a>
 
-### US-ACC-21 · e-Payments from books — Built
+### US-ACC-21 · e-Payments from books — In progress (75%)
 
 As the accountant, I want e-Payments from books: send payments to the bank from the voucher and track status.
 
@@ -305,7 +305,7 @@ Done when:
 
 <a id="s-acc-22"></a>
 
-### US-ACC-22 · Ratio analysis, cash flow and funds flow — Built
+### US-ACC-22 · Ratio analysis, cash flow and funds flow — In progress (75%)
 
 As the accountant, I want ratio analysis, cash flow and funds flow: key ratios, cash flow and funds flow statements.
 
@@ -315,7 +315,7 @@ Done when:
 
 <a id="s-acc-23"></a>
 
-### US-ACC-23 · Scenario and what-if reports — Built
+### US-ACC-23 · Scenario and what-if reports — In progress (75%)
 
 As the accountant, I want scenario and what-if reports: see reports with or without optional and provisional entries.
 
@@ -326,7 +326,7 @@ Done when:
 
 <a id="s-acc-24"></a>
 
-### US-ACC-24 · Exception reports and data verification — Built
+### US-ACC-24 · Exception reports and data verification — In progress (75%)
 
 As the accountant, I want exception reports and data verification: negative stock or cash, missing details, analyse and verify books.
 
@@ -336,7 +336,7 @@ Done when:
 
 <a id="s-acc-25"></a>
 
-### US-ACC-25 · Books and trial balance — Built
+### US-ACC-25 · Books and trial balance — In progress (75%)
 
 As the accountant, I want books and trial balance: day book, ledger account with running balance, trial balance with drill-down to vouchers.
 
@@ -348,7 +348,7 @@ Done when:
 
 <a id="s-flw-06"></a>
 
-### US-FLW-06 · Settle oldest bills first — In progress (70%)
+### US-FLW-06 · Settle oldest bills first — In progress (55%)
 
 As the accountant, I want settle oldest bills first: on a receipt or payment, one amount against a bill-wise party is split over its pending bills from the oldest (credit settles receivables, debit payables); anything left stays on account.
 
@@ -364,7 +364,7 @@ Done when:
 
 <a id="s-gst-01"></a>
 
-### US-GST-01 · GSTR-1 and GSTR-1A — Built
+### US-GST-01 · GSTR-1 and GSTR-1A — In progress (75%)
 
 As the accountant, I want gSTR-1 and GSTR-1A: prepare, check and file outward returns.
 
@@ -383,7 +383,7 @@ Done when:
 
 <a id="s-gst-02"></a>
 
-### US-GST-02 · GSTR-3B — Built
+### US-GST-02 · GSTR-3B — In progress (75%)
 
 As the accountant, I want gSTR-3B: prepare 3B from books, locked to GSTR-1 and 2B.
 
@@ -400,7 +400,7 @@ Done when:
 
 <a id="s-gst-03"></a>
 
-### US-GST-03 · IMS actions — Built
+### US-GST-03 · IMS actions — In progress (75%)
 
 As the accountant, I want iMS actions: accept, reject or keep pending supplier invoices.
 
@@ -416,7 +416,7 @@ Done when:
 
 <a id="s-gst-04"></a>
 
-### US-GST-04 · GSTR-2B reconciliation — Built
+### US-GST-04 · GSTR-2B reconciliation — In progress (75%)
 
 As the accountant, I want gSTR-2B reconciliation: match purchase bills with 2B before claiming ITC.
 
@@ -432,7 +432,7 @@ Done when:
 
 <a id="s-gst-05"></a>
 
-### US-GST-05 · ITC tracking and blocked credit — Built
+### US-GST-05 · ITC tracking and blocked credit — In progress (75%)
 
 As the accountant, I want iTC tracking and blocked credit: track eligible, blocked and reversed input tax credit.
 
@@ -448,7 +448,7 @@ Done when:
 
 <a id="s-gst-06"></a>
 
-### US-GST-06 · Reverse charge — Built
+### US-GST-06 · Reverse charge — In progress (75%)
 
 As the accountant, I want reverse charge: rCM on purchases with self-invoice.
 
@@ -464,7 +464,7 @@ Done when:
 
 <a id="s-gst-07"></a>
 
-### US-GST-07 · Composition scheme — Built
+### US-GST-07 · Composition scheme — In progress (75%)
 
 As the accountant, I want composition scheme: bill of supply and CMP-08 for composition dealers.
 
@@ -481,7 +481,7 @@ Done when:
 
 <a id="s-gst-08"></a>
 
-### US-GST-08 · GSTR-9 annual return data — Built
+### US-GST-08 · GSTR-9 annual return data — In progress (75%)
 
 As the accountant, I want gSTR-9 annual return data: year summary for the annual return.
 
@@ -499,7 +499,7 @@ Done when:
 
 <a id="s-gst-09"></a>
 
-### US-GST-09 · GSTIN validation and status check — Built
+### US-GST-09 · GSTIN validation and status check — In progress (75%)
 
 As the accountant, I want gSTIN validation and status check: check a party's GSTIN and filing status.
 
@@ -512,7 +512,7 @@ Done when:
 
 <a id="s-gst-10"></a>
 
-### US-GST-10 · GST notice tracking — Built
+### US-GST-10 · GST notice tracking — In progress (75%)
 
 As the accountant, I want gST notice tracking: log notices, due dates and replies.
 
@@ -530,7 +530,7 @@ Done when:
 
 <a id="s-gst-11"></a>
 
-### US-GST-11 · QRMP and IFF support — Built
+### US-GST-11 · QRMP and IFF support — In progress (75%)
 
 As the accountant, I want qRMP and IFF support: quarterly returns with monthly payment and invoice furnishing.
 
@@ -543,7 +543,7 @@ Done when:
 
 <a id="s-gst-12"></a>
 
-### US-GST-12 · Return JSON and Excel export — Built
+### US-GST-12 · Return JSON and Excel export — In progress (75%)
 
 As the accountant, I want return JSON and Excel export: export returns for offline tool or CA filing.
 
@@ -557,7 +557,7 @@ Done when:
 
 <a id="s-gst-13"></a>
 
-### US-GST-13 · GST data-quality check — Built
+### US-GST-13 · GST data-quality check — In progress (75%)
 
 As the accountant, I want gST data-quality check: find uncertain transactions (wrong GSTIN, state, HSN) and fix before filing.
 
@@ -582,7 +582,7 @@ Done when:
 
 <a id="s-gst-15"></a>
 
-### US-GST-15 · Bulk e-invoice — Built
+### US-GST-15 · Bulk e-invoice — In progress (75%)
 
 As the accountant, I want bulk e-invoice: generate many e-invoices at once.
 
@@ -594,7 +594,7 @@ Done when:
 
 <a id="s-gst-16"></a>
 
-### US-GST-16 · e-invoice cancellation — Built
+### US-GST-16 · e-invoice cancellation — In progress (75%)
 
 As the accountant, I want e-invoice cancellation: cancel within 24 hours with reason.
 
@@ -609,7 +609,7 @@ Done when:
 
 <a id="s-gst-17"></a>
 
-### US-GST-17 · e-way bill Part A and B — Built
+### US-GST-17 · e-way bill Part A and B — In progress (75%)
 
 As the accountant, I want e-way bill Part A and B: generate from invoice or challan.
 
@@ -626,7 +626,7 @@ Done when:
 
 <a id="s-gst-18"></a>
 
-### US-GST-18 · Vehicle update and validity extension — Built
+### US-GST-18 · Vehicle update and validity extension — In progress (75%)
 
 As the accountant, I want vehicle update and validity extension: change vehicle, extend e-way bill validity.
 
@@ -641,7 +641,7 @@ Done when:
 
 <a id="s-gst-19"></a>
 
-### US-GST-19 · 30-day IRP reporting alert — Built
+### US-GST-19 · 30-day IRP reporting alert — In progress (75%)
 
 As the accountant, I want 30-day IRP reporting alert: warn before invoices cross the 30-day limit.
 
@@ -655,7 +655,7 @@ Done when:
 
 <a id="s-gst-20"></a>
 
-### US-GST-20 · e-invoice practice mode — Built
+### US-GST-20 · e-invoice practice mode — In progress (75%)
 
 As the accountant, I want e-invoice practice mode: sandbox to practise e-invoicing without touching live data.
 
@@ -673,7 +673,7 @@ Done when:
 
 <a id="s-tds-01"></a>
 
-### US-TDS-01 · TDS on bills and payments (Income Tax Act 2025) — Built
+### US-TDS-01 · TDS on bills and payments (Income Tax Act 2025) — In progress (75%)
 
 As the accountant, I want tDS on bills and payments (Income Tax Act 2025): deduct TDS under new sections 392 to 394.
 
@@ -690,7 +690,7 @@ Done when:
 
 <a id="s-tds-02"></a>
 
-### US-TDS-02 · TCS — Built
+### US-TDS-02 · TCS — In progress (75%)
 
 As the accountant, I want tCS: collect TCS where it applies.
 
@@ -705,7 +705,7 @@ Done when:
 
 <a id="s-tds-03"></a>
 
-### US-TDS-03 · Form 140 and 131 data, FVU file — Built
+### US-TDS-03 · Form 140 and 131 data, FVU file — In progress (75%)
 
 As the accountant, I want form 140 and 131 data, FVU file: quarterly return data and certificates.
 
@@ -720,7 +720,7 @@ Done when:
 
 <a id="s-tds-04"></a>
 
-### US-TDS-04 · Lower-deduction certificates — Built
+### US-TDS-04 · Lower-deduction certificates — In progress (75%)
 
 As the accountant, I want lower-deduction certificates: apply lower or nil rates per party.
 
@@ -734,7 +734,7 @@ Done when:
 
 <a id="s-tds-05"></a>
 
-### US-TDS-05 · Per-party threshold tracking — Built
+### US-TDS-05 · Per-party threshold tracking — In progress (75%)
 
 As the accountant, I want per-party threshold tracking: track thresholds like purchase of goods per party.
 
@@ -748,7 +748,7 @@ Done when:
 
 <a id="s-tds-06"></a>
 
-### US-TDS-06 · PAN checks and higher rate without PAN — Built
+### US-TDS-06 · PAN checks and higher rate without PAN — In progress (75%)
 
 As the accountant, I want pAN checks and higher rate without PAN: validate PAN, apply higher TDS or TCS rate where PAN is missing.
 
@@ -763,7 +763,7 @@ Done when:
 
 <a id="s-fa-01"></a>
 
-### US-FA-01 · Asset register — Built
+### US-FA-01 · Asset register — In progress (75%)
 
 As the accountant, I want asset register: assets by location, purchase and disposal.
 
@@ -778,7 +778,7 @@ Done when:
 
 <a id="s-fa-02"></a>
 
-### US-FA-02 · Depreciation (Companies Act and Income Tax) — Built
+### US-FA-02 · Depreciation (Companies Act and Income Tax) — In progress (75%)
 
 As the accountant, I want depreciation (Companies Act and Income Tax): both rate sets with separate reports.
 
@@ -788,6 +788,111 @@ Done when:
 - A run works out depreciation from the day after the last run to the chosen date, for every asset in use, and posts one journal: Dr Depreciation, Cr the accumulated depreciation ledger of each class. Only the latest run can be cancelled (it cancels its journal), and not when an asset was sold after it.
 - Fixed Asset Schedule for the notes (Schedule III): by class, gross block (opening, additions, deletions, closing), depreciation (opening, for the period, on deletions, closing), and net block.
 
+## 1.5 Bank feeds and UPI
+
+<a id="s-bfu-01"></a>
+
+### US-BFU-01 · Bank connections and statement imports — In progress (75%)
+
+As the accountant, I want bank connections and statement imports: one feed per bank ledger (statement file, Account Aggregator, API push, e-mailed statement); 24 Indian bank formats found from the file plus any CSV with the usual columns, MT940, CAMT.053; preview with totals and running-balance check; duplicates skipped by UTR, transaction id or narration across file and feed; matched to book entries on import; pause, resume; import log.
+
+Done when:
+
+- One feed per bank ledger (statement file, Account Aggregator, API push, e-mailed statement); 24 Indian bank formats found from the file plus any CSV with the usual columns, MT940, CAMT.053; preview with totals and running-balance check; duplicates skipped by UTR, transaction id or narration across file and feed; matched to book entries on import; pause, resume; import log
+- Connect a bank ledger to a feed: statement file, Account Aggregator, push by API key (Settings › API and Webhooks), or e-mailed statement.
+- Read the file the bank gave: CSV or Excel copied as text from SBI, HDFC, ICICI, Axis, Kotak, Yes, IDFC First, IndusInd, BoB, PNB, Canara, Union, BoI, Indian, IOB, Central, Federal, RBL, AU, Standard Chartered, HSBC, DBS, IDBI and co-operative banks (the bank is found from its name or IFSC in the first lines); any file with Date, Narration, Withdrawal / Deposit (or Amount with Dr/Cr) and Balance; SWIFT MT940; ISO 20022 CAMT.053; Account Aggregator JSON.
+- Dates in every Indian style (05/04/26, 05-Apr-2026, 2026-04-05); amounts with lakh commas, Cr/Dr suffix or brackets; newest-first files put back in date order.
+- Preview before saving: lines, period, deposits, withdrawals, opening and closing, and whether the balance carries line to line.
+- A line already in from a file or a feed (same date, amount and side and the same UTR, transaction id or narration) is skipped.
+- After import: matched to book entries (BR01 rules), then rules that post on import, then UPI credits that fit one invoice.
+- Lines are kept in the same statement store as Bank Reconciliation (BR01) and Import Statement (BS01).
+
+<a id="s-bfu-02"></a>
+
+### US-BFU-02 · Account Aggregator consents and data — In progress (75%)
+
+As the accountant, I want account Aggregator consents and data: consents per bank feed with the AA (OneMoney, Finvu, CAMS Finserv, Anumati, NADL, Saafe, PhonePe AA, Protean, Yodlee AA), data period, fetch frequency, expiry and consent handle; status pending, active, paused, revoked, rejected and expired by date; ReBIT FI data (deposit account transactions with txnId, mode, balance) brought in from a file or pushed by the provider; repeat data skipped by transaction id.
+
+Done when:
+
+- Consents per bank feed with the AA (OneMoney, Finvu, CAMS Finserv, Anumati, NADL, Saafe, PhonePe AA, Protean, Yodlee AA), data period, fetch frequency, expiry and consent handle; status pending, active, paused, revoked, rejected and expired by date; ReBIT FI data (deposit account transactions with txnId, mode, balance) brought in from a file or pushed by the provider; repeat data skipped by transaction id
+- Record a consent the account holder approved in the AA app: AA, data from / to (blank = ongoing), how often (once, hourly, daily, weekly, monthly), valid to, handle.
+- Status: waiting for approval, active, paused, revoked, rejected; active or pending past its date shows as expired. Revoked and rejected cannot change: raise a new one.
+- FI data in ReBIT JSON (account › Transactions › Transaction with type CREDIT / DEBIT, mode, amount, currentBalance, valueDate, narration, txnId) is read like a statement; a transaction id already in is skipped.
+
+<a id="s-bfu-03"></a>
+
+### US-BFU-03 · Narrations and bank rules — In progress (75%)
+
+As the accountant, I want narrations and bank rules: mode (UPI, IMPS, NEFT, RTGS, ACH, cheque, cash, card, charges, interest), UTR or RRN, UPI ID and name read from each narration (or the reference column); rules by words, starts with, exact, pattern or UPI ID, plus mode, amount range, money in or out and bank, to a ledger with a narration template; priority; try on open lines; rule made from a line; post on import or on Run; hits counted.
+
+Done when:
+
+- Mode (UPI, IMPS, NEFT, RTGS, ACH, cheque, cash, card, charges, interest), UTR or RRN, UPI ID and name read from each narration (or the reference column); rules by words, starts with, exact, pattern or UPI ID, plus mode, amount range, money in or out and bank, to a ledger with a narration template; priority; try on open lines; rule made from a line; post on import or on Run; hits counted
+- Reads the usual Indian narrations: UPI/RRN/NAME/vpa@bank/note, UPI-NAME-vpa-IFSC-RRN-note, NEFT-UTR-NAME, IMPS/P2A/RRN/NAME, RTGS, ACH / NACH, charges, interest, cash and cheques.
+- A rule fits when every condition given fits; punctuation and spacing do not matter. Lowest priority number first; the first rule that fits posts.
+- Narration template: {name} {vpa} {utr} {mode} {desc}.
+- Try It shows which open lines a rule would post and which an earlier rule would take first.
+
+<a id="s-bfu-04"></a>
+
+### US-BFU-04 · UPI IDs, collections, link and QR — In progress (75%)
+
+As the accountant, I want uPI IDs, collections, link and QR: company UPI IDs by bank and parties' UPI IDs (typed or learned when a UPI line is posted); UPI link and QR for any amount, invoice and note (NPCI upi://pay); UPI and IMPS credits fitted to open invoices by invoice number in the note, known payer UPI ID, amount and payer name; one sure fit is posted as a receipt against the invoice on import; known payer with no invoice of that amount goes on account; collections by day.
+
+Done when:
+
+- Company UPI IDs by bank and parties' UPI IDs (typed or learned when a UPI line is posted); UPI link and QR for any amount, invoice and note (NPCI upi://pay); UPI and IMPS credits fitted to open invoices by invoice number in the note, known payer UPI ID, amount and payer name; one sure fit is posted as a receipt against the invoice on import; known payer with no invoice of that amount goes on account; collections by day
+- Fit points: invoice number in the narration 60, known UPI ID of the party with the same amount 40, same amount as pending 30, payer name words up to 20. A fit is sure at 70 or more when no other is within 10.
+- Two equally good fits are left for a person; the list shows why each could be.
+- A party's UPI ID is learned the first time a line from it is posted to that party (setting: learn UPI IDs).
+
+<a id="s-bfu-05"></a>
+
+### US-BFU-05 · Payment gateway settlements — In progress (75%)
+
+As the accountant, I want payment gateway settlements: settlement reports of Razorpay, PhonePe, Paytm, Cashfree, PayU, Pine Labs, CCAvenue, BharatPe, Juspay read row by row (payments, refunds, MDR fee, GST on fee, net); totals checked; receipts into the gateway clearing account for invoices named in a payment; payout journal: bank for the net, Payment Gateway Charges, GST on Gateway Charges (ITC to check), clearing for gross less refunds; tied to the bank credit by UTR or amount and date; MDR % by gateway.
+
+Done when:
+
+- Settlement reports of Razorpay, PhonePe, Paytm, Cashfree, PayU, Pine Labs, CCAvenue, BharatPe, Juspay read row by row (payments, refunds, MDR fee, GST on fee, net); totals checked; receipts into the gateway clearing account for invoices named in a payment; payout journal: bank for the net, Payment Gateway Charges, GST on Gateway Charges (ITC to check), clearing for gross less refunds; tied to the bank credit by UTR or amount and date; MDR % by gateway
+- Net = payments less refunds less charges less GST on charges; a settlement with nothing net is refused; the same settlement id of a gateway comes in once.
+- Clearing ledger: Payment Gateway Clearing (the same one the customer portal pays into), or the one chosen in settings.
+- GST on charges goes to its own ledger to be checked against the gateway's invoice before claiming ITC.
+
+<a id="s-bfu-06"></a>
+
+### US-BFU-06 · Feed lines and posting — In progress (75%)
+
+As the accountant, I want feed lines and posting: every fed line with mode, UTR, UPI ID and name, and how it reached the books (matched, rule, UPI fit, settlement, by hand); possible invoices for UPI credits; post to a ledger and a bill in one step (receipt, payment or contra) and tie it to the line; run rules and UPI fitting again for a bank or all; export.
+
+Done when:
+
+- Every fed line with mode, UTR, UPI ID and name, and how it reached the books (matched, rule, UPI fit, settlement, by hand); possible invoices for UPI credits; post to a ledger and a bill in one step (receipt, payment or contra) and tie it to the line; run rules and UPI fitting again for a bank or all; export
+- Posting uses the Banking route (receipt for money in, payment for money out, contra to cash or another bank) so every voucher rule applies.
+
+<a id="s-bfu-07"></a>
+
+### US-BFU-07 · Balance checks and alerts — In progress (55%)
+
+As the accountant, I want balance checks and alerts: bank balance from the feed against the books on the same date per bank; statements whose running balance jumps (lines missing); feeds not updated for 3 days; balance below the set minimum; debits at or above the set limit; AA consents expiring in 15 days; lines not in the books; all in the main alerts under Banking.
+
+Done when:
+
+- Bank balance from the feed against the books on the same date per bank; statements whose running balance jumps (lines missing); feeds not updated for 3 days; balance below the set minimum; debits at or above the set limit; AA consents expiring in 15 days; lines not in the books; all in the main alerts under Banking
+- Difference = bank balance less book balance on the feed's last date; it should be nil once every line is posted.
+
+<a id="s-bfu-08"></a>
+
+### US-BFU-08 · Bank feeds dashboard and module — In progress (55%)
+
+As the accountant, I want bank feeds dashboard and module: cash across banks from feeds and in the books, lines to post, share done without typing in 30 days (matched, rules, UPI, settlements), UPI this month, settlements to post, large debits, statements with gaps; module "bankfeeds" (Accounting › Bank Feeds and UPI, needs Banking) for sale alone, bundled or in full ERP.
+
+Done when:
+
+- Cash across banks from feeds and in the books, lines to post, share done without typing in 30 days (matched, rules, UPI, settlements), UPI this month, settlements to post, large debits, statements with gaps; module "bankfeeds" (Accounting › Bank Feeds and UPI, needs Banking) for sale alone, bundled or in full ERP
+- Switched off from the Console, its menus, routes and alerts go away; statement lines stay in Banking.
+
 <a id="s-2"></a>
 
 # 2 Compliance
@@ -796,7 +901,7 @@ Done when:
 
 <a id="s-lic-01"></a>
 
-### US-LIC-01 · Licence register and ready Indian licence kinds — Built
+### US-LIC-01 · Licence register and ready Indian licence kinds — In progress (75%)
 
 As the compliance officer, I want licence register and ready Indian licence kinds: 35 ready kinds (factory licence, CTE/CTO, hazardous and bio-medical waste, plastic EPR, EC, CGWA, FSSAI registration/state/central, fire NOC, occupancy, stability, trade, signboard, shops and establishment, CLRA, IEC, RCMC, BIS and CRS, drug retail/wholesale/manufacturing, legal metrology, boiler, PESO, lift, electrical, trade mark, ISO, Udyam) with authority, law, usual validity, lead days, documents and returns; own kinds; licences by site with number, authority, validity (blank = usual months), owner and back-up, capacity, conditions, portal; applied-for licences; import from Excel all-or-nothing.
 
@@ -810,7 +915,7 @@ Done when:
 
 <a id="s-lic-02"></a>
 
-### US-LIC-02 · Expiry status, reminders, escalation, calendar and alerts — Built
+### US-LIC-02 · Expiry status, reminders, escalation, calendar and alerts — In progress (75%)
 
 As the compliance officer, I want expiry status, reminders, escalation, calendar and alerts: status valid / renew now / expiring / expired / renewal applied / applied in time (deemed) / no expiry / pending / closed; e-mail reminders at chosen days and the lead days, escalation to back-up and a named person every 30 days after expiry, logged when no mail server; daily scheduler; renewals, expiries, returns and replies in the Compliance Calendar CAL1; alerts in the alert list.
 
@@ -824,7 +929,7 @@ Done when:
 
 <a id="s-lic-03"></a>
 
-### US-LIC-03 · Document vault per licence and renewal — Built
+### US-LIC-03 · Document vault per licence and renewal — In progress (75%)
 
 As the compliance officer, I want document vault per licence and renewal: licence copy, application, challan, certificate, inspection report and returns filed kept per licence, linked to a renewal or inspection; PDF, pictures, Word, Excel up to 5 MB; download; remove.
 
@@ -837,7 +942,7 @@ Done when:
 
 <a id="s-lic-04"></a>
 
-### US-LIC-04 · Renewal workflow with history — Built
+### US-LIC-04 · Renewal workflow with history — In progress (75%)
 
 As the compliance officer, I want renewal workflow with history: renewal, amendment or first application; one open per licence; documents checklist from the kind; applied date and acknowledgement number; inspection date; approval with new number and validity (default day after expiry for the usual months), old period kept in history; reject; cancel.
 
@@ -854,7 +959,7 @@ Done when:
 
 <a id="s-lic-05"></a>
 
-### US-LIC-05 · Fees and late fees to the books, prepaid spread — In progress (70%)
+### US-LIC-05 · Fees and late fees to the books, prepaid spread — In progress (55%)
 
 As the compliance officer, I want fees and late fees to the books, prepaid spread: fee and late fee posted once as a payment voucher from cash or bank (Licence and Registration Fees, Penalties and Compounding Fees); fee locked once posted (unless the voucher is cancelled); multi-year fee to Prepaid Licence Fees and moved to expense by journal up to a date by days of validity.
 
@@ -866,7 +971,7 @@ Done when:
 
 <a id="s-lic-06"></a>
 
-### US-LIC-06 · Conditions and licence returns — Built
+### US-LIC-06 · Conditions and licence returns — In progress (75%)
 
 As the compliance officer, I want conditions and licence returns: returns and conditions per licence (once, monthly, quarterly, half-yearly, yearly) with due rules; ready returns added with the licence (Form V, Form 4, D-1, factory annual and half-yearly, IEC update, EC compliance); mark done with date and reference, undo; shown in CAL1.
 
@@ -879,7 +984,7 @@ Done when:
 
 <a id="s-lic-07"></a>
 
-### US-LIC-07 · Inspections, notices and penalties — Built
+### US-LIC-07 · Inspections, notices and penalties — In progress (75%)
 
 As the compliance officer, I want inspections, notices and penalties: inspections, notices, directions, show-cause and closure orders with authority, reference, reply due (overdue flagged), action, replied/closed; penalty posted once to the books.
 
@@ -890,7 +995,7 @@ Done when:
 
 <a id="s-lic-08"></a>
 
-### US-LIC-08 · Dashboard, fees report and module — In progress (70%)
+### US-LIC-08 · Dashboard, fees report and module — In progress (55%)
 
 As the compliance officer, I want dashboard, fees report and module: dashboard by status, 30/60/90-day expiries, needs attention, returns due, compliance score by site, by kind and authority, fees this year; fees, late fees and penalties report by licence and site; module 'licences' in the Compliance menu, sold alone, bundled or full ERP; app link and demo sign-in.
 
@@ -905,7 +1010,7 @@ Done when:
 
 <a id="s-lbr-01"></a>
 
-### US-LBR-01 · Establishments, settings and applicability — Built
+### US-LBR-01 · Establishments, settings and applicability — In progress (75%)
 
 As the compliance officer, I want establishments, settings and applicability: establishments. Each place of work (factory, shop, office, warehouse, site) with its state and minimum wage zone, Shops and Establishments registration and validity, OSH Code registration, factory licence and validity, LIN, and whether it is an industrial establishment. Made from branches in one click; people of a branch (and those with no branch, to the head office) are placed in it. Applicability. From headcount today, counting contract workers: Code on Wages (all), bonus (20+), PF (20+), ESI (10+), gratuity and maternity (10+), creche (50+), grievance committee (20+ workers), works committe.
 
@@ -917,7 +1022,7 @@ Done when:
 
 <a id="s-lbr-02"></a>
 
-### US-LBR-02 · Employee labour details — Built
+### US-LBR-02 · Employee labour details — In progress (75%)
 
 As the compliance officer, I want employee labour details: what the registers need beyond HR: establishment, category (worker, clerical employee, supervisor, manager), skill (unskilled to highly skilled, for minimum wages), father's or spouse's name, address, appointment letter date (or taken from appointment / offer letters in HR Letters), written night-shift consent for women (refused for men), surviving children (maternity weeks) and gratuity nominee.
 
@@ -927,7 +1032,7 @@ Done when:
 
 <a id="s-lbr-03"></a>
 
-### US-LBR-03 · State minimum wages and the pay check — Built
+### US-LBR-03 · State minimum wages and the pay check — In progress (75%)
 
 As the compliance officer, I want state minimum wages and the pay check: rates by state, zone and skill (basic + VDA a month) with the date each revision applies from, typed or pasted from Excel (all rows checked before any is saved). Numera does not ship rates: enter them from the state notification. Pay check for any month: each employee's full-month earnings on the posted payslip against the rate of their establishment's state and zone and their skill on the last day of the month: OK, below (with the shortfall), no rate, or no payslip.
 
@@ -938,7 +1043,7 @@ Done when:
 
 <a id="s-lbr-04"></a>
 
-### US-LBR-04 · Statutory registers from HR and payroll — In progress (70%)
+### US-LBR-04 · Statutory registers from HR and payroll — In progress (55%)
 
 As the compliance officer, I want statutory registers from HR and payroll: employees (Code on Wages Form I / OSH Form XIII); wages (Form IV / XV) with every earning head, days paid, loss of pay, overtime, gross, deductions, net and paid date; attendance register cum muster roll (Form IX / XIV) day by day; overtime with hours this quarter against the cap; advances, fines and deductions; leave with wages (one day per 20 days worked once 180 days are worked in the calendar year); bonus; gratuity; maternity; accidents; contract workers. Each register can be limited to one establishment, printed, or saved for Excel.
 
@@ -949,7 +1054,7 @@ Done when:
 
 <a id="s-lbr-05"></a>
 
-### US-LBR-05 · Contract labour (principal employer duties) — Built
+### US-LBR-05 · Contract labour (principal employer duties) — In progress (75%)
 
 As the compliance officer, I want contract labour (principal employer duties): contractors with PAN, nature of work, establishment, maximum workers, licence number and validity, PF and ESIC codes, contract dates. Contract workers register (father / spouse, gender, skill, UAN, ESIC, wage a month, dates). Each month: workers, man-days, wages due (suggested from the register), wages paid and date, PF and ESI challan numbers, amount paid by us. Flags: licence needed at 50 workers and missing, licence expired or ending within 90 days (renew 90 to 30 days before), more workers than the licence, wages unpaid after the 7th (the principal employer must pay and recover), wages pai.
 
@@ -960,7 +1065,7 @@ Done when:
 
 <a id="s-lbr-06"></a>
 
-### US-LBR-06 · Bonus — Built
+### US-LBR-06 · Bonus — In progress (75%)
 
 As the compliance officer, I want bonus: worked out for a financial year from posted payroll: months with full wages (basic + DA with the 50% rule) up to ₹21,000 count; wages counted up to ₹7,000 or the minimum wage, whichever is higher, for the share of the month paid; eligible after 30 days. 8.33% to 20%. Saved once a year; approve, mark paid (due 30 November, 8 months after the year end) or cancel.
 
@@ -970,7 +1075,7 @@ Done when:
 
 <a id="s-lbr-07"></a>
 
-### US-LBR-07 · Gratuity register and liability — In progress (70%)
+### US-LBR-07 · Gratuity register and liability — In progress (55%)
 
 As the compliance officer, I want gratuity register and liability: for everyone in service: years (more than 6 months counts as a year), last wages, gratuity today (15/26 × wages × years, up to ₹20 lakh), eligible after 5 years or 1 year on a fixed term, nominee. Total liability. Exits with gratuity in full and final, with the 30-day pay-by date and late flag.
 
@@ -980,7 +1085,7 @@ Done when:
 
 <a id="s-lbr-08"></a>
 
-### US-LBR-08 · Maternity benefit — Built
+### US-LBR-08 · Maternity benefit — In progress (75%)
 
 As the compliance officer, I want maternity benefit: cases for delivery (26 weeks, 12 from the third child, up to 8 weeks before), adoption of a child under 3 months and commissioning mother (12 weeks), miscarriage (6 weeks), tubectomy (2 weeks). Days worked in the 12 months before (80 needed) and the average daily wage of the last three months come from payroll; benefit for the leave days; medical bonus for delivery and miscarriage. Mark paid, close or cancel.
 
@@ -990,7 +1095,7 @@ Done when:
 
 <a id="s-lbr-09"></a>
 
-### US-LBR-09 · Accidents, inspections and labour returns — Built
+### US-LBR-09 · Accidents, inspections and labour returns — In progress (75%)
 
 As the compliance officer, I want accidents, inspections and labour returns: accident and dangerous occurrence register (who, when, where, what, days lost, reported to the authority). Inspections, notices, show cause notices, claims and prosecutions with reply due, reply date, penalty and status. Dues: wages by the 7th, PF and ESI by the 15th (only for months whose payroll deducted them), each contractor's wages by the 7th, OSH annual return (Form XVII) by the end of February, bonus by 30 November, S&E, factory licence and contractor licence renewals, replies to notices. Items known from the books mark themselves done; others are marked with the date and acknowledgemen.
 
@@ -1001,7 +1106,7 @@ Done when:
 
 <a id="s-lbr-10"></a>
 
-### US-LBR-10 · Labour code checks and dashboard — In progress (70%)
+### US-LBR-10 · Labour code checks and dashboard — In progress (55%)
 
 As the compliance officer, I want labour code checks and dashboard: checks: pay below minimum wage; no rate for an employee; basic + DA below 50% of pay (amount added back to wages); wages not paid by the 7th (last 6 months); full and final not paid within 2 working days; overtime above the quarterly cap; weeks over 48 hours; women on night shifts without consent; appointment letters missing; labour details missing; duties that apply but are not in place; registrations missing or expired; contractor issues; bonus not paid by the due date; gratuity not paid within 30 days; replies to notices overdue. Score out of 100 weighted by level (high 3, medium 2, low 1).
 
@@ -1018,7 +1123,7 @@ Done when:
 
 <a id="s-try-01"></a>
 
-### US-TRY-01 · Loans and credit limits — Built
+### US-TRY-01 · Loans and credit limits — In progress (75%)
 
 As the finance manager, I want loans and credit limits: term loans, cash credit and overdraft limits with sanction terms, interest, repayment schedule and covenants.
 
@@ -1036,7 +1141,7 @@ Done when:
 
 <a id="s-try-02"></a>
 
-### US-TRY-02 · Drawing power and stock statement — Built
+### US-TRY-02 · Drawing power and stock statement — In progress (75%)
 
 As the finance manager, I want drawing power and stock statement: monthly stock and debtors statement for the bank and the drawing power it gives.
 
@@ -1048,7 +1153,7 @@ Done when:
 
 <a id="s-try-03"></a>
 
-### US-TRY-03 · Letters of credit and bank guarantees — Built
+### US-TRY-03 · Letters of credit and bank guarantees — In progress (75%)
 
 As the finance manager, I want letters of credit and bank guarantees: lCs and BGs with margin money, expiry, charges and claims.
 
@@ -1062,7 +1167,7 @@ Done when:
 
 <a id="s-try-04"></a>
 
-### US-TRY-04 · Deposits and investments — Built
+### US-TRY-04 · Deposits and investments — In progress (75%)
 
 As the finance manager, I want deposits and investments: fixed deposits, mutual funds and other investments with interest accrual and maturity alerts.
 
@@ -1079,7 +1184,7 @@ Done when:
 
 <a id="s-cst-01"></a>
 
-### US-CST-01 · Standard costing and variances — Built
+### US-CST-01 · Standard costing and variances — In progress (75%)
 
 As the finance manager, I want standard costing and variances: standard cost per product; material, labour and overhead variances against actual.
 
@@ -1092,7 +1197,7 @@ Done when:
 
 <a id="s-cst-02"></a>
 
-### US-CST-02 · Plant and product profitability — Built
+### US-CST-02 · Plant and product profitability — In progress (75%)
 
 As the finance manager, I want plant and product profitability: profit by plant, product, customer and channel after allocations.
 
@@ -1106,7 +1211,7 @@ Done when:
 
 <a id="s-cst-03"></a>
 
-### US-CST-03 · Board MIS pack — Built
+### US-CST-03 · Board MIS pack — In progress (75%)
 
 As the finance manager, I want board MIS pack: monthly management pack: results against budget, cash, working capital, KPIs and commentary.
 
@@ -1123,7 +1228,7 @@ Done when:
 
 <a id="s-ia-01"></a>
 
-### US-IA-01 · Risks and controls (IFC) — Built
+### US-IA-01 · Risks and controls (IFC) — In progress (75%)
 
 As the internal auditor, I want risks and controls (IFC): risk and control matrix with owners, tests and results for internal financial controls.
 
@@ -1138,7 +1243,7 @@ Done when:
 
 <a id="s-ia-02"></a>
 
-### US-IA-02 · CARO 2020 checklist — Built
+### US-IA-02 · CARO 2020 checklist — In progress (75%)
 
 As the internal auditor, I want cARO 2020 checklist: clause-by-clause CARO reporting checklist with evidence from the books.
 
@@ -1151,7 +1256,7 @@ Done when:
 
 <a id="s-ia-03"></a>
 
-### US-IA-03 · Duties check and audit queries — Built
+### US-IA-03 · Duties check and audit queries — In progress (75%)
 
 As the internal auditor, I want duties check and audit queries: segregation-of-duties conflicts by user role; audit queries raised, answered and closed.
 
@@ -1166,7 +1271,7 @@ Done when:
 
 <a id="s-cs-01"></a>
 
-### US-CS-01 · Meetings and minutes — Built
+### US-CS-01 · Meetings and minutes — In progress (75%)
 
 As the company secretary, I want meetings and minutes: board, committee and general meetings: notices, attendance, resolutions and minutes.
 
@@ -1181,7 +1286,7 @@ Done when:
 
 <a id="s-cs-02"></a>
 
-### US-CS-02 · Statutory registers and MCA filings — Built
+### US-CS-02 · Statutory registers and MCA filings — In progress (75%)
 
 As the company secretary, I want statutory registers and MCA filings: registers of members, directors, charges and contracts; AOC-4, MGT-7, DIR-3 KYC due dates.
 
@@ -1196,7 +1301,7 @@ Done when:
 
 <a id="s-doc-01"></a>
 
-### US-DOC-01 · Document vault with expiry — Built
+### US-DOC-01 · Document vault with expiry — In progress (75%)
 
 As the finance manager, I want document vault with expiry: contracts, licences and certificates stored with expiry reminders.
 
@@ -1213,7 +1318,7 @@ Done when:
 
 <a id="s-doc-02"></a>
 
-### US-DOC-02 · Document approvals — Built
+### US-DOC-02 · Document approvals — In progress (75%)
 
 As the finance manager, I want document approvals: approval workflow and sign-off on documents.
 
@@ -1230,7 +1335,7 @@ Done when:
 
 <a id="s-cpx-01"></a>
 
-### US-CPX-01 · Capex projects — Built
+### US-CPX-01 · Capex projects — In progress (75%)
 
 As the finance manager, I want capex projects: budget against spend for new projects, capital work in progress and capitalisation to assets.
 
@@ -1242,6 +1347,100 @@ Done when:
 - Capitalise when ready for use: assets by class, cost, put-to-use date and location. One journal moves the cost from CWIP to the asset class ledgers, and the assets are added to the fixed asset register on that journal, so depreciation runs from the put-to-use date. Partial capitalisation is allowed; more than the CWIP balance is refused. When CWIP reaches nil the project shows Capitalised.
 - Close with a note once nothing is left in CWIP (a project with no spend closes as Cancelled).
 
+## 3.7 TReDS
+
+<a id="s-trd-01"></a>
+
+### US-TRD-01 · Platforms and parties — In progress (75%)
+
+As the finance manager, I want platforms and parties: tReDS registrations on RXIL, M1xchange, Invoicemart, C2treds and DTX as seller, buyer or both, with registration number, designated bank, charges per unit (% with a minimum), annual fee and renewal; customers and suppliers on each platform with their code, limit and longest credit days.
+
+Done when:
+
+- TReDS registrations on RXIL, M1xchange, Invoicemart, C2treds and DTX as seller, buyer or both, with registration number, designated bank, charges per unit (% with a minimum), annual fee and renewal; customers and suppliers on each platform with their code, limit and longest credit days
+- A registration per platform: seller (MSME), buyer or both; a customer can only be added on a platform where the company sells, a supplier where it buys.
+- Charges per unit as a % of the amount with a minimum, plus GST (18% unless changed); annual fee and renewal date go to the Compliance Calendar.
+- Each party: code on the platform, limit (live units cannot go over it) and longest credit days (a unit's due date cannot be later).
+- Ledgers for discount, charges, GST on charges and TReDS dues can be chosen; left blank Numera makes its own.
+
+<a id="s-trd-02"></a>
+
+### US-TRD-02 · Factoring units from open invoices — In progress (75%)
+
+As the finance manager, I want factoring units from open invoices: factoring units made from a customer's open bill-wise invoices (whole or part), checked against open amounts, other live units, the party's limit and longest days; numbered FU/0001; draft, uploaded with the platform's unit id, accepted, rejected with a reason, expired or cancelled; drafts can be deleted.
+
+Done when:
+
+- Factoring units made from a customer's open bill-wise invoices (whole or part), checked against open amounts, other live units, the party's limit and longest days; numbered FU/0001; draft, uploaded with the platform's unit id, accepted, rejected with a reason, expired or cancelled; drafts can be deleted
+- Only open bills of the customer that are not already in a draft, uploaded or accepted unit can be chosen; part of a bill can go in.
+- The due date is the latest due date of the bills unless given, and cannot be more than the party's longest days after the invoice.
+- Moves allowed: draft to uploaded (the platform's unit id is needed) or cancelled; uploaded to accepted, rejected (reason needed) or cancelled; accepted to financed, expired or cancelled; financed to settled.
+- Rejecting, expiring or cancelling lapses open bids.
+
+<a id="s-trd-03"></a>
+
+### US-TRD-03 · Financier bids and the best one — In progress (75%)
+
+As the finance manager, I want financier bids and the best one: bids on accepted units with financier, rate, fee and validity; each bid's discount (actual days / 365) and cost; the cheapest live bid with net money after platform charges and GST, effective rate a year, and the saving or extra cost against drawing the cash credit for the same days.
+
+Done when:
+
+- Bids on accepted units with financier, rate, fee and validity; each bid's discount (actual days / 365) and cost; the cheapest live bid with net money after platform charges and GST, effective rate a year, and the saving or extra cost against drawing the cash credit for the same days
+- Discount = amount × rate × days to due ÷ 365; cost = discount + financier fee.
+- Bids past their validity or withdrawn are left out; the lowest cost wins (lower rate on a tie).
+- Net = amount − cost − platform charges − GST on charges; effective rate = cost ÷ net × 365 ÷ days.
+- Against cash credit: interest at the Treasury cash credit / overdraft rate for the same amount and days, less the TReDS cost.
+
+<a id="s-trd-04"></a>
+
+### US-TRD-04 · Financing posted without recourse — In progress (55%)
+
+As the finance manager, I want financing posted without recourse: accepting a bid posts one journal: designated bank Dr net, Discount on TReDS Dr, TReDS Platform Charges Dr, GST on charges Dr, customer Cr against each invoice in the unit; other bids lapse; the buyer's payment to the financier on the due date marks the unit settled with nothing more to post.
+
+Done when:
+
+- Accepting a bid posts one journal: designated bank Dr net, Discount on TReDS Dr, TReDS Platform Charges Dr, GST on charges Dr, customer Cr against each invoice in the unit; other bids lapse; the buyer's payment to the financier on the due date marks the unit settled with nothing more to post
+- TReDS is without recourse to the MSME seller, so the customer's invoices are closed when the financier pays; there is no contingent liability.
+- Discount is a finance cost; GST on platform charges goes to a separate ledger to check for input credit.
+- Only an accepted unit can be financed, not after its due date.
+
+<a id="s-trd-05"></a>
+
+### US-TRD-05 · Supplier units: accept and pay — In progress (35%)
+
+As the finance manager, I want supplier units: accept and pay: units our suppliers raised on us (FB/0001) from their open bills; acceptance tracked against the MSME 45-day limit; when financed, the supplier's bills move to TReDS Dues Payable by journal; on the due date a payment from the designated bank clears the dues with any platform charges and GST, late days shown.
+
+Done when:
+
+- Units our suppliers raised on us (FB/0001) from their open bills; acceptance tracked against the MSME 45-day limit; when financed, the supplier's bills move to TReDS Dues Payable by journal; on the due date a payment from the designated bank clears the dues with any platform charges and GST, late days shown
+- A micro or small supplier must be paid within 45 days of acceptance of goods (MSMED Act section 15; income-tax 43B(h)); days left or days past are shown until we accept.
+- Financed: journal supplier Dr against each bill, TReDS Dues Payable Cr.
+- Paid: payment TReDS Dues Payable Dr (and charges, GST) from the designated bank; a missed TReDS due is reported as a default, so it is flagged.
+
+<a id="s-trd-06"></a>
+
+### US-TRD-06 · Dues, calendar and alerts — In progress (55%)
+
+As the finance manager, I want dues, calendar and alerts: buyer dues to the platforms, MSME units to accept by day 45 and registration renewals in the Compliance Calendar; alerts for dues overdue or within 3 days, MSME units past 45 days, units waiting for acceptance, and a company over the buyer-mandate turnover not registered as a buyer.
+
+Done when:
+
+- Buyer dues to the platforms, MSME units to accept by day 45 and registration renewals in the Compliance Calendar; alerts for dues overdue or within 3 days, MSME units past 45 days, units waiting for acceptance, and a company over the buyer-mandate turnover not registered as a buyer
+- Calendar items: Pay TReDS (due date, done when paid), Accept supplier unit (invoice + 45 days), Renew registration.
+- Buyer mandate: last financial year's sales above the limit (₹250 crore by default, can be changed) and no active buyer registration.
+
+<a id="s-trd-07"></a>
+
+### US-TRD-07 · TReDS dashboard and invoices worth discounting — In progress (55%)
+
+As the finance manager, I want tReDS dashboard and invoices worth discounting: money awaiting acceptance and open for bids, discounted this year, cost, effective rate and saving against the cash credit; dues to platforms and supplier units waiting; open invoices of customers on TReDS with 15 days or more to run, with estimated cost and the cash credit comparison.
+
+Done when:
+
+- Money awaiting acceptance and open for bids, discounted this year, cost, effective rate and saving against the cash credit; dues to platforms and supplier units waiting; open invoices of customers on TReDS with 15 days or more to run, with estimated cost and the cash credit comparison
+- Suggestions: invoices of customers registered on an active platform, not already in a unit, 15 days or more to due, largest amount × days first.
+- Estimated at the company's average TReDS rate this year (9% until a unit is financed) plus platform charges and GST.
+
 <a id="s-4"></a>
 
 # 4 Sales
@@ -1250,7 +1449,7 @@ Done when:
 
 <a id="s-sal-01"></a>
 
-### US-SAL-01 · Quotations and sales orders — Built
+### US-SAL-01 · Quotations and sales orders — In progress (75%)
 
 As the sales manager, I want quotations and sales orders: quote, convert to order, track pending orders.
 
@@ -1261,7 +1460,7 @@ Done when:
 
 <a id="s-sal-02"></a>
 
-### US-SAL-02 · Delivery challans — Built
+### US-SAL-02 · Delivery challans — In progress (75%)
 
 As the sales manager, I want delivery challans: challans for goods sent, converted to invoice later.
 
@@ -1276,7 +1475,7 @@ Done when:
 
 <a id="s-sal-03"></a>
 
-### US-SAL-03 · GST invoice, bill of supply, export invoice — Built
+### US-SAL-03 · GST invoice, bill of supply, export invoice — In progress (75%)
 
 As the sales manager, I want gST invoice, bill of supply, export invoice: all GST invoice formats with HSN, place of supply and tax split.
 
@@ -1308,7 +1507,7 @@ Done when:
 
 <a id="s-sal-05"></a>
 
-### US-SAL-05 · Recurring invoices — Built
+### US-SAL-05 · Recurring invoices — In progress (75%)
 
 As the sales manager, I want recurring invoices: monthly or yearly invoices raised automatically.
 
@@ -1323,7 +1522,7 @@ Done when:
 
 <a id="s-sal-06"></a>
 
-### US-SAL-06 · Price lists and customer-wise rates — Built
+### US-SAL-06 · Price lists and customer-wise rates — In progress (75%)
 
 As the sales manager, I want price lists and customer-wise rates: different rates by customer, group, quantity and date.
 
@@ -1338,7 +1537,7 @@ Done when:
 
 <a id="s-sal-07"></a>
 
-### US-SAL-07 · Schemes, discounts and free quantity — Built
+### US-SAL-07 · Schemes, discounts and free quantity — In progress (75%)
 
 As the sales manager, I want schemes, discounts and free quantity: trade schemes like buy 10 get 1, slab discounts.
 
@@ -1353,7 +1552,7 @@ Done when:
 
 <a id="s-sal-08"></a>
 
-### US-SAL-08 · Credit limit check — Built
+### US-SAL-08 · Credit limit check — In progress (75%)
 
 As the sales manager, I want credit limit check: warn or block billing above a customer's credit limit.
 
@@ -1365,7 +1564,7 @@ Done when:
 
 <a id="s-sal-09"></a>
 
-### US-SAL-09 · UPI QR and payment links — Built
+### US-SAL-09 · UPI QR and payment links — In progress (75%)
 
 As the sales manager, I want uPI QR and payment links: print UPI QR on invoice and send payment links.
 
@@ -1378,7 +1577,7 @@ Done when:
 
 <a id="s-sal-10"></a>
 
-### US-SAL-10 · WhatsApp and email sharing — Built
+### US-SAL-10 · WhatsApp and email sharing — In progress (75%)
 
 As the sales manager, I want whatsApp and email sharing: send invoices and statements on WhatsApp and email.
 
@@ -1395,7 +1594,7 @@ Done when:
 
 <a id="s-sal-11"></a>
 
-### US-SAL-11 · Custom invoice templates — Built
+### US-SAL-11 · Custom invoice templates — In progress (75%)
 
 As the sales manager, I want custom invoice templates: design print layouts, logo, signatory, amount in words.
 
@@ -1410,7 +1609,7 @@ Done when:
 
 <a id="s-sal-12"></a>
 
-### US-SAL-12 · Salesman, beat and commission — Built
+### US-SAL-12 · Salesman, beat and commission — In progress (75%)
 
 As the sales manager, I want salesman, beat and commission: track sales by salesman and route, calculate commission.
 
@@ -1424,7 +1623,7 @@ Done when:
 
 <a id="s-sal-13"></a>
 
-### US-SAL-13 · Customer portal — Built
+### US-SAL-13 · Customer portal — In progress (75%)
 
 As the sales manager, I want customer portal: customers see invoices and statements and pay online.
 
@@ -1439,7 +1638,7 @@ Done when:
 
 <a id="s-sal-14"></a>
 
-### US-SAL-14 · Digital signature on invoices — Built
+### US-SAL-14 · Digital signature on invoices — In progress (75%)
 
 As the sales manager, I want digital signature on invoices: sign PDF invoices and reports with a DSC.
 
@@ -1455,7 +1654,7 @@ Done when:
 
 <a id="s-sal-15"></a>
 
-### US-SAL-15 · Collections dashboard — Built
+### US-SAL-15 · Collections dashboard — In progress (75%)
 
 As the sales manager, I want collections dashboard: receivables ageing, follow-ups and promised dates in one place.
 
@@ -1483,7 +1682,7 @@ Done when:
 
 <a id="s-flw-01"></a>
 
-### US-FLW-01 · Next document in one click — In progress (45%)
+### US-FLW-01 · Next document in one click — In progress (30%)
 
 As the sales manager, I want next document in one click: buttons on a quotation, order, challan, purchase order and goods receipt open the next document (sales order, challan, invoice, GRN, supplier bill) with the party, ship-to and all pending lines filled in.
 
@@ -1496,7 +1695,7 @@ Done when:
 
 <a id="s-flw-02"></a>
 
-### US-FLW-02 · Copy as new — In progress (45%)
+### US-FLW-02 · Copy as new — In progress (30%)
 
 As the sales manager, I want copy as new: copy an invoice, bill, quotation or order into a new one with the same party, ship-to, items and rates; new date and number.
 
@@ -1508,7 +1707,7 @@ Done when:
 
 <a id="s-flw-04"></a>
 
-### US-FLW-04 · Bill to / Ship to (delivery addresses) — Built
+### US-FLW-04 · Bill to / Ship to (delivery addresses) — In progress (75%)
 
 As the sales manager, I want bill to / Ship to (delivery addresses): several delivery addresses per customer with consignee name and GSTIN; picked on quotations, orders, challans and invoices; printed as Ship to; e-invoice ShipDtls and e-way bill Bill to - Ship to.
 
@@ -1524,7 +1723,7 @@ Done when:
 
 <a id="s-flw-05"></a>
 
-### US-FLW-05 · Receive payment / pay bill from the invoice — In progress (45%)
+### US-FLW-05 · Receive payment / pay bill from the invoice — In progress (30%)
 
 As the sales manager, I want receive payment / pay bill from the invoice: receive Payment on a sales invoice and Pay Bill on a purchase bill open a receipt or payment voucher with the party, pending amount and the bill reference filled in.
 
@@ -1538,7 +1737,7 @@ Done when:
 
 <a id="s-flw-07"></a>
 
-### US-FLW-07 · Place of supply from the delivery address — In progress (45%)
+### US-FLW-07 · Place of supply from the delivery address — In progress (30%)
 
 As the sales manager, I want place of supply from the delivery address: choosing a Ship To address suggests the place of supply (IGST s.10(1)(a) delivery state for the buyer, s.10(1)(b) buyer's state for a third person) with a Use button; never changed by itself.
 
@@ -1552,7 +1751,7 @@ Done when:
 
 <a id="s-flw-08"></a>
 
-### US-FLW-08 · Statement of account by print, PDF, email or WhatsApp — Built
+### US-FLW-08 · Statement of account by print, PDF, email or WhatsApp — In progress (75%)
 
 As the sales manager, I want statement of account by print, PDF, email or WhatsApp: sOA1: a customer's or supplier's account for a period with references, running balance and open bills; PDF; emailed with the PDF through the mail server or shared on WhatsApp, logged.
 
@@ -1567,7 +1766,7 @@ Done when:
 
 <a id="s-flw-09"></a>
 
-### US-FLW-09 · Send the receipt after saving — Built
+### US-FLW-09 · Send the receipt after saving — In progress (75%)
 
 As the sales manager, I want send the receipt after saving: save and Send on a receipt voucher; the printed receipt goes to the customer by email with a PDF or on WhatsApp, logged.
 
@@ -1582,7 +1781,7 @@ Done when:
 
 <a id="s-pos-01"></a>
 
-### US-POS-01 · Fast counter billing — Built
+### US-POS-01 · Fast counter billing — In progress (75%)
 
 As the sales manager, I want fast counter billing: retail billing screen with quick item search.
 
@@ -1593,7 +1792,7 @@ Done when:
 
 <a id="s-pos-02"></a>
 
-### US-POS-02 · Barcode scan billing — Built
+### US-POS-02 · Barcode scan billing — In progress (75%)
 
 As the sales manager, I want barcode scan billing: scan items into the bill.
 
@@ -1603,7 +1802,7 @@ Done when:
 
 <a id="s-pos-03"></a>
 
-### US-POS-03 · Cash drawer and day-end closing — Built
+### US-POS-03 · Cash drawer and day-end closing — In progress (75%)
 
 As the sales manager, I want cash drawer and day-end closing: cash in hand, shift and day-end report.
 
@@ -1613,7 +1812,7 @@ Done when:
 
 <a id="s-pos-04"></a>
 
-### US-POS-04 · Offline POS — Built
+### US-POS-04 · Offline POS — In progress (75%)
 
 As the sales manager, I want offline POS: keep billing when internet is down.
 
@@ -1625,7 +1824,7 @@ Done when:
 
 <a id="s-crm-01"></a>
 
-### US-CRM-01 · Leads and follow-ups — Built
+### US-CRM-01 · Leads and follow-ups — In progress (75%)
 
 As the sales manager, I want leads and follow-ups: track enquiries and reminders.
 
@@ -1641,7 +1840,7 @@ Done when:
 
 <a id="s-crm-02"></a>
 
-### US-CRM-02 · Sales pipeline — Built
+### US-CRM-02 · Sales pipeline — In progress (75%)
 
 As the sales manager, I want sales pipeline: stages from lead to won or lost.
 
@@ -1654,7 +1853,7 @@ Done when:
 
 <a id="s-crm-03"></a>
 
-### US-CRM-03 · Quote-to-order conversion — Built
+### US-CRM-03 · Quote-to-order conversion — In progress (75%)
 
 As the sales manager, I want quote-to-order conversion: turn a won quote into an order and invoice.
 
@@ -1667,7 +1866,7 @@ Done when:
 
 <a id="s-crm-04"></a>
 
-### US-CRM-04 · Customer 360 — In progress (65%)
+### US-CRM-04 · Customer 360 — In progress (50%)
 
 As the sales manager, I want customer 360: each customer on one page: 12-month sales, top items, dues and overdue, open quotes and orders, people, tasks, leads and history; health (active, slowing, dormant).
 
@@ -1680,7 +1879,7 @@ Done when:
 
 <a id="s-crm-05"></a>
 
-### US-CRM-05 · Tasks and calendar — In progress (65%)
+### US-CRM-05 · Tasks and calendar — In progress (50%)
 
 As the sales manager, I want tasks and calendar: calls, visits, meetings and to-dos per person on leads or customers; done with an outcome into history and the next task; week calendar.
 
@@ -1694,7 +1893,7 @@ Done when:
 
 <a id="s-crm-06"></a>
 
-### US-CRM-06 · Campaigns and lead capture — In progress (65%)
+### US-CRM-06 · Campaigns and lead capture — In progress (50%)
 
 As the sales manager, I want campaigns and lead capture: campaigns with budget and cost; public enquiry form per campaign; pasted lead lists; duplicate phones noted on the open lead; ROI.
 
@@ -1708,7 +1907,7 @@ Done when:
 
 <a id="s-crm-07"></a>
 
-### US-CRM-07 · Forecast, targets and win/loss — In progress (65%)
+### US-CRM-07 · Forecast, targets and win/loss — In progress (50%)
 
 As the sales manager, I want forecast, targets and win/loss: expected close and chance on leads; weighted forecast by month and salesman; monthly salesman targets against invoiced sales; win/loss by salesman.
 
@@ -1724,7 +1923,7 @@ Done when:
 
 <a id="s-prj-01"></a>
 
-### US-PRJ-01 · Projects and tasks — Built
+### US-PRJ-01 · Projects and tasks — In progress (75%)
 
 As the sales manager, I want projects and tasks: projects with tasks and owners.
 
@@ -1737,7 +1936,7 @@ Done when:
 
 <a id="s-prj-02"></a>
 
-### US-PRJ-02 · Timesheets — Built
+### US-PRJ-02 · Timesheets — In progress (75%)
 
 As the sales manager, I want timesheets: log hours by project and task.
 
@@ -1749,7 +1948,7 @@ Done when:
 
 <a id="s-prj-03"></a>
 
-### US-PRJ-03 · Milestone and retainer billing — Built
+### US-PRJ-03 · Milestone and retainer billing — In progress (75%)
 
 As the sales manager, I want milestone and retainer billing: bill by milestone, hours or monthly retainer.
 
@@ -1761,7 +1960,7 @@ Done when:
 
 <a id="s-prj-04"></a>
 
-### US-PRJ-04 · Project profitability — Built
+### US-PRJ-04 · Project profitability — In progress (75%)
 
 As the sales manager, I want project profitability: income vs cost by project.
 
@@ -1777,7 +1976,7 @@ Done when:
 
 <a id="s-exm-01"></a>
 
-### US-EXM-01 · Export documents and LUT — Built
+### US-EXM-01 · Export documents and LUT — In progress (75%)
 
 As the sales manager, I want export documents and LUT: shipping bill details, LUT, export packing list and certificate of origin.
 
@@ -1792,7 +1991,7 @@ Done when:
 
 <a id="s-exm-02"></a>
 
-### US-EXM-02 · Export incentives — Built
+### US-EXM-02 · Export incentives — In progress (75%)
 
 As the sales manager, I want export incentives: roDTEP and duty drawback claimed, received and used.
 
@@ -1806,7 +2005,7 @@ Done when:
 
 <a id="s-exm-03"></a>
 
-### US-EXM-03 · Foreign payment tracking — Built
+### US-EXM-03 · Foreign payment tracking — In progress (75%)
 
 As the sales manager, I want foreign payment tracking: export proceeds (EDPMS) and import payments (IDPMS) tracked to closure within RBI time limits.
 
@@ -1820,7 +2019,7 @@ Done when:
 
 <a id="s-exm-04"></a>
 
-### US-EXM-04 · Advance Authorisation and EPCG — Built
+### US-EXM-04 · Advance Authorisation and EPCG — In progress (75%)
 
 As the sales manager, I want advance Authorisation and EPCG: licence import entitlements and export obligations tracked to redemption.
 
@@ -1836,7 +2035,7 @@ Done when:
 
 <a id="s-dms-01"></a>
 
-### US-DMS-01 · Dealer ordering — Built
+### US-DMS-01 · Dealer ordering — In progress (75%)
 
 As the sales manager, I want dealer ordering: dealers place orders from a portal or phone with their prices, schemes and credit.
 
@@ -1849,7 +2048,7 @@ Done when:
 
 <a id="s-dms-02"></a>
 
-### US-DMS-02 · Secondary sales and dealer stock — Built
+### US-DMS-02 · Secondary sales and dealer stock — In progress (75%)
 
 As the sales manager, I want secondary sales and dealer stock: dealer sales to retailers and stock at dealers.
 
@@ -1861,7 +2060,7 @@ Done when:
 
 <a id="s-dms-03"></a>
 
-### US-DMS-03 · Scheme claims and settlement — Built
+### US-DMS-03 · Scheme claims and settlement — In progress (75%)
 
 As the sales manager, I want scheme claims and settlement: dealer scheme, discount and incentive claims checked and settled by credit note.
 
@@ -1874,7 +2073,7 @@ Done when:
 
 <a id="s-dms-04"></a>
 
-### US-DMS-04 · Field force visits — Built
+### US-DMS-04 · Field force visits — In progress (75%)
 
 As the sales manager, I want field force visits: sales staff check-in at dealers, orders taken, collections and beat compliance.
 
@@ -1886,7 +2085,7 @@ Done when:
 
 <a id="s-dms-05"></a>
 
-### US-DMS-05 · Dealer onboarding and KYC — In progress (65%)
+### US-DMS-05 · Dealer onboarding and KYC — In progress (50%)
 
 As the sales manager, I want dealer onboarding and KYC: dealers apply through one shared link with GSTIN, PAN, bank and documents; KYC checks (GSTIN check character, PAN in GSTIN, state, duplicates, documents); approval makes the ledger and the dealer.
 
@@ -1900,7 +2099,7 @@ Done when:
 
 <a id="s-dms-06"></a>
 
-### US-DMS-06 · Territories and targets — In progress (65%)
+### US-DMS-06 · Territories and targets — In progress (50%)
 
 As the sales manager, I want territories and targets: zones, regions and areas with managers; dealers placed in areas; monthly primary and secondary targets rolled up the territory tree; copy last month.
 
@@ -1916,7 +2115,7 @@ Done when:
 
 <a id="s-dms-07"></a>
 
-### US-DMS-07 · Dealer returns — In progress (65%)
+### US-DMS-07 · Dealer returns — In progress (50%)
 
 As the sales manager, I want dealer returns: dealers ask to return damaged, expired or excess goods on their link; approved returns become sales returns against the dealer's own invoices, newest first, within the credit-note time limit.
 
@@ -1929,7 +2128,7 @@ Done when:
 
 <a id="s-dms-08"></a>
 
-### US-DMS-08 · Dealer account and payments — In progress (65%)
+### US-DMS-08 · Dealer account and payments — In progress (50%)
 
 As the sales manager, I want dealer account and payments: statement and open bills on the dealer's link; dealers report payments with UTR; office books them as receipts against the oldest bills.
 
@@ -1944,7 +2143,7 @@ Done when:
 
 <a id="s-svc-01"></a>
 
-### US-SVC-01 · AMC and service contracts — Built
+### US-SVC-01 · AMC and service contracts — In progress (75%)
 
 As the sales manager, I want aMC and service contracts: annual maintenance contracts with visits, billing and renewal.
 
@@ -1957,7 +2156,7 @@ Done when:
 
 <a id="s-svc-02"></a>
 
-### US-SVC-02 · Warranty registration and claims — Built
+### US-SVC-02 · Warranty registration and claims — In progress (75%)
 
 As the sales manager, I want warranty registration and claims: serial-wise warranty, claims and replacements.
 
@@ -1970,7 +2169,7 @@ Done when:
 
 <a id="s-svc-03"></a>
 
-### US-SVC-03 · Service tickets and engineer visits — Built
+### US-SVC-03 · Service tickets and engineer visits — In progress (75%)
 
 As the sales manager, I want service tickets and engineer visits: complaints logged, assigned to engineers, spares used, closed with customer sign-off.
 
@@ -1985,7 +2184,7 @@ Done when:
 
 <a id="s-svc-04"></a>
 
-### US-SVC-04 · Complaints and CAPA — Built
+### US-SVC-04 · Complaints and CAPA — In progress (75%)
 
 As the sales manager, I want complaints and CAPA: customer complaints with root cause and corrective and preventive action, linked to quality.
 
@@ -1999,7 +2198,7 @@ Done when:
 
 <a id="s-sub-01"></a>
 
-### US-SUB-01 · Plans, add-ons and coupons — Built
+### US-SUB-01 · Plans, add-ons and coupons — In progress (75%)
 
 As the sales manager, I want plans, add-ons and coupons: subscription price book: plans and add-ons billed monthly to every 3 years, flat, per-unit, tiered or volume pricing, setup fee, free trial, service item with SAC and GST; coupons (% or amount, number of bills, validity, uses).
 
@@ -2013,7 +2212,7 @@ Done when:
 
 <a id="s-sub-02"></a>
 
-### US-SUB-02 · Subscriptions and contracts — Built
+### US-SUB-02 · Subscriptions and contracts — In progress (75%)
 
 As the sales manager, I want subscriptions and contracts: customer subscriptions with plans and quantities, agreed prices, term, auto-renew, notice, price rise at renewal, trial, pause and resume, cancel now, at period end or term end, withdraw cancellation, AMC contract link, history.
 
@@ -2030,7 +2229,7 @@ Done when:
 
 <a id="s-sub-03"></a>
 
-### US-SUB-03 · Recurring billing runs — Built
+### US-SUB-03 · Recurring billing runs — In progress (75%)
 
 As the sales manager, I want recurring billing runs: gST invoices for every period due: in advance or arrears, calendar (financial-year) or anniversary periods with part-period by days, setup fee, coupons, one invoice per customer, renewal with escalation, end of term, preview, hourly automatic run.
 
@@ -2045,7 +2244,7 @@ Done when:
 
 <a id="s-sub-04"></a>
 
-### US-SUB-04 · Plan changes with proration — Built
+### US-SUB-04 · Plan changes with proration — In progress (75%)
 
 As the sales manager, I want plan changes with proration: upgrade, downgrade or quantity change now (part-period invoice for the extra, GST credit note against the invoice for the reduction) or from the next period or renewal; credit on cancellation.
 
@@ -2059,7 +2258,7 @@ Done when:
 
 <a id="s-sub-05"></a>
 
-### US-SUB-05 · Usage and meter billing — Built
+### US-SUB-05 · Usage and meter billing — In progress (75%)
 
 As the sales manager, I want usage and meter billing: metered plans (per unit, bands, units included, minimum charge), counted or meter readings, CSV import, usage billed once per period.
 
@@ -2073,7 +2272,7 @@ Done when:
 
 <a id="s-sub-06"></a>
 
-### US-SUB-06 · Renewal worklist, reminders and quotes — Built
+### US-SUB-06 · Renewal worklist, reminders and quotes — In progress (75%)
 
 As the sales manager, I want renewal worklist, reminders and quotes: renewals due in 90 days with value and stage, renewal quotation for the next term, reminders by e-mail/WhatsApp, automatic reminders.
 
@@ -2086,7 +2285,7 @@ Done when:
 
 <a id="s-sub-07"></a>
 
-### US-SUB-07 · Mandates, collections and dunning — Built
+### US-SUB-07 · Mandates, collections and dunning — In progress (75%)
 
 As the sales manager, I want mandates, collections and dunning: uPI Autopay / e-NACH / card / PDC mandate register, collections list and receipts, dunning steps (reminder, pause).
 
@@ -2099,7 +2298,7 @@ Done when:
 
 <a id="s-sub-08"></a>
 
-### US-SUB-08 · Revenue recognition (Ind AS 115) — Built
+### US-SUB-08 · Revenue recognition (Ind AS 115) — In progress (75%)
 
 As the sales manager, I want revenue recognition (Ind AS 115): deferred income by service days, month-end true-up journal to Income Received in Advance, waterfall and unbilled.
 
@@ -2113,7 +2312,7 @@ Done when:
 
 <a id="s-sub-09"></a>
 
-### US-SUB-09 · Customer self-service and sign-up pages — Built
+### US-SUB-09 · Customer self-service and sign-up pages — In progress (75%)
 
 As the sales manager, I want customer self-service and sign-up pages: subscriptions on the customer portal link; change plan, pause, resume, cancel requests applied by the team or on their own; hosted sign-up pages that make the customer and subscription.
 
@@ -2130,7 +2329,7 @@ Done when:
 
 <a id="s-sub-10"></a>
 
-### US-SUB-10 · MRR, ARR, churn and retention analytics — Built
+### US-SUB-10 · MRR, ARR, churn and retention analytics — In progress (75%)
 
 As the sales manager, I want mRR, ARR, churn and retention analytics: mRR/ARR, monthly movement (new, expansion, contraction, churn, reactivation), ARPU, logo and revenue churn, NRR/GRR, trial conversion, plan mix, cohorts, renewals due.
 
@@ -2147,7 +2346,7 @@ Done when:
 
 <a id="s-cpt-01"></a>
 
-### US-CPT-01 · Customer sign-ins — Built
+### US-CPT-01 · Customer sign-ins — In progress (75%)
 
 As the customer, I want customer sign-ins: customer contacts sign in with e-mail and password at #/customer: staff invite (one-time link), customer admin adds colleagues, one login across companies, lockout, 12 h session with 60 min idle end.
 
@@ -2160,7 +2359,7 @@ Done when:
 
 <a id="s-cpt-02"></a>
 
-### US-CPT-02 · Account, statement and ageing — Built
+### US-CPT-02 · Account, statement and ageing — In progress (75%)
 
 As the customer, I want account, statement and ageing: home with balance, overdue and ageing buckets, invoices and notes with search and PDF, statement for any period with CSV download, payments received.
 
@@ -2174,7 +2373,7 @@ Done when:
 
 <a id="s-cpt-03"></a>
 
-### US-CPT-03 · Pay online — Built
+### US-CPT-03 · Pay online — In progress (75%)
 
 As the customer, I want pay online: gateway adapter (built-in test mode, Razorpay), pick bills and part pay, signed webhook, receipt posted against the bills automatically with gateway charges, no double posting.
 
@@ -2187,7 +2386,7 @@ Done when:
 
 <a id="s-cpt-04"></a>
 
-### US-CPT-04 · Quotations and orders — Built
+### US-CPT-04 · Quotations and orders — In progress (75%)
 
 As the customer, I want quotations and orders: accept a quotation with typed-name signature and PO number, decline or ask changes; staff make the sales order in one click; order status with delivered and pending; order again.
 
@@ -2201,7 +2400,7 @@ Done when:
 
 <a id="s-cpt-05"></a>
 
-### US-CPT-05 · Form 16A, balance confirmations, documents — Built
+### US-CPT-05 · Form 16A, balance confirmations, documents — In progress (75%)
 
 As the customer, I want form 16A, balance confirmations, documents: customer uploads Form 16A, staff book TDS Receivable against the bills; balance confirmation confirm or differ; documents shared and uploaded.
 
@@ -2213,7 +2412,7 @@ Done when:
 
 <a id="s-cpt-06"></a>
 
-### US-CPT-06 · Disputes — Built
+### US-CPT-06 · Disputes — In progress (75%)
 
 As the customer, I want disputes: dispute on an invoice (reason, amount), conversation, disputed bill out of reminders, resolve with credit note or reject.
 
@@ -2225,7 +2424,7 @@ Done when:
 
 <a id="s-cpt-07"></a>
 
-### US-CPT-07 · One place for other modules — Built
+### US-CPT-07 · One place for other modules — In progress (75%)
 
 As the customer, I want one place for other modules: subscriptions, rental hires and helpdesk tickets in the same sign-in when those modules are on.
 
@@ -2237,7 +2436,7 @@ Done when:
 
 <a id="s-cpt-08"></a>
 
-### US-CPT-08 · Seller side and module — Built
+### US-CPT-08 · Seller side and module — In progress (75%)
 
 As the customer, I want seller side and module: portal inbox, sign-ins, online payments, quote answers, disputes, Form 16A, confirmations, documents, activity log, settings; module customerportal on/off.
 
@@ -2253,7 +2452,7 @@ Done when:
 
 <a id="s-apt-01"></a>
 
-### US-APT-01 · Appointment types, staff hours and resources — In progress (65%)
+### US-APT-01 · Appointment types, staff hours and resources — In progress (50%)
 
 As the sales manager, I want appointment types, staff hours and resources: appointment types with duration, buffers before and after, price with GST rate and SAC, linked service item, pay online (none, optional, required), place (office, online, customer site), group seats, who gives it (customer picks, round-robin, least busy), notice and how far ahead, questions to ask; staff weekly hours per day with breaks, time off; rooms and equipment with how many at once.
 
@@ -2263,7 +2462,7 @@ Done when:
 
 <a id="s-apt-02"></a>
 
-### US-APT-02 · Free times that respect HR leave, holidays, shifts and rooms — In progress (65%)
+### US-APT-02 · Free times that respect HR leave, holidays, shifts and rooms — In progress (50%)
 
 As the sales manager, I want free times that respect HR leave, holidays, shifts and rooms: free start times per day from staff hours (or the HRMS shift and roster when no own hours), less approved leave, holidays, weekly offs, time off, planned shifts on other work, existing bookings with buffers and resources in use; slot step; notice and booking window; group seats left.
 
@@ -2273,7 +2472,7 @@ Done when:
 
 <a id="s-apt-03"></a>
 
-### US-APT-03 · Public booking page and the customer's own link — In progress (65%)
+### US-APT-03 · Public booking page and the customer's own link — In progress (50%)
 
 As the sales manager, I want public booking page and the customer's own link: booking page #/book/<key> with no sign-in: choose the appointment, the person, a day with free times and a time; questions; mobile or e-mail; spam guard (hidden field, per-mobile and per-minute limits); confirmation link #/my-booking/<token> to see, pay, move or cancel up to the cut-off hours.
 
@@ -2283,7 +2482,7 @@ Done when:
 
 <a id="s-apt-04"></a>
 
-### US-APT-04 · WhatsApp and e-mail confirmations and reminders — In progress (65%)
+### US-APT-04 · WhatsApp and e-mail confirmations and reminders — In progress (50%)
 
 As the sales manager, I want whatsApp and e-mail confirmations and reminders: confirmation, moved and cancelled messages by WhatsApp (shared WhatsApp service, purpose "appointment") and e-mail; reminders at set hours before (default 24 and 2), each sent once and logged; staff told of new and changed bookings; send again from the desk.
 
@@ -2293,7 +2492,7 @@ Done when:
 
 <a id="s-apt-05"></a>
 
-### US-APT-05 · Pay while booking, receipt and GST invoice — In progress (65%)
+### US-APT-05 · Pay while booking, receipt and GST invoice — In progress (50%)
 
 As the sales manager, I want pay while booking, receipt and GST invoice: online payment through the customer-portal gateway (Razorpay or test), required or optional; signed webhook with amount check and de-duplication; unpaid required bookings let go after 30 minutes; paid amount posted as a receipt on account to the customer ledger; GST invoice from the service item after the visit.
 
@@ -2303,7 +2502,7 @@ Done when:
 
 <a id="s-apt-06"></a>
 
-### US-APT-06 · Front desk, calendar and reports — In progress (65%)
+### US-APT-06 · Front desk, calendar and reports — In progress (50%)
 
 As the sales manager, I want front desk, calendar and reports: today at the desk (check in, done, no-show, move, cancel with reason), calendar by staff and week or day, bookings list with filters and CSV, new booking at the counter for a customer or walk-in; reports by type, staff and day with no-show rate and value.
 
@@ -2319,7 +2518,7 @@ Done when:
 
 <a id="s-gem-01"></a>
 
-### US-GEM-01 · Tender profile and settings — Built
+### US-GEM-01 · Tender profile and settings — In progress (75%)
 
 As the tender executive, I want tender profile and settings: udyam number and size (micro, small, medium), owner category (general, SC/ST, women), DPIIT startup number and validity, Make in India class (Class-I 50%+ local content, Class-II 20-50%, non-local) and local content %, GeM seller ID, years of past supply, turnover by financial year (average of the last three is used for eligibility). Days and rates: CRAC due days after delivery (10), payment due days after CRAC (10), LD % per week (0.5) and cap (10%), RBI bank rate for MSMED Act interest, default margin for price build-up.
 
@@ -2329,7 +2528,7 @@ Done when:
 
 <a id="s-gem-02"></a>
 
-### US-GEM-02 · Tender finder, paste import and watch-lists — Built
+### US-GEM-02 · Tender finder, paste import and watch-lists — In progress (75%)
 
 As the tender executive, I want tender finder, paste import and watch-lists: tenders from GeM, CPPP (eprocure), state e-procurement, PSU, defence and railway portals are typed in or pasted from the portal search results or Excel (columns read by header name: Bid No, Title, Department, Value, EMD, Due Date, Opening Date, Link, Portal). A row already entered (same portal and bid number) is skipped; bad rows are listed by row number. Each tender is scored 0-100 against active watch-lists (keywords 60, state 15, portal 10, value band 15; no keyword hit = 0) and the lists it matches (50+) are shown; "Score again" re-ranks open tenders after a watch-list changes. New matches.
 
@@ -2339,7 +2538,7 @@ Done when:
 
 <a id="s-gem-03"></a>
 
-### US-GEM-03 · Bid register: stages, dates, corrigenda, tasks, go/no-go — Built
+### US-GEM-03 · Bid register: stages, dates, corrigenda, tasks, go/no-go — In progress (75%)
 
 As the tender executive, I want bid register: stages, dates, corrigenda, tasks, go/no-go: each tender moves new, evaluating, preparing, submitted, technical opened, financial opened, reverse auction, then won or lost (or no-go, cancelled); only allowed moves are offered. Pre-bid meeting, query date, due and opening times (IST); a corrigendum records what changed and moves the due date, keeping the old one. Tasks with assignee and due date. Go/no-go: weighted marks out of 5 on six standard criteria (fit, eligibility, price, buyer pays on time, location, competition), 60% and over suggests go.
 
@@ -2349,7 +2548,7 @@ Done when:
 
 <a id="s-gem-04"></a>
 
-### US-GEM-04 · Bid preparation: checklist, eligibility, price build-up — Built
+### US-GEM-04 · Bid preparation: checklist, eligibility, price build-up — In progress (75%)
 
 As the tender executive, I want bid preparation: checklist, eligibility, price build-up: standard checklist filled from the library: the latest document of each kind valid on the due date is attached and ticked (GST, PAN, Udyam, CA turnover certificate, ITRs, experience, OEM authorisation, Make in India certificate, ISO) plus technical and price bid lines. Eligibility: average turnover and years of experience against what the tender asks (relaxed for startups when the tender says so), Make in India class, every required document valid on the due date. Price build-up: lines of qty x unit cost, freight, other costs, margin %, GST; break-even, quoted price and the margin it leaves.
 
@@ -2359,7 +2558,7 @@ Done when:
 
 <a id="s-gem-05"></a>
 
-### US-GEM-05 · EMD and bid security — Built
+### US-GEM-05 · EMD and bid security — In progress (75%)
 
 As the tender executive, I want eMD and bid security: eMD given online/NEFT, by DD, FDR or bank guarantee, exempt (Udyam micro/small or DPIIT startup, where the tender allows: GFR 2017 rule 170) or a bid security declaration. Money paid is booked by payment voucher (EMD and Security Deposits Dr, bank Cr). Close as refunded (receipt voucher back to the bank), forfeited (journal to EMD and Security Forfeited) or adjusted into the performance security of the order won. A bank guarantee is made in Treasury (LCs and Guarantees, LG01) with margin and commission when Treasury is on, and closed there. Register shows money blocked, EMDs to get back (bid l.
 
@@ -2369,7 +2568,7 @@ Done when:
 
 <a id="s-gem-06"></a>
 
-### US-GEM-06 · Results, reverse auction and competitors — Built
+### US-GEM-06 · Results, reverse auction and competitors — In progress (75%)
 
 As the tender executive, I want results, reverse auction and competitors: bid opening results: every bidder with price, technically qualified or not, MSE; ranks worked out (qualified only, equal prices share a rank), our rank and L1 saved. MSE purchase preference (within L1 + 15% when L1 is not an MSE: may match L1 and get up to 25%) and Make in India preference (Class-I within L1 + 20%) shown. Reverse auction rounds: our price only comes down. Won or lost with a reason (price, technical, eligibility, late, cancelled by buyer). Competitor register built from results: bids met, times L1, average price against ours.
 
@@ -2379,7 +2578,7 @@ Done when:
 
 <a id="s-gem-07"></a>
 
-### US-GEM-07 · GeM orders, LOAs and work orders — Built
+### US-GEM-07 · GeM orders, LOAs and work orders — In progress (75%)
 
 As the tender executive, I want geM orders, LOAs and work orders: orders won (GeM contract, letter of award, work order, purchase order, rate contract) with buyer, customer ledger, items, consignees with their own delivery dates, performance security % and LD terms. Recording an order from a tender marks the tender won. "Make Sales Order" creates the sales order in Sales from the order lines (every line linked to a stock item). Consignee invoices are picked from the buyer's sales invoices or typed in; late delivery and LD are worked out per invoice.
 
@@ -2389,7 +2588,7 @@ Done when:
 
 <a id="s-gem-08"></a>
 
-### US-GEM-08 · Performance security (PBG, ePBG) — Built
+### US-GEM-08 · Performance security (PBG, ePBG) — In progress (75%)
 
 As the tender executive, I want performance security (PBG, ePBG): performance bank guarantee, GeM ePBG or cash security deposit for each order (amount defaults to the order's % of value), validity and claim period; made in Treasury as a bank guarantee when Treasury is on; released after the warranty or invoked by the buyer (Treasury books the invocation).
 
@@ -2399,7 +2598,7 @@ Done when:
 
 <a id="s-gem-09"></a>
 
-### US-GEM-09 · CRAC and government payments — Built
+### US-GEM-09 · CRAC and government payments — In progress (75%)
 
 As the tender executive, I want cRAC and government payments: every consignee invoice moves to delivered, CRAC (consignee receipt and acceptance certificate, due 10 days after delivery; auto-CRAC can be ticked), payment due (10 days after CRAC) and paid. Payment received with GST TDS (2% of taxable value under s.51 when the contract is over 2.5 lakh, suggested), income-tax TDS, LD (suggested from the delay) and other deductions; the receipt voucher settles the invoice bill-wise (bank, GST TDS Receivable, TDS Receivable, Liquidated Damages, Deductions by Government Buyers Dr; buyer Cr). Undo cancels the receipt. Totals and an ageing by buyer for each stag.
 
@@ -2409,7 +2608,7 @@ Done when:
 
 <a id="s-gem-10"></a>
 
-### US-GEM-10 · Bid document library, dashboard, reports and alerts — Built
+### US-GEM-10 · Bid document library, dashboard, reports and alerts — In progress (75%)
 
 As the tender executive, I want bid document library, dashboard, reports and alerts: library of bid papers with number, issue and expiry dates and the file (up to 5 MB). Dashboard: open bids, due in 7 days, submitted value, win rate, EMD blocked and to get back, CRAC and payments overdue, new matches, documents to renew. Reports: win rate and value by buyer, category, value band and portal; loss reasons; month by month. Alerts (in the common Alerts list): bids due within 3 days, CRAC overdue, payments overdue after CRAC, EMDs to get back, documents expiring within 15 days, new matching tenders. Switching the Tenders module off hides menus, answers 403 on its API and drops its .
 
@@ -2425,7 +2624,7 @@ Done when:
 
 <a id="s-pur-01"></a>
 
-### US-PUR-01 · Purchase requests and orders with approvals — Built
+### US-PUR-01 · Purchase requests and orders with approvals — In progress (75%)
 
 As the purchase manager, I want purchase requests and orders with approvals: request, approve and raise purchase orders.
 
@@ -2437,7 +2636,7 @@ Done when:
 
 <a id="s-pur-02"></a>
 
-### US-PUR-02 · Goods receipt note (GRN) — Built
+### US-PUR-02 · Goods receipt note (GRN) — In progress (75%)
 
 As the purchase manager, I want goods receipt note (GRN): record goods received against the order.
 
@@ -2461,7 +2660,7 @@ Done when:
 
 <a id="s-pur-04"></a>
 
-### US-PUR-04 · Landed cost — Built
+### US-PUR-04 · Landed cost — In progress (75%)
 
 As the purchase manager, I want landed cost: spread freight, duty and charges over item cost.
 
@@ -2474,7 +2673,7 @@ Done when:
 
 <a id="s-pur-05"></a>
 
-### US-PUR-05 · Import bill of entry — Built
+### US-PUR-05 · Import bill of entry — In progress (75%)
 
 As the purchase manager, I want import bill of entry: record imports with customs duty and IGST.
 
@@ -2489,7 +2688,7 @@ Done when:
 
 <a id="s-pur-06"></a>
 
-### US-PUR-06 · MSME 45-day payment tracking — Built
+### US-PUR-06 · MSME 45-day payment tracking — In progress (75%)
 
 As the purchase manager, I want mSME 45-day payment tracking: udyam flag on suppliers, due dates, 43B(h) report.
 
@@ -2503,7 +2702,7 @@ Done when:
 
 <a id="s-pur-07"></a>
 
-### US-PUR-07 · Vendor portal — Built
+### US-PUR-07 · Vendor portal — In progress (75%)
 
 As the purchase manager, I want vendor portal: suppliers see orders and payments, upload invoices.
 
@@ -2519,7 +2718,7 @@ Done when:
 
 <a id="s-pur-08"></a>
 
-### US-PUR-08 · Vendor management — Built
+### US-PUR-08 · Vendor management — In progress (75%)
 
 As the purchase manager, I want vendor management: vendor onboarding, documents and performance.
 
@@ -2554,7 +2753,7 @@ Done when:
 
 <a id="s-src-01"></a>
 
-### US-SRC-01 · Requests for quotation — Built
+### US-SRC-01 · Requests for quotation — In progress (75%)
 
 As the purchase manager, I want requests for quotation: rFQs to several vendors from a purchase request; vendors quote online.
 
@@ -2567,7 +2766,7 @@ Done when:
 
 <a id="s-src-02"></a>
 
-### US-SRC-02 · Quote comparison — Built
+### US-SRC-02 · Quote comparison — In progress (75%)
 
 As the purchase manager, I want quote comparison: side-by-side comparison of rate, terms and landed cost; choose and convert to order.
 
@@ -2581,7 +2780,7 @@ Done when:
 
 <a id="s-src-03"></a>
 
-### US-SRC-03 · Rate contracts and vendor contracts — Built
+### US-SRC-03 · Rate contracts and vendor contracts — In progress (75%)
 
 As the purchase manager, I want rate contracts and vendor contracts: agreed rates for a period used on orders; contract renewals and expiry alerts.
 
@@ -2602,7 +2801,7 @@ Done when:
 
 <a id="s-vpt-01"></a>
 
-### US-VPT-01 · Supplier logins — Built
+### US-VPT-01 · Supplier logins — In progress (75%)
 
 As the supplier, I want supplier logins: supplier staff sign in with their own e-mail and password (invited by a one-time link); the supplier's admin adds colleagues; lockout after wrong tries.
 
@@ -2615,7 +2814,7 @@ Done when:
 
 <a id="s-vpt-02"></a>
 
-### US-VPT-02 · Order acceptance and dispatch notices — Built
+### US-VPT-02 · Order acceptance and dispatch notices — In progress (75%)
 
 As the supplier, I want order acceptance and dispatch notices: suppliers accept or decline purchase orders with a promised date and send dispatch notices (invoice, vehicle, LR, e-way bill, quantities) that the buyer receives into a goods receipt.
 
@@ -2628,7 +2827,7 @@ Done when:
 
 <a id="s-vpt-03"></a>
 
-### US-VPT-03 · Bills, payments and balance confirmation — Built
+### US-VPT-03 · Bills, payments and balance confirmation — In progress (75%)
 
 As the supplier, I want bills, payments and balance confirmation: suppliers send invoices and see bills booked with TDS, paid and pending with MSME due dates, payments with remittance advice, statement, and confirm or dispute balances.
 
@@ -2643,7 +2842,7 @@ Done when:
 
 <a id="s-vpt-04"></a>
 
-### US-VPT-04 · Queries and change requests — Built
+### US-VPT-04 · Queries and change requests — In progress (75%)
 
 As the supplier, I want queries and change requests: suppliers raise queries the buyer answers; bank, contact and MSME changes wait for the buyer's approval, a bank change with a cancelled cheque.
 
@@ -2658,7 +2857,7 @@ Done when:
 
 <a id="s-vms-01"></a>
 
-### US-VMS-01 · Supplier registration and onboarding — Built
+### US-VMS-01 · Supplier registration and onboarding — In progress (75%)
 
 As the purchase manager, I want supplier registration and onboarding: open registration link and personal invites; questionnaire, GSTIN/PAN/Udyam/bank checks, duplicates by PAN, GSTIN or bank account, documents, code of conduct and related-party declaration; 1-3 approval steps by different people; send back for corrections; approval makes the supplier ledger, vendor profile, documents and portal login.
 
@@ -2675,7 +2874,7 @@ Done when:
 
 <a id="s-vms-02"></a>
 
-### US-VMS-02 · Supplier compliance and risk — Built
+### US-VMS-02 · Supplier compliance and risk — In progress (75%)
 
 As the purchase manager, I want supplier compliance and risk: categories and approved vendor list; documents expired, expiring and missing; documents asked of the supplier and uploaded from its portal login; yearly re-KYC review; GSTIN status as seen on the GST portal; risk rating with reasons and override; a blocked supplier cannot be paid.
 
@@ -2691,7 +2890,7 @@ Done when:
 
 <a id="s-vms-03"></a>
 
-### US-VMS-03 · Supplier invoice integration — Built
+### US-VMS-03 · Supplier invoice integration — In progress (75%)
 
 As the purchase manager, I want supplier invoice integration: supplier raises its invoice from an open PO on the vendor portal (PO flip) or sends its e-invoice JSON / signed QR; buyer imports e-mailed e-invoices; checks on our GSTIN, seller GSTIN, IRN, totals, tax split, PO lines and duplicates; booked into a purchase bill taking the GRN quantity first, then the PO.
 
@@ -2705,7 +2904,7 @@ Done when:
 
 <a id="s-vms-04"></a>
 
-### US-VMS-04 · Three-way match and payment hold — Built
+### US-VMS-04 · Three-way match and payment hold — In progress (75%)
 
 As the purchase manager, I want three-way match and payment hold: each purchase bill line matched to its PO (rate, quantity ordered) and GRNs (quantity received) with tolerances; exceptions put the bill on payment hold; a payment against a held bill is refused; release by owner/accountant with a note; holds by hand released by another person.
 
@@ -2721,7 +2920,7 @@ Done when:
 
 <a id="s-vms-05"></a>
 
-### US-VMS-05 · Tenders — Built
+### US-VMS-05 · Tenders — In progress (75%)
 
 As the purchase manager, I want tenders: single and two-envelope sealed tenders bid from the vendor portal; invite by name or approved category; EMD with MSE exemption; questions and corrigenda to all bidders; opening by one to three people after the opening time; technical then price evaluation; L1 with credit-adjusted cost; award to PO.
 
@@ -2740,7 +2939,7 @@ Done when:
 
 <a id="s-vms-06"></a>
 
-### US-VMS-06 · Reverse e-auctions — Built
+### US-VMS-06 · Reverse e-auctions — In progress (75%)
 
 As the purchase manager, I want reverse e-auctions: live reverse auctions from the vendor portal: ceiling, minimum decrement on own last bid, rank to bidder (lowest price only if allowed), ties by time, auto-extension against sniping, append-only bid history, start from a tender's qualified bidders, award at the winner's last rates to a PO.
 
@@ -2759,7 +2958,7 @@ Done when:
 
 <a id="s-vms-07"></a>
 
-### US-VMS-07 · Payment runs — Built
+### US-VMS-07 · Payment runs — In progress (75%)
 
 As the purchase manager, I want payment runs: proposal of supplier bills due (MSME at most 45 days and first, overdue, due), held bills and blocked suppliers out, advances set off, cash limit; maker-checker approval makes one payment per supplier and the e-payment batch; supplier sees scheduled payments in the portal.
 
@@ -2773,7 +2972,7 @@ Done when:
 
 <a id="s-vms-08"></a>
 
-### US-VMS-08 · Early-payment discounts — Built
+### US-VMS-08 · Early-payment discounts — In progress (75%)
 
 As the purchase manager, I want early-payment discounts: dynamic discounting: supplier asks in the portal to be paid a bill early for a discount at the buyer's yearly rate for the days gained; held and blocked never offered; approval pays bill less discount, books discount income, e-payment batch; monthly budget; decline with reason.
 
@@ -2787,7 +2986,7 @@ Done when:
 
 <a id="s-vms-09"></a>
 
-### US-VMS-09 · Supplier performance — Built
+### US-VMS-09 · Supplier performance — In progress (75%)
 
 As the purchase manager, I want supplier performance: scorecard per supplier from POs, GRNs, receipt inspections, matched bills and tenders (on time, in full, quality, price, response; weights 30/20/30/10/10, grades A-D); corrective action requests answered by the supplier in its portal, sent back or closed; announcements by category with read receipts; supplier sees its own score and debit notes.
 
@@ -2800,7 +2999,7 @@ Done when:
 
 <a id="s-vms-10"></a>
 
-### US-VMS-10 · Payables dashboard — Built
+### US-VMS-10 · Payables dashboard — In progress (75%)
 
 As the purchase manager, I want payables dashboard: accounts payable at a glance: owed, overdue, ageing by due date, cash needed by week, DPO, purchases and payments by month, top suppliers and spend by category, MSME 45-day bills at risk, payment holds, goods received not billed and billed before receipt, work waiting.
 
@@ -2825,7 +3024,7 @@ Done when:
 
 <a id="s-hdk-01"></a>
 
-### US-HDK-01 · Helpdesk tickets and inbox — Built
+### US-HDK-01 · Helpdesk tickets and inbox — In progress (75%)
 
 As the support agent, I want helpdesk tickets and inbox: tickets from phone, e-mail, portal, WhatsApp and walk-ins; customer found from mobile or e-mail; views (mine, unassigned, overdue); replies, internal notes, what the customer said; merge; tags, category, team and agent; warranty or AMC cover from the serial; send an engineer (service ticket); customer balance, tickets and invoices on the ticket.
 
@@ -2839,7 +3038,7 @@ Done when:
 
 <a id="s-hdk-02"></a>
 
-### US-HDK-02 · SLA policies and working hours — Built
+### US-HDK-02 · SLA policies and working hours — In progress (75%)
 
 As the support agent, I want sLA policies and working hours: working hours by weekday and holidays (or 24x7); SLA policies by priority for one customer, for AMC customers, or default; AMC response time honoured; clock stops while waiting on the customer and due times move on; first response and resolution breaches; escalation to team lead then second level; auto-close of resolved tickets.
 
@@ -2850,7 +3049,7 @@ Done when:
 
 <a id="s-hdk-03"></a>
 
-### US-HDK-03 · Assignment, rules and canned replies — Built
+### US-HDK-03 · Assignment, rules and canned replies — In progress (75%)
 
 As the support agent, I want assignment, rules and canned replies: teams with round-robin or least-loaded assignment, members away skipped; rules on new ticket or customer reply (subject words, channel, priority, customer, e-mail domain) that set priority, type, category, team, agent, tags or add a note; canned replies with placeholders and use count.
 
@@ -2862,7 +3061,7 @@ Done when:
 
 <a id="s-hdk-04"></a>
 
-### US-HDK-04 · Help centre, customer ticket portal and channels — Built
+### US-HDK-04 · Help centre, customer ticket portal and channels — In progress (75%)
 
 As the support agent, I want help centre, customer ticket portal and channels: public help centre per company (published answers and a form to raise a ticket, bot trap, 5 an hour per contact); private links for customer contacts to follow, answer and mark solved their tickets (customer-wide or own e-mail/mobile, never internal notes); intake address for e-mail and WhatsApp providers (quoted ticket number or the contact's latest open WhatsApp ticket joins it, only from that ticket's contact); replies e-mailed through the company's mail server with a log.
 
@@ -2875,7 +3074,7 @@ Done when:
 
 <a id="s-hdk-05"></a>
 
-### US-HDK-05 · Knowledge base — Built
+### US-HDK-05 · Knowledge base — In progress (75%)
 
 As the support agent, I want knowledge base: categories; articles in draft or published, for customers or staff only, with tags; search by words (title, tags, text); views and helpful votes from the help centre; answers suggested on a ticket from its words and used as a reply or note.
 
@@ -2889,7 +3088,7 @@ Done when:
 
 <a id="s-hdk-06"></a>
 
-### US-HDK-06 · Satisfaction ratings and helpdesk reports — Built
+### US-HDK-06 · Satisfaction ratings and helpdesk reports — In progress (75%)
 
 As the support agent, I want satisfaction ratings and helpdesk reports: rating link when a ticket is resolved (e-mailed, or sent by WhatsApp from the ticket), 1 to 5 stars and a comment, also from the customer's own page; low ratings noted on the ticket; reports by date range: volume by day, SLA kept for first response and resolution, median and average times in working hours, by agent, team, channel, priority and category, backlog ageing, satisfaction spread and comments, CSV export.
 
@@ -2905,7 +3104,7 @@ Done when:
 
 <a id="s-hdk-07"></a>
 
-### US-HDK-07 · Support plans and billing of ticket time — Built
+### US-HDK-07 · Support plans and billing of ticket time — In progress (75%)
 
 As the support agent, I want support plans and billing of ticket time: time logged on tickets into the shared timesheet; support plans with an allowance of hours or tickets per month, quarter, year or term, their own SLA and a rate above the allowance; new tickets join the plan; use per period; invoices for overage and for time-and-material customers at the hourly rate, marking time billed.
 
@@ -2919,7 +3118,7 @@ Done when:
 
 <a id="s-tsh-01"></a>
 
-### US-TSH-01 · Weekly timesheet and timers — Built
+### US-TSH-01 · Weekly timesheet and timers — In progress (75%)
 
 As the support agent, I want weekly timesheet and timers: grid per person per week across projects and tasks, helpdesk tickets and activities; keyboard entry; 24 h a day and no future days; billed cells locked; running timer logs to the minute; shared with project and ticket billing.
 
@@ -2937,7 +3136,7 @@ Done when:
 
 <a id="s-tsh-02"></a>
 
-### US-TSH-02 · Submit and approve timesheet weeks — Built
+### US-TSH-02 · Submit and approve timesheet weeks — In progress (75%)
 
 As the support agent, I want submit and approve timesheet weeks: submit a week; approver approves or sends back with a note; submitted and approved weeks locked across the grid, tickets and projects; not their own; who has not submitted last week; activities, expected hours and approver settings.
 
@@ -2952,7 +3151,7 @@ Done when:
 
 <a id="s-tsh-03"></a>
 
-### US-TSH-03 · Utilisation — Built
+### US-TSH-03 · Utilisation — In progress (75%)
 
 As the support agent, I want utilisation: available, logged, billable and non-billable hours per person, logged and utilisation %, by project, customer and activity, cost of time for owner and accountant, CSV.
 
@@ -2972,7 +3171,7 @@ Done when:
 
 <a id="s-mkt-01"></a>
 
-### US-MKT-01 · Marketing audience: contacts, lists and segments — Built
+### US-MKT-01 · Marketing audience: contacts, lists and segments — In progress (75%)
 
 As the marketing manager, I want marketing audience: contacts, lists and segments: own contact list (one per email or mobile) brought in from CRM leads, customers in the books and contact persons, or imported from CSV with merge; tags; fixed lists; segments from rules including books data (bought in last N days, not bought for N days, sales in 365 days, amount owed, lead stage); works without CRM; switchable per company.
 
@@ -2987,7 +3186,7 @@ Done when:
 
 <a id="s-mkt-02"></a>
 
-### US-MKT-02 · Consent and compliance — Built
+### US-MKT-02 · Consent and compliance — In progress (75%)
 
 As the marketing manager, I want consent and compliance: consent per channel (email, SMS, WhatsApp) with how and proof, append-only consent record (DPDP Act 2023); do-not-contact list kept after erasure as hashes; unsubscribe page and one-click unsubscribe for mail apps; STOP replies; export and erase on request; quiet hours for promotional messages (TRAI 10:00-21:00), weekly cap per person, DLT entity ID.
 
@@ -3000,7 +3199,7 @@ Done when:
 
 <a id="s-mkt-03"></a>
 
-### US-MKT-03 · Message templates — Built
+### US-MKT-03 · Message templates — In progress (75%)
 
 As the marketing manager, I want message templates: email from blocks (heading, text, button, image, line) with merge fields, sender address and unsubscribe footer; SMS with TRAI DLT template ID, header and part count (GSM/Unicode); WhatsApp templates as approved by Meta (name, language, category, buttons, approval state); preview with warnings; Hindi and regional languages.
 
@@ -3015,7 +3214,7 @@ Done when:
 
 <a id="s-mkt-04"></a>
 
-### US-MKT-04 · Sending services — Built
+### US-MKT-04 · Sending services — In progress (75%)
 
 As the marketing manager, I want sending services: email through the company mail server; SMS (MSG91, Gupshup, Kaleyra, Twilio) and WhatsApp (Meta Cloud API, Interakt, WATI, Gupshup) adapters with sealed keys; test mode by default (nothing sent, no cost); set-up check without sending; test send to yourself; delivery and read reports and STOP replies by webhook; message log with cost.
 
@@ -3033,7 +3232,7 @@ Done when:
 
 <a id="s-mkt-05"></a>
 
-### US-MKT-05 · Campaigns — Built
+### US-MKT-05 · Campaigns — In progress (75%)
 
 As the marketing manager, I want campaigns: one-off email, SMS or WhatsApp campaigns to lists and segments; schedule; batches; consent, opt-out, quiet hours and weekly cap applied per person with reasons; A/B test of subject or message; approval before large sends; cost estimate.
 
@@ -3052,7 +3251,7 @@ Done when:
 
 <a id="s-mkt-06"></a>
 
-### US-MKT-06 · Tracking and attribution — Built
+### US-MKT-06 · Tracking and attribution — In progress (75%)
 
 As the marketing manager, I want tracking and attribution: email opens and clicks, delivered and read, bounces; leads created and sales invoices from recipients after the campaign; cost and return per campaign; contact timeline.
 
@@ -3069,7 +3268,7 @@ Done when:
 
 <a id="s-mkt-07"></a>
 
-### US-MKT-07 · Automation journeys — Built
+### US-MKT-07 · Automation journeys — In progress (75%)
 
 As the marketing manager, I want automation journeys: journeys started by new lead, lead stage, new customer, tag, form or survey answer, birthday, no purchase in N days; wait, send, branch on opened/clicked, tag, CRM task; ready-made journeys.
 
@@ -3086,7 +3285,7 @@ Done when:
 
 <a id="s-mkt-08"></a>
 
-### US-MKT-08 · Surveys and NPS — Built
+### US-MKT-08 · Surveys and NPS — In progress (75%)
 
 As the marketing manager, I want surveys and NPS: survey builder (text, choice, rating, NPS 0-10, yes/no), public link and send by campaign, one answer per person, results per question, NPS and CSAT, detractor follow-up task.
 
@@ -3102,7 +3301,7 @@ Done when:
 
 <a id="s-mkt-09"></a>
 
-### US-MKT-09 · Sign-up forms — Built
+### US-MKT-09 · Sign-up forms — In progress (75%)
 
 As the marketing manager, I want sign-up forms: public sign-up form with link, embed code and QR code; consent ticks per channel; double opt-in by email; spam guard.
 
@@ -3120,7 +3319,7 @@ Done when:
 
 <a id="s-mkt-10"></a>
 
-### US-MKT-10 · Marketing dashboard — In progress (70%)
+### US-MKT-10 · Marketing dashboard — In progress (55%)
 
 As the marketing manager, I want marketing dashboard: sent, reached, opened, clicked, read, leads and revenue by channel and month; list growth and opt-outs; best time to send.
 
@@ -3141,7 +3340,7 @@ Done when:
 
 <a id="s-wa-01"></a>
 
-### US-WA-01 · WhatsApp setup and numbers — Built
+### US-WA-01 · WhatsApp setup and numbers — In progress (75%)
 
 As the owner, I want whatsApp setup and numbers: meta Cloud API, Gupshup, Interakt and WATI numbers on the shared sending services (test mode by default), webhook link and verify token, quality and limit check, office hours, holidays, team assignment, module switch.
 
@@ -3155,7 +3354,7 @@ Done when:
 
 <a id="s-wa-02"></a>
 
-### US-WA-02 · WhatsApp templates with approval status — Built
+### US-WA-02 · WhatsApp templates with approval status — In progress (75%)
 
 As the owner, I want whatsApp templates with approval status: templates on the shared template table: category, header, footer, buttons, Meta rules checked, submit to Meta and sync status (draft, with Meta, approved, rejected, paused), starter set linked to purposes.
 
@@ -3168,7 +3367,7 @@ Done when:
 
 <a id="s-wa-03"></a>
 
-### US-WA-03 · WhatsApp opt-in and opt-out — In progress (70%)
+### US-WA-03 · WhatsApp opt-in and opt-out — In progress (55%)
 
 As the owner, I want whatsApp opt-in and opt-out: sTOP and START by reply, offers only to opted-in contacts, proof needed for staff opt-in, opt-in link and QR, consent log shared with Marketing.
 
@@ -3181,7 +3380,7 @@ Done when:
 
 <a id="s-wa-04"></a>
 
-### US-WA-04 · One WhatsApp service for every module — Built
+### US-WA-04 · One WhatsApp service for every module — In progress (75%)
 
 As the owner, I want one WhatsApp service for every module: send invoice with customer link, payment reminder (logged in RM01), payslip and month of payslips, approval with Approve/Reject buttons, OTP, broadcast to a list; buttons on invoice print, reminders, payslips and approvals.
 
@@ -3193,7 +3392,7 @@ Done when:
 
 <a id="s-wa-05"></a>
 
-### US-WA-05 · Two-way team inbox — Built
+### US-WA-05 · Two-way team inbox — In progress (75%)
 
 As the owner, I want two-way team inbox: conversations with 24-hour window, reply, template outside the window, notes, assign (round robin), labels, resolve, customer 360 from the books, quick replies, keyboard first.
 
@@ -3205,7 +3404,7 @@ Done when:
 
 <a id="s-wa-06"></a>
 
-### US-WA-06 · Helpdesk and CRM routing — Built
+### US-WA-06 · Helpdesk and CRM routing — In progress (75%)
 
 As the owner, I want helpdesk and CRM routing: complaint words open a helpdesk ticket, agent replies go back on WhatsApp, unknown numbers become CRM leads, delivery and read status from the webhook.
 
@@ -3217,7 +3416,7 @@ Done when:
 
 <a id="s-wa-07"></a>
 
-### US-WA-07 · Chat orders and payment links — Built
+### US-WA-07 · Chat orders and payment links — In progress (75%)
 
 As the owner, I want chat orders and payment links: catalogue, ORDER messages to sales orders, UPI or Razorpay payment links, customer reports UTR, receipt voucher posted.
 
@@ -3229,7 +3428,7 @@ Done when:
 
 <a id="s-wa-08"></a>
 
-### US-WA-08 · Cost per conversation — Built
+### US-WA-08 · Cost per conversation — In progress (75%)
 
 As the owner, I want cost per conversation: meta India rates by category, free service allowance, cost by purpose and month, monthly spend limit holds offers, alert.
 
@@ -3240,7 +3439,7 @@ Done when:
 
 <a id="s-wa-09"></a>
 
-### US-WA-09 · Auto-replies and bot — Built
+### US-WA-09 · Auto-replies and bot — In progress (75%)
 
 As the owner, I want auto-replies and bot: keyword rules: menu, balance, statement, last invoice, order status, catalogue, human hand-over; welcome and away messages; approvals by reply.
 
@@ -3253,7 +3452,7 @@ Done when:
 
 <a id="s-wa-10"></a>
 
-### US-WA-10 · WhatsApp dashboard and message log — Built
+### US-WA-10 · WhatsApp dashboard and message log — In progress (75%)
 
 As the owner, I want whatsApp dashboard and message log: messages in and out, delivered and read rates, orders, 14-day trend, spend alert, message log with filters and CSV.
 
@@ -3270,7 +3469,7 @@ Done when:
 
 <a id="s-rnt-01"></a>
 
-### US-RNT-01 · Rental items, units and rates — Built
+### US-RNT-01 · Rental items, units and rates — In progress (75%)
 
 As the rental manager, I want rental items, units and rates: rental catalogue of numbered units (hour meter, depot, cost, own or hired in from another firm) and counted bulk stock (props, plates); kits; SAC and GST rate of the goods; hour/day/week/month list rates and customer contract rates; cheapest mix of rates for a hire; minimum days; deposit per unit; units board with repair and retire; settings.
 
@@ -3288,7 +3487,7 @@ Done when:
 
 <a id="s-rnt-02"></a>
 
-### US-RNT-02 · Quotes, bookings and availability — Built
+### US-RNT-02 · Quotes, bookings and availability — In progress (75%)
 
 As the rental manager, I want quotes, bookings and availability: quote to hold to confirmed booking; stock checked day by day with buffer days and kit parts; availability calendar; holds lapse after set days; site, contact, billing cycle, deposit and transport; KYC (GSTIN/PAN) and credit limit checks with owner override and reason; extend or shorten with re-check; cancel with reason.
 
@@ -3306,7 +3505,7 @@ Done when:
 
 <a id="s-rnt-03"></a>
 
-### US-RNT-03 · Deliveries to site — Built
+### US-RNT-03 · Deliveries to site — In progress (75%)
 
 As the rental manager, I want deliveries to site: rental delivery challan (goods sent on hire, not a sale), units picked by number or scan, partial deliveries, transport charge, vehicle and driver, e-way bill number, received-by, unit swap mid-hire.
 
@@ -3322,7 +3521,7 @@ Done when:
 
 <a id="s-rnt-04"></a>
 
-### US-RNT-04 · Returns and inspection — Built
+### US-RNT-04 · Returns and inspection — In progress (75%)
 
 As the rental manager, I want returns and inspection: partial returns; condition (OK, cleaning, damaged, missing); damage and shortage charges at replacement value; late return fees; hour meter in and out with extra hours; unit to repair.
 
@@ -3335,7 +3534,7 @@ Done when:
 
 <a id="s-rnt-05"></a>
 
-### US-RNT-05 · Security deposits — Built
+### US-RNT-05 · Security deposits — In progress (75%)
 
 As the rental manager, I want security deposits: deposit received to Rental Security Deposits (a liability); adjusted against rent and charges; refund of the balance; advance rent.
 
@@ -3351,7 +3550,7 @@ Done when:
 
 <a id="s-rnt-06"></a>
 
-### US-RNT-06 · Rent billing with GST — Built
+### US-RNT-06 · Rent billing with GST — In progress (75%)
 
 As the rental manager, I want rent billing with GST: monthly, weekly or end-of-hire bills from the day-wise running hire (each delivery and return changes the rent from that day), pro-rata, Sundays free option, transport, damage and late charges, as a sales invoice of the hire service (SAC 9973, GST at the rate of the goods), e-invoice ready.
 
@@ -3368,7 +3567,7 @@ Done when:
 
 <a id="s-rnt-07"></a>
 
-### US-RNT-07 · Rental dashboard and reports — Built
+### US-RNT-07 · Rental dashboard and reports — In progress (75%)
 
 As the rental manager, I want rental dashboard and reports: on-rent register, overdue returns, material at each site by customer, utilisation %, revenue and ROI per unit, idle units, hired-in units due back.
 
@@ -3384,7 +3583,7 @@ Done when:
 
 <a id="s-rnt-08"></a>
 
-### US-RNT-08 · Customer self-service and phone — Built
+### US-RNT-08 · Customer self-service and phone — In progress (75%)
 
 As the rental manager, I want customer self-service and phone: customer booking request page with live availability, customer portal tab for hires and pickup requests, phone cards for drivers (deliver, return, photos).
 
@@ -3403,7 +3602,7 @@ Done when:
 
 <a id="s-ecm-01"></a>
 
-### US-ECM-01 · Channels and connectors — Built
+### US-ECM-01 · Channels and connectors — In progress (75%)
 
 As the e-commerce executive, I want channels and connectors: amazon, Flipkart, Meesho, Shopify, WooCommerce or any other channel, each in test mode (built-in sample adapter), report upload or live API (keys kept on the server, never sent back); operator GSTIN and TAN; receivable ledger made per channel; bank, godown, stock buffer, rate card, payout days; connection check.
 
@@ -3417,7 +3616,7 @@ Done when:
 
 <a id="s-ecm-02"></a>
 
-### US-ECM-02 · Listings and SKU mapping — Built
+### US-ECM-02 · Listings and SKU mapping — In progress (75%)
 
 As the e-commerce executive, I want listings and SKU mapping: channel SKU to item: single item, pack of n, or combo of several items; SKUs added from orders or the listing report; auto-map by item code or name; GST filled in on waiting orders once a SKU is mapped.
 
@@ -3430,7 +3629,7 @@ Done when:
 
 <a id="s-ecm-03"></a>
 
-### US-ECM-03 · Channel orders to GST invoices — Built
+### US-ECM-03 · Channel orders to GST invoices — In progress (75%)
 
 As the e-commerce executive, I want channel orders to GST invoices: orders pulled in test mode or read from Amazon, Flipkart, Meesho, Shopify and WooCommerce order reports; statuses move forward only; GST split from prices that include it; one B2C sales invoice per shipped order to the channel receivable, place of supply from the ship-to state; combos split by sale rate; bulk posting; cancelled and RTO orders are not sales.
 
@@ -3446,7 +3645,7 @@ Done when:
 
 <a id="s-ecm-04"></a>
 
-### US-ECM-04 · Stock to channels — Built
+### US-ECM-04 · Stock to channels — In progress (75%)
 
 As the e-commerce executive, I want stock to channels: available to sell per SKU = stock on hand less units on orders not yet invoiced, less the channel buffer (% and units), in whole packs; combos limited by their scarcest item; push in test mode or a stock file in upload mode; shows where the channel differs.
 
@@ -3459,7 +3658,7 @@ Done when:
 
 <a id="s-ecm-05"></a>
 
-### US-ECM-05 · Returns and RTO — Built
+### US-ECM-05 · Returns and RTO — In progress (75%)
 
 As the e-commerce executive, I want returns and RTO: customer returns and RTO against an order; on receipt a credit note against the invoice (GST reversed, stock back), damaged, wrong or missing units written off and a claim raised to the channel; RTO of an order never invoiced needs no entry; claim status and reference.
 
@@ -3472,7 +3671,7 @@ Done when:
 
 <a id="s-ecm-06"></a>
 
-### US-ECM-06 · Settlements to the books — Built
+### US-ECM-06 · Settlements to the books — In progress (75%)
 
 As the e-commerce executive, I want settlements to the books: payout reports (Amazon settlement flat file, Flipkart and Meesho payments, gateway payouts) read into sale, refund, commission, fixed, shipping and other fees, TCS, TDS, reimbursement lines matched to orders; one journal: bank, fees with GST input (CGST+SGST or IGST by the operator state), TCS and TDS receivable, channel receivable, reimbursements, differences.
 
@@ -3483,7 +3682,7 @@ Done when:
 
 <a id="s-ecm-07"></a>
 
-### US-ECM-07 · Payment reconciliation — Built
+### US-ECM-07 · Payment reconciliation — In progress (75%)
 
 As the e-commerce executive, I want payment reconciliation: each order against its payout: settled, short paid, awaiting, overdue past the channel payout days, refunded; commission and fixed fee checked against the rate card; payout lines whose order is not in Numera.
 
@@ -3495,7 +3694,7 @@ Done when:
 
 <a id="s-ecm-08"></a>
 
-### US-ECM-08 · TCS (s.52) and TDS (s.393(1)) reconciliation — Built
+### US-ECM-08 · TCS (s.52) and TDS (s.393(1)) reconciliation — In progress (75%)
 
 As the e-commerce executive, I want tCS (s.52) and TDS (s.393(1)) reconciliation: by operator and month: net taxable sales less returns, GST TCS due at 0.5% (1% before 10-07-2024), TDS at 0.1% on value without GST, what each operator kept in payouts, what the GST portal (TCS credit received / GSTR-8) and Form 26AS show; accept and claim TCS to the electronic cash ledger; GSTR-1 Table 14 by operator GSTIN.
 
@@ -3507,7 +3706,7 @@ Done when:
 
 <a id="s-ecm-09"></a>
 
-### US-ECM-09 · eCommerce dashboard — Built
+### US-ECM-09 · eCommerce dashboard — In progress (75%)
 
 As the e-commerce executive, I want eCommerce dashboard: orders, GMV, cancelled, returns, fees and payouts by channel; fee % and return %; profit by SKU after cost and channel fees; orders by day; work waiting (not invoiced, SKUs to map, payouts not in books, overdue payouts, returns expected, claims open).
 
@@ -3521,7 +3720,7 @@ Done when:
 
 <a id="s-ecm-10"></a>
 
-### US-ECM-10 · Auto-sync, sync log and alerts — Built
+### US-ECM-10 · Auto-sync, sync log and alerts — In progress (75%)
 
 As the e-commerce executive, I want auto-sync, sync log and alerts: hourly auto-sync of test-mode channels (skipped where eCommerce is switched off), optional invoicing on each sync, sync log with errors, alerts for unmapped SKUs, orders not invoiced, payouts not in books, late returns and sync errors; module switch.
 
@@ -3538,7 +3737,7 @@ Done when:
 
 <a id="s-inv-01"></a>
 
-### US-INV-01 · HSN/SAC on items with rate history — Built
+### US-INV-01 · HSN/SAC on items with rate history — In progress (75%)
 
 As the store keeper, I want hSN/SAC on items with rate history: item tax by HSN with effective dates for rate changes.
 
@@ -3550,7 +3749,7 @@ Done when:
 
 <a id="s-inv-02"></a>
 
-### US-INV-02 · Units and conversions — Built
+### US-INV-02 · Units and conversions — In progress (75%)
 
 As the store keeper, I want units and conversions: box, piece, kg, with conversion between units.
 
@@ -3561,7 +3760,7 @@ Done when:
 
 <a id="s-inv-03"></a>
 
-### US-INV-03 · Multiple godowns and bins — Built
+### US-INV-03 · Multiple godowns and bins — In progress (75%)
 
 As the store keeper, I want multiple godowns and bins: stock by godown, rack and bin.
 
@@ -3575,7 +3774,7 @@ Done when:
 
 <a id="s-inv-04"></a>
 
-### US-INV-04 · Batch and expiry — Built
+### US-INV-04 · Batch and expiry — In progress (75%)
 
 As the store keeper, I want batch and expiry: batch numbers, MFG and expiry dates, FEFO.
 
@@ -3591,7 +3790,7 @@ Done when:
 
 <a id="s-inv-05"></a>
 
-### US-INV-05 · Serial numbers — Built
+### US-INV-05 · Serial numbers — In progress (75%)
 
 As the store keeper, I want serial numbers: track each unit by serial or IMEI.
 
@@ -3607,7 +3806,7 @@ Done when:
 
 <a id="s-inv-06"></a>
 
-### US-INV-06 · Barcode — Built
+### US-INV-06 · Barcode — In progress (75%)
 
 As the store keeper, I want barcode: print and scan barcodes.
 
@@ -3620,7 +3819,7 @@ Done when:
 
 <a id="s-inv-07"></a>
 
-### US-INV-07 · Reorder levels and replenishment — Built
+### US-INV-07 · Reorder levels and replenishment — In progress (75%)
 
 As the store keeper, I want reorder levels and replenishment: minimum stock alerts and suggested purchases.
 
@@ -3633,7 +3832,7 @@ Done when:
 
 <a id="s-inv-08"></a>
 
-### US-INV-08 · Stock transfer — Built
+### US-INV-08 · Stock transfer — In progress (75%)
 
 As the store keeper, I want stock transfer: move stock between godowns and branches, with e-way bill.
 
@@ -3661,7 +3860,7 @@ Done when:
 
 <a id="s-inv-10"></a>
 
-### US-INV-10 · Physical stock audit — Built
+### US-INV-10 · Physical stock audit — In progress (75%)
 
 As the store keeper, I want physical stock audit: count stock and post differences.
 
@@ -3675,7 +3874,7 @@ Done when:
 
 <a id="s-inv-11"></a>
 
-### US-INV-11 · Kits and composite items — Built
+### US-INV-11 · Kits and composite items — In progress (75%)
 
 As the store keeper, I want kits and composite items: sell a set made of several items.
 
@@ -3693,7 +3892,7 @@ Done when:
 
 <a id="s-inv-12"></a>
 
-### US-INV-12 · Stock journal (conversion and consumption) — Built
+### US-INV-12 · Stock journal (conversion and consumption) — In progress (75%)
 
 As the store keeper, I want stock journal (conversion and consumption): convert, consume or transfer stock with value.
 
@@ -3709,7 +3908,7 @@ Done when:
 
 <a id="s-inv-13"></a>
 
-### US-INV-13 · Rejections and tracking numbers — Built
+### US-INV-13 · Rejections and tracking numbers — In progress (75%)
 
 As the store keeper, I want rejections and tracking numbers: rejection in and out, link receipts and deliveries to orders and invoices.
 
@@ -3727,7 +3926,7 @@ Done when:
 
 <a id="s-inv-14"></a>
 
-### US-INV-14 · Inventory-only mode — Built
+### US-INV-14 · Inventory-only mode — In progress (75%)
 
 As the store keeper, I want inventory-only mode: run stock without accounts for godowns or branches.
 
@@ -3738,7 +3937,7 @@ Done when:
 
 <a id="s-inv-15"></a>
 
-### US-INV-15 · Stock ageing and movement analysis — Built
+### US-INV-15 · Stock ageing and movement analysis — In progress (75%)
 
 As the store keeper, I want stock ageing and movement analysis: age of stock, fast and slow movers, item movement.
 
@@ -3753,7 +3952,7 @@ Done when:
 
 <a id="s-dsk-01"></a>
 
-### US-DSK-01 · Visitor register and gate kiosk — Built
+### US-DSK-01 · Visitor register and gate kiosk — In progress (75%)
 
 As the front desk guard, I want visitor register and gate kiosk: visitor entry, passes and gate log.
 
@@ -3774,7 +3973,7 @@ Done when:
 
 <a id="s-log-01"></a>
 
-### US-LOG-01 · Transporters and freight — Built
+### US-LOG-01 · Transporters and freight — In progress (75%)
 
 As the store keeper, I want transporters and freight: transporter master, freight rates, freight bills checked against dispatches.
 
@@ -3788,7 +3987,7 @@ Done when:
 
 <a id="s-log-02"></a>
 
-### US-LOG-02 · Dispatch planning — Built
+### US-LOG-02 · Dispatch planning — In progress (75%)
 
 As the store keeper, I want dispatch planning: orders grouped into vehicle loads by route and capacity.
 
@@ -3801,7 +4000,7 @@ Done when:
 
 <a id="s-log-03"></a>
 
-### US-LOG-03 · Proof of delivery — Built
+### US-LOG-03 · Proof of delivery — In progress (75%)
 
 As the store keeper, I want proof of delivery: delivery confirmation with photo or signature and shortage claims.
 
@@ -3815,7 +4014,7 @@ Done when:
 
 <a id="s-wms-01"></a>
 
-### US-WMS-01 · Put-away and pick lists — Built
+### US-WMS-01 · Put-away and pick lists — In progress (75%)
 
 As the store keeper, I want put-away and pick lists: bin-wise put-away after receipt and pick lists for orders.
 
@@ -3829,7 +4028,7 @@ Done when:
 
 <a id="s-wms-02"></a>
 
-### US-WMS-02 · Pack and dispatch scanning — Built
+### US-WMS-02 · Pack and dispatch scanning — In progress (75%)
 
 As the store keeper, I want pack and dispatch scanning: scan items into packages, packing list and dispatch confirmation.
 
@@ -3848,7 +4047,7 @@ Done when:
 
 <a id="s-flt-01"></a>
 
-### US-FLT-01 · Vehicle register — Built
+### US-FLT-01 · Vehicle register — In progress (75%)
 
 As the fleet manager, I want vehicle register: every vehicle with registration number (checked and shown in the RTO style), kind, fuel, seats, tank, expected mileage, owned/leased/hired; links to its own cost centre, the fixed asset, the vehicle loan and the van godown; odometer readings with meter change; driver assignment history; dispatches and van days of the vehicle.
 
@@ -3863,7 +4062,7 @@ Done when:
 
 <a id="s-flt-02"></a>
 
-### US-FLT-02 · Drivers — Built
+### US-FLT-02 · Drivers — In progress (75%)
 
 As the fleet manager, I want drivers: driver master with licence number and expiry, medical, phone, employee and login link, advance ledger; driver score from challans, accidents and flagged fuel fills; running balance.
 
@@ -3876,7 +4075,7 @@ Done when:
 
 <a id="s-flt-03"></a>
 
-### US-FLT-03 · Renewals, challans and accidents — Built
+### US-FLT-03 · Renewals, challans and accidents — In progress (75%)
 
 As the fleet manager, I want renewals, challans and accidents: rC, insurance, PUC, fitness, permits, road tax and FASTag papers with renewal history and file; due list with 30/15/7-day reminders including driver licences; traffic challans with payment and recovery from the driver; accidents with insurance claim tracking.
 
@@ -3889,7 +4088,7 @@ Done when:
 
 <a id="s-flt-04"></a>
 
-### US-FLT-04 · Fuel log and mileage checks — Built
+### US-FLT-04 · Fuel log and mileage checks — In progress (75%)
 
 As the fleet manager, I want fuel log and mileage checks: fuel fills with bill photo and paying mode; mileage by the full-tank method against the expected figure; checks for overfill beyond the tank, rate out of band, odometer going back and low mileage; pump or fuel-card statement import that matches and adds fills.
 
@@ -3902,7 +4101,7 @@ Done when:
 
 <a id="s-flt-05"></a>
 
-### US-FLT-05 · Trip sheets, tolls and driver advances — Built
+### US-FLT-05 · Trip sheets, tolls and driver advances — In progress (75%)
 
 As the fleet manager, I want trip sheets, tolls and driver advances: trips started from a dispatch, a van day or freely; advance, expenses by head (toll, parking, loading, bhatta, police/RTO, repair, food); FASTag statement import placed on the open trip; closing settles the driver's account; driver advance ledger with recoveries and cash returned.
 
@@ -3916,7 +4115,7 @@ Done when:
 
 <a id="s-flt-06"></a>
 
-### US-FLT-06 · Service plans, job cards and defects — Built
+### US-FLT-06 · Service plans, job cards and defects — In progress (75%)
 
 As the fleet manager, I want service plans, job cards and defects: service plans by km or days whichever first, with standard sets for heavy and light vehicles; due list; workshop job cards with labour, outside work and parts issued from stock, GST, closing resets the plans; defects from drivers and daily inspections, unsafe puts the vehicle in the shop.
 
@@ -3930,7 +4129,7 @@ Done when:
 
 <a id="s-flt-07"></a>
 
-### US-FLT-07 · Tyres — Built
+### US-FLT-07 · Tyres — In progress (75%)
 
 As the fleet manager, I want tyres: tyre register by serial with position on a vehicle; fit, rotate, remove, retread and scrap with km run on each fitting; cost per km of each tyre; one tyre per position.
 
@@ -3942,7 +4141,7 @@ Done when:
 
 <a id="s-flt-08"></a>
 
-### US-FLT-08 · Cost per km and posting to books — Built
+### US-FLT-08 · Cost per km and posting to books — In progress (75%)
 
 As the fleet manager, I want cost per km and posting to books: cost per km by vehicle and head (fuel, service, tyres, papers spread over their period, fines, tolls and trip costs, depreciation from the fixed asset); posting of unposted costs as one voucher per paying account with each vehicle's cost centre; GST s.17(5) blocked credit for passenger vehicles of 13 seats or less.
 
@@ -3954,7 +4153,7 @@ Done when:
 
 <a id="s-flt-09"></a>
 
-### US-FLT-09 · Driver phone tab — Built
+### US-FLT-09 · Driver phone tab — In progress (75%)
 
 As the fleet manager, I want driver phone tab: drive tab in the phone app for any login linked to a driver: own vehicle and papers, daily checklist (problems become defects), start and end trip, trip expenses, fuel with bill photo, report a problem with photo, advance balance; works offline through the phone queue.
 
@@ -3968,7 +4167,7 @@ Done when:
 
 <a id="s-flt-10"></a>
 
-### US-FLT-10 · Fleet dashboard and alerts — Built
+### US-FLT-10 · Fleet dashboard and alerts — In progress (75%)
 
 As the fleet manager, I want fleet dashboard and alerts: dashboard of vehicles in use, workshop, papers expired and due, service due, open job cards, unsafe reports, fuel fills to check, challans, claims, open trips, idle vehicles, driver balances and costs not in books; month cost by head and six-month trend; fleet alerts in the app's Alerts.
 
@@ -4107,7 +4306,7 @@ Done when:
 
 <a id="s-prn-01"></a>
 
-### US-PRN-01 · Quotations, orders and challans in the print template — In progress (45%)
+### US-PRN-01 · Quotations, orders and challans in the print template — In progress (30%)
 
 As the ESG officer, I want quotations, orders and challans in the print template: oV01 prints quotations, sales orders, delivery challans (three copies, Rule 55), purchase orders, goods receipts and rejections in the party's PT01 template: logo, colour, signatory, signature, footer, per-document terms; our company is always the issuer; CGST/SGST or IGST columns.
 
@@ -4121,7 +4320,7 @@ Done when:
 
 <a id="s-prn-02"></a>
 
-### US-PRN-02 · Invoice print corrections — In progress (45%)
+### US-PRN-02 · Invoice print corrections — In progress (30%)
 
 As the ESG officer, I want invoice print corrections: debit note for goods returned carries our name as issuer; export buyer shown as outside India; due date hidden on notes; Rule 46 gaps (our address, buyer address, HSN, words) shown above the sheet.
 
@@ -4134,7 +4333,7 @@ Done when:
 
 <a id="s-prn-03"></a>
 
-### US-PRN-03 · Export and SEZ place of supply — In progress (45%)
+### US-PRN-03 · Export and SEZ place of supply — In progress (30%)
 
 As the ESG officer, I want export and SEZ place of supply: an export to an overseas buyer defaults to place of supply 96 and takes IGST; a supply to an SEZ unit is inter-State (IGST Act s.7(5)) even within our state.
 
@@ -4145,7 +4344,7 @@ Done when:
 
 <a id="s-prn-04"></a>
 
-### US-PRN-04 · Invoice PDF matches the printed invoice — In progress (45%)
+### US-PRN-04 · Invoice PDF matches the printed invoice — In progress (30%)
 
 As the ESG officer, I want invoice PDF matches the printed invoice: pDF (email and signed): same title as print incl. export LUT/IGST declaration, copy marking, state names and codes, place of supply, reverse charge, tax per line, HSN summary, e-invoice IRN with signed QR code, UPI QR, credit/debit note reference and reason, certified line.
 
@@ -4159,7 +4358,7 @@ Done when:
 
 <a id="s-prn-06"></a>
 
-### US-PRN-06 · Voucher print (receipt, payment, journal, contra) — In progress (70%)
+### US-PRN-06 · Voucher print (receipt, payment, journal, contra) — In progress (55%)
 
 As the ESG officer, I want voucher print (receipt, payment, journal, contra): vP01 prints any voucher: our letterhead, the party who paid or was paid, bank and cheque/UPI details, lines with bill references, amount in figures and words, narration, Prepared/Checked/Approved or Receiver's signature and authorised signatory.
 
@@ -4174,7 +4373,7 @@ Done when:
 
 <a id="s-prn-08"></a>
 
-### US-PRN-08 · Reminder letter and payslip prints — In progress (70%)
+### US-PRN-08 · Reminder letter and payslip prints — In progress (55%)
 
 As the ESG officer, I want reminder letter and payslip prints: payment reminder prints alone on a letterhead with the customer's address; payslip shows net pay in words; Form 130 no longer shows a minus zero.
 
@@ -4262,7 +4461,7 @@ Done when:
 
 <a id="s-mfg-01"></a>
 
-### US-MFG-01 · Bill of materials — Built
+### US-MFG-01 · Bill of materials — In progress (75%)
 
 As the production manager, I want bill of materials: raw materials and quantities per finished item.
 
@@ -4279,7 +4478,7 @@ Done when:
 
 <a id="s-mfg-02"></a>
 
-### US-MFG-02 · Production entry and orders — Built
+### US-MFG-02 · Production entry and orders — In progress (75%)
 
 As the production manager, I want production entry and orders: record production, consume materials, add finished goods.
 
@@ -4294,7 +4493,7 @@ Done when:
 
 <a id="s-mfg-03"></a>
 
-### US-MFG-03 · Work in progress — Built
+### US-MFG-03 · Work in progress — In progress (75%)
 
 As the production manager, I want work in progress: track materials and cost in production.
 
@@ -4308,7 +4507,7 @@ Done when:
 
 <a id="s-mfg-04"></a>
 
-### US-MFG-04 · Job work in and out (ITC-04) — Built
+### US-MFG-04 · Job work in and out (ITC-04) — In progress (75%)
 
 As the production manager, I want job work in and out (ITC-04): send and receive material for job work, ITC-04 data.
 
@@ -4321,7 +4520,7 @@ Done when:
 
 <a id="s-mfg-05"></a>
 
-### US-MFG-05 · Scrap and by-products — Built
+### US-MFG-05 · Scrap and by-products — In progress (75%)
 
 As the production manager, I want scrap and by-products: record scrap and by-product output.
 
@@ -4333,7 +4532,7 @@ Done when:
 
 <a id="s-mfg-06"></a>
 
-### US-MFG-06 · Material planning (MRP) — Built
+### US-MFG-06 · Material planning (MRP) — In progress (75%)
 
 As the production manager, I want material planning (MRP): plan purchases and production from orders.
 
@@ -4346,7 +4545,7 @@ Done when:
 
 <a id="s-mfg-07"></a>
 
-### US-MFG-07 · Quality checks — Built
+### US-MFG-07 · Quality checks — In progress (75%)
 
 As the production manager, I want quality checks: inspect incoming and finished goods.
 
@@ -4361,7 +4560,7 @@ Done when:
 
 <a id="s-mfg-08"></a>
 
-### US-MFG-08 · Product costing — Built
+### US-MFG-08 · Product costing — In progress (75%)
 
 As the production manager, I want product costing: cost per unit from materials, labour and overheads.
 
@@ -4375,7 +4574,7 @@ Done when:
 
 <a id="s-pm-01"></a>
 
-### US-PM-01 · Machine register — Built
+### US-PM-01 · Machine register — In progress (75%)
 
 As the production manager, I want machine register: machines and equipment with specs, location, warranty and history.
 
@@ -4388,7 +4587,7 @@ Done when:
 
 <a id="s-pm-02"></a>
 
-### US-PM-02 · Preventive maintenance — Built
+### US-PM-02 · Preventive maintenance — In progress (75%)
 
 As the production manager, I want preventive maintenance: schedules by days or running hours, checklists and due alerts.
 
@@ -4402,7 +4601,7 @@ Done when:
 
 <a id="s-pm-03"></a>
 
-### US-PM-03 · Breakdowns, spares and downtime — Built
+### US-PM-03 · Breakdowns, spares and downtime — In progress (75%)
 
 As the production manager, I want breakdowns, spares and downtime: breakdown tickets, spares issued from stock, repair cost and downtime analysis.
 
@@ -4417,7 +4616,7 @@ Done when:
 
 <a id="s-sfc-01"></a>
 
-### US-SFC-01 · Floor production entry — Built
+### US-SFC-01 · Floor production entry — In progress (75%)
 
 As the production manager, I want floor production entry: production, rejection and machine time entered on tablets at the machine.
 
@@ -4432,7 +4631,7 @@ Done when:
 
 <a id="s-sfc-02"></a>
 
-### US-SFC-02 · Machine efficiency (OEE) — Built
+### US-SFC-02 · Machine efficiency (OEE) — In progress (75%)
 
 As the production manager, I want machine efficiency (OEE): availability, performance and quality by machine and shift.
 
@@ -4448,7 +4647,7 @@ Done when:
 
 <a id="s-plm-01"></a>
 
-### US-PLM-01 · Parts and products — Built
+### US-PLM-01 · Parts and products — In progress (75%)
 
 As the production manager, I want parts and products: engineering part master: part number (own or PRT series), name, category, unit, make or buy, lifecycle (concept, design, prototype, released, obsolete) with revision letter, link to the stock item, owner, lead time, unit cost for parts not in stock, approved makers with maker part numbers, supplier and preferred maker, compliance tags (RoHS, REACH, BIS...); moves before release without a change order; take parts and BOMs from existing manufacturing BOMs.
 
@@ -4458,7 +4657,7 @@ Done when:
 
 <a id="s-plm-02"></a>
 
-### US-PLM-02 · BOM revisions, compare and where-used — Built
+### US-PLM-02 · BOM revisions, compare and where-used — In progress (75%)
 
 As the production manager, I want bOM revisions, compare and where-used: engineering BOM per part kept as revisions (draft, in review, released, superseded; one released at a time); lines with quantity, wastage and position; loop and obsolete-part checks; first release direct, later revisions only by change order; release makes the default manufacturing BOM when the part has a stock item; compare two revisions with cost; indented multi-level view; where-used up to the top products.
 
@@ -4468,7 +4667,7 @@ Done when:
 
 <a id="s-plm-03"></a>
 
-### US-PLM-03 · Drawings and documents — Built
+### US-PLM-03 · Drawings and documents — In progress (75%)
 
 As the production manager, I want drawings and documents: numbered drawings, specifications, CAD models, datasheets, test reports and work instructions on a part, with a revision letter; every uploaded file kept as a version (up to 10 MB) and downloadable; check-out and check-in so two people do not work on the same file; release freezes a revision; a released document of a released part is revised or retired only by a change order.
 
@@ -4478,7 +4677,7 @@ Done when:
 
 <a id="s-plm-04"></a>
 
-### US-PLM-04 · Change requests — Built
+### US-PLM-04 · Change requests — In progress (75%)
 
 As the production manager, I want change requests: anyone in the company raises a change request on a part (defect or field failure, cost reduction, improvement, customer, supplier, compliance) with priority and the complaint or CAPA it came from; engineering accepts, rejects with a reason or reopens; one click turns it into a change order.
 
@@ -4488,7 +4687,7 @@ Done when:
 
 <a id="s-plm-05"></a>
 
-### US-PLM-05 · Engineering change orders — Built
+### US-PLM-05 · Engineering change orders — In progress (75%)
 
 As the production manager, I want engineering change orders: change orders of four kinds: BOM change (new revision copied from the released one and edited inside the order), document revision or retirement, lifecycle move, make obsolete; title, reason, priority, owner, due date, effective date, old stock disposition; apply supersedes the old revision, makes the new manufacturing BOM the default, moves open production orders not yet started, updates the standard cost from the rolled-up cost, retires documents and manufacturing BOMs of an obsolete part.
 
@@ -4498,7 +4697,7 @@ Done when:
 
 <a id="s-plm-06"></a>
 
-### US-PLM-06 · Change impact — Built
+### US-PLM-06 · Change impact — In progress (75%)
 
 As the production manager, I want change impact: before applying: cost per unit now and after (rolled up through every level from stock rates or unit costs), change per year on a given or last-12-months quantity, parts added, removed and changed, stock and value of removed parts and whether they are used elsewhere, open purchase orders for them, open production orders on the present BOM, assemblies above and drawings to check; warnings.
 
@@ -4508,7 +4707,7 @@ Done when:
 
 <a id="s-plm-07"></a>
 
-### US-PLM-07 · Change stages and approvers — Built
+### US-PLM-07 · Change stages and approvers — In progress (75%)
 
 As the production manager, I want change stages and approvers: stages for each kind of change order (draft first), each with no approval, any one approver or every approver, and named approvers (none named = anyone who may edit); approve or reject with comments, reject sends the order back to draft; waiting-for-me list; a stage cannot be removed while an order sits on it.
 
@@ -4518,7 +4717,7 @@ Done when:
 
 <a id="s-plm-08"></a>
 
-### US-PLM-08 · PLM dashboard, product history and alerts — Built
+### US-PLM-08 · PLM dashboard, product history and alerts — In progress (75%)
 
 As the production manager, I want pLM dashboard, product history and alerts: dashboard of parts by lifecycle, open change orders by stage, waiting for my approval, past due, approved to apply, new change requests, average days to apply, documents checked out and releases this month; full history of a part (revisions, BOMs, documents, requests, orders, where-used); PLM alerts in the app Alerts; module can be switched off without breaking manufacturing.
 
@@ -4534,7 +4733,7 @@ Done when:
 
 <a id="s-hr-01"></a>
 
-### US-HR-01 · Employees, attendance and leave — Built
+### US-HR-01 · Employees, attendance and leave — In progress (75%)
 
 As the HR manager, I want employees, attendance and leave: employee master, attendance, leave.
 
@@ -4553,7 +4752,7 @@ Done when:
 
 <a id="s-hr-02"></a>
 
-### US-HR-02 · Salary structures and payslips — Built
+### US-HR-02 · Salary structures and payslips — In progress (75%)
 
 As the HR manager, I want salary structures and payslips: earnings, deductions, payslips.
 
@@ -4572,7 +4771,7 @@ Done when:
 
 <a id="s-hr-03"></a>
 
-### US-HR-03 · PF, ESI, professional tax, LWF — Built
+### US-HR-03 · PF, ESI, professional tax, LWF — In progress (75%)
 
 As the HR manager, I want pF, ESI, professional tax, LWF: statutory deductions and challans.
 
@@ -4589,7 +4788,7 @@ Done when:
 
 <a id="s-hr-04"></a>
 
-### US-HR-04 · Salary TDS and Form 130 — Built
+### US-HR-04 · Salary TDS and Form 130 — In progress (75%)
 
 As the HR manager, I want salary TDS and Form 130: tDS on salary and annual certificate.
 
@@ -4607,7 +4806,7 @@ Done when:
 
 <a id="s-hr-05"></a>
 
-### US-HR-05 · Gratuity, NPS, loans and advances — Built
+### US-HR-05 · Gratuity, NPS, loans and advances — In progress (75%)
 
 As the HR manager, I want gratuity, NPS, loans and advances: employee loans, advances, gratuity and NPS.
 
@@ -4620,7 +4819,7 @@ Done when:
 
 <a id="s-hr-06"></a>
 
-### US-HR-06 · Expense claims — Built
+### US-HR-06 · Expense claims — In progress (75%)
 
 As the HR manager, I want expense claims: employees submit claims; approved claims post to the books.
 
@@ -4636,7 +4835,7 @@ Done when:
 
 <a id="s-hr-07"></a>
 
-### US-HR-07 · Biometric attendance import — Built
+### US-HR-07 · Biometric attendance import — In progress (75%)
 
 As the HR manager, I want biometric attendance import: load punch files from attendance machines; marks present, half day, late and overtime.
 
@@ -4654,7 +4853,7 @@ Done when:
 
 <a id="s-hr-08"></a>
 
-### US-HR-08 · Shifts and roster — Built
+### US-HR-08 · Shifts and roster — In progress (75%)
 
 As the HR manager, I want shifts and roster: shifts with grace and overtime rules, device numbers, weekly roster.
 
@@ -4667,7 +4866,7 @@ Done when:
 
 <a id="s-hr-09"></a>
 
-### US-HR-09 · Full and final settlement — Built
+### US-HR-09 · Full and final settlement — In progress (75%)
 
 As the HR manager, I want full and final settlement: last salary, leave encashment, gratuity, notice and loan recovery, posted and paid.
 
@@ -4681,7 +4880,7 @@ Done when:
 
 <a id="s-hr-10"></a>
 
-### US-HR-10 · Recruitment and onboarding — Built
+### US-HR-10 · Recruitment and onboarding — In progress (75%)
 
 As the HR manager, I want recruitment and onboarding: openings, candidates through stages, join as employee, onboarding checklist.
 
@@ -4695,7 +4894,7 @@ Done when:
 
 <a id="s-hr-11"></a>
 
-### US-HR-11 · Appraisals — Built
+### US-HR-11 · Appraisals — In progress (75%)
 
 As the HR manager, I want appraisals: weighted goals, self and manager scores, rating and increment to salary.
 
@@ -4709,7 +4908,7 @@ Done when:
 
 <a id="s-hr-12"></a>
 
-### US-HR-12 · Organisation: departments, grades, positions, org chart — In progress (65%)
+### US-HR-12 · Organisation: departments, grades, positions, org chart — In progress (50%)
 
 As the HR manager, I want organisation: departments, grades, positions, org chart: departments with heads and cost centres, grades with pay band and notice, designations, sanctioned posts against people in place, org chart.
 
@@ -4724,7 +4923,7 @@ Done when:
 
 <a id="s-hr-13"></a>
 
-### US-HR-13 · Attendance corrections (regularisation) — In progress (65%)
+### US-HR-13 · Attendance corrections (regularisation) — In progress (50%)
 
 As the HR manager, I want attendance corrections (regularisation): employee asks for a missed punch, on-duty or work-from-home day; manager or HR approves and the day is marked present.
 
@@ -4737,7 +4936,7 @@ Done when:
 
 <a id="s-hr-14"></a>
 
-### US-HR-14 · Training and skills matrix — In progress (65%)
+### US-HR-14 · Training and skills matrix — In progress (50%)
 
 As the HR manager, I want training and skills matrix: training with seats, scores and feedback; skills raised by passing; mandatory training compliance with validity; skills matrix.
 
@@ -4751,7 +4950,7 @@ Done when:
 
 <a id="s-hr-15"></a>
 
-### US-HR-15 · HR letters and assets with people — In progress (65%)
+### US-HR-15 · HR letters and assets with people — In progress (50%)
 
 As the HR manager, I want hR letters and assets with people: hR letters from templates with merge fields, numbered and printable; company items given to people, returned or recovered.
 
@@ -4764,7 +4963,7 @@ Done when:
 
 <a id="s-hr-16"></a>
 
-### US-HR-16 · Exit and clearance — In progress (65%)
+### US-HR-16 · Exit and clearance — In progress (50%)
 
 As the HR manager, I want exit and clearance: resignation from the phone or the office, notice from grade with buy-out, clearance by area and assets, exit interview, leaving date.
 
@@ -4778,7 +4977,7 @@ Done when:
 
 <a id="s-hr-17"></a>
 
-### US-HR-17 · HR analytics — In progress (45%)
+### US-HR-17 · HR analytics — In progress (30%)
 
 As the HR manager, I want hR analytics: headcount, joiners, leavers, attrition, tenure, age, gender, department cost, leave and attendance.
 
@@ -4808,7 +5007,7 @@ Done when:
 
 <a id="s-stp-01"></a>
 
-### US-STP-01 · Planning roles and staff — In progress (65%)
+### US-STP-01 · Planning roles and staff — In progress (50%)
 
 As the HR manager, I want planning roles and staff: roles (cashier, technician, driver...) with colours; per person roles, cost per hour and most hours a week (48 under the labour codes).
 
@@ -4818,7 +5017,7 @@ Done when:
 
 <a id="s-stp-02"></a>
 
-### US-STP-02 · Planning board with clashes — In progress (65%)
+### US-STP-02 · Planning board with clashes — In progress (50%)
 
 As the HR manager, I want planning board with clashes: week board of people by day with open shifts; shifts for projects, helpdesk teams, service tickets, rental bookings, appointments or other; night shifts; clashes for overlap, approved leave, holiday, weekly off, appointments booked, weekly hours, 11-hour rest, role and employment dates; hard clashes block unless "plan anyway".
 
@@ -4828,7 +5027,7 @@ Done when:
 
 <a id="s-stp-03"></a>
 
-### US-STP-03 · Templates, copy week, auto-plan and publish — In progress (65%)
+### US-STP-03 · Templates, copy week, auto-plan and publish — In progress (50%)
 
 As the HR manager, I want templates, copy week, auto-plan and publish: weekly shift templates with people needed and usual person; make a week from templates; copy last week (clashing people left open); auto-plan open shifts to free people with the role, fewest hours first; publish drafts and tell staff on WhatsApp or e-mail; push published shifts to the HRMS roster.
 
@@ -4838,7 +5037,7 @@ Done when:
 
 <a id="s-stp-04"></a>
 
-### US-STP-04 · My schedule, open shifts, swaps — In progress (65%)
+### US-STP-04 · My schedule, open shifts, swaps — In progress (50%)
 
 As the HR manager, I want my schedule, open shifts, swaps: employee sees published shifts, asks to take an open shift, swap to a colleague or give one up; manager approves or refuses with checks again.
 
@@ -4848,7 +5047,7 @@ Done when:
 
 <a id="s-stp-05"></a>
 
-### US-STP-05 · Planning analysis — In progress (45%)
+### US-STP-05 · Planning analysis — In progress (30%)
 
 As the HR manager, I want planning analysis: planned hours against capacity (weekly limit less leave) per person, utilisation, plan cost, by work and by role, open shifts left, absent or unmarked attendance for published shifts; CSV.
 
@@ -4864,7 +5063,7 @@ Done when:
 
 <a id="s-plt-01"></a>
 
-### US-PLT-01 · Roles and permissions — Built
+### US-PLT-01 · Roles and permissions — In progress (75%)
 
 As the owner, I want roles and permissions: control who sees and edits what.
 
@@ -4881,7 +5080,7 @@ Done when:
 
 <a id="s-plt-02"></a>
 
-### US-PLT-02 · Audit trail (edit log) — Built
+### US-PLT-02 · Audit trail (edit log) — In progress (75%)
 
 As the owner, I want audit trail (edit log): every change logged, cannot be switched off, 8 years.
 
@@ -4894,7 +5093,7 @@ Done when:
 
 <a id="s-plt-03"></a>
 
-### US-PLT-03 · Approval workflows — Built
+### US-PLT-03 · Approval workflows — In progress (75%)
 
 As the owner, I want approval workflows: approve orders, bills, discounts and payments.
 
@@ -4907,7 +5106,7 @@ Done when:
 
 <a id="s-plt-04"></a>
 
-### US-PLT-04 · Compliance calendar — Built
+### US-PLT-04 · Compliance calendar — In progress (75%)
 
 As the owner, I want compliance calendar: due dates for GST, TDS and other filings.
 
@@ -4923,7 +5122,7 @@ Done when:
 
 <a id="s-plt-05"></a>
 
-### US-PLT-05 · Dashboards — Built
+### US-PLT-05 · Dashboards — In progress (75%)
 
 As the owner, I want dashboards: sales, cash, stock and dues at a glance.
 
@@ -4942,7 +5141,7 @@ Done when:
 
 <a id="s-plt-06"></a>
 
-### US-PLT-06 · Custom fields — Built
+### US-PLT-06 · Custom fields — In progress (75%)
 
 As the owner, I want custom fields: add your own fields to masters and vouchers.
 
@@ -4957,7 +5156,7 @@ Done when:
 
 <a id="s-plt-07"></a>
 
-### US-PLT-07 · Report builder — Built
+### US-PLT-07 · Report builder — In progress (75%)
 
 As the owner, I want report builder: build and save custom reports.
 
@@ -4970,7 +5169,7 @@ Done when:
 
 <a id="s-plt-08"></a>
 
-### US-PLT-08 · Open API and integrations — Built
+### US-PLT-08 · Open API and integrations — In progress (75%)
 
 As the owner, I want open API and integrations: connect e-commerce, banks and other apps.
 
@@ -4986,7 +5185,7 @@ Done when:
 
 <a id="s-plt-09"></a>
 
-### US-PLT-09 · Tally and Excel import — Built
+### US-PLT-09 · Tally and Excel import — In progress (75%)
 
 As the owner, I want tally and Excel import: bring masters and opening data from Tally or Excel.
 
@@ -5003,7 +5202,7 @@ Done when:
 
 <a id="s-plt-10"></a>
 
-### US-PLT-10 · Regional languages — Built
+### US-PLT-10 · Regional languages — In progress (75%)
 
 As the owner, I want regional languages: screens and invoices in Hindi and regional languages.
 
@@ -5015,7 +5214,7 @@ Done when:
 
 <a id="s-plt-11"></a>
 
-### US-PLT-11 · Multi-company consolidation — Built
+### US-PLT-11 · Multi-company consolidation — In progress (75%)
 
 As the owner, I want multi-company consolidation: combined reports across companies.
 
@@ -5025,7 +5224,7 @@ Done when:
 
 <a id="s-plt-12"></a>
 
-### US-PLT-12 · Backup and restore — Built
+### US-PLT-12 · Backup and restore — In progress (75%)
 
 As the owner, I want backup and restore: automatic backups and restore.
 
@@ -5044,7 +5243,7 @@ Done when:
 
 <a id="s-plt-13"></a>
 
-### US-PLT-13 · CA multi-client access — Built
+### US-PLT-13 · CA multi-client access — In progress (75%)
 
 As the owner, I want cA multi-client access: cAs manage many clients from one login.
 
@@ -5055,7 +5254,7 @@ Done when:
 
 <a id="s-plt-14"></a>
 
-### US-PLT-14 · Data encryption and password policy — Built
+### US-PLT-14 · Data encryption and password policy — In progress (75%)
 
 As the owner, I want data encryption and password policy: encrypted data, password rules, user lockout.
 
@@ -5068,7 +5267,7 @@ Done when:
 
 <a id="s-plt-15"></a>
 
-### US-PLT-15 · Global search — Built
+### US-PLT-15 · Global search — In progress (75%)
 
 As the owner, I want global search: find any master, voucher or report from one search box.
 
@@ -5080,7 +5279,7 @@ Done when:
 
 <a id="s-plt-16"></a>
 
-### US-PLT-16 · Saved report views and filters — Built
+### US-PLT-16 · Saved report views and filters — In progress (75%)
 
 As the owner, I want saved report views and filters: save filters, columns and periods per report.
 
@@ -5095,7 +5294,7 @@ Done when:
 
 <a id="s-plt-17"></a>
 
-### US-PLT-17 · Notifications and alerts — Built
+### US-PLT-17 · Notifications and alerts — In progress (75%)
 
 As the owner, I want notifications and alerts: due dates, approvals, renewals and GST activity alerts.
 
@@ -5108,7 +5307,7 @@ Done when:
 
 <a id="s-plt-18"></a>
 
-### US-PLT-18 · Export to Excel, PDF, JSON and XML — Built
+### US-PLT-18 · Export to Excel, PDF, JSON and XML — In progress (75%)
 
 As the owner, I want export to Excel, PDF, JSON and XML: export any report or master.
 
@@ -5121,7 +5320,7 @@ Done when:
 
 <a id="s-plt-19"></a>
 
-### US-PLT-19 · Customisation and add-ons — Built
+### US-PLT-19 · Customisation and add-ons — In progress (75%)
 
 As the owner, I want customisation and add-ons: scripting, plug-ins and marketplace extensions.
 
@@ -5140,7 +5339,7 @@ Done when:
 
 <a id="s-plt-20"></a>
 
-### US-PLT-20 · Split company data by year — Built
+### US-PLT-20 · Split company data by year — In progress (75%)
 
 As the owner, I want split company data by year: split a large company file into financial years.
 
@@ -5205,7 +5404,7 @@ Done when:
 
 <a id="s-usr-01"></a>
 
-### US-USR-01 · Users and login settings — Built
+### US-USR-01 · Users and login settings — In progress (75%)
 
 As the owner, I want users and login settings: owner manages every user of the company in one place: designation, department, employee code, menu language, start screen; login valid from/to, sign-in hours (India time), days of the week, allowed office network; must change password; reset password, sign out everywhere, switch off or unlock; per-company access end date and back-dated entry limit.
 
@@ -5222,7 +5421,7 @@ Done when:
 
 <a id="s-usr-02"></a>
 
-### US-USR-02 · Permission profiles — Built
+### US-USR-02 · Permission profiles — In progress (75%)
 
 As the owner, I want permission profiles: named profiles on top of a system role with rights per menu module or group and action (view, create, edit, delete/cancel, approve, export); a profile only narrows its role; enforced on every API request; menus and screens without View are hidden.
 
@@ -5238,7 +5437,7 @@ Done when:
 
 <a id="s-usr-03"></a>
 
-### US-USR-03 · External user management — Built
+### US-USR-03 · External user management — In progress (75%)
 
 As the owner, I want external user management: one list of everyone outside the business who can reach the company: CA and auditor logins (with end dates, invite with profile), supplier portal logins, customer portal links, dealer order links, supplier registration links; switch off or take away.
 
@@ -5252,7 +5451,7 @@ Done when:
 
 <a id="s-usr-04"></a>
 
-### US-USR-04 · Sessions and sign-ins — Built
+### US-USR-04 · Sessions and sign-ins — In progress (75%)
 
 As the owner, I want sessions and sign-ins: who is signed in now (address, browser, last active) with End; every sign-in attempt with result, failed only filter.
 
@@ -5264,7 +5463,7 @@ Done when:
 
 <a id="s-usr-05"></a>
 
-### US-USR-05 · Access review — Built
+### US-USR-05 · Access review — In progress (75%)
 
 As the owner, I want access review: who can do what by menu (V C E D A X) for each person, with points for the auditor: makes and approves, outside logins, end dates, never signed in or idle 90 days, password never changed; download for the auditor.
 
@@ -5276,7 +5475,7 @@ Done when:
 
 <a id="s-con-01"></a>
 
-### US-CON-01 · Console for Numera staff — Built
+### US-CON-01 · Console for Numera staff — In progress (75%)
 
 As the owner, I want console for Numera staff: separate admin portal (#/console) above every customer account, only for staff sign-ins (admin changes, support looks); overview of customers, trials, demos, on hold, companies, users online, what ends this week, module use, recent changes.
 
@@ -5289,7 +5488,7 @@ Done when:
 
 <a id="s-con-02"></a>
 
-### US-CON-02 · Customers and their companies — Built
+### US-CON-02 · Customers and their companies — In progress (75%)
 
 As the owner, I want customers and their companies: create a customer account with owner sign-in (password made and shown once), first company and plan; edit contact; put on hold (signs everyone out, no sign-in) or close; add companies and owner sign-ins; reset passwords; all companies list.
 
@@ -5302,7 +5501,7 @@ Done when:
 
 <a id="s-con-03"></a>
 
-### US-CON-03 · Module activation per company — Built
+### US-CON-03 · Module activation per company — In progress (75%)
 
 As the owner, I want module activation per company: 35 modules (Accounting Core always on) switched on or off per company in a keyboard grid with sets (Accounting only, Accounting + HRMS, Trading, Manufacturing, Services, HRMS only, Everything); needs and needed-by applied; a switched-off module disappears from menus, Ctrl K, side panel, phone app, and its API answers 403; data kept.
 
@@ -5317,7 +5516,7 @@ Done when:
 
 <a id="s-con-04"></a>
 
-### US-CON-04 · Plans and subscriptions — Built
+### US-CON-04 · Plans and subscriptions — In progress (75%)
 
 As the owner, I want plans and subscriptions: plans as sets of modules with limits on companies and users and trial days (prices later); subscription history per customer (paid, trial, demo, free; start and end dates; own limits); plan limits enforced when adding companies and users.
 
@@ -5330,7 +5529,7 @@ Done when:
 
 <a id="s-con-05"></a>
 
-### US-CON-05 · Trial management — Built
+### US-CON-05 · Trial management — In progress (75%)
 
 As the owner, I want trial management: start a customer as a free trial for the plan's trial days; list with days left, entries made, last use; extend, convert to a paid plan, or end; after the end date the books are read-only (changes refused with a clear message) until extended or converted.
 
@@ -5343,7 +5542,7 @@ Done when:
 
 <a id="s-con-06"></a>
 
-### US-CON-06 · Demo management — Built
+### US-CON-06 · Demo management — In progress (75%)
 
 As the owner, I want demo management: a demo account for a prospect is a full copy of a chosen demo company, with its own sign-in and end date; reset puts the copy back; extend, end (sign-in refused after) or remove; the source company is never touched.
 
@@ -5356,7 +5555,7 @@ Done when:
 
 <a id="s-con-07"></a>
 
-### US-CON-07 · Account gate on every request — Built
+### US-CON-07 · Account gate on every request — In progress (75%)
 
 As the owner, I want account gate on every request: every signed-in request checks the account: on hold, closed or ended demo cannot sign in or call the API; ended trial is read-only; switched-off modules' own APIs answer 403; /api/auth/me returns modules off, menu groups off, plan and days left.
 
@@ -5368,7 +5567,7 @@ Done when:
 
 <a id="s-con-08"></a>
 
-### US-CON-08 · Console log — Built
+### US-CON-08 · Console log — In progress (75%)
 
 As the owner, I want console log: every Console change (customers, plans, trials, demos, module switches, passwords) logged with who and when; filter by kind; per-customer history.
 
@@ -5381,7 +5580,7 @@ Done when:
 
 <a id="s-edn-01"></a>
 
-### US-EDN-01 · Cloud web app — Built
+### US-EDN-01 · Cloud web app — In progress (75%)
 
 As the user, I want cloud web app: use from any browser, multi-user, multi-branch.
 
@@ -5441,7 +5640,7 @@ Done when:
 
 <a id="s-edn-05"></a>
 
-### US-EDN-05 · Optional cloud sync for desktop — In progress (70%)
+### US-EDN-05 · Optional cloud sync for desktop — In progress (55%)
 
 As the user, I want optional cloud sync for desktop: sync desktop data to cloud only if turned on.
 
@@ -5457,7 +5656,7 @@ Done when:
 
 <a id="s-ai-01"></a>
 
-### US-AI-01 · Purchase bill scanning — Built
+### US-AI-01 · Purchase bill scanning — In progress (75%)
 
 As the owner, I want purchase bill scanning: photo or PDF of a bill becomes a draft purchase entry.
 
@@ -5473,7 +5672,7 @@ Done when:
 
 <a id="s-ai-02"></a>
 
-### US-AI-02 · Trusted-supplier auto-approval — Built
+### US-AI-02 · Trusted-supplier auto-approval — In progress (75%)
 
 As the owner, I want trusted-supplier auto-approval: after N correctly read bills from a supplier, AI entries post without review (owner can switch off).
 
@@ -5489,7 +5688,7 @@ Done when:
 
 <a id="s-ai-03"></a>
 
-### US-AI-03 · Chat assistant over the books — Built
+### US-AI-03 · Chat assistant over the books — In progress (75%)
 
 As the owner, I want chat assistant over the books: ask questions about sales, dues and stock in plain words.
 
@@ -5503,7 +5702,7 @@ Done when:
 
 <a id="s-ai-04"></a>
 
-### US-AI-04 · Invoice drafted from a prompt — Built
+### US-AI-04 · Invoice drafted from a prompt — In progress (75%)
 
 As the owner, I want invoice drafted from a prompt: type what you sold, get a draft invoice.
 
@@ -5519,7 +5718,7 @@ Done when:
 
 <a id="s-ai-05"></a>
 
-### US-AI-05 · Bank transaction suggestions — Built
+### US-AI-05 · Bank transaction suggestions — In progress (75%)
 
 As the owner, I want bank transaction suggestions: suggests the ledger for each bank line.
 
@@ -5532,7 +5731,7 @@ Done when:
 
 <a id="s-ai-06"></a>
 
-### US-AI-06 · Late-payer insights — Built
+### US-AI-06 · Late-payer insights — In progress (75%)
 
 As the owner, I want late-payer insights: shows which customers usually pay late.
 
@@ -5545,7 +5744,7 @@ Done when:
 
 <a id="s-ai-07"></a>
 
-### US-AI-07 · Anomaly flags and cash forecast — Built
+### US-AI-07 · Anomaly flags and cash forecast — In progress (75%)
 
 As the owner, I want anomaly flags and cash forecast: flags unusual entries and forecasts cash.
 
@@ -5560,7 +5759,7 @@ Done when:
 
 <a id="s-ai-08"></a>
 
-### US-AI-08 · Supplier compliance score — Built
+### US-AI-08 · Supplier compliance score — In progress (75%)
 
 As the owner, I want supplier compliance score: scores suppliers on GSTR-1 filing, GSTIN status and past mismatches; warns before paying one whose invoices may not reach 2B.
 
@@ -5573,7 +5772,7 @@ Done when:
 
 <a id="s-ai-09"></a>
 
-### US-AI-09 · Pre-filing auditor — Built
+### US-AI-09 · Pre-filing auditor — In progress (75%)
 
 As the owner, I want pre-filing auditor: before GSTR-1 or 3B, checks every invoice against HSN rates, e-invoice status, 2B, IMS and last month; explains issues with one-click fixes.
 
@@ -5586,7 +5785,7 @@ Done when:
 
 <a id="s-ai-10"></a>
 
-### US-AI-10 · HSN and GST rate finder — Built
+### US-AI-10 · HSN and GST rate finder — In progress (75%)
 
 As the owner, I want hSN and GST rate finder: suggests HSN and rate from item name or photo, with the rate notification and confidence.
 
@@ -5601,7 +5800,7 @@ Done when:
 
 <a id="s-ai-11"></a>
 
-### US-AI-11 · Blocked-credit checker — Built
+### US-AI-11 · Blocked-credit checker — In progress (75%)
 
 As the owner, I want blocked-credit checker: flags expenses where ITC is blocked (food, cars, gifts) and suggests treatment.
 
@@ -5616,7 +5815,7 @@ Done when:
 
 <a id="s-ai-12"></a>
 
-### US-AI-12 · Compliance radar — Built
+### US-AI-12 · Compliance radar — In progress (75%)
 
 As the owner, I want compliance radar: warns before crossing thresholds: e-invoice turnover, 30-day IRP, TDS per party, MSME 45 days, e-way bill expiry, composition limit.
 
@@ -5628,7 +5827,7 @@ Done when:
 
 <a id="s-ai-13"></a>
 
-### US-AI-13 · Margin guard — Built
+### US-AI-13 · Margin guard — In progress (75%)
 
 As the owner, I want margin guard: warns at billing when price, discount or scheme takes a sale below cost or minimum margin.
 
@@ -5642,7 +5841,7 @@ Done when:
 
 <a id="s-ai-14"></a>
 
-### US-AI-14 · Voice and WhatsApp billing in Indian languages — Built
+### US-AI-14 · Voice and WhatsApp billing in Indian languages — In progress (75%)
 
 As the owner, I want voice and WhatsApp billing in Indian languages: "Ramesh ko 10 bag cement, 380 rupaye" spoken or typed becomes a draft invoice; customers reorder on WhatsApp.
 
@@ -5655,7 +5854,7 @@ Done when:
 
 <a id="s-ai-15"></a>
 
-### US-AI-15 · Paper-book digitiser — Built
+### US-AI-15 · Paper-book digitiser — In progress (75%)
 
 As the owner, I want paper-book digitiser: reads handwritten ledgers, kachcha bills and challans into entries.
 
@@ -5671,7 +5870,7 @@ Done when:
 
 <a id="s-ai-16"></a>
 
-### US-AI-16 · Collection coach — Built
+### US-AI-16 · Collection coach — In progress (75%)
 
 As the owner, I want collection coach: predicts late payers, picks best day and channel, writes reminders in the customer's language.
 
@@ -5684,7 +5883,7 @@ Done when:
 
 <a id="s-ai-17"></a>
 
-### US-AI-17 · Festival-aware reorder — Built
+### US-AI-17 · Festival-aware reorder — In progress (75%)
 
 As the owner, I want festival-aware reorder: forecasts demand from season, festivals, weddings and monsoon; drafts purchase orders.
 
@@ -5698,7 +5897,7 @@ Done when:
 
 <a id="s-ai-18"></a>
 
-### US-AI-18 · Fraud and error guard — Built
+### US-AI-18 · Fraud and error guard — In progress (75%)
 
 As the owner, I want fraud and error guard: flags duplicate bills, edits after filing, round-tripping, after-hours changes.
 
@@ -5715,7 +5914,7 @@ Done when:
 
 <a id="s-ai-19"></a>
 
-### US-AI-19 · Ask in your language — Built
+### US-AI-19 · Ask in your language — In progress (75%)
 
 As the owner, I want ask in your language: questions in Hindi or regional languages, by text or voice, with figures linked to source entries.
 
@@ -5728,7 +5927,7 @@ Done when:
 
 <a id="s-ai-20"></a>
 
-### US-AI-20 · GST notice assistant — Built
+### US-AI-20 · GST notice assistant — In progress (75%)
 
 As the owner, I want gST notice assistant: reads a GST notice, pulls related invoices and reconciliations, drafts a reply for the CA.
 
@@ -5738,7 +5937,7 @@ Done when:
 
 <a id="s-ai-21"></a>
 
-### US-AI-21 · Close-the-month agent — Built
+### US-AI-21 · Close-the-month agent — In progress (75%)
 
 As the owner, I want close-the-month agent: reconciles banks, posts depreciation and accruals, matches 2B, lists open items for approval.
 
@@ -5748,7 +5947,7 @@ Done when:
 
 <a id="s-ai-22"></a>
 
-### US-AI-22 · Loan-ready pack — Built
+### US-AI-22 · Loan-ready pack — In progress (75%)
 
 As the owner, I want loan-ready pack: one-click bank-ready pack: statements, ratios, GST and bank summaries.
 

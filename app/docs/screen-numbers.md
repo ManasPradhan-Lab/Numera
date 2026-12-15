@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-505 screens, 183 tabs, 1386 boxes, forms and pop-ups.
+518 screens, 183 tabs, 1423 boxes, forms and pop-ups.
 
 
 ## Home
@@ -172,6 +172,36 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `EP01` | Screen | **e-Payments** (Banking) | menu or Ctrl K |  |
 | `EPB1` | Screen | **Payment Batches** (Banking) | menu or Ctrl K |  |
 | `EPB1-1` | Form or pop-up | ‹number›· ‹bank› | when opened | epay.tsx:54 |
+| `BFD1` | Screen | **Bank Feeds Dashboard** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFD1-1` | Box | Banks | always | bankfeeds.tsx:43 |
+| `BFD1-2` | Box | Large Debits This Week | always | bankfeeds.tsx:49 |
+| `BFD1-3` | Box | Statements With Missing Lines | always | bankfeeds.tsx:51 |
+| `BFC1` | Screen | **Bank Connections** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFC1-1` | Box | Feeds | always | bankfeeds.tsx:68 |
+| `BFC1-2` | Form or pop-up | ‹bank› / Connect a Bank | when opened | bankfeeds.tsx:74 |
+| `BFC1-3` | Form or pop-up | Bring In a Statement: ‹bank› | when opened | bankfeeds.tsx:86 |
+| `BFS1` | Screen | **Feed Imports** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFS1-1` | Box | Imports | always | bankfeeds.tsx:107 |
+| `BFL1` | Screen | **Feed Lines** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFL1-1` | Box | Lines | always | bankfeeds.tsx:129 |
+| `BFL1-2` | Form or pop-up | …· … in / out | when opened | bankfeeds.tsx:133 |
+| `BFR1` | Screen | **Bank Rules** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFR1-1` | Box | Rules | always | bankfeeds.tsx:152 |
+| `BFR1-2` | Form or pop-up | ‹name› / New Rule | when opened | bankfeeds.tsx:157 |
+| `BFU1` | Screen | **UPI Collections** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFU1-1` | Box | Payments | always | bankfeeds.tsx:182 |
+| `BFV1` | Screen | **UPI IDs and QR** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFV1-1` | Box | UPI IDs | always | bankfeeds.tsx:199 |
+| `BFV1-2` | Form or pop-up | Our UPI ID / A Party's UPI ID | when opened | bankfeeds.tsx:203 |
+| `BFV1-3` | Box | UPI Payment QR | always | bankfeeds.tsx:209 |
+| `BFG1` | Screen | **Gateway Settlements** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFG1-1` | Box | Settlements | always | bankfeeds.tsx:230 |
+| `BFG1-2` | Form or pop-up | Bring In a Settlement | when opened | bankfeeds.tsx:234 |
+| `BFG1-3` | Box | This Year by Gateway | only sometimes | bankfeeds.tsx:228 |
+| `BFG1-4` | Box | ‹provider› ‹settlement id› | only sometimes | bankfeeds.tsx:242 |
+| `BFA1` | Screen | **Account Aggregator Consents** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFA1-1` | Box | Consents | always | bankfeeds.tsx:263 |
+| `BFA1-2` | Form or pop-up | Record a Consent | when opened | bankfeeds.tsx:268 |
 | `G101` | Screen | **GSTR-1** (GST Returns) | menu or Ctrl K |  |
 | `G101-T1` | Tab | Summary |  | gstr1.tsx:36 |
 | `G101-T2` | Tab | B2B |  | gstr1.tsx:36 |
@@ -385,6 +415,26 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `FD01` | Screen | **FDs and Investments** (Treasury) | menu or Ctrl K |  |
 | `FD01-1` | Form or pop-up | New Investment | when opened | treasury.tsx:177 |
 | `FD01-2` | Form or pop-up | ‹name› | when opened | treasury.tsx:189 |
+| `TRD1` | Screen | **TReDS Dashboard** (TReDS) | menu or Ctrl K |  |
+| `TRD1-1` | Box | Invoices Worth Discounting | always | treds.tsx:41 |
+| `TRD1-2` | Box | Dues to the Platforms | always | treds.tsx:46 |
+| `TRD1-3` | Box | Supplier Units Waiting | always | treds.tsx:48 |
+| `TRP1` | Screen | **TReDS Platforms and Parties** (TReDS) | menu or Ctrl K |  |
+| `TRP1-1` | Box | Registrations | always | treds.tsx:66 |
+| `TRP1-2` | Box | Parties on TReDS | always | treds.tsx:70 |
+| `TRP1-3` | Form or pop-up | ‹name› / Add a Registration | when opened | treds.tsx:75 |
+| `TRP1-4` | Form or pop-up | Add a Party | when opened | treds.tsx:84 |
+| `TRP1-5` | Form or pop-up | TReDS Ledgers | when opened | treds.tsx:91 |
+| `TRS1` | Screen | **Invoices on TReDS** (TReDS) | menu or Ctrl K |  |
+| `TRS1-1` | Box | Units | always | treds.tsx:119 |
+| `TRS1-2` | Form or pop-up | New Unit / Record a Supplier Unit | when opened | treds.tsx:125 |
+| `TRS1-3` | Form or pop-up | ‹number› | when opened | treds.tsx:135 |
+| `TRS1-4` | Box | Bids | only sometimes | treds.tsx:141 |
+| `TRB1` | Screen | **Supplier Units to Pay** (TReDS) | menu or Ctrl K |  |
+| `TRB1-1` | Box | Units | always | treds.tsx:119 |
+| `TRB1-2` | Form or pop-up | New Unit / Record a Supplier Unit | when opened | treds.tsx:125 |
+| `TRB1-3` | Form or pop-up | ‹number› | when opened | treds.tsx:135 |
+| `TRB1-4` | Box | Bids | only sometimes | treds.tsx:141 |
 | `STC1` | Screen | **Standard Costing** (Costing and MIS) | menu or Ctrl K |  |
 | `STC1-1` | Box | Production Against Standard | always | costing.tsx:46 |
 | `STC1-2` | Box | Standard Costs | always | costing.tsx:51 |

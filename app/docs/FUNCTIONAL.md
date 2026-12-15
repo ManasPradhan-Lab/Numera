@@ -4,126 +4,130 @@ What each module does, for whom, and the rules it follows, arranged as one numbe
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). **348 of 411 features built** (85.5% overall). Release notes: `docs/RELEASES.md`.
+Last made: 15-Dec-2026, from `main` at dfaaa17 (2026-12-15). **13 of 426 features built** (71.4% overall). Release notes: `docs/RELEASES.md`.
 
 ## Feature tree
 
 - [0 The product](#f-0)
-- [1 Accounting](#f-1) — 52 of 54 built
-  - [1.1 Accounting](#f-1-1) — 25 of 26 built
+- [1 Accounting](#f-1) — 1 of 62 built
+  - [1.1 Accounting](#f-1-1) — 1 of 26 built
     - [1.1.1 Indian chart of accounts and groups](#f-acc-01) · [1.1.2 All voucher types](#f-acc-02) · [1.1.3 Keyboard-first fast entry](#f-acc-03) · [1.1.4 Multi-branch and multi-GSTIN](#f-acc-04) · [1.1.5 Cost centres and dimensions](#f-acc-05) · [1.1.6 Bank feeds and auto-reconciliation](#f-acc-06) · [1.1.7 Receivables and payables ageing](#f-acc-07) · [1.1.8 Cheque printing and post-dated cheques](#f-acc-08) · [1.1.9 Interest on overdue amounts](#f-acc-09) · [1.1.10 Budgets](#f-acc-10) · [1.1.11 Multi-currency](#f-acc-11) · [1.1.12 Recurring journals and deferred revenue/expense](#f-acc-12) · [1.1.13 Year-end closing and lock dates](#f-acc-13) · [1.1.14 Schedule III financial statements](#f-acc-14) · [1.1.15 Bill-wise details and pending bills](#f-acc-15) · [1.1.16 Optional, memo, reversing and post-dated vouchers](#f-acc-16) · [1.1.17 Voucher templates (voucher classes)](#f-acc-17) · [1.1.18 Separate voucher number series](#f-acc-18) · [1.1.19 Cost categories and job costing](#f-acc-19) · [1.1.20 Bank reconciliation statement and cheque register](#f-acc-20) · [1.1.21 e-Payments from books](#f-acc-21) · [1.1.22 Ratio analysis, cash flow and funds flow](#f-acc-22) · [1.1.23 Scenario and what-if reports](#f-acc-23) · [1.1.24 Exception reports and data verification](#f-acc-24) · [1.1.25 Books and trial balance](#f-acc-25) · [1.1.26 Settle oldest bills first](#f-flw-06)
-  - [1.2 GST compliance](#f-1-2) — 19 of 20 built
+  - [1.2 GST compliance](#f-1-2) — 0 of 20 built
     - [1.2.1 GSTR-1 and GSTR-1A](#f-gst-01) · [1.2.2 GSTR-3B](#f-gst-02) · [1.2.3 IMS actions](#f-gst-03) · [1.2.4 GSTR-2B reconciliation](#f-gst-04) · [1.2.5 ITC tracking and blocked credit](#f-gst-05) · [1.2.6 Reverse charge](#f-gst-06) · [1.2.7 Composition scheme](#f-gst-07) · [1.2.8 GSTR-9 annual return data](#f-gst-08) · [1.2.9 GSTIN validation and status check](#f-gst-09) · [1.2.10 GST notice tracking](#f-gst-10) · [1.2.11 QRMP and IFF support](#f-gst-11) · [1.2.12 Return JSON and Excel export](#f-gst-12) · [1.2.13 GST data-quality check](#f-gst-13) · [1.2.14 IRN and signed QR through GSP](#f-gst-14) · [1.2.15 Bulk e-invoice](#f-gst-15) · [1.2.16 e-invoice cancellation](#f-gst-16) · [1.2.17 e-way bill Part A and B](#f-gst-17) · [1.2.18 Vehicle update and validity extension](#f-gst-18) · [1.2.19 30-day IRP reporting alert](#f-gst-19) · [1.2.20 e-invoice practice mode](#f-gst-20)
-  - [1.3 TDS/TCS](#f-1-3) — 6 of 6 built
+  - [1.3 TDS/TCS](#f-1-3) — 0 of 6 built
     - [1.3.1 TDS on bills and payments (Income Tax Act 2025)](#f-tds-01) · [1.3.2 TCS](#f-tds-02) · [1.3.3 Form 140 and 131 data, FVU file](#f-tds-03) · [1.3.4 Lower-deduction certificates](#f-tds-04) · [1.3.5 Per-party threshold tracking](#f-tds-05) · [1.3.6 PAN checks and higher rate without PAN](#f-tds-06)
-  - [1.4 Fixed assets](#f-1-4) — 2 of 2 built
+  - [1.4 Fixed assets](#f-1-4) — 0 of 2 built
     - [1.4.1 Asset register](#f-fa-01) · [1.4.2 Depreciation (Companies Act and Income Tax)](#f-fa-02)
-- [2 Compliance](#f-2) — 13 of 18 built
-  - [2.1 Licences and renewals](#f-2-1) — 6 of 8 built
+  - [1.5 Bank feeds and UPI](#f-1-5) — 0 of 8 built
+    - [1.5.1 Bank connections and statement imports](#f-bfu-01) · [1.5.2 Account Aggregator consents and data](#f-bfu-02) · [1.5.3 Narrations and bank rules](#f-bfu-03) · [1.5.4 UPI IDs, collections, link and QR](#f-bfu-04) · [1.5.5 Payment gateway settlements](#f-bfu-05) · [1.5.6 Feed lines and posting](#f-bfu-06) · [1.5.7 Balance checks and alerts](#f-bfu-07) · [1.5.8 Bank feeds dashboard and module](#f-bfu-08)
+- [2 Compliance](#f-2) — 0 of 18 built
+  - [2.1 Licences and renewals](#f-2-1) — 0 of 8 built
     - [2.1.1 Licence register and ready Indian licence kinds](#f-lic-01) · [2.1.2 Expiry status, reminders, escalation, calendar and alerts](#f-lic-02) · [2.1.3 Document vault per licence and renewal](#f-lic-03) · [2.1.4 Renewal workflow with history](#f-lic-04) · [2.1.5 Fees and late fees to the books, prepaid spread](#f-lic-05) · [2.1.6 Conditions and licence returns](#f-lic-06) · [2.1.7 Inspections, notices and penalties](#f-lic-07) · [2.1.8 Dashboard, fees report and module](#f-lic-08)
-  - [2.2 Labour law compliance](#f-2-2) — 7 of 10 built
+  - [2.2 Labour law compliance](#f-2-2) — 0 of 10 built
     - [2.2.1 Establishments, settings and applicability](#f-lbr-01) · [2.2.2 Employee labour details](#f-lbr-02) · [2.2.3 State minimum wages and the pay check](#f-lbr-03) · [2.2.4 Statutory registers from HR and payroll](#f-lbr-04) · [2.2.5 Contract labour (principal employer duties)](#f-lbr-05) · [2.2.6 Bonus](#f-lbr-06) · [2.2.7 Gratuity register and liability](#f-lbr-07) · [2.2.8 Maternity benefit](#f-lbr-08) · [2.2.9 Accidents, inspections and labour returns](#f-lbr-09) · [2.2.10 Labour code checks and dashboard](#f-lbr-10)
-- [3 Finance](#f-3) — 15 of 15 built
-  - [3.1 Treasury](#f-3-1) — 4 of 4 built
+- [3 Finance](#f-3) — 0 of 22 built
+  - [3.1 Treasury](#f-3-1) — 0 of 4 built
     - [3.1.1 Loans and credit limits](#f-try-01) · [3.1.2 Drawing power and stock statement](#f-try-02) · [3.1.3 Letters of credit and bank guarantees](#f-try-03) · [3.1.4 Deposits and investments](#f-try-04)
-  - [3.2 Costing and MIS](#f-3-2) — 3 of 3 built
+  - [3.2 Costing and MIS](#f-3-2) — 0 of 3 built
     - [3.2.1 Standard costing and variances](#f-cst-01) · [3.2.2 Plant and product profitability](#f-cst-02) · [3.2.3 Board MIS pack](#f-cst-03)
-  - [3.3 Internal audit](#f-3-3) — 3 of 3 built
+  - [3.3 Internal audit](#f-3-3) — 0 of 3 built
     - [3.3.1 Risks and controls (IFC)](#f-ia-01) · [3.3.2 CARO 2020 checklist](#f-ia-02) · [3.3.3 Duties check and audit queries](#f-ia-03)
-  - [3.4 Company secretarial](#f-3-4) — 2 of 2 built
+  - [3.4 Company secretarial](#f-3-4) — 0 of 2 built
     - [3.4.1 Meetings and minutes](#f-cs-01) · [3.4.2 Statutory registers and MCA filings](#f-cs-02)
-  - [3.5 Documents](#f-3-5) — 2 of 2 built
+  - [3.5 Documents](#f-3-5) — 0 of 2 built
     - [3.5.1 Document vault with expiry](#f-doc-01) · [3.5.2 Document approvals](#f-doc-02)
-  - [3.6 Capex projects](#f-3-6) — 1 of 1 built
+  - [3.6 Capex projects](#f-3-6) — 0 of 1 built
     - [3.6.1 Capex projects](#f-cpx-01)
-- [4 Sales](#f-4) — 59 of 78 built
-  - [4.1 Sales and billing](#f-4-1) — 18 of 23 built
+  - [3.7 TReDS](#f-3-7) — 0 of 7 built
+    - [3.7.1 Platforms and parties](#f-trd-01) · [3.7.2 Factoring units from open invoices](#f-trd-02) · [3.7.3 Financier bids and the best one](#f-trd-03) · [3.7.4 Financing posted without recourse](#f-trd-04) · [3.7.5 Supplier units: accept and pay](#f-trd-05) · [3.7.6 Dues, calendar and alerts](#f-trd-06) · [3.7.7 TReDS dashboard and invoices worth discounting](#f-trd-07)
+- [4 Sales](#f-4) — 1 of 78 built
+  - [4.1 Sales and billing](#f-4-1) — 1 of 23 built
     - [4.1.1 Quotations and sales orders](#f-sal-01) · [4.1.2 Delivery challans](#f-sal-02) · [4.1.3 GST invoice, bill of supply, export invoice](#f-sal-03) · [4.1.4 Credit and debit notes](#f-sal-04) · [4.1.5 Recurring invoices](#f-sal-05) · [4.1.6 Price lists and customer-wise rates](#f-sal-06) · [4.1.7 Schemes, discounts and free quantity](#f-sal-07) · [4.1.8 Credit limit check](#f-sal-08) · [4.1.9 UPI QR and payment links](#f-sal-09) · [4.1.10 WhatsApp and email sharing](#f-sal-10) · [4.1.11 Custom invoice templates](#f-sal-11) · [4.1.12 Salesman, beat and commission](#f-sal-12) · [4.1.13 Customer portal](#f-sal-13) · [4.1.14 Digital signature on invoices](#f-sal-14) · [4.1.15 Collections dashboard](#f-sal-15) · [4.1.16 Field and van sales: beats, outlet calls, van stock, collections on mobile](#f-sal-31) · [4.1.17 Next document in one click](#f-flw-01) · [4.1.18 Copy as new](#f-flw-02) · [4.1.19 Bill to / Ship to (delivery addresses)](#f-flw-04) · [4.1.20 Receive payment / pay bill from the invoice](#f-flw-05) · [4.1.21 Place of supply from the delivery address](#f-flw-07) · [4.1.22 Statement of account by print, PDF, email or WhatsApp](#f-flw-08) · [4.1.23 Send the receipt after saving](#f-flw-09)
-  - [4.2 POS](#f-4-2) — 4 of 4 built
+  - [4.2 POS](#f-4-2) — 0 of 4 built
     - [4.2.1 Fast counter billing](#f-pos-01) · [4.2.2 Barcode scan billing](#f-pos-02) · [4.2.3 Cash drawer and day-end closing](#f-pos-03) · [4.2.4 Offline POS](#f-pos-04)
-  - [4.3 CRM](#f-4-3) — 3 of 7 built
+  - [4.3 CRM](#f-4-3) — 0 of 7 built
     - [4.3.1 Leads and follow-ups](#f-crm-01) · [4.3.2 Sales pipeline](#f-crm-02) · [4.3.3 Quote-to-order conversion](#f-crm-03) · [4.3.4 Customer 360](#f-crm-04) · [4.3.5 Tasks and calendar](#f-crm-05) · [4.3.6 Campaigns and lead capture](#f-crm-06) · [4.3.7 Forecast, targets and win/loss](#f-crm-07)
-  - [4.4 Projects and services](#f-4-4) — 4 of 4 built
+  - [4.4 Projects and services](#f-4-4) — 0 of 4 built
     - [4.4.1 Projects and tasks](#f-prj-01) · [4.4.2 Timesheets](#f-prj-02) · [4.4.3 Milestone and retainer billing](#f-prj-03) · [4.4.4 Project profitability](#f-prj-04)
-  - [4.5 Exports and imports](#f-4-5) — 4 of 4 built
+  - [4.5 Exports and imports](#f-4-5) — 0 of 4 built
     - [4.5.1 Export documents and LUT](#f-exm-01) · [4.5.2 Export incentives](#f-exm-02) · [4.5.3 Foreign payment tracking](#f-exm-03) · [4.5.4 Advance Authorisation and EPCG](#f-exm-04)
-  - [4.6 Dealer management](#f-4-6) — 4 of 8 built
+  - [4.6 Dealer management](#f-4-6) — 0 of 8 built
     - [4.6.1 Dealer ordering](#f-dms-01) · [4.6.2 Secondary sales and dealer stock](#f-dms-02) · [4.6.3 Scheme claims and settlement](#f-dms-03) · [4.6.4 Field force visits](#f-dms-04) · [4.6.5 Dealer onboarding and KYC](#f-dms-05) · [4.6.6 Territories and targets](#f-dms-06) · [4.6.7 Dealer returns](#f-dms-07) · [4.6.8 Dealer account and payments](#f-dms-08)
-  - [4.7 Service and warranty](#f-4-7) — 4 of 4 built
+  - [4.7 Service and warranty](#f-4-7) — 0 of 4 built
     - [4.7.1 AMC and service contracts](#f-svc-01) · [4.7.2 Warranty registration and claims](#f-svc-02) · [4.7.3 Service tickets and engineer visits](#f-svc-03) · [4.7.4 Complaints and CAPA](#f-svc-04)
-  - [4.8 Subscriptions](#f-4-8) — 10 of 10 built
+  - [4.8 Subscriptions](#f-4-8) — 0 of 10 built
     - [4.8.1 Plans, add-ons and coupons](#f-sub-01) · [4.8.2 Subscriptions and contracts](#f-sub-02) · [4.8.3 Recurring billing runs](#f-sub-03) · [4.8.4 Plan changes with proration](#f-sub-04) · [4.8.5 Usage and meter billing](#f-sub-05) · [4.8.6 Renewal worklist, reminders and quotes](#f-sub-06) · [4.8.7 Mandates, collections and dunning](#f-sub-07) · [4.8.8 Revenue recognition (Ind AS 115)](#f-sub-08) · [4.8.9 Customer self-service and sign-up pages](#f-sub-09) · [4.8.10 MRR, ARR, churn and retention analytics](#f-sub-10)
-  - [4.9 Customer portal](#f-4-9) — 8 of 8 built
+  - [4.9 Customer portal](#f-4-9) — 0 of 8 built
     - [4.9.1 Customer sign-ins](#f-cpt-01) · [4.9.2 Account, statement and ageing](#f-cpt-02) · [4.9.3 Pay online](#f-cpt-03) · [4.9.4 Quotations and orders](#f-cpt-04) · [4.9.5 Form 16A, balance confirmations, documents](#f-cpt-05) · [4.9.6 Disputes](#f-cpt-06) · [4.9.7 One place for other modules](#f-cpt-07) · [4.9.8 Seller side and module](#f-cpt-08)
   - [4.10 Appointments](#f-4-10) — 0 of 6 built
     - [4.10.1 Appointment types, staff hours and resources](#f-apt-01) · [4.10.2 Free times that respect HR leave, holidays, shifts and rooms](#f-apt-02) · [4.10.3 Public booking page and the customer's own link](#f-apt-03) · [4.10.4 WhatsApp and e-mail confirmations and reminders](#f-apt-04) · [4.10.5 Pay while booking, receipt and GST invoice](#f-apt-05) · [4.10.6 Front desk, calendar and reports](#f-apt-06)
-- [5 Tenders](#f-5) — 10 of 10 built
-  - [5.1 Government tenders](#f-5-1) — 10 of 10 built
+- [5 Tenders](#f-5) — 0 of 10 built
+  - [5.1 Government tenders](#f-5-1) — 0 of 10 built
     - [5.1.1 Tender profile and settings](#f-gem-01) · [5.1.2 Tender finder, paste import and watch-lists](#f-gem-02) · [5.1.3 Bid register: stages, dates, corrigenda, tasks, go/no-go](#f-gem-03) · [5.1.4 Bid preparation: checklist, eligibility, price build-up](#f-gem-04) · [5.1.5 EMD and bid security](#f-gem-05) · [5.1.6 Results, reverse auction and competitors](#f-gem-06) · [5.1.7 GeM orders, LOAs and work orders](#f-gem-07) · [5.1.8 Performance security (PBG, ePBG)](#f-gem-08) · [5.1.9 CRAC and government payments](#f-gem-09) · [5.1.10 Bid document library, dashboard, reports and alerts](#f-gem-10)
-- [6 Purchase](#f-6) — 11 of 12 built
-  - [6.1 Purchase](#f-6-1) — 8 of 9 built
+- [6 Purchase](#f-6) — 1 of 12 built
+  - [6.1 Purchase](#f-6-1) — 1 of 9 built
     - [6.1.1 Purchase requests and orders with approvals](#f-pur-01) · [6.1.2 Goods receipt note (GRN)](#f-pur-02) · [6.1.3 Purchase invoices and bills](#f-pur-03) · [6.1.4 Landed cost](#f-pur-04) · [6.1.5 Import bill of entry](#f-pur-05) · [6.1.6 MSME 45-day payment tracking](#f-pur-06) · [6.1.7 Vendor portal](#f-pur-07) · [6.1.8 Vendor management](#f-pur-08) · [6.1.9 MSME 45-day tracker with alerts and 43B(h) disallowance](#f-pur-21)
-  - [6.2 Sourcing](#f-6-2) — 3 of 3 built
+  - [6.2 Sourcing](#f-6-2) — 0 of 3 built
     - [6.2.1 Requests for quotation](#f-src-01) · [6.2.2 Quote comparison](#f-src-02) · [6.2.3 Rate contracts and vendor contracts](#f-src-03)
-- [7 Vendors](#f-7) — 14 of 14 built
-  - [7.1 Vendor portal](#f-7-1) — 4 of 4 built
+- [7 Vendors](#f-7) — 0 of 14 built
+  - [7.1 Vendor portal](#f-7-1) — 0 of 4 built
     - [7.1.1 Supplier logins](#f-vpt-01) · [7.1.2 Order acceptance and dispatch notices](#f-vpt-02) · [7.1.3 Bills, payments and balance confirmation](#f-vpt-03) · [7.1.4 Queries and change requests](#f-vpt-04)
-  - [7.2 Vendor management](#f-7-2) — 10 of 10 built
+  - [7.2 Vendor management](#f-7-2) — 0 of 10 built
     - [7.2.1 Supplier registration and onboarding](#f-vms-01) · [7.2.2 Supplier compliance and risk](#f-vms-02) · [7.2.3 Supplier invoice integration](#f-vms-03) · [7.2.4 Three-way match and payment hold](#f-vms-04) · [7.2.5 Tenders](#f-vms-05) · [7.2.6 Reverse e-auctions](#f-vms-06) · [7.2.7 Payment runs](#f-vms-07) · [7.2.8 Early-payment discounts](#f-vms-08) · [7.2.9 Supplier performance](#f-vms-09) · [7.2.10 Payables dashboard](#f-vms-10)
-- [8 Helpdesk](#f-8) — 10 of 10 built
-  - [8.1 Helpdesk](#f-8-1) — 7 of 7 built
+- [8 Helpdesk](#f-8) — 0 of 10 built
+  - [8.1 Helpdesk](#f-8-1) — 0 of 7 built
     - [8.1.1 Helpdesk tickets and inbox](#f-hdk-01) · [8.1.2 SLA policies and working hours](#f-hdk-02) · [8.1.3 Assignment, rules and canned replies](#f-hdk-03) · [8.1.4 Help centre, customer ticket portal and channels](#f-hdk-04) · [8.1.5 Knowledge base](#f-hdk-05) · [8.1.6 Satisfaction ratings and helpdesk reports](#f-hdk-06) · [8.1.7 Support plans and billing of ticket time](#f-hdk-07)
-  - [8.2 Timesheets](#f-8-2) — 3 of 3 built
+  - [8.2 Timesheets](#f-8-2) — 0 of 3 built
     - [8.2.1 Weekly timesheet and timers](#f-tsh-01) · [8.2.2 Submit and approve timesheet weeks](#f-tsh-02) · [8.2.3 Utilisation](#f-tsh-03)
-- [9 Marketing](#f-9) — 9 of 10 built
-  - [9.1 Marketing](#f-9-1) — 9 of 10 built
+- [9 Marketing](#f-9) — 0 of 10 built
+  - [9.1 Marketing](#f-9-1) — 0 of 10 built
     - [9.1.1 Marketing audience: contacts, lists and segments](#f-mkt-01) · [9.1.2 Consent and compliance](#f-mkt-02) · [9.1.3 Message templates](#f-mkt-03) · [9.1.4 Sending services](#f-mkt-04) · [9.1.5 Campaigns](#f-mkt-05) · [9.1.6 Tracking and attribution](#f-mkt-06) · [9.1.7 Automation journeys](#f-mkt-07) · [9.1.8 Surveys and NPS](#f-mkt-08) · [9.1.9 Sign-up forms](#f-mkt-09) · [9.1.10 Marketing dashboard](#f-mkt-10)
-- [10 WhatsApp](#f-10) — 9 of 10 built
-  - [10.1 WhatsApp](#f-10-1) — 9 of 10 built
+- [10 WhatsApp](#f-10) — 0 of 10 built
+  - [10.1 WhatsApp](#f-10-1) — 0 of 10 built
     - [10.1.1 WhatsApp setup and numbers](#f-wa-01) · [10.1.2 WhatsApp templates with approval status](#f-wa-02) · [10.1.3 WhatsApp opt-in and opt-out](#f-wa-03) · [10.1.4 One WhatsApp service for every module](#f-wa-04) · [10.1.5 Two-way team inbox](#f-wa-05) · [10.1.6 Helpdesk and CRM routing](#f-wa-06) · [10.1.7 Chat orders and payment links](#f-wa-07) · [10.1.8 Cost per conversation](#f-wa-08) · [10.1.9 Auto-replies and bot](#f-wa-09) · [10.1.10 WhatsApp dashboard and message log](#f-wa-10)
-- [11 Rental](#f-11) — 8 of 8 built
-  - [11.1 Equipment rental](#f-11-1) — 8 of 8 built
+- [11 Rental](#f-11) — 0 of 8 built
+  - [11.1 Equipment rental](#f-11-1) — 0 of 8 built
     - [11.1.1 Rental items, units and rates](#f-rnt-01) · [11.1.2 Quotes, bookings and availability](#f-rnt-02) · [11.1.3 Deliveries to site](#f-rnt-03) · [11.1.4 Returns and inspection](#f-rnt-04) · [11.1.5 Security deposits](#f-rnt-05) · [11.1.6 Rent billing with GST](#f-rnt-06) · [11.1.7 Rental dashboard and reports](#f-rnt-07) · [11.1.8 Customer self-service and phone](#f-rnt-08)
-- [12 eCommerce](#f-12) — 10 of 10 built
-  - [12.1 eCommerce sync](#f-12-1) — 10 of 10 built
+- [12 eCommerce](#f-12) — 0 of 10 built
+  - [12.1 eCommerce sync](#f-12-1) — 0 of 10 built
     - [12.1.1 Channels and connectors](#f-ecm-01) · [12.1.2 Listings and SKU mapping](#f-ecm-02) · [12.1.3 Channel orders to GST invoices](#f-ecm-03) · [12.1.4 Stock to channels](#f-ecm-04) · [12.1.5 Returns and RTO](#f-ecm-05) · [12.1.6 Settlements to the books](#f-ecm-06) · [12.1.7 Payment reconciliation](#f-ecm-07) · [12.1.8 TCS (s.52) and TDS (s.393(1)) reconciliation](#f-ecm-08) · [12.1.9 eCommerce dashboard](#f-ecm-09) · [12.1.10 Auto-sync, sync log and alerts](#f-ecm-10)
-- [13 Inventory](#f-13) — 21 of 21 built
-  - [13.1 Inventory and warehouse](#f-13-1) — 15 of 15 built
+- [13 Inventory](#f-13) — 1 of 21 built
+  - [13.1 Inventory and warehouse](#f-13-1) — 1 of 15 built
     - [13.1.1 HSN/SAC on items with rate history](#f-inv-01) · [13.1.2 Units and conversions](#f-inv-02) · [13.1.3 Multiple godowns and bins](#f-inv-03) · [13.1.4 Batch and expiry](#f-inv-04) · [13.1.5 Serial numbers](#f-inv-05) · [13.1.6 Barcode](#f-inv-06) · [13.1.7 Reorder levels and replenishment](#f-inv-07) · [13.1.8 Stock transfer](#f-inv-08) · [13.1.9 Stock valuation (FIFO, weighted average)](#f-inv-09) · [13.1.10 Physical stock audit](#f-inv-10) · [13.1.11 Kits and composite items](#f-inv-11) · [13.1.12 Stock journal (conversion and consumption)](#f-inv-12) · [13.1.13 Rejections and tracking numbers](#f-inv-13) · [13.1.14 Inventory-only mode](#f-inv-14) · [13.1.15 Stock ageing and movement analysis](#f-inv-15)
-  - [13.2 Front desk](#f-13-2) — 1 of 1 built
+  - [13.2 Front desk](#f-13-2) — 0 of 1 built
     - [13.2.1 Visitor register and gate kiosk](#f-dsk-01)
-  - [13.3 Logistics](#f-13-3) — 3 of 3 built
+  - [13.3 Logistics](#f-13-3) — 0 of 3 built
     - [13.3.1 Transporters and freight](#f-log-01) · [13.3.2 Dispatch planning](#f-log-02) · [13.3.3 Proof of delivery](#f-log-03)
-  - [13.4 Warehouse operations](#f-13-4) — 2 of 2 built
+  - [13.4 Warehouse operations](#f-13-4) — 0 of 2 built
     - [13.4.1 Put-away and pick lists](#f-wms-01) · [13.4.2 Pack and dispatch scanning](#f-wms-02)
-- [14 Fleet](#f-14) — 10 of 10 built
-  - [14.1 Fleet management](#f-14-1) — 10 of 10 built
+- [14 Fleet](#f-14) — 0 of 10 built
+  - [14.1 Fleet management](#f-14-1) — 0 of 10 built
     - [14.1.1 Vehicle register](#f-flt-01) · [14.1.2 Drivers](#f-flt-02) · [14.1.3 Renewals, challans and accidents](#f-flt-03) · [14.1.4 Fuel log and mileage checks](#f-flt-04) · [14.1.5 Trip sheets, tolls and driver advances](#f-flt-05) · [14.1.6 Service plans, job cards and defects](#f-flt-06) · [14.1.7 Tyres](#f-flt-07) · [14.1.8 Cost per km and posting to books](#f-flt-08) · [14.1.9 Driver phone tab](#f-flt-09) · [14.1.10 Fleet dashboard and alerts](#f-flt-10)
 - [15 ESG](#f-15) — 8 of 23 built
   - [15.1 ESG and BRSR](#f-15-1) — 8 of 10 built
     - [15.1.1 Setup: sites, settings and emission factors](#f-esg-01) · [15.1.2 Energy and emissions data (Scope 1 and 2)](#f-esg-02) · [15.1.3 Scope 3 and GHG inventory](#f-esg-03) · [15.1.4 Water and waste](#f-esg-04) · [15.1.5 Workforce and safety](#f-esg-05) · [15.1.6 Governance register and policies](#f-esg-06) · [15.1.7 Value chain partners](#f-esg-07) · [15.1.8 BRSR report and BRSR Core](#f-esg-08) · [15.1.9 MSME ESG scorecard](#f-esg-09) · [15.1.10 Targets and ESG dashboard](#f-esg-10)
   - [15.2 Print formats](#f-15-2) — 0 of 13 built
     - [15.2.1 Quotations, orders and challans in the print template](#f-prn-01) · [15.2.2 Invoice print corrections](#f-prn-02) · [15.2.3 Export and SEZ place of supply](#f-prn-03) · [15.2.4 Invoice PDF matches the printed invoice](#f-prn-04) · [15.2.5 Voucher print (receipt, payment, journal, contra)](#f-prn-06) · [15.2.6 Reminder letter and payslip prints](#f-prn-08) · [15.2.7 Gate pass, visitor pass and barcode labels](#f-prn-09) · [15.2.8 Pick list and packing list prints](#f-prn-10) · [15.2.9 Export packing list with exporter IEC](#f-prn-11) · [15.2.10 HR letter print](#f-prn-12) · [15.2.11 Board meeting notice and minutes](#f-prn-13) · [15.2.12 Customer portal statement print](#f-prn-14) · [15.2.13 Report prints](#f-prn-15)
-- [16 Production](#f-16) — 21 of 21 built
-  - [16.1 Manufacturing](#f-16-1) — 8 of 8 built
+- [16 Production](#f-16) — 0 of 21 built
+  - [16.1 Manufacturing](#f-16-1) — 0 of 8 built
     - [16.1.1 Bill of materials](#f-mfg-01) · [16.1.2 Production entry and orders](#f-mfg-02) · [16.1.3 Work in progress](#f-mfg-03) · [16.1.4 Job work in and out (ITC-04)](#f-mfg-04) · [16.1.5 Scrap and by-products](#f-mfg-05) · [16.1.6 Material planning (MRP)](#f-mfg-06) · [16.1.7 Quality checks](#f-mfg-07) · [16.1.8 Product costing](#f-mfg-08)
-  - [16.2 Plant maintenance](#f-16-2) — 3 of 3 built
+  - [16.2 Plant maintenance](#f-16-2) — 0 of 3 built
     - [16.2.1 Machine register](#f-pm-01) · [16.2.2 Preventive maintenance](#f-pm-02) · [16.2.3 Breakdowns, spares and downtime](#f-pm-03)
-  - [16.3 Shop floor](#f-16-3) — 2 of 2 built
+  - [16.3 Shop floor](#f-16-3) — 0 of 2 built
     - [16.3.1 Floor production entry](#f-sfc-01) · [16.3.2 Machine efficiency (OEE)](#f-sfc-02)
-  - [16.4 Product lifecycle](#f-16-4) — 8 of 8 built
+  - [16.4 Product lifecycle](#f-16-4) — 0 of 8 built
     - [16.4.1 Parts and products](#f-plm-01) · [16.4.2 BOM revisions, compare and where-used](#f-plm-02) · [16.4.3 Drawings and documents](#f-plm-03) · [16.4.4 Change requests](#f-plm-04) · [16.4.5 Engineering change orders](#f-plm-05) · [16.4.6 Change impact](#f-plm-06) · [16.4.7 Change stages and approvers](#f-plm-07) · [16.4.8 PLM dashboard, product history and alerts](#f-plm-08)
-- [17 HRMS](#f-17) — 11 of 23 built
-  - [17.1 Payroll and HR](#f-17-1) — 11 of 18 built
+- [17 HRMS](#f-17) — 0 of 23 built
+  - [17.1 Payroll and HR](#f-17-1) — 0 of 18 built
     - [17.1.1 Employees, attendance and leave](#f-hr-01) · [17.1.2 Salary structures and payslips](#f-hr-02) · [17.1.3 PF, ESI, professional tax, LWF](#f-hr-03) · [17.1.4 Salary TDS and Form 130](#f-hr-04) · [17.1.5 Gratuity, NPS, loans and advances](#f-hr-05) · [17.1.6 Expense claims](#f-hr-06) · [17.1.7 Biometric attendance import](#f-hr-07) · [17.1.8 Shifts and roster](#f-hr-08) · [17.1.9 Full and final settlement](#f-hr-09) · [17.1.10 Recruitment and onboarding](#f-hr-10) · [17.1.11 Appraisals](#f-hr-11) · [17.1.12 Organisation: departments, grades, positions, org chart](#f-hr-12) · [17.1.13 Attendance corrections (regularisation)](#f-hr-13) · [17.1.14 Training and skills matrix](#f-hr-14) · [17.1.15 HR letters and assets with people](#f-hr-15) · [17.1.16 Exit and clearance](#f-hr-16) · [17.1.17 HR analytics](#f-hr-17) · [17.1.18 Travel and expense: trips, advances, allowances, claims into payroll](#f-hr-31)
   - [17.2 Staff planning](#f-17-2) — 0 of 5 built
     - [17.2.1 Planning roles and staff](#f-stp-01) · [17.2.2 Planning board with clashes](#f-stp-02) · [17.2.3 Templates, copy week, auto-plan and publish](#f-stp-03) · [17.2.4 My schedule, open shifts, swaps](#f-stp-04) · [17.2.5 Planning analysis](#f-stp-05)
-- [18 Across the app](#f-18) — 57 of 64 built
-  - [18.1 Platform services](#f-18-1) — 33 of 36 built
+- [18 Across the app](#f-18) — 1 of 64 built
+  - [18.1 Platform services](#f-18-1) — 0 of 36 built
     - [18.1.1 Roles and permissions](#f-plt-01) · [18.1.2 Audit trail (edit log)](#f-plt-02) · [18.1.3 Approval workflows](#f-plt-03) · [18.1.4 Compliance calendar](#f-plt-04) · [18.1.5 Dashboards](#f-plt-05) · [18.1.6 Custom fields](#f-plt-06) · [18.1.7 Report builder](#f-plt-07) · [18.1.8 Open API and integrations](#f-plt-08) · [18.1.9 Tally and Excel import](#f-plt-09) · [18.1.10 Regional languages](#f-plt-10) · [18.1.11 Multi-company consolidation](#f-plt-11) · [18.1.12 Backup and restore](#f-plt-12) · [18.1.13 CA multi-client access](#f-plt-13) · [18.1.14 Data encryption and password policy](#f-plt-14) · [18.1.15 Global search](#f-plt-15) · [18.1.16 Saved report views and filters](#f-plt-16) · [18.1.17 Notifications and alerts](#f-plt-17) · [18.1.18 Export to Excel, PDF, JSON and XML](#f-plt-18) · [18.1.19 Customisation and add-ons](#f-plt-19) · [18.1.20 Split company data by year](#f-plt-20) · [18.1.21 Move from Tally or Busy in one step](#f-plt-31) · [18.1.22 Approval limits and phone approvals](#f-plt-32) · [18.1.23 Audit trail report for auditors (Companies Act rule 3(1), 11(g))](#f-plt-33) · [18.1.24 Users and login settings](#f-usr-01) · [18.1.25 Permission profiles](#f-usr-02) · [18.1.26 External user management](#f-usr-03) · [18.1.27 Sessions and sign-ins](#f-usr-04) · [18.1.28 Access review](#f-usr-05) · [18.1.29 Console for Numera staff](#f-con-01) · [18.1.30 Customers and their companies](#f-con-02) · [18.1.31 Module activation per company](#f-con-03) · [18.1.32 Plans and subscriptions](#f-con-04) · [18.1.33 Trial management](#f-con-05) · [18.1.34 Demo management](#f-con-06) · [18.1.35 Account gate on every request](#f-con-07) · [18.1.36 Console log](#f-con-08)
-  - [18.2 Editions](#f-18-2) — 1 of 5 built
+  - [18.2 Editions](#f-18-2) — 0 of 5 built
     - [18.2.1 Cloud web app](#f-edn-01) · [18.2.2 Mobile app (view and quick actions)](#f-edn-02) · [18.2.3 Desktop with local data](#f-edn-03) · [18.2.4 LAN multi-user on office server](#f-edn-04) · [18.2.5 Optional cloud sync for desktop](#f-edn-05)
-  - [18.3 AI and smart features](#f-18-3) — 23 of 23 built
+  - [18.3 AI and smart features](#f-18-3) — 1 of 23 built
     - [18.3.1 Purchase bill scanning](#f-ai-01) · [18.3.2 Trusted-supplier auto-approval](#f-ai-02) · [18.3.3 Chat assistant over the books](#f-ai-03) · [18.3.4 Invoice drafted from a prompt](#f-ai-04) · [18.3.5 Bank transaction suggestions](#f-ai-05) · [18.3.6 Late-payer insights](#f-ai-06) · [18.3.7 Anomaly flags and cash forecast](#f-ai-07) · [18.3.8 Supplier compliance score](#f-ai-08) · [18.3.9 Pre-filing auditor](#f-ai-09) · [18.3.10 HSN and GST rate finder](#f-ai-10) · [18.3.11 Blocked-credit checker](#f-ai-11) · [18.3.12 Compliance radar](#f-ai-12) · [18.3.13 Margin guard](#f-ai-13) · [18.3.14 Voice and WhatsApp billing in Indian languages](#f-ai-14) · [18.3.15 Paper-book digitiser](#f-ai-15) · [18.3.16 Collection coach](#f-ai-16) · [18.3.17 Festival-aware reorder](#f-ai-17) · [18.3.18 Fraud and error guard](#f-ai-18) · [18.3.19 Ask in your language](#f-ai-19) · [18.3.20 GST notice assistant](#f-ai-20) · [18.3.21 Close-the-month agent](#f-ai-21) · [18.3.22 Loan-ready pack](#f-ai-22) · [18.3.23 Peer benchmarks](#f-ai-23)
 - [19 Open questions for the CA panel](#f-ca)
 
@@ -173,9 +177,9 @@ every step except the CA review is proven; "Done" means a CA has also signed it 
 
 | Top menu | Groups | Screens |
 |---|---|---|
-| Accounting | Vouchers, From Paper, Masters, Planning, Fixed Assets, Period, Banking, GST Returns, GST Documents, Tax Compliance, TDS and TCS | 55 |
+| Accounting | Vouchers, From Paper, Masters, Planning, Fixed Assets, Period, Banking, Bank Feeds and UPI, GST Returns, GST Documents, Tax Compliance, TDS and TCS | 64 |
 | Compliance | Licences and Renewals, Labour Laws, Labour Registers | 19 |
-| Finance | Treasury, Costing and MIS, Capex, Internal Audit, Secretarial, Documents | 17 |
+| Finance | Treasury, TReDS, Costing and MIS, Capex, Internal Audit, Secretarial, Documents | 21 |
 | Sales | Documents, Masters, Customer Portal, POS, CRM, Projects, Dealers, Field Sales, Subscriptions, Appointments, Service, Exports, Checks | 79 |
 | Tenders | Overview, Bidding, Bank Security, Orders and Payments, Setup | 11 |
 | Purchase | Documents, Sourcing, Checks | 13 |
@@ -201,6 +205,7 @@ Each can be switched on or off for a company from the Console (Module Activation
 |---|---|---|---|
 | Accounting Core (always on) | Accounting | Vouchers, ledgers, period close, books and financial reports, outstanding, settings |  |
 | Banking | Accounting | Bank reconciliation, statements, cheques, post-dated cheques, e-payments |  |
+| Bank Feeds and UPI | Accounting | Bank feeds from statement files of 24 Indian banks, MT940, CAMT.053, Account Aggregator consents and data, pushes by API; balance checks; bank rules; UPI IDs, UPI collections fitted to invoices, UPI links and QR; payment gateway settlements with MDR and GST | Banking |
 | GST Returns and e-Invoice | Accounting | GSTR-1, 3B, 2B match, IMS, ITC register, GSTR-9, e-invoice, e-way bill |  |
 | Tax Compliance | Accounting | MSME payments and 43B(h), compliance calendar and radar, GST notices |  |
 | Licences and Renewals | Compliance | Factory licence, pollution consents, FSSAI, fire NOC, trade, shops, IEC, BIS, drug, legal metrology, CLRA and more: register by site, expiry alerts and reminders, document vault, renewal workflow, fees and penalties to the books, licence returns and conditions, inspections and notices, compliance score |  |
@@ -241,6 +246,7 @@ Each can be switched on or off for a company from the Console (Module Activation
 | Plant Maintenance | Production | Machines, preventive maintenance, breakdowns, spares and downtime |  |
 | Shop Floor | Production | Floor entry and machine efficiency (OEE) |  |
 | Treasury | Finance | Loans and limits, drawing power, LCs and guarantees, FDs and investments |  |
+| TReDS | Finance | TReDS invoice discounting on RXIL, M1xchange, Invoicemart, C2treds and DTX: factoring units from open invoices, financier bids ranked by cost, financing posted without recourse, supplier units accepted and paid on the due date, MSME 45-day and buyer mandate checks |  |
 | Costing and MIS | Finance | Standard costing, plant and product profit, board MIS pack |  |
 | Capex | Finance | Capex projects, budgets and capitalisation | Fixed Assets |
 | Internal Audit | Finance | Risks and controls, CARO 2020, duties check, audit queries |  |
@@ -289,21 +295,23 @@ Each can be switched on or off for a company from the Console (Module Activation
 
 <a id="f-1"></a>
 
-# 1 Accounting — 52 of 54 built
+# 1 Accounting — 1 of 62 built
 
-Menu groups: **Vouchers** (JV01, PV01, RV01, CV01, VP01, DN01, CN01, SA01, PA01, RJ01) · **From Paper** (AIP1) · **Masters** (LD01, GR01, CC01, FX01) · **Planning** (BU01, RE01, JB01) · **Fixed Assets** (FA01, FAC1, DEP1, FAS1, ITB1) · **Period** (MC01, PC01, SPL1, PC02) · **Banking** (BR01, BS01, CH01, PD01, CQ01, EP01, EPB1) · **GST Returns** (G101, G3B1, G2B1, IM01, ITC1, G901, IT04, QR01, CMP1, GQ01, PF01) · **GST Documents** (EI01, EW01) · **Tax Compliance** (MSM1, MSM2, MSM3, CAL1, RD01, NT01, NTA1) · **TDS and TCS** (TD01).
+Menu groups: **Vouchers** (JV01, PV01, RV01, CV01, VP01, DN01, CN01, SA01, PA01, RJ01) · **From Paper** (AIP1) · **Masters** (LD01, GR01, CC01, FX01) · **Planning** (BU01, RE01, JB01) · **Fixed Assets** (FA01, FAC1, DEP1, FAS1, ITB1) · **Period** (MC01, PC01, SPL1, PC02) · **Banking** (BR01, BS01, CH01, PD01, CQ01, EP01, EPB1) · **Bank Feeds and UPI** (BFD1, BFC1, BFS1, BFL1, BFR1, BFU1, BFV1, BFG1, BFA1) · **GST Returns** (G101, G3B1, G2B1, IM01, ITC1, G901, IT04, QR01, CMP1, GQ01, PF01) · **GST Documents** (EI01, EW01) · **Tax Compliance** (MSM1, MSM2, MSM3, CAL1, RD01, NT01, NTA1) · **TDS and TCS** (TD01).
 
 <a id="f-1-1"></a>
 
-## 1.1 Accounting — 25 of 26 built
+## 1.1 Accounting — 1 of 26 built
 
 <a id="f-acc-01"></a>
 
-### 1.1.1 ACC-01 Indian chart of accounts and groups — Built
+### 1.1.1 ACC-01 Indian chart of accounts and groups — In progress (75%)
 
 _Ready Indian ledger groups for proprietor, partnership, LLP and company._ Phase 1.
 
 **Where:** Accounting › Masters › `GR01` Account Groups · Accounting › Masters › `LD01` Ledgers · Sales › Masters › `CU01` Customers
+
+**Still to prove:** tests.
 
 #### Purpose
 Every new company starts with the standard Indian 28-group chart (Tally-style names), mapped to Schedule III heads so the balance sheet and P&L need no extra setup.
@@ -322,11 +330,13 @@ LD01 Ledgers, GR01 Account Groups.
 
 <a id="f-acc-02"></a>
 
-### 1.1.2 ACC-02 All voucher types — Built
+### 1.1.2 ACC-02 All voucher types — In progress (75%)
 
 _Payment, receipt, contra, journal, sales, purchase, debit and credit notes._ Phase 1.
 
 **Where:** Accounting › Vouchers › `JV01` Journal Voucher · Accounting › Vouchers › `PV01` Payment Voucher · Accounting › Vouchers › `RV01` Receipt Voucher · Accounting › Vouchers › `CV01` Contra Voucher · Accounting › Vouchers › `DN01` Debit Note · Accounting › Vouchers › `CN01` Credit Note · Accounting › Vouchers › `SA01` Sales Voucher · Accounting › Vouchers › `PA01` Purchase Voucher
+
+**Still to prove:** tests.
 
 #### Types
 Contra, Payment, Receipt, Journal, Sales, Purchase, Credit Note, Debit Note, Reversing Journal, Memorandum. Screens JV01 PV01 RV01 CV01 SA01 PA01 CN01 DN01 RJ01 share one entry form.
@@ -342,11 +352,13 @@ Contra, Payment, Receipt, Journal, Sales, Purchase, Credit Note, Debit Note, Rev
 
 <a id="f-acc-03"></a>
 
-### 1.1.3 ACC-03 Keyboard-first fast entry — Built
+### 1.1.3 ACC-03 Keyboard-first fast entry — In progress (75%)
 
 _Tally-style keyboard entry and quick navigation, no mouse needed._ Phase 1.
 
 **Where:** Accounting › Vouchers › `JV01` Journal Voucher · Accounting › Vouchers › `PV01` Payment Voucher · Accounting › Vouchers › `RV01` Receipt Voucher · Accounting › Vouchers › `CV01` Contra Voucher · Accounting › Vouchers › `DN01` Debit Note · Accounting › Vouchers › `CN01` Credit Note · Accounting › Vouchers › `SA01` Sales Voucher · Accounting › Vouchers › `PA01` Purchase Voucher
+
+**Still to prove:** tests.
 
 #### Keys
 F4 Contra, F5 Payment, F6 Receipt, F7 Journal, F8 Sales, F9 Purchase, F10 Reversing Journal; Enter moves to the next box; Ctrl+S saves; Alt+D saves a draft; Alt+N adds a line; Ctrl+Del removes a line; Esc goes back. Ctrl+K searches any screen by code or plain words.
@@ -358,9 +370,11 @@ F4 Contra, F5 Payment, F6 Receipt, F7 Journal, F8 Sales, F9 Purchase, F10 Revers
 
 <a id="f-acc-04"></a>
 
-### 1.1.4 ACC-04 Multi-branch and multi-GSTIN — Built
+### 1.1.4 ACC-04 Multi-branch and multi-GSTIN — In progress (75%)
 
 _Several branches and GST registrations in one company._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Rules
 - A company can hold several GST registrations; all must share the company's PAN. A GSTIN cannot be changed once saved.
@@ -373,11 +387,13 @@ GS01 GSTINs and Branches.
 
 <a id="f-acc-05"></a>
 
-### 1.1.5 ACC-05 Cost centres and dimensions — Built
+### 1.1.5 ACC-05 Cost centres and dimensions — In progress (75%)
 
 _Tag entries by branch, project, department for reports._ Phase 1.
 
 **Where:** Accounting › Masters › `CC01` Cost Centres
+
+**Still to prove:** tests.
 
 #### Rules
 - Cost centres can be grouped in categories. A ledger can be set to ask for cost centres.
@@ -391,9 +407,11 @@ Cost centre reports by period; job costing (ACC-19, phase 2).
 
 <a id="f-acc-06"></a>
 
-### 1.1.6 ACC-06 Bank feeds and auto-reconciliation — Built
+### 1.1.6 ACC-06 Bank feeds and auto-reconciliation — In progress (75%)
 
 _Import bank statements or feeds and match them to entries._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Built
 - Import a bank statement (CSV from any bank: date, description, ref, withdrawal, deposit, balance). Re-importing skips lines already in.
@@ -408,11 +426,13 @@ Direct bank feeds through account aggregator or bank APIs (needs a provider; wil
 
 <a id="f-acc-07"></a>
 
-### 1.1.7 ACC-07 Receivables and payables ageing — Built
+### 1.1.7 ACC-07 Receivables and payables ageing — In progress (75%)
 
 _Outstanding by party and age bucket, with reminders._ Phase 1.
 
 **Where:** Reports › Outstanding › `RM01` Payment Reminders
+
+**Still to prove:** tests.
 
 #### Rules
 - Outstanding by party and bill, as on a date, by bill date or due date, in buckets: not due, 0-30, 31-60, 61-90, 91-180, over 180 days.
@@ -433,9 +453,11 @@ Sending email or WhatsApp from Numera itself (needs an email/WhatsApp provider; 
 
 <a id="f-acc-08"></a>
 
-### 1.1.8 ACC-08 Cheque printing and post-dated cheques — Built
+### 1.1.8 ACC-08 Cheque printing and post-dated cheques — In progress (75%)
 
 _Print cheques and track PDCs._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Post-dated cheques (PD01)
 - A payment or receipt dated after today, or marked post-dated, is listed as a PDC. It stays out of the books and bank balance until its date.
@@ -448,11 +470,13 @@ _Print cheques and track PDCs._ Phase 1.
 
 <a id="f-acc-09"></a>
 
-### 1.1.9 ACC-09 Interest on overdue amounts — Built
+### 1.1.9 ACC-09 Interest on overdue amounts — In progress (75%)
 
 _Calculate interest on late payments by party._ Phase 2.
 
 **Where:** Reports › Outstanding › `IN01` Interest on Overdue · Accounting › Masters › `LD01` Ledgers · Sales › Masters › `CU01` Customers
+
+**Still to prove:** tests.
 
 - New screen **Interest on Overdue (IN01)** under Reports, Outstanding, with two tabs.
 - **From customers:** simple interest on each bill still open after its due date, at the customer's own yearly rate (new fields on Ledgers: "Interest on overdue % a year" and "Interest grace days") or the company rate (Company Settings, Accounting, "Interest on overdue bills % a year"; 0 means none). Days are counted from the day after the due date plus grace days, up to the date chosen, on a 365-day year.
@@ -470,11 +494,13 @@ _Calculate interest on late payments by party._ Phase 2.
 
 <a id="f-acc-10"></a>
 
-### 1.1.10 ACC-10 Budgets — Built
+### 1.1.10 ACC-10 Budgets — In progress (75%)
 
 _Budgets by ledger, cost centre and period, with variance._ Phase 2.
 
 **Where:** Accounting › Planning › `BU01` Budgets
+
+**Still to prove:** tests.
 
 - New screen **Budgets (BU01)** under Accounting, Planning. A budget has a name and covers one financial year; a company can keep several (for example "Plan" and "Stretch").
 - **Amounts:** a grid of every income and expense ledger and group, with a column for each month of the year and the year total. A group's amount covers all its ledgers (all levels below); give either the group or its ledgers. Balance-sheet ledgers and months outside the year are refused.
@@ -509,11 +535,13 @@ FX01 Currencies and Rates.
 
 <a id="f-acc-12"></a>
 
-### 1.1.12 ACC-12 Recurring journals and deferred revenue/expense — Built
+### 1.1.12 ACC-12 Recurring journals and deferred revenue/expense — In progress (75%)
 
 _Automatic recurring entries and spreading of income or cost._ Phase 2.
 
 **Where:** Accounting › Planning › `RE01` Recurring and Deferred Entries
+
+**Still to prove:** tests.
 
 - New screen **Recurring and Deferred Entries (RE01)** under Accounting, Planning.
 - **Recurring journal:** a balanced entry (journal, payment or receipt) posted on a day of the month (1 to 28) every month, quarter, half-year or year, from a start date, until an end date, a number of times, or until stopped. Typical uses: depreciation, rent or salary provisions, standing instructions.
@@ -532,9 +560,11 @@ _Automatic recurring entries and spreading of income or cost._ Phase 2.
 
 <a id="f-acc-13"></a>
 
-### 1.1.13 ACC-13 Year-end closing and lock dates — Built
+### 1.1.13 ACC-13 Year-end closing and lock dates — In progress (75%)
 
 _Close the year, carry balances forward, lock filed periods._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Lock date (PC02)
 - No voucher on or before the lock date can be added, changed or cancelled (enforced in the database).
@@ -546,9 +576,11 @@ Closing opens the next year, carries closing stock forward by journal, closes th
 
 <a id="f-acc-14"></a>
 
-### 1.1.14 ACC-14 Schedule III financial statements — Built
+### 1.1.14 ACC-14 Schedule III financial statements — In progress (75%)
 
 _Balance sheet and P&L; in Schedule III and LLP/proprietor formats._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Balance sheet (BS02) and P&L (PL01)
 - Heads come from each group's Schedule III code (see ACC-01).
@@ -561,11 +593,13 @@ Notes to accounts; Ind AS format; GST output and input shown net or gross by cho
 
 <a id="f-acc-15"></a>
 
-### 1.1.15 ACC-15 Bill-wise details and pending bills — Built
+### 1.1.15 ACC-15 Bill-wise details and pending bills — In progress (75%)
 
 _Track each bill against payments, sort pending bills by due date._ Phase 1.
 
 **Where:** Accounting › Vouchers › `JV01` Journal Voucher · Accounting › Vouchers › `PV01` Payment Voucher · Accounting › Vouchers › `RV01` Receipt Voucher · Accounting › Vouchers › `CV01` Contra Voucher · Accounting › Vouchers › `DN01` Debit Note · Accounting › Vouchers › `CN01` Credit Note · Accounting › Vouchers › `SA01` Sales Voucher · Accounting › Vouchers › `PA01` Purchase Voucher
+
+**Still to prove:** tests.
 
 #### Rules
 - Party ledgers can be bill-wise. Each line on such a party carries references: New bill, Against bill, Advance, On account.
@@ -575,11 +609,13 @@ _Track each bill against payments, sort pending bills by due date._ Phase 1.
 
 <a id="f-acc-16"></a>
 
-### 1.1.16 ACC-16 Optional, memo, reversing and post-dated vouchers — Built
+### 1.1.16 ACC-16 Optional, memo, reversing and post-dated vouchers — In progress (75%)
 
 _Draft entries that do not hit books until confirmed, auto-reversing and future-dated entries._ Phase 1.
 
 **Where:** Accounting › Vouchers › `JV01` Journal Voucher · Accounting › Vouchers › `PV01` Payment Voucher · Accounting › Vouchers › `RV01` Receipt Voucher · Accounting › Vouchers › `CV01` Contra Voucher · Accounting › Vouchers › `DN01` Debit Note · Accounting › Vouchers › `CN01` Credit Note · Accounting › Vouchers › `SA01` Sales Voucher · Accounting › Vouchers › `PA01` Purchase Voucher
+
+**Still to prove:** tests.
 
 #### Rules
 - Optional vouchers stay out of the books until made regular.
@@ -589,11 +625,13 @@ _Draft entries that do not hit books until confirmed, auto-reversing and future-
 
 <a id="f-acc-17"></a>
 
-### 1.1.17 ACC-17 Voucher templates (voucher classes) — Built
+### 1.1.17 ACC-17 Voucher templates (voucher classes) — In progress (75%)
 
 _Predefined ledger splits and defaults per voucher type._ Phase 2.
 
 **Where:** Accounting › Vouchers › `JV01` Journal Voucher · Accounting › Vouchers › `PV01` Payment Voucher · Accounting › Vouchers › `RV01` Receipt Voucher · Accounting › Vouchers › `CV01` Contra Voucher · Accounting › Vouchers › `DN01` Debit Note · Accounting › Vouchers › `CN01` Credit Note · Accounting › Vouchers › `SA01` Sales Voucher · Accounting › Vouchers › `PA01` Purchase Voucher
+
+**Still to prove:** tests.
 
 - On every voucher screen (JV01, PV01, RV01, CV01, ...), card **Templates** on the right. API /api/voucher-templates.
 
@@ -624,9 +662,11 @@ share of the total with the last line on each side as the balance; tick **Fixed 
 
 <a id="f-acc-18"></a>
 
-### 1.1.18 ACC-18 Separate voucher number series — Built
+### 1.1.18 ACC-18 Separate voucher number series — In progress (75%)
 
 _Numbering per GST registration, branch or device, kept on insert and delete._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Rules
 - Each voucher type has one or more series (by branch or GSTIN). Numbers restart every financial year; {FY} in a prefix prints the year (SI/26-27/0001).
@@ -639,11 +679,13 @@ NS01 Number Series.
 
 <a id="f-acc-19"></a>
 
-### 1.1.19 ACC-19 Cost categories and job costing — Built
+### 1.1.19 ACC-19 Cost categories and job costing — In progress (75%)
 
 _Allocate income and cost to jobs and categories._ Phase 2.
 
 **Where:** Accounting › Masters › `CC01` Cost Centres · Reports › Financial › `CR01` Cost Centre Report · Accounting › Planning › `JB01` Job Costing
+
+**Still to prove:** tests.
 
 - **Cost Centres (CC01)** now has two tabs: Cost Centres and Jobs, and Categories. Centres can be edited and moved under another centre.
 - New **Cost Centre Report (CR01)** under Reports, Financial, and **Job Costing (JB01)** under Accounting, Planning.
@@ -676,9 +718,11 @@ _Allocate income and cost to jobs and categories._ Phase 2.
 
 <a id="f-acc-20"></a>
 
-### 1.1.20 ACC-20 Bank reconciliation statement and cheque register — Built
+### 1.1.20 ACC-20 Bank reconciliation statement and cheque register — In progress (75%)
 
 _Manual and auto BRS, cheque register, deposit slips._ Phase 1.
+
+**Still to prove:** tests.
 
 #### BRS (BR01)
 - Mark the bank date on each entry; unreconciled entries give the balance as per bank: books balance, plus cheques issued not presented, less cheques deposited not credited.
@@ -689,11 +733,13 @@ All cheques issued and received with status pending, cleared (bank date) or canc
 
 <a id="f-acc-21"></a>
 
-### 1.1.21 ACC-21 e-Payments from books — Built
+### 1.1.21 ACC-21 e-Payments from books — In progress (75%)
 
 _Send payments to the bank from the voucher and track status._ Phase 2.
 
 **Where:** Accounting › Banking › `EP01` e-Payments · Accounting › Banking › `EPB1` Payment Batches
+
+**Still to prove:** tests.
 
 #### What it does
 - Lists payment vouchers (posted, not held for approval) whose bank line is NEFT, RTGS or IMPS, not yet seen in the bank statement and not already in a batch.
@@ -712,9 +758,11 @@ _Send payments to the bank from the voucher and track status._ Phase 2.
 
 <a id="f-acc-22"></a>
 
-### 1.1.22 ACC-22 Ratio analysis, cash flow and funds flow — Built
+### 1.1.22 ACC-22 Ratio analysis, cash flow and funds flow — In progress (75%)
 
 _Key ratios, cash flow and funds flow statements._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Cash flow (CF01)
 AS 3 indirect method: profit, adjusted for non-cash items and working capital changes; investing and financing activities. The closing figure ties to cash and bank balances (tested).
@@ -729,9 +777,11 @@ Current ratio, quick ratio, debt-equity, interest coverage, gross and net profit
 
 <a id="f-acc-23"></a>
 
-### 1.1.23 ACC-23 Scenario and what-if reports — Built
+### 1.1.23 ACC-23 Scenario and what-if reports — In progress (75%)
 
 _See reports with or without optional and provisional entries._ Phase 3.
+
+**Still to prove:** tests.
 
 #### What it does
 Trial Balance (TB01), Profit and Loss (PL01) and Balance Sheet (BS02) leave held entries out of the books. Held entries are vouchers saved
@@ -760,11 +810,13 @@ server/src/routes/reports.ts (tb with held, heldList), web/src/screens/statement
 
 <a id="f-acc-24"></a>
 
-### 1.1.24 ACC-24 Exception reports and data verification — Built
+### 1.1.24 ACC-24 Exception reports and data verification — In progress (75%)
 
 _Negative stock or cash, missing details, analyse and verify books._ Phase 1.
 
 **Where:** Reports › Books › `EX01` Exceptions
+
+**Still to prove:** tests.
 
 #### Checks (EX01)
 Negative cash; ledgers on the wrong side; invalid GSTINs; cash payments over 10,000 (s.40A(3)); cash receipts of 2 lakh or more (s.269ST); gaps in voucher numbers; drafts left; vouchers without narration; possible duplicate entries; opening balance difference.
@@ -772,11 +824,13 @@ Each finding links to the voucher or ledger.
 
 <a id="f-acc-25"></a>
 
-### 1.1.25 ACC-25 Books and trial balance — Built
+### 1.1.25 ACC-25 Books and trial balance — In progress (75%)
 
 _Day book, ledger account with running balance, trial balance with drill-down to vouchers._ Phase 1.
 
 **Where:** Reports › Books › `DB01` Day Book · Reports › Books › `LR01` Ledger · Reports › Financial › `TB01` Trial Balance
+
+**Still to prove:** tests.
 
 #### Reports
 - Day book (DB01): all vouchers for a period by date.
@@ -786,13 +840,13 @@ All reports read one source (book_line view and trial_balance function), so figu
 
 <a id="f-flw-06"></a>
 
-### 1.1.26 FLW-06 Settle oldest bills first — In progress (70%)
+### 1.1.26 FLW-06 Settle oldest bills first — In progress (55%)
 
 _On a receipt or payment, one amount against a bill-wise party is split over its pending bills from the oldest (credit settles receivables, debit payables); anything left stays on account._ Phase 1.
 
 **Where:** Accounting › Vouchers › `JV01` Journal Voucher · Accounting › Vouchers › `PV01` Payment Voucher · Accounting › Vouchers › `RV01` Receipt Voucher · Accounting › Vouchers › `CV01` Contra Voucher · Accounting › Vouchers › `DN01` Debit Note · Accounting › Vouchers › `CN01` Credit Note · Accounting › Vouchers › `SA01` Sales Voucher · Accounting › Vouchers › `PA01` Purchase Voucher
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 #### What it does
 - On a bill-wise party line of a receipt or payment, the bill type "Oldest bills first" takes one amount and, when saved, splits it over the party's pending bills from the oldest bill date: a credit (money received from a customer) settles receivable bills, a debit (money paid to a supplier) settles payable bills. Each bill gets an "Against" reference for the part it takes; whatever is left over is kept "On account".
@@ -806,15 +860,17 @@ _On a receipt or payment, one amount against a bill-wise party is split over its
 
 <a id="f-1-2"></a>
 
-## 1.2 GST compliance — 19 of 20 built
+## 1.2 GST compliance — 0 of 20 built
 
 <a id="f-gst-01"></a>
 
-### 1.2.1 GST-01 GSTR-1 and GSTR-1A — Built
+### 1.2.1 GST-01 GSTR-1 and GSTR-1A — In progress (75%)
 
 _Prepare, check and file outward returns._ Phase 1.
 
 **Where:** Accounting › GST Returns › `G101` GSTR-1
+
+**Still to prove:** tests.
 
 - G101 GSTR-1 builds the return for one GSTIN and one month from the sales invoices, credit notes and delivery challans as issued (each document keeps the GSTIN it was issued from). Cancelled and optional documents are left out, but cancelled invoices are counted in table 13.
 - Table 4A (with 6B and 6C): invoices to buyers with a GSTIN, rate-wise, with place of supply. SEZ buyers are marked SEWP (with tax) or SEWOP (under LUT); deemed exports DE.
@@ -840,11 +896,13 @@ GSTR-1A and table 9A/10/11 amendments, reverse-charge supplies (4B), e-commerce 
 
 <a id="f-gst-02"></a>
 
-### 1.2.2 GST-02 GSTR-3B — Built
+### 1.2.2 GST-02 GSTR-3B — In progress (75%)
 
 _Prepare 3B from books, locked to GSTR-1 and 2B._ Phase 1.
 
 **Where:** Accounting › GST Returns › `G3B1` GSTR-3B
+
+**Still to prove:** tests.
 
 - G3B1 GSTR-3B for one GSTIN and month. Outward supplies are taken from the month's GSTR-1, so the two returns always agree.
 - 3.1(a) taxable outward supplies: B2B (other than SEZ), B2C large and B2C others, less credit notes on them. 3.1(b) zero rated: exports and SEZ supplies, less their credit notes. 3.1(c): nil-rated supplies. 3.1(d) reverse charge and 3.1(e) non-GST show nil until those features are built.
@@ -865,11 +923,13 @@ ITC reversals 4(B) and ineligible credit 4(D), reverse charge 3.1(d) and 4(A)(3)
 
 <a id="f-gst-03"></a>
 
-### 1.2.3 GST-03 IMS actions — Built
+### 1.2.3 GST-03 IMS actions — In progress (75%)
 
 _Accept, reject or keep pending supplier invoices._ Phase 1.
 
 **Where:** Accounting › GST Returns › `IM01` IMS Actions
+
+**Still to prove:** tests.
 
 - IM01 lists every bill, credit note and debit note that suppliers reported for the month, taken from the GSTR-2B (or IMS download) JSON uploaded on G2B1.
 - Each document is matched to your purchase bills by supplier GSTIN and bill number (G2B1 rules), and Numera suggests an action:
@@ -892,11 +952,13 @@ _Accept, reject or keep pending supplier invoices._ Phase 1.
 
 <a id="f-gst-04"></a>
 
-### 1.2.4 GST-04 GSTR-2B reconciliation — Built
+### 1.2.4 GST-04 GSTR-2B reconciliation — In progress (75%)
 
 _Match purchase bills with 2B before claiming ITC._ Phase 1.
 
 **Where:** Accounting › GST Returns › `G2B1` GSTR-2B Match
+
+**Still to prove:** tests.
 
 - G2B1 GSTR-2B Match: the user downloads the month's GSTR-2B (JSON) from the GST portal and uploads it. Numera checks the file is for this GSTIN and the month chosen, and keeps it (a new upload for the same month replaces it).
 - Bills (B2B) and supplier credit and debit notes (CDNR) are read with their taxable value, IGST, CGST, SGST, cess, ITC availability and reverse-charge flag.
@@ -915,11 +977,13 @@ Fetching 2B from the portal through a GSP, IMS accept/reject/pending actions (GS
 
 <a id="f-gst-05"></a>
 
-### 1.2.5 GST-05 ITC tracking and blocked credit — Built
+### 1.2.5 GST-05 ITC tracking and blocked credit — In progress (75%)
 
 _Track eligible, blocked and reversed input tax credit._ Phase 1.
 
 **Where:** Accounting › GST Returns › `G3B1` GSTR-3B · Inventory › Stock › `IT01` Items
+
+**Still to prove:** tests.
 
 - Every item has an input tax credit type (IT01 Items): inputs, capital goods, input services, or blocked under section 17(5) (for example food and gifts, motor vehicles, works contracts for immovable property).
 - On a purchase bill, the GST on a blocked item is not taken as credit: the purchase ledger and the item's stock value carry the tax as cost; only eligible tax goes to the input tax ledgers. A purchase return of such an item takes the same cost back out.
@@ -939,11 +1003,13 @@ Posting the Rule 37 and Rule 42/43 reversal journals, re-availment on payment, c
 
 <a id="f-gst-06"></a>
 
-### 1.2.6 GST-06 Reverse charge — Built
+### 1.2.6 GST-06 Reverse charge — In progress (75%)
 
 _RCM on purchases with self-invoice._ Phase 1.
 
 **Where:** Accounting › GST Returns › `G3B1` GSTR-3B · Inventory › Stock › `IT01` Items
+
+**Still to prove:** tests.
 
 - An item can be marked "reverse charge on purchases" (IT01 Items) for goods and services notified under section 9(3) of the CGST Act and 5(3) of the IGST Act: for example goods transport agency, legal services by an advocate, security services, sponsorship, services of directors.
 - On a purchase bill, tax on such a line is worked out at the item's rate even when the supplier is unregistered or a composition dealer, but it is not part of the supplier's bill: the supplier is owed the value only.
@@ -963,11 +1029,13 @@ Self-invoice and payment voucher printing, outward supplies on reverse charge (G
 
 <a id="f-gst-07"></a>
 
-### 1.2.7 GST-07 Composition scheme — Built
+### 1.2.7 GST-07 Composition scheme — In progress (75%)
 
 _Bill of supply and CMP-08 for composition dealers._ Phase 1.
 
 **Where:** Accounting › GST Returns › `CMP1` CMP-08 (Composition)
+
+**Still to prove:** tests.
 
 - A GSTIN is under composition when its registration type on GS01 is Composition. Everything below follows from that, per GSTIN.
 - **Sales** are bills of supply: no tax is charged on any line, the item's GST rate is kept for reporting only (shown as "—" on the print), and the print carries "Composition taxable person, not eligible to collect tax on supplies".
@@ -1008,11 +1076,13 @@ _Bill of supply and CMP-08 for composition dealers._ Phase 1.
 
 <a id="f-gst-08"></a>
 
-### 1.2.8 GST-08 GSTR-9 annual return data — Built
+### 1.2.8 GST-08 GSTR-9 annual return data — In progress (75%)
 
 _Year summary for the annual return._ Phase 2.
 
 **Where:** Accounting › GST Returns › `G901` GSTR-9 Annual
+
+**Still to prove:** tests.
 
 G901 shows the annual return's tables for a financial year and GSTIN, built with the same rules as the monthly returns. Exports to Excel (CSV).
 
@@ -1050,11 +1120,13 @@ G901 shows the annual return's tables for a financial year and GSTIN, built with
 
 <a id="f-gst-09"></a>
 
-### 1.2.9 GST-09 GSTIN validation and status check — Built
+### 1.2.9 GST-09 GSTIN validation and status check — In progress (75%)
 
 _Check a party's GSTIN and filing status._ Phase 1.
 
 **Where:** Accounting › GST Returns › `GQ01` GST Checks · Accounting › Masters › `LD01` Ledgers · Sales › Masters › `CU01` Customers
+
+**Still to prove:** tests.
 
 - Every GSTIN typed into Numera (party ledgers on LD01, the company's own registrations on GS01) is checked offline:
   - 15 characters, in the pattern state code (2 digits), PAN (10), entity number (1), Z, check character.
@@ -1075,11 +1147,13 @@ _Check a party's GSTIN and filing status._ Phase 1.
 
 <a id="f-gst-10"></a>
 
-### 1.2.10 GST-10 GST notice tracking — Built
+### 1.2.10 GST-10 GST notice tracking — In progress (75%)
 
 _Log notices, due dates and replies._ Phase 2.
 
 **Where:** Accounting › Tax Compliance › `NT01` GST Notices
+
+**Still to prove:** tests.
 
 - NT01 GST Notices keeps every notice or letter from the department for the company's GSTINs: form, reference number, notice date, date received, section, tax period, what it is about, tax, interest and penalty proposed, and who is handling it (staff or CA).
 - The same form and reference number cannot be logged twice for a GSTIN.
@@ -1128,11 +1202,13 @@ _Log notices, due dates and replies._ Phase 2.
 
 <a id="f-gst-11"></a>
 
-### 1.2.11 GST-11 QRMP and IFF support — Built
+### 1.2.11 GST-11 QRMP and IFF support — In progress (75%)
 
 _Quarterly returns with monthly payment and invoice furnishing._ Phase 1.
 
 **Where:** Accounting › GST Returns › `QR01` QRMP (Quarterly)
+
+**Still to prove:** tests.
 
 - A GSTIN that has opted into the Quarterly Return Monthly Payment scheme is marked Quarterly on GS01. QR01 works quarter by quarter (April to June, July to September, October to December, January to March).
 - **Months 1 and 2**, for each:
@@ -1161,11 +1237,13 @@ _Quarterly returns with monthly payment and invoice furnishing._ Phase 1.
 
 <a id="f-gst-12"></a>
 
-### 1.2.12 GST-12 Return JSON and Excel export — Built
+### 1.2.12 GST-12 Return JSON and Excel export — In progress (75%)
 
 _Export returns for offline tool or CA filing._ Phase 1.
 
 **Where:** Accounting › GST Returns › `G101` GSTR-1 · Accounting › GST Returns › `G3B1` GSTR-3B
+
+**Still to prove:** tests.
 
 - G101 GSTR-1: "Portal JSON" makes the file the GST portal accepts for upload (Returns › GSTR-1 › Prepare offline › Upload), named GSTR1_<GSTIN>_<MMYYYY>.json. Sections: b2b (by buyer GSTIN, with invoice type R, SEWP, SEWOP, DE), b2cl (by place of supply), b2cs, exp (WPAY / WOPAY), nil, cdnr, cdnur, hsn (B2B and B2C tabs) and doc_issue. Dates are dd-mm-yyyy. Intra-state rows carry CGST and SGST; inter-state and SEZ rows carry IGST.
 - "Excel (Offline Tool)": a workbook with the sheets of the GST offline tool's template (b2b, b2cl, b2cs, cdnr, cdnur, exp, exemp, hsn(b2b), hsn(b2c), docs) and its column headings, so it can be pasted into the tool or checked by the CA. Place of supply is written as "27-Maharashtra".
@@ -1182,11 +1260,13 @@ Shipping bill details on export invoices, GSTR-1 amendment sections, GSTR-1A, GS
 
 <a id="f-gst-13"></a>
 
-### 1.2.13 GST-13 GST data-quality check — Built
+### 1.2.13 GST-13 GST data-quality check — In progress (75%)
 
 _Find uncertain transactions (wrong GSTIN, state, HSN) and fix before filing._ Phase 1.
 
 **Where:** Accounting › GST Returns › `GQ01` GST Checks
+
+**Still to prove:** tests.
 
 GQ01 GST Checks runs on any period and lists what would make GSTR-1 or GSTR-3B wrong, or get it rejected, before filing. Each check is marked "Fix before filing" or "Review", explains the fix, and each row opens the ledger, item, invoice or voucher. Nothing is changed by the check itself. Exports to Excel (CSV).
 
@@ -1226,11 +1306,13 @@ _No written spec yet._
 
 <a id="f-gst-15"></a>
 
-### 1.2.15 GST-15 Bulk e-invoice — Built
+### 1.2.15 GST-15 Bulk e-invoice — In progress (75%)
 
 _Generate many e-invoices at once._ Phase 1.
 
 **Where:** Accounting › GST Documents › `EI01` e-Invoice
+
+**Still to prove:** tests.
 
 - On EI01, pending documents can be ticked, or all pending selected at once, and their IRNs issued together. This works in practice mode today.
 - Each document goes through the same checks as a single one (see GST-20): e-invoicing on for the GSTIN, the 30-day rule, addresses, PIN, HSN, document number, and no earlier IRN. Each succeeds or fails on its own, so one bad invoice does not hold back the rest.
@@ -1245,11 +1327,13 @@ _Generate many e-invoices at once._ Phase 1.
 
 <a id="f-gst-16"></a>
 
-### 1.2.16 GST-16 e-invoice cancellation — Built
+### 1.2.16 GST-16 e-invoice cancellation — In progress (75%)
 
 _Cancel within 24 hours with reason._ Phase 1.
 
 **Where:** Accounting › GST Documents › `EI01` e-Invoice
+
+**Still to prove:** tests.
 
 - An IRN is cancelled from EI01 within 24 hours of its acknowledgement time. After 24 hours Numera refuses and says to issue a credit note instead.
 - The reason is one of the IRP codes: 1 Duplicate, 2 Data entry mistake, 3 Order cancelled, 4 Others. A remark (up to 100 characters) is required.
@@ -1266,11 +1350,13 @@ _Cancel within 24 hours with reason._ Phase 1.
 
 <a id="f-gst-17"></a>
 
-### 1.2.17 GST-17 e-way bill Part A and B — Built
+### 1.2.17 GST-17 e-way bill Part A and B — In progress (75%)
 
 _Generate from invoice or challan._ Phase 1.
 
 **Where:** Accounting › GST Documents › `EW01` e-Way Bill
+
+**Still to prove:** tests.
 
 - **Which documents.** EW01 lists sales invoices (tax invoices, export invoices, bills of supply) and delivery challans in the period. A document needs an e-way bill when it carries goods (not only services) and its value with tax is above the limit. The limit is set on CO01 and defaults to ₹50,000.
 - **Part A**, in the portal's layout:
@@ -1303,11 +1389,13 @@ _Generate from invoice or challan._ Phase 1.
 
 <a id="f-gst-18"></a>
 
-### 1.2.18 GST-18 Vehicle update and validity extension — Built
+### 1.2.18 GST-18 Vehicle update and validity extension — In progress (75%)
 
 _Change vehicle, extend e-way bill validity._ Phase 1.
 
 **Where:** Accounting › GST Documents › `EW01` e-Way Bill
+
+**Still to prove:** tests.
 
 - **Adding the vehicle (Part B) for the first time** starts the validity from that moment.
 - **Changing the vehicle later** keeps the same validity. It needs:
@@ -1333,11 +1421,13 @@ _Change vehicle, extend e-way bill validity._ Phase 1.
 
 <a id="f-gst-19"></a>
 
-### 1.2.19 GST-19 30-day IRP reporting alert — Built
+### 1.2.19 GST-19 30-day IRP reporting alert — In progress (75%)
 
 _Warn before invoices cross the 30-day limit._ Phase 1.
 
 **Where:** Accounting › GST Documents › `EI01` e-Invoice
+
+**Still to prove:** tests.
 
 - From 1 April 2025, taxpayers with aggregate turnover of ₹10 crore or more cannot report an invoice or credit note to the IRP more than 30 days after its date.
 - Setting "e-invoice within 30 days" on CO01 (off by default) turns the rule on for the company.
@@ -1357,11 +1447,13 @@ _Warn before invoices cross the 30-day limit._ Phase 1.
 
 <a id="f-gst-20"></a>
 
-### 1.2.20 GST-20 e-invoice practice mode — Built
+### 1.2.20 GST-20 e-invoice practice mode — In progress (75%)
 
 _Sandbox to practise e-invoicing without touching live data._ Phase 1.
 
 **Where:** Accounting › GST Documents › `EI01` e-Invoice
+
+**Still to prove:** tests.
 
 - **What gets an e-invoice.** e-Invoicing is switched on per GSTIN on GS01. When it is on, EI01 lists every tax invoice, export invoice and credit note to a registered buyer, SEZ unit, deemed-export buyer or overseas buyer in the period, with its status:
   - Pending
@@ -1399,15 +1491,17 @@ _Sandbox to practise e-invoicing without touching live data._ Phase 1.
 
 <a id="f-1-3"></a>
 
-## 1.3 TDS/TCS — 6 of 6 built
+## 1.3 TDS/TCS — 0 of 6 built
 
 <a id="f-tds-01"></a>
 
-### 1.3.1 TDS-01 TDS on bills and payments (Income Tax Act 2025) — Built
+### 1.3.1 TDS-01 TDS on bills and payments (Income Tax Act 2025) — In progress (75%)
 
 _Deduct TDS under new sections 392 to 394._ Phase 2.
 
 **Where:** Accounting › Masters › `LD01` Ledgers · Sales › Masters › `CU01` Customers · Accounting › TDS and TCS › `TD01` TDS and TCS
+
+**Still to prove:** tests.
 
 - The TDS nature of payment is set on the supplier's ledger (LD01). On each purchase bill from that party, PI01 works out TDS and shows it under the totals; it can be changed for one bill (another nature, or none).
 - TDS is worked out on the value before GST (GST shown separately on the bill), and rounded to the rupee.
@@ -1447,11 +1541,13 @@ _Deduct TDS under new sections 392 to 394._ Phase 2.
 
 <a id="f-tds-02"></a>
 
-### 1.3.2 TDS-02 TCS — Built
+### 1.3.2 TDS-02 TCS — In progress (75%)
 
 _Collect TCS where it applies._ Phase 2.
 
 **Where:** Accounting › TDS and TCS › `TD01` TDS and TCS
+
+**Still to prove:** tests.
 
 - The TCS nature is set on the customer's ledger (LD01), or chosen on the sales invoice (SI01). TCS is worked out on the invoice value including GST and rounded to the rupee.
 - Posting: customer Dr with the invoice total plus TCS, sales and output GST Cr as usual, **TCS Payable** Cr with the TCS. The customer's pending bill is the total receivable.
@@ -1471,11 +1567,13 @@ _Collect TCS where it applies._ Phase 2.
 
 <a id="f-tds-03"></a>
 
-### 1.3.3 TDS-03 Form 140 and 131 data, FVU file — Built
+### 1.3.3 TDS-03 Form 140 and 131 data, FVU file — In progress (75%)
 
 _Quarterly return data and certificates._ Phase 2.
 
 **Where:** Accounting › TDS and TCS › `TD01` TDS and TCS
+
+**Still to prove:** tests.
 
 #### Deposits (TD01, Deposits)
 - Months with TDS (or TCS) not yet paid are listed with the amount, the due date and the interest if paid today. Due date: the 7th of the next month; tax of March by 30 April.
@@ -1506,11 +1604,13 @@ _Quarterly return data and certificates._ Phase 2.
 
 <a id="f-tds-04"></a>
 
-### 1.3.4 TDS-04 Lower-deduction certificates — Built
+### 1.3.4 TDS-04 Lower-deduction certificates — In progress (75%)
 
 _Apply lower or nil rates per party._ Phase 2.
 
 **Where:** Accounting › TDS and TCS › `TD01` TDS and TCS
+
+**Still to prove:** tests.
 
 - Certificates are entered on TD01 (Lower Deduction Certificates): party, nature, certificate number, rate (0 for nil), valid from and to, and the amount it covers.
 - The party must have a valid PAN, and the rate must be below the normal rate for that party. The same certificate number cannot be entered twice.
@@ -1527,11 +1627,13 @@ _Apply lower or nil rates per party._ Phase 2.
 
 <a id="f-tds-05"></a>
 
-### 1.3.5 TDS-05 Per-party threshold tracking — Built
+### 1.3.5 TDS-05 Per-party threshold tracking — In progress (75%)
 
 _Track thresholds like purchase of goods per party._ Phase 2.
 
 **Where:** Accounting › TDS and TCS › `TD01` TDS and TCS
+
+**Still to prove:** tests.
 
 - For each party and nature, Numera adds up the bills of the financial year (posted only; the bill being changed is left out).
 - Limit a bill (contract ₹30,000, rent ₹50,000 a month, motor vehicle ₹10 lakh): TDS or TCS on that bill when it is above the limit.
@@ -1548,11 +1650,13 @@ _Track thresholds like purchase of goods per party._ Phase 2.
 
 <a id="f-tds-06"></a>
 
-### 1.3.6 TDS-06 PAN checks and higher rate without PAN — Built
+### 1.3.6 TDS-06 PAN checks and higher rate without PAN — In progress (75%)
 
 _Validate PAN, apply higher TDS or TCS rate where PAN is missing._ Phase 2.
 
 **Where:** Accounting › Masters › `LD01` Ledgers · Sales › Masters › `CU01` Customers · Accounting › TDS and TCS › `TD01` TDS and TCS
+
+**Still to prove:** tests.
 
 - PAN is entered on the ledger (LD01), checked for format (AAAAA9999A) and against the GSTIN; with a GSTIN it is filled from it.
 - Without a valid PAN, TDS is at 20% or the normal rate if higher, and 5% for purchase of goods (section 397). TCS is at twice the rate or 5%, whichever is higher.
@@ -1568,15 +1672,17 @@ _Validate PAN, apply higher TDS or TCS rate where PAN is missing._ Phase 2.
 
 <a id="f-1-4"></a>
 
-## 1.4 Fixed assets — 2 of 2 built
+## 1.4 Fixed assets — 0 of 2 built
 
 <a id="f-fa-01"></a>
 
-### 1.4.1 FA-01 Asset register — Built
+### 1.4.1 FA-01 Asset register — In progress (75%)
 
 _Assets by location, purchase and disposal._ Phase 3.
 
 **Where:** Accounting › Fixed Assets › `FA01` Asset Register · Accounting › Fixed Assets › `FAC1` Asset Classes · Accounting › Fixed Assets › `DEP1` Depreciation Run · Accounting › Fixed Assets › `FAS1` Fixed Asset Schedule · Accounting › Fixed Assets › `ITB1` Income-tax Depreciation
+
+**Still to prove:** tests.
 
 #### What it does
 - Asset classes with Schedule II useful lives (Companies Act 2013, Part C) and a 5% residual value, method straight line or written-down value, and the Income-tax block rate. Defaults: land (not depreciated), buildings 60 yrs / 10%, factory buildings 30 / 10%, plant and machinery 15 / 15%, furniture 10 / 10%, electrical installations 10 / 10%, office equipment 5 / 15%, computers 3 / 40%, servers and networks 6 / 40%, motor cars 8 / 15%, two-wheelers 10 / 15%, software 3 / 40%. Each can be changed.
@@ -1596,11 +1702,13 @@ _Assets by location, purchase and disposal._ Phase 3.
 
 <a id="f-fa-02"></a>
 
-### 1.4.2 FA-02 Depreciation (Companies Act and Income Tax) — Built
+### 1.4.2 FA-02 Depreciation (Companies Act and Income Tax) — In progress (75%)
 
 _Both rate sets with separate reports._ Phase 3.
 
 **Where:** Accounting › Fixed Assets › `FA01` Asset Register · Accounting › Fixed Assets › `FAC1` Asset Classes · Accounting › Fixed Assets › `DEP1` Depreciation Run · Accounting › Fixed Assets › `FAS1` Fixed Asset Schedule · Accounting › Fixed Assets › `ITB1` Income-tax Depreciation
+
+**Still to prove:** tests.
 
 #### Companies Act (books)
 - By the day from the date put to use: straight line = (cost − residual) ÷ life × days ÷ 365; written-down value rate = 1 − (residual ÷ cost)^(1 ÷ life), applied to the book value. Never below the residual value; land is not depreciated.
@@ -1617,25 +1725,198 @@ _Both rate sets with separate reports._ Phase 3.
 - Assets used for less than the whole year are not split by business use; the tax report assumes 100% business use.
 - Tax depreciation is a report only; it does not post entries.
 
+<a id="f-1-5"></a>
+
+## 1.5 Bank feeds and UPI — 0 of 8 built
+
+<a id="f-bfu-01"></a>
+
+### 1.5.1 BFU-01 Bank connections and statement imports — In progress (75%)
+
+_One feed per bank ledger (statement file, Account Aggregator, API push, e-mailed statement); 24 Indian bank formats found from the file plus any CSV with the usual columns, MT940, CAMT.053; preview with totals and running-balance check; duplicates skipped by UTR, transaction id or narration across file and feed; matched to book entries on import; pause, resume; import log._ Phase 4.
+
+**Where:** Accounting › Bank Feeds and UPI › `BFD1` Bank Feeds Dashboard · Accounting › Bank Feeds and UPI › `BFC1` Bank Connections · Accounting › Bank Feeds and UPI › `BFS1` Feed Imports · Accounting › Bank Feeds and UPI › `BFL1` Feed Lines · Accounting › Bank Feeds and UPI › `BFR1` Bank Rules · Accounting › Bank Feeds and UPI › `BFU1` UPI Collections · Accounting › Bank Feeds and UPI › `BFV1` UPI IDs and QR · Accounting › Bank Feeds and UPI › `BFG1` Gateway Settlements
+
+**Still to prove:** tests.
+
+#### What it does
+- One feed per bank ledger (statement file, Account Aggregator, API push, e-mailed statement); 24 Indian bank formats found from the file plus any CSV with the usual columns, MT940, CAMT.053; preview with totals and running-balance check; duplicates skipped by UTR, transaction id or narration across file and feed; matched to book entries on import; pause, resume; import log
+- Connect a bank ledger to a feed: statement file, Account Aggregator, push by API key (Settings › API and Webhooks), or e-mailed statement.
+- Read the file the bank gave: CSV or Excel copied as text from SBI, HDFC, ICICI, Axis, Kotak, Yes, IDFC First, IndusInd, BoB, PNB, Canara, Union, BoI, Indian, IOB, Central, Federal, RBL, AU, Standard Chartered, HSBC, DBS, IDBI and co-operative banks (the bank is found from its name or IFSC in the first lines); any file with Date, Narration, Withdrawal / Deposit (or Amount with Dr/Cr) and Balance; SWIFT MT940; ISO 20022 CAMT.053; Account Aggregator JSON.
+- Dates in every Indian style (05/04/26, 05-Apr-2026, 2026-04-05); amounts with lakh commas, Cr/Dr suffix or brackets; newest-first files put back in date order.
+- Preview before saving: lines, period, deposits, withdrawals, opening and closing, and whether the balance carries line to line.
+- A line already in from a file or a feed (same date, amount and side and the same UTR, transaction id or narration) is skipped.
+- After import: matched to book entries (BR01 rules), then rules that post on import, then UPI credits that fit one invoice.
+- Lines are kept in the same statement store as Bank Reconciliation (BR01) and Import Statement (BS01).
+
+#### Built to be sold on its own
+All bank feed code is in server/src/bfu/ with its own bfu_* tables (migration 1450). It reaches the books only through server/src/bfu/common.ts; statement lines stay in Banking's store so Bank Reconciliation works on them.
+
+#### Not covered yet
+- A bank's own API needs a signed agreement or a paid provider; until then the bank or provider pushes lines with an API key.
+- PDF statements: save them as CSV / Excel first.
+
+<a id="f-bfu-02"></a>
+
+### 1.5.2 BFU-02 Account Aggregator consents and data — In progress (75%)
+
+_Consents per bank feed with the AA (OneMoney, Finvu, CAMS Finserv, Anumati, NADL, Saafe, PhonePe AA, Protean, Yodlee AA), data period, fetch frequency, expiry and consent handle; status pending, active, paused, revoked, rejected and expired by date; ReBIT FI data (deposit account transactions with txnId, mode, balance) brought in from a file or pushed by the provider; repeat data skipped by transaction id._ Phase 4.
+
+**Where:** Accounting › Bank Feeds and UPI › `BFD1` Bank Feeds Dashboard · Accounting › Bank Feeds and UPI › `BFC1` Bank Connections · Accounting › Bank Feeds and UPI › `BFS1` Feed Imports · Accounting › Bank Feeds and UPI › `BFL1` Feed Lines · Accounting › Bank Feeds and UPI › `BFR1` Bank Rules · Accounting › Bank Feeds and UPI › `BFU1` UPI Collections · Accounting › Bank Feeds and UPI › `BFV1` UPI IDs and QR · Accounting › Bank Feeds and UPI › `BFG1` Gateway Settlements
+
+**Still to prove:** tests.
+
+#### What it does
+- Consents per bank feed with the AA (OneMoney, Finvu, CAMS Finserv, Anumati, NADL, Saafe, PhonePe AA, Protean, Yodlee AA), data period, fetch frequency, expiry and consent handle; status pending, active, paused, revoked, rejected and expired by date; ReBIT FI data (deposit account transactions with txnId, mode, balance) brought in from a file or pushed by the provider; repeat data skipped by transaction id
+- Record a consent the account holder approved in the AA app: AA, data from / to (blank = ongoing), how often (once, hourly, daily, weekly, monthly), valid to, handle.
+- Status: waiting for approval, active, paused, revoked, rejected; active or pending past its date shows as expired. Revoked and rejected cannot change: raise a new one.
+- FI data in ReBIT JSON (account › Transactions › Transaction with type CREDIT / DEBIT, mode, amount, currentBalance, valueDate, narration, txnId) is read like a statement; a transaction id already in is skipped.
+
+#### Built to be sold on its own
+All bank feed code is in server/src/bfu/ with its own bfu_* tables (migration 1450). It reaches the books only through server/src/bfu/common.ts; statement lines stay in Banking's store so Bank Reconciliation works on them.
+
+#### Not covered yet
+- Numera is not itself a registered FIU: fetching through an AA needs an FIU partner or a provider (Setu, Finvu, OneMoney FIU services) who then pushes the data here.
+
+<a id="f-bfu-03"></a>
+
+### 1.5.3 BFU-03 Narrations and bank rules — In progress (75%)
+
+_Mode (UPI, IMPS, NEFT, RTGS, ACH, cheque, cash, card, charges, interest), UTR or RRN, UPI ID and name read from each narration (or the reference column); rules by words, starts with, exact, pattern or UPI ID, plus mode, amount range, money in or out and bank, to a ledger with a narration template; priority; try on open lines; rule made from a line; post on import or on Run; hits counted._ Phase 4.
+
+**Where:** Accounting › Bank Feeds and UPI › `BFD1` Bank Feeds Dashboard · Accounting › Bank Feeds and UPI › `BFC1` Bank Connections · Accounting › Bank Feeds and UPI › `BFS1` Feed Imports · Accounting › Bank Feeds and UPI › `BFL1` Feed Lines · Accounting › Bank Feeds and UPI › `BFR1` Bank Rules · Accounting › Bank Feeds and UPI › `BFU1` UPI Collections · Accounting › Bank Feeds and UPI › `BFV1` UPI IDs and QR · Accounting › Bank Feeds and UPI › `BFG1` Gateway Settlements
+
+**Still to prove:** tests.
+
+#### What it does
+- Mode (UPI, IMPS, NEFT, RTGS, ACH, cheque, cash, card, charges, interest), UTR or RRN, UPI ID and name read from each narration (or the reference column); rules by words, starts with, exact, pattern or UPI ID, plus mode, amount range, money in or out and bank, to a ledger with a narration template; priority; try on open lines; rule made from a line; post on import or on Run; hits counted
+- Reads the usual Indian narrations: UPI/RRN/NAME/vpa@bank/note, UPI-NAME-vpa-IFSC-RRN-note, NEFT-UTR-NAME, IMPS/P2A/RRN/NAME, RTGS, ACH / NACH, charges, interest, cash and cheques.
+- A rule fits when every condition given fits; punctuation and spacing do not matter. Lowest priority number first; the first rule that fits posts.
+- Narration template: {name} {vpa} {utr} {mode} {desc}.
+- Try It shows which open lines a rule would post and which an earlier rule would take first.
+
+#### Built to be sold on its own
+All bank feed code is in server/src/bfu/ with its own bfu_* tables (migration 1450). It reaches the books only through server/src/bfu/common.ts; statement lines stay in Banking's store so Bank Reconciliation works on them.
+
+#### Not covered yet
+- Rules post a receipt, payment or contra to one ledger; splitting one line over several ledgers is done by hand.
+
+<a id="f-bfu-04"></a>
+
+### 1.5.4 BFU-04 UPI IDs, collections, link and QR — In progress (75%)
+
+_Company UPI IDs by bank and parties' UPI IDs (typed or learned when a UPI line is posted); UPI link and QR for any amount, invoice and note (NPCI upi://pay); UPI and IMPS credits fitted to open invoices by invoice number in the note, known payer UPI ID, amount and payer name; one sure fit is posted as a receipt against the invoice on import; known payer with no invoice of that amount goes on account; collections by day._ Phase 4.
+
+**Where:** Accounting › Bank Feeds and UPI › `BFD1` Bank Feeds Dashboard · Accounting › Bank Feeds and UPI › `BFC1` Bank Connections · Accounting › Bank Feeds and UPI › `BFS1` Feed Imports · Accounting › Bank Feeds and UPI › `BFL1` Feed Lines · Accounting › Bank Feeds and UPI › `BFR1` Bank Rules · Accounting › Bank Feeds and UPI › `BFU1` UPI Collections · Accounting › Bank Feeds and UPI › `BFV1` UPI IDs and QR · Accounting › Bank Feeds and UPI › `BFG1` Gateway Settlements
+
+**Still to prove:** tests.
+
+#### What it does
+- Company UPI IDs by bank and parties' UPI IDs (typed or learned when a UPI line is posted); UPI link and QR for any amount, invoice and note (NPCI upi://pay); UPI and IMPS credits fitted to open invoices by invoice number in the note, known payer UPI ID, amount and payer name; one sure fit is posted as a receipt against the invoice on import; known payer with no invoice of that amount goes on account; collections by day
+- Fit points: invoice number in the narration 60, known UPI ID of the party with the same amount 40, same amount as pending 30, payer name words up to 20. A fit is sure at 70 or more when no other is within 10.
+- Two equally good fits are left for a person; the list shows why each could be.
+- A party's UPI ID is learned the first time a line from it is posted to that party (setting: learn UPI IDs).
+
+#### Built to be sold on its own
+All bank feed code is in server/src/bfu/ with its own bfu_* tables (migration 1450). It reaches the books only through server/src/bfu/common.ts; statement lines stay in Banking's store so Bank Reconciliation works on them.
+
+#### Not covered yet
+- UPI AutoPay mandates and UPI collect requests need a PSP account.
+
+<a id="f-bfu-05"></a>
+
+### 1.5.5 BFU-05 Payment gateway settlements — In progress (75%)
+
+_Settlement reports of Razorpay, PhonePe, Paytm, Cashfree, PayU, Pine Labs, CCAvenue, BharatPe, Juspay read row by row (payments, refunds, MDR fee, GST on fee, net); totals checked; receipts into the gateway clearing account for invoices named in a payment; payout journal: bank for the net, Payment Gateway Charges, GST on Gateway Charges (ITC to check), clearing for gross less refunds; tied to the bank credit by UTR or amount and date; MDR % by gateway._ Phase 4.
+
+**Where:** Accounting › Bank Feeds and UPI › `BFD1` Bank Feeds Dashboard · Accounting › Bank Feeds and UPI › `BFC1` Bank Connections · Accounting › Bank Feeds and UPI › `BFS1` Feed Imports · Accounting › Bank Feeds and UPI › `BFL1` Feed Lines · Accounting › Bank Feeds and UPI › `BFR1` Bank Rules · Accounting › Bank Feeds and UPI › `BFU1` UPI Collections · Accounting › Bank Feeds and UPI › `BFV1` UPI IDs and QR · Accounting › Bank Feeds and UPI › `BFG1` Gateway Settlements
+
+**Still to prove:** tests.
+
+#### What it does
+- Settlement reports of Razorpay, PhonePe, Paytm, Cashfree, PayU, Pine Labs, CCAvenue, BharatPe, Juspay read row by row (payments, refunds, MDR fee, GST on fee, net); totals checked; receipts into the gateway clearing account for invoices named in a payment; payout journal: bank for the net, Payment Gateway Charges, GST on Gateway Charges (ITC to check), clearing for gross less refunds; tied to the bank credit by UTR or amount and date; MDR % by gateway
+- Net = payments less refunds less charges less GST on charges; a settlement with nothing net is refused; the same settlement id of a gateway comes in once.
+- Clearing ledger: Payment Gateway Clearing (the same one the customer portal pays into), or the one chosen in settings.
+- GST on charges goes to its own ledger to be checked against the gateway's invoice before claiming ITC.
+
+#### Built to be sold on its own
+All bank feed code is in server/src/bfu/ with its own bfu_* tables (migration 1450). It reaches the books only through server/src/bfu/common.ts; statement lines stay in Banking's store so Bank Reconciliation works on them.
+
+#### Not covered yet
+- Pulling settlements straight from a gateway API needs the merchant's keys; the file is used meanwhile.
+
+<a id="f-bfu-06"></a>
+
+### 1.5.6 BFU-06 Feed lines and posting — In progress (75%)
+
+_Every fed line with mode, UTR, UPI ID and name, and how it reached the books (matched, rule, UPI fit, settlement, by hand); possible invoices for UPI credits; post to a ledger and a bill in one step (receipt, payment or contra) and tie it to the line; run rules and UPI fitting again for a bank or all; export._ Phase 4.
+
+**Where:** Accounting › Bank Feeds and UPI › `BFD1` Bank Feeds Dashboard · Accounting › Bank Feeds and UPI › `BFC1` Bank Connections · Accounting › Bank Feeds and UPI › `BFS1` Feed Imports · Accounting › Bank Feeds and UPI › `BFL1` Feed Lines · Accounting › Bank Feeds and UPI › `BFR1` Bank Rules · Accounting › Bank Feeds and UPI › `BFU1` UPI Collections · Accounting › Bank Feeds and UPI › `BFV1` UPI IDs and QR · Accounting › Bank Feeds and UPI › `BFG1` Gateway Settlements
+
+**Still to prove:** tests.
+
+#### What it does
+- Every fed line with mode, UTR, UPI ID and name, and how it reached the books (matched, rule, UPI fit, settlement, by hand); possible invoices for UPI credits; post to a ledger and a bill in one step (receipt, payment or contra) and tie it to the line; run rules and UPI fitting again for a bank or all; export
+- Posting uses the Banking route (receipt for money in, payment for money out, contra to cash or another bank) so every voucher rule applies.
+
+#### Built to be sold on its own
+All bank feed code is in server/src/bfu/ with its own bfu_* tables (migration 1450). It reaches the books only through server/src/bfu/common.ts; statement lines stay in Banking's store so Bank Reconciliation works on them.
+
+<a id="f-bfu-07"></a>
+
+### 1.5.7 BFU-07 Balance checks and alerts — In progress (55%)
+
+_Bank balance from the feed against the books on the same date per bank; statements whose running balance jumps (lines missing); feeds not updated for 3 days; balance below the set minimum; debits at or above the set limit; AA consents expiring in 15 days; lines not in the books; all in the main alerts under Banking._ Phase 4.
+
+**Where:** Accounting › Bank Feeds and UPI › `BFD1` Bank Feeds Dashboard · Accounting › Bank Feeds and UPI › `BFC1` Bank Connections · Accounting › Bank Feeds and UPI › `BFS1` Feed Imports · Accounting › Bank Feeds and UPI › `BFL1` Feed Lines · Accounting › Bank Feeds and UPI › `BFR1` Bank Rules · Accounting › Bank Feeds and UPI › `BFU1` UPI Collections · Accounting › Bank Feeds and UPI › `BFV1` UPI IDs and QR · Accounting › Bank Feeds and UPI › `BFG1` Gateway Settlements
+
+**Still to prove:** database, tests.
+
+#### What it does
+- Bank balance from the feed against the books on the same date per bank; statements whose running balance jumps (lines missing); feeds not updated for 3 days; balance below the set minimum; debits at or above the set limit; AA consents expiring in 15 days; lines not in the books; all in the main alerts under Banking
+- Difference = bank balance less book balance on the feed's last date; it should be nil once every line is posted.
+
+#### Built to be sold on its own
+All bank feed code is in server/src/bfu/ with its own bfu_* tables (migration 1450). It reaches the books only through server/src/bfu/common.ts; statement lines stay in Banking's store so Bank Reconciliation works on them.
+
+<a id="f-bfu-08"></a>
+
+### 1.5.8 BFU-08 Bank feeds dashboard and module — In progress (55%)
+
+_Cash across banks from feeds and in the books, lines to post, share done without typing in 30 days (matched, rules, UPI, settlements), UPI this month, settlements to post, large debits, statements with gaps; module "bankfeeds" (Accounting › Bank Feeds and UPI, needs Banking) for sale alone, bundled or in full ERP._ Phase 4.
+
+**Where:** Accounting › Bank Feeds and UPI › `BFD1` Bank Feeds Dashboard · Accounting › Bank Feeds and UPI › `BFC1` Bank Connections · Accounting › Bank Feeds and UPI › `BFS1` Feed Imports · Accounting › Bank Feeds and UPI › `BFL1` Feed Lines · Accounting › Bank Feeds and UPI › `BFR1` Bank Rules · Accounting › Bank Feeds and UPI › `BFU1` UPI Collections · Accounting › Bank Feeds and UPI › `BFV1` UPI IDs and QR · Accounting › Bank Feeds and UPI › `BFG1` Gateway Settlements
+
+**Still to prove:** database, tests.
+
+#### What it does
+- Cash across banks from feeds and in the books, lines to post, share done without typing in 30 days (matched, rules, UPI, settlements), UPI this month, settlements to post, large debits, statements with gaps; module "bankfeeds" (Accounting › Bank Feeds and UPI, needs Banking) for sale alone, bundled or in full ERP
+- Switched off from the Console, its menus, routes and alerts go away; statement lines stay in Banking.
+
+#### Built to be sold on its own
+All bank feed code is in server/src/bfu/ with its own bfu_* tables (migration 1450). It reaches the books only through server/src/bfu/common.ts; statement lines stay in Banking's store so Bank Reconciliation works on them.
+
 <a id="f-2"></a>
 
-# 2 Compliance — 13 of 18 built
+# 2 Compliance — 0 of 18 built
 
 Menu groups: **Licences and Renewals** (LID1, LIR1, LRN1, LIO1, LIS1, LIF1, LIT1) · **Labour Laws** (LBD1, LBK1, LBE1, LBP1, LBW1, LBC1) · **Labour Registers** (LBR1, LBF1, LBB1, LBG1, LBM1, LBA1).
 
 <a id="f-2-1"></a>
 
-## 2.1 Licences and renewals — 6 of 8 built
+## 2.1 Licences and renewals — 0 of 8 built
 
 Module notes: `docs/licences.md`.
 
 <a id="f-lic-01"></a>
 
-### 2.1.1 LIC-01 Licence register and ready Indian licence kinds — Built
+### 2.1.1 LIC-01 Licence register and ready Indian licence kinds — In progress (75%)
 
 _35 ready kinds (factory licence, CTE/CTO, hazardous and bio-medical waste, plastic EPR, EC, CGWA, FSSAI registration/state/central, fire NOC, occupancy, stability, trade, signboard, shops and establishment, CLRA, IEC, RCMC, BIS and CRS, drug retail/wholesale/manufacturing, legal metrology, boiler, PESO, lift, electrical, trade mark, ISO, Udyam) with authority, law, usual validity, lead days, documents and returns; own kinds; licences by site with number, authority, validity (blank = usual months), owner and back-up, capacity, conditions, portal; applied-for licences; import from Excel all-or-nothing._ Phase 4.
 
 **Where:** Compliance › Licences and Renewals › `LID1` Licence Dashboard · Compliance › Licences and Renewals › `LIR1` Licence Register · Compliance › Licences and Renewals › `LRN1` Renewals · Compliance › Licences and Renewals › `LIO1` Conditions and Returns · Compliance › Licences and Renewals › `LIS1` Inspections and Notices · Compliance › Licences and Renewals › `LIF1` Licence Fees · Compliance › Licences and Renewals › `LIT1` Licence Settings
+
+**Still to prove:** tests.
 
 #### What it does
 - 35 ready kinds (factory licence, CTE/CTO, hazardous and bio-medical waste, plastic EPR, EC, CGWA, FSSAI registration/state/central, fire NOC, occupancy, stability, trade, signboard, shops and establishment, CLRA, IEC, RCMC, BIS and CRS, drug retail/wholesale/manufacturing, legal metrology, boiler, PESO, lift, electrical, trade mark, ISO, Udyam) with authority, law, usual validity, lead days, documents and returns.
@@ -1653,11 +1934,13 @@ All licence code is in server/src/lic/ with its own lic_* tables (migration 1300
 
 <a id="f-lic-02"></a>
 
-### 2.1.2 LIC-02 Expiry status, reminders, escalation, calendar and alerts — Built
+### 2.1.2 LIC-02 Expiry status, reminders, escalation, calendar and alerts — In progress (75%)
 
 _Status valid / renew now / expiring / expired / renewal applied / applied in time (deemed) / no expiry / pending / closed; e-mail reminders at chosen days and the lead days, escalation to back-up and a named person every 30 days after expiry, logged when no mail server; daily scheduler; renewals, expiries, returns and replies in the Compliance Calendar CAL1; alerts in the alert list._ Phase 4.
 
 **Where:** Compliance › Licences and Renewals › `LID1` Licence Dashboard · Compliance › Licences and Renewals › `LIR1` Licence Register · Compliance › Licences and Renewals › `LRN1` Renewals · Compliance › Licences and Renewals › `LIO1` Conditions and Returns · Compliance › Licences and Renewals › `LIS1` Inspections and Notices · Compliance › Licences and Renewals › `LIF1` Licence Fees · Compliance › Licences and Renewals › `LIT1` Licence Settings
+
+**Still to prove:** tests.
 
 #### What it does
 - Status valid / renew now / expiring / expired / renewal applied / applied in time (deemed) / no expiry / pending / closed.
@@ -1675,11 +1958,13 @@ All licence code is in server/src/lic/ with its own lic_* tables (migration 1300
 
 <a id="f-lic-03"></a>
 
-### 2.1.3 LIC-03 Document vault per licence and renewal — Built
+### 2.1.3 LIC-03 Document vault per licence and renewal — In progress (75%)
 
 _Licence copy, application, challan, certificate, inspection report and returns filed kept per licence, linked to a renewal or inspection; PDF, pictures, Word, Excel up to 5 MB; download; remove._ Phase 4.
 
 **Where:** Compliance › Licences and Renewals › `LID1` Licence Dashboard · Compliance › Licences and Renewals › `LIR1` Licence Register · Compliance › Licences and Renewals › `LRN1` Renewals · Compliance › Licences and Renewals › `LIO1` Conditions and Returns · Compliance › Licences and Renewals › `LIS1` Inspections and Notices · Compliance › Licences and Renewals › `LIF1` Licence Fees · Compliance › Licences and Renewals › `LIT1` Licence Settings
+
+**Still to prove:** tests.
 
 #### What it does
 - Licence copy, application, challan, certificate, inspection report and returns filed kept per licence, linked to a renewal or inspection.
@@ -1696,11 +1981,13 @@ All licence code is in server/src/lic/ with its own lic_* tables (migration 1300
 
 <a id="f-lic-04"></a>
 
-### 2.1.4 LIC-04 Renewal workflow with history — Built
+### 2.1.4 LIC-04 Renewal workflow with history — In progress (75%)
 
 _Renewal, amendment or first application; one open per licence; documents checklist from the kind; applied date and acknowledgement number; inspection date; approval with new number and validity (default day after expiry for the usual months), old period kept in history; reject; cancel._ Phase 4.
 
 **Where:** Compliance › Licences and Renewals › `LID1` Licence Dashboard · Compliance › Licences and Renewals › `LIR1` Licence Register · Compliance › Licences and Renewals › `LRN1` Renewals · Compliance › Licences and Renewals › `LIO1` Conditions and Returns · Compliance › Licences and Renewals › `LIS1` Inspections and Notices · Compliance › Licences and Renewals › `LIF1` Licence Fees · Compliance › Licences and Renewals › `LIT1` Licence Settings
+
+**Still to prove:** tests.
 
 #### What it does
 - Renewal, amendment or first application.
@@ -1721,13 +2008,13 @@ All licence code is in server/src/lic/ with its own lic_* tables (migration 1300
 
 <a id="f-lic-05"></a>
 
-### 2.1.5 LIC-05 Fees and late fees to the books, prepaid spread — In progress (70%)
+### 2.1.5 LIC-05 Fees and late fees to the books, prepaid spread — In progress (55%)
 
 _Fee and late fee posted once as a payment voucher from cash or bank (Licence and Registration Fees, Penalties and Compounding Fees); fee locked once posted (unless the voucher is cancelled); multi-year fee to Prepaid Licence Fees and moved to expense by journal up to a date by days of validity._ Phase 4.
 
 **Where:** Compliance › Licences and Renewals › `LID1` Licence Dashboard · Compliance › Licences and Renewals › `LIR1` Licence Register · Compliance › Licences and Renewals › `LRN1` Renewals · Compliance › Licences and Renewals › `LIO1` Conditions and Returns · Compliance › Licences and Renewals › `LIS1` Inspections and Notices · Compliance › Licences and Renewals › `LIF1` Licence Fees · Compliance › Licences and Renewals › `LIT1` Licence Settings
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 #### What it does
 - Fee and late fee posted once as a payment voucher from cash or bank (Licence and Registration Fees, Penalties and Compounding Fees).
@@ -1743,11 +2030,13 @@ All licence code is in server/src/lic/ with its own lic_* tables (migration 1300
 
 <a id="f-lic-06"></a>
 
-### 2.1.6 LIC-06 Conditions and licence returns — Built
+### 2.1.6 LIC-06 Conditions and licence returns — In progress (75%)
 
 _Returns and conditions per licence (once, monthly, quarterly, half-yearly, yearly) with due rules; ready returns added with the licence (Form V, Form 4, D-1, factory annual and half-yearly, IEC update, EC compliance); mark done with date and reference, undo; shown in CAL1._ Phase 4.
 
 **Where:** Compliance › Licences and Renewals › `LID1` Licence Dashboard · Compliance › Licences and Renewals › `LIR1` Licence Register · Compliance › Licences and Renewals › `LRN1` Renewals · Compliance › Licences and Renewals › `LIO1` Conditions and Returns · Compliance › Licences and Renewals › `LIS1` Inspections and Notices · Compliance › Licences and Renewals › `LIF1` Licence Fees · Compliance › Licences and Renewals › `LIT1` Licence Settings
+
+**Still to prove:** tests.
 
 #### What it does
 - Returns and conditions per licence (once, monthly, quarterly, half-yearly, yearly) with due rules.
@@ -1764,11 +2053,13 @@ All licence code is in server/src/lic/ with its own lic_* tables (migration 1300
 
 <a id="f-lic-07"></a>
 
-### 2.1.7 LIC-07 Inspections, notices and penalties — Built
+### 2.1.7 LIC-07 Inspections, notices and penalties — In progress (75%)
 
 _Inspections, notices, directions, show-cause and closure orders with authority, reference, reply due (overdue flagged), action, replied/closed; penalty posted once to the books._ Phase 4.
 
 **Where:** Compliance › Licences and Renewals › `LID1` Licence Dashboard · Compliance › Licences and Renewals › `LIR1` Licence Register · Compliance › Licences and Renewals › `LRN1` Renewals · Compliance › Licences and Renewals › `LIO1` Conditions and Returns · Compliance › Licences and Renewals › `LIS1` Inspections and Notices · Compliance › Licences and Renewals › `LIF1` Licence Fees · Compliance › Licences and Renewals › `LIT1` Licence Settings
+
+**Still to prove:** tests.
 
 #### What it does
 - Inspections, notices, directions, show-cause and closure orders with authority, reference, reply due (overdue flagged), action, replied/closed.
@@ -1783,13 +2074,13 @@ All licence code is in server/src/lic/ with its own lic_* tables (migration 1300
 
 <a id="f-lic-08"></a>
 
-### 2.1.8 LIC-08 Dashboard, fees report and module — In progress (70%)
+### 2.1.8 LIC-08 Dashboard, fees report and module — In progress (55%)
 
 _Dashboard by status, 30/60/90-day expiries, needs attention, returns due, compliance score by site, by kind and authority, fees this year; fees, late fees and penalties report by licence and site; module 'licences' in the Compliance menu, sold alone, bundled or full ERP; app link and demo sign-in._ Phase 4.
 
 **Where:** Compliance › Licences and Renewals › `LID1` Licence Dashboard · Compliance › Licences and Renewals › `LIR1` Licence Register · Compliance › Licences and Renewals › `LRN1` Renewals · Compliance › Licences and Renewals › `LIO1` Conditions and Returns · Compliance › Licences and Renewals › `LIS1` Inspections and Notices · Compliance › Licences and Renewals › `LIF1` Licence Fees · Compliance › Licences and Renewals › `LIT1` Licence Settings
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 #### What it does
 - Dashboard by status, 30/60/90-day expiries, needs attention, returns due, compliance score by site, by kind and authority, fees this year.
@@ -1806,17 +2097,19 @@ All licence code is in server/src/lic/ with its own lic_* tables (migration 1300
 
 <a id="f-2-2"></a>
 
-## 2.2 Labour law compliance — 7 of 10 built
+## 2.2 Labour law compliance — 0 of 10 built
 
 Module notes: `docs/labour.md`.
 
 <a id="f-lbr-01"></a>
 
-### 2.2.1 LBR-01 Establishments, settings and applicability — Built
+### 2.2.1 LBR-01 Establishments, settings and applicability — In progress (75%)
 
 _Establishments. Each place of work (factory, shop, office, warehouse, site) with its state and minimum wage zone, Shops and Establishments registration and validity, OSH Code registration, factory licence and validity, LIN, and whether it is an industrial establishment. Made from branches in one click; people of a branch (and those with no branch, to the head office) are placed in it. Applicability. From headcount today, counting contract workers: Code on Wages (all), bonus (20+), PF (20+), ESI (10+), gratuity and maternity (10+), creche (50+), grievance committee (20+ workers), works committe._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
+
+**Still to prove:** tests.
 
 #### What it does
 - **Establishments.** Each place of work (factory, shop, office, warehouse, site) with its state and minimum wage zone, Shops and Establishments registration and validity, OSH Code registration, factory licence and validity, LIN, and whether it is an industrial establishment. Made from branches in one click; people of a branch (and those with no branch, to the head office) are placed in it.
@@ -1828,11 +2121,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-02"></a>
 
-### 2.2.2 LBR-02 Employee labour details — Built
+### 2.2.2 LBR-02 Employee labour details — In progress (75%)
 
 _What the registers need beyond HR: establishment, category (worker, clerical employee, supervisor, manager), skill (unskilled to highly skilled, for minimum wages), father's or spouse's name, address, appointment letter date (or taken from appointment / offer letters in HR Letters), written night-shift consent for women (refused for men), surviving children (maternity weeks) and gratuity nominee._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
+
+**Still to prove:** tests.
 
 #### What it does
 - What the registers need beyond HR: establishment, category (worker, clerical employee, supervisor, manager), skill (unskilled to highly skilled, for minimum wages), father's or spouse's name, address, appointment letter date (or taken from appointment / offer letters in HR Letters), written night-shift consent for women (refused for men), surviving children (maternity weeks) and gratuity nominee.
@@ -1842,11 +2137,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-03"></a>
 
-### 2.2.3 LBR-03 State minimum wages and the pay check — Built
+### 2.2.3 LBR-03 State minimum wages and the pay check — In progress (75%)
 
 _Rates by state, zone and skill (basic + VDA a month) with the date each revision applies from, typed or pasted from Excel (all rows checked before any is saved). Numera does not ship rates: enter them from the state notification. Pay check for any month: each employee's full-month earnings on the posted payslip against the rate of their establishment's state and zone and their skill on the last day of the month: OK, below (with the shortfall), no rate, or no payslip._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
+
+**Still to prove:** tests.
 
 #### What it does
 - Rates by state, zone and skill (basic + VDA a month) with the date each revision applies from, typed or pasted from Excel (all rows checked before any is saved). Numera does not ship rates: enter them from the state notification.
@@ -1857,13 +2154,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-04"></a>
 
-### 2.2.4 LBR-04 Statutory registers from HR and payroll — In progress (70%)
+### 2.2.4 LBR-04 Statutory registers from HR and payroll — In progress (55%)
 
 _Employees (Code on Wages Form I / OSH Form XIII); wages (Form IV / XV) with every earning head, days paid, loss of pay, overtime, gross, deductions, net and paid date; attendance register cum muster roll (Form IX / XIV) day by day; overtime with hours this quarter against the cap; advances, fines and deductions; leave with wages (one day per 20 days worked once 180 days are worked in the calendar year); bonus; gratuity; maternity; accidents; contract workers. Each register can be limited to one establishment, printed, or saved for Excel._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 #### What it does
 - Employees (Code on Wages Form I / OSH Form XIII); wages (Form IV / XV) with every earning head, days paid, loss of pay, overtime, gross, deductions, net and paid date; attendance register cum muster roll (Form IX / XIV) day by day; overtime with hours this quarter against the cap; advances, fines and deductions; leave with wages (one day per 20 days worked once 180 days are worked in the calendar year); bonus; gratuity; maternity; accidents; contract workers.
@@ -1874,11 +2171,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-05"></a>
 
-### 2.2.5 LBR-05 Contract labour (principal employer duties) — Built
+### 2.2.5 LBR-05 Contract labour (principal employer duties) — In progress (75%)
 
 _Contractors with PAN, nature of work, establishment, maximum workers, licence number and validity, PF and ESIC codes, contract dates. Contract workers register (father / spouse, gender, skill, UAN, ESIC, wage a month, dates). Each month: workers, man-days, wages due (suggested from the register), wages paid and date, PF and ESI challan numbers, amount paid by us. Flags: licence needed at 50 workers and missing, licence expired or ending within 90 days (renew 90 to 30 days before), more workers than the licence, wages unpaid after the 7th (the principal employer must pay and recover), wages pai._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
+
+**Still to prove:** tests.
 
 #### What it does
 - Contractors with PAN, nature of work, establishment, maximum workers, licence number and validity, PF and ESIC codes, contract dates. Contract workers register (father / spouse, gender, skill, UAN, ESIC, wage a month, dates).
@@ -1889,11 +2188,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-06"></a>
 
-### 2.2.6 LBR-06 Bonus — Built
+### 2.2.6 LBR-06 Bonus — In progress (75%)
 
 _Worked out for a financial year from posted payroll: months with full wages (basic + DA with the 50% rule) up to ₹21,000 count; wages counted up to ₹7,000 or the minimum wage, whichever is higher, for the share of the month paid; eligible after 30 days. 8.33% to 20%. Saved once a year; approve, mark paid (due 30 November, 8 months after the year end) or cancel._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
+
+**Still to prove:** tests.
 
 #### What it does
 - Worked out for a financial year from posted payroll: months with full wages (basic + DA with the 50% rule) up to ₹21,000 count; wages counted up to ₹7,000 or the minimum wage, whichever is higher, for the share of the month paid; eligible after 30 days. 8.33% to 20%. Saved once a year; approve, mark paid (due 30 November, 8 months after the year end) or cancel.
@@ -1903,13 +2204,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-07"></a>
 
-### 2.2.7 LBR-07 Gratuity register and liability — In progress (70%)
+### 2.2.7 LBR-07 Gratuity register and liability — In progress (55%)
 
 _For everyone in service: years (more than 6 months counts as a year), last wages, gratuity today (15/26 × wages × years, up to ₹20 lakh), eligible after 5 years or 1 year on a fixed term, nominee. Total liability. Exits with gratuity in full and final, with the 30-day pay-by date and late flag._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 #### What it does
 - For everyone in service: years (more than 6 months counts as a year), last wages, gratuity today (15/26 × wages × years, up to ₹20 lakh), eligible after 5 years or 1 year on a fixed term, nominee. Total liability. Exits with gratuity in full and final, with the 30-day pay-by date and late flag.
@@ -1919,11 +2220,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-08"></a>
 
-### 2.2.8 LBR-08 Maternity benefit — Built
+### 2.2.8 LBR-08 Maternity benefit — In progress (75%)
 
 _Cases for delivery (26 weeks, 12 from the third child, up to 8 weeks before), adoption of a child under 3 months and commissioning mother (12 weeks), miscarriage (6 weeks), tubectomy (2 weeks). Days worked in the 12 months before (80 needed) and the average daily wage of the last three months come from payroll; benefit for the leave days; medical bonus for delivery and miscarriage. Mark paid, close or cancel._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
+
+**Still to prove:** tests.
 
 #### What it does
 - Cases for delivery (26 weeks, 12 from the third child, up to 8 weeks before), adoption of a child under 3 months and commissioning mother (12 weeks), miscarriage (6 weeks), tubectomy (2 weeks). Days worked in the 12 months before (80 needed) and the average daily wage of the last three months come from payroll; benefit for the leave days; medical bonus for delivery and miscarriage. Mark paid, close or cancel.
@@ -1933,11 +2236,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-09"></a>
 
-### 2.2.9 LBR-09 Accidents, inspections and labour returns — Built
+### 2.2.9 LBR-09 Accidents, inspections and labour returns — In progress (75%)
 
 _Accident and dangerous occurrence register (who, when, where, what, days lost, reported to the authority). Inspections, notices, show cause notices, claims and prosecutions with reply due, reply date, penalty and status. Dues: wages by the 7th, PF and ESI by the 15th (only for months whose payroll deducted them), each contractor's wages by the 7th, OSH annual return (Form XVII) by the end of February, bonus by 30 November, S&E, factory licence and contractor licence renewals, replies to notices. Items known from the books mark themselves done; others are marked with the date and acknowledgemen._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
+
+**Still to prove:** tests.
 
 #### What it does
 - Accident and dangerous occurrence register (who, when, where, what, days lost, reported to the authority). Inspections, notices, show cause notices, claims and prosecutions with reply due, reply date, penalty and status.
@@ -1948,13 +2253,13 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-lbr-10"></a>
 
-### 2.2.10 LBR-10 Labour code checks and dashboard — In progress (70%)
+### 2.2.10 LBR-10 Labour code checks and dashboard — In progress (55%)
 
 _Checks: pay below minimum wage; no rate for an employee; basic + DA below 50% of pay (amount added back to wages); wages not paid by the 7th (last 6 months); full and final not paid within 2 working days; overtime above the quarterly cap; weeks over 48 hours; women on night shifts without consent; appointment letters missing; labour details missing; duties that apply but are not in place; registrations missing or expired; contractor issues; bonus not paid by the due date; gratuity not paid within 30 days; replies to notices overdue. Score out of 100 weighted by level (high 3, medium 2, low 1)._ Phase 4.
 
 **Where:** Compliance › Labour Laws › `LBD1` Labour Dashboard · Compliance › Labour Laws › `LBK1` Labour Code Checks · Compliance › Labour Laws › `LBE1` Establishments and Settings · Compliance › Labour Laws › `LBP1` Employee Labour Details · Compliance › Labour Laws › `LBW1` Minimum Wages · Compliance › Labour Laws › `LBC1` Contract Labour · Compliance › Labour Registers › `LBR1` Registers · Compliance › Labour Registers › `LBF1` Labour Returns and Dues
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 #### What it does
 - Checks: pay below minimum wage; no rate for an employee; basic + DA below 50% of pay (amount added back to wages); wages not paid by the 7th (last 6 months); full and final not paid within 2 working days; overtime above the quarterly cap; weeks over 48 hours; women on night shifts without consent; appointment letters missing; labour details missing; duties that apply but are not in place; registrations missing or expired; contractor issues; bonus not paid by the due date; gratuity not paid within 30 days; replies to notices overdue.
@@ -1965,21 +2270,23 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-3"></a>
 
-# 3 Finance — 15 of 15 built
+# 3 Finance — 0 of 22 built
 
-Menu groups: **Treasury** (TL01, DP01, LG01, FD01) · **Costing and MIS** (STC1, PPF1, MIS1) · **Capex** (CPX1) · **Internal Audit** (RCM1, CRO1, SOD1, AUQ1) · **Secretarial** (MTG1, REG1, MCA1) · **Documents** (DOC1, DOC2).
+Menu groups: **Treasury** (TL01, DP01, LG01, FD01) · **TReDS** (TRD1, TRP1, TRS1, TRB1) · **Costing and MIS** (STC1, PPF1, MIS1) · **Capex** (CPX1) · **Internal Audit** (RCM1, CRO1, SOD1, AUQ1) · **Secretarial** (MTG1, REG1, MCA1) · **Documents** (DOC1, DOC2).
 
 <a id="f-3-1"></a>
 
-## 3.1 Treasury — 4 of 4 built
+## 3.1 Treasury — 0 of 4 built
 
 <a id="f-try-01"></a>
 
-### 3.1.1 TRY-01 Loans and credit limits — Built
+### 3.1.1 TRY-01 Loans and credit limits — In progress (75%)
 
 _Term loans, cash credit and overdraft limits with sanction terms, interest, repayment schedule and covenants._ Phase 4.
 
 **Where:** Finance › Treasury › `TL01` Loans and Limits · Finance › Treasury › `DP01` Drawing Power · Finance › Treasury › `LG01` LCs and Guarantees · Finance › Treasury › `FD01` FDs and Investments
+
+**Still to prove:** tests.
 
 #### What it does
 - A borrowing is a term loan, cash credit, overdraft, working capital demand loan, vehicle loan or other. It has the lender, loan account number, sanctioned amount or limit, rate (fixed or floating), sanction date, security, renewal date and covenants.
@@ -1999,11 +2306,13 @@ _Term loans, cash credit and overdraft limits with sanction terms, interest, rep
 
 <a id="f-try-02"></a>
 
-### 3.1.2 TRY-02 Drawing power and stock statement — Built
+### 3.1.2 TRY-02 Drawing power and stock statement — In progress (75%)
 
 _Monthly stock and debtors statement for the bank and the drawing power it gives._ Phase 4.
 
 **Where:** Finance › Treasury › `TL01` Loans and Limits · Finance › Treasury › `DP01` Drawing Power · Finance › Treasury › `LG01` LCs and Guarantees · Finance › Treasury › `FD01` FDs and Investments
+
+**Still to prove:** tests.
 
 #### What it does
 - For a cash credit, overdraft or working capital limit, on any date:
@@ -2021,11 +2330,13 @@ _Monthly stock and debtors statement for the bank and the drawing power it gives
 
 <a id="f-try-03"></a>
 
-### 3.1.3 TRY-03 Letters of credit and bank guarantees — Built
+### 3.1.3 TRY-03 Letters of credit and bank guarantees — In progress (75%)
 
 _LCs and BGs with margin money, expiry, charges and claims._ Phase 4.
 
 **Where:** Finance › Treasury › `TL01` Loans and Limits · Finance › Treasury › `DP01` Drawing Power · Finance › Treasury › `LG01` LCs and Guarantees · Finance › Treasury › `FD01` FDs and Investments
+
+**Still to prove:** tests.
 
 #### What it does
 - Kind (LC or bank guarantee), bank, number (unique per kind), beneficiary, party in the books, purpose, amount and currency, issue date, expiry, claim period end, margin % and bank commission.
@@ -2040,11 +2351,13 @@ _LCs and BGs with margin money, expiry, charges and claims._ Phase 4.
 
 <a id="f-try-04"></a>
 
-### 3.1.4 TRY-04 Deposits and investments — Built
+### 3.1.4 TRY-04 Deposits and investments — In progress (75%)
 
 _Fixed deposits, mutual funds and other investments with interest accrual and maturity alerts._ Phase 4.
 
 **Where:** Finance › Treasury › `TL01` Loans and Limits · Finance › Treasury › `DP01` Drawing Power · Finance › Treasury › `LG01` LCs and Guarantees · Finance › Treasury › `FD01` FDs and Investments
+
+**Still to prove:** tests.
 
 #### What it does
 - Kinds: fixed deposit, mutual fund, bond, shares, other. Each gets its own ledger (FDs under Deposits (Asset), the rest under Investments). Paid from a bank (payment voucher) or already in the books.
@@ -2060,15 +2373,17 @@ _Fixed deposits, mutual funds and other investments with interest accrual and ma
 
 <a id="f-3-2"></a>
 
-## 3.2 Costing and MIS — 3 of 3 built
+## 3.2 Costing and MIS — 0 of 3 built
 
 <a id="f-cst-01"></a>
 
-### 3.2.1 CST-01 Standard costing and variances — Built
+### 3.2.1 CST-01 Standard costing and variances — In progress (75%)
 
 _Standard cost per product; material, labour and overhead variances against actual._ Phase 4.
 
 **Where:** Finance › Costing and MIS › `STC1` Standard Costing · Finance › Costing and MIS › `PPF1` Plant and Product Profit · Finance › Costing and MIS › `MIS1` Board MIS Pack
+
+**Still to prove:** tests.
 
 #### What it does
 - Standard cost per product from a date: materials for one unit (item, quantity, standard rate), labour a unit, overhead a unit. A later date's standard takes over from then.
@@ -2086,11 +2401,13 @@ _Standard cost per product; material, labour and overhead variances against actu
 
 <a id="f-cst-02"></a>
 
-### 3.2.2 CST-02 Plant and product profitability — Built
+### 3.2.2 CST-02 Plant and product profitability — In progress (75%)
 
 _Profit by plant, product, customer and channel after allocations._ Phase 4.
 
 **Where:** Finance › Costing and MIS › `STC1` Standard Costing · Finance › Costing and MIS › `PPF1` Plant and Product Profit · Finance › Costing and MIS › `MIS1` Board MIS Pack
+
+**Still to prove:** tests.
 
 #### What it does
 - For a period, by product, customer, plant (branch on the invoice, else Head office) or channel (the customer's account group).
@@ -2105,11 +2422,13 @@ _Profit by plant, product, customer and channel after allocations._ Phase 4.
 
 <a id="f-cst-03"></a>
 
-### 3.2.3 CST-03 Board MIS pack — Built
+### 3.2.3 CST-03 Board MIS pack — In progress (75%)
 
 _Monthly management pack: results against budget, cash, working capital, KPIs and commentary._ Phase 4.
 
 **Where:** Finance › Costing and MIS › `STC1` Standard Costing · Finance › Costing and MIS › `PPF1` Plant and Product Profit · Finance › Costing and MIS › `MIS1` Board MIS Pack
+
+**Still to prove:** tests.
 
 #### What it does
 - For a month: revenue, other income, gross profit and profit before tax for the month and year to date, with the same period last year where the books cover it (from the Profit and Loss report).
@@ -2121,15 +2440,17 @@ _Monthly management pack: results against budget, cash, working capital, KPIs an
 
 <a id="f-3-3"></a>
 
-## 3.3 Internal audit — 3 of 3 built
+## 3.3 Internal audit — 0 of 3 built
 
 <a id="f-ia-01"></a>
 
-### 3.3.1 IA-01 Risks and controls (IFC) — Built
+### 3.3.1 IA-01 Risks and controls (IFC) — In progress (75%)
 
 _Risk and control matrix with owners, tests and results for internal financial controls._ Phase 4.
 
 **Where:** Finance › Internal Audit › `RCM1` Risks and Controls · Finance › Internal Audit › `CRO1` CARO 2020 Checklist · Finance › Internal Audit › `SOD1` Duties Check · Finance › Internal Audit › `AUQ1` Audit Queries
+
+**Still to prove:** tests.
 
 #### What it does
 - Risk and control matrix for internal financial controls. On first open each company gets a starting library of 17 controls across Record to report, Procure to pay, Order to cash, Inventory, Treasury, Payroll, Fixed assets and Statutory compliance.
@@ -2141,11 +2462,13 @@ _Risk and control matrix with owners, tests and results for internal financial c
 
 <a id="f-ia-02"></a>
 
-### 3.3.2 IA-02 CARO 2020 checklist — Built
+### 3.3.2 IA-02 CARO 2020 checklist — In progress (75%)
 
 _Clause-by-clause CARO reporting checklist with evidence from the books._ Phase 4.
 
 **Where:** Finance › Internal Audit › `RCM1` Risks and Controls · Finance › Internal Audit › `CRO1` CARO 2020 Checklist · Finance › Internal Audit › `SOD1` Duties Check · Finance › Internal Audit › `AUQ1` Audit Queries
+
+**Still to prove:** tests.
 
 #### What it does
 - All 21 clauses of paragraph 3 of CARO 2020, 3(i) to 3(xxi), per financial year, with what the auditor reports on.
@@ -2155,11 +2478,13 @@ _Clause-by-clause CARO reporting checklist with evidence from the books._ Phase 
 
 <a id="f-ia-03"></a>
 
-### 3.3.3 IA-03 Duties check and audit queries — Built
+### 3.3.3 IA-03 Duties check and audit queries — In progress (75%)
 
 _Segregation-of-duties conflicts by user role; audit queries raised, answered and closed._ Phase 4.
 
 **Where:** Finance › Internal Audit › `RCM1` Risks and Controls · Finance › Internal Audit › `CRO1` CARO 2020 Checklist · Finance › Internal Audit › `SOD1` Duties Check · Finance › Internal Audit › `AUQ1` Audit Queries
+
+**Still to prove:** tests.
 
 #### What it does
 - Duties check: each active user of the company, their role and the conflicting powers the role gives (add a supplier and pay it; raise a purchase order and approve it; post journals and move the period lock; run payroll and pay it).
@@ -2169,15 +2494,17 @@ _Segregation-of-duties conflicts by user role; audit queries raised, answered an
 
 <a id="f-3-4"></a>
 
-## 3.4 Company secretarial — 2 of 2 built
+## 3.4 Company secretarial — 0 of 2 built
 
 <a id="f-cs-01"></a>
 
-### 3.4.1 CS-01 Meetings and minutes — Built
+### 3.4.1 CS-01 Meetings and minutes — In progress (75%)
 
 _Board, committee and general meetings: notices, attendance, resolutions and minutes._ Phase 4.
 
 **Where:** Finance › Secretarial › `MTG1` Meetings and Minutes · Finance › Secretarial › `REG1` Statutory Registers · Finance › Secretarial › `MCA1` MCA Filings
+
+**Still to prove:** tests.
 
 #### What it does
 - Directors and key managerial personnel: name, role (director, MD, WTD, independent, nominee, CS, CFO, CEO, manager), DIN (8 digits, needed for directors, one DIN once among current directors), PAN, appointment and cessation dates, last DIR-3 KYC year.
@@ -2199,11 +2526,13 @@ _Board, committee and general meetings: notices, attendance, resolutions and min
 
 <a id="f-cs-02"></a>
 
-### 3.4.2 CS-02 Statutory registers and MCA filings — Built
+### 3.4.2 CS-02 Statutory registers and MCA filings — In progress (75%)
 
 _Registers of members, directors, charges and contracts; AOC-4, MGT-7, DIR-3 KYC due dates._ Phase 4.
 
 **Where:** Finance › Secretarial › `MTG1` Meetings and Minutes · Finance › Secretarial › `REG1` Statutory Registers · Finance › Secretarial › `MCA1` MCA Filings
+
+**Still to prove:** tests.
 
 #### Registers (REG1)
 - Members (MGT-1): folio, member, class, shares, nominal value, PAN, address; transfer date ends an entry. Totals: members and shares.
@@ -2226,15 +2555,17 @@ Worked out per financial year from the company's own records, with the basis sho
 
 <a id="f-3-5"></a>
 
-## 3.5 Documents — 2 of 2 built
+## 3.5 Documents — 0 of 2 built
 
 <a id="f-doc-01"></a>
 
-### 3.5.1 DOC-01 Document vault with expiry — Built
+### 3.5.1 DOC-01 Document vault with expiry — In progress (75%)
 
 _Contracts, licences and certificates stored with expiry reminders._ Phase 4.
 
 **Where:** Finance › Documents › `DOC1` Document Vault · Finance › Documents › `DOC2` Document Approvals
+
+**Still to prove:** tests.
 
 #### What it does
 - Store contracts, agreements, licences, certificates, registrations, insurance policies, company policies and statutory records, numbered DOC/0001.
@@ -2248,11 +2579,13 @@ _Contracts, licences and certificates stored with expiry reminders._ Phase 4.
 
 <a id="f-doc-02"></a>
 
-### 3.5.2 DOC-02 Document approvals — Built
+### 3.5.2 DOC-02 Document approvals — In progress (75%)
 
 _Approval workflow and sign-off on documents._ Phase 4.
 
 **Where:** Finance › Documents › `DOC1` Document Vault · Finance › Documents › `DOC2` Document Approvals
+
+**Still to prove:** tests.
 
 #### What it does
 - Send a document's current version for approval to named users of the company, in order, with a purpose. Numbered DA/0001.
@@ -2267,15 +2600,17 @@ _Approval workflow and sign-off on documents._ Phase 4.
 
 <a id="f-3-6"></a>
 
-## 3.6 Capex projects — 1 of 1 built
+## 3.6 Capex projects — 0 of 1 built
 
 <a id="f-cpx-01"></a>
 
-### 3.6.1 CPX-01 Capex projects — Built
+### 3.6.1 CPX-01 Capex projects — In progress (75%)
 
 _Budget against spend for new projects, capital work in progress and capitalisation to assets._ Phase 4.
 
 **Where:** Finance › Capex › `CPX1` Capex Projects
+
+**Still to prove:** tests.
 
 #### What it does
 - A project (CPX/0001) has a name, purpose, approved budget, optional budget by head (heads must add up to the budget), start and target dates, and the board approval reference.
@@ -2287,21 +2622,189 @@ _Budget against spend for new projects, capital work in progress and capitalisat
 #### Not covered yet
 - Borrowing cost capitalisation (Ind AS 23 / AS 16) and pre-operative expense allocation by formula; purchase order commitments against the budget.
 
+<a id="f-3-7"></a>
+
+## 3.7 TReDS — 0 of 7 built
+
+<a id="f-trd-01"></a>
+
+### 3.7.1 TRD-01 Platforms and parties — In progress (75%)
+
+_TReDS registrations on RXIL, M1xchange, Invoicemart, C2treds and DTX as seller, buyer or both, with registration number, designated bank, charges per unit (% with a minimum), annual fee and renewal; customers and suppliers on each platform with their code, limit and longest credit days._ Phase 4.
+
+**Where:** Finance › TReDS › `TRD1` TReDS Dashboard · Finance › TReDS › `TRP1` TReDS Platforms and Parties · Finance › TReDS › `TRS1` Invoices on TReDS · Finance › TReDS › `TRB1` Supplier Units to Pay
+
+**Still to prove:** tests.
+
+#### What it does
+- TReDS registrations on RXIL, M1xchange, Invoicemart, C2treds and DTX as seller, buyer or both, with registration number, designated bank, charges per unit (% with a minimum), annual fee and renewal; customers and suppliers on each platform with their code, limit and longest credit days
+- A registration per platform: seller (MSME), buyer or both; a customer can only be added on a platform where the company sells, a supplier where it buys.
+- Charges per unit as a % of the amount with a minimum, plus GST (18% unless changed); annual fee and renewal date go to the Compliance Calendar.
+- Each party: code on the platform, limit (live units cannot go over it) and longest credit days (a unit's due date cannot be later).
+- Ledgers for discount, charges, GST on charges and TReDS dues can be chosen; left blank Numera makes its own.
+
+#### Built to be sold on its own
+All TReDS code is in server/src/trd/ with its own trd_* tables (migration 1500). It reaches the books only through server/src/trd/common.ts (party ledgers and open bills, bank ledgers, journals and payments through the voucher route, last year's sales, the Treasury cash credit rate).
+
+#### Not covered yet
+- The platforms' own APIs need an agreement with each platform; units, acceptances and bids are typed in (or pasted) from the platform until then.
+- GST on platform charges is kept in its own ledger for the CA to confirm input credit.
+
+<a id="f-trd-02"></a>
+
+### 3.7.2 TRD-02 Factoring units from open invoices — In progress (75%)
+
+_Factoring units made from a customer's open bill-wise invoices (whole or part), checked against open amounts, other live units, the party's limit and longest days; numbered FU/0001; draft, uploaded with the platform's unit id, accepted, rejected with a reason, expired or cancelled; drafts can be deleted._ Phase 4.
+
+**Where:** Finance › TReDS › `TRD1` TReDS Dashboard · Finance › TReDS › `TRP1` TReDS Platforms and Parties · Finance › TReDS › `TRS1` Invoices on TReDS · Finance › TReDS › `TRB1` Supplier Units to Pay
+
+**Still to prove:** tests.
+
+#### What it does
+- Factoring units made from a customer's open bill-wise invoices (whole or part), checked against open amounts, other live units, the party's limit and longest days; numbered FU/0001; draft, uploaded with the platform's unit id, accepted, rejected with a reason, expired or cancelled; drafts can be deleted
+- Only open bills of the customer that are not already in a draft, uploaded or accepted unit can be chosen; part of a bill can go in.
+- The due date is the latest due date of the bills unless given, and cannot be more than the party's longest days after the invoice.
+- Moves allowed: draft to uploaded (the platform's unit id is needed) or cancelled; uploaded to accepted, rejected (reason needed) or cancelled; accepted to financed, expired or cancelled; financed to settled.
+- Rejecting, expiring or cancelling lapses open bids.
+
+#### Built to be sold on its own
+All TReDS code is in server/src/trd/ with its own trd_* tables (migration 1500). It reaches the books only through server/src/trd/common.ts (party ledgers and open bills, bank ledgers, journals and payments through the voucher route, last year's sales, the Treasury cash credit rate).
+
+#### Not covered yet
+- The platforms' own APIs need an agreement with each platform; units, acceptances and bids are typed in (or pasted) from the platform until then.
+- GST on platform charges is kept in its own ledger for the CA to confirm input credit.
+
+<a id="f-trd-03"></a>
+
+### 3.7.3 TRD-03 Financier bids and the best one — In progress (75%)
+
+_Bids on accepted units with financier, rate, fee and validity; each bid's discount (actual days / 365) and cost; the cheapest live bid with net money after platform charges and GST, effective rate a year, and the saving or extra cost against drawing the cash credit for the same days._ Phase 4.
+
+**Where:** Finance › TReDS › `TRD1` TReDS Dashboard · Finance › TReDS › `TRP1` TReDS Platforms and Parties · Finance › TReDS › `TRS1` Invoices on TReDS · Finance › TReDS › `TRB1` Supplier Units to Pay
+
+**Still to prove:** tests.
+
+#### What it does
+- Bids on accepted units with financier, rate, fee and validity; each bid's discount (actual days / 365) and cost; the cheapest live bid with net money after platform charges and GST, effective rate a year, and the saving or extra cost against drawing the cash credit for the same days
+- Discount = amount × rate × days to due ÷ 365; cost = discount + financier fee.
+- Bids past their validity or withdrawn are left out; the lowest cost wins (lower rate on a tie).
+- Net = amount − cost − platform charges − GST on charges; effective rate = cost ÷ net × 365 ÷ days.
+- Against cash credit: interest at the Treasury cash credit / overdraft rate for the same amount and days, less the TReDS cost.
+
+#### Built to be sold on its own
+All TReDS code is in server/src/trd/ with its own trd_* tables (migration 1500). It reaches the books only through server/src/trd/common.ts (party ledgers and open bills, bank ledgers, journals and payments through the voucher route, last year's sales, the Treasury cash credit rate).
+
+#### Not covered yet
+- The platforms' own APIs need an agreement with each platform; units, acceptances and bids are typed in (or pasted) from the platform until then.
+- GST on platform charges is kept in its own ledger for the CA to confirm input credit.
+
+<a id="f-trd-04"></a>
+
+### 3.7.4 TRD-04 Financing posted without recourse — In progress (55%)
+
+_Accepting a bid posts one journal: designated bank Dr net, Discount on TReDS Dr, TReDS Platform Charges Dr, GST on charges Dr, customer Cr against each invoice in the unit; other bids lapse; the buyer's payment to the financier on the due date marks the unit settled with nothing more to post._ Phase 4.
+
+**Where:** Finance › TReDS › `TRD1` TReDS Dashboard · Finance › TReDS › `TRP1` TReDS Platforms and Parties · Finance › TReDS › `TRS1` Invoices on TReDS · Finance › TReDS › `TRB1` Supplier Units to Pay
+
+**Still to prove:** database, tests.
+
+#### What it does
+- Accepting a bid posts one journal: designated bank Dr net, Discount on TReDS Dr, TReDS Platform Charges Dr, GST on charges Dr, customer Cr against each invoice in the unit; other bids lapse; the buyer's payment to the financier on the due date marks the unit settled with nothing more to post
+- TReDS is without recourse to the MSME seller, so the customer's invoices are closed when the financier pays; there is no contingent liability.
+- Discount is a finance cost; GST on platform charges goes to a separate ledger to check for input credit.
+- Only an accepted unit can be financed, not after its due date.
+
+#### Built to be sold on its own
+All TReDS code is in server/src/trd/ with its own trd_* tables (migration 1500). It reaches the books only through server/src/trd/common.ts (party ledgers and open bills, bank ledgers, journals and payments through the voucher route, last year's sales, the Treasury cash credit rate).
+
+#### Not covered yet
+- The platforms' own APIs need an agreement with each platform; units, acceptances and bids are typed in (or pasted) from the platform until then.
+- GST on platform charges is kept in its own ledger for the CA to confirm input credit.
+
+<a id="f-trd-05"></a>
+
+### 3.7.5 TRD-05 Supplier units: accept and pay — In progress (35%)
+
+_Units our suppliers raised on us (FB/0001) from their open bills; acceptance tracked against the MSME 45-day limit; when financed, the supplier's bills move to TReDS Dues Payable by journal; on the due date a payment from the designated bank clears the dues with any platform charges and GST, late days shown._ Phase 4.
+
+**Where:** Finance › TReDS › `TRD1` TReDS Dashboard · Finance › TReDS › `TRP1` TReDS Platforms and Parties · Finance › TReDS › `TRS1` Invoices on TReDS · Finance › TReDS › `TRB1` Supplier Units to Pay
+
+**Still to prove:** database, api, tests.
+
+#### What it does
+- Units our suppliers raised on us (FB/0001) from their open bills; acceptance tracked against the MSME 45-day limit; when financed, the supplier's bills move to TReDS Dues Payable by journal; on the due date a payment from the designated bank clears the dues with any platform charges and GST, late days shown
+- A micro or small supplier must be paid within 45 days of acceptance of goods (MSMED Act section 15; income-tax 43B(h)); days left or days past are shown until we accept.
+- Financed: journal supplier Dr against each bill, TReDS Dues Payable Cr.
+- Paid: payment TReDS Dues Payable Dr (and charges, GST) from the designated bank; a missed TReDS due is reported as a default, so it is flagged.
+
+#### Built to be sold on its own
+All TReDS code is in server/src/trd/ with its own trd_* tables (migration 1500). It reaches the books only through server/src/trd/common.ts (party ledgers and open bills, bank ledgers, journals and payments through the voucher route, last year's sales, the Treasury cash credit rate).
+
+#### Not covered yet
+- The platforms' own APIs need an agreement with each platform; units, acceptances and bids are typed in (or pasted) from the platform until then.
+- GST on platform charges is kept in its own ledger for the CA to confirm input credit.
+
+<a id="f-trd-06"></a>
+
+### 3.7.6 TRD-06 Dues, calendar and alerts — In progress (55%)
+
+_Buyer dues to the platforms, MSME units to accept by day 45 and registration renewals in the Compliance Calendar; alerts for dues overdue or within 3 days, MSME units past 45 days, units waiting for acceptance, and a company over the buyer-mandate turnover not registered as a buyer._ Phase 4.
+
+**Where:** Finance › TReDS › `TRD1` TReDS Dashboard · Finance › TReDS › `TRP1` TReDS Platforms and Parties · Finance › TReDS › `TRS1` Invoices on TReDS · Finance › TReDS › `TRB1` Supplier Units to Pay
+
+**Still to prove:** database, tests.
+
+#### What it does
+- Buyer dues to the platforms, MSME units to accept by day 45 and registration renewals in the Compliance Calendar; alerts for dues overdue or within 3 days, MSME units past 45 days, units waiting for acceptance, and a company over the buyer-mandate turnover not registered as a buyer
+- Calendar items: Pay TReDS (due date, done when paid), Accept supplier unit (invoice + 45 days), Renew registration.
+- Buyer mandate: last financial year's sales above the limit (₹250 crore by default, can be changed) and no active buyer registration.
+
+#### Built to be sold on its own
+All TReDS code is in server/src/trd/ with its own trd_* tables (migration 1500). It reaches the books only through server/src/trd/common.ts (party ledgers and open bills, bank ledgers, journals and payments through the voucher route, last year's sales, the Treasury cash credit rate).
+
+#### Not covered yet
+- The platforms' own APIs need an agreement with each platform; units, acceptances and bids are typed in (or pasted) from the platform until then.
+- GST on platform charges is kept in its own ledger for the CA to confirm input credit.
+
+<a id="f-trd-07"></a>
+
+### 3.7.7 TRD-07 TReDS dashboard and invoices worth discounting — In progress (55%)
+
+_Money awaiting acceptance and open for bids, discounted this year, cost, effective rate and saving against the cash credit; dues to platforms and supplier units waiting; open invoices of customers on TReDS with 15 days or more to run, with estimated cost and the cash credit comparison._ Phase 4.
+
+**Where:** Finance › TReDS › `TRD1` TReDS Dashboard · Finance › TReDS › `TRP1` TReDS Platforms and Parties · Finance › TReDS › `TRS1` Invoices on TReDS · Finance › TReDS › `TRB1` Supplier Units to Pay
+
+**Still to prove:** database, tests.
+
+#### What it does
+- Money awaiting acceptance and open for bids, discounted this year, cost, effective rate and saving against the cash credit; dues to platforms and supplier units waiting; open invoices of customers on TReDS with 15 days or more to run, with estimated cost and the cash credit comparison
+- Suggestions: invoices of customers registered on an active platform, not already in a unit, 15 days or more to due, largest amount × days first.
+- Estimated at the company's average TReDS rate this year (9% until a unit is financed) plus platform charges and GST.
+
+#### Built to be sold on its own
+All TReDS code is in server/src/trd/ with its own trd_* tables (migration 1500). It reaches the books only through server/src/trd/common.ts (party ledgers and open bills, bank ledgers, journals and payments through the voucher route, last year's sales, the Treasury cash credit rate).
+
+#### Not covered yet
+- The platforms' own APIs need an agreement with each platform; units, acceptances and bids are typed in (or pasted) from the platform until then.
+- GST on platform charges is kept in its own ledger for the CA to confirm input credit.
+
 <a id="f-4"></a>
 
-# 4 Sales — 59 of 78 built
+# 4 Sales — 1 of 78 built
 
 Menu groups: **Documents** (QT01, SO01, DC01, SI01, AIV1, RI01, SR01, RIN1, IP01, OV01) · **Masters** (CU01, PT01, PRT1, PRT2, SM01, PL02, SC01) · **Customer Portal** (CPI1, CPU1, CPO1, CPQ1, CPD1, CPF1, CPB1, CPW1, CPL1, CPG1) · **POS** (POS1, POS2) · **CRM** (LE01, PP01, ACC1, TSK1, CPN1, FC01) · **Projects** (PJ01, TS01) · **Dealers** (DLR1, DLO1, SEC1, SCL1, FV01, DAP1, TGT1, DRT1, DPN1) · **Field Sales** (VAN1, VAN2, VAN3) · **Subscriptions** (SUB1, SBR1, SBI1, SUS1, SRN1, SCL2, SMD1, SRV1, SSR1, SSG1, SAN1, SPP1, SCU1) · **Appointments** (ADB1, ACA1, ABK1, ATY1, AAV1, ARS1, ARP1, ASE1) · **Service** (AMC1, WAR1, TKT1, CPA1) · **Exports** (SB01, ICN1, BRC1, ADV1) · **Checks** (MG01).
 
 <a id="f-4-1"></a>
 
-## 4.1 Sales and billing — 18 of 23 built
+## 4.1 Sales and billing — 1 of 23 built
 
 <a id="f-sal-01"></a>
 
-### 4.1.1 SAL-01 Quotations and sales orders — Built
+### 4.1.1 SAL-01 Quotations and sales orders — In progress (75%)
 
 _Quote, convert to order, track pending orders._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Quotation (QT01)
 - Numbered QT/26-27/0001 per financial year. Has a "valid until" date (not before the quotation date).
@@ -2318,9 +2821,11 @@ Quotation revisions, advance against order, order-wise profitability.
 
 <a id="f-sal-02"></a>
 
-### 4.1.2 SAL-02 Delivery challans — Built
+### 4.1.2 SAL-02 Delivery challans — In progress (75%)
 
 _Challans for goods sent, converted to invoice later._ Phase 1.
+
+**Still to prove:** tests.
 
 - DC01, numbered DC/26-27/0001. Made from a sales order (lines pulled with pending quantity) or on its own.
 - Stock goes out on the challan date from the chosen godown. Nothing is posted to the books until the challan is invoiced; the challan is printed as "not a tax invoice".
@@ -2337,9 +2842,11 @@ Job-work and returnable challans (GST rule 55 types), e-way bill from challan.
 
 <a id="f-sal-03"></a>
 
-### 4.1.3 SAL-03 GST invoice, bill of supply, export invoice — Built
+### 4.1.3 SAL-03 GST invoice, bill of supply, export invoice — In progress (75%)
 
 _All GST invoice formats with HSN, place of supply and tax split._ Phase 1.
+
+**Still to prove:** tests.
 
 #### Rules
 - Place of supply: the customer's state by default, can be changed. Same state as our GSTIN: CGST + SGST (half each); other state: IGST.
@@ -2383,11 +2890,13 @@ Notes for rate differences or discounts without goods; editing a note.
 
 <a id="f-sal-05"></a>
 
-### 4.1.5 SAL-05 Recurring invoices — Built
+### 4.1.5 SAL-05 Recurring invoices — In progress (75%)
 
 _Monthly or yearly invoices raised automatically._ Phase 1.
 
 **Where:** Sales › Documents › `RI01` Recurring Invoices
+
+**Still to prove:** tests.
 
 - RI01 Recurring Invoices holds a sales invoice template (customer, items or services, quantities, rates, narration) with a schedule: monthly, quarterly, half-yearly or yearly, on a day from 1 to 28, from a start date and optionally until an end date.
 - The template is checked like an invoice when saved (customer, items, GST rates), so a broken schedule is caught at once.
@@ -2405,9 +2914,11 @@ Rate changes on a date (escalation), emailing the invoice to the customer when r
 
 <a id="f-sal-06"></a>
 
-### 4.1.6 SAL-06 Price lists and customer-wise rates — Built
+### 4.1.6 SAL-06 Price lists and customer-wise rates — In progress (75%)
 
 _Different rates by customer, group, quantity and date._ Phase 1.
+
+**Still to prove:** tests.
 
 - PL02. Lists for sales or purchase; one list per side can be the default. A customer (or supplier) can be put on its own list.
 - Rate for a party: its own list, else the default list, else the item's own sale or purchase rate. A unit with no rate of its own uses the base unit's rate times the conversion.
@@ -2421,9 +2932,11 @@ Price list in another currency, rates including GST (MRP-based), importing a pri
 
 <a id="f-sal-07"></a>
 
-### 4.1.7 SAL-07 Schemes, discounts and free quantity — Built
+### 4.1.7 SAL-07 Schemes, discounts and free quantity — In progress (75%)
 
 _Trade schemes like buy 10 get 1, slab discounts._ Phase 1.
+
+**Still to prove:** tests.
 
 - SC01. A scheme runs between two dates for one item or every item of a group, optionally only for customers on one price list.
 - Buy X get Y free: free quantity = whole multiples of X bought times Y (buy 20 get 1: 45 bags gives 2 free). Or an extra discount % once X is bought, added to the list discount.
@@ -2440,9 +2953,11 @@ Free line updating itself when the bought quantity changes, cash discount for ea
 
 <a id="f-sal-08"></a>
 
-### 4.1.8 SAL-08 Credit limit check — Built
+### 4.1.8 SAL-08 Credit limit check — In progress (75%)
 
 _Warn or block billing above a customer's credit limit._ Phase 1.
+
+**Still to prove:** tests.
 
 - Credit limit is set on the customer ledger (LD01). Exposure = balance in the books + goods on challans not yet invoiced.
 - Checked when saving a delivery challan or a sales invoice. Setting "When a customer is over the credit limit": block (default; the owner can tick "Allow over limit"), warn (saved with a warning), off.
@@ -2453,11 +2968,13 @@ Credit days check (overdue bills block new sales), limit by branch or salesman.
 
 <a id="f-sal-09"></a>
 
-### 4.1.9 SAL-09 UPI QR and payment links — Built
+### 4.1.9 SAL-09 UPI QR and payment links — In progress (75%)
 
 _Print UPI QR on invoice and send payment links._ Phase 1.
 
 **Where:** Settings › Setup › `CO01` Company Settings · Settings › Setup › `RF01` GST States, Units, Rates · Settings › Users and Access › `US01` Roles
+
+**Still to prove:** tests.
 
 - The owner sets the company's UPI ID (and optionally the payee name) in Company Settings (CO01). The ID is checked for the name@bank form.
 - A posted sales invoice shows a UPI QR with the amount still due on that bill (total less receipts set against it). Any UPI app can scan it; the note says "Invoice SI/…". When nothing is due, no QR is shown.
@@ -2472,11 +2989,13 @@ Payment gateway links (Razorpay, Cashfree) with automatic receipt entry, QR on s
 
 <a id="f-sal-10"></a>
 
-### 4.1.10 SAL-10 WhatsApp and email sharing — Built
+### 4.1.10 SAL-10 WhatsApp and email sharing — In progress (75%)
 
 _Send invoices and statements on WhatsApp and email._ Phase 1.
 
 **Where:** Settings › Setup › `ML01` Email Settings · Settings › Setup › `ML02` Sent Mail · Reports › Outstanding › `RM01` Payment Reminders
+
+**Still to prove:** tests.
 
 #### What it does
 - The owner sets the company's own mail server once (ML01): server, port, security (STARTTLS, SSL/TLS), user name and password (an "app password" for Gmail, Outlook or Zoho), the name and address mail is sent from, and a reply-to address. Quick fill for Gmail, Microsoft 365, Zoho (India) and Yahoo. The password is kept encrypted (AES-256-GCM) and never shown again. A test message checks the settings. A server name that points inside a private network (10.x, 192.168.x, localhost, the cloud metadata address 169.254.169.254) is refused when saving and again before each send (BUG-39); an office mail server on the local network is allowed only where Numera runs with NUMERA_MAIL_ALLOW_PRIVATE=1 (desktop or local install).
@@ -2496,11 +3015,13 @@ _Send invoices and statements on WhatsApp and email._ Phase 1.
 
 <a id="f-sal-11"></a>
 
-### 4.1.11 SAL-11 Custom invoice templates — Built
+### 4.1.11 SAL-11 Custom invoice templates — In progress (75%)
 
 _Design print layouts, logo, signatory, amount in words._ Phase 1.
 
 **Where:** Sales › Masters › `PT01` Invoice Templates
+
+**Still to prove:** tests.
 
 #### What it does
 - A template sets how sales invoices, credit notes and debit notes print and how their PDF looks (the PDF that is downloaded, signed or emailed): paper (A4, A5, Letter), colour (six presets from the theme), font (plain or classic), text size, logo and its position (left, right, centre), a line under the company name, standard terms (used when an invoice has none), a footer line, the signatory's name and designation, a signature picture, and whether to print all three copies by default.
@@ -2518,11 +3039,13 @@ _Design print layouts, logo, signatory, amount in words._ Phase 1.
 
 <a id="f-sal-12"></a>
 
-### 4.1.12 SAL-12 Salesman, beat and commission — Built
+### 4.1.12 SAL-12 Salesman, beat and commission — In progress (75%)
 
 _Track sales by salesman and route, calculate commission._ Phase 2.
 
 **Where:** Sales › Masters › `SM01` Salesmen and Beats
+
+**Still to prove:** tests.
 
 - New screen **Salesmen and Beats (SM01)** under Sales, Masters, with four tabs: Salesmen, Beats, Day Plan and Commission.
 - Sales invoices have a **Salesman** field. "From customer or beat" is the default; a salesman or "None" can be chosen instead.
@@ -2552,9 +3075,11 @@ _Track sales by salesman and route, calculate commission._ Phase 2.
 
 <a id="f-sal-13"></a>
 
-### 4.1.13 SAL-13 Customer portal — Built
+### 4.1.13 SAL-13 Customer portal — In progress (75%)
 
 _Customers see invoices and statements and pay online._ Phase 2.
+
+**Still to prove:** tests.
 
 #### What it does
 - The business makes a private link for a customer (works 7 to 365 days; a new link withdraws the old; links can be withdrawn). Only a SHA-256 hash of the link is stored, so the link is shown once.
@@ -2572,11 +3097,13 @@ _Customers see invoices and statements and pay online._ Phase 2.
 
 <a id="f-sal-14"></a>
 
-### 4.1.14 SAL-14 Digital signature on invoices — Built
+### 4.1.14 SAL-14 Digital signature on invoices — In progress (75%)
 
 _Sign PDF invoices and reports with a DSC._ Phase 2.
 
 **Where:** Settings › Setup › `DS01` Digital Signature
+
+**Still to prove:** tests.
 
 #### What it does
 - The owner keeps the company's signing certificate: a .pfx or .p12 file with its private key. The app reads the signer's name, organisation, issuer, serial and validity; refuses a wrong password or an expired certificate; warns when 30 days or less are left.
@@ -2597,11 +3124,13 @@ _Sign PDF invoices and reports with a DSC._ Phase 2.
 
 <a id="f-sal-15"></a>
 
-### 4.1.15 SAL-15 Collections dashboard — Built
+### 4.1.15 SAL-15 Collections dashboard — In progress (75%)
 
 _Receivables ageing, follow-ups and promised dates in one place._ Phase 1.
 
 **Where:** Reports › Outstanding › `CD01` Collections
+
+**Still to prove:** tests.
 
 - CD01 Collections shows, on any date: total receivable from customers (Sundry Debtors), the overdue part and its share, days sales outstanding (receivable ÷ average daily credit sales of the last 90 days), money collected this month, in the last 30 days and the change on the 30 days before.
 - Ageing by due date: not due (including bills due today), 0-30, 31-60, 61-90, 91-180 and over 180 days overdue. A bill due today is not overdue; this also changed the Receivables and Payables Ageing reports (AR01, AP01) so all three agree.
@@ -2636,13 +3165,13 @@ _Salesman login and van godown, beat visiting order, check-in with location, ord
 
 <a id="f-flw-01"></a>
 
-### 4.1.17 FLW-01 Next document in one click — In progress (45%)
+### 4.1.17 FLW-01 Next document in one click — In progress (30%)
 
 _Buttons on a quotation, order, challan, purchase order and goods receipt open the next document (sales order, challan, invoice, GRN, supplier bill) with the party, ship-to and all pending lines filled in._ Phase 1.
 
 **Where:** Sales › Documents › `OV01` Order / Challan View
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - On an open quotation, sales order, delivery challan, purchase order or goods receipt, buttons open the next document: Quotation → Make Sales Order; Sales Order → Make Delivery Challan or Make Invoice; Delivery Challan → Make Invoice; Purchase Order → Receive Goods (GRN) or Enter Supplier Bill; Goods Receipt → Enter Supplier Bill.
@@ -2655,13 +3184,13 @@ _Buttons on a quotation, order, challan, purchase order and goods receipt open t
 
 <a id="f-flw-02"></a>
 
-### 4.1.18 FLW-02 Copy as new — In progress (45%)
+### 4.1.18 FLW-02 Copy as new — In progress (30%)
 
 _Copy an invoice, bill, quotation or order into a new one with the same party, ship-to, items and rates; new date and number._ Phase 1.
 
 **Where:** Sales › Documents › `IP01` Invoice Print
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - "Copy as New" on a sales invoice, purchase bill, quotation, order, challan or goods receipt opens a new document of the same kind with the same party, ship-to address, items, quantities, rates and discounts. Date, number and references are new; nothing links back to the copied document.
@@ -2673,11 +3202,13 @@ _Copy an invoice, bill, quotation or order into a new one with the same party, s
 
 <a id="f-flw-04"></a>
 
-### 4.1.19 FLW-04 Bill to / Ship to (delivery addresses) — Built
+### 4.1.19 FLW-04 Bill to / Ship to (delivery addresses) — In progress (75%)
 
 _Several delivery addresses per customer with consignee name and GSTIN; picked on quotations, orders, challans and invoices; printed as Ship to; e-invoice ShipDtls and e-way bill Bill to - Ship to._ Phase 1.
 
 **Where:** Accounting › Masters › `LD01` Ledgers · Sales › Masters › `CU01` Customers
+
+**Still to prove:** tests.
 
 #### What it does
 - A customer or supplier keeps any number of delivery addresses: short name, consignee name, address lines, city, PIN, state, consignee GSTIN (optional), phone at site; one can be the default. Checks: PIN of 6 digits not starting with 0, consignee GSTIN valid and of the same state as the address, names unique per party. Removing an address only puts it away; documents keep their own copy.
@@ -2693,13 +3224,13 @@ _Several delivery addresses per customer with consignee name and GSTIN; picked o
 
 <a id="f-flw-05"></a>
 
-### 4.1.20 FLW-05 Receive payment / pay bill from the invoice — In progress (45%)
+### 4.1.20 FLW-05 Receive payment / pay bill from the invoice — In progress (30%)
 
 _Receive Payment on a sales invoice and Pay Bill on a purchase bill open a receipt or payment voucher with the party, pending amount and the bill reference filled in._ Phase 1.
 
 **Where:** Sales › Documents › `IP01` Invoice Print
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - A posted sales invoice shows "Receive Payment"; a posted purchase bill shows "Pay Bill".
@@ -2713,13 +3244,13 @@ _Receive Payment on a sales invoice and Pay Bill on a purchase bill open a recei
 
 <a id="f-flw-07"></a>
 
-### 4.1.21 FLW-07 Place of supply from the delivery address — In progress (45%)
+### 4.1.21 FLW-07 Place of supply from the delivery address — In progress (30%)
 
 _Choosing a Ship To address suggests the place of supply (IGST s.10(1)(a) delivery state for the buyer, s.10(1)(b) buyer's state for a third person) with a Use button; never changed by itself._ Phase 1.
 
 **Where:** Sales › Documents › `SI01` Sales Invoice
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - On a sales invoice (SI01) and on quotations, orders and challans, choosing a Ship To address can show a short note under it with a "Use <state>" button. Nothing changes until the user presses it.
@@ -2734,11 +3265,13 @@ _Choosing a Ship To address suggests the place of supply (IGST s.10(1)(a) delive
 
 <a id="f-flw-08"></a>
 
-### 4.1.22 FLW-08 Statement of account by print, PDF, email or WhatsApp — Built
+### 4.1.22 FLW-08 Statement of account by print, PDF, email or WhatsApp — In progress (75%)
 
 _SOA1: a customer's or supplier's account for a period with references, running balance and open bills; PDF; emailed with the PDF through the mail server or shared on WhatsApp, logged._ Phase 1.
 
 **Where:** Reports › Outstanding › `SOA1` Statement of Account
+
+**Still to prove:** tests.
 
 #### What it does
 - Reports › Outstanding › Statement of Account (SOA1): choose a customer or supplier and a period.
@@ -2753,11 +3286,13 @@ _SOA1: a customer's or supplier's account for a period with references, running 
 
 <a id="f-flw-09"></a>
 
-### 4.1.23 FLW-09 Send the receipt after saving — Built
+### 4.1.23 FLW-09 Send the receipt after saving — In progress (75%)
 
 _Save and Send on a receipt voucher; the printed receipt goes to the customer by email with a PDF or on WhatsApp, logged._ Phase 1.
 
 **Where:** Accounting › Vouchers › `VP01` Voucher Print
+
+**Still to prove:** tests.
 
 #### What it does
 - Receipt Voucher (RV01) has "Save and Send": it saves, opens the printed receipt (VP01) and the send box.
@@ -2767,15 +3302,17 @@ _Save and Send on a receipt voucher; the printed receipt goes to the customer by
 
 <a id="f-4-2"></a>
 
-## 4.2 POS — 4 of 4 built
+## 4.2 POS — 0 of 4 built
 
 <a id="f-pos-01"></a>
 
-### 4.2.1 POS-01 Fast counter billing — Built
+### 4.2.1 POS-01 Fast counter billing — In progress (75%)
 
 _Retail billing screen with quick item search._ Phase 2.
 
 **Where:** Sales › POS › `POS1` Counter Billing · Sales › POS › `POS2` Shifts and Day-end
+
+**Still to prove:** tests.
 
 #### Counters and shifts
 - A **counter** (POS2 setup) names the godown stock leaves from, the cash ledger of its drawer, and the bank ledgers that receive UPI and card money. The first counter is made with the company's Cash ledger, first bank account, first godown and a bill-wise ledger **Counter Customer (Walk-in)** under Sundry Debtors.
@@ -2806,11 +3343,13 @@ _Retail billing screen with quick item search._ Phase 2.
 
 <a id="f-pos-02"></a>
 
-### 4.2.2 POS-02 Barcode scan billing — Built
+### 4.2.2 POS-02 Barcode scan billing — In progress (75%)
 
 _Scan items into the bill._ Phase 2.
 
 **Where:** Sales › POS › `POS1` Counter Billing · Sales › POS › `POS2` Shifts and Day-end
+
+**Still to prove:** tests.
 
 Built together with POS-01: see [POS-01.md](POS-01.md) for the rules (barcode scan, cash drawer and day-end, offline bills).
 
@@ -2822,11 +3361,13 @@ Built together with POS-01: see [POS-01.md](POS-01.md) for the rules (barcode sc
 
 <a id="f-pos-03"></a>
 
-### 4.2.3 POS-03 Cash drawer and day-end closing — Built
+### 4.2.3 POS-03 Cash drawer and day-end closing — In progress (75%)
 
 _Cash in hand, shift and day-end report._ Phase 2.
 
 **Where:** Sales › POS › `POS1` Counter Billing · Sales › POS › `POS2` Shifts and Day-end
+
+**Still to prove:** tests.
 
 Built together with POS-01: see [POS-01.md](POS-01.md) for the rules (barcode scan, cash drawer and day-end, offline bills).
 
@@ -2838,11 +3379,13 @@ Built together with POS-01: see [POS-01.md](POS-01.md) for the rules (barcode sc
 
 <a id="f-pos-04"></a>
 
-### 4.2.4 POS-04 Offline POS — Built
+### 4.2.4 POS-04 Offline POS — In progress (75%)
 
 _Keep billing when internet is down._ Phase 2.
 
 **Where:** Sales › POS › `POS1` Counter Billing · Sales › POS › `POS2` Shifts and Day-end
+
+**Still to prove:** tests.
 
 Built together with POS-01: see [POS-01.md](POS-01.md) for the rules (barcode scan, cash drawer and day-end, offline bills).
 
@@ -2854,15 +3397,17 @@ Built together with POS-01: see [POS-01.md](POS-01.md) for the rules (barcode sc
 
 <a id="f-4-3"></a>
 
-## 4.3 CRM — 3 of 7 built
+## 4.3 CRM — 0 of 7 built
 
 <a id="f-crm-01"></a>
 
-### 4.3.1 CRM-01 Leads and follow-ups — Built
+### 4.3.1 CRM-01 Leads and follow-ups — In progress (75%)
 
 _Track enquiries and reminders._ Phase 2.
 
 **Where:** Sales › CRM › `LE01` Leads
+
+**Still to prove:** tests.
 
 - New screen **Leads (LE01)** under Sales, CRM.
 - A lead records:
@@ -2884,11 +3429,13 @@ _Track enquiries and reminders._ Phase 2.
 
 <a id="f-crm-02"></a>
 
-### 4.3.2 CRM-02 Sales pipeline — Built
+### 4.3.2 CRM-02 Sales pipeline — In progress (75%)
 
 _Stages from lead to won or lost._ Phase 2.
 
 **Where:** Sales › CRM › `PP01` Sales Pipeline
+
+**Still to prove:** tests.
 
 - New screen **Sales Pipeline (PP01)** under Sales, CRM.
 - **Stages:** New, Contacted, Qualified, Quoted, Won and Lost. Every stage change is kept on the lead's history.
@@ -2908,11 +3455,13 @@ _Stages from lead to won or lost._ Phase 2.
 
 <a id="f-crm-03"></a>
 
-### 4.3.3 CRM-03 Quote-to-order conversion — Built
+### 4.3.3 CRM-03 Quote-to-order conversion — In progress (75%)
 
 _Turn a won quote into an order and invoice._ Phase 2.
 
 **Where:** Sales › CRM › `LE01` Leads
+
+**Still to prove:** tests.
 
 - From a lead that is a customer, **Make Quotation** creates a normal quotation (QT01) with the lines given. The normal quotation checks apply.
 - The lead moves to **Quoted**, and its value becomes the quotation's taxable value.
@@ -2925,13 +3474,13 @@ _Turn a won quote into an order and invoice._ Phase 2.
 
 <a id="f-crm-04"></a>
 
-### 4.3.4 CRM-04 Customer 360 — In progress (65%)
+### 4.3.4 CRM-04 Customer 360 — In progress (50%)
 
 _Each customer on one page: 12-month sales, top items, dues and overdue, open quotes and orders, people, tasks, leads and history; health (active, slowing, dormant)._ Phase 4.
 
 **Where:** Sales › CRM › `ACC1` Customer 360 · Sales › CRM › `TSK1` Tasks and Calendar · Sales › CRM › `CPN1` Campaigns · Sales › CRM › `FC01` Forecast and Targets
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - The list shows every customer (a ledger under Sundry Debtors, or marked customer or both) with:
@@ -2955,13 +3504,13 @@ _Each customer on one page: 12-month sales, top items, dues and overdue, open qu
 
 <a id="f-crm-05"></a>
 
-### 4.3.5 CRM-05 Tasks and calendar — In progress (65%)
+### 4.3.5 CRM-05 Tasks and calendar — In progress (50%)
 
 _Calls, visits, meetings and to-dos per person on leads or customers; done with an outcome into history and the next task; week calendar._ Phase 4.
 
 **Where:** Sales › CRM › `ACC1` Customer 360 · Sales › CRM › `TSK1` Tasks and Calendar · Sales › CRM › `CPN1` Campaigns · Sales › CRM › `FC01` Forecast and Targets
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - A task is one of: call, visit, meeting, WhatsApp, e-mail or to-do. It has a date, an optional time and a priority. It can be about a lead or a customer, and it can be given to any person of the company (by default, the one who makes it).
@@ -2975,13 +3524,13 @@ _Calls, visits, meetings and to-dos per person on leads or customers; done with 
 
 <a id="f-crm-06"></a>
 
-### 4.3.6 CRM-06 Campaigns and lead capture — In progress (65%)
+### 4.3.6 CRM-06 Campaigns and lead capture — In progress (50%)
 
 _Campaigns with budget and cost; public enquiry form per campaign; pasted lead lists; duplicate phones noted on the open lead; ROI._ Phase 4.
 
 **Where:** Sales › CRM › `ACC1` Customer 360 · Sales › CRM › `TSK1` Tasks and Calendar · Sales › CRM › `CPN1` Campaigns · Sales › CRM › `FC01` Forecast and Targets
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - A campaign has a code, name, channel (exhibition, WhatsApp, SMS, e-mail, website, marketplace, ads, referral, other), dates, budget and actual cost.
@@ -2995,13 +3544,13 @@ _Campaigns with budget and cost; public enquiry form per campaign; pasted lead l
 
 <a id="f-crm-07"></a>
 
-### 4.3.7 CRM-07 Forecast, targets and win/loss — In progress (65%)
+### 4.3.7 CRM-07 Forecast, targets and win/loss — In progress (50%)
 
 _Expected close and chance on leads; weighted forecast by month and salesman; monthly salesman targets against invoiced sales; win/loss by salesman._ Phase 4.
 
 **Where:** Sales › CRM › `ACC1` Customer 360 · Sales › CRM › `TSK1` Tasks and Calendar · Sales › CRM › `CPN1` Campaigns · Sales › CRM › `FC01` Forecast and Targets
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - An open lead can have an expected close date and a chance (0 to 100%). With no chance given, the stage decides it: new 10%, contacted 20%, qualified 40%, quoted 60%.
@@ -3020,15 +3569,17 @@ _Expected close and chance on leads; weighted forecast by month and salesman; mo
 
 <a id="f-4-4"></a>
 
-## 4.4 Projects and services — 4 of 4 built
+## 4.4 Projects and services — 0 of 4 built
 
 <a id="f-prj-01"></a>
 
-### 4.4.1 PRJ-01 Projects and tasks — Built
+### 4.4.1 PRJ-01 Projects and tasks — In progress (75%)
 
 _Projects with tasks and owners._ Phase 2.
 
 **Where:** Sales › Projects › `PJ01` Projects
+
+**Still to prove:** tests.
 
 - New screen **Projects (PJ01)** under Sales, Projects.
 - A project has a customer, a billing method (by the hour, by milestone, monthly retainer, or not billed), the service item billed (its SAC and GST rate), the rate or retainer, budget hours, start and end dates, and a status (open, on hold, closed).
@@ -3041,11 +3592,13 @@ _Projects with tasks and owners._ Phase 2.
 
 <a id="f-prj-02"></a>
 
-### 4.4.2 PRJ-02 Timesheets — Built
+### 4.4.2 PRJ-02 Timesheets — In progress (75%)
 
 _Log hours by project and task._ Phase 2.
 
 **Where:** Sales › Projects › `TS01` Timesheets
+
+**Still to prove:** tests.
 
 - New screen **Timesheets (TS01)** under Sales, Projects: log hours by date, project and task, with a note and whether it is billable. It shows the week, and owners can see everyone's time.
 - Rules:
@@ -3062,11 +3615,13 @@ _Log hours by project and task._ Phase 2.
 
 <a id="f-prj-03"></a>
 
-### 4.4.3 PRJ-03 Milestone and retainer billing — Built
+### 4.4.3 PRJ-03 Milestone and retainer billing — In progress (75%)
 
 _Bill by milestone, hours or monthly retainer._ Phase 2.
 
 **Where:** Sales › Projects › `PJ01` Projects
+
+**Still to prove:** tests.
 
 **Bill Now** on a project shows what is due up to today, then raises a normal sales invoice. The invoice carries the project's cost centre, and the normal invoice checks and GST apply. What is due depends on the billing method:
 
@@ -3083,11 +3638,13 @@ Billed hours, milestones and months are marked against the invoice. If the invoi
 
 <a id="f-prj-04"></a>
 
-### 4.4.4 PRJ-04 Project profitability — Built
+### 4.4.4 PRJ-04 Project profitability — In progress (75%)
 
 _Income vs cost by project._ Phase 2.
 
 **Where:** Sales › Projects › `PJ01` Projects
+
+**Still to prove:** tests.
 
 For each project, PJ01 shows:
 - **Hours** (and % of budget hours).
@@ -3105,15 +3662,17 @@ The cost of time is a management figure, not an entry in the books. Salaries are
 
 <a id="f-4-5"></a>
 
-## 4.5 Exports and imports — 4 of 4 built
+## 4.5 Exports and imports — 0 of 4 built
 
 <a id="f-exm-01"></a>
 
-### 4.5.1 EXM-01 Export documents and LUT — Built
+### 4.5.1 EXM-01 Export documents and LUT — In progress (75%)
 
 _Shipping bill details, LUT, export packing list and certificate of origin._ Phase 4.
 
 **Where:** Sales › Exports › `SB01` Shipping Bills and LUT · Sales › Exports › `ICN1` Export Incentives · Sales › Exports › `BRC1` Foreign Payments · Sales › Exports › `ADV1` Advance and EPCG Licences
+
+**Still to prove:** tests.
 
 #### What it does
 - Letter of Undertaking: one per financial year (ARN, filed on, valid 1 April to 31 March unless changed). Re-filing the same year replaces it. A note shows when the current year has none.
@@ -3129,11 +3688,13 @@ _Shipping bill details, LUT, export packing list and certificate of origin._ Pha
 
 <a id="f-exm-02"></a>
 
-### 4.5.2 EXM-02 Export incentives — Built
+### 4.5.2 EXM-02 Export incentives — In progress (75%)
 
 _RoDTEP and duty drawback claimed, received and used._ Phase 4.
 
 **Where:** Sales › Exports › `SB01` Shipping Bills and LUT · Sales › Exports › `ICN1` Export Incentives · Sales › Exports › `BRC1` Foreign Payments · Sales › Exports › `ADV1` Advance and EPCG Licences
+
+**Still to prove:** tests.
 
 #### What it does
 - On the shipping bill choose RoDTEP, drawback, both or none, with the rate as % of FOB (RoDTEP up to 10%, drawback up to 30%). Amount = FOB in rupees x rate.
@@ -3148,11 +3709,13 @@ _RoDTEP and duty drawback claimed, received and used._ Phase 4.
 
 <a id="f-exm-03"></a>
 
-### 4.5.3 EXM-03 Foreign payment tracking — Built
+### 4.5.3 EXM-03 Foreign payment tracking — In progress (75%)
 
 _Export proceeds (EDPMS) and import payments (IDPMS) tracked to closure within RBI time limits._ Phase 4.
 
 **Where:** Sales › Exports › `SB01` Shipping Bills and LUT · Sales › Exports › `ICN1` Export Incentives · Sales › Exports › `BRC1` Foreign Payments · Sales › Exports › `ADV1` Advance and EPCG Licences
+
+**Still to prove:** tests.
 
 #### What it does
 - Export side: each shipping bill shows the amount due (the larger of invoice and FOB in foreign currency), received, still to come, realise-by date and EDPMS status.
@@ -3167,11 +3730,13 @@ _Export proceeds (EDPMS) and import payments (IDPMS) tracked to closure within R
 
 <a id="f-exm-04"></a>
 
-### 4.5.4 EXM-04 Advance Authorisation and EPCG — Built
+### 4.5.4 EXM-04 Advance Authorisation and EPCG — In progress (75%)
 
 _Licence import entitlements and export obligations tracked to redemption._ Phase 4.
 
 **Where:** Sales › Exports › `SB01` Shipping Bills and LUT · Sales › Exports › `ICN1` Export Incentives · Sales › Exports › `BRC1` Foreign Payments · Sales › Exports › `ADV1` Advance and EPCG Licences
+
+**Still to prove:** tests.
 
 #### What it does
 - Licence: kind, number (unique), issue date, duty saved, export obligation, import period and obligation date.
@@ -3186,15 +3751,17 @@ _Licence import entitlements and export obligations tracked to redemption._ Phas
 
 <a id="f-4-6"></a>
 
-## 4.6 Dealer management — 4 of 8 built
+## 4.6 Dealer management — 0 of 8 built
 
 <a id="f-dms-01"></a>
 
-### 4.6.1 DMS-01 Dealer ordering — Built
+### 4.6.1 DMS-01 Dealer ordering — In progress (75%)
 
 _Dealers place orders from a portal or phone with their prices, schemes and credit._ Phase 4.
 
 **Where:** Sales › Dealers › `DLR1` Dealers · Sales › Dealers › `DLO1` Dealer Orders · Sales › Dealers › `SEC1` Secondary Sales · Sales › Dealers › `SCL1` Scheme Claims · Sales › Dealers › `FV01` Field Visits
+
+**Still to prove:** tests.
 
 #### What it does
 - A dealer is a customer ledger (Sundry Debtors) set up as distributor, dealer or retailer, optionally under a distributor, with territory, salesman and a minimum order value. Credit limit and credit days stay on the ledger.
@@ -3207,11 +3774,13 @@ _Dealers place orders from a portal or phone with their prices, schemes and cred
 
 <a id="f-dms-02"></a>
 
-### 4.6.2 DMS-02 Secondary sales and dealer stock — Built
+### 4.6.2 DMS-02 Secondary sales and dealer stock — In progress (75%)
 
 _Dealer sales to retailers and stock at dealers._ Phase 4.
 
 **Where:** Sales › Dealers › `DLR1` Dealers · Sales › Dealers › `DLO1` Dealer Orders · Sales › Dealers › `SEC1` Secondary Sales · Sales › Dealers › `SCL1` Scheme Claims · Sales › Dealers › `FV01` Field Visits
+
+**Still to prove:** tests.
 
 #### What it does
 - Secondary sales (dealer to retailer or customer) are reported by the dealer on their link or entered in the office: date, sold to, items, quantity and value. Future dates are refused.
@@ -3223,11 +3792,13 @@ _Dealer sales to retailers and stock at dealers._ Phase 4.
 
 <a id="f-dms-03"></a>
 
-### 4.6.3 DMS-03 Scheme claims and settlement — Built
+### 4.6.3 DMS-03 Scheme claims and settlement — In progress (75%)
 
 _Dealer scheme, discount and incentive claims checked and settled by credit note._ Phase 4.
 
 **Where:** Sales › Dealers › `DLR1` Dealers · Sales › Dealers › `DLO1` Dealer Orders · Sales › Dealers › `SEC1` Secondary Sales · Sales › Dealers › `SCL1` Scheme Claims · Sales › Dealers › `FV01` Field Visits
+
+**Still to prove:** tests.
 
 #### What it does
 - A target scheme has a code, period, basis (value billed, or quantity of chosen items), who it is for (distributors, dealers, retailers) and slabs. The slab reached pays on the whole achievement: value x % or quantity x rate a unit. Slabs above 25% are refused.
@@ -3240,11 +3811,13 @@ _Dealer scheme, discount and incentive claims checked and settled by credit note
 
 <a id="f-dms-04"></a>
 
-### 4.6.4 DMS-04 Field force visits — Built
+### 4.6.4 DMS-04 Field force visits — In progress (75%)
 
 _Sales staff check-in at dealers, orders taken, collections and beat compliance._ Phase 4.
 
 **Where:** Sales › Dealers › `DLR1` Dealers · Sales › Dealers › `DLO1` Dealer Orders · Sales › Dealers › `SEC1` Secondary Sales · Sales › Dealers › `SCL1` Scheme Claims · Sales › Dealers › `FV01` Field Visits
+
+**Still to prove:** tests.
 
 #### What it does
 - A salesman checks in at a dealer (location taken from the phone when allowed); only one open visit per salesman. Check-out records the outcome: order taken (the order goes to Dealer Orders with its credit check), payment collected (amount needed), no order (reason needed), shop closed or complaint. Times are India time.
@@ -3256,13 +3829,13 @@ _Sales staff check-in at dealers, orders taken, collections and beat compliance.
 
 <a id="f-dms-05"></a>
 
-### 4.6.5 DMS-05 Dealer onboarding and KYC — In progress (65%)
+### 4.6.5 DMS-05 Dealer onboarding and KYC — In progress (50%)
 
 _Dealers apply through one shared link with GSTIN, PAN, bank and documents; KYC checks (GSTIN check character, PAN in GSTIN, state, duplicates, documents); approval makes the ledger and the dealer._ Phase 4.
 
 **Where:** Sales › Dealers › `DAP1` Dealer Applications · Sales › Dealers › `TGT1` Territories and Targets · Sales › Dealers › `DRT1` Dealer Returns · Sales › Dealers › `DPN1` Dealer Payments
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - The company makes one application link (valid 90 days; a new link stops the old one, and it can be withdrawn). It is shared on WhatsApp, the website or by field staff. No sign-in is needed to apply.
@@ -3283,13 +3856,13 @@ _Dealers apply through one shared link with GSTIN, PAN, bank and documents; KYC 
 
 <a id="f-dms-06"></a>
 
-### 4.6.6 DMS-06 Territories and targets — In progress (65%)
+### 4.6.6 DMS-06 Territories and targets — In progress (50%)
 
 _Zones, regions and areas with managers; dealers placed in areas; monthly primary and secondary targets rolled up the territory tree; copy last month._ Phase 4.
 
 **Where:** Sales › Dealers › `DAP1` Dealer Applications · Sales › Dealers › `TGT1` Territories and Targets · Sales › Dealers › `DRT1` Dealer Returns · Sales › Dealers › `DPN1` Dealer Payments
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - Territories have three levels: zone, region and area. A region sits under a zone, and an area sits under a region or a zone. Nothing can sit under itself. Each territory can have a manager (a salesman).
@@ -3307,13 +3880,13 @@ _Zones, regions and areas with managers; dealers placed in areas; monthly primar
 
 <a id="f-dms-07"></a>
 
-### 4.6.7 DMS-07 Dealer returns — In progress (65%)
+### 4.6.7 DMS-07 Dealer returns — In progress (50%)
 
 _Dealers ask to return damaged, expired or excess goods on their link; approved returns become sales returns against the dealer's own invoices, newest first, within the credit-note time limit._ Phase 4.
 
 **Where:** Sales › Dealers › `DAP1` Dealer Applications · Sales › Dealers › `TGT1` Territories and Targets · Sales › Dealers › `DRT1` Dealer Returns · Sales › Dealers › `DPN1` Dealer Payments
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - The dealer asks on their link, or the office notes it: items, quantity and reason (damaged, expired, excess, wrong item, quality). Up to 10 an hour come from a link.
@@ -3326,13 +3899,13 @@ _Dealers ask to return damaged, expired or excess goods on their link; approved 
 
 <a id="f-dms-08"></a>
 
-### 4.6.8 DMS-08 Dealer account and payments — In progress (65%)
+### 4.6.8 DMS-08 Dealer account and payments — In progress (50%)
 
 _Statement and open bills on the dealer's link; dealers report payments with UTR; office books them as receipts against the oldest bills._ Phase 4.
 
 **Where:** Sales › Dealers › `DAP1` Dealer Applications · Sales › Dealers › `TGT1` Territories and Targets · Sales › Dealers › `DRT1` Dealer Returns · Sales › Dealers › `DPN1` Dealer Payments
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - The dealer's link now shows the following:
@@ -3349,15 +3922,17 @@ _Statement and open bills on the dealer's link; dealers report payments with UTR
 
 <a id="f-4-7"></a>
 
-## 4.7 Service and warranty — 4 of 4 built
+## 4.7 Service and warranty — 0 of 4 built
 
 <a id="f-svc-01"></a>
 
-### 4.7.1 SVC-01 AMC and service contracts — Built
+### 4.7.1 SVC-01 AMC and service contracts — In progress (75%)
 
 _Annual maintenance contracts with visits, billing and renewal._ Phase 4.
 
 **Where:** Sales › Service › `AMC1` AMC Contracts · Sales › Service › `WAR1` Warranty · Sales › Service › `TKT1` Service Tickets · Sales › Service › `CPA1` Complaints and CAPA
+
+**Still to prove:** tests.
 
 #### What it does
 - Contract AMC/0001 onwards: customer, kind (comprehensive, non-comprehensive, labour only), equipment covered (item, serial, location; empty = all the customer's equipment), period, value before GST, billing (upfront, quarterly, monthly), service item used on the bills, preventive visits a year, response time in hours.
@@ -3367,11 +3942,13 @@ _Annual maintenance contracts with visits, billing and renewal._ Phase 4.
 
 <a id="f-svc-02"></a>
 
-### 4.7.2 SVC-02 Warranty registration and claims — Built
+### 4.7.2 SVC-02 Warranty registration and claims — In progress (75%)
 
 _Serial-wise warranty, claims and replacements._ Phase 4.
 
 **Where:** Sales › Service › `AMC1` AMC Contracts · Sales › Service › `WAR1` Warranty · Sales › Service › `TKT1` Service Tickets · Sales › Service › `CPA1` Complaints and CAPA
+
+**Still to prove:** tests.
 
 #### What it does
 - Register from Sales: every serial sold on a posted sales invoice whose item carries warranty months (Items master) is registered from the invoice date: ends on sale date + months - 1 day, customer and invoice kept. Running it again registers only new sales.
@@ -3381,11 +3958,13 @@ _Serial-wise warranty, claims and replacements._ Phase 4.
 
 <a id="f-svc-03"></a>
 
-### 4.7.3 SVC-03 Service tickets and engineer visits — Built
+### 4.7.3 SVC-03 Service tickets and engineer visits — In progress (75%)
 
 _Complaints logged, assigned to engineers, spares used, closed with customer sign-off._ Phase 4.
 
 **Where:** Sales › Service › `AMC1` AMC Contracts · Sales › Service › `WAR1` Warranty · Sales › Service › `TKT1` Service Tickets · Sales › Service › `CPA1` Complaints and CAPA
+
+**Still to prove:** tests.
 
 #### What it does
 - Ticket ST/0001 onwards: customer, contact, site, equipment and serial, kind (breakdown, installation, preventive visit, warranty claim), problem, priority, engineer.
@@ -3397,11 +3976,13 @@ _Complaints logged, assigned to engineers, spares used, closed with customer sig
 
 <a id="f-svc-04"></a>
 
-### 4.7.4 SVC-04 Complaints and CAPA — Built
+### 4.7.4 SVC-04 Complaints and CAPA — In progress (75%)
 
 _Customer complaints with root cause and corrective and preventive action, linked to quality._ Phase 4.
 
 **Where:** Sales › Service › `AMC1` AMC Contracts · Sales › Service › `WAR1` Warranty · Sales › Service › `TKT1` Service Tickets · Sales › Service › `CPA1` Complaints and CAPA
+
+**Still to prove:** tests.
 
 #### What it does
 - Complaint CC/0001 onwards: customer, date received, item, batch or serial, service ticket if any, category (quality, delivery, billing, service, other), severity (minor, major, critical), description, containment, owner, target date (7 days for critical, else 30 by default).
@@ -3410,17 +3991,19 @@ _Customer complaints with root cause and corrective and preventive action, linke
 
 <a id="f-4-8"></a>
 
-## 4.8 Subscriptions — 10 of 10 built
+## 4.8 Subscriptions — 0 of 10 built
 
 Module notes: `docs/subscriptions.md`.
 
 <a id="f-sub-01"></a>
 
-### 4.8.1 SUB-01 Plans, add-ons and coupons — Built
+### 4.8.1 SUB-01 Plans, add-ons and coupons — In progress (75%)
 
 _Subscription price book: plans and add-ons billed monthly to every 3 years, flat, per-unit, tiered or volume pricing, setup fee, free trial, service item with SAC and GST; coupons (% or amount, number of bills, validity, uses)._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - A **plan** or **add-on** has a code, a name, a billing period (monthly, quarterly, half-yearly, yearly, 2 or 3 years) and a **service item**, which gives the SAC and GST rate on the invoice. Goods items are refused; an item without a GST rate is refused.
 - **Pricing**: flat price per period; per unit (users, machines...); **tiered** (each band of units at its own price, e.g. first 10 at ₹100, next 40 at ₹80); **volume** (all units at the price of the band the quantity falls in). Only the last band can be open-ended; two bands cannot share an upper limit.
@@ -3430,11 +4013,13 @@ _Subscription price book: plans and add-ons billed monthly to every 3 years, fla
 
 <a id="f-sub-02"></a>
 
-### 4.8.2 SUB-02 Subscriptions and contracts — Built
+### 4.8.2 SUB-02 Subscriptions and contracts — In progress (75%)
 
 _Customer subscriptions with plans and quantities, agreed prices, term, auto-renew, notice, price rise at renewal, trial, pause and resume, cancel now, at period end or term end, withdraw cancellation, AMC contract link, history._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - A subscription is for one customer (a Sundry Debtors ledger) with one or more plans and add-ons of the same billing period, each with a quantity and an optional agreed price.
 - **Billing**: in advance (on the first day of each period) or in arrears (the day after it ends); periods from the start date, or calendar periods (month, quarter Apr-Jun..., half-year Apr-Sep / Oct-Mar, year Apr-Mar) with the first part period charged by days.
@@ -3447,11 +4032,13 @@ _Customer subscriptions with plans and quantities, agreed prices, term, auto-ren
 
 <a id="f-sub-03"></a>
 
-### 4.8.3 SUB-03 Recurring billing runs — Built
+### 4.8.3 SUB-03 Recurring billing runs — In progress (75%)
 
 _GST invoices for every period due: in advance or arrears, calendar (financial-year) or anniversary periods with part-period by days, setup fee, coupons, one invoice per customer, renewal with escalation, end of term, preview, hourly automatic run._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - **Preview** first: every invoice due up to a chosen date (at most a month ahead), with its lines, renewals and totals. Nothing is posted.
 - **Raise Invoices** makes a GST sales invoice per customer and date (all its subscriptions together) or one per subscription period (setting). The invoice is a normal Numera sales invoice: its own number series, place of supply, e-invoice, approval rules and lock date apply. Line text: plan, units, period, "part period" when not a full one, subscription number. One customer PO goes on the invoice when it covers one subscription.
@@ -3462,11 +4049,13 @@ _GST invoices for every period due: in advance or arrears, calendar (financial-y
 
 <a id="f-sub-04"></a>
 
-### 4.8.4 SUB-04 Plan changes with proration — Built
+### 4.8.4 SUB-04 Plan changes with proration — In progress (75%)
 
 _Upgrade, downgrade or quantity change now (part-period invoice for the extra, GST credit note against the invoice for the reduction) or from the next period or renewal; credit on cancellation._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - A change gives the new set of plans and quantities and when it takes effect: **today**, **from the next period**, or **from the renewal**.
 - Today, when the current period is already billed: for each plan that costs more, a **part-period invoice** for the extra × days left ÷ days in the period; for each plan that costs less or is dropped, a **GST credit note** (Numera's sales return against that invoice, section 34) for that share of the days left, by quantity on the original invoice line. A change cannot be back-dated into a billed period.
@@ -3476,11 +4065,13 @@ _Upgrade, downgrade or quantity change now (part-period invoice for the extra, G
 
 <a id="f-sub-05"></a>
 
-### 4.8.5 SUB-05 Usage and meter billing — Built
+### 4.8.5 SUB-05 Usage and meter billing — In progress (75%)
 
 _Metered plans (per unit, bands, units included, minimum charge), counted or meter readings, CSV import, usage billed once per period._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - A plan can be **charged on usage** (metered): a price per unit, or bands (graduated or volume), with **units included** free each period and a **minimum charge** per period.
 - A metered plan is either **counted** (each entry is units used) or **read from a meter** (each entry is a reading; units used = this reading less the last one). The first reading only sets the start. A reading below the last one is refused, and so is a reading before a later one.
@@ -3490,11 +4081,13 @@ _Metered plans (per unit, bands, units included, minimum charge), counted or met
 
 <a id="f-sub-06"></a>
 
-### 4.8.6 SUB-06 Renewal worklist, reminders and quotes — Built
+### 4.8.6 SUB-06 Renewal worklist, reminders and quotes — In progress (75%)
 
 _Renewals due in 90 days with value and stage, renewal quotation for the next term, reminders by e-mail/WhatsApp, automatic reminders._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - The renewal worklist shows every subscription with a term ending in the next 90 days (or already ended and not renewed), its value for a year at today's prices, the stage (due, reminded, quoted, renewing, ending) and a note.
 - **Renewal quote**: makes a Numera quotation for the next term at the agreed prices (metered plans are left out). The quote is linked to the subscription.
@@ -3503,11 +4096,13 @@ _Renewals due in 90 days with value and stage, renewal quotation for the next te
 
 <a id="f-sub-07"></a>
 
-### 4.8.7 SUB-07 Mandates, collections and dunning — Built
+### 4.8.7 SUB-07 Mandates, collections and dunning — In progress (75%)
 
 _UPI Autopay / e-NACH / card / PDC mandate register, collections list and receipts, dunning steps (reminder, pause)._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - **Mandate register**: UPI Autopay, e-NACH (UMRN), card, post-dated cheques or standing instruction, with the bank, the most per debit, start and end dates and status. UPI Autopay above ₹1,00,000 a debit is refused (NPCI limit without extra authentication for most categories). A subscription can be linked to one mandate of its customer.
 - **Collections** lists unpaid subscription invoices with the mandate to debit, exports them for the bank or gateway, and records what came in as receipts (one receipt per customer, adjusted bill by bill against those invoices). Needs edit rights in Accounting.
@@ -3516,11 +4111,13 @@ _UPI Autopay / e-NACH / card / PDC mandate register, collections list and receip
 
 <a id="f-sub-08"></a>
 
-### 4.8.8 SUB-08 Revenue recognition (Ind AS 115) — Built
+### 4.8.8 SUB-08 Revenue recognition (Ind AS 115) — In progress (75%)
 
 _Deferred income by service days, month-end true-up journal to Income Received in Advance, waterfall and unbilled._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - Under Ind AS 115 a subscription is a service satisfied over time: income belongs to the days of the service period, not the invoice date.
 - Switched on in settings, which creates the liability ledger **Income Received in Advance** (current liabilities).
@@ -3530,11 +4127,13 @@ _Deferred income by service days, month-end true-up journal to Income Received i
 
 <a id="f-sub-09"></a>
 
-### 4.8.9 SUB-09 Customer self-service and sign-up pages — Built
+### 4.8.9 SUB-09 Customer self-service and sign-up pages — In progress (75%)
 
 _Subscriptions on the customer portal link; change plan, pause, resume, cancel requests applied by the team or on their own; hosted sign-up pages that make the customer and subscription._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - **On the customer portal** (the private link from Sales › Customer Portal, PRT1) the customer also sees their subscriptions: plans and quantities, amount a period before GST, next bill date, term, recent usage, and their requests.
 - The customer can ask to **change plan or quantity** (from the next period or at renewal, only plans billed on the same cycle), **pause**, **resume** or **cancel** (at the end of the period or term, with a reason). One request at a time per subscription; a pending request can be withdrawn.
@@ -3547,11 +4146,13 @@ _Subscriptions on the customer portal link; change plan, pause, resume, cancel r
 
 <a id="f-sub-10"></a>
 
-### 4.8.10 SUB-10 MRR, ARR, churn and retention analytics — Built
+### 4.8.10 SUB-10 MRR, ARR, churn and retention analytics — In progress (75%)
 
 _MRR/ARR, monthly movement (new, expansion, contraction, churn, reactivation), ARPU, logo and revenue churn, NRR/GRR, trial conversion, plan mix, cohorts, renewals due._ Phase 4.
 
 **Where:** Sales › Subscriptions › `SUB1` Subscriptions · Sales › Subscriptions › `SBR1` Billing Run · Sales › Subscriptions › `SBI1` Subscription Invoices · Sales › Subscriptions › `SUS1` Usage · Sales › Subscriptions › `SRN1` Renewals · Sales › Subscriptions › `SCL2` Collections and Dunning · Sales › Subscriptions › `SMD1` Mandates · Sales › Subscriptions › `SRV1` Revenue Recognition
+
+**Still to prove:** tests.
 
 - **MRR**: the recurring charge of live subscriptions at the agreed price, per month (a quarterly plan counts a third, a yearly one a twelfth), before GST and coupons. Usage (metered) charges are left out and shown apart as billed. **ARR** = MRR × 12.
 - A subscription is **live** on a day when it has started, is past its free trial, is not paused (pause spans come from the pause and resume history) and has not been cancelled or expired.
@@ -3562,17 +4163,19 @@ _MRR/ARR, monthly movement (new, expansion, contraction, churn, reactivation), A
 
 <a id="f-4-9"></a>
 
-## 4.9 Customer portal — 8 of 8 built
+## 4.9 Customer portal — 0 of 8 built
 
 Module notes: `docs/customer-portal.md`.
 
 <a id="f-cpt-01"></a>
 
-### 4.9.1 CPT-01 Customer sign-ins — Built
+### 4.9.1 CPT-01 Customer sign-ins — In progress (75%)
 
 _Customer contacts sign in with e-mail and password at #/customer: staff invite (one-time link), customer admin adds colleagues, one login across companies, lockout, 12 h session with 60 min idle end._ Phase 4.
 
 **Where:** Sales › Customer Portal › `CPI1` Portal Inbox · Sales › Customer Portal › `CPU1` Portal Sign-ins · Sales › Customer Portal › `CPO1` Online Payments · Sales › Customer Portal › `CPQ1` Quote Answers and Reorders · Sales › Customer Portal › `CPD1` Disputes · Sales › Customer Portal › `CPF1` Form 16A from Customers · Sales › Customer Portal › `CPB1` Balance Confirmations · Sales › Customer Portal › `CPW1` Shared Documents
+
+**Still to prove:** tests.
 
 #### Staff (CPU1)
 - **New Invite**: customer (a ledger under Sundry Debtors), person's name, e-mail (the ledger's contact e-mail if left blank), phone, administrator or not.
@@ -3590,9 +4193,11 @@ _Customer contacts sign in with e-mail and password at #/customer: staff invite 
 
 <a id="f-cpt-02"></a>
 
-### 4.9.2 CPT-02 Account, statement and ageing — Built
+### 4.9.2 CPT-02 Account, statement and ageing — In progress (75%)
 
 _Home with balance, overdue and ageing buckets, invoices and notes with search and PDF, statement for any period with CSV download, payments received._ Phase 4.
+
+**Still to prove:** tests.
 
 - **Home**: balance, overdue amount, next bill due, payments made online in 30 days, what waits for the customer (overdue, quotations, our replies on disputes, balance confirmation), what is owed by age (not yet due, 1-30, 31-60, 61-90, over 90 days late, counted from the due date), recent entries.
 - **Invoices**: sales invoices, credit and debit notes of the last year (dates and number search). Status: paid, part paid, due, overdue, disputed.
@@ -3603,11 +4208,13 @@ _Home with balance, overdue and ageing buckets, invoices and notes with search a
 
 <a id="f-cpt-03"></a>
 
-### 4.9.3 CPT-03 Pay online — Built
+### 4.9.3 CPT-03 Pay online — In progress (75%)
 
 _Gateway adapter (built-in test mode, Razorpay), pick bills and part pay, signed webhook, receipt posted against the bills automatically with gateway charges, no double posting._ Phase 4.
 
 **Where:** Sales › Customer Portal › `CPI1` Portal Inbox · Sales › Customer Portal › `CPU1` Portal Sign-ins · Sales › Customer Portal › `CPO1` Online Payments · Sales › Customer Portal › `CPQ1` Quote Answers and Reorders · Sales › Customer Portal › `CPD1` Disputes · Sales › Customer Portal › `CPF1` Form 16A from Customers · Sales › Customer Portal › `CPB1` Balance Confirmations · Sales › Customer Portal › `CPW1` Shared Documents
+
+**Still to prove:** tests.
 
 #### Customer
 - Picks bills to pay, whole or part (**All**, **Pick All Due**), and may add an advance. A bill under dispute is marked.
@@ -3624,11 +4231,13 @@ _Gateway adapter (built-in test mode, Razorpay), pick bills and part pay, signed
 
 <a id="f-cpt-04"></a>
 
-### 4.9.4 CPT-04 Quotations and orders — Built
+### 4.9.4 CPT-04 Quotations and orders — In progress (75%)
 
 _Accept a quotation with typed-name signature and PO number, decline or ask changes; staff make the sales order in one click; order status with delivered and pending; order again._ Phase 4.
 
 **Where:** Sales › Customer Portal › `CPI1` Portal Inbox · Sales › Customer Portal › `CPU1` Portal Sign-ins · Sales › Customer Portal › `CPO1` Online Payments · Sales › Customer Portal › `CPQ1` Quote Answers and Reorders · Sales › Customer Portal › `CPD1` Disputes · Sales › Customer Portal › `CPF1` Form 16A from Customers · Sales › Customer Portal › `CPB1` Balance Confirmations · Sales › Customer Portal › `CPW1` Shared Documents
+
+**Still to prove:** tests.
 
 - The customer sees approved quotations of the last year with lines, total, terms and valid-till date.
 - **Accept**: the person's full name typed as signature (at least 3 letters) and their PO number. **Decline** needs a reason; **Ask for Changes** says what to change. Only while the quotation is open and valid. After changes are asked, the customer may answer again (for example accept the revised one).
@@ -3638,11 +4247,13 @@ _Accept a quotation with typed-name signature and PO number, decline or ask chan
 
 <a id="f-cpt-05"></a>
 
-### 4.9.5 CPT-05 Form 16A, balance confirmations, documents — Built
+### 4.9.5 CPT-05 Form 16A, balance confirmations, documents — In progress (75%)
 
 _Customer uploads Form 16A, staff book TDS Receivable against the bills; balance confirmation confirm or differ; documents shared and uploaded._ Phase 4.
 
 **Where:** Sales › Customer Portal › `CPI1` Portal Inbox · Sales › Customer Portal › `CPU1` Portal Sign-ins · Sales › Customer Portal › `CPO1` Online Payments · Sales › Customer Portal › `CPQ1` Quote Answers and Reorders · Sales › Customer Portal › `CPD1` Disputes · Sales › Customer Portal › `CPF1` Form 16A from Customers · Sales › Customer Portal › `CPB1` Balance Confirmations · Sales › Customer Portal › `CPW1` Shared Documents
+
+**Still to prove:** tests.
 
 #### Form 16A (TDS the customer deducted on our bills)
 - The customer gives: financial year (2026-27), quarter, certificate number, TAN (checked), section, amount paid, TDS, and the TDS on each open bill; attaches the certificate (PDF or picture up to 5 MB, type checked from the file).
@@ -3658,11 +4269,13 @@ _Customer uploads Form 16A, staff book TDS Receivable against the bills; balance
 
 <a id="f-cpt-06"></a>
 
-### 4.9.6 CPT-06 Disputes — Built
+### 4.9.6 CPT-06 Disputes — In progress (75%)
 
 _Dispute on an invoice (reason, amount), conversation, disputed bill out of reminders, resolve with credit note or reject._ Phase 4.
 
 **Where:** Sales › Customer Portal › `CPI1` Portal Inbox · Sales › Customer Portal › `CPU1` Portal Sign-ins · Sales › Customer Portal › `CPO1` Online Payments · Sales › Customer Portal › `CPQ1` Quote Answers and Reorders · Sales › Customer Portal › `CPD1` Disputes · Sales › Customer Portal › `CPF1` Form 16A from Customers · Sales › Customer Portal › `CPB1` Balance Confirmations · Sales › Customer Portal › `CPW1` Shared Documents
+
+**Still to prove:** tests.
 
 - From an open invoice the customer chooses **Dispute**: what is wrong (short supply, rate or discount, damaged, quality, GST or tax, billed twice, not ordered, other), the amount in question (up to the invoice total) and the details. One open dispute per invoice; numbered DSP/0001.
 - While a dispute is open or answered, that bill is left out of payment reminders (reminder list RM01 and the reminder e-mails of SAL-10).
@@ -3670,9 +4283,11 @@ _Dispute on an invoice (reason, amount), conversation, disputed bill out of remi
 
 <a id="f-cpt-07"></a>
 
-### 4.9.7 CPT-07 One place for other modules — Built
+### 4.9.7 CPT-07 One place for other modules — In progress (75%)
 
 _Subscriptions, rental hires and helpdesk tickets in the same sign-in when those modules are on._ Phase 4.
+
+**Still to prove:** tests.
 
 - **Subscriptions** (SUB-09) and **equipment hires** (RNT-08) show in the same sign-in, with the same requests as on the private link. Each session carries its own portal link; the browser never holds its token.
 - **Support** (Helpdesk): the customer's tickets (raised on any channel for this customer), the replies (internal notes never shown), **Raise a Ticket**, **Send Reply**, **It Is Solved**. Up to 10 tickets an hour.
@@ -3680,11 +4295,13 @@ _Subscriptions, rental hires and helpdesk tickets in the same sign-in when those
 
 <a id="f-cpt-08"></a>
 
-### 4.9.8 CPT-08 Seller side and module — Built
+### 4.9.8 CPT-08 Seller side and module — In progress (75%)
 
 _Portal inbox, sign-ins, online payments, quote answers, disputes, Form 16A, confirmations, documents, activity log, settings; module customerportal on/off._ Phase 4.
 
 **Where:** Sales › Customer Portal › `CPI1` Portal Inbox · Sales › Customer Portal › `CPU1` Portal Sign-ins · Sales › Customer Portal › `CPO1` Online Payments · Sales › Customer Portal › `CPQ1` Quote Answers and Reorders · Sales › Customer Portal › `CPD1` Disputes · Sales › Customer Portal › `CPF1` Form 16A from Customers · Sales › Customer Portal › `CPB1` Balance Confirmations · Sales › Customer Portal › `CPW1` Shared Documents
+
+**Still to prove:** tests.
 
 - **CPI1 Portal Inbox**: customers signed up and active in 30 days, payments in 30 days, and what waits: quotation answers, reorder requests, open disputes, Form 16A to book, differing balances, payments whose receipt did not post, new uploads. Enter opens the screen.
 - **CPL1 Portal Activity**: last 500 actions with customer, person, what and reference.
@@ -3700,13 +4317,13 @@ Module notes: `docs/appointments.md`.
 
 <a id="f-apt-01"></a>
 
-### 4.10.1 APT-01 Appointment types, staff hours and resources — In progress (65%)
+### 4.10.1 APT-01 Appointment types, staff hours and resources — In progress (50%)
 
 _Appointment types with duration, buffers before and after, price with GST rate and SAC, linked service item, pay online (none, optional, required), place (office, online, customer site), group seats, who gives it (customer picks, round-robin, least busy), notice and how far ahead, questions to ask; staff weekly hours per day with breaks, time off; rooms and equipment with how many at once._ Phase 4.
 
 **Where:** Sales › Appointments › `ADB1` Appointments Today · Sales › Appointments › `ACA1` Appointment Calendar · Sales › Appointments › `ABK1` Bookings · Sales › Appointments › `ATY1` Appointment Types · Sales › Appointments › `AAV1` Staff Hours and Time Off · Sales › Appointments › `ARS1` Rooms and Resources · Sales › Appointments › `ARP1` Appointment Reports · Sales › Appointments › `ASE1` Booking Page and Settings
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Appointment types with duration, buffers before and after, price with GST rate and SAC, linked service item, pay online (none, optional, required), place (office, online, customer site), group seats, who gives it (customer picks, round-robin, least busy), notice and how far ahead, questions to ask; staff weekly hours per day with breaks, time off; rooms and equipment with how many at once.
@@ -3721,13 +4338,13 @@ All appointment code is in server/src/apt/ with its own apt_* tables (module key
 
 <a id="f-apt-02"></a>
 
-### 4.10.2 APT-02 Free times that respect HR leave, holidays, shifts and rooms — In progress (65%)
+### 4.10.2 APT-02 Free times that respect HR leave, holidays, shifts and rooms — In progress (50%)
 
 _Free start times per day from staff hours (or the HRMS shift and roster when no own hours), less approved leave, holidays, weekly offs, time off, planned shifts on other work, existing bookings with buffers and resources in use; slot step; notice and booking window; group seats left._ Phase 4.
 
 **Where:** Sales › Appointments › `ADB1` Appointments Today · Sales › Appointments › `ACA1` Appointment Calendar · Sales › Appointments › `ABK1` Bookings · Sales › Appointments › `ATY1` Appointment Types · Sales › Appointments › `AAV1` Staff Hours and Time Off · Sales › Appointments › `ARS1` Rooms and Resources · Sales › Appointments › `ARP1` Appointment Reports · Sales › Appointments › `ASE1` Booking Page and Settings
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Free start times per day from staff hours (or the HRMS shift and roster when no own hours), less approved leave, holidays, weekly offs, time off, planned shifts on other work, existing bookings with buffers and resources in use; slot step; notice and booking window; group seats left.
@@ -3742,13 +4359,13 @@ All appointment code is in server/src/apt/ with its own apt_* tables (module key
 
 <a id="f-apt-03"></a>
 
-### 4.10.3 APT-03 Public booking page and the customer's own link — In progress (65%)
+### 4.10.3 APT-03 Public booking page and the customer's own link — In progress (50%)
 
 _Booking page #/book/<key> with no sign-in: choose the appointment, the person, a day with free times and a time; questions; mobile or e-mail; spam guard (hidden field, per-mobile and per-minute limits); confirmation link #/my-booking/<token> to see, pay, move or cancel up to the cut-off hours._ Phase 4.
 
 **Where:** Sales › Appointments › `ADB1` Appointments Today · Sales › Appointments › `ACA1` Appointment Calendar · Sales › Appointments › `ABK1` Bookings · Sales › Appointments › `ATY1` Appointment Types · Sales › Appointments › `AAV1` Staff Hours and Time Off · Sales › Appointments › `ARS1` Rooms and Resources · Sales › Appointments › `ARP1` Appointment Reports · Sales › Appointments › `ASE1` Booking Page and Settings
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Booking page #/book/<key> with no sign-in: choose the appointment, the person, a day with free times and a time; questions; mobile or e-mail; spam guard (hidden field, per-mobile and per-minute limits); confirmation link #/my-booking/<token> to see, pay, move or cancel up to the cut-off hours.
@@ -3763,13 +4380,13 @@ All appointment code is in server/src/apt/ with its own apt_* tables (module key
 
 <a id="f-apt-04"></a>
 
-### 4.10.4 APT-04 WhatsApp and e-mail confirmations and reminders — In progress (65%)
+### 4.10.4 APT-04 WhatsApp and e-mail confirmations and reminders — In progress (50%)
 
 _Confirmation, moved and cancelled messages by WhatsApp (shared WhatsApp service, purpose "appointment") and e-mail; reminders at set hours before (default 24 and 2), each sent once and logged; staff told of new and changed bookings; send again from the desk._ Phase 4.
 
 **Where:** Sales › Appointments › `ADB1` Appointments Today · Sales › Appointments › `ACA1` Appointment Calendar · Sales › Appointments › `ABK1` Bookings · Sales › Appointments › `ATY1` Appointment Types · Sales › Appointments › `AAV1` Staff Hours and Time Off · Sales › Appointments › `ARS1` Rooms and Resources · Sales › Appointments › `ARP1` Appointment Reports · Sales › Appointments › `ASE1` Booking Page and Settings
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Confirmation, moved and cancelled messages by WhatsApp (shared WhatsApp service, purpose "appointment") and e-mail; reminders at set hours before (default 24 and 2), each sent once and logged; staff told of new and changed bookings; send again from the desk.
@@ -3784,13 +4401,13 @@ All appointment code is in server/src/apt/ with its own apt_* tables (module key
 
 <a id="f-apt-05"></a>
 
-### 4.10.5 APT-05 Pay while booking, receipt and GST invoice — In progress (65%)
+### 4.10.5 APT-05 Pay while booking, receipt and GST invoice — In progress (50%)
 
 _Online payment through the customer-portal gateway (Razorpay or test), required or optional; signed webhook with amount check and de-duplication; unpaid required bookings let go after 30 minutes; paid amount posted as a receipt on account to the customer ledger; GST invoice from the service item after the visit._ Phase 4.
 
 **Where:** Sales › Appointments › `ADB1` Appointments Today · Sales › Appointments › `ACA1` Appointment Calendar · Sales › Appointments › `ABK1` Bookings · Sales › Appointments › `ATY1` Appointment Types · Sales › Appointments › `AAV1` Staff Hours and Time Off · Sales › Appointments › `ARS1` Rooms and Resources · Sales › Appointments › `ARP1` Appointment Reports · Sales › Appointments › `ASE1` Booking Page and Settings
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Online payment through the customer-portal gateway (Razorpay or test), required or optional; signed webhook with amount check and de-duplication; unpaid required bookings let go after 30 minutes; paid amount posted as a receipt on account to the customer ledger; GST invoice from the service item after the visit.
@@ -3805,13 +4422,13 @@ All appointment code is in server/src/apt/ with its own apt_* tables (module key
 
 <a id="f-apt-06"></a>
 
-### 4.10.6 APT-06 Front desk, calendar and reports — In progress (65%)
+### 4.10.6 APT-06 Front desk, calendar and reports — In progress (50%)
 
 _Today at the desk (check in, done, no-show, move, cancel with reason), calendar by staff and week or day, bookings list with filters and CSV, new booking at the counter for a customer or walk-in; reports by type, staff and day with no-show rate and value._ Phase 4.
 
 **Where:** Sales › Appointments › `ADB1` Appointments Today · Sales › Appointments › `ACA1` Appointment Calendar · Sales › Appointments › `ABK1` Bookings · Sales › Appointments › `ATY1` Appointment Types · Sales › Appointments › `AAV1` Staff Hours and Time Off · Sales › Appointments › `ARS1` Rooms and Resources · Sales › Appointments › `ARP1` Appointment Reports · Sales › Appointments › `ASE1` Booking Page and Settings
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Today at the desk (check in, done, no-show, move, cancel with reason), calendar by staff and week or day, bookings list with filters and CSV, new booking at the counter for a customer or walk-in; reports by type, staff and day with no-show rate and value.
@@ -3826,23 +4443,25 @@ All appointment code is in server/src/apt/ with its own apt_* tables (module key
 
 <a id="f-5"></a>
 
-# 5 Tenders — 10 of 10 built
+# 5 Tenders — 0 of 10 built
 
 Menu groups: **Overview** (GTD1, GTR1) · **Bidding** (GTF1, GTB1, GTK1) · **Bank Security** (GTE1, GTP1) · **Orders and Payments** (GTO1, GTC1) · **Setup** (GTL1, GTS1).
 
 <a id="f-5-1"></a>
 
-## 5.1 Government tenders — 10 of 10 built
+## 5.1 Government tenders — 0 of 10 built
 
 Module notes: `docs/tenders.md`.
 
 <a id="f-gem-01"></a>
 
-### 5.1.1 GEM-01 Tender profile and settings — Built
+### 5.1.1 GEM-01 Tender profile and settings — In progress (75%)
 
 _Udyam number and size (micro, small, medium), owner category (general, SC/ST, women), DPIIT startup number and validity, Make in India class (Class-I 50%+ local content, Class-II 20-50%, non-local) and local content %, GeM seller ID, years of past supply, turnover by financial year (average of the last three is used for eligibility). Days and rates: CRAC due days after delivery (10), payment due days after CRAC (10), LD % per week (0.5) and cap (10%), RBI bank rate for MSMED Act interest, default margin for price build-up._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Udyam number and size (micro, small, medium), owner category (general, SC/ST, women), DPIIT startup number and validity, Make in India class (Class-I 50%+ local content, Class-II 20-50%, non-local) and local content %, GeM seller ID, years of past supply, turnover by financial year (average of the last three is used for eligibility). Days and rates: CRAC due days after delivery (10), payment due days after CRAC (10), LD % per week (0.5) and cap (10%), RBI bank rate for MSMED Act interest, default margin for price build-up.
@@ -3862,11 +4481,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-02"></a>
 
-### 5.1.2 GEM-02 Tender finder, paste import and watch-lists — Built
+### 5.1.2 GEM-02 Tender finder, paste import and watch-lists — In progress (75%)
 
 _Tenders from GeM, CPPP (eprocure), state e-procurement, PSU, defence and railway portals are typed in or pasted from the portal search results or Excel (columns read by header name: Bid No, Title, Department, Value, EMD, Due Date, Opening Date, Link, Portal). A row already entered (same portal and bid number) is skipped; bad rows are listed by row number. Each tender is scored 0-100 against active watch-lists (keywords 60, state 15, portal 10, value band 15; no keyword hit = 0) and the lists it matches (50+) are shown; "Score again" re-ranks open tenders after a watch-list changes. New matches._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Tenders from GeM, CPPP (eprocure), state e-procurement, PSU, defence and railway portals are typed in or pasted from the portal search results or Excel (columns read by header name: Bid No, Title, Department, Value, EMD, Due Date, Opening Date, Link, Portal). A row already entered (same portal and bid number) is skipped; bad rows are listed by row number. Each tender is scored 0-100 against active watch-lists (keywords 60, state 15, portal 10, value band 15; no keyword hit = 0) and the lists it matches (50+) are shown; "Score again" re-ranks open tenders after a watch-list changes. New matches show on the dashboard and in Alerts.
@@ -3885,11 +4506,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-03"></a>
 
-### 5.1.3 GEM-03 Bid register: stages, dates, corrigenda, tasks, go/no-go — Built
+### 5.1.3 GEM-03 Bid register: stages, dates, corrigenda, tasks, go/no-go — In progress (75%)
 
 _Each tender moves new, evaluating, preparing, submitted, technical opened, financial opened, reverse auction, then won or lost (or no-go, cancelled); only allowed moves are offered. Pre-bid meeting, query date, due and opening times (IST); a corrigendum records what changed and moves the due date, keeping the old one. Tasks with assignee and due date. Go/no-go: weighted marks out of 5 on six standard criteria (fit, eligibility, price, buyer pays on time, location, competition), 60% and over suggests go._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Each tender moves new, evaluating, preparing, submitted, technical opened, financial opened, reverse auction, then won or lost (or no-go, cancelled); only allowed moves are offered. Pre-bid meeting, query date, due and opening times (IST); a corrigendum records what changed and moves the due date, keeping the old one. Tasks with assignee and due date. Go/no-go: weighted marks out of 5 on six standard criteria (fit, eligibility, price, buyer pays on time, location, competition), 60% and over suggests go.
@@ -3909,11 +4532,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-04"></a>
 
-### 5.1.4 GEM-04 Bid preparation: checklist, eligibility, price build-up — Built
+### 5.1.4 GEM-04 Bid preparation: checklist, eligibility, price build-up — In progress (75%)
 
 _Standard checklist filled from the library: the latest document of each kind valid on the due date is attached and ticked (GST, PAN, Udyam, CA turnover certificate, ITRs, experience, OEM authorisation, Make in India certificate, ISO) plus technical and price bid lines. Eligibility: average turnover and years of experience against what the tender asks (relaxed for startups when the tender says so), Make in India class, every required document valid on the due date. Price build-up: lines of qty x unit cost, freight, other costs, margin %, GST; break-even, quoted price and the margin it leaves._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Standard checklist filled from the library: the latest document of each kind valid on the due date is attached and ticked (GST, PAN, Udyam, CA turnover certificate, ITRs, experience, OEM authorisation, Make in India certificate, ISO) plus technical and price bid lines. Eligibility: average turnover and years of experience against what the tender asks (relaxed for startups when the tender says so), Make in India class, every required document valid on the due date. Price build-up: lines of qty x unit cost, freight, other costs, margin %, GST; break-even, quoted price and the margin it leaves.
@@ -3933,11 +4558,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-05"></a>
 
-### 5.1.5 GEM-05 EMD and bid security — Built
+### 5.1.5 GEM-05 EMD and bid security — In progress (75%)
 
 _EMD given online/NEFT, by DD, FDR or bank guarantee, exempt (Udyam micro/small or DPIIT startup, where the tender allows: GFR 2017 rule 170) or a bid security declaration. Money paid is booked by payment voucher (EMD and Security Deposits Dr, bank Cr). Close as refunded (receipt voucher back to the bank), forfeited (journal to EMD and Security Forfeited) or adjusted into the performance security of the order won. A bank guarantee is made in Treasury (LCs and Guarantees, LG01) with margin and commission when Treasury is on, and closed there. Register shows money blocked, EMDs to get back (bid l._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 EMD given online/NEFT, by DD, FDR or bank guarantee, exempt (Udyam micro/small or DPIIT startup, where the tender allows: GFR 2017 rule 170) or a bid security declaration. Money paid is booked by payment voucher (EMD and Security Deposits Dr, bank Cr). Close as refunded (receipt voucher back to the bank), forfeited (journal to EMD and Security Forfeited) or adjusted into the performance security of the order won. A bank guarantee is made in Treasury (LCs and Guarantees, LG01) with margin and commission when Treasury is on, and closed there. Register shows money blocked, EMDs to get back (bid lost, cancelled or no-go) and guarantees expiring in 30 days.
@@ -3957,11 +4584,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-06"></a>
 
-### 5.1.6 GEM-06 Results, reverse auction and competitors — Built
+### 5.1.6 GEM-06 Results, reverse auction and competitors — In progress (75%)
 
 _Bid opening results: every bidder with price, technically qualified or not, MSE; ranks worked out (qualified only, equal prices share a rank), our rank and L1 saved. MSE purchase preference (within L1 + 15% when L1 is not an MSE: may match L1 and get up to 25%) and Make in India preference (Class-I within L1 + 20%) shown. Reverse auction rounds: our price only comes down. Won or lost with a reason (price, technical, eligibility, late, cancelled by buyer). Competitor register built from results: bids met, times L1, average price against ours._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Bid opening results: every bidder with price, technically qualified or not, MSE; ranks worked out (qualified only, equal prices share a rank), our rank and L1 saved. MSE purchase preference (within L1 + 15% when L1 is not an MSE: may match L1 and get up to 25%) and Make in India preference (Class-I within L1 + 20%) shown. Reverse auction rounds: our price only comes down. Won or lost with a reason (price, technical, eligibility, late, cancelled by buyer). Competitor register built from results: bids met, times L1, average price against ours.
@@ -3980,11 +4609,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-07"></a>
 
-### 5.1.7 GEM-07 GeM orders, LOAs and work orders — Built
+### 5.1.7 GEM-07 GeM orders, LOAs and work orders — In progress (75%)
 
 _Orders won (GeM contract, letter of award, work order, purchase order, rate contract) with buyer, customer ledger, items, consignees with their own delivery dates, performance security % and LD terms. Recording an order from a tender marks the tender won. "Make Sales Order" creates the sales order in Sales from the order lines (every line linked to a stock item). Consignee invoices are picked from the buyer's sales invoices or typed in; late delivery and LD are worked out per invoice._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Orders won (GeM contract, letter of award, work order, purchase order, rate contract) with buyer, customer ledger, items, consignees with their own delivery dates, performance security % and LD terms. Recording an order from a tender marks the tender won. "Make Sales Order" creates the sales order in Sales from the order lines (every line linked to a stock item). Consignee invoices are picked from the buyer's sales invoices or typed in; late delivery and LD are worked out per invoice.
@@ -4003,11 +4634,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-08"></a>
 
-### 5.1.8 GEM-08 Performance security (PBG, ePBG) — Built
+### 5.1.8 GEM-08 Performance security (PBG, ePBG) — In progress (75%)
 
 _Performance bank guarantee, GeM ePBG or cash security deposit for each order (amount defaults to the order's % of value), validity and claim period; made in Treasury as a bank guarantee when Treasury is on; released after the warranty or invoked by the buyer (Treasury books the invocation)._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Performance bank guarantee, GeM ePBG or cash security deposit for each order (amount defaults to the order's % of value), validity and claim period; made in Treasury as a bank guarantee when Treasury is on; released after the warranty or invoked by the buyer (Treasury books the invocation).
@@ -4026,11 +4659,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-09"></a>
 
-### 5.1.9 GEM-09 CRAC and government payments — Built
+### 5.1.9 GEM-09 CRAC and government payments — In progress (75%)
 
 _Every consignee invoice moves to delivered, CRAC (consignee receipt and acceptance certificate, due 10 days after delivery; auto-CRAC can be ticked), payment due (10 days after CRAC) and paid. Payment received with GST TDS (2% of taxable value under s.51 when the contract is over 2.5 lakh, suggested), income-tax TDS, LD (suggested from the delay) and other deductions; the receipt voucher settles the invoice bill-wise (bank, GST TDS Receivable, TDS Receivable, Liquidated Damages, Deductions by Government Buyers Dr; buyer Cr). Undo cancels the receipt. Totals and an ageing by buyer for each stag._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Every consignee invoice moves to delivered, CRAC (consignee receipt and acceptance certificate, due 10 days after delivery; auto-CRAC can be ticked), payment due (10 days after CRAC) and paid. Payment received with GST TDS (2% of taxable value under s.51 when the contract is over 2.5 lakh, suggested), income-tax TDS, LD (suggested from the delay) and other deductions; the receipt voucher settles the invoice bill-wise (bank, GST TDS Receivable, TDS Receivable, Liquidated Damages, Deductions by Government Buyers Dr; buyer Cr). Undo cancels the receipt. Totals and an ageing by buyer for each stage; micro and small units see MSMED Act interest (compound monthly at 3 x RBI bank rate after 45 days of acceptance).
@@ -4049,11 +4684,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-gem-10"></a>
 
-### 5.1.10 GEM-10 Bid document library, dashboard, reports and alerts — Built
+### 5.1.10 GEM-10 Bid document library, dashboard, reports and alerts — In progress (75%)
 
 _Library of bid papers with number, issue and expiry dates and the file (up to 5 MB). Dashboard: open bids, due in 7 days, submitted value, win rate, EMD blocked and to get back, CRAC and payments overdue, new matches, documents to renew. Reports: win rate and value by buyer, category, value band and portal; loss reasons; month by month. Alerts (in the common Alerts list): bids due within 3 days, CRAC overdue, payments overdue after CRAC, EMDs to get back, documents expiring within 15 days, new matching tenders. Switching the Tenders module off hides menus, answers 403 on its API and drops its ._ Phase 4.
 
 **Where:** Tenders › Overview › `GTD1` Tenders Dashboard · Tenders › Overview › `GTR1` Tender Reports · Tenders › Bidding › `GTF1` Tender Finder · Tenders › Bidding › `GTB1` Bids · Tenders › Bidding › `GTK1` Results and Competitors · Tenders › Bank Security › `GTE1` EMD and Bid Security · Tenders › Bank Security › `GTP1` Performance Security · Tenders › Orders and Payments › `GTO1` GeM Orders and Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 Library of bid papers with number, issue and expiry dates and the file (up to 5 MB). Dashboard: open bids, due in 7 days, submitted value, win rate, EMD blocked and to get back, CRAC and payments overdue, new matches, documents to renew. Reports: win rate and value by buyer, category, value band and portal; loss reasons; month by month. Alerts (in the common Alerts list): bids due within 3 days, CRAC overdue, payments overdue after CRAC, EMDs to get back, documents expiring within 15 days, new matching tenders. Switching the Tenders module off hides menus, answers 403 on its API and drops its alerts.
@@ -4072,19 +4709,21 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-6"></a>
 
-# 6 Purchase — 11 of 12 built
+# 6 Purchase — 1 of 12 built
 
 Menu groups: **Documents** (PO01, GR02, PI01, PR01, ROU1, LC01, BE01, AIB1) · **Sourcing** (RFQ1, QCS1, RCT1, VCN1) · **Checks** (SS01).
 
 <a id="f-6-1"></a>
 
-## 6.1 Purchase — 8 of 9 built
+## 6.1 Purchase — 1 of 9 built
 
 <a id="f-pur-01"></a>
 
-### 6.1.1 PUR-01 Purchase requests and orders with approvals — Built
+### 6.1.1 PUR-01 Purchase requests and orders with approvals — In progress (75%)
 
 _Request, approve and raise purchase orders._ Phase 1.
+
+**Still to prove:** tests.
 
 - PO01, numbered PO/26-27/0001. Rates and GST worked out as on the bill.
 - Setting "Purchase orders needing approval above" (Purchase section, 0 = off). An order above it waits as "Awaiting approval"; only the owner can approve, and goods cannot be received against it until then. Approver and time are kept in the audit trail.
@@ -4095,9 +4734,11 @@ Purchase requisitions, multi-level approval by amount, comparing supplier quotes
 
 <a id="f-pur-02"></a>
 
-### 6.1.2 PUR-02 Goods receipt note (GRN) — Built
+### 6.1.2 PUR-02 Goods receipt note (GRN) — In progress (75%)
 
 _Record goods received against the order._ Phase 1.
+
+**Still to prove:** tests.
 
 - GR02, numbered GRN/26-27/0001, with the supplier's challan number. Made from an approved purchase order (cannot receive more than pending) or on its own.
 - Stock comes in on the GRN date at the order rate. When the supplier's bill is entered against the GRN (PI01 pulls its lines), stock is revalued to the bill rate and does not come in twice. If that bill is cancelled, the GRN goes back to the order rate.
@@ -4128,9 +4769,11 @@ TDS on the bill, reverse charge, ITC eligibility flags, landed cost (PUR-04).
 
 <a id="f-pur-04"></a>
 
-### 6.1.4 PUR-04 Landed cost — Built
+### 6.1.4 PUR-04 Landed cost — In progress (75%)
 
 _Spread freight, duty and charges over item cost._ Phase 1.
+
+**Still to prove:** tests.
 
 - LC01 Landed Cost adds freight, duty, clearing, loading or similar costs to the stock value of goods on one or more purchase bills. Numbered LC/YY-YY/0001.
 - The cost is booked first on its own voucher (transporter's bill, payment or journal debiting an expense ledger such as Freight Inward). The landed cost entry can be linked to that voucher; it then cannot add more than the voucher's expense debits not yet used. It can also be left unlinked (for example when one cash payment covers several things).
@@ -4156,11 +4799,13 @@ Returning charges on a credit or debit note, TCS on sale of goods, import bill o
 
 <a id="f-pur-05"></a>
 
-### 6.1.5 PUR-05 Import bill of entry — Built
+### 6.1.5 PUR-05 Import bill of entry — In progress (75%)
 
 _Record imports with customs duty and IGST._ Phase 2.
 
 **Where:** Purchase › Documents › `BE01` Bill of Entry
+
+**Still to prove:** tests.
 
 - New screen **Bill of Entry (BE01)** under Purchase, Documents.
 - The overseas supplier's bill is entered first, as a purchase bill. A supplier with GST treatment "overseas" is billed with no GST.
@@ -4199,11 +4844,13 @@ IGST and cess on bills of entry dated in the return period show in **GSTR-3B tab
 
 <a id="f-pur-06"></a>
 
-### 6.1.6 PUR-06 MSME 45-day payment tracking — Built
+### 6.1.6 PUR-06 MSME 45-day payment tracking — In progress (75%)
 
 _Udyam flag on suppliers, due dates, 43B(h) report._ Phase 1.
 
 **Where:** Reports › Outstanding › `IN01` Interest on Overdue · Accounting › Masters › `LD01` Ledgers · Sales › Masters › `CU01` Customers
+
+**Still to prove:** tests.
 
 #### What it does
 - **Supplier flag.** A supplier ledger (LD01) carries its MSME type (micro, small or medium) and Udyam number.
@@ -4225,11 +4872,13 @@ _Udyam flag on suppliers, due dates, 43B(h) report._ Phase 1.
 
 <a id="f-pur-07"></a>
 
-### 6.1.7 PUR-07 Vendor portal — Built
+### 6.1.7 PUR-07 Vendor portal — In progress (75%)
 
 _Suppliers see orders and payments, upload invoices._ Phase 3.
 
 **Where:** Vendors › Vendor Master › `VE01` Vendors · Vendors › Vendor Master › `VUP1` Bills from Vendors
+
+**Still to prove:** tests.
 
 #### What it does
 A supplier gets a private link: VE01 > vendor > Vendor's Own Page > Make Link, valid 180 days. A new link replaces the old one. The link uses the
@@ -4264,11 +4913,13 @@ web/src/screens/vendors.tsx (SupplierPortal, VendorBills), tests/vendors.test.ts
 
 <a id="f-pur-08"></a>
 
-### 6.1.8 PUR-08 Vendor management — Built
+### 6.1.8 PUR-08 Vendor management — In progress (75%)
 
 _Vendor onboarding, documents and performance._ Phase 3.
 
 **Where:** Vendors › Vendor Master › `VE01` Vendors · Vendors › Vendor Master › `VUP1` Bills from Vendors
+
+**Still to prove:** tests.
 
 #### What it does
 Every supplier is listed with:
@@ -4317,15 +4968,17 @@ _Due dates per bill, phone reminders before due, traders excluded, year's tax di
 
 <a id="f-6-2"></a>
 
-## 6.2 Sourcing — 3 of 3 built
+## 6.2 Sourcing — 0 of 3 built
 
 <a id="f-src-01"></a>
 
-### 6.2.1 SRC-01 Requests for quotation — Built
+### 6.2.1 SRC-01 Requests for quotation — In progress (75%)
 
 _RFQs to several vendors from a purchase request; vendors quote online._ Phase 4.
 
 **Where:** Purchase › Sourcing › `RFQ1` Requests for Quotation · Purchase › Sourcing › `QCS1` Quote Comparison · Purchase › Sourcing › `RCT1` Rate Contracts · Purchase › Sourcing › `VCN1` Vendor Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 - RFQ: number RFQ/0001 onwards, date, quotes wanted by (not before the date), title, items with quantity and specification, terms for suppliers, and the suppliers asked (suppliers or parties marked supplier; a blocked vendor is refused).
@@ -4335,11 +4988,13 @@ _RFQs to several vendors from a purchase request; vendors quote online._ Phase 4
 
 <a id="f-src-02"></a>
 
-### 6.2.2 SRC-02 Quote comparison — Built
+### 6.2.2 SRC-02 Quote comparison — In progress (75%)
 
 _Side-by-side comparison of rate, terms and landed cost; choose and convert to order._ Phase 4.
 
 **Where:** Purchase › Sourcing › `RFQ1` Requests for Quotation · Purchase › Sourcing › `QCS1` Quote Comparison · Purchase › Sourcing › `RCT1` Rate Contracts · Purchase › Sourcing › `VCN1` Vendor Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 - Side by side for each supplier: rate per line (lowest in bold), basic value = rate x qty, landed = basic + freight + other charges, effective = landed x (1 - credit days x 12% / 365), so longer credit counts in the supplier's favour.
@@ -4353,11 +5008,13 @@ _Side-by-side comparison of rate, terms and landed cost; choose and convert to o
 
 <a id="f-src-03"></a>
 
-### 6.2.3 SRC-03 Rate contracts and vendor contracts — Built
+### 6.2.3 SRC-03 Rate contracts and vendor contracts — In progress (75%)
 
 _Agreed rates for a period used on orders; contract renewals and expiry alerts._ Phase 4.
 
 **Where:** Purchase › Sourcing › `RFQ1` Requests for Quotation · Purchase › Sourcing › `QCS1` Quote Comparison · Purchase › Sourcing › `RCT1` Rate Contracts · Purchase › Sourcing › `VCN1` Vendor Contracts
+
+**Still to prove:** tests.
 
 #### What it does
 - Rate contract: number RC/0001 onwards, supplier, period, items with agreed rate (per base unit) and optional maximum quantity. Two active contracts with the same supplier cannot fix a rate for the same item in overlapping periods.
@@ -4369,21 +5026,23 @@ _Agreed rates for a period used on orders; contract renewals and expiry alerts._
 
 <a id="f-7"></a>
 
-# 7 Vendors — 14 of 14 built
+# 7 Vendors — 0 of 14 built
 
 Menu groups: **Supplier Onboarding** (VON1, VRL1) · **Compliance and Risk** (VCP1, VAL1) · **Invoices** (VIN2, VMT1, VPH1) · **Tenders and Auctions** (VTN1, VEA1) · **Payables** (VPD1, VPR1, VED1) · **Performance** (VSS1, VSC1, VSN1) · **Vendor Master** (VE01, VUP1) · **Vendor Portal** (VPL1, VPO1, ASN1, VQ01, VCR1, BCF1).
 
 <a id="f-7-1"></a>
 
-## 7.1 Vendor portal — 4 of 4 built
+## 7.1 Vendor portal — 0 of 4 built
 
 <a id="f-vpt-01"></a>
 
-### 7.1.1 VPT-01 Supplier logins — Built
+### 7.1.1 VPT-01 Supplier logins — In progress (75%)
 
 _Supplier staff sign in with their own e-mail and password (invited by a one-time link); the supplier's admin adds colleagues; lockout after wrong tries._ Phase 4.
 
 **Where:** Vendors › Vendor Portal › `VPL1` Portal Logins · Vendors › Vendor Portal › `VPO1` Order Acceptance · Vendors › Vendor Portal › `ASN1` Dispatch Notices · Vendors › Vendor Portal › `VQ01` Vendor Queries · Vendors › Vendor Portal › `VCR1` Change Requests · Vendors › Vendor Portal › `BCF1` Balance Confirmations
+
+**Still to prove:** tests.
 
 #### What it does
 - The buyer invites a person at a supplier (supplier ledger, name, e-mail). They get a one-time link (7 days) to set their password: 10 or more characters with letters and numbers. Only hashes of links, passwords and sessions are stored.
@@ -4396,11 +5055,13 @@ _Supplier staff sign in with their own e-mail and password (invited by a one-tim
 
 <a id="f-vpt-02"></a>
 
-### 7.1.2 VPT-02 Order acceptance and dispatch notices — Built
+### 7.1.2 VPT-02 Order acceptance and dispatch notices — In progress (75%)
 
 _Suppliers accept or decline purchase orders with a promised date and send dispatch notices (invoice, vehicle, LR, e-way bill, quantities) that the buyer receives into a goods receipt._ Phase 4.
 
 **Where:** Vendors › Vendor Portal › `VPL1` Portal Logins · Vendors › Vendor Portal › `VPO1` Order Acceptance · Vendors › Vendor Portal › `ASN1` Dispatch Notices · Vendors › Vendor Portal › `VQ01` Vendor Queries · Vendors › Vendor Portal › `VCR1` Change Requests · Vendors › Vendor Portal › `BCF1` Balance Confirmations
+
+**Still to prove:** tests.
 
 #### What it does
 - Approved purchase orders of the last year are shown with each line's ordered, received and in-transit quantity.
@@ -4413,11 +5074,13 @@ _Suppliers accept or decline purchase orders with a promised date and send dispa
 
 <a id="f-vpt-03"></a>
 
-### 7.1.3 VPT-03 Bills, payments and balance confirmation — Built
+### 7.1.3 VPT-03 Bills, payments and balance confirmation — In progress (75%)
 
 _Suppliers send invoices and see bills booked with TDS, paid and pending with MSME due dates, payments with remittance advice, statement, and confirm or dispute balances._ Phase 4.
 
 **Where:** Vendors › Vendor Portal › `VPL1` Portal Logins · Vendors › Vendor Portal › `VPO1` Order Acceptance · Vendors › Vendor Portal › `ASN1` Dispatch Notices · Vendors › Vendor Portal › `VQ01` Vendor Queries · Vendors › Vendor Portal › `VCR1` Change Requests · Vendors › Vendor Portal › `BCF1` Balance Confirmations
+
+**Still to prove:** tests.
 
 #### What it does
 - The supplier sends an invoice (number, date, total, PDF or photo up to 5 MB); it appears in VUP1 Bills from Vendors to be booked. The same number cannot be sent twice unless rejected.
@@ -4432,11 +5095,13 @@ _Suppliers send invoices and see bills booked with TDS, paid and pending with MS
 
 <a id="f-vpt-04"></a>
 
-### 7.1.4 VPT-04 Queries and change requests — Built
+### 7.1.4 VPT-04 Queries and change requests — In progress (75%)
 
 _Suppliers raise queries the buyer answers; bank, contact and MSME changes wait for the buyer's approval, a bank change with a cancelled cheque._ Phase 4.
 
 **Where:** Vendors › Vendor Portal › `VPL1` Portal Logins · Vendors › Vendor Portal › `VPO1` Order Acceptance · Vendors › Vendor Portal › `ASN1` Dispatch Notices · Vendors › Vendor Portal › `VQ01` Vendor Queries · Vendors › Vendor Portal › `VCR1` Change Requests · Vendors › Vendor Portal › `BCF1` Balance Confirmations
+
+**Still to prove:** tests.
 
 #### What it does
 - A supplier raises a query (VQ/0001) about a payment, bill, order, TDS or other, with a reference; the buyer answers on VQ01; either side can close it. At most 20 open queries per supplier.
@@ -4449,17 +5114,19 @@ _Suppliers raise queries the buyer answers; bank, contact and MSME changes wait 
 
 <a id="f-7-2"></a>
 
-## 7.2 Vendor management — 10 of 10 built
+## 7.2 Vendor management — 0 of 10 built
 
 Module notes: `docs/vendor-management.md`.
 
 <a id="f-vms-01"></a>
 
-### 7.2.1 VMS-01 Supplier registration and onboarding — Built
+### 7.2.1 VMS-01 Supplier registration and onboarding — In progress (75%)
 
 _Open registration link and personal invites; questionnaire, GSTIN/PAN/Udyam/bank checks, duplicates by PAN, GSTIN or bank account, documents, code of conduct and related-party declaration; 1-3 approval steps by different people; send back for corrections; approval makes the supplier ledger, vendor profile, documents and portal login._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it does
 - **Links.** One open registration link per company (for the website or WhatsApp; valid 180 days; a new one stops the old one) and personal invites for a named firm (valid 30 days, used once). Links can be withdrawn. No sign-in is needed to register.
@@ -4481,11 +5148,13 @@ All vendor-management code is in server/src/vms/ and uses its own tables. Only s
 
 <a id="f-vms-02"></a>
 
-### 7.2.2 VMS-02 Supplier compliance and risk — Built
+### 7.2.2 VMS-02 Supplier compliance and risk — In progress (75%)
 
 _Categories and approved vendor list; documents expired, expiring and missing; documents asked of the supplier and uploaded from its portal login; yearly re-KYC review; GSTIN status as seen on the GST portal; risk rating with reasons and override; a blocked supplier cannot be paid._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it does
 - **Every supplier** (Sundry Creditors, or a party marked supplier) is listed with:
@@ -4524,11 +5193,13 @@ _Categories and approved vendor list; documents expired, expiring and missing; d
 
 <a id="f-vms-03"></a>
 
-### 7.2.3 VMS-03 Supplier invoice integration — Built
+### 7.2.3 VMS-03 Supplier invoice integration — In progress (75%)
 
 _Supplier raises its invoice from an open PO on the vendor portal (PO flip) or sends its e-invoice JSON / signed QR; buyer imports e-mailed e-invoices; checks on our GSTIN, seller GSTIN, IRN, totals, tax split, PO lines and duplicates; booked into a purchase bill taking the GRN quantity first, then the PO._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it does
 - **PO flip (supplier side).** On its portal login the supplier sees every open, approved purchase order with the quantity still left to bill on each line. It picks an order, enters the quantity it is billing on each line and its own invoice number and date. Rates, discounts, HSN and GST rates come from the PO, so the invoice matches our books. It can attach the invoice PDF or photo (up to 5 MB).
@@ -4567,11 +5238,13 @@ tests/vmsinvoices.test.ts: vms03.rules, vms03.flip, vms03.einvoice.
 
 <a id="f-vms-04"></a>
 
-### 7.2.4 VMS-04 Three-way match and payment hold — Built
+### 7.2.4 VMS-04 Three-way match and payment hold — In progress (75%)
 
 _Each purchase bill line matched to its PO (rate, quantity ordered) and GRNs (quantity received) with tolerances; exceptions put the bill on payment hold; a payment against a held bill is refused; release by owner/accountant with a note; holds by hand released by another person._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it does
 - Every posted **purchase bill** is matched line by line:
@@ -4620,11 +5293,13 @@ tests/vmsmatch.test.ts: vms04.rules, vms04.hold, vms04.manual.
 
 <a id="f-vms-05"></a>
 
-### 7.2.5 VMS-05 Tenders — Built
+### 7.2.5 VMS-05 Tenders — In progress (75%)
 
 _Single and two-envelope sealed tenders bid from the vendor portal; invite by name or approved category; EMD with MSE exemption; questions and corrigenda to all bidders; opening by one to three people after the opening time; technical then price evaluation; L1 with credit-adjusted cost; award to PO._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it does
 - **Tender** (TND/0001...): title, scope, items with quantity and specification, terms, closing date and time for bids, opening time (not before closing), EMD amount, and how many people must open it (1, 2 or 3).
@@ -4668,11 +5343,13 @@ tests/vmstenders.test.ts: vms05.rules, vms05.tender, vms05.single.
 
 <a id="f-vms-06"></a>
 
-### 7.2.6 VMS-06 Reverse e-auctions — Built
+### 7.2.6 VMS-06 Reverse e-auctions — In progress (75%)
 
 _Live reverse auctions from the vendor portal: ceiling, minimum decrement on own last bid, rank to bidder (lowest price only if allowed), ties by time, auto-extension against sniping, append-only bid history, start from a tender's qualified bidders, award at the winner's last rates to a PO._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it does
 - **Auction** (AUC/0001...): items and quantities (the lot), ceiling (the highest lot total accepted), minimum decrement (% or ₹), start and end time (at least 10 minutes apart), auto-extension minutes and the most extensions, and whether bidders may see the lowest price.
@@ -4698,11 +5375,13 @@ tests/vmsauctions.test.ts: vms06.rules, vms06.auction, vms06.tender.
 
 <a id="f-vms-07"></a>
 
-### 7.2.7 VMS-07 Payment runs — Built
+### 7.2.7 VMS-07 Payment runs — In progress (75%)
 
 _Proposal of supplier bills due (MSME at most 45 days and first, overdue, due), held bills and blocked suppliers out, advances set off, cash limit; maker-checker approval makes one payment per supplier and the e-payment batch; supplier sees scheduled payments in the portal._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it does
 - **Proposal**: every bill-wise supplier ledger (Sundry Creditors, or a party marked supplier) and its pending bills, as in bill-wise outstanding.
@@ -4730,11 +5409,13 @@ tests/vmspayruns.test.ts: vms07.rules, vms07.run.
 
 <a id="f-vms-08"></a>
 
-### 7.2.8 VMS-08 Early-payment discounts — Built
+### 7.2.8 VMS-08 Early-payment discounts — In progress (75%)
 
 _Dynamic discounting: supplier asks in the portal to be paid a bill early for a discount at the buyer's yearly rate for the days gained; held and blocked never offered; approval pays bill less discount, books discount income, e-payment batch; monthly budget; decline with reason._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it does
 - **Settings** (owner or accountant):
@@ -4771,11 +5452,13 @@ tests/vmsearlypay.test.ts: vms08.rules, vms08.flow.
 
 <a id="f-vms-09"></a>
 
-### 7.2.9 VMS-09 Supplier performance — Built
+### 7.2.9 VMS-09 Supplier performance — In progress (75%)
 
 _Scorecard per supplier from POs, GRNs, receipt inspections, matched bills and tenders (on time, in full, quality, price, response; weights 30/20/30/10/10, grades A-D); corrective action requests answered by the supplier in its portal, sent back or closed; announcements by category with read receipts; supplier sees its own score and debit notes._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### Scorecard (VSS1)
 Worked out for any period (default: the last 12 months) from Numera's own records. Nothing is typed in by hand.
@@ -4813,11 +5496,13 @@ Worked out for any period (default: the last 12 months) from Numera's own record
 
 <a id="f-vms-10"></a>
 
-### 7.2.10 VMS-10 Payables dashboard — Built
+### 7.2.10 VMS-10 Payables dashboard — In progress (75%)
 
 _Accounts payable at a glance: owed, overdue, ageing by due date, cash needed by week, DPO, purchases and payments by month, top suppliers and spend by category, MSME 45-day bills at risk, payment holds, goods received not billed and billed before receipt, work waiting._ Phase 4.
 
 **Where:** Vendors › Supplier Onboarding › `VON1` Supplier Applications · Vendors › Supplier Onboarding › `VRL1` Registration Links and Settings · Vendors › Compliance and Risk › `VCP1` Supplier Compliance · Vendors › Compliance and Risk › `VAL1` Approved Vendor List · Vendors › Invoices › `VIN2` Supplier Invoices · Vendors › Invoices › `VMT1` Three-Way Match · Vendors › Invoices › `VPH1` Payment Holds · Vendors › Tenders and Auctions › `VTN1` Tenders
+
+**Still to prove:** tests.
 
 #### What it shows (as on a chosen date, default today)
 - **We owe**: total owed to suppliers (credit balances of Sundry Creditors), how many suppliers, and advances paid to suppliers shown apart.
@@ -4839,21 +5524,23 @@ _Accounts payable at a glance: owed, overdue, ageing by due date, cash needed by
 
 <a id="f-8"></a>
 
-# 8 Helpdesk — 10 of 10 built
+# 8 Helpdesk — 0 of 10 built
 
 Menu groups: **Tickets** (HDT1, HDP1) · **Knowledge Base** (HKB1) · **Billing** (HPL1, HTB1) · **Timesheets** (TSG1, TSA1, TSU1) · **Reports** (HDA1) · **SLA and Automation** (HDS1, HDR1, HDK1, HDC1).
 
 <a id="f-8-1"></a>
 
-## 8.1 Helpdesk — 7 of 7 built
+## 8.1 Helpdesk — 0 of 7 built
 
 <a id="f-hdk-01"></a>
 
-### 8.1.1 HDK-01 Helpdesk tickets and inbox — Built
+### 8.1.1 HDK-01 Helpdesk tickets and inbox — In progress (75%)
 
 _Tickets from phone, e-mail, portal, WhatsApp and walk-ins; customer found from mobile or e-mail; views (mine, unassigned, overdue); replies, internal notes, what the customer said; merge; tags, category, team and agent; warranty or AMC cover from the serial; send an engineer (service ticket); customer balance, tickets and invoices on the ticket._ Phase 4.
 
 **Where:** Helpdesk › Tickets › `HDT1` Ticket Inbox · Helpdesk › Tickets › `HDP1` Portal and Channels · Helpdesk › Knowledge Base › `HKB1` Articles · Helpdesk › Billing › `HPL1` Support Plans · Helpdesk › Billing › `HTB1` Time Billing · Helpdesk › Reports › `HDA1` Helpdesk Reports · Helpdesk › SLA and Automation › `HDS1` SLA Policies · Helpdesk › SLA and Automation › `HDR1` Rules
+
+**Still to prove:** tests.
 
 #### Logging a ticket
 - Subject is required. Channel: phone, e-mail, portal, WhatsApp, web form, walk-in, other. Priority low, medium, high, urgent. Type question, incident, problem, service request, complaint.
@@ -4880,11 +5567,13 @@ Owner, accountant and sales users, and any user who is a member of a helpdesk te
 
 <a id="f-hdk-02"></a>
 
-### 8.1.2 HDK-02 SLA policies and working hours — Built
+### 8.1.2 HDK-02 SLA policies and working hours — In progress (75%)
 
 _Working hours by weekday and holidays (or 24x7); SLA policies by priority for one customer, for AMC customers, or default; AMC response time honoured; clock stops while waiting on the customer and due times move on; first response and resolution breaches; escalation to team lead then second level; auto-close of resolved tickets._ Phase 4.
 
 **Where:** Helpdesk › Tickets › `HDT1` Ticket Inbox · Helpdesk › Tickets › `HDP1` Portal and Channels · Helpdesk › Knowledge Base › `HKB1` Articles · Helpdesk › Billing › `HPL1` Support Plans · Helpdesk › Billing › `HTB1` Time Billing · Helpdesk › Reports › `HDA1` Helpdesk Reports · Helpdesk › SLA and Automation › `HDS1` SLA Policies · Helpdesk › SLA and Automation › `HDR1` Rules
+
+**Still to prove:** tests.
 
 #### Working hours
 - From and to time for each weekday (India time); a day with no time is closed. Default Mon to Fri 09:30-18:30, Sat 09:30-14:00. Holidays by date. Or "open all hours" (24x7).
@@ -4906,11 +5595,13 @@ _Working hours by weekday and holidays (or 24x7); SLA policies by priority for o
 
 <a id="f-hdk-03"></a>
 
-### 8.1.3 HDK-03 Assignment, rules and canned replies — Built
+### 8.1.3 HDK-03 Assignment, rules and canned replies — In progress (75%)
 
 _Teams with round-robin or least-loaded assignment, members away skipped; rules on new ticket or customer reply (subject words, channel, priority, customer, e-mail domain) that set priority, type, category, team, agent, tags or add a note; canned replies with placeholders and use count._ Phase 4.
 
 **Where:** Helpdesk › Tickets › `HDT1` Ticket Inbox · Helpdesk › Tickets › `HDP1` Portal and Channels · Helpdesk › Knowledge Base › `HKB1` Articles · Helpdesk › Billing › `HPL1` Support Plans · Helpdesk › Billing › `HTB1` Time Billing · Helpdesk › Reports › `HDA1` Helpdesk Reports · Helpdesk › SLA and Automation › `HDS1` SLA Policies · Helpdesk › SLA and Automation › `HDR1` Rules
+
+**Still to prove:** tests.
 
 #### Teams
 - Members are company users (any role: being in a team makes them an agent). A member can be marked away.
@@ -4926,11 +5617,13 @@ _Teams with round-robin or least-loaded assignment, members away skipped; rules 
 
 <a id="f-hdk-04"></a>
 
-### 8.1.4 HDK-04 Help centre, customer ticket portal and channels — Built
+### 8.1.4 HDK-04 Help centre, customer ticket portal and channels — In progress (75%)
 
 _Public help centre per company (published answers and a form to raise a ticket, bot trap, 5 an hour per contact); private links for customer contacts to follow, answer and mark solved their tickets (customer-wide or own e-mail/mobile, never internal notes); intake address for e-mail and WhatsApp providers (quoted ticket number or the contact's latest open WhatsApp ticket joins it, only from that ticket's contact); replies e-mailed through the company's mail server with a log._ Phase 4.
 
 **Where:** Helpdesk › Tickets › `HDT1` Ticket Inbox · Helpdesk › Tickets › `HDP1` Portal and Channels · Helpdesk › Knowledge Base › `HKB1` Articles · Helpdesk › Billing › `HPL1` Support Plans · Helpdesk › Billing › `HTB1` Time Billing · Helpdesk › Reports › `HDA1` Helpdesk Reports · Helpdesk › SLA and Automation › `HDS1` SLA Policies · Helpdesk › SLA and Automation › `HDR1` Rules
+
+**Still to prove:** tests.
 
 #### Help centre (HLP1, public link #/help/…)
 - Made in HDP1 (owner or accountant). A new link stops the old one. Can be switched off with the customer links.
@@ -4954,11 +5647,13 @@ _Public help centre per company (published answers and a form to raise a ticket,
 
 <a id="f-hdk-05"></a>
 
-### 8.1.5 HDK-05 Knowledge base — Built
+### 8.1.5 HDK-05 Knowledge base — In progress (75%)
 
 _Categories; articles in draft or published, for customers or staff only, with tags; search by words (title, tags, text); views and helpful votes from the help centre; answers suggested on a ticket from its words and used as a reply or note._ Phase 4.
 
 **Where:** Helpdesk › Tickets › `HDT1` Ticket Inbox · Helpdesk › Tickets › `HDP1` Portal and Channels · Helpdesk › Knowledge Base › `HKB1` Articles · Helpdesk › Billing › `HPL1` Support Plans · Helpdesk › Billing › `HTB1` Time Billing · Helpdesk › Reports › `HDA1` Helpdesk Reports · Helpdesk › SLA and Automation › `HDS1` SLA Policies · Helpdesk › SLA and Automation › `HDR1` Rules
+
+**Still to prove:** tests.
 
 - Categories in order. Articles: title (unique), text, category, tags, draft or published, for customers and staff or staff only.
 - Search matches words in the title (counts most), tags, then the text; common words are ignored.
@@ -4968,11 +5663,13 @@ _Categories; articles in draft or published, for customers or staff only, with t
 
 <a id="f-hdk-06"></a>
 
-### 8.1.6 HDK-06 Satisfaction ratings and helpdesk reports — Built
+### 8.1.6 HDK-06 Satisfaction ratings and helpdesk reports — In progress (75%)
 
 _Rating link when a ticket is resolved (e-mailed, or sent by WhatsApp from the ticket), 1 to 5 stars and a comment, also from the customer's own page; low ratings noted on the ticket; reports by date range: volume by day, SLA kept for first response and resolution, median and average times in working hours, by agent, team, channel, priority and category, backlog ageing, satisfaction spread and comments, CSV export._ Phase 4.
 
 **Where:** Helpdesk › Tickets › `HDT1` Ticket Inbox · Helpdesk › Tickets › `HDP1` Portal and Channels · Helpdesk › Knowledge Base › `HKB1` Articles · Helpdesk › Billing › `HPL1` Support Plans · Helpdesk › Billing › `HTB1` Time Billing · Helpdesk › Reports › `HDA1` Helpdesk Reports · Helpdesk › SLA and Automation › `HDS1` SLA Policies · Helpdesk › SLA and Automation › `HDR1` Rules
+
+**Still to prove:** tests.
 
 #### Ratings (CSAT)
 - Switch: Portal and Channels (HDP1) › "Ask for a rating when a ticket is resolved" (on by default).
@@ -4998,11 +5695,13 @@ _Rating link when a ticket is resolved (e-mailed, or sent by WhatsApp from the t
 
 <a id="f-hdk-07"></a>
 
-### 8.1.7 HDK-07 Support plans and billing of ticket time — Built
+### 8.1.7 HDK-07 Support plans and billing of ticket time — In progress (75%)
 
 _Time logged on tickets into the shared timesheet; support plans with an allowance of hours or tickets per month, quarter, year or term, their own SLA and a rate above the allowance; new tickets join the plan; use per period; invoices for overage and for time-and-material customers at the hourly rate, marking time billed._ Phase 4.
 
 **Where:** Helpdesk › Tickets › `HDT1` Ticket Inbox · Helpdesk › Tickets › `HDP1` Portal and Channels · Helpdesk › Knowledge Base › `HKB1` Articles · Helpdesk › Billing › `HPL1` Support Plans · Helpdesk › Billing › `HTB1` Time Billing · Helpdesk › Reports › `HDA1` Helpdesk Reports · Helpdesk › SLA and Automation › `HDS1` SLA Policies · Helpdesk › SLA and Automation › `HDR1` Rules
+
+**Still to prove:** tests.
 
 #### Time on tickets
 - Agents log hours on a ticket: date (today by default, never in the future), hours (0.05 to 24), what was done, billable or not.
@@ -5026,13 +5725,15 @@ _Time logged on tickets into the shared timesheet; support plans with an allowan
 
 <a id="f-8-2"></a>
 
-## 8.2 Timesheets — 3 of 3 built
+## 8.2 Timesheets — 0 of 3 built
 
 <a id="f-tsh-01"></a>
 
-### 8.2.1 TSH-01 Weekly timesheet and timers — Built
+### 8.2.1 TSH-01 Weekly timesheet and timers — In progress (75%)
 
 _Grid per person per week across projects and tasks, helpdesk tickets and activities; keyboard entry; 24 h a day and no future days; billed cells locked; running timer logs to the minute; shared with project and ticket billing._ Phase 4.
+
+**Still to prove:** tests.
 
 - One grid per person per week (Monday to Sunday). Each line is a project (with or without a task), a helpdesk ticket, or an activity such as a meeting, training or leave. The company sets its activities in TSA1.
 - Projects are offered only when the Projects module is on, and tickets only when Helpdesk is on. Closed projects and merged tickets cannot take time.
@@ -5048,9 +5749,11 @@ Tests: `tests/timesheets.test.ts` (tsh01.calc, tsh01.flow).
 
 <a id="f-tsh-02"></a>
 
-### 8.2.2 TSH-02 Submit and approve timesheet weeks — Built
+### 8.2.2 TSH-02 Submit and approve timesheet weeks — In progress (75%)
 
 _Submit a week; approver approves or sends back with a note; submitted and approved weeks locked across the grid, tickets and projects; not their own; who has not submitted last week; activities, expected hours and approver settings._ Phase 4.
+
+**Still to prove:** tests.
 
 - A person submits a week from its Friday on, if it has time. With approvals switched off, it is approved at once.
 - A submitted or approved week is locked everywhere: the weekly grid, time on tickets, and project timesheets all refuse changes for that person and week.
@@ -5063,9 +5766,11 @@ Tests: `tests/timesheets.test.ts` (tsh02.flow).
 
 <a id="f-tsh-03"></a>
 
-### 8.2.3 TSH-03 Utilisation — Built
+### 8.2.3 TSH-03 Utilisation — In progress (75%)
 
 _Available, logged, billable and non-billable hours per person, logged and utilisation %, by project, customer and activity, cost of time for owner and accountant, CSV._ Phase 4.
+
+**Still to prove:** tests.
 
 - Date range: the last 4 weeks to today by default, a year at most.
 - Per person who logged time: available hours (expected hours a week × days ÷ 7), logged hours split into projects, tickets and activities, billable and non-billable hours, logged % and utilisation % (billable ÷ available). Utilisation is shown green from 70% and amber from 40%.
@@ -5077,23 +5782,25 @@ Tests: `tests/timesheets.test.ts` (tsh03.utilisation).
 
 <a id="f-9"></a>
 
-# 9 Marketing — 9 of 10 built
+# 9 Marketing — 0 of 10 built
 
 Menu groups: **Audience** (MKA1, MKL1, MKX1) · **Campaigns** (MKC1, MKT1) · **Automation** (MKJ1) · **Surveys and Forms** (MKV1, MKF1) · **Reports** (MKD1, MKM1) · **Setup** (MKP1, MKG1).
 
 <a id="f-9-1"></a>
 
-## 9.1 Marketing — 9 of 10 built
+## 9.1 Marketing — 0 of 10 built
 
 Module notes: `docs/marketing.md`.
 
 <a id="f-mkt-01"></a>
 
-### 9.1.1 MKT-01 Marketing audience: contacts, lists and segments — Built
+### 9.1.1 MKT-01 Marketing audience: contacts, lists and segments — In progress (75%)
 
 _Own contact list (one per email or mobile) brought in from CRM leads, customers in the books and contact persons, or imported from CSV with merge; tags; fixed lists; segments from rules including books data (bought in last N days, not bought for N days, sales in 365 days, amount owed, lead stage); works without CRM; switchable per company._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 #### Contacts (MKA1)
 - One contact per email and one per mobile. Mobiles are kept with the country code: 10 digits starting 6-9 get 91; a number with + keeps its code.
@@ -5113,11 +5820,13 @@ Marketing is a module of its own (key `marketing`): switched on or off per compa
 
 <a id="f-mkt-02"></a>
 
-### 9.1.2 MKT-02 Consent and compliance — Built
+### 9.1.2 MKT-02 Consent and compliance — In progress (75%)
 
 _Consent per channel (email, SMS, WhatsApp) with how and proof, append-only consent record (DPDP Act 2023); do-not-contact list kept after erasure as hashes; unsubscribe page and one-click unsubscribe for mail apps; STOP replies; export and erase on request; quiet hours for promotional messages (TRAI 10:00-21:00), weekly cap per person, DLT entity ID._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 #### Consent (DPDP Act 2023)
 - Each contact has consent per channel: Agreed, Opted out, or Not asked.
@@ -5142,11 +5851,13 @@ _Consent per channel (email, SMS, WhatsApp) with how and proof, append-only cons
 
 <a id="f-mkt-03"></a>
 
-### 9.1.3 MKT-03 Message templates — Built
+### 9.1.3 MKT-03 Message templates — In progress (75%)
 
 _Email from blocks (heading, text, button, image, line) with merge fields, sender address and unsubscribe footer; SMS with TRAI DLT template ID, header and part count (GSM/Unicode); WhatsApp templates as approved by Meta (name, language, category, buttons, approval state); preview with warnings; Hindi and regional languages._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 - Merge fields: {{name}}, {{first_name}}, {{firm}}, {{city}}, {{email}}, {{phone}}, {{company}}, {{sender}}, {{unsubscribe_url}}. An unknown field is refused when saving.
 - **Email**: subject, preview line, blocks (heading, text, button, image, line) moved up and down. Links must be https. Every email gets a footer with the sender, postal address and unsubscribe link, and a plain-text part.
@@ -5157,11 +5868,13 @@ _Email from blocks (heading, text, button, image, line) with merge fields, sende
 
 <a id="f-mkt-04"></a>
 
-### 9.1.4 MKT-04 Sending services — Built
+### 9.1.4 MKT-04 Sending services — In progress (75%)
 
 _Email through the company mail server; SMS (MSG91, Gupshup, Kaleyra, Twilio) and WhatsApp (Meta Cloud API, Interakt, WATI, Gupshup) adapters with sealed keys; test mode by default (nothing sent, no cost); set-up check without sending; test send to yourself; delivery and read reports and STOP replies by webhook; message log with cost._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 - **Test mode** is what every channel uses until a service is set up: messages are logged as sent, nothing leaves Numera, no cost.
 - **Email**: the company's own mail server from Settings › Email Settings (no extra cost).
@@ -5175,11 +5888,13 @@ _Email through the company mail server; SMS (MSG91, Gupshup, Kaleyra, Twilio) an
 
 <a id="f-mkt-05"></a>
 
-### 9.1.5 MKT-05 Campaigns — Built
+### 9.1.5 MKT-05 Campaigns — In progress (75%)
 
 _One-off email, SMS or WhatsApp campaigns to lists and segments; schedule; batches; consent, opt-out, quiet hours and weekly cap applied per person with reasons; A/B test of subject or message; approval before large sends; cost estimate._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 - A campaign sends one template (email, SMS or WhatsApp) to one or more lists, less anyone on the "leave out" lists. Numbered MC/0001 on.
 - **Estimate** before launch: how many people are on the lists, how many can get it now, and why the rest cannot (no consent, opted out, do-not-contact list, bounced, no mobile, weekly limit), the sending service and the likely cost (rate × SMS parts).
@@ -5194,11 +5909,13 @@ _One-off email, SMS or WhatsApp campaigns to lists and segments; schedule; batch
 
 <a id="f-mkt-06"></a>
 
-### 9.1.6 MKT-06 Tracking and attribution — Built
+### 9.1.6 MKT-06 Tracking and attribution — In progress (75%)
 
 _Email opens and clicks, delivered and read, bounces; leads created and sales invoices from recipients after the campaign; cost and return per campaign; contact timeline._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 - **Opens**: every campaign email carries a 1×1 image (`/api/mkt-pub/o/<token>`); the first load marks it opened. Mail apps that block or pre-load images under- or over-count; this is said on the screen.
 - **Clicks**: every link in an email goes through `/api/mkt-pub/c/<token>/<n>`, which records the click and sends the person on (302). Only the links the message was sent with can be used (no open redirect). WhatsApp and SMS use read and delivery reports.
@@ -5211,11 +5928,13 @@ _Email opens and clicks, delivered and read, bounces; leads created and sales in
 
 <a id="f-mkt-07"></a>
 
-### 9.1.7 MKT-07 Automation journeys — Built
+### 9.1.7 MKT-07 Automation journeys — In progress (75%)
 
 _Journeys started by new lead, lead stage, new customer, tag, form or survey answer, birthday, no purchase in N days; wait, send, branch on opened/clicked, tag, CRM task; ready-made journeys._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 - **Starts when**: a new lead comes in, a lead moves to a stage, a new customer ledger is added, a contact gets a tag, the contact's birthday, no purchase for N days (7-730), by hand or from a list. (Form and survey triggers come with MKT-08/09.)
 - Only leads, customers and tags from after the journey is switched on start it. Leads and customers are brought into the marketing contacts on their own.
@@ -5228,11 +5947,13 @@ _Journeys started by new lead, lead stage, new customer, tag, form or survey ans
 
 <a id="f-mkt-08"></a>
 
-### 9.1.8 MKT-08 Surveys and NPS — Built
+### 9.1.8 MKT-08 Surveys and NPS — In progress (75%)
 
 _Survey builder (text, choice, rating, NPS 0-10, yes/no), public link and send by campaign, one answer per person, results per question, NPS and CSAT, detractor follow-up task._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 - **Kinds**: NPS (0-10, "would you recommend us"), satisfaction (1-5) or your own questions. Up to 20 questions: score 0-10, rating 1-5, pick one, pick any (2-12 choices), written answer; each can be "must be answered". `{{company}}` in a question shows the company name.
 - **Status**: draft (link does not open), open, closed (page says closed; no answers). Optional closing date.
@@ -5244,11 +5965,13 @@ _Survey builder (text, choice, rating, NPS 0-10, yes/no), public link and send b
 
 <a id="f-mkt-09"></a>
 
-### 9.1.9 MKT-09 Sign-up forms — Built
+### 9.1.9 MKT-09 Sign-up forms — In progress (75%)
 
 _Public sign-up form with link, embed code and QR code; consent ticks per channel; double opt-in by email; spam guard._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
+
+**Still to prove:** tests.
 
 - **Fields**: name (always), email, mobile, firm, city, birthday, message; each can be required. An email or a mobile must be asked.
 - **Consent tick boxes** for email, SMS and/or WhatsApp, with the company's name in the words; a channel needs its address field. Nothing is ticked in advance. Standard words say how to stop and that consent is recorded; they can be changed.
@@ -5262,13 +5985,13 @@ _Public sign-up form with link, embed code and QR code; consent ticks per channe
 
 <a id="f-mkt-10"></a>
 
-### 9.1.10 MKT-10 Marketing dashboard — In progress (70%)
+### 9.1.10 MKT-10 Marketing dashboard — In progress (55%)
 
 _Sent, reached, opened, clicked, read, leads and revenue by channel and month; list growth and opt-outs; best time to send._ Phase 4.
 
 **Where:** Marketing › Audience › `MKA1` Contacts · Marketing › Audience › `MKL1` Lists and Segments · Marketing › Audience › `MKX1` Do-Not-Contact List · Marketing › Campaigns › `MKC1` Campaigns · Marketing › Campaigns › `MKT1` Templates · Marketing › Automation › `MKJ1` Journeys · Marketing › Surveys and Forms › `MKV1` Surveys · Marketing › Surveys and Forms › `MKF1` Sign-up Forms
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 - Period: last 7, 30, 90 or 365 days.
 - **Audience**: contacts and how many were added (by source), email-reachable (email ok, not opted out), SMS and WhatsApp agreed, customers and leads among them, form sign-ups (and not yet confirmed), opt-outs and bounces in the period.
@@ -5279,23 +6002,25 @@ _Sent, reached, opened, clicked, read, leads and revenue by channel and month; l
 
 <a id="f-10"></a>
 
-# 10 WhatsApp — 9 of 10 built
+# 10 WhatsApp — 0 of 10 built
 
 Menu groups: **Inbox** (WAI1, WAB1) · **Commerce** (WAO1, WAP1, WAK1) · **Audience** (WAC1, WAT1) · **Automation** (WAU1) · **Reports** (WAD1, WAM1, WAX1) · **Setup** (WAS1).
 
 <a id="f-10-1"></a>
 
-## 10.1 WhatsApp — 9 of 10 built
+## 10.1 WhatsApp — 0 of 10 built
 
 Module notes: `docs/whatsapp.md`.
 
 <a id="f-wa-01"></a>
 
-### 10.1.1 WA-01 WhatsApp setup and numbers — Built
+### 10.1.1 WA-01 WhatsApp setup and numbers — In progress (75%)
 
 _Meta Cloud API, Gupshup, Interakt and WATI numbers on the shared sending services (test mode by default), webhook link and verify token, quality and limit check, office hours, holidays, team assignment, module switch._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - **Numbers** sit on Marketing's shared sending-service table (channel WhatsApp), so one number serves campaigns and the WhatsApp module. Providers: Meta Cloud API, Gupshup, Interakt, WATI, or Test (default). Secrets are sealed; test mode sends nothing out.
 - **Webhook**: each number shows its link (`/api/wa-pub/hook/<token>`) and Meta verify token; Meta's GET challenge is answered only with the right token.
@@ -5305,11 +6030,13 @@ _Meta Cloud API, Gupshup, Interakt and WATI numbers on the shared sending servic
 
 <a id="f-wa-02"></a>
 
-### 10.1.2 WA-02 WhatsApp templates with approval status — Built
+### 10.1.2 WA-02 WhatsApp templates with approval status — In progress (75%)
 
 _Templates on the shared template table: category, header, footer, buttons, Meta rules checked, submit to Meta and sync status (draft, with Meta, approved, rejected, paused), starter set linked to purposes._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - Templates live on Marketing's template table with WhatsApp fields: category (marketing, utility, authentication), header (none/text/document/image), body, footer, buttons.
 - Meta rules checked before submit: body may not start or end with a {{field}}, at most 1,024 characters, fields become {{1}}..{{n}} for Meta.
@@ -5318,13 +6045,13 @@ _Templates on the shared template table: category, header, footer, buttons, Meta
 
 <a id="f-wa-03"></a>
 
-### 10.1.3 WA-03 WhatsApp opt-in and opt-out — In progress (70%)
+### 10.1.3 WA-03 WhatsApp opt-in and opt-out — In progress (55%)
 
 _STOP and START by reply, offers only to opted-in contacts, proof needed for staff opt-in, opt-in link and QR, consent log shared with Marketing._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
 
-**Still to prove:** api.
+**Still to prove:** api, tests.
 
 - Contacts and consent are Marketing's (one list for email, SMS and WhatsApp).
 - A reply of STOP (or unsubscribe words) opts the contact out and is logged; START opts back in.
@@ -5333,11 +6060,13 @@ _STOP and START by reply, offers only to opted-in contacts, proof needed for sta
 
 <a id="f-wa-04"></a>
 
-### 10.1.4 WA-04 One WhatsApp service for every module — Built
+### 10.1.4 WA-04 One WhatsApp service for every module — In progress (75%)
 
 _Send invoice with customer link, payment reminder (logged in RM01), payslip and month of payslips, approval with Approve/Reject buttons, OTP, broadcast to a list; buttons on invoice print, reminders, payslips and approvals._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - All sends go through one service: it picks the number, checks consent, uses free text inside the 24-hour window and the approved template outside it, logs the message, costs it and updates the conversation.
 - Invoice (with a customer portal link), receipt, payment reminder (entered in RM01 as sent by WhatsApp), payslip and a month of payslips, approval request with Approve / Reject buttons, OTP (6 digits, valid 10 minutes, 5 wrong tries, 5 codes an hour per number), any template to a number, broadcast to a list (count confirmed, at most 1,000).
@@ -5345,11 +6074,13 @@ _Send invoice with customer link, payment reminder (logged in RM01), payslip and
 
 <a id="f-wa-05"></a>
 
-### 10.1.5 WA-05 Two-way team inbox — Built
+### 10.1.5 WA-05 Two-way team inbox — In progress (75%)
 
 _Conversations with 24-hour window, reply, template outside the window, notes, assign (round robin), labels, resolve, customer 360 from the books, quick replies, keyboard first._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - One conversation per number; the left list shows unread, assigned to me, open, labels. Arrow keys move, Enter opens, Ctrl+Enter sends, /shortcut Tab inserts a quick reply.
 - Inside 24 hours of the customer's last message: free text. Outside: only a template (the box says so).
@@ -5357,11 +6088,13 @@ _Conversations with 24-hour window, reply, template outside the window, notes, a
 
 <a id="f-wa-06"></a>
 
-### 10.1.6 WA-06 Helpdesk and CRM routing — Built
+### 10.1.6 WA-06 Helpdesk and CRM routing — In progress (75%)
 
 _Complaint words open a helpdesk ticket, agent replies go back on WhatsApp, unknown numbers become CRM leads, delivery and read status from the webhook._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - A message with a complaint word opens a helpdesk ticket (Helpdesk on); later messages join the open ticket; an agent's reply on the ticket goes back on WhatsApp.
 - An unknown number becomes a CRM lead or a ticket, as set in WAS1.
@@ -5369,11 +6102,13 @@ _Complaint words open a helpdesk ticket, agent replies go back on WhatsApp, unkn
 
 <a id="f-wa-07"></a>
 
-### 10.1.7 WA-07 Chat orders and payment links — Built
+### 10.1.7 WA-07 Chat orders and payment links — In progress (75%)
 
 _Catalogue, ORDER messages to sales orders, UPI or Razorpay payment links, customer reports UTR, receipt voucher posted._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - Catalogue: items with WhatsApp price and code; CATALOGUE sends the list.
 - ORDER <code> <qty>, ... makes a chat order; staff turn it into a sales order or cancel it.
@@ -5381,22 +6116,26 @@ _Catalogue, ORDER messages to sales orders, UPI or Razorpay payment links, custo
 
 <a id="f-wa-08"></a>
 
-### 10.1.8 WA-08 Cost per conversation — Built
+### 10.1.8 WA-08 Cost per conversation — In progress (75%)
 
 _Meta India rates by category, free service allowance, cost by purpose and month, monthly spend limit holds offers, alert._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - Meta India rates by category (from 1 Oct 2026): marketing ₹0.8631, utility ₹0.115, authentication ₹0.115, service ₹0.115 after 1,000 free per number per month. Rates editable in WAS1.
 - Cost by category, purpose and month; spend this month against the limit; at the limit marketing sends are held, business messages still go.
 
 <a id="f-wa-09"></a>
 
-### 10.1.9 WA-09 Auto-replies and bot — Built
+### 10.1.9 WA-09 Auto-replies and bot — In progress (75%)
 
 _Keyword rules: menu, balance, statement, last invoice, order status, catalogue, human hand-over; welcome and away messages; approvals by reply._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - Keyword rules (exact, contains, starts with) with an action: reply text, menu, balance, statement, last invoice, order status, catalogue, hand over to a person.
 - Balance, statement and invoices come from the books for the ledger matched by phone.
@@ -5405,34 +6144,38 @@ _Keyword rules: menu, balance, statement, last invoice, order status, catalogue,
 
 <a id="f-wa-10"></a>
 
-### 10.1.10 WA-10 WhatsApp dashboard and message log — Built
+### 10.1.10 WA-10 WhatsApp dashboard and message log — In progress (75%)
 
 _Messages in and out, delivered and read rates, orders, 14-day trend, spend alert, message log with filters and CSV._ Phase 4.
 
 **Where:** WhatsApp › Inbox › `WAI1` Team Inbox · WhatsApp › Inbox › `WAB1` Send and Broadcast · WhatsApp › Commerce › `WAO1` Chat Orders · WhatsApp › Commerce › `WAP1` Payment Links · WhatsApp › Commerce › `WAK1` Catalogue · WhatsApp › Audience › `WAC1` Opt-ins and Contacts · WhatsApp › Audience › `WAT1` WhatsApp Templates · WhatsApp › Automation › `WAU1` Auto-replies and Bot
+
+**Still to prove:** tests.
 
 - Messages in and out, delivered and read rates, open chats, unread, orders and payments, 14-day trend, spend alert.
 - Message log with filters (direction, status, purpose, dates) and CSV export.
 
 <a id="f-11"></a>
 
-# 11 Rental — 8 of 8 built
+# 11 Rental — 0 of 8 built
 
 Menu groups: **Bookings** (RBK1, RAV1, RRQ1) · **Operations** (RDL1, RRN1) · **Billing** (RBL1, RDP1) · **Assets** (RIT1, RUN1, RST1) · **Reports** (RDB1, ROR1, RUT1).
 
 <a id="f-11-1"></a>
 
-## 11.1 Equipment rental — 8 of 8 built
+## 11.1 Equipment rental — 0 of 8 built
 
 Module notes: `docs/rental.md`.
 
 <a id="f-rnt-01"></a>
 
-### 11.1.1 RNT-01 Rental items, units and rates — Built
+### 11.1.1 RNT-01 Rental items, units and rates — In progress (75%)
 
 _Rental catalogue of numbered units (hour meter, depot, cost, own or hired in from another firm) and counted bulk stock (props, plates); kits; SAC and GST rate of the goods; hour/day/week/month list rates and customer contract rates; cheapest mix of rates for a hire; minimum days; deposit per unit; units board with repair and retire; settings._ Phase 4.
 
 **Where:** Rental › Bookings › `RBK1` Quotes and Bookings · Rental › Bookings › `RAV1` Availability Calendar · Rental › Bookings › `RRQ1` Hire Requests · Rental › Operations › `RDL1` Deliveries to Site · Rental › Operations › `RRN1` Returns and Inspection · Rental › Billing › `RBL1` Rent Bills · Rental › Billing › `RDP1` Security Deposits · Rental › Assets › `RIT1` Rental Items and Rates
+
+**Still to prove:** tests.
 
 #### What it does
 - **Rental items** (owner, accountant or sales): name, code, category, unit, and how it is tracked:
@@ -5464,11 +6207,13 @@ tests/rent.test.ts: rnt01.rules, rnt01.flow.
 
 <a id="f-rnt-02"></a>
 
-### 11.1.2 RNT-02 Quotes, bookings and availability — Built
+### 11.1.2 RNT-02 Quotes, bookings and availability — In progress (75%)
 
 _Quote to hold to confirmed booking; stock checked day by day with buffer days and kit parts; availability calendar; holds lapse after set days; site, contact, billing cycle, deposit and transport; KYC (GSTIN/PAN) and credit limit checks with owner override and reason; extend or shorten with re-check; cancel with reason._ Phase 4.
 
 **Where:** Rental › Bookings › `RBK1` Quotes and Bookings · Rental › Bookings › `RAV1` Availability Calendar · Rental › Bookings › `RRQ1` Hire Requests · Rental › Operations › `RDL1` Deliveries to Site · Rental › Operations › `RRN1` Returns and Inspection · Rental › Billing › `RBL1` Rent Bills · Rental › Billing › `RDP1` Security Deposits · Rental › Assets › `RIT1` Rental Items and Rates
+
+**Still to prove:** tests.
 
 #### What it does
 - **Quote**: customer, site name, address and contact, hire dates, billing (monthly, weekly or at the end of hire), transport charge, deposit and lines (item, quantity, rate per day, week or month).
@@ -5493,11 +6238,13 @@ tests/rent.test.ts: rnt02.flow.
 
 <a id="f-rnt-03"></a>
 
-### 11.1.3 RNT-03 Deliveries to site — Built
+### 11.1.3 RNT-03 Deliveries to site — In progress (75%)
 
 _Rental delivery challan (goods sent on hire, not a sale), units picked by number or scan, partial deliveries, transport charge, vehicle and driver, e-way bill number, received-by, unit swap mid-hire._ Phase 4.
 
 **Where:** Rental › Bookings › `RBK1` Quotes and Bookings · Rental › Bookings › `RAV1` Availability Calendar · Rental › Bookings › `RRQ1` Hire Requests · Rental › Operations › `RDL1` Deliveries to Site · Rental › Operations › `RRN1` Returns and Inspection · Rental › Billing › `RBL1` Rent Bills · Rental › Billing › `RDP1` Security Deposits · Rental › Assets › `RIT1` Rental Items and Rates
+
+**Still to prove:** tests.
 
 #### What it does
 - **To Send** lists confirmed and running bookings with what is still to go, and marks those whose start date has come.
@@ -5519,11 +6266,13 @@ tests/rent.test.ts: rnt03.flow.
 
 <a id="f-rnt-04"></a>
 
-### 11.1.4 RNT-04 Returns and inspection — Built
+### 11.1.4 RNT-04 Returns and inspection — In progress (75%)
 
 _Partial returns; condition (OK, cleaning, damaged, missing); damage and shortage charges at replacement value; late return fees; hour meter in and out with extra hours; unit to repair._ Phase 4.
 
 **Where:** Rental › Bookings › `RBK1` Quotes and Bookings · Rental › Bookings › `RAV1` Availability Calendar · Rental › Bookings › `RRQ1` Hire Requests · Rental › Operations › `RDL1` Deliveries to Site · Rental › Operations › `RRN1` Returns and Inspection · Rental › Billing › `RBL1` Rent Bills · Rental › Billing › `RDP1` Security Deposits · Rental › Assets › `RIT1` Rental Items and Rates
+
+**Still to prove:** tests.
 
 #### What it does
 - **On Hire** lists bookings with goods out, the due date and the days late.
@@ -5543,11 +6292,13 @@ tests/rent.test.ts: rnt04.flow.
 
 <a id="f-rnt-05"></a>
 
-### 11.1.5 RNT-05 Security deposits — Built
+### 11.1.5 RNT-05 Security deposits — In progress (75%)
 
 _Deposit received to Rental Security Deposits (a liability); adjusted against rent and charges; refund of the balance; advance rent._ Phase 4.
 
 **Where:** Rental › Bookings › `RBK1` Quotes and Bookings · Rental › Bookings › `RAV1` Availability Calendar · Rental › Bookings › `RRQ1` Hire Requests · Rental › Operations › `RDL1` Deliveries to Site · Rental › Operations › `RRN1` Returns and Inspection · Rental › Billing › `RBL1` Rent Bills · Rental › Billing › `RDP1` Security Deposits · Rental › Assets › `RIT1` Rental Items and Rates
+
+**Still to prove:** tests.
 
 #### What it does
 - A security deposit is money owed back to the hirer, not income. It is kept in the ledger **Rental Security Deposits** under Current Liabilities (made on first use).
@@ -5566,11 +6317,13 @@ tests/rent.test.ts: rnt05.flow.
 
 <a id="f-rnt-06"></a>
 
-### 11.1.6 RNT-06 Rent billing with GST — Built
+### 11.1.6 RNT-06 Rent billing with GST — In progress (75%)
 
 _Monthly, weekly or end-of-hire bills from the day-wise running hire (each delivery and return changes the rent from that day), pro-rata, Sundays free option, transport, damage and late charges, as a sales invoice of the hire service (SAC 9973, GST at the rate of the goods), e-invoice ready._ Phase 4.
 
 **Where:** Rental › Bookings › `RBK1` Quotes and Bookings · Rental › Bookings › `RAV1` Availability Calendar · Rental › Bookings › `RRQ1` Hire Requests · Rental › Operations › `RDL1` Deliveries to Site · Rental › Operations › `RRN1` Returns and Inspection · Rental › Billing › `RBL1` Rent Bills · Rental › Billing › `RDP1` Security Deposits · Rental › Assets › `RIT1` Rental Items and Rates
+
+**Still to prove:** tests.
 
 #### What it does
 - Rent runs **day by day** from the movements. Each delivery and return changes the quantity on hire from that day.
@@ -5602,11 +6355,13 @@ tests/rent.test.ts: rnt06.flow.
 
 <a id="f-rnt-07"></a>
 
-### 11.1.7 RNT-07 Rental dashboard and reports — Built
+### 11.1.7 RNT-07 Rental dashboard and reports — In progress (75%)
 
 _On-rent register, overdue returns, material at each site by customer, utilisation %, revenue and ROI per unit, idle units, hired-in units due back._ Phase 4.
 
 **Where:** Rental › Bookings › `RBK1` Quotes and Bookings · Rental › Bookings › `RAV1` Availability Calendar · Rental › Bookings › `RRQ1` Hire Requests · Rental › Operations › `RDL1` Deliveries to Site · Rental › Operations › `RRN1` Returns and Inspection · Rental › Billing › `RBL1` Rent Bills · Rental › Billing › `RDP1` Security Deposits · Rental › Assets › `RIT1` Rental Items and Rates
+
+**Still to prove:** tests.
 
 All three screens are read-only. They are worked out from the challans and return notes, the units board and the rent bills.
 
@@ -5647,11 +6402,13 @@ tests/rent.test.ts: rnt07.flow.
 
 <a id="f-rnt-08"></a>
 
-### 11.1.8 RNT-08 Customer self-service and phone — Built
+### 11.1.8 RNT-08 Customer self-service and phone — In progress (75%)
 
 _Customer booking request page with live availability, customer portal tab for hires and pickup requests, phone cards for drivers (deliver, return, photos)._ Phase 4.
 
 **Where:** Rental › Bookings › `RBK1` Quotes and Bookings · Rental › Bookings › `RAV1` Availability Calendar · Rental › Bookings › `RRQ1` Hire Requests · Rental › Operations › `RDL1` Deliveries to Site · Rental › Operations › `RRN1` Returns and Inspection · Rental › Billing › `RBL1` Rent Bills · Rental › Billing › `RDP1` Security Deposits · Rental › Assets › `RIT1` Rental Items and Rates
+
+**Still to prove:** tests.
 
 #### Public booking page (RBP1, #/rent-book/‹key›)
 - Opened and closed from RRQ1. The welcome text is set there too. **New Link** makes a new key, and the old link stops working.
@@ -5695,23 +6452,25 @@ tests/rent.test.ts: rnt08.flow.
 
 <a id="f-12"></a>
 
-# 12 eCommerce — 10 of 10 built
+# 12 eCommerce — 0 of 10 built
 
 Menu groups: **Overview** (EDB1) · **Channels** (ECH1, ESK1, EST1) · **Orders** (EOR1, ERT1) · **Payments** (ESE1, ERC1) · **Tax** (ETC1).
 
 <a id="f-12-1"></a>
 
-## 12.1 eCommerce sync — 10 of 10 built
+## 12.1 eCommerce sync — 0 of 10 built
 
 Module notes: `docs/ecommerce.md`.
 
 <a id="f-ecm-01"></a>
 
-### 12.1.1 ECM-01 Channels and connectors — Built
+### 12.1.1 ECM-01 Channels and connectors — In progress (75%)
 
 _Amazon, Flipkart, Meesho, Shopify, WooCommerce or any other channel, each in test mode (built-in sample adapter), report upload or live API (keys kept on the server, never sent back); operator GSTIN and TAN; receivable ledger made per channel; bank, godown, stock buffer, rate card, payout days; connection check._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Amazon, Flipkart, Meesho, Shopify, WooCommerce or any other channel, each in test mode (built-in sample adapter), report upload or live API (keys kept on the server, never sent back).
@@ -5734,11 +6493,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-02"></a>
 
-### 12.1.2 ECM-02 Listings and SKU mapping — Built
+### 12.1.2 ECM-02 Listings and SKU mapping — In progress (75%)
 
 _Channel SKU to item: single item, pack of n, or combo of several items; SKUs added from orders or the listing report; auto-map by item code or name; GST filled in on waiting orders once a SKU is mapped._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Channel SKU to item: single item, pack of n, or combo of several items.
@@ -5760,11 +6521,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-03"></a>
 
-### 12.1.3 ECM-03 Channel orders to GST invoices — Built
+### 12.1.3 ECM-03 Channel orders to GST invoices — In progress (75%)
 
 _Orders pulled in test mode or read from Amazon, Flipkart, Meesho, Shopify and WooCommerce order reports; statuses move forward only; GST split from prices that include it; one B2C sales invoice per shipped order to the channel receivable, place of supply from the ship-to state; combos split by sale rate; bulk posting; cancelled and RTO orders are not sales._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Orders pulled in test mode or read from Amazon, Flipkart, Meesho, Shopify and WooCommerce order reports.
@@ -5789,11 +6552,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-04"></a>
 
-### 12.1.4 ECM-04 Stock to channels — Built
+### 12.1.4 ECM-04 Stock to channels — In progress (75%)
 
 _Available to sell per SKU = stock on hand less units on orders not yet invoiced, less the channel buffer (% and units), in whole packs; combos limited by their scarcest item; push in test mode or a stock file in upload mode; shows where the channel differs._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Available to sell per SKU = stock on hand less units on orders not yet invoiced, less the channel buffer (% and units), in whole packs.
@@ -5815,11 +6580,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-05"></a>
 
-### 12.1.5 ECM-05 Returns and RTO — Built
+### 12.1.5 ECM-05 Returns and RTO — In progress (75%)
 
 _Customer returns and RTO against an order; on receipt a credit note against the invoice (GST reversed, stock back), damaged, wrong or missing units written off and a claim raised to the channel; RTO of an order never invoiced needs no entry; claim status and reference._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Customer returns and RTO against an order.
@@ -5841,11 +6608,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-06"></a>
 
-### 12.1.6 ECM-06 Settlements to the books — Built
+### 12.1.6 ECM-06 Settlements to the books — In progress (75%)
 
 _Payout reports (Amazon settlement flat file, Flipkart and Meesho payments, gateway payouts) read into sale, refund, commission, fixed, shipping and other fees, TCS, TDS, reimbursement lines matched to orders; one journal: bank, fees with GST input (CGST+SGST or IGST by the operator state), TCS and TDS receivable, channel receivable, reimbursements, differences._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Payout reports (Amazon settlement flat file, Flipkart and Meesho payments, gateway payouts) read into sale, refund, commission, fixed, shipping and other fees, TCS, TDS, reimbursement lines matched to orders.
@@ -5865,11 +6634,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-07"></a>
 
-### 12.1.7 ECM-07 Payment reconciliation — Built
+### 12.1.7 ECM-07 Payment reconciliation — In progress (75%)
 
 _Each order against its payout: settled, short paid, awaiting, overdue past the channel payout days, refunded; commission and fixed fee checked against the rate card; payout lines whose order is not in Numera._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Each order against its payout: settled, short paid, awaiting, overdue past the channel payout days, refunded.
@@ -5890,11 +6661,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-08"></a>
 
-### 12.1.8 ECM-08 TCS (s.52) and TDS (s.393(1)) reconciliation — Built
+### 12.1.8 ECM-08 TCS (s.52) and TDS (s.393(1)) reconciliation — In progress (75%)
 
 _By operator and month: net taxable sales less returns, GST TCS due at 0.5% (1% before 10-07-2024), TDS at 0.1% on value without GST, what each operator kept in payouts, what the GST portal (TCS credit received / GSTR-8) and Form 26AS show; accept and claim TCS to the electronic cash ledger; GSTR-1 Table 14 by operator GSTIN._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - By operator and month: net taxable sales less returns, GST TCS due at 0.5% (1% before 10-07-2024), TDS at 0.1% on value without GST, what each operator kept in payouts, what the GST portal (TCS credit received / GSTR-8) and Form 26AS show.
@@ -5915,11 +6688,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-09"></a>
 
-### 12.1.9 ECM-09 eCommerce dashboard — Built
+### 12.1.9 ECM-09 eCommerce dashboard — In progress (75%)
 
 _Orders, GMV, cancelled, returns, fees and payouts by channel; fee % and return %; profit by SKU after cost and channel fees; orders by day; work waiting (not invoiced, SKUs to map, payouts not in books, overdue payouts, returns expected, claims open)._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Orders, GMV, cancelled, returns, fees and payouts by channel.
@@ -5942,11 +6717,13 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-ecm-10"></a>
 
-### 12.1.10 ECM-10 Auto-sync, sync log and alerts — Built
+### 12.1.10 ECM-10 Auto-sync, sync log and alerts — In progress (75%)
 
 _Hourly auto-sync of test-mode channels (skipped where eCommerce is switched off), optional invoicing on each sync, sync log with errors, alerts for unmapped SKUs, orders not invoiced, payouts not in books, late returns and sync errors; module switch._ Phase 4.
 
 **Where:** eCommerce › Overview › `EDB1` eCommerce Dashboard · eCommerce › Channels › `ECH1` Channels and Sync · eCommerce › Channels › `ESK1` Listings and SKU Mapping · eCommerce › Channels › `EST1` Stock to Channels · eCommerce › Orders › `EOR1` Channel Orders · eCommerce › Orders › `ERT1` Returns and RTO · eCommerce › Payments › `ESE1` Settlements · eCommerce › Payments › `ERC1` Payment Reconciliation
+
+**Still to prove:** tests.
 
 #### What it does
 - Hourly auto-sync of test-mode channels (skipped where eCommerce is switched off), optional invoicing on each sync, sync log with errors, alerts for unmapped SKUs, orders not invoiced, payouts not in books, late returns and sync errors.
@@ -5966,21 +6743,23 @@ All eCommerce code is in server/src/ecom/ with its own ecom_* tables (migration 
 
 <a id="f-13"></a>
 
-# 13 Inventory — 21 of 21 built
+# 13 Inventory — 1 of 21 built
 
 Menu groups: **Stock** (IT01, GD01, ST01, KT01, IVM1, ST02, SJ01, PS01, RO01, FR01, FCL1, EX02, SA02, MV01, SN01, BL01) · **Gate** (VR01, GK01) · **Warehouse** (PUT1, PCK1, PKD1) · **Logistics** (TRN1, FRT1, DSP1, POD1).
 
 <a id="f-13-1"></a>
 
-## 13.1 Inventory and warehouse — 15 of 15 built
+## 13.1 Inventory and warehouse — 1 of 15 built
 
 <a id="f-inv-01"></a>
 
-### 13.1.1 INV-01 HSN/SAC on items with rate history — Built
+### 13.1.1 INV-01 HSN/SAC on items with rate history — In progress (75%)
 
 _Item tax by HSN with effective dates for rate changes._ Phase 1.
 
 **Where:** Inventory › Stock › `IT01` Items
+
+**Still to prove:** tests.
 
 #### Rules
 - HSN 4 to 8 digits for goods; SAC 6 digits starting 99 for services; codes starting 99 must be services.
@@ -5992,11 +6771,13 @@ IT01 Items.
 
 <a id="f-inv-02"></a>
 
-### 13.1.2 INV-02 Units and conversions — Built
+### 13.1.2 INV-02 Units and conversions — In progress (75%)
 
 _Box, piece, kg, with conversion between units._ Phase 1.
 
 **Where:** Inventory › Stock › `IT01` Items
+
+**Still to prove:** tests.
 
 #### Rules
 - Each item has a main unit (GST UQC list). Other units are defined as 1 other unit = N main units (1 BOX = 4 NOS).
@@ -6007,11 +6788,13 @@ IT01 Items.
 
 <a id="f-inv-03"></a>
 
-### 13.1.3 INV-03 Multiple godowns and bins — Built
+### 13.1.3 INV-03 Multiple godowns and bins — In progress (75%)
 
 _Stock by godown, rack and bin._ Phase 1.
 
 **Where:** Inventory › Stock › `IT01` Items
+
+**Still to prove:** tests.
 
 #### What it does
 - **Godowns (GD01).** Godowns are set up here. A rack or bin is a godown under a parent godown (`godown.parent_id`), so stock can be kept and reported at any level.
@@ -6025,9 +6808,11 @@ inv.transfer
 
 <a id="f-inv-04"></a>
 
-### 13.1.4 INV-04 Batch and expiry — Built
+### 13.1.4 INV-04 Batch and expiry — In progress (75%)
 
 _Batch numbers, MFG and expiry dates, FEFO._ Phase 1.
+
+**Still to prove:** tests.
 
 - Switched on per item ("Batches and expiry" on IT01). Stock of such an item is held per batch and godown.
 - Goods coming in (opening stock, purchase bill, GRN, excess on a count) need a batch number; manufacturing and expiry dates are optional. A batch number keeps its dates: the same number with another expiry is refused.
@@ -6045,11 +6830,13 @@ Batch-wise rates and MRP, batch on the count sheet, recall list by batch (which 
 
 <a id="f-inv-05"></a>
 
-### 13.1.5 INV-05 Serial numbers — Built
+### 13.1.5 INV-05 Serial numbers — In progress (75%)
 
 _Track each unit by serial or IMEI._ Phase 1.
 
 **Where:** Inventory › Stock › `SN01` Serial Numbers
+
+**Still to prove:** tests.
 
 - Switched on per item ("Serial numbers" on IT01), with an optional warranty in months. Serial numbers are kept in capitals; spaces and commas or new lines separate them.
 - Goods coming in (opening stock, purchase bill, goods receipt, sales return) need one serial per unit: 3 units need 3 serials. Quantities must be whole units. A serial already in stock is refused, so the same unit cannot be bought twice.
@@ -6068,11 +6855,13 @@ Serial on the invoice print, warranty claims, a serial-wise stock list per godow
 
 <a id="f-inv-06"></a>
 
-### 13.1.6 INV-06 Barcode — Built
+### 13.1.6 INV-06 Barcode — In progress (75%)
 
 _Print and scan barcodes._ Phase 1.
 
 **Where:** Inventory › Stock › `SN01` Serial Numbers
+
+**Still to prove:** tests.
 
 - Each unit of an item can carry its own barcode (for example the piece and the box of 10 have different barcodes). The item code also works as a barcode.
 - Scanning (a scanner types the code and presses Enter) on sales invoices, purchase bills, quotations, orders, challans and goods receipts finds, in this order: a unit barcode (the line takes that unit), an item code, then a serial number (the line takes the item and ticks that serial). Scanning the same item again adds 1 to its line. A code that matches nothing is shown as not found; nothing is added.
@@ -6087,11 +6876,13 @@ EAN-13 and QR labels, label sizes for roll printers (50 x 25 mm), weighing-scale
 
 <a id="f-inv-07"></a>
 
-### 13.1.7 INV-07 Reorder levels and replenishment — Built
+### 13.1.7 INV-07 Reorder levels and replenishment — In progress (75%)
 
 _Minimum stock alerts and suggested purchases._ Phase 1.
 
 **Where:** Inventory › Stock › `IT01` Items
+
+**Still to prove:** tests.
 
 - Each stock item can have a reorder level, a reorder quantity and a usual supplier (IT01).
 - RO01 lists items at or below the reorder level, company-wide, with stock in hand and what is still pending on open purchase orders (ordered less received or billed).
@@ -6103,9 +6894,11 @@ Reorder by godown, minimum and maximum levels, lead time and sales-velocity base
 
 <a id="f-inv-08"></a>
 
-### 13.1.8 INV-08 Stock transfer — Built
+### 13.1.8 INV-08 Stock transfer — In progress (75%)
 
 _Move stock between godowns and branches, with e-way bill._ Phase 1.
+
+**Still to prove:** tests.
 
 - ST02, numbered ST/26-27/0001 per financial year. From one godown to another (not the same); any unit of the item, converted to its base unit.
 - Not an accounting entry. Two stock movements per line: out of the "from" godown, into the "to" godown, on the same date. The company's total quantity and value do not change; the stock summary's In and Out columns leave transfers out, a single godown's view shows them.
@@ -6134,9 +6927,11 @@ ST01 Stock Summary (with item stock ledger and opening stock).
 
 <a id="f-inv-10"></a>
 
-### 13.1.10 INV-10 Physical stock audit — Built
+### 13.1.10 INV-10 Physical stock audit — In progress (75%)
 
 _Count stock and post differences._ Phase 1.
+
+**Still to prove:** tests.
 
 - PS01, numbered PS/26-27/0001. For one godown on one date: the book quantity of every stock item is shown; enter what was counted (only the items counted are posted).
 - The difference is posted as a stock adjustment on that date: a shortage goes out, an excess comes in at the item's current rate (so the valuation method is not disturbed). A reason can be given per item.
@@ -6152,11 +6947,13 @@ Batch-wise and bin-wise counts, counting on the phone with a barcode scanner, fr
 
 <a id="f-inv-11"></a>
 
-### 13.1.11 INV-11 Kits and composite items — Built
+### 13.1.11 INV-11 Kits and composite items — In progress (75%)
 
 _Sell a set made of several items._ Phase 2.
 
 **Where:** Inventory › Stock › `KT01` Kits
+
+**Still to prove:** tests.
 
 - New screen **Kits (KT01)** under Inventory, Stock.
 - A kit is an ordinary item (its own name, price, HSN and GST rate) marked as a kit, with a list of component items and their quantity per kit.
@@ -6182,11 +6979,13 @@ _Sell a set made of several items._ Phase 2.
 
 <a id="f-inv-12"></a>
 
-### 13.1.12 INV-12 Stock journal (conversion and consumption) — Built
+### 13.1.12 INV-12 Stock journal (conversion and consumption) — In progress (75%)
 
 _Convert, consume or transfer stock with value._ Phase 1.
 
 **Where:** Inventory › Stock › `SJ01` Stock Journal
+
+**Still to prove:** tests.
 
 - SJ01 Stock Journal records, on one date, goods consumed (out of stock) and goods produced (into stock). Used for making, repacking, mixing and assembly. Numbered SJ/YY-YY/0001.
 - With nothing produced, it records consumption alone (own use, samples, damage written off); a reason is then required.
@@ -6205,9 +7004,11 @@ Bill of materials (BOM1) to fill the consumed lines from a recipe, by-products a
 
 <a id="f-inv-13"></a>
 
-### 13.1.13 INV-13 Rejections and tracking numbers — Built
+### 13.1.13 INV-13 Rejections and tracking numbers — In progress (75%)
 
 _Rejection in and out, link receipts and deliveries to orders and invoices._ Phase 1.
+
+**Still to prove:** tests.
 
 - RIN1 Rejection In: goods a customer sends back from a delivery challan before the challan is invoiced. Numbered RIN/YY-YY/0001.
 - ROU1 Rejection Out: goods sent back to a supplier from a goods receipt note (GRN) before the bill is entered. Numbered ROUT/YY-YY/0001.
@@ -6228,11 +7029,13 @@ Quality inspection before acceptance (accept / reject at GRN time), a rejected-g
 
 <a id="f-inv-14"></a>
 
-### 13.1.14 INV-14 Inventory-only mode — Built
+### 13.1.14 INV-14 Inventory-only mode — In progress (75%)
 
 _Run stock without accounts for godowns or branches._ Phase 2.
 
 **Where:** Inventory › Stock › `IVM1` Stock-only Mode
+
+**Still to prove:** tests.
 
 #### Stock only, without accounts
 - Company setting **Stock only, without accounts** (IVM1 or Company Settings). When on, every voucher and invoice is refused with a message; stock moves through **goods receipts, delivery challans, stock transfers, stock journals, physical counts and job work**. Stock reports, reorder, expiry, ageing and valuation work as usual.
@@ -6254,9 +7057,11 @@ _Run stock without accounts for godowns or branches._ Phase 2.
 
 <a id="f-inv-15"></a>
 
-### 13.1.15 INV-15 Stock ageing and movement analysis — Built
+### 13.1.15 INV-15 Stock ageing and movement analysis — In progress (75%)
 
 _Age of stock, fast and slow movers, item movement._ Phase 1.
+
+**Still to prove:** tests.
 
 - SA02 Stock Ageing: the closing quantity of each item on a date is matched to its latest receipts first (the oldest stock is taken to have gone out first), and each part is aged from its receipt date into 0-30, 31-60, 61-90, 91-180 and over 180 days. Receipts are opening stock, purchases, goods receipts, goods produced, sales returns and count excesses; transfers between godowns are not receipts. Values are at the item's closing rate, so the total equals closing stock.
 - Items with most stock over 90 days come first. Over-90 and over-180 amounts are shown in red.
@@ -6272,15 +7077,17 @@ Ageing per godown or batch, ABC analysis by value, a write-down suggestion for s
 
 <a id="f-13-2"></a>
 
-## 13.2 Front desk — 1 of 1 built
+## 13.2 Front desk — 0 of 1 built
 
 <a id="f-dsk-01"></a>
 
-### 13.2.1 DSK-01 Visitor register and gate kiosk — Built
+### 13.2.1 DSK-01 Visitor register and gate kiosk — In progress (75%)
 
 _Visitor entry, passes and gate log._ Phase 2.
 
 **Where:** Inventory › Gate › `VR01` Visitor Register · Inventory › Gate › `GK01` Gate Kiosk
+
+**Still to prove:** tests.
 
 #### What it does
 - One register for the gate: visitors, vehicles, goods coming in and goods going out (with the bill or challan number).
@@ -6302,15 +7109,17 @@ _Visitor entry, passes and gate log._ Phase 2.
 
 <a id="f-13-3"></a>
 
-## 13.3 Logistics — 3 of 3 built
+## 13.3 Logistics — 0 of 3 built
 
 <a id="f-log-01"></a>
 
-### 13.3.1 LOG-01 Transporters and freight — Built
+### 13.3.1 LOG-01 Transporters and freight — In progress (75%)
 
 _Transporter master, freight rates, freight bills checked against dispatches._ Phase 4.
 
 **Where:** Inventory › Logistics › `TRN1` Transporters and Freight Rates · Inventory › Logistics › `FRT1` Freight Bills · Inventory › Logistics › `DSP1` Dispatch Planning · Inventory › Logistics › `POD1` Proof of Delivery
+
+**Still to prove:** tests.
 
 #### What it does
 - Transporter: name (unique), transporter id (15-character GSTIN or e-way bill enrolment number, checked for shape), account in the books (supplier ledger), contact, phone, in use.
@@ -6321,11 +7130,13 @@ _Transporter master, freight rates, freight bills checked against dispatches._ P
 
 <a id="f-log-02"></a>
 
-### 13.3.2 LOG-02 Dispatch planning — Built
+### 13.3.2 LOG-02 Dispatch planning — In progress (75%)
 
 _Orders grouped into vehicle loads by route and capacity._ Phase 4.
 
 **Where:** Inventory › Logistics › `TRN1` Transporters and Freight Rates · Inventory › Logistics › `FRT1` Freight Bills · Inventory › Logistics › `DSP1` Dispatch Planning · Inventory › Logistics › `POD1` Proof of Delivery
+
+**Still to prove:** tests.
 
 #### What it does
 - Not yet sent: posted sales invoices with goods and delivery challans of the last 30 days that are on no live trip, with place (customer's city, else state), weight (quantity x factor x item kg), value and whether an e-way bill is made; totals by place.
@@ -6335,11 +7146,13 @@ _Orders grouped into vehicle loads by route and capacity._ Phase 4.
 
 <a id="f-log-03"></a>
 
-### 13.3.3 LOG-03 Proof of delivery — Built
+### 13.3.3 LOG-03 Proof of delivery — In progress (75%)
 
 _Delivery confirmation with photo or signature and shortage claims._ Phase 4.
 
 **Where:** Inventory › Logistics › `TRN1` Transporters and Freight Rates · Inventory › Logistics › `FRT1` Freight Bills · Inventory › Logistics › `DSP1` Dispatch Planning · Inventory › Logistics › `POD1` Proof of Delivery
+
+**Still to prove:** tests.
 
 #### What it does
 - For each drop of a trip that has left: delivered in full, short or damaged, or refused; who received it (not needed when refused), when (not before the vehicle left), and a photo of the signed copy (JPEG, PNG or WebP up to 2 MB).
@@ -6348,15 +7161,17 @@ _Delivery confirmation with photo or signature and shortage claims._ Phase 4.
 
 <a id="f-13-4"></a>
 
-## 13.4 Warehouse operations — 2 of 2 built
+## 13.4 Warehouse operations — 0 of 2 built
 
 <a id="f-wms-01"></a>
 
-### 13.4.1 WMS-01 Put-away and pick lists — Built
+### 13.4.1 WMS-01 Put-away and pick lists — In progress (75%)
 
 _Bin-wise put-away after receipt and pick lists for orders._ Phase 4.
 
 **Where:** Inventory › Warehouse › `PUT1` Put-away · Inventory › Warehouse › `PCK1` Pick Lists · Inventory › Warehouse › `PKD1` Pack and Dispatch
+
+**Still to prove:** tests.
 
 #### What it does
 - Bins inside a godown: code (one at a time, or aisles x racks x levels giving A-01-1 ...), zone, kind (rack, floor, bulk, cold, quarantine), capacity in units (blank = no limit), in use. A bin holding stock cannot be taken out of use or given a capacity below what it holds.
@@ -6367,11 +7182,13 @@ _Bin-wise put-away after receipt and pick lists for orders._ Phase 4.
 
 <a id="f-wms-02"></a>
 
-### 13.4.2 WMS-02 Pack and dispatch scanning — Built
+### 13.4.2 WMS-02 Pack and dispatch scanning — In progress (75%)
 
 _Scan items into packages, packing list and dispatch confirmation._ Phase 4.
 
 **Where:** Inventory › Warehouse › `PUT1` Put-away · Inventory › Warehouse › `PCK1` Pick Lists · Inventory › Warehouse › `PKD1` Pack and Dispatch
+
+**Still to prove:** tests.
 
 #### What it does
 - Scan into the open package: a unit barcode (counts the unit's factor, e.g. a box of 10), the item code or name, or a serial number (once only). Items not on the pick list, or beyond the quantity picked, are refused. The first scan opens package 1; closing a package (weight, size) makes the next scan open a new one.
@@ -6381,23 +7198,25 @@ _Scan items into packages, packing list and dispatch confirmation._ Phase 4.
 
 <a id="f-14"></a>
 
-# 14 Fleet — 10 of 10 built
+# 14 Fleet — 0 of 10 built
 
 Menu groups: **Overview** (FDB1) · **Vehicles** (FVH1, FDV1) · **Renewals** (FRN1, FCH1) · **Trips and Fuel** (FTR1, FTL1, FFU1, FMI1) · **Service and Tyres** (FSV1, FJC1, FTY1) · **Costs** (FCS1, FPB1).
 
 <a id="f-14-1"></a>
 
-## 14.1 Fleet management — 10 of 10 built
+## 14.1 Fleet management — 0 of 10 built
 
 Module notes: `docs/fleet.md`.
 
 <a id="f-flt-01"></a>
 
-### 14.1.1 FLT-01 Vehicle register — Built
+### 14.1.1 FLT-01 Vehicle register — In progress (75%)
 
 _Every vehicle with registration number (checked and shown in the RTO style), kind, fuel, seats, tank, expected mileage, owned/leased/hired; links to its own cost centre, the fixed asset, the vehicle loan and the van godown; odometer readings with meter change; driver assignment history; dispatches and van days of the vehicle._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - **Register.** Registration number (spaces and dashes removed, checked against the state code + RTO + series + number pattern, BH series allowed; shown as "MH 12 AB 1234"); one number per company. Kind (truck, LCV, bus, car, two-wheeler, tractor, forklift, other), fuel (diesel, petrol, CNG, electric, hybrid), make, model, year, seats, tank size, expected km per litre, owned / leased / hired.
@@ -6415,11 +7234,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-02"></a>
 
-### 14.1.2 FLT-02 Drivers — Built
+### 14.1.2 FLT-02 Drivers — In progress (75%)
 
 _Driver master with licence number and expiry, medical, phone, employee and login link, advance ledger; driver score from challans, accidents and flagged fuel fills; running balance._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - Name, phone, licence number, class (LMV, HMV, ...) and expiry, hazardous-goods endorsement, badge number, medical expiry, joining date, employee record and login (either can link the phone Drive tab).
@@ -6435,11 +7256,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-03"></a>
 
-### 14.1.3 FLT-03 Renewals, challans and accidents — Built
+### 14.1.3 FLT-03 Renewals, challans and accidents — In progress (75%)
 
 _RC, insurance, PUC, fitness, permits, road tax and FASTag papers with renewal history and file; due list with 30/15/7-day reminders including driver licences; traffic challans with payment and recovery from the driver; accidents with insurance claim tracking._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - **Papers.** RC, insurance, PUC, fitness, national and state permits, road tax, FASTag and other, with number, issuer, valid from/to, cost, paying ledger and a PDF or photo (3 MB). Renewing a paper (Renew on the due list) enters the new one and keeps the old one in history.
@@ -6455,11 +7278,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-04"></a>
 
-### 14.1.4 FLT-04 Fuel log and mileage checks — Built
+### 14.1.4 FLT-04 Fuel log and mileage checks — In progress (75%)
 
 _Fuel fills with bill photo and paying mode; mileage by the full-tank method against the expected figure; checks for overfill beyond the tank, rate out of band, odometer going back and low mileage; pump or fuel-card statement import that matches and adds fills._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - **Fill.** Date, vehicle, driver, odometer, litres (kg for CNG), rate or amount (one is worked out from the other; they must agree within 1%), full tank or not, station, bill number, bill photo, paid by cash, bank, fuel card, pump credit, FASTag or the driver.
@@ -6475,11 +7300,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-05"></a>
 
-### 14.1.5 FLT-05 Trip sheets, tolls and driver advances — Built
+### 14.1.5 FLT-05 Trip sheets, tolls and driver advances — In progress (75%)
 
 _Trips started from a dispatch, a van day or freely; advance, expenses by head (toll, parking, loading, bhatta, police/RTO, repair, food); FASTag statement import placed on the open trip; closing settles the driver's account; driver advance ledger with recoveries and cash returned._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - **Trip.** FT/ numbers. Start from a dispatch (Logistics), a van day (Field Sales) or freely; own use or hired out (with freight). Start odometer, from, to, purpose, advance (cash or bank chosen).
@@ -6493,11 +7320,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-06"></a>
 
-### 14.1.6 FLT-06 Service plans, job cards and defects — Built
+### 14.1.6 FLT-06 Service plans, job cards and defects — In progress (75%)
 
 _Service plans by km or days whichever first, with standard sets for heavy and light vehicles; due list; workshop job cards with labour, outside work and parts issued from stock, GST, closing resets the plans; defects from drivers and daily inspections, unsafe puts the vehicle in the shop._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - **Plans.** Each task every N km and/or N days, whichever comes first. Standard sets for heavy (engine oil 20,000 km/180 days, greasing 5,000 km/30 days, ...) and light vehicles.
@@ -6511,11 +7340,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-07"></a>
 
-### 14.1.7 FLT-07 Tyres — Built
+### 14.1.7 FLT-07 Tyres — In progress (75%)
 
 _Tyre register by serial with position on a vehicle; fit, rotate, remove, retread and scrap with km run on each fitting; cost per km of each tyre; one tyre per position._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - Tyre register by serial with make, size, cost and date bought; status in stock, fitted, retreaded or scrapped.
@@ -6527,11 +7358,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-08"></a>
 
-### 14.1.8 FLT-08 Cost per km and posting to books — Built
+### 14.1.8 FLT-08 Cost per km and posting to books — In progress (75%)
 
 _Cost per km by vehicle and head (fuel, service, tyres, papers spread over their period, fines, tolls and trip costs, depreciation from the fixed asset); posting of unposted costs as one voucher per paying account with each vehicle's cost centre; GST s.17(5) blocked credit for passenger vehicles of 13 seats or less._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - **Cost per km** for a period by vehicle and by head: fuel, service and repairs, tyres, insurance/tax/permits (spread over the days the paper covers), fines, tolls and trip expenses, depreciation (from the linked fixed asset's book depreciation). Trend over six months.
@@ -6546,11 +7379,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-09"></a>
 
-### 14.1.9 FLT-09 Driver phone tab — Built
+### 14.1.9 FLT-09 Driver phone tab — In progress (75%)
 
 _Drive tab in the phone app for any login linked to a driver: own vehicle and papers, daily checklist (problems become defects), start and end trip, trip expenses, fuel with bill photo, report a problem with photo, advance balance; works offline through the phone queue._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - Shown to any login linked to a driver (directly or through the employee record), whatever its role, when Fleet is switched on.
@@ -6564,11 +7399,13 @@ All fleet code is in server/src/fleet/ with its own fleet_* tables. Only server/
 
 <a id="f-flt-10"></a>
 
-### 14.1.10 FLT-10 Fleet dashboard and alerts — Built
+### 14.1.10 FLT-10 Fleet dashboard and alerts — In progress (75%)
 
 _Dashboard of vehicles in use, workshop, papers expired and due, service due, open job cards, unsafe reports, fuel fills to check, challans, claims, open trips, idle vehicles, driver balances and costs not in books; month cost by head and six-month trend; fleet alerts in the app's Alerts._ Phase 4.
 
 **Where:** Fleet › Overview › `FDB1` Fleet Dashboard · Fleet › Vehicles › `FVH1` Vehicles · Fleet › Vehicles › `FDV1` Drivers · Fleet › Renewals › `FRN1` Vehicle Papers · Fleet › Renewals › `FCH1` Challans and Accidents · Fleet › Trips and Fuel › `FTR1` Trip Sheets · Fleet › Trips and Fuel › `FTL1` Tolls and Advances · Fleet › Trips and Fuel › `FFU1` Fuel Log
+
+**Still to prove:** tests.
 
 #### What it does
 - Tiles (each opens its screen): vehicles in use, in workshop, papers expired, to renew in 30 days, service overdue and due soon, open job cards, unsafe reports, fuel fills to check, unpaid challans, insurance claims pending, open trips (and over 3 days), idle 7+ days, drivers' net balance, costs not yet in the books.
@@ -6780,13 +7617,13 @@ All ESG code is in server/src/esg/ with its own esg_* tables (migration 1050). I
 
 <a id="f-prn-01"></a>
 
-### 15.2.1 PRN-01 Quotations, orders and challans in the print template — In progress (45%)
+### 15.2.1 PRN-01 Quotations, orders and challans in the print template — In progress (30%)
 
 _OV01 prints quotations, sales orders, delivery challans (three copies, Rule 55), purchase orders, goods receipts and rejections in the party's PT01 template: logo, colour, signatory, signature, footer, per-document terms; our company is always the issuer; CGST/SGST or IGST columns._ Phase 4.
 
 **Where:** Sales › Documents › `OV01` Order / Challan View · Sales › Masters › `PT01` Invoice Templates
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - Quotation, sales order, delivery challan, purchase order, goods receipt, rejection in/out print in the party's template (PT01): logo, colour, font, size, signatory, signature picture, footer.
@@ -6797,13 +7634,13 @@ _OV01 prints quotations, sales orders, delivery challans (three copies, Rule 55)
 
 <a id="f-prn-02"></a>
 
-### 15.2.2 PRN-02 Invoice print corrections — In progress (45%)
+### 15.2.2 PRN-02 Invoice print corrections — In progress (30%)
 
 _Debit note for goods returned carries our name as issuer; export buyer shown as outside India; due date hidden on notes; Rule 46 gaps (our address, buyer address, HSN, words) shown above the sheet._ Phase 4.
 
 **Where:** Sales › Documents › `IP01` Invoice Print
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - A debit note for goods sent back to a supplier is issued by us: our name on top, the supplier in To (supplier). Before, the supplier's name was on top.
@@ -6813,13 +7650,13 @@ _Debit note for goods returned carries our name as issuer; export buyer shown as
 
 <a id="f-prn-03"></a>
 
-### 15.2.3 PRN-03 Export and SEZ place of supply — In progress (45%)
+### 15.2.3 PRN-03 Export and SEZ place of supply — In progress (30%)
 
 _An export to an overseas buyer defaults to place of supply 96 and takes IGST; a supply to an SEZ unit is inter-State (IGST Act s.7(5)) even within our state._ Phase 4.
 
 **Where:** Sales › Documents › `SI01` Sales Invoice
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - Sale to an overseas buyer with no state: place of supply 96 Foreign Country (it was our own state, which put CGST and SGST on an export with payment of tax).
@@ -6827,13 +7664,13 @@ _An export to an overseas buyer defaults to place of supply 96 and takes IGST; a
 
 <a id="f-prn-04"></a>
 
-### 15.2.4 PRN-04 Invoice PDF matches the printed invoice — In progress (45%)
+### 15.2.4 PRN-04 Invoice PDF matches the printed invoice — In progress (30%)
 
 _PDF (email and signed): same title as print incl. export LUT/IGST declaration, copy marking, state names and codes, place of supply, reverse charge, tax per line, HSN summary, e-invoice IRN with signed QR code, UPI QR, credit/debit note reference and reason, certified line._ Phase 4.
 
 **Where:** Sales › Documents › `IP01` Invoice Print
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - Same title as the print: Tax Invoice, Bill of Supply (with the composition declaration), Credit Note, Debit Note, Export Invoice (supply under LUT without payment of IGST / with payment of IGST).
@@ -6844,13 +7681,13 @@ _PDF (email and signed): same title as print incl. export LUT/IGST declaration, 
 
 <a id="f-prn-06"></a>
 
-### 15.2.5 PRN-06 Voucher print (receipt, payment, journal, contra) — In progress (70%)
+### 15.2.5 PRN-06 Voucher print (receipt, payment, journal, contra) — In progress (55%)
 
 _VP01 prints any voucher: our letterhead, the party who paid or was paid, bank and cheque/UPI details, lines with bill references, amount in figures and words, narration, Prepared/Checked/Approved or Receiver's signature and authorised signatory._ Phase 4.
 
 **Where:** Accounting › Vouchers › `VP01` Voucher Print
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 #### What it does
 - Print button on an opened voucher (Receipt, Payment, Journal, Contra) and menu Accounting > Vouchers > Voucher Print.
@@ -6862,13 +7699,13 @@ _VP01 prints any voucher: our letterhead, the party who paid or was paid, bank a
 
 <a id="f-prn-08"></a>
 
-### 15.2.6 PRN-08 Reminder letter and payslip prints — In progress (70%)
+### 15.2.6 PRN-08 Reminder letter and payslip prints — In progress (55%)
 
 _Payment reminder prints alone on a letterhead with the customer's address; payslip shows net pay in words; Form 130 no longer shows a minus zero._ Phase 4.
 
 **Where:** Reports › Outstanding › `RM01` Payment Reminders · HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT
 
-**Still to prove:** database.
+**Still to prove:** database, tests.
 
 #### What it does
 - Payment reminder: printing shows only the letter, on our letterhead (name, address, phone, email, GSTIN), with the date and the customer's name and address.
@@ -6985,19 +7822,21 @@ _Tab strips and empty answer boxes no longer print; typed answers print as text 
 
 <a id="f-16"></a>
 
-# 16 Production — 21 of 21 built
+# 16 Production — 0 of 21 built
 
 Menu groups: **Manufacturing** (BOM1, PRD1, MRP1, WIP1, JW01, JW02, CS01, SCR1) · **Quality** (QC01, QCP1, QCR1) · **Maintenance** (MCH1, PMS1, BRK1, SPR1) · **Shop Floor** (SFE1, OEE1) · **Product Lifecycle** (PLD1, PLP1, PLB1, PLW1, PLF1) · **Engineering Changes** (PLR1, PLE1, PLI1, PLS1).
 
 <a id="f-16-1"></a>
 
-## 16.1 Manufacturing — 8 of 8 built
+## 16.1 Manufacturing — 0 of 8 built
 
 <a id="f-mfg-01"></a>
 
-### 16.1.1 MFG-01 Bill of materials — Built
+### 16.1.1 MFG-01 Bill of materials — In progress (75%)
 
 _Raw materials and quantities per finished item._ Phase 1.
+
+**Still to prove:** tests.
 
 - BOM1 Bill of Materials: the recipe for one product. It says how much one batch makes (for example 1,000 blocks) and lists, per batch, the inputs, any by-products and any scrap. Quantities are in each item's main unit.
 - Each input can carry a normal wastage %, added to what is issued: 25 bags with 4% wastage issues 26 bags.
@@ -7017,11 +7856,13 @@ Multi-level explosion (sub-assemblies made automatically), alternate items, reci
 
 <a id="f-mfg-02"></a>
 
-### 16.1.2 MFG-02 Production entry and orders — Built
+### 16.1.2 MFG-02 Production entry and orders — In progress (75%)
 
 _Record production, consume materials, add finished goods._ Phase 1.
 
 **Where:** Inventory › Stock › `SJ01` Stock Journal
+
+**Still to prove:** tests.
 
 - PRD1 Production Orders: a plan to make a quantity of a product from a recipe, with an optional due date. Numbered PRD/YY-YY/0001.
 - On saving, it shows the materials needed (with wastage), stock in hand and any shortage, and the estimated cost per unit.
@@ -7039,11 +7880,13 @@ Issuing materials to the floor before production (WIP), job work out and in (ITC
 
 <a id="f-mfg-03"></a>
 
-### 16.1.3 MFG-03 Work in progress — Built
+### 16.1.3 MFG-03 Work in progress — In progress (75%)
 
 _Track materials and cost in production._ Phase 2.
 
 **Where:** Production › Manufacturing › `MRP1` Material Planning · Production › Manufacturing › `WIP1` Work in Progress · Production › Manufacturing › `CS01` Product Costing · Production › Manufacturing › `SCR1` Scrap and By-products
+
+**Still to prove:** tests.
 
 #### What it does
 - Each company gets one **Work in Progress** godown (made the first time it is needed). It never becomes the default godown for purchases, sales, opening stock or stock journals.
@@ -7067,11 +7910,13 @@ _Track materials and cost in production._ Phase 2.
 
 <a id="f-mfg-04"></a>
 
-### 16.1.4 MFG-04 Job work in and out (ITC-04) — Built
+### 16.1.4 MFG-04 Job work in and out (ITC-04) — In progress (75%)
 
 _Send and receive material for job work, ITC-04 data._ Phase 2.
 
 **Where:** Accounting › GST Returns › `IT04` ITC-04 Job Work · Production › Manufacturing › `JW01` Job Work Out · Production › Manufacturing › `JW02` Job Work In
+
+**Still to prove:** tests.
 
 #### Job work out (JW01): our goods sent to job workers (Section 143 CGST Act)
 - **Delivery challan** (JWO/yy-yy/nnnn) to a job worker: items, quantity, type (inputs or capital goods), nature of job work. Goods move by stock transfer to a godown kept for that job worker ("At job worker: name"). They stay our stock at cost; no tax is charged.
@@ -7105,11 +7950,13 @@ _Send and receive material for job work, ITC-04 data._ Phase 2.
 
 <a id="f-mfg-05"></a>
 
-### 16.1.5 MFG-05 Scrap and by-products — Built
+### 16.1.5 MFG-05 Scrap and by-products — In progress (75%)
 
 _Record scrap and by-product output._ Phase 2.
 
 **Where:** Production › Manufacturing › `MRP1` Material Planning · Production › Manufacturing › `WIP1` Work in Progress · Production › Manufacturing › `CS01` Product Costing · Production › Manufacturing › `SCR1` Scrap and By-products
+
+**Still to prove:** tests.
 
 - Bills of materials (MFG-01) list scrap and by-products with a quantity and a set rate. Production entries (MFG-02) take them into stock at that rate, and the rest of the cost goes to the main product.
 - New report **Scrap and By-products (SCR1)** under Inventory, Manufacturing. For the period it shows:
@@ -7127,11 +7974,13 @@ _Record scrap and by-product output._ Phase 2.
 
 <a id="f-mfg-06"></a>
 
-### 16.1.6 MFG-06 Material planning (MRP) — Built
+### 16.1.6 MFG-06 Material planning (MRP) — In progress (75%)
 
 _Plan purchases and production from orders._ Phase 2.
 
 **Where:** Production › Manufacturing › `MRP1` Material Planning · Production › Manufacturing › `WIP1` Work in Progress · Production › Manufacturing › `CS01` Product Costing · Production › Manufacturing › `SCR1` Scrap and By-products
+
+**Still to prove:** tests.
 
 - New report **Material Planning (MRP1)** under Inventory, Manufacturing, as on today.
 - **Make**: for each product on open sales orders, quantity still to deliver − stock − quantity still to make on open production orders = **to make**. This uses the product's default (or first active) bill of materials. Products with no bill of materials are shown as **to buy**.
@@ -7146,11 +7995,13 @@ _Plan purchases and production from orders._ Phase 2.
 
 <a id="f-mfg-07"></a>
 
-### 16.1.7 MFG-07 Quality checks — Built
+### 16.1.7 MFG-07 Quality checks — In progress (75%)
 
 _Inspect incoming and finished goods._ Phase 2.
 
 **Where:** Production › Quality › `QC01` Inspections · Production › Quality › `QCP1` Inspection Plans · Production › Quality › `QCR1` Rejection Analysis
+
+**Still to prove:** tests.
 
 #### What it does
 - **Inspection plan (QCP1)** per stock item: when it is inspected (on receipt from suppliers, after production, or both), the sample size (% of the lot, at least 1; blank = whole lot) and the parameters. A parameter is either a measured value with a lower and/or upper limit and a unit, or a pass / fail check.
@@ -7174,11 +8025,13 @@ _Inspect incoming and finished goods._ Phase 2.
 
 <a id="f-mfg-08"></a>
 
-### 16.1.8 MFG-08 Product costing — Built
+### 16.1.8 MFG-08 Product costing — In progress (75%)
 
 _Cost per unit from materials, labour and overheads._ Phase 2.
 
 **Where:** Production › Manufacturing › `MRP1` Material Planning · Production › Manufacturing › `WIP1` Work in Progress · Production › Manufacturing › `CS01` Product Costing · Production › Manufacturing › `SCR1` Scrap and By-products
+
+**Still to prove:** tests.
 
 - New report **Product Costing (CS01)** under Inventory, Manufacturing. For each product made in the period it shows:
   - **materials**: the stock value of what was consumed, at the valuation method's rate on the day;
@@ -7198,15 +8051,17 @@ _Cost per unit from materials, labour and overheads._ Phase 2.
 
 <a id="f-16-2"></a>
 
-## 16.2 Plant maintenance — 3 of 3 built
+## 16.2 Plant maintenance — 0 of 3 built
 
 <a id="f-pm-01"></a>
 
-### 16.2.1 PM-01 Machine register — Built
+### 16.2.1 PM-01 Machine register — In progress (75%)
 
 _Machines and equipment with specs, location, warranty and history._ Phase 4.
 
 **Where:** Production › Maintenance › `MCH1` Machines · Production › Maintenance › `PMS1` Preventive Maintenance · Production › Maintenance › `BRK1` Breakdowns and Jobs · Production › Maintenance › `SPR1` Spares and Downtime
+
+**Still to prove:** tests.
 
 #### What it does
 - Machine: code (M0001 onwards, or typed; unique), name, category, make, model, serial number, location or line, installed on, warranty until, criticality (A stops production, B slows it, C standby), working hours a day (for availability), specifications (name and value pairs), optional link to the fixed asset it is booked as, status active, idle or scrapped.
@@ -7219,11 +8074,13 @@ _Machines and equipment with specs, location, warranty and history._ Phase 4.
 
 <a id="f-pm-02"></a>
 
-### 16.2.2 PM-02 Preventive maintenance — Built
+### 16.2.2 PM-02 Preventive maintenance — In progress (75%)
 
 _Schedules by days or running hours, checklists and due alerts._ Phase 4.
 
 **Where:** Production › Maintenance › `MCH1` Machines · Production › Maintenance › `PMS1` Preventive Maintenance · Production › Maintenance › `BRK1` Breakdowns and Jobs · Production › Maintenance › `SPR1` Spares and Downtime
+
+**Still to prove:** tests.
 
 #### What it does
 - Plan per machine: the work, every so many days and/or every so many running hours (whichever comes first), checklist (one point a line), last done date and hours, active or paused.
@@ -7234,11 +8091,13 @@ _Schedules by days or running hours, checklists and due alerts._ Phase 4.
 
 <a id="f-pm-03"></a>
 
-### 16.2.3 PM-03 Breakdowns, spares and downtime — Built
+### 16.2.3 PM-03 Breakdowns, spares and downtime — In progress (75%)
 
 _Breakdown tickets, spares issued from stock, repair cost and downtime analysis._ Phase 4.
 
 **Where:** Production › Maintenance › `MCH1` Machines · Production › Maintenance › `PMS1` Preventive Maintenance · Production › Maintenance › `BRK1` Breakdowns and Jobs · Production › Maintenance › `SPR1` Spares and Downtime
+
+**Still to prove:** tests.
 
 #### What it does
 - Report Breakdown: machine, time it stopped (India time), what went wrong, technician. Job numbers MJ/0001 onwards.
@@ -7252,15 +8111,17 @@ _Breakdown tickets, spares issued from stock, repair cost and downtime analysis.
 
 <a id="f-16-3"></a>
 
-## 16.3 Shop floor — 2 of 2 built
+## 16.3 Shop floor — 0 of 2 built
 
 <a id="f-sfc-01"></a>
 
-### 16.3.1 SFC-01 Floor production entry — Built
+### 16.3.1 SFC-01 Floor production entry — In progress (75%)
 
 _Production, rejection and machine time entered on tablets at the machine._ Phase 4.
 
 **Where:** Production › Shop Floor › `SFE1` Floor Entry · Production › Shop Floor › `OEE1` Machine Efficiency (OEE)
+
+**Still to prove:** tests.
 
 #### What it does
 - One entry per machine, shift, item and day (FE/0001): operator, planned minutes (shift length less break; a night shift running past midnight is counted right; with no shift, the machine's hours a day), good and rejected quantity, rejection reasons (must add up to the rejected quantity), and stoppages with reason and minutes (cannot be more than the planned time).
@@ -7272,11 +8133,13 @@ _Production, rejection and machine time entered on tablets at the machine._ Phas
 
 <a id="f-sfc-02"></a>
 
-### 16.3.2 SFC-02 Machine efficiency (OEE) — Built
+### 16.3.2 SFC-02 Machine efficiency (OEE) — In progress (75%)
 
 _Availability, performance and quality by machine and shift._ Phase 4.
 
 **Where:** Production › Shop Floor › `SFE1` Floor Entry · Production › Shop Floor › `OEE1` Machine Efficiency (OEE)
+
+**Still to prove:** tests.
 
 #### Rules
 - Availability = running time / planned time (running = planned less stoppages).
@@ -7291,17 +8154,19 @@ _Availability, performance and quality by machine and shift._ Phase 4.
 
 <a id="f-16-4"></a>
 
-## 16.4 Product lifecycle — 8 of 8 built
+## 16.4 Product lifecycle — 0 of 8 built
 
 Module notes: `docs/plm.md`.
 
 <a id="f-plm-01"></a>
 
-### 16.4.1 PLM-01 Parts and products — Built
+### 16.4.1 PLM-01 Parts and products — In progress (75%)
 
 _Engineering part master: part number (own or PRT series), name, category, unit, make or buy, lifecycle (concept, design, prototype, released, obsolete) with revision letter, link to the stock item, owner, lead time, unit cost for parts not in stock, approved makers with maker part numbers, supplier and preferred maker, compliance tags (RoHS, REACH, BIS...); moves before release without a change order; take parts and BOMs from existing manufacturing BOMs._ Phase 4.
 
 **Where:** Production › Product Lifecycle › `PLD1` PLM Dashboard · Production › Product Lifecycle › `PLP1` Parts and Products · Production › Product Lifecycle › `PLB1` BOM Revisions · Production › Product Lifecycle › `PLW1` Where Used · Production › Product Lifecycle › `PLF1` Drawings and Documents · Production › Engineering Changes › `PLR1` Change Requests · Production › Engineering Changes › `PLE1` Change Orders · Production › Engineering Changes › `PLI1` Change Impact
+
+**Still to prove:** tests.
 
 #### What it does
 Engineering part master: part number (own or PRT series), name, category, unit, make or buy, lifecycle (concept, design, prototype, released, obsolete) with revision letter, link to the stock item, owner, lead time, unit cost for parts not in stock, approved makers with maker part numbers, supplier and preferred maker, compliance tags (RoHS, REACH, BIS...); moves before release without a change order; take parts and BOMs from existing manufacturing BOMs.
@@ -7321,11 +8186,13 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-plm-02"></a>
 
-### 16.4.2 PLM-02 BOM revisions, compare and where-used — Built
+### 16.4.2 PLM-02 BOM revisions, compare and where-used — In progress (75%)
 
 _Engineering BOM per part kept as revisions (draft, in review, released, superseded; one released at a time); lines with quantity, wastage and position; loop and obsolete-part checks; first release direct, later revisions only by change order; release makes the default manufacturing BOM when the part has a stock item; compare two revisions with cost; indented multi-level view; where-used up to the top products._ Phase 4.
 
 **Where:** Production › Product Lifecycle › `PLD1` PLM Dashboard · Production › Product Lifecycle › `PLP1` Parts and Products · Production › Product Lifecycle › `PLB1` BOM Revisions · Production › Product Lifecycle › `PLW1` Where Used · Production › Product Lifecycle › `PLF1` Drawings and Documents · Production › Engineering Changes › `PLR1` Change Requests · Production › Engineering Changes › `PLE1` Change Orders · Production › Engineering Changes › `PLI1` Change Impact
+
+**Still to prove:** tests.
 
 #### What it does
 Engineering BOM per part kept as revisions (draft, in review, released, superseded; one released at a time); lines with quantity, wastage and position; loop and obsolete-part checks; first release direct, later revisions only by change order; release makes the default manufacturing BOM when the part has a stock item; compare two revisions with cost; indented multi-level view; where-used up to the top products.
@@ -7349,11 +8216,13 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-plm-03"></a>
 
-### 16.4.3 PLM-03 Drawings and documents — Built
+### 16.4.3 PLM-03 Drawings and documents — In progress (75%)
 
 _Numbered drawings, specifications, CAD models, datasheets, test reports and work instructions on a part, with a revision letter; every uploaded file kept as a version (up to 10 MB) and downloadable; check-out and check-in so two people do not work on the same file; release freezes a revision; a released document of a released part is revised or retired only by a change order._ Phase 4.
 
 **Where:** Production › Product Lifecycle › `PLD1` PLM Dashboard · Production › Product Lifecycle › `PLP1` Parts and Products · Production › Product Lifecycle › `PLB1` BOM Revisions · Production › Product Lifecycle › `PLW1` Where Used · Production › Product Lifecycle › `PLF1` Drawings and Documents · Production › Engineering Changes › `PLR1` Change Requests · Production › Engineering Changes › `PLE1` Change Orders · Production › Engineering Changes › `PLI1` Change Impact
+
+**Still to prove:** tests.
 
 #### What it does
 Numbered drawings, specifications, CAD models, datasheets, test reports and work instructions on a part, with a revision letter; every uploaded file kept as a version (up to 10 MB) and downloadable; check-out and check-in so two people do not work on the same file; release freezes a revision; a released document of a released part is revised or retired only by a change order.
@@ -7376,11 +8245,13 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-plm-04"></a>
 
-### 16.4.4 PLM-04 Change requests — Built
+### 16.4.4 PLM-04 Change requests — In progress (75%)
 
 _Anyone in the company raises a change request on a part (defect or field failure, cost reduction, improvement, customer, supplier, compliance) with priority and the complaint or CAPA it came from; engineering accepts, rejects with a reason or reopens; one click turns it into a change order._ Phase 4.
 
 **Where:** Production › Product Lifecycle › `PLD1` PLM Dashboard · Production › Product Lifecycle › `PLP1` Parts and Products · Production › Product Lifecycle › `PLB1` BOM Revisions · Production › Product Lifecycle › `PLW1` Where Used · Production › Product Lifecycle › `PLF1` Drawings and Documents · Production › Engineering Changes › `PLR1` Change Requests · Production › Engineering Changes › `PLE1` Change Orders · Production › Engineering Changes › `PLI1` Change Impact
+
+**Still to prove:** tests.
 
 #### What it does
 Anyone in the company raises a change request on a part (defect or field failure, cost reduction, improvement, customer, supplier, compliance) with priority and the complaint or CAPA it came from; engineering accepts, rejects with a reason or reopens; one click turns it into a change order.
@@ -7403,11 +8274,13 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-plm-05"></a>
 
-### 16.4.5 PLM-05 Engineering change orders — Built
+### 16.4.5 PLM-05 Engineering change orders — In progress (75%)
 
 _Change orders of four kinds: BOM change (new revision copied from the released one and edited inside the order), document revision or retirement, lifecycle move, make obsolete; title, reason, priority, owner, due date, effective date, old stock disposition; apply supersedes the old revision, makes the new manufacturing BOM the default, moves open production orders not yet started, updates the standard cost from the rolled-up cost, retires documents and manufacturing BOMs of an obsolete part._ Phase 4.
 
 **Where:** Production › Product Lifecycle › `PLD1` PLM Dashboard · Production › Product Lifecycle › `PLP1` Parts and Products · Production › Product Lifecycle › `PLB1` BOM Revisions · Production › Product Lifecycle › `PLW1` Where Used · Production › Product Lifecycle › `PLF1` Drawings and Documents · Production › Engineering Changes › `PLR1` Change Requests · Production › Engineering Changes › `PLE1` Change Orders · Production › Engineering Changes › `PLI1` Change Impact
+
+**Still to prove:** tests.
 
 #### What it does
 Change orders of four kinds: BOM change (new revision copied from the released one and edited inside the order), document revision or retirement, lifecycle move, make obsolete; title, reason, priority, owner, due date, effective date, old stock disposition; apply supersedes the old revision, makes the new manufacturing BOM the default, moves open production orders not yet started, updates the standard cost from the rolled-up cost, retires documents and manufacturing BOMs of an obsolete part.
@@ -7430,11 +8303,13 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-plm-06"></a>
 
-### 16.4.6 PLM-06 Change impact — Built
+### 16.4.6 PLM-06 Change impact — In progress (75%)
 
 _Before applying: cost per unit now and after (rolled up through every level from stock rates or unit costs), change per year on a given or last-12-months quantity, parts added, removed and changed, stock and value of removed parts and whether they are used elsewhere, open purchase orders for them, open production orders on the present BOM, assemblies above and drawings to check; warnings._ Phase 4.
 
 **Where:** Production › Product Lifecycle › `PLD1` PLM Dashboard · Production › Product Lifecycle › `PLP1` Parts and Products · Production › Product Lifecycle › `PLB1` BOM Revisions · Production › Product Lifecycle › `PLW1` Where Used · Production › Product Lifecycle › `PLF1` Drawings and Documents · Production › Engineering Changes › `PLR1` Change Requests · Production › Engineering Changes › `PLE1` Change Orders · Production › Engineering Changes › `PLI1` Change Impact
+
+**Still to prove:** tests.
 
 #### What it does
 Before applying: cost per unit now and after (rolled up through every level from stock rates or unit costs), change per year on a given or last-12-months quantity, parts added, removed and changed, stock and value of removed parts and whether they are used elsewhere, open purchase orders for them, open production orders on the present BOM, assemblies above and drawings to check; warnings.
@@ -7457,11 +8332,13 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-plm-07"></a>
 
-### 16.4.7 PLM-07 Change stages and approvers — Built
+### 16.4.7 PLM-07 Change stages and approvers — In progress (75%)
 
 _Stages for each kind of change order (draft first), each with no approval, any one approver or every approver, and named approvers (none named = anyone who may edit); approve or reject with comments, reject sends the order back to draft; waiting-for-me list; a stage cannot be removed while an order sits on it._ Phase 4.
 
 **Where:** Production › Product Lifecycle › `PLD1` PLM Dashboard · Production › Product Lifecycle › `PLP1` Parts and Products · Production › Product Lifecycle › `PLB1` BOM Revisions · Production › Product Lifecycle › `PLW1` Where Used · Production › Product Lifecycle › `PLF1` Drawings and Documents · Production › Engineering Changes › `PLR1` Change Requests · Production › Engineering Changes › `PLE1` Change Orders · Production › Engineering Changes › `PLI1` Change Impact
+
+**Still to prove:** tests.
 
 #### What it does
 Stages for each kind of change order (draft first), each with no approval, any one approver or every approver, and named approvers (none named = anyone who may edit); approve or reject with comments, reject sends the order back to draft; waiting-for-me list; a stage cannot be removed while an order sits on it.
@@ -7481,11 +8358,13 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-plm-08"></a>
 
-### 16.4.8 PLM-08 PLM dashboard, product history and alerts — Built
+### 16.4.8 PLM-08 PLM dashboard, product history and alerts — In progress (75%)
 
 _Dashboard of parts by lifecycle, open change orders by stage, waiting for my approval, past due, approved to apply, new change requests, average days to apply, documents checked out and releases this month; full history of a part (revisions, BOMs, documents, requests, orders, where-used); PLM alerts in the app Alerts; module can be switched off without breaking manufacturing._ Phase 4.
 
 **Where:** Production › Product Lifecycle › `PLD1` PLM Dashboard · Production › Product Lifecycle › `PLP1` Parts and Products · Production › Product Lifecycle › `PLB1` BOM Revisions · Production › Product Lifecycle › `PLW1` Where Used · Production › Product Lifecycle › `PLF1` Drawings and Documents · Production › Engineering Changes › `PLR1` Change Requests · Production › Engineering Changes › `PLE1` Change Orders · Production › Engineering Changes › `PLI1` Change Impact
+
+**Still to prove:** tests.
 
 #### What it does
 Dashboard of parts by lifecycle, open change orders by stage, waiting for my approval, past due, approved to apply, new change requests, average days to apply, documents checked out and releases this month; full history of a part (revisions, BOMs, documents, requests, orders, where-used); PLM alerts in the app Alerts; module can be switched off without breaking manufacturing.
@@ -7505,21 +8384,23 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-17"></a>
 
-# 17 HRMS — 11 of 23 built
+# 17 HRMS — 0 of 23 built
 
 Menu groups: **People** (EM01, ORG1, ORC1, HLT1, EAS1, EXT1, FNF1, HRA1) · **Hiring** (RC01, RC02, OB01) · **Time and Leave** (AT01, LV01, BIO1, SH01, RS01, ATR1) · **Staff Planning** (SPB1, SPO1, SPM1, SPY1, SPA1, SPS1) · **Performance** (APR1, TRG1, SKL1) · **Payroll** (PY01, SST1, PHD1, PSL1, LN01, GRT1) · **Statutory** (STA1, TAX1, F130, F138) · **Claims** (EC01, TRV1, TPL1).
 
 <a id="f-17-1"></a>
 
-## 17.1 Payroll and HR — 11 of 18 built
+## 17.1 Payroll and HR — 0 of 18 built
 
 <a id="f-hr-01"></a>
 
-### 17.1.1 HR-01 Employees, attendance and leave — Built
+### 17.1.1 HR-01 Employees, attendance and leave — In progress (75%)
 
 _Employee master, attendance, leave._ Phase 3.
 
 **Where:** HRMS › People › `EM01` Employees · HRMS › Time and Leave › `AT01` Attendance · HRMS › Time and Leave › `LV01` Leave
+
+**Still to prove:** tests.
 
 #### What it does
 - Employee master: code (E0001... if left blank), name, joining and leaving dates, department, designation, manager, gender, date of birth, mobile, email.
@@ -7546,11 +8427,13 @@ _Employee master, attendance, leave._ Phase 3.
 
 <a id="f-hr-02"></a>
 
-### 17.1.2 HR-02 Salary structures and payslips — Built
+### 17.1.2 HR-02 Salary structures and payslips — In progress (75%)
 
 _Earnings, deductions, payslips._ Phase 3.
 
 **Where:** HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT · HRMS › Statutory › `TAX1` Income Tax on Salary
+
+**Still to prove:** tests.
 
 #### What it does
 - Pay heads: Basic, DA, HRA (% of Basic + DA), Conveyance, Special Allowance, Overtime, Salary Advance Recovery, plus any the company adds. Each head says: earning or deduction; fixed, % of Basic + DA, % of fixed earnings, or overtime; cut for loss of pay or not; PF wage; ESI wage; taxable.
@@ -7576,11 +8459,13 @@ _Earnings, deductions, payslips._ Phase 3.
 
 <a id="f-hr-03"></a>
 
-### 17.1.3 HR-03 PF, ESI, professional tax, LWF — Built
+### 17.1.3 HR-03 PF, ESI, professional tax, LWF — In progress (75%)
 
 _Statutory deductions and challans._ Phase 3.
 
 **Where:** HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT · HRMS › Statutory › `TAX1` Income Tax on Salary
+
+**Still to prove:** tests.
 
 #### What it does
 - PF wages: pay heads marked "PF wage" (Basic, DA, Special Allowance by default). Under the Code on Wages, if the excluded heads (HRA, conveyance, overtime, bonus...) are more than half of the month's pay, the excess is added to PF wages.
@@ -7605,11 +8490,13 @@ _Statutory deductions and challans._ Phase 3.
 
 <a id="f-hr-04"></a>
 
-### 17.1.4 HR-04 Salary TDS and Form 130 — Built
+### 17.1.4 HR-04 Salary TDS and Form 130 — In progress (75%)
 
 _TDS on salary and annual certificate._ Phase 3.
 
 **Where:** HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT · HRMS › Statutory › `TAX1` Income Tax on Salary
+
+**Still to prove:** tests.
 
 #### What it does
 - Each employee has a tax regime (new by default) and a yearly declaration: rent a month (landlord PAN needed above Rs 1 lakh a year), metro city, 80C, 80D, 80CCD(1B), home-loan interest, other income, and salary, TDS and professional tax from an earlier employer this year.
@@ -7633,11 +8520,13 @@ _TDS on salary and annual certificate._ Phase 3.
 
 <a id="f-hr-05"></a>
 
-### 17.1.5 HR-05 Gratuity, NPS, loans and advances — Built
+### 17.1.5 HR-05 Gratuity, NPS, loans and advances — In progress (75%)
 
 _Employee loans, advances, gratuity and NPS._ Phase 3.
 
 **Where:** HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT · HRMS › Statutory › `TAX1` Income Tax on Salary
+
+**Still to prove:** tests.
 
 #### What it does
 - Loans and salary advances: amount, monthly recovery, date given, month recovery starts. Paid out from the bank (Dr Loans and Advances to Employees, Cr bank). Each payroll deducts the instalment (never more than the balance or the pay left after other deductions) and credits the loan account. A month can be skipped; a direct repayment by the employee is taken as a receipt; a cleared loan is closed.
@@ -7658,11 +8547,13 @@ _Employee loans, advances, gratuity and NPS._ Phase 3.
 
 <a id="f-hr-06"></a>
 
-### 17.1.6 HR-06 Expense claims — Built
+### 17.1.6 HR-06 Expense claims — In progress (75%)
 
 _Employees submit claims; approved claims post to the books._ Phase 3.
 
 **Where:** HRMS › Claims › `EC01` Expense Claims
+
+**Still to prove:** tests.
 
 #### What it does
 - A claim (EC/0001...) has a title, lines (date, expense head, amount, bill number, note) and bills attached per line (JPG, PNG, WebP or PDF up to 2 MB).
@@ -7685,11 +8576,13 @@ _Employees submit claims; approved claims post to the books._ Phase 3.
 
 <a id="f-hr-07"></a>
 
-### 17.1.7 HR-07 Biometric attendance import — Built
+### 17.1.7 HR-07 Biometric attendance import — In progress (75%)
 
 _Load punch files from attendance machines; marks present, half day, late and overtime._ Phase 3.
 
 **Where:** HRMS › People › `FNF1` Full and Final · HRMS › Hiring › `RC01` Job Openings · HRMS › Hiring › `RC02` Candidates · HRMS › Hiring › `OB01` Onboarding · HRMS › Time and Leave › `BIO1` Device Attendance · HRMS › Time and Leave › `SH01` Shifts · HRMS › Time and Leave › `RS01` Shift Roster · HRMS › Performance › `APR1` Appraisals
+
+**Still to prove:** tests.
 
 #### What it does
 - Loads the punch file exported from a biometric, face or card machine. Three standard layouts are read without set-up:
@@ -7716,11 +8609,13 @@ _Load punch files from attendance machines; marks present, half day, late and ov
 
 <a id="f-hr-08"></a>
 
-### 17.1.8 HR-08 Shifts and roster — Built
+### 17.1.8 HR-08 Shifts and roster — In progress (75%)
 
 _Shifts with grace and overtime rules, device numbers, weekly roster._ Phase 3.
 
 **Where:** HRMS › People › `FNF1` Full and Final · HRMS › Hiring › `RC01` Job Openings · HRMS › Hiring › `RC02` Candidates · HRMS › Hiring › `OB01` Onboarding · HRMS › Time and Leave › `BIO1` Device Attendance · HRMS › Time and Leave › `SH01` Shifts · HRMS › Time and Leave › `RS01` Shift Roster · HRMS › Performance › `APR1` Appraisals
+
+**Still to prove:** tests.
 
 #### What it does
 - Shifts: code, name, start and end time (overnight when the end is before the start), break minutes, grace for late coming, hours for a full and a half day, overtime after (minutes over a full day), in use or not.
@@ -7733,11 +8628,13 @@ _Shifts with grace and overtime rules, device numbers, weekly roster._ Phase 3.
 
 <a id="f-hr-09"></a>
 
-### 17.1.9 HR-09 Full and final settlement — Built
+### 17.1.9 HR-09 Full and final settlement — In progress (75%)
 
 _Last salary, leave encashment, gratuity, notice and loan recovery, posted and paid._ Phase 3.
 
 **Where:** HRMS › People › `FNF1` Full and Final · HRMS › Hiring › `RC01` Job Openings · HRMS › Hiring › `RC02` Candidates · HRMS › Hiring › `OB01` Onboarding · HRMS › Time and Leave › `BIO1` Device Attendance · HRMS › Time and Leave › `SH01` Shifts · HRMS › Time and Leave › `RS01` Shift Roster · HRMS › Performance › `APR1` Appraisals
+
+**Still to prove:** tests.
 
 #### What it does
 - Inputs: employee, resignation date, last working day, reason, notice period and days served, waive notice, encash leave, other amounts to pay or recover.
@@ -7760,11 +8657,13 @@ _Last salary, leave encashment, gratuity, notice and loan recovery, posted and p
 
 <a id="f-hr-10"></a>
 
-### 17.1.10 HR-10 Recruitment and onboarding — Built
+### 17.1.10 HR-10 Recruitment and onboarding — In progress (75%)
 
 _Openings, candidates through stages, join as employee, onboarding checklist._ Phase 3.
 
 **Where:** HRMS › People › `FNF1` Full and Final · HRMS › Hiring › `RC01` Job Openings · HRMS › Hiring › `RC02` Candidates · HRMS › Hiring › `OB01` Onboarding · HRMS › Time and Leave › `BIO1` Device Attendance · HRMS › Time and Leave › `SH01` Shifts · HRMS › Time and Leave › `RS01` Shift Roster · HRMS › Performance › `APR1` Appraisals
+
+**Still to prove:** tests.
 
 #### What it does
 - Openings: title, department, number of posts, description, open / on hold / closed, with counts of candidates and joined.
@@ -7778,11 +8677,13 @@ _Openings, candidates through stages, join as employee, onboarding checklist._ P
 
 <a id="f-hr-11"></a>
 
-### 17.1.11 HR-11 Appraisals — Built
+### 17.1.11 HR-11 Appraisals — In progress (75%)
 
 _Weighted goals, self and manager scores, rating and increment to salary._ Phase 3.
 
 **Where:** HRMS › People › `FNF1` Full and Final · HRMS › Hiring › `RC01` Job Openings · HRMS › Hiring › `RC02` Candidates · HRMS › Hiring › `OB01` Onboarding · HRMS › Time and Leave › `BIO1` Device Attendance · HRMS › Time and Leave › `SH01` Shifts · HRMS › Time and Leave › `RS01` Shift Roster · HRMS › Performance › `APR1` Appraisals
+
+**Still to prove:** tests.
 
 #### What it does
 - A review cycle (for example "Annual review 2026-27", 1 Apr to 31 Mar) makes a review for everyone in service in the period.
@@ -7796,13 +8697,13 @@ _Weighted goals, self and manager scores, rating and increment to salary._ Phase
 
 <a id="f-hr-12"></a>
 
-### 17.1.12 HR-12 Organisation: departments, grades, positions, org chart — In progress (65%)
+### 17.1.12 HR-12 Organisation: departments, grades, positions, org chart — In progress (50%)
 
 _Departments with heads and cost centres, grades with pay band and notice, designations, sanctioned posts against people in place, org chart._ Phase 4.
 
 **Where:** HRMS › People › `ORG1` Organisation · HRMS › People › `ORC1` Positions and Org Chart · HRMS › People › `HLT1` HR Letters · HRMS › People › `EAS1` Assets with People · HRMS › People › `EXT1` Exits and Clearance · HRMS › People › `HRA1` HR Analytics · HRMS › Time and Leave › `ATR1` Attendance Corrections · HRMS › Performance › `TRG1` Training
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - Departments have a code, name, the department above, a head and a cost centre. A department with people or sub-departments cannot be removed. Renaming a department or designation renames it on every employee.
@@ -7817,13 +8718,13 @@ _Departments with heads and cost centres, grades with pay band and notice, desig
 
 <a id="f-hr-13"></a>
 
-### 17.1.13 HR-13 Attendance corrections (regularisation) — In progress (65%)
+### 17.1.13 HR-13 Attendance corrections (regularisation) — In progress (50%)
 
 _Employee asks for a missed punch, on-duty or work-from-home day; manager or HR approves and the day is marked present._ Phase 4.
 
 **Where:** HRMS › People › `ORG1` Organisation · HRMS › People › `ORC1` Positions and Org Chart · HRMS › People › `HLT1` HR Letters · HRMS › People › `EAS1` Assets with People · HRMS › People › `EXT1` Exits and Clearance · HRMS › People › `HRA1` HR Analytics · HRMS › Time and Leave › `ATR1` Attendance Corrections · HRMS › Performance › `TRG1` Training
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - An employee asks for a day: missed punch (with in and/or out time), on duty outside work, or work from home, with a reason.
@@ -7836,13 +8737,13 @@ _Employee asks for a missed punch, on-duty or work-from-home day; manager or HR 
 
 <a id="f-hr-14"></a>
 
-### 17.1.14 HR-14 Training and skills matrix — In progress (65%)
+### 17.1.14 HR-14 Training and skills matrix — In progress (50%)
 
 _Training with seats, scores and feedback; skills raised by passing; mandatory training compliance with validity; skills matrix._ Phase 4.
 
 **Where:** HRMS › People › `ORG1` Organisation · HRMS › People › `ORC1` Positions and Org Chart · HRMS › People › `HLT1` HR Letters · HRMS › People › `EAS1` Assets with People · HRMS › People › `EXT1` Exits and Clearance · HRMS › People › `HRA1` HR Analytics · HRMS › Time and Leave › `ATR1` Attendance Corrections · HRMS › Performance › `TRG1` Training
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - Trainings (TR/0001) have a kind, trainer, date, hours, cost, invited people, and optionally a skill and level, a validity in months and a mandatory flag for chosen departments.
@@ -7856,13 +8757,13 @@ _Training with seats, scores and feedback; skills raised by passing; mandatory t
 
 <a id="f-hr-15"></a>
 
-### 17.1.15 HR-15 HR letters and assets with people — In progress (65%)
+### 17.1.15 HR-15 HR letters and assets with people — In progress (50%)
 
 _HR letters from templates with merge fields, numbered and printable; company items given to people, returned or recovered._ Phase 4.
 
 **Where:** HRMS › People › `ORG1` Organisation · HRMS › People › `ORC1` Positions and Org Chart · HRMS › People › `HLT1` HR Letters · HRMS › People › `EAS1` Assets with People · HRMS › People › `EXT1` Exits and Clearance · HRMS › People › `HRA1` HR Analytics · HRMS › Time and Leave › `ATR1` Attendance Corrections · HRMS › Performance › `TRG1` Training
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - Seven ready templates (offer, appointment, confirmation, increment, warning, experience, relieving); templates can be changed or added.
@@ -7875,13 +8776,13 @@ _HR letters from templates with merge fields, numbered and printable; company it
 
 <a id="f-hr-16"></a>
 
-### 17.1.16 HR-16 Exit and clearance — In progress (65%)
+### 17.1.16 HR-16 Exit and clearance — In progress (50%)
 
 _Resignation from the phone or the office, notice from grade with buy-out, clearance by area and assets, exit interview, leaving date._ Phase 4.
 
 **Where:** HRMS › People › `ORG1` Organisation · HRMS › People › `ORC1` Positions and Org Chart · HRMS › People › `HLT1` HR Letters · HRMS › People › `EAS1` Assets with People · HRMS › People › `EXT1` Exits and Clearance · HRMS › People › `HRA1` HR Analytics · HRMS › Time and Leave › `ATR1` Attendance Corrections · HRMS › Performance › `TRG1` Training
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 - An exit is raised by the employee (resignation) or by the office (resignation, termination, retirement, contract end, absconding). Only one open exit per person.
@@ -7895,13 +8796,13 @@ _Resignation from the phone or the office, notice from grade with buy-out, clear
 
 <a id="f-hr-17"></a>
 
-### 17.1.17 HR-17 HR analytics — In progress (45%)
+### 17.1.17 HR-17 HR analytics — In progress (30%)
 
 _Headcount, joiners, leavers, attrition, tenure, age, gender, department cost, leave and attendance._ Phase 4.
 
 **Where:** HRMS › People › `ORG1` Organisation · HRMS › People › `ORC1` Positions and Org Chart · HRMS › People › `HLT1` HR Letters · HRMS › People › `EAS1` Assets with People · HRMS › People › `EXT1` Exits and Clearance · HRMS › People › `HRA1` HR Analytics · HRMS › Time and Leave › `ATR1` Attendance Corrections · HRMS › Performance › `TRG1` Training
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 - For the 12 months to a chosen date: headcount, joiners, leavers, annualised attrition on average headcount, leavers within a year, average tenure.
@@ -7941,13 +8842,13 @@ Module notes: `docs/appointments.md`.
 
 <a id="f-stp-01"></a>
 
-### 17.2.1 STP-01 Planning roles and staff — In progress (65%)
+### 17.2.1 STP-01 Planning roles and staff — In progress (50%)
 
 _Roles (cashier, technician, driver...) with colours; per person roles, cost per hour and most hours a week (48 under the labour codes)._ Phase 4.
 
 **Where:** HRMS › Staff Planning › `SPB1` Planning Board · HRMS › Staff Planning › `SPO1` Shift Requests · HRMS › Staff Planning › `SPM1` Shift Templates · HRMS › Staff Planning › `SPY1` My Schedule · HRMS › Staff Planning › `SPA1` Planning Analysis · HRMS › Staff Planning › `SPS1` Planning Roles and Staff
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Roles (cashier, technician, driver...) with colours; per person roles, cost per hour and most hours a week (48 under the labour codes).
@@ -7962,13 +8863,13 @@ All planning code is in server/src/pln/ with its own pln_* tables (module key "s
 
 <a id="f-stp-02"></a>
 
-### 17.2.2 STP-02 Planning board with clashes — In progress (65%)
+### 17.2.2 STP-02 Planning board with clashes — In progress (50%)
 
 _Week board of people by day with open shifts; shifts for projects, helpdesk teams, service tickets, rental bookings, appointments or other; night shifts; clashes for overlap, approved leave, holiday, weekly off, appointments booked, weekly hours, 11-hour rest, role and employment dates; hard clashes block unless "plan anyway"._ Phase 4.
 
 **Where:** HRMS › Staff Planning › `SPB1` Planning Board · HRMS › Staff Planning › `SPO1` Shift Requests · HRMS › Staff Planning › `SPM1` Shift Templates · HRMS › Staff Planning › `SPY1` My Schedule · HRMS › Staff Planning › `SPA1` Planning Analysis · HRMS › Staff Planning › `SPS1` Planning Roles and Staff
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Week board of people by day with open shifts; shifts for projects, helpdesk teams, service tickets, rental bookings, appointments or other; night shifts; clashes for overlap, approved leave, holiday, weekly off, appointments booked, weekly hours, 11-hour rest, role and employment dates; hard clashes block unless "plan anyway".
@@ -7983,13 +8884,13 @@ All planning code is in server/src/pln/ with its own pln_* tables (module key "s
 
 <a id="f-stp-03"></a>
 
-### 17.2.3 STP-03 Templates, copy week, auto-plan and publish — In progress (65%)
+### 17.2.3 STP-03 Templates, copy week, auto-plan and publish — In progress (50%)
 
 _Weekly shift templates with people needed and usual person; make a week from templates; copy last week (clashing people left open); auto-plan open shifts to free people with the role, fewest hours first; publish drafts and tell staff on WhatsApp or e-mail; push published shifts to the HRMS roster._ Phase 4.
 
 **Where:** HRMS › Staff Planning › `SPB1` Planning Board · HRMS › Staff Planning › `SPO1` Shift Requests · HRMS › Staff Planning › `SPM1` Shift Templates · HRMS › Staff Planning › `SPY1` My Schedule · HRMS › Staff Planning › `SPA1` Planning Analysis · HRMS › Staff Planning › `SPS1` Planning Roles and Staff
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Weekly shift templates with people needed and usual person; make a week from templates; copy last week (clashing people left open); auto-plan open shifts to free people with the role, fewest hours first; publish drafts and tell staff on WhatsApp or e-mail; push published shifts to the HRMS roster.
@@ -8004,13 +8905,13 @@ All planning code is in server/src/pln/ with its own pln_* tables (module key "s
 
 <a id="f-stp-04"></a>
 
-### 17.2.4 STP-04 My schedule, open shifts, swaps — In progress (65%)
+### 17.2.4 STP-04 My schedule, open shifts, swaps — In progress (50%)
 
 _Employee sees published shifts, asks to take an open shift, swap to a colleague or give one up; manager approves or refuses with checks again._ Phase 4.
 
 **Where:** HRMS › Staff Planning › `SPB1` Planning Board · HRMS › Staff Planning › `SPO1` Shift Requests · HRMS › Staff Planning › `SPM1` Shift Templates · HRMS › Staff Planning › `SPY1` My Schedule · HRMS › Staff Planning › `SPA1` Planning Analysis · HRMS › Staff Planning › `SPS1` Planning Roles and Staff
 
-**Still to prove:** screen.
+**Still to prove:** screen, tests.
 
 #### What it does
 Employee sees published shifts, asks to take an open shift, swap to a colleague or give one up; manager approves or refuses with checks again.
@@ -8025,13 +8926,13 @@ All planning code is in server/src/pln/ with its own pln_* tables (module key "s
 
 <a id="f-stp-05"></a>
 
-### 17.2.5 STP-05 Planning analysis — In progress (45%)
+### 17.2.5 STP-05 Planning analysis — In progress (30%)
 
 _Planned hours against capacity (weekly limit less leave) per person, utilisation, plan cost, by work and by role, open shifts left, absent or unmarked attendance for published shifts; CSV._ Phase 4.
 
 **Where:** HRMS › Staff Planning › `SPB1` Planning Board · HRMS › Staff Planning › `SPO1` Shift Requests · HRMS › Staff Planning › `SPM1` Shift Templates · HRMS › Staff Planning › `SPY1` My Schedule · HRMS › Staff Planning › `SPA1` Planning Analysis · HRMS › Staff Planning › `SPS1` Planning Roles and Staff
 
-**Still to prove:** database, screen.
+**Still to prove:** database, screen, tests.
 
 #### What it does
 Planned hours against capacity (weekly limit less leave) per person, utilisation, plan cost, by work and by role, open shifts left, absent or unmarked attendance for published shifts; CSV.
@@ -8046,19 +8947,21 @@ All planning code is in server/src/pln/ with its own pln_* tables (module key "s
 
 <a id="f-18"></a>
 
-# 18 Across the app — 57 of 64 built
+# 18 Across the app — 1 of 64 built
 
 <a id="f-18-1"></a>
 
-## 18.1 Platform services — 33 of 36 built
+## 18.1 Platform services — 0 of 36 built
 
 Module notes: `docs/modules.md`.
 
 <a id="f-plt-01"></a>
 
-### 18.1.1 PLT-01 Roles and permissions — Built
+### 18.1.1 PLT-01 Roles and permissions — In progress (75%)
 
 _Control who sees and edits what._ Phase 1.
+
+**Still to prove:** tests.
 
 #### What it does
 **Sign-in**
@@ -8084,11 +8987,13 @@ Built-in roles: owner, accountant, CA reviewer, viewer, sales, purchase, store, 
 
 <a id="f-plt-02"></a>
 
-### 18.1.2 PLT-02 Audit trail (edit log) — Built
+### 18.1.2 PLT-02 Audit trail (edit log) — In progress (75%)
 
 _Every change logged, cannot be switched off, 8 years._ Phase 1.
 
 **Where:** Settings › Setup › `AU01` Edit Log
+
+**Still to prove:** tests.
 
 #### What it does
 Every entry, change, cancellation, deletion, sign-in and setting change is written to `audit_log` in the same transaction as the change. It records who made it, when, the record and the values before and after. A database trigger refuses any edit or delete of the log, even by the owner. This meets the Companies (Accounts) Rules requirement for an edit log that cannot be switched off.
@@ -8109,11 +9014,13 @@ Edit Log (AU01, Settings > Setup):
 
 <a id="f-plt-03"></a>
 
-### 18.1.3 PLT-03 Approval workflows — Built
+### 18.1.3 PLT-03 Approval workflows — In progress (75%)
 
 _Approve orders, bills, discounts and payments._ Phase 2.
 
 **Where:** Settings › Setup › `AQ01` Approvals · Settings › Setup › `AQR1` Approval Rules · Settings › Setup › `AQD1` Stand-in Approvers
+
+**Still to prove:** tests.
 
 #### Rules (AQR1, owner only)
 - What needs approval: **purchase order**, **sales order**, **purchase bill**, **payment**, or **sales invoice with a discount** of a given % or more.
@@ -8139,11 +9046,13 @@ _Approve orders, bills, discounts and payments._ Phase 2.
 
 <a id="f-plt-04"></a>
 
-### 18.1.4 PLT-04 Compliance calendar — Built
+### 18.1.4 PLT-04 Compliance calendar — In progress (75%)
 
 _Due dates for GST, TDS and other filings._ Phase 1.
 
 **Where:** Accounting › Tax Compliance › `CAL1` Compliance Calendar
+
+**Still to prove:** tests.
 
 - CAL1 lists every return and payment due between two dates (default: the last month and the next three), grouped by month, with the status: overdue, due within 7 days, upcoming, done, or done late.
 - **GST**, for each registration while it is valid:
@@ -8172,9 +9081,11 @@ _Due dates for GST, TDS and other filings._ Phase 1.
 
 <a id="f-plt-05"></a>
 
-### 18.1.5 PLT-05 Dashboards — Built
+### 18.1.5 PLT-05 Dashboards — In progress (75%)
 
 _Sales, cash, stock and dues at a glance._ Phase 1.
+
+**Still to prove:** tests.
 
 - The Home screen is now the business dashboard for the open company, for the current financial year up to today. Every figure opens the report it comes from.
 - **Sales this month**: revenue from operations (sales ledgers, less credit notes) from the 1st to today, compared with last month up to the same day, so a part month is compared with a like part month.
@@ -8199,11 +9110,13 @@ _Sales, cash, stock and dues at a glance._ Phase 1.
 
 <a id="f-plt-06"></a>
 
-### 18.1.6 PLT-06 Custom fields — Built
+### 18.1.6 PLT-06 Custom fields — In progress (75%)
 
 _Add your own fields to masters and vouchers._ Phase 2.
 
 **Where:** Settings › Setup › `FLD1` Custom Fields · Settings › Setup › `FLD2` Find by Field
+
+**Still to prove:** tests.
 
 #### What it does
 - **FLD1 Custom Fields**: the company adds its own fields to **ledgers, items, vouchers and invoices, orders / quotations / challans, and leads**. Each has a name, a kind (text, number, date, choice list, yes / no), an order, and can be **required** and **shown on print**. A field can be switched off; the values stay.
@@ -8222,11 +9135,13 @@ _Add your own fields to masters and vouchers._ Phase 2.
 
 <a id="f-plt-07"></a>
 
-### 18.1.7 PLT-07 Report builder — Built
+### 18.1.7 PLT-07 Report builder — In progress (75%)
 
 _Build and save custom reports._ Phase 3.
 
 **Where:** Reports › Custom › `RB01` Report Builder
+
+**Still to prove:** tests.
 
 #### What it does
 - Sources: ledger entries (each debit and credit of posted vouchers), invoices and bills, invoice lines (items), ledgers (with closing balance), items (with quantity in hand).
@@ -8246,11 +9161,13 @@ _Build and save custom reports._ Phase 3.
 
 <a id="f-plt-08"></a>
 
-### 18.1.8 PLT-08 Open API and integrations — Built
+### 18.1.8 PLT-08 Open API and integrations — In progress (75%)
 
 _Connect e-commerce, banks and other apps._ Phase 3.
 
 **Where:** Settings › Setup › `API1` API and Webhooks
+
+**Still to prove:** tests.
 
 #### What it does
 - API keys: the owner makes a key for an app (shop website, bank feed, spreadsheet, automation tool), read only or read and write. The key acts as the owner in this company. It is shown once; only a hash is kept. Last use is shown; a key can be revoked.
@@ -8266,9 +9183,11 @@ _Connect e-commerce, banks and other apps._ Phase 3.
 
 <a id="f-plt-09"></a>
 
-### 18.1.9 PLT-09 Tally and Excel import — Built
+### 18.1.9 PLT-09 Tally and Excel import — In progress (75%)
 
 _Bring masters and opening data from Tally or Excel._ Phase 1.
+
+**Still to prove:** tests.
 
 - **Import Data (IMP1)** under Settings › Setup brings in masters and opening balances. It always shows a preview first: each row says Add, Set opening, Already there or Problem, with the reason. Nothing is saved until Import is pressed.
 - **Ledgers from Excel (.xlsx) or CSV**: Name, Group, Alias, GSTIN, PAN, Opening Balance with Dr/Cr, Credit Days, Credit Limit, Bill-wise, Phone, Email, Address, City, PIN. Common column names (Ledger Name, Under, Party, Mobile, Pincode…) are recognised; a template can be downloaded. Words such as Debtors, Customers, Creditors, Suppliers, Bank and Capital Account are read as Numera's groups.
@@ -8290,11 +9209,13 @@ _Bring masters and opening data from Tally or Excel._ Phase 1.
 
 <a id="f-plt-10"></a>
 
-### 18.1.10 PLT-10 Regional languages — Built
+### 18.1.10 PLT-10 Regional languages — In progress (75%)
 
 _Screens and invoices in Hindi and regional languages._ Phase 3.
 
 **Where:** Accounting › Masters › `LD01` Ledgers · Sales › Masters › `CU01` Customers
+
+**Still to prove:** tests.
 
 #### What it does
 - **Invoice print in 8 languages**: English, Hindi, Marathi, Gujarati, Tamil, Bengali, Telugu, Kannada. The labels print as
@@ -8320,11 +9241,13 @@ web/src/shell/Shell.tsx, tests/languages.test.ts.
 
 <a id="f-plt-11"></a>
 
-### 18.1.11 PLT-11 Multi-company consolidation — Built
+### 18.1.11 PLT-11 Multi-company consolidation — In progress (75%)
 
 _Combined reports across companies._ Phase 3.
 
 **Where:** Reports › Financial › `CON1` Group Accounts
+
+**Still to prove:** tests.
 
 #### What it does
 Reports > Financial > Group Accounts combines the Balance Sheet and Profit & Loss of two or more companies the user can open,
@@ -8355,11 +9278,13 @@ server/src/routes/consolidation.ts (registered from reports.ts), web/src/screens
 
 <a id="f-plt-12"></a>
 
-### 18.1.12 PLT-12 Backup and restore — Built
+### 18.1.12 PLT-12 Backup and restore — In progress (75%)
 
 _Automatic backups and restore._ Phase 1.
 
 **Where:** Settings › Setup › `BK01` Backup and Restore
+
+**Still to prove:** tests.
 
 - **Backup and Restore (BK01)** under Settings › Setup.
 - **Automatic backups**: Numera backs up each company once a day on its own and keeps the last 7 (Company Settings › System › Automatic backups to keep, 1 to 60). Older automatic backups are removed on their own.
@@ -8383,9 +9308,11 @@ _Automatic backups and restore._ Phase 1.
 
 <a id="f-plt-13"></a>
 
-### 18.1.13 PLT-13 CA multi-client access — Built
+### 18.1.13 PLT-13 CA multi-client access — In progress (75%)
 
 _CAs manage many clients from one login._ Phase 3.
+
+**Still to prove:** tests.
 
 #### What it does
 - **My Clients (CA01, Settings > Practice)**: every company this login can open, across business accounts. For each one it shows the GSTIN,
@@ -8415,11 +9342,13 @@ server/src/routes/practice.ts, web/src/screens/practice.tsx, tests/practice.test
 
 <a id="f-plt-14"></a>
 
-### 18.1.14 PLT-14 Data encryption and password policy — Built
+### 18.1.14 PLT-14 Data encryption and password policy — In progress (75%)
 
 _Encrypted data, password rules, user lockout._ Phase 1.
 
 **Where:** Settings › Setup › `AU01` Edit Log
+
+**Still to prove:** tests.
 
 #### What it does
 - **Passwords.**
@@ -8442,9 +9371,11 @@ plat.password
 
 <a id="f-plt-15"></a>
 
-### 18.1.15 PLT-15 Global search — Built
+### 18.1.15 PLT-15 Global search — In progress (75%)
 
 _Find any master, voucher or report from one search box._ Phase 1.
+
+**Still to prove:** tests.
 
 - The search box in the top bar (Ctrl K) finds screens by code or name, as before. From two characters on, it also finds records of the company. Results are grouped:
   - **Ledgers**: by name, alias, GSTIN or PAN. Opens the ledger account (LR01).
@@ -8464,11 +9395,13 @@ _Find any master, voucher or report from one search box._ Phase 1.
 
 <a id="f-plt-16"></a>
 
-### 18.1.16 PLT-16 Saved report views and filters — Built
+### 18.1.16 PLT-16 Saved report views and filters — In progress (75%)
 
 _Save filters, columns and periods per report._ Phase 1.
 
 **Where:** Reports › Books › `DB01` Day Book · Reports › Books › `LR01` Ledger · Reports › Financial › `TB01` Trial Balance
+
+**Still to prove:** tests.
 
 - Every report with a period bar (Day Book, Trial Balance, Ledger Account, P&L, Balance Sheet, Cash Flow, Exceptions, ITC, TDS register, GST checks, e-invoice and e-way bill lists) now has a **View** list next to the dates.
 - Quick periods are always offered: Today, This month, Last month, This quarter, Last quarter, This financial year, Last financial year. Quarters and years follow the Indian financial year (April to March).
@@ -8488,9 +9421,11 @@ _Save filters, columns and periods per report._ Phase 1.
 
 <a id="f-plt-17"></a>
 
-### 18.1.17 PLT-17 Notifications and alerts — Built
+### 18.1.17 PLT-17 Notifications and alerts — In progress (75%)
 
 _Due dates, approvals, renewals and GST activity alerts._ Phase 1.
+
+**Still to prove:** tests.
 
 - The bell in the top bar shows how many alerts need attention. Clicking it lists them: errors first, then warnings, then information. Each alert opens its screen.
 - Alerts are worked out when a screen changes and every 5 minutes, from the same data as the screens. Each source is read with the user's own access, so a user sees only what their role allows.
@@ -8516,11 +9451,13 @@ _Due dates, approvals, renewals and GST activity alerts._ Phase 1.
 
 <a id="f-plt-18"></a>
 
-### 18.1.18 PLT-18 Export to Excel, PDF, JSON and XML — Built
+### 18.1.18 PLT-18 Export to Excel, PDF, JSON and XML — In progress (75%)
 
 _Export any report or master._ Phase 1.
 
 **Where:** Reports › Financial › `TB01` Trial Balance
+
+**Still to prove:** tests.
 
 - **Every report** with a period bar, and the GST, TDS, banking, ageing and compliance screens, has an **Export** menu: Excel (.xlsx), CSV, JSON, and PDF (through the print dialog, Save as PDF). The Excel file has a bold, frozen header row, amounts as numbers (brackets read as minus) in Indian digit grouping, and columns sized to fit.
 - **Export Data (EXP1)** under Settings › Setup takes masters and vouchers out of Numera:
@@ -8544,11 +9481,13 @@ _Export any report or master._ Phase 1.
 
 <a id="f-plt-19"></a>
 
-### 18.1.19 PLT-19 Customisation and add-ons — Built
+### 18.1.19 PLT-19 Customisation and add-ons — In progress (75%)
 
 _Scripting, plug-ins and marketplace extensions._ Phase 3.
 
 **Where:** Settings › Setup › `AD01` Add-ons
+
+**Still to prove:** tests.
 
 #### What it does
 Settings > Setup > Add-ons offers ready-made sets of extra fields and reports for a trade. Installing one adds the custom fields to the
@@ -8585,9 +9524,11 @@ server/src/routes/addons.ts, web/src/screens/addons.tsx, tests/addons.test.ts.
 
 <a id="f-plt-20"></a>
 
-### 18.1.20 PLT-20 Split company data by year — Built
+### 18.1.20 PLT-20 Split company data by year — In progress (75%)
 
 _Split a large company file into financial years._ Phase 2.
+
+**Still to prove:** tests.
 
 #### What it does
 - Split at the last day of a financial year that is closed (Year-End Close, PC01). Books must start on or before it, with no drafts up to it. Owner only.
@@ -8684,11 +9625,13 @@ _Edit log summary by record, action and user; entries changed field by field; ca
 
 <a id="f-usr-01"></a>
 
-### 18.1.24 USR-01 Users and login settings — Built
+### 18.1.24 USR-01 Users and login settings — In progress (75%)
 
 _Owner manages every user of the company in one place: designation, department, employee code, menu language, start screen; login valid from/to, sign-in hours (India time), days of the week, allowed office network; must change password; reset password, sign out everywhere, switch off or unlock; per-company access end date and back-dated entry limit._ Phase 4.
 
 **Where:** Settings › Users and Access › `USR1` Users · Settings › Users and Access › `USR2` Permission Profiles · Settings › Users and Access › `USR3` External Users · Settings › Users and Access › `USR4` Sessions and Sign-ins · Settings › Users and Access › `USR5` Access Review
+
+**Still to prove:** tests.
 
 #### What it does
 - One list of everyone who can open the company: name, e-mail, designation and department, access (system role or permission profile), status, limits, last sign-in, open sign-ins.
@@ -8702,11 +9645,13 @@ _Owner manages every user of the company in one place: designation, department, 
 
 <a id="f-usr-02"></a>
 
-### 18.1.25 USR-02 Permission profiles — Built
+### 18.1.25 USR-02 Permission profiles — In progress (75%)
 
 _Named profiles on top of a system role with rights per menu module or group and action (view, create, edit, delete/cancel, approve, export); a profile only narrows its role; enforced on every API request; menus and screens without View are hidden._ Phase 4.
 
 **Where:** Settings › Users and Access › `USR1` Users · Settings › Users and Access › `USR2` Permission Profiles · Settings › Users and Access › `USR3` External Users · Settings › Users and Access › `USR4` Sessions and Sign-ins · Settings › Users and Access › `USR5` Access Review
+
+**Still to prove:** tests.
 
 #### What it does
 - A profile = name, purpose, the system role it is based on, rights per top menu (Accounting, Finance, Sales, Purchase, Vendors, Inventory, Production, HRMS, Reports, Settings) and optionally per menu group, for six actions: View, Create, Edit, Delete/Cancel, Approve, Export/Print.
@@ -8719,11 +9664,13 @@ _Named profiles on top of a system role with rights per menu module or group and
 
 <a id="f-usr-03"></a>
 
-### 18.1.26 USR-03 External user management — Built
+### 18.1.26 USR-03 External user management — In progress (75%)
 
 _One list of everyone outside the business who can reach the company: CA and auditor logins (with end dates, invite with profile), supplier portal logins, customer portal links, dealer order links, supplier registration links; switch off or take away._ Phase 4.
 
 **Where:** Settings › Users and Access › `USR1` Users · Settings › Users and Access › `USR2` Permission Profiles · Settings › Users and Access › `USR3` External Users · Settings › Users and Access › `USR4` Sessions and Sign-ins · Settings › Users and Access › `USR5` Access Review
+
+**Still to prove:** tests.
 
 #### What it does
 - CAs, auditors and other outside logins (users from another business account, and anyone with the CA/Auditor role): access, status (invited, active, ended), editable end date, Take Away / Cancel Invitation; Invite by e-mail with a role or profile and an end date (carried with the invitation until accepted in My Clients, CA01).
@@ -8734,11 +9681,13 @@ _One list of everyone outside the business who can reach the company: CA and aud
 
 <a id="f-usr-04"></a>
 
-### 18.1.27 USR-04 Sessions and sign-ins — Built
+### 18.1.27 USR-04 Sessions and sign-ins — In progress (75%)
 
 _Who is signed in now (address, browser, last active) with End; every sign-in attempt with result, failed only filter._ Phase 4.
 
 **Where:** Settings › Users and Access › `USR1` Users · Settings › Users and Access › `USR2` Permission Profiles · Settings › Users and Access › `USR3` External Users · Settings › Users and Access › `USR4` Sessions and Sign-ins · Settings › Users and Access › `USR5` Access Review
+
+**Still to prove:** tests.
 
 #### What it does
 - Signed in now: people of this company with open sign-ins, address, browser, started, last active, whether in this company; End (not your own).
@@ -8747,11 +9696,13 @@ _Who is signed in now (address, browser, last active) with End; every sign-in at
 
 <a id="f-usr-05"></a>
 
-### 18.1.28 USR-05 Access review — Built
+### 18.1.28 USR-05 Access review — In progress (75%)
 
 _Who can do what by menu (V C E D A X) for each person, with points for the auditor: makes and approves, outside logins, end dates, never signed in or idle 90 days, password never changed; download for the auditor._ Phase 4.
 
 **Where:** Settings › Users and Access › `USR1` Users · Settings › Users and Access › `USR2` Permission Profiles · Settings › Users and Access › `USR3` External Users · Settings › Users and Access › `USR4` Sessions and Sign-ins · Settings › Users and Access › `USR5` Access Review
+
+**Still to prove:** tests.
 
 #### What it does
 - For each person: access (role or profile) and, per top menu, the actions they have (V C E D A X), from their profile or what their system role reaches.
@@ -8763,9 +9714,11 @@ _Who can do what by menu (V C E D A X) for each person, with points for the audi
 
 <a id="f-con-01"></a>
 
-### 18.1.29 CON-01 Console for Numera staff — Built
+### 18.1.29 CON-01 Console for Numera staff — In progress (75%)
 
 _Separate admin portal (#/console) above every customer account, only for staff sign-ins (admin changes, support looks); overview of customers, trials, demos, on hold, companies, users online, what ends this week, module use, recent changes._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - A separate portal above every customer account, opened at #/console or the Console button at the top right of the app. Only sign-ins marked as Numera staff can open it (app_user.console_role).
@@ -8775,9 +9728,11 @@ _Separate admin portal (#/console) above every customer account, only for staff 
 
 <a id="f-con-02"></a>
 
-### 18.1.30 CON-02 Customers and their companies — Built
+### 18.1.30 CON-02 Customers and their companies — In progress (75%)
 
 _Create a customer account with owner sign-in (password made and shown once), first company and plan; edit contact; put on hold (signs everyone out, no sign-in) or close; add companies and owner sign-ins; reset passwords; all companies list._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - New Customer: name, kind (business or CA firm), phone, city; paid or free trial; plan; owner name and email (password made and shown once if left blank, 10+ letters and digits); first company (name, type, state, industry, books from). Optional module set instead of the plan's.
@@ -8787,9 +9742,11 @@ _Create a customer account with owner sign-in (password made and shown once), fi
 
 <a id="f-con-03"></a>
 
-### 18.1.31 CON-03 Module activation per company — Built
+### 18.1.31 CON-03 Module activation per company — In progress (75%)
 
 _35 modules (Accounting Core always on) switched on or off per company in a keyboard grid with sets (Accounting only, Accounting + HRMS, Trading, Manufacturing, Services, HRMS only, Everything); needs and needed-by applied; a switched-off module disappears from menus, Ctrl K, side panel, phone app, and its API answers 403; data kept._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - Modules are defined in shared/modules.ts: 35 switchable modules plus Accounting Core (vouchers, masters, period, books and financial reports, outstanding, settings), which is always on.
@@ -8801,9 +9758,11 @@ _35 modules (Accounting Core always on) switched on or off per company in a keyb
 
 <a id="f-con-04"></a>
 
-### 18.1.32 CON-04 Plans and subscriptions — Built
+### 18.1.32 CON-04 Plans and subscriptions — In progress (75%)
 
 _Plans as sets of modules with limits on companies and users and trial days (prices later); subscription history per customer (paid, trial, demo, free; start and end dates; own limits); plan limits enforced when adding companies and users._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - Plans: code, name, description, modules (or every module, including ones added later), most companies, most users, trial days, offered or not. No prices yet (Manas, 8 Dec 2026).
@@ -8813,9 +9772,11 @@ _Plans as sets of modules with limits on companies and users and trial days (pri
 
 <a id="f-con-05"></a>
 
-### 18.1.33 CON-05 Trial management — Built
+### 18.1.33 CON-05 Trial management — In progress (75%)
 
 _Start a customer as a free trial for the plan's trial days; list with days left, entries made, last use; extend, convert to a paid plan, or end; after the end date the books are read-only (changes refused with a clear message) until extended or converted._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - A trial runs for the plan's trial days (or the days given). The user sees days left in the app.
@@ -8825,9 +9786,11 @@ _Start a customer as a free trial for the plan's trial days; list with days left
 
 <a id="f-con-06"></a>
 
-### 18.1.34 CON-06 Demo management — Built
+### 18.1.34 CON-06 Demo management — In progress (75%)
 
 _A demo account for a prospect is a full copy of a chosen demo company, with its own sign-in and end date; reset puts the copy back; extend, end (sign-in refused after) or remove; the source company is never touched._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - Demo companies: any company can be marked to be copied for demos (keep one with good sample entries).
@@ -8837,9 +9800,11 @@ _A demo account for a prospect is a full copy of a chosen demo company, with its
 
 <a id="f-con-07"></a>
 
-### 18.1.35 CON-07 Account gate on every request — Built
+### 18.1.35 CON-07 Account gate on every request — In progress (75%)
 
 _Every signed-in request checks the account: on hold, closed or ended demo cannot sign in or call the API; ended trial is read-only; switched-off modules' own APIs answer 403; /api/auth/me returns modules off, menu groups off, plan and days left._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - Runs after sign-in on every request: on hold, closed or ended demo: 401 with the reason, also at sign-in; ended trial: changes answer 402; switched-off module: its own API paths answer 403 with module_off.
@@ -8848,9 +9813,11 @@ _Every signed-in request checks the account: on hold, closed or ended demo canno
 
 <a id="f-con-08"></a>
 
-### 18.1.36 CON-08 Console log — Built
+### 18.1.36 CON-08 Console log — In progress (75%)
 
 _Every Console change (customers, plans, trials, demos, module switches, passwords) logged with who and when; filter by kind; per-customer history._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - Every Console change is logged: when, which staff sign-in, what (customer created, put on hold, plan set, trial extended, modules switched with on and off lists, demo reset ...), customer and company, details.
@@ -8858,15 +9825,17 @@ _Every Console change (customers, plans, trials, demos, module switches, passwor
 
 <a id="f-18-2"></a>
 
-## 18.2 Editions — 1 of 5 built
+## 18.2 Editions — 0 of 5 built
 
 Module notes: `docs/apps.md`.
 
 <a id="f-edn-01"></a>
 
-### 18.2.1 EDN-01 Cloud web app — Built
+### 18.2.1 EDN-01 Cloud web app — In progress (75%)
 
 _Use from any browser, multi-user, multi-branch._ Phase 1.
+
+**Still to prove:** tests.
 
 #### What it does
 Numera runs as a web app: a Fastify API and PostgreSQL 16, with React screens served from the same server, signed in through the browser. Many companies and users share one server, and each company's data is kept apart by company id on every query.
@@ -8999,13 +9968,13 @@ _Several users on one office server._ Phase 2.
 
 <a id="f-edn-05"></a>
 
-### 18.2.5 EDN-05 Optional cloud sync for desktop — In progress (70%)
+### 18.2.5 EDN-05 Optional cloud sync for desktop — In progress (55%)
 
 _Sync desktop data to cloud only if turned on._ Phase 2.
 
 **Where:** Settings › Setup › `DSK1` This Computer · Settings › Setup › `SYN1` Desktop Sync Keys
 
-**Still to prove:** api.
+**Still to prove:** api, tests.
 
 #### What it does
 - Off unless the owner turns it on. In the online Numera the owner makes a sync key for a computer (SYN1); it is shown once and only its SHA-256 fingerprint is kept.
@@ -9022,13 +9991,15 @@ _Sync desktop data to cloud only if turned on._ Phase 2.
 
 <a id="f-18-3"></a>
 
-## 18.3 AI and smart features — 23 of 23 built
+## 18.3 AI and smart features — 1 of 23 built
 
 <a id="f-ai-01"></a>
 
-### 18.3.1 AI-01 Purchase bill scanning — Built
+### 18.3.1 AI-01 Purchase bill scanning — In progress (75%)
 
 _Photo or PDF of a bill becomes a draft purchase entry._ Phase 1.
+
+**Still to prove:** tests.
 
 #### What it does
 - A photo (JPG, PNG, WebP, up to 10 MB, phone camera opens directly) or PDF of a supplier's bill is read into: supplier name and GSTIN, bill number and date, our GSTIN on the bill, item lines (description, HSN, qty, unit, rate, discount, GST rate, taxable value), GST and cess totals, round-off and grand total, and how legible it was.
@@ -9048,9 +10019,11 @@ _Photo or PDF of a bill becomes a draft purchase entry._ Phase 1.
 
 <a id="f-ai-02"></a>
 
-### 18.3.2 AI-02 Trusted-supplier auto-approval — Built
+### 18.3.2 AI-02 Trusted-supplier auto-approval — In progress (75%)
 
 _After N correctly read bills from a supplier, AI entries post without review (owner can switch off)._ Phase 2.
+
+**Still to prove:** tests.
 
 #### What it does
 - For each supplier, the app counts AI-read bills posted with no correction, in a row (a corrected bill restarts the count).
@@ -9069,9 +10042,11 @@ _After N correctly read bills from a supplier, AI entries post without review (o
 
 <a id="f-ai-03"></a>
 
-### 18.3.3 AI-03 Chat assistant over the books — Built
+### 18.3.3 AI-03 Chat assistant over the books — In progress (75%)
 
 _Ask questions about sales, dues and stock in plain words._ Phase 2.
+
+**Still to prove:** tests.
 
 #### What it does
 - Questions in plain words about sales, purchases, dues, stock, cash, bank and profit. The AI answers only with figures from read-only tools that run with the user's own sign-in (so role and godown limits apply): profit and loss for a period, outstanding receivable or payable (one party or all, with overdue bills), stock by item, a ledger's statement, finding vouchers, sales or purchases by party, item or month, cash and bank balances.
@@ -9085,9 +10060,11 @@ _Ask questions about sales, dues and stock in plain words._ Phase 2.
 
 <a id="f-ai-04"></a>
 
-### 18.3.4 AI-04 Invoice drafted from a prompt — Built
+### 18.3.4 AI-04 Invoice drafted from a prompt — In progress (75%)
 
 _Type what you sold, get a draft invoice._ Phase 2.
+
+**Still to prove:** tests.
 
 #### What it does
 - The user types the sale as they would tell a clerk ("Ramesh ko 10 bag cement, 380 rupaye, udhaar"). The business's own item list (with unit and usual rate) and customer list are given to the AI so it uses those names.
@@ -9103,9 +10080,11 @@ _Type what you sold, get a draft invoice._ Phase 2.
 
 <a id="f-ai-05"></a>
 
-### 18.3.5 AI-05 Bank transaction suggestions — Built
+### 18.3.5 AI-05 Bank transaction suggestions — In progress (75%)
 
 _Suggests the ledger for each bank line._ Phase 1.
+
+**Still to prove:** tests.
 
 - In **Bank Reconciliation (BR01)**, each imported statement line that no entry in the books can match gets a suggested ledger, how sure Numera is (Sure, Likely, Guess) and why. One click on **Post Receipt** or **Post Payment** makes the entry (receipt, payment, or contra for cash and own bank accounts) dated on the statement date, with the statement description as narration, and matches it to the line. **Post All Sure Suggestions** does this for every Sure line. Any other ledger can be chosen instead, or the entry made by hand.
 - Where the suggestion comes from, best first:
@@ -9127,11 +10106,13 @@ _Suggests the ledger for each bank line._ Phase 1.
 
 <a id="f-ai-06"></a>
 
-### 18.3.6 AI-06 Late-payer insights — Built
+### 18.3.6 AI-06 Late-payer insights — In progress (75%)
 
 _Shows which customers usually pay late._ Phase 2.
 
 **Where:** Reports › Outstanding › `LP01` Late-payer Insights · Reports › Outstanding › `CCH1` Collection Coach
+
+**Still to prove:** tests.
 
 #### What it does
 - For every customer, learns from settled bills (receipts allocated against bills, last 6/12/24 months): days paid after the due date (weighted by amount), share of bills paid late and over 30 days late, trend of the last 3 months against earlier, usual weekday, usual part of the month and usual mode (UPI, NEFT, cheque, cash...).
@@ -9148,11 +10129,13 @@ _Shows which customers usually pay late._ Phase 2.
 
 <a id="f-ai-07"></a>
 
-### 18.3.7 AI-07 Anomaly flags and cash forecast — Built
+### 18.3.7 AI-07 Anomaly flags and cash forecast — In progress (75%)
 
 _Flags unusual entries and forecasts cash._ Phase 2.
 
 **Where:** Reports › Books › `ANM1` Unusual Entries · Reports › Books › `FG01` Fraud and Mistake Guard · Reports › Financial › `CFC1` Cash Forecast
+
+**Still to prove:** tests.
 
 #### Unusual entries (GET /api/insights/anomalies?from&to, default last 90 days)
 - Amount far above what an income, expense, purchase, sales or fixed-asset ledger usually sees: over 5 times the median and over mean + 4 standard deviations of the 12 months before (needs 6 earlier entries).
@@ -9178,11 +10161,13 @@ _Flags unusual entries and forecasts cash._ Phase 2.
 
 <a id="f-ai-08"></a>
 
-### 18.3.8 AI-08 Supplier compliance score — Built
+### 18.3.8 AI-08 Supplier compliance score — In progress (75%)
 
 _Scores suppliers on GSTR-1 filing, GSTIN status and past mismatches; warns before paying one whose invoices may not reach 2B._ Phase 1.
 
 **Where:** Accounting › Vouchers › `JV01` Journal Voucher · Accounting › Vouchers › `PV01` Payment Voucher · Accounting › Vouchers › `RV01` Receipt Voucher · Accounting › Vouchers › `CV01` Contra Voucher · Accounting › Vouchers › `DN01` Debit Note · Accounting › Vouchers › `CN01` Credit Note · Accounting › Vouchers › `SA01` Sales Voucher · Accounting › Vouchers › `PA01` Purchase Voucher
+
+**Still to prove:** tests.
 
 - New screen **Supplier Scores (SS01)** under Purchase, Checks. Every supplier whose bills carry GST gets a score out of 100 and a grade: **A Reliable** (85 and above), **B Watch** (65 to 84), **C Risky** (below 65), or **No Data Yet** until a GSTR-2B covering its bills is imported.
 - The score is worked out from the GSTR-2B files imported on G2B1 and the bills in the books:
@@ -9204,11 +10189,13 @@ _Scores suppliers on GSTR-1 filing, GSTIN status and past mismatches; warns befo
 
 <a id="f-ai-09"></a>
 
-### 18.3.9 AI-09 Pre-filing auditor — Built
+### 18.3.9 AI-09 Pre-filing auditor — In progress (75%)
 
 _Before GSTR-1 or 3B, checks every invoice against HSN rates, e-invoice status, 2B, IMS and last month; explains issues with one-click fixes._ Phase 1.
 
 **Where:** Accounting › GST Returns › `PF01` Pre-filing Audit
+
+**Still to prove:** tests.
 
 - New screen **Pre-filing Audit (PF01)** under GST, Returns. Choose the month and GSTR-1 or GSTR-3B. Numera gives one verdict: **Ready to file**, **Review first** or **Not ready**, then each point found, what it means, and a fix.
 - It brings in every GST check (GQ01: GSTINs, HSN, rates, credit on blocked items or from unregistered suppliers, duplicate bills, entries after set-off, IMS rejections, notices) and adds checks on each invoice of the month:
@@ -9231,11 +10218,13 @@ _Before GSTR-1 or 3B, checks every invoice against HSN rates, e-invoice status, 
 
 <a id="f-ai-10"></a>
 
-### 18.3.10 AI-10 HSN and GST rate finder — Built
+### 18.3.10 AI-10 HSN and GST rate finder — In progress (75%)
 
 _Suggests HSN and rate from item name or photo, with the rate notification and confidence._ Phase 1.
 
 **Where:** Accounting › GST Returns › `GQ01` GST Checks · Inventory › Stock › `IT01` Items
+
+**Still to prove:** tests.
 
 - In **Items (IT01)**, while the name is typed (or an HSN/SAC is entered), Numera suggests up to three HSN/SAC codes with the GST rate in force, and says how sure it is (high, medium, low). Clicking a suggestion fills the HSN/SAC, the rate and whether it is a service. For an existing item whose rate changes, the new rate is dated from 22-09-2025, so old invoices keep the old rate.
 - Rates are those in force from **22 September 2025** under the GST rate rationalisation: Notification No. 9/2025-Central Tax (Rate) (Schedule I 5%, II 18%, III 40%, IV 3%, V 0.25%, VI 1.5%, VII 28%) and No. 10/2025-CT(Rate) for nil-rated goods, with the matching IGST and state notifications. Each suggestion shows the notification and schedule.
@@ -9255,11 +10244,13 @@ _Suggests HSN and rate from item name or photo, with the rate notification and c
 
 <a id="f-ai-11"></a>
 
-### 18.3.11 AI-11 Blocked-credit checker — Built
+### 18.3.11 AI-11 Blocked-credit checker — In progress (75%)
 
 _Flags expenses where ITC is blocked (food, cars, gifts) and suggests treatment._ Phase 1.
 
 **Where:** Accounting › GST Returns › `GQ01` GST Checks · Inventory › Stock › `IT01` Items
+
+**Still to prove:** tests.
 
 - Numera reads every purchase line in the period (and purchase or expense entries without items that take GST input on an expense or fixed-asset ledger) and flags those where input tax credit is usually blocked under **section 17(5) of the CGST Act**, while the line still claims the credit.
 - Rules covered, each with the clause and a suggested treatment:
@@ -9290,11 +10281,13 @@ _Flags expenses where ITC is blocked (food, cars, gifts) and suggests treatment.
 
 <a id="f-ai-12"></a>
 
-### 18.3.12 AI-12 Compliance radar — Built
+### 18.3.12 AI-12 Compliance radar — In progress (75%)
 
 _Warns before crossing thresholds: e-invoice turnover, 30-day IRP, TDS per party, MSME 45 days, e-way bill expiry, composition limit._ Phase 1.
 
 **Where:** Accounting › Tax Compliance › `RD01` Compliance Radar
+
+**Still to prove:** tests.
 
 - New screen **Compliance Radar (RD01)** under GST, Compliance. It warns before a limit is crossed, with the law, how far along the business is (a bar with a mark at 80%) and what to do. Each line is Act Now, Watch or Clear. Warnings also show in the bell.
 - Turnover is sales net of credit notes in these books for the year so far, and "on pace" scales it to the full year once a month has passed. If the books do not have last year, the owner enters last year's turnover and the highest yearly turnover since 2017-18 in Settings, GST (new settings).
@@ -9320,11 +10313,13 @@ _Warns before crossing thresholds: e-invoice turnover, 30-day IRP, TDS per party
 
 <a id="f-ai-13"></a>
 
-### 18.3.13 AI-13 Margin guard — Built
+### 18.3.13 AI-13 Margin guard — In progress (75%)
 
 _Warns at billing when price, discount or scheme takes a sale below cost or minimum margin._ Phase 1.
 
 **Where:** Inventory › Stock › `IT01` Items · Sales › Checks › `MG01` Margin Guard
+
+**Still to prove:** tests.
 
 - While a **Sales Invoice (SI01)** is made, each item's selling price after line discount and any scheme is compared with its cost on the invoice date. Free goods count at nil, so 10 bags at ₹600 with 2 free is ₹500 a bag.
 - Cost is the item's cost by its own valuation method (weighted average, FIFO, last purchase or standard), the same figure the stock valuation and balance sheet use. Items with no cost yet use the purchase rate in the item master; services are not checked.
@@ -9342,9 +10337,11 @@ _Warns at billing when price, discount or scheme takes a sale below cost or mini
 
 <a id="f-ai-14"></a>
 
-### 18.3.14 AI-14 Voice and WhatsApp billing in Indian languages — Built
+### 18.3.14 AI-14 Voice and WhatsApp billing in Indian languages — In progress (75%)
 
 _"Ramesh ko 10 bag cement, 380 rupaye" spoken or typed becomes a draft invoice; customers reorder on WhatsApp._ Phase 2.
+
+**Still to prove:** tests.
 
 #### What it does
 - A Speak button turns speech into text in the browser (Chrome, Edge, Safari) in Hindi, English (India), Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi, Odia or Urdu. Speech recognition is the browser's own; only the text is sent.
@@ -9357,9 +10354,11 @@ _"Ramesh ko 10 bag cement, 380 rupaye" spoken or typed becomes a draft invoice; 
 
 <a id="f-ai-15"></a>
 
-### 18.3.15 AI-15 Paper-book digitiser — Built
+### 18.3.15 AI-15 Paper-book digitiser — In progress (75%)
 
 _Reads handwritten ledgers, kachcha bills and challans into entries._ Phase 2.
+
+**Still to prove:** tests.
 
 #### What it does
 - A photo or PDF of a page of bahi-khata, rokad (cash book), khata ledger, kachcha bill or challan, handwritten or printed, in any Indian language or script. An optional note helps ("left side is jama").
@@ -9378,11 +10377,13 @@ _Reads handwritten ledgers, kachcha bills and challans into entries._ Phase 2.
 
 <a id="f-ai-16"></a>
 
-### 18.3.16 AI-16 Collection coach — Built
+### 18.3.16 AI-16 Collection coach — In progress (75%)
 
 _Predicts late payers, picks best day and channel, writes reminders in the customer's language._ Phase 2.
 
 **Where:** Reports › Outstanding › `LP01` Late-payer Insights · Reports › Outstanding › `CCH1` Collection Coach
+
+**Still to prove:** tests.
 
 #### What it does
 - For each customer with open bills: when to remind (a few days before they usually pay, moved to their usual weekday; today when already overdue beyond their usual), which channel (WhatsApp if a mobile is known, else e-mail, else a call), the amount to ask for and a pay-by date.
@@ -9398,11 +10399,13 @@ _Predicts late payers, picks best day and channel, writes reminders in the custo
 
 <a id="f-ai-17"></a>
 
-### 18.3.17 AI-17 Festival-aware reorder — Built
+### 18.3.17 AI-17 Festival-aware reorder — In progress (75%)
 
 _Forecasts demand from season, festivals, weddings and monsoon; drafts purchase orders._ Phase 2.
 
 **Where:** Inventory › Stock › `FR01` Festival Reorder · Inventory › Stock › `FCL1` Festival Calendar
+
+**Still to prove:** tests.
 
 #### What it does
 - Calendar per company (table season_event), filled on first use with Indian festivals for 2025 to 2027 (Sankranti/Pongal/Lohri, Holi, Eid al-Fitr, Akshaya Tritiya, Bakrid, Raksha Bandhan, Onam, Ganesh Chaturthi, Navratri to Dussehra, Dhanteras to Diwali, Christmas to New Year), three wedding seasons and summer, monsoon and winter. Festival dates were checked against state holiday lists; season windows are the usual ones. Each event has buying lead days (Diwali 30). Users add local fairs and events and next years' dates.
@@ -9424,11 +10427,13 @@ _Forecasts demand from season, festivals, weddings and monsoon; drafts purchase 
 
 <a id="f-ai-18"></a>
 
-### 18.3.18 AI-18 Fraud and error guard — Built
+### 18.3.18 AI-18 Fraud and error guard — In progress (75%)
 
 _Flags duplicate bills, edits after filing, round-tripping, after-hours changes._ Phase 2.
 
 **Where:** Reports › Books › `ANM1` Unusual Entries · Reports › Books › `FG01` Fraud and Mistake Guard · Reports › Financial › `CFC1` Cash Forecast
+
+**Still to prove:** tests.
 
 #### What it checks (GET /api/insights/guard?from&to, default last 90 days)
 - Possible duplicate supplier bills: same supplier and same total within 10 days, or bill numbers that match once punctuation and leading zeros are removed.
@@ -9448,9 +10453,11 @@ _Flags duplicate bills, edits after filing, round-tripping, after-hours changes.
 
 <a id="f-ai-19"></a>
 
-### 18.3.19 AI-19 Ask in your language — Built
+### 18.3.19 AI-19 Ask in your language — In progress (75%)
 
 _Questions in Hindi or regional languages, by text or voice, with figures linked to source entries._ Phase 2.
+
+**Still to prove:** tests.
 
 #### What it does
 - A question in Hindi, Hinglish, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Punjabi, Malayalam, Odia or Urdu, typed or spoken (Speak button, browser speech recognition), is answered in the same language and script.
@@ -9463,11 +10470,13 @@ _Questions in Hindi or regional languages, by text or voice, with figures linked
 
 <a id="f-ai-20"></a>
 
-### 18.3.20 AI-20 GST notice assistant — Built
+### 18.3.20 AI-20 GST notice assistant — In progress (75%)
 
 _Reads a GST notice, pulls related invoices and reconciliations, drafts a reply for the CA._ Phase 3.
 
 **Where:** Accounting › Tax Compliance › `NTA1` Notice Assistant
+
+**Still to prove:** tests.
 
 #### What it does
 Notice Assistant (NTA1, GST > Compliance) helps answer a notice from the GST department.
@@ -9494,11 +10503,13 @@ tests/noticeai.test.ts (3): months and fields; read, log, figures (ITC 2,340 cla
 
 <a id="f-ai-21"></a>
 
-### 18.3.21 AI-21 Close-the-month agent — Built
+### 18.3.21 AI-21 Close-the-month agent — In progress (75%)
 
 _Reconciles banks, posts depreciation and accruals, matches 2B, lists open items for approval._ Phase 3.
 
 **Where:** Accounting › Period › `MC01` Close the Month
+
+**Still to prove:** tests.
 
 #### What it does
 Close the Month (MC01, Accounting > Period) lists, for a chosen month, every step the books need before the month is locked:
@@ -9534,11 +10545,13 @@ tests/closemonth.test.ts (2): month ends; checklist (bank with 5 unmatched lines
 
 <a id="f-ai-22"></a>
 
-### 18.3.22 AI-22 Loan-ready pack — Built
+### 18.3.22 AI-22 Loan-ready pack — In progress (75%)
 
 _One-click bank-ready pack: statements, ratios, GST and bank summaries._ Phase 3.
 
 **Where:** Reports › Financial › `LRP1` Loan-Ready Pack
+
+**Still to prove:** tests.
 
 #### What it does
 Loan-Ready Pack (LRP1, Reports > Financial) puts together, as on a chosen date, what a bank asks for with a loan application or renewal. Print it (or save as PDF, A4 portrait) to send.

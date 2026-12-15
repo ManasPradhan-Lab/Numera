@@ -13,6 +13,7 @@ export const MODULES: Module[] = [
     { name: 'Fixed Assets', items: [i('FA01', 'Asset Register', 'assets', 'FA01'), i('FAC1', 'Asset Classes', 'assets', 'FAC1'), i('DEP1', 'Depreciation Run', 'assets', 'DEP1'), i('FAS1', 'Fixed Asset Schedule', 'assets', 'FAS1'), i('ITB1', 'Income-tax Depreciation', 'assets', 'ITB1')] },
     { name: 'Period', items: [i('MC01', 'Close the Month', 'closemonth'), i('PC01', 'Year-End Close', 'yearend'), i('SPL1', 'Split Company by Year', 'splitcompany'), i('PC02', 'Lock Period', 'lockperiod')] },
     { name: 'Banking', items: [i('BR01', 'Bank Reconciliation', 'bankreco'), i('BS01', 'Import Statement', 'bankimport'), i('CH01', 'Cheque Register', 'cheques'), i('PD01', 'Post-dated Cheques', 'postdated'), i('CQ01', 'Cheque Printing', 'chequeprint'), i('EP01', 'e-Payments', 'epay', 'EP01'), i('EPB1', 'Payment Batches', 'epay', 'EPB1')] },
+    { name: 'Bank Feeds and UPI', items: [i('BFD1', 'Bank Feeds Dashboard', 'bankfeeds', 'BFD1'), i('BFC1', 'Bank Connections', 'bankfeeds', 'BFC1'), i('BFS1', 'Feed Imports', 'bankfeeds', 'BFS1'), i('BFL1', 'Feed Lines', 'bankfeeds', 'BFL1'), i('BFR1', 'Bank Rules', 'bankfeeds', 'BFR1'), i('BFU1', 'UPI Collections', 'bankfeeds', 'BFU1'), i('BFV1', 'UPI IDs and QR', 'bankfeeds', 'BFV1'), i('BFG1', 'Gateway Settlements', 'bankfeeds', 'BFG1'), i('BFA1', 'Account Aggregator Consents', 'bankfeeds', 'BFA1')] },
     { name: 'GST Returns', items: [i('G101', 'GSTR-1', 'gstr1'), i('G3B1', 'GSTR-3B', 'gstr3b'), i('G2B1', 'GSTR-2B Match', 'gstr2b'), i('IM01', 'IMS Actions', 'ims'), i('ITC1', 'ITC Register', 'itcregister'), i('G901', 'GSTR-9 Annual', 'gstr9'), i('IT04', 'ITC-04 Job Work', 'jobwork', 'IT04'), i('QR01', 'QRMP (Quarterly)', 'qrmp'), i('CMP1', 'CMP-08 (Composition)', 'cmp08'), i('GQ01', 'GST Checks', 'gstchecks'), i('PF01', 'Pre-filing Audit', 'prefiling')] },
     { name: 'GST Documents', items: [i('EI01', 'e-Invoice', 'einvoice'), i('EW01', 'e-Way Bill', 'ewaybill')] },
     { name: 'Tax Compliance', items: [i('MSM1', 'MSME Payments', 'msme', 'MSM1'), i('MSM2', 'MSME Tax Disallowance', 'msme', 'MSM2'), i('MSM3', 'MSME Form I', 'msme', 'MSM3'), i('CAL1', 'Compliance Calendar', 'compliance'), i('RD01', 'Compliance Radar', 'radar'), i('NT01', 'GST Notices', 'notices'), i('NTA1', 'Notice Assistant', 'noticeai')] },
@@ -23,6 +24,7 @@ export const MODULES: Module[] = [
     { name: 'Labour Registers', items: [i('LBR1', 'Registers', 'labour', 'LBR1'), i('LBF1', 'Labour Returns and Dues', 'labour', 'LBF1'), i('LBB1', 'Bonus', 'labour', 'LBB1'), i('LBG1', 'Gratuity', 'labour', 'LBG1'), i('LBM1', 'Maternity Benefit', 'labour', 'LBM1'), i('LBA1', 'Accidents and Inspections', 'labour', 'LBA1')] }] },
   { name: 'Finance', groups: [
     { name: 'Treasury', items: [i('TL01', 'Loans and Limits', 'treasury', 'TL01'), i('DP01', 'Drawing Power', 'treasury', 'DP01'), i('LG01', 'LCs and Guarantees', 'treasury', 'LG01'), i('FD01', 'FDs and Investments', 'treasury', 'FD01')] },
+    { name: 'TReDS', items: [i('TRD1', 'TReDS Dashboard', 'treds', 'TRD1'), i('TRP1', 'TReDS Platforms and Parties', 'treds', 'TRP1'), i('TRS1', 'Invoices on TReDS', 'treds', 'TRS1'), i('TRB1', 'Supplier Units to Pay', 'treds', 'TRB1')] },
     { name: 'Costing and MIS', items: [i('STC1', 'Standard Costing', 'costing', 'STC1'), i('PPF1', 'Plant and Product Profit', 'costing', 'PPF1'), i('MIS1', 'Board MIS Pack', 'costing', 'MIS1')] },
     { name: 'Capex', items: [i('CPX1', 'Capex Projects', 'capex')] },
     { name: 'Internal Audit', items: [i('RCM1', 'Risks and Controls', 'internalaudit', 'RCM1'), i('CRO1', 'CARO 2020 Checklist', 'internalaudit', 'CRO1'), i('SOD1', 'Duties Check', 'internalaudit', 'SOD1'), i('AUQ1', 'Audit Queries', 'internalaudit', 'AUQ1')] },
@@ -150,8 +152,8 @@ export const hashFor = (it: Item) => '#/' + it.screen + (it.tab ? '/' + it.tab :
 // Which planned features (progress/features.json) belong to each top-menu module, for the % shown beside it.
 const REPORTS = ['ACC-14', 'ACC-25', 'ACC-22', 'ACC-23', 'ACC-24', 'PLT-05', 'PLT-07', 'PLT-16', 'PLT-18'];
 const MAP: Record<string, { mods?: string[]; ids?: string[] }> = {
-  Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS'] },
-  Finance: { mods: ['Treasury', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
+  Accounting: { mods: ['Accounting', 'Fixed assets', 'GST compliance', 'TDS/TCS', 'Bank feeds and UPI'] },
+  Finance: { mods: ['Treasury', 'TReDS', 'Costing and MIS', 'Capex projects', 'Internal audit', 'Company secretarial', 'Documents'] },
   Sales: { mods: ['Sales and billing', 'POS', 'CRM', 'Projects and services', 'Dealer management', 'Service and warranty', 'Subscriptions', 'Exports and imports', 'Appointments'] },
   Tenders: { mods: ['Government tenders'] },
   Purchase: { mods: ['Purchase', 'Sourcing'] },
