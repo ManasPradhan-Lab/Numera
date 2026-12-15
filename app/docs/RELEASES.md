@@ -2,6 +2,10 @@
 
 What reached `main`, newest first, from the git history (merged pull requests and direct commits). Every change on `main` reaches the Mac at the next double-click of `Start Numera.command`. Last made: 14-Dec-2026.
 
+## 14-Dec-2026
+
+- **PR 67** · Numera documentation set like Medora's (`2212993`)
+
 ## 12-Dec-2026
 
 - **PR 66** · Online demo on GitHub Pages: the real app's screens with sample books (`d6e468a`)
