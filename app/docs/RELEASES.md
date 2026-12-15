@@ -1,6 +1,11 @@
 # Numera — Releases
 
-What reached `main`, newest first, from the git history (merged pull requests and direct commits). Every change on `main` reaches the Mac at the next double-click of `Start Numera.command`. Last made: 14-Dec-2026.
+What reached `main`, newest first, from the git history (merged pull requests and direct commits). Every change on `main` reaches the Mac at the next double-click of `Start Numera.command`. Last made: 15-Dec-2026.
+
+## 15-Dec-2026
+
+- **PR 69** · Print formats check: export/SEZ IGST, trade docs in print templates, invoice PDF parity, voucher print VP01 (`4307d5c`)
+- **PR 68** · Docs page search description; refresh docs (`296ff2b`)
 
 ## 14-Dec-2026
 
@@ -79,6 +84,5 @@ What reached `main`, newest first, from the git history (merged pull requests an
 - **PR 16** · Round 16 CRM fixes: BUG-88..91, UX-49 (`ae3cbcf`)
 - **PR 14** · Supplier compliance and risk (VMS-02) (`40b6c3d`)
 - **PR 11** · Vendors menu and supplier onboarding (VMS-01) (`38135d7`)
-- **PR 12** · Approval limits and phone approvals (PLT-32) (`b1448a0`)
-- **PR 13** · Merge pull request #13 from ManasPradhan-Lab/claude/round15-ux-179665612013291 (`7cc86b1`)
+- **PR 12** · Merge pull request #12 from ManasPradhan-Lab/claude/project-thread-xf41th (`b1448a0`)
 

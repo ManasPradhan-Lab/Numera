@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-504 screens, 183 tabs, 1380 boxes, forms and pop-ups.
+504 screens, 183 tabs, 1382 boxes, forms and pop-ups.
 
 
 ## Home
@@ -30,78 +30,78 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `JV01` | Screen | **Journal Voucher** (Vouchers) | menu or Ctrl K |  |
-| `JV01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `JV01-2` | Box | Lines | always | voucher.tsx:204 |
-| `JV01-3` | Box | Narration | always | voucher.tsx:248 |
-| `JV01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `JV01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `JV01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `JV01-7` | Box | Keys | always | voucher.tsx:266 |
+| `JV01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `JV01-2` | Box | Lines | always | voucher.tsx:220 |
+| `JV01-3` | Box | Narration | always | voucher.tsx:265 |
+| `JV01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `JV01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `JV01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `JV01-7` | Box | Keys | always | voucher.tsx:283 |
 | `PV01` | Screen | **Payment Voucher** (Vouchers) | menu or Ctrl K |  |
-| `PV01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `PV01-2` | Box | Lines | always | voucher.tsx:204 |
-| `PV01-3` | Box | Narration | always | voucher.tsx:248 |
-| `PV01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `PV01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `PV01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `PV01-7` | Box | Keys | always | voucher.tsx:266 |
+| `PV01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `PV01-2` | Box | Lines | always | voucher.tsx:220 |
+| `PV01-3` | Box | Narration | always | voucher.tsx:265 |
+| `PV01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `PV01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `PV01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `PV01-7` | Box | Keys | always | voucher.tsx:283 |
 | `RV01` | Screen | **Receipt Voucher** (Vouchers) | menu or Ctrl K |  |
-| `RV01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `RV01-2` | Box | Lines | always | voucher.tsx:204 |
-| `RV01-3` | Box | Narration | always | voucher.tsx:248 |
-| `RV01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `RV01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `RV01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `RV01-7` | Box | Keys | always | voucher.tsx:266 |
+| `RV01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `RV01-2` | Box | Lines | always | voucher.tsx:220 |
+| `RV01-3` | Box | Narration | always | voucher.tsx:265 |
+| `RV01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `RV01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `RV01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `RV01-7` | Box | Keys | always | voucher.tsx:283 |
 | `CV01` | Screen | **Contra Voucher** (Vouchers) | menu or Ctrl K |  |
-| `CV01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `CV01-2` | Box | Lines | always | voucher.tsx:204 |
-| `CV01-3` | Box | Narration | always | voucher.tsx:248 |
-| `CV01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `CV01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `CV01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `CV01-7` | Box | Keys | always | voucher.tsx:266 |
+| `CV01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `CV01-2` | Box | Lines | always | voucher.tsx:220 |
+| `CV01-3` | Box | Narration | always | voucher.tsx:265 |
+| `CV01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `CV01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `CV01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `CV01-7` | Box | Keys | always | voucher.tsx:283 |
 | `VP01` | Screen | **Voucher Print** (Vouchers) | menu or Ctrl K |  |
 | `DN01` | Screen | **Debit Note** (Vouchers) | menu or Ctrl K |  |
-| `DN01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `DN01-2` | Box | Lines | always | voucher.tsx:204 |
-| `DN01-3` | Box | Narration | always | voucher.tsx:248 |
-| `DN01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `DN01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `DN01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `DN01-7` | Box | Keys | always | voucher.tsx:266 |
+| `DN01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `DN01-2` | Box | Lines | always | voucher.tsx:220 |
+| `DN01-3` | Box | Narration | always | voucher.tsx:265 |
+| `DN01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `DN01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `DN01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `DN01-7` | Box | Keys | always | voucher.tsx:283 |
 | `CN01` | Screen | **Credit Note** (Vouchers) | menu or Ctrl K |  |
-| `CN01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `CN01-2` | Box | Lines | always | voucher.tsx:204 |
-| `CN01-3` | Box | Narration | always | voucher.tsx:248 |
-| `CN01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `CN01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `CN01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `CN01-7` | Box | Keys | always | voucher.tsx:266 |
+| `CN01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `CN01-2` | Box | Lines | always | voucher.tsx:220 |
+| `CN01-3` | Box | Narration | always | voucher.tsx:265 |
+| `CN01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `CN01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `CN01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `CN01-7` | Box | Keys | always | voucher.tsx:283 |
 | `SA01` | Screen | **Sales Voucher** (Vouchers) | menu or Ctrl K |  |
-| `SA01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `SA01-2` | Box | Lines | always | voucher.tsx:204 |
-| `SA01-3` | Box | Narration | always | voucher.tsx:248 |
-| `SA01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `SA01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `SA01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `SA01-7` | Box | Keys | always | voucher.tsx:266 |
+| `SA01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `SA01-2` | Box | Lines | always | voucher.tsx:220 |
+| `SA01-3` | Box | Narration | always | voucher.tsx:265 |
+| `SA01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `SA01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `SA01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `SA01-7` | Box | Keys | always | voucher.tsx:283 |
 | `PA01` | Screen | **Purchase Voucher** (Vouchers) | menu or Ctrl K |  |
-| `PA01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `PA01-2` | Box | Lines | always | voucher.tsx:204 |
-| `PA01-3` | Box | Narration | always | voucher.tsx:248 |
-| `PA01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `PA01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `PA01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `PA01-7` | Box | Keys | always | voucher.tsx:266 |
+| `PA01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `PA01-2` | Box | Lines | always | voucher.tsx:220 |
+| `PA01-3` | Box | Narration | always | voucher.tsx:265 |
+| `PA01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `PA01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `PA01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `PA01-7` | Box | Keys | always | voucher.tsx:283 |
 | `RJ01` | Screen | **Reversing Journal** (Vouchers) | menu or Ctrl K |  |
-| `RJ01-1` | Box | Voucher Details | always | voucher.tsx:193 |
-| `RJ01-2` | Box | Lines | always | voucher.tsx:204 |
-| `RJ01-3` | Box | Narration | always | voucher.tsx:248 |
-| `RJ01-4` | Box | Ledger Balance | always | voucher.tsx:251 |
-| `RJ01-5` | Form or pop-up | Templates | when opened | voucher.tsx:253 |
-| `RJ01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:263 |
-| `RJ01-7` | Box | Keys | always | voucher.tsx:266 |
+| `RJ01-1` | Box | Voucher Details | always | voucher.tsx:209 |
+| `RJ01-2` | Box | Lines | always | voucher.tsx:220 |
+| `RJ01-3` | Box | Narration | always | voucher.tsx:265 |
+| `RJ01-4` | Box | Ledger Balance | always | voucher.tsx:268 |
+| `RJ01-5` | Form or pop-up | Templates | when opened | voucher.tsx:270 |
+| `RJ01-6` | Box | Last Entered ‹name› Vouchers | always | voucher.tsx:280 |
+| `RJ01-7` | Box | Keys | always | voucher.tsx:283 |
 | `AIP1` | Screen | **Read Paper Books** (From Paper) | menu or Ctrl K |  |
 | `AIP1-1` | Box | AI is not available yet | always | ai.tsx:36 |
 | `AIP1-2` | Box | Drafts | always | ai.tsx:44 |
@@ -110,7 +110,8 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `AIP1-5` | Box | Trusted suppliers | always | ai.tsx:121 |
 | `AIP1-6` | Box | Read a page | always | ai.tsx:150 |
 | `LD01` | Screen | **Ledgers** (Masters) | menu or Ctrl K |  |
-| `LD01-1` | Form or pop-up | Edit ledger / New ledger | when opened | ledgers.tsx:67 |
+| `LD01-1` | Form or pop-up | Edit ledger / New ledger | when opened | ledgers.tsx:68 |
+| `LD01-3` | Box | Delivery Addresses (Ship to) | always | flow.tsx:57 |
 | `GR01` | Screen | **Account Groups** (Masters) | menu or Ctrl K |  |
 | `GR01-1` | Form or pop-up | Group / New sub-group | when opened | groups.tsx:25 |
 | `CC01` | Screen | **Cost Centres** (Masters) | menu or Ctrl K |  |
@@ -441,36 +442,36 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `QT01` | Screen | **Quotation** (Documents) | menu or Ctrl K |  |
-| `QT01-1` | Box | Customer / Supplier and Details | always | orders.tsx:151 |
-| `QT01-2` | Box | Items | always | orders.tsx:162 |
-| `QT01-3` | Form or pop-up | Reason | when opened | orders.tsx:185 |
-| `QT01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:186 |
-| `QT01-5` | Box | Totals | always | orders.tsx:190 |
-| `QT01-6` | Box | Pending for this party | always | orders.tsx:100 |
-| `QT01-7` | Box | ‹title›s | always | orders.tsx:192 |
+| `QT01-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
+| `QT01-2` | Box | Items | always | orders.tsx:170 |
+| `QT01-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
+| `QT01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
+| `QT01-5` | Box | Totals | always | orders.tsx:198 |
+| `QT01-6` | Box | Pending for this party | always | orders.tsx:103 |
+| `QT01-7` | Box | ‹title›s | always | orders.tsx:200 |
 | `SO01` | Screen | **Sales Order** (Documents) | menu or Ctrl K |  |
-| `SO01-1` | Box | Customer / Supplier and Details | always | orders.tsx:151 |
-| `SO01-2` | Box | Items | always | orders.tsx:162 |
-| `SO01-3` | Form or pop-up | Reason | when opened | orders.tsx:185 |
-| `SO01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:186 |
-| `SO01-5` | Box | Totals | always | orders.tsx:190 |
-| `SO01-6` | Box | Pending for this party | always | orders.tsx:100 |
-| `SO01-7` | Box | ‹title›s | always | orders.tsx:192 |
+| `SO01-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
+| `SO01-2` | Box | Items | always | orders.tsx:170 |
+| `SO01-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
+| `SO01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
+| `SO01-5` | Box | Totals | always | orders.tsx:198 |
+| `SO01-6` | Box | Pending for this party | always | orders.tsx:103 |
+| `SO01-7` | Box | ‹title›s | always | orders.tsx:200 |
 | `DC01` | Screen | **Delivery Challan** (Documents) | menu or Ctrl K |  |
-| `DC01-1` | Box | Customer / Supplier and Details | always | orders.tsx:151 |
-| `DC01-2` | Box | Items | always | orders.tsx:162 |
-| `DC01-3` | Form or pop-up | Reason | when opened | orders.tsx:185 |
-| `DC01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:186 |
-| `DC01-5` | Box | Totals | always | orders.tsx:190 |
-| `DC01-6` | Box | Pending for this party | always | orders.tsx:100 |
-| `DC01-7` | Box | ‹title›s | always | orders.tsx:192 |
+| `DC01-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
+| `DC01-2` | Box | Items | always | orders.tsx:170 |
+| `DC01-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
+| `DC01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
+| `DC01-5` | Box | Totals | always | orders.tsx:198 |
+| `DC01-6` | Box | Pending for this party | always | orders.tsx:103 |
+| `DC01-7` | Box | ‹title›s | always | orders.tsx:200 |
 | `SI01` | Screen | **Sales Invoice** (Documents) | menu or Ctrl K |  |
-| `SI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:86 |
-| `SI01-2` | Box | Items | always | invoice.tsx:105 |
-| `SI01-3` | Box | Narration | always | invoice.tsx:141 |
-| `SI01-4` | Box | Totals | always | invoice.tsx:144 |
-| `SI01-5` | Box | Recent ‹title›s | always | invoice.tsx:151 |
-| `SI01-6` | Box | Pending for this party | always | orders.tsx:100 |
+| `SI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:91 |
+| `SI01-2` | Box | Items | always | invoice.tsx:111 |
+| `SI01-3` | Box | Narration | always | invoice.tsx:147 |
+| `SI01-4` | Box | Totals | always | invoice.tsx:150 |
+| `SI01-5` | Box | Recent ‹title›s | always | invoice.tsx:157 |
+| `SI01-6` | Box | Pending for this party | always | orders.tsx:103 |
 | `AIV1` | Screen | **Invoice by Typing or Voice** (Documents) | menu or Ctrl K |  |
 | `AIV1-1` | Box | AI is not available yet | always | ai.tsx:36 |
 | `AIV1-2` | Box | Drafts | always | ai.tsx:44 |
@@ -485,19 +486,20 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
 | `SR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `RIN1` | Screen | **Rejection In** (Documents) | menu or Ctrl K |  |
-| `RIN1-1` | Box | Customer / Supplier and Details | always | orders.tsx:151 |
-| `RIN1-2` | Box | Items | always | orders.tsx:162 |
-| `RIN1-3` | Form or pop-up | Reason | when opened | orders.tsx:185 |
-| `RIN1-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:186 |
-| `RIN1-5` | Box | Totals | always | orders.tsx:190 |
-| `RIN1-6` | Box | Pending for this party | always | orders.tsx:100 |
-| `RIN1-7` | Box | ‹title›s | always | orders.tsx:192 |
+| `RIN1-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
+| `RIN1-2` | Box | Items | always | orders.tsx:170 |
+| `RIN1-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
+| `RIN1-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
+| `RIN1-5` | Box | Totals | always | orders.tsx:198 |
+| `RIN1-6` | Box | Pending for this party | always | orders.tsx:103 |
+| `RIN1-7` | Box | ‹title›s | always | orders.tsx:200 |
 | `IP01` | Screen | **Invoice Print** (Documents) | menu or Ctrl K |  |
-| `IP01-1` | Box | Email Invoice ‹number› | always | invoice.tsx:199 |
+| `IP01-1` | Box | Email Invoice ‹number› | always | invoice.tsx:205 |
 | `OV01` | Screen | **Order / Challan View** (Documents) | menu or Ctrl K |  |
-| `OV01-1` | Box | Made from this document | only sometimes | orders.tsx:234 |
+| `OV01-1` | Box | Made from this document | only sometimes | orders.tsx:244 |
 | `CU01` | Screen | **Customers** (Masters) | menu or Ctrl K |  |
-| `CU01-1` | Form or pop-up | Edit ledger / New ledger | when opened | ledgers.tsx:67 |
+| `CU01-1` | Form or pop-up | Edit ledger / New ledger | when opened | ledgers.tsx:68 |
+| `CU01-3` | Box | Delivery Addresses (Ship to) | always | flow.tsx:57 |
 | `PT01` | Screen | **Invoice Templates** (Masters) | menu or Ctrl K |  |
 | `PT01-1` | Form or pop-up | New Template | when opened | printtemplates.tsx:63 |
 | `PT01-2` | Form or pop-up | Show on the Invoice | when opened | printtemplates.tsx:77 |
@@ -830,39 +832,39 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `PO01` | Screen | **Purchase Order** (Documents) | menu or Ctrl K |  |
-| `PO01-1` | Box | Customer / Supplier and Details | always | orders.tsx:151 |
-| `PO01-2` | Box | Items | always | orders.tsx:162 |
-| `PO01-3` | Form or pop-up | Reason | when opened | orders.tsx:185 |
-| `PO01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:186 |
-| `PO01-5` | Box | Totals | always | orders.tsx:190 |
-| `PO01-6` | Box | Pending for this party | always | orders.tsx:100 |
-| `PO01-7` | Box | ‹title›s | always | orders.tsx:192 |
+| `PO01-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
+| `PO01-2` | Box | Items | always | orders.tsx:170 |
+| `PO01-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
+| `PO01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
+| `PO01-5` | Box | Totals | always | orders.tsx:198 |
+| `PO01-6` | Box | Pending for this party | always | orders.tsx:103 |
+| `PO01-7` | Box | ‹title›s | always | orders.tsx:200 |
 | `GR02` | Screen | **Goods Receipt** (Documents) | menu or Ctrl K |  |
-| `GR02-1` | Box | Customer / Supplier and Details | always | orders.tsx:151 |
-| `GR02-2` | Box | Items | always | orders.tsx:162 |
-| `GR02-3` | Form or pop-up | Reason | when opened | orders.tsx:185 |
-| `GR02-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:186 |
-| `GR02-5` | Box | Totals | always | orders.tsx:190 |
-| `GR02-6` | Box | Pending for this party | always | orders.tsx:100 |
-| `GR02-7` | Box | ‹title›s | always | orders.tsx:192 |
+| `GR02-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
+| `GR02-2` | Box | Items | always | orders.tsx:170 |
+| `GR02-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
+| `GR02-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
+| `GR02-5` | Box | Totals | always | orders.tsx:198 |
+| `GR02-6` | Box | Pending for this party | always | orders.tsx:103 |
+| `GR02-7` | Box | ‹title›s | always | orders.tsx:200 |
 | `PI01` | Screen | **Purchase Bill** (Documents) | menu or Ctrl K |  |
-| `PI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:86 |
-| `PI01-2` | Box | Items | always | invoice.tsx:105 |
-| `PI01-3` | Box | Narration | always | invoice.tsx:141 |
-| `PI01-4` | Box | Totals | always | invoice.tsx:144 |
-| `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:151 |
-| `PI01-6` | Box | Pending for this party | always | orders.tsx:100 |
+| `PI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:91 |
+| `PI01-2` | Box | Items | always | invoice.tsx:111 |
+| `PI01-3` | Box | Narration | always | invoice.tsx:147 |
+| `PI01-4` | Box | Totals | always | invoice.tsx:150 |
+| `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:157 |
+| `PI01-6` | Box | Pending for this party | always | orders.tsx:103 |
 | `PR01` | Screen | **Purchase Return** (Documents) | menu or Ctrl K |  |
 | `PR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
 | `PR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `ROU1` | Screen | **Rejection Out** (Documents) | menu or Ctrl K |  |
-| `ROU1-1` | Box | Customer / Supplier and Details | always | orders.tsx:151 |
-| `ROU1-2` | Box | Items | always | orders.tsx:162 |
-| `ROU1-3` | Form or pop-up | Reason | when opened | orders.tsx:185 |
-| `ROU1-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:186 |
-| `ROU1-5` | Box | Totals | always | orders.tsx:190 |
-| `ROU1-6` | Box | Pending for this party | always | orders.tsx:100 |
-| `ROU1-7` | Box | ‹title›s | always | orders.tsx:192 |
+| `ROU1-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
+| `ROU1-2` | Box | Items | always | orders.tsx:170 |
+| `ROU1-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
+| `ROU1-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
+| `ROU1-5` | Box | Totals | always | orders.tsx:198 |
+| `ROU1-6` | Box | Pending for this party | always | orders.tsx:103 |
+| `ROU1-7` | Box | ‹title›s | always | orders.tsx:200 |
 | `LC01` | Screen | **Landed Cost** (Documents) | menu or Ctrl K |  |
 | `LC01-1` | Box | Cost | always | landed.tsx:36 |
 | `LC01-2` | Box | Purchase Bills | always | landed.tsx:44 |
@@ -1269,7 +1271,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `IT01-1` | Form or pop-up | Edit item / New item | when opened | items.tsx:78 |
 | `GD01` | Screen | **Godowns** (Stock) | menu or Ctrl K |  |
 | `ST01` | Screen | **Stock Summary** (Stock) | menu or Ctrl K |  |
-| `ST01-1` | Box | Opening Stock | always | invoice.tsx:335 |
+| `ST01-1` | Box | Opening Stock | always | invoice.tsx:348 |
 | `KT01` | Screen | **Kits** (Stock) | menu or Ctrl K |  |
 | `KT01-1` | Form or pop-up | ‹name› / New kit | when opened | kits.tsx:33 |
 | `IVM1` | Screen | **Stock-only Mode** (Stock) | menu or Ctrl K |  |
@@ -1685,18 +1687,18 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `PHD1-1` | Form or pop-up | New Pay Head / ‹name› | when opened | payroll.tsx:116 |
 | `PSL1` | Screen | **Payslips** (Payroll) | menu or Ctrl K |  |
 | `LN01` | Screen | **Loans and Advances** (Payroll) | menu or Ctrl K |  |
-| `LN01-1` | Form or pop-up | New Loan or Advance | when opened | payroll.tsx:293 |
+| `LN01-1` | Form or pop-up | New Loan or Advance | when opened | payroll.tsx:294 |
 | `GRT1` | Screen | **Gratuity** (Payroll) | menu or Ctrl K |  |
 | `STA1` | Screen | **PF, ESI and PT** (Statutory) | menu or Ctrl K |  |
-| `STA1-1` | Form or pop-up | Pay … for … | when opened | payroll.tsx:176 |
-| `STA1-2` | Form or pop-up | Provident Fund | when opened | payroll.tsx:181 |
-| `STA1-3` | Form or pop-up | ESI | when opened | payroll.tsx:185 |
-| `STA1-4` | Form or pop-up | Professional Tax and LWF | when opened | payroll.tsx:187 |
+| `STA1-1` | Form or pop-up | Pay … for … | when opened | payroll.tsx:177 |
+| `STA1-2` | Form or pop-up | Provident Fund | when opened | payroll.tsx:182 |
+| `STA1-3` | Form or pop-up | ESI | when opened | payroll.tsx:186 |
+| `STA1-4` | Form or pop-up | Professional Tax and LWF | when opened | payroll.tsx:188 |
 | `TAX1` | Screen | **Income Tax on Salary** (Statutory) | menu or Ctrl K |  |
-| `TAX1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:210 |
+| `TAX1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:211 |
 | `F130` | Screen | **Form 130 (TDS Certificate)** (Statutory) | menu or Ctrl K |  |
 | `F138` | Screen | **Form 138 (Quarterly TDS)** (Statutory) | menu or Ctrl K |  |
-| `F138-1` | Box | Deposits | only sometimes | payroll.tsx:272 |
+| `F138-1` | Box | Deposits | only sometimes | payroll.tsx:273 |
 | `EC01` | Screen | **Expense Claims** (Claims) | menu or Ctrl K |  |
 | `EC01-1` | Form or pop-up | New Claim | when opened | claims.tsx:38 |
 | `EC01-2` | Form or pop-up | ‹number›· ‹title› | when opened | claims.tsx:51 |

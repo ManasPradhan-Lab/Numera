@@ -10030,6 +10030,106 @@
      "prn.letter"
     ]
    }
+  },
+  {
+   "id": "FLW-01",
+   "module": "Sales and billing",
+   "name": "Next document in one click",
+   "desc": "Buttons on a quotation, order, challan, purchase order and goods receipt open the next document (sales order, challan, invoice, GRN, supplier bill) with the party, ship-to and all pending lines filled in",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/orders/pending"
+    ],
+    "screen": [
+     "docview"
+    ],
+    "tests": [
+     "flw01"
+    ]
+   }
+  },
+  {
+   "id": "FLW-02",
+   "module": "Sales and billing",
+   "name": "Copy as new",
+   "desc": "Copy an invoice, bill, quotation or order into a new one with the same party, ship-to, items and rates; new date and number",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/invoices/:id/edit"
+    ],
+    "screen": [
+     "invoiceprint"
+    ],
+    "tests": [
+     "flw02"
+    ]
+   }
+  },
+  {
+   "id": "FLW-04",
+   "module": "Sales and billing",
+   "name": "Bill to / Ship to (delivery addresses)",
+   "desc": "Several delivery addresses per customer with consignee name and GSTIN; picked on quotations, orders, challans and invoices; printed as Ship to; e-invoice ShipDtls and e-way bill Bill to - Ship to",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "party_address"
+    ],
+    "api": [
+     "GET /api/ledgers/:id/addresses",
+     "POST /api/ledgers/:id/addresses",
+     "PUT /api/party-addresses/:id",
+     "DELETE /api/party-addresses/:id"
+    ],
+    "screen": [
+     "ledgers"
+    ],
+    "tests": [
+     "flw04"
+    ]
+   }
+  },
+  {
+   "id": "FLW-05",
+   "module": "Sales and billing",
+   "name": "Receive payment / pay bill from the invoice",
+   "desc": "Receive Payment on a sales invoice and Pay Bill on a purchase bill open a receipt or payment voucher with the party, pending amount and the bill reference filled in",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/ledgers/:id/pending-bills"
+    ],
+    "screen": [
+     "invoiceprint"
+    ],
+    "tests": [
+     "flw05"
+    ]
+   }
+  },
+  {
+   "id": "FLW-06",
+   "module": "Accounting",
+   "name": "Settle oldest bills first",
+   "desc": "On a receipt or payment, one amount against a bill-wise party is split over its pending bills from the oldest (credit settles receivables, debit payables); anything left stays on account",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/vouchers"
+    ],
+    "screen": [
+     "voucher"
+    ],
+    "tests": [
+     "flw06"
+    ]
+   }
   }
  ]
 }

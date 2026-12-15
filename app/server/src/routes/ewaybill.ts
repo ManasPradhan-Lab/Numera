@@ -43,7 +43,7 @@ async function source(db: Db, c: string, b: any) {
 /** The e-way bill request (portal layout) and what the portal would refuse. */
 export async function buildEwb(db: Db, c: string, s: Awaited<ReturnType<typeof source>>, t: any) {
   const d = s.doc, us = d.supplier || {}, p = d.party || {}, a = us.address || {}; const errors: string[] = [];
-  const exp = p.treatment === 'overseas';
+  const exp = p.treatment === 'overseas'; const sh = d.ship_to || null;
   const goods = s.lines.filter((l: any) => !l.is_service && !l.charge);
   if (!goods.length) errors.push('Only services on this document: no e-way bill is needed');
   const sum = (k: string) => r2(s.lines.reduce((x: number, l: any) => x + (l[k] || 0), 0));
@@ -53,7 +53,7 @@ export async function buildEwb(db: Db, c: string, s: Awaited<ReturnType<typeof s
   if (us.gstin && gstinProblem(us.gstin)) errors.push('Company GSTIN: ' + gstinProblem(us.gstin));
   if (!us.gstin) errors.push('The company has no GSTIN (GS01)');
   if (!a.line1 || !a.city || !PIN.test(a.pin || '')) errors.push('Company address, city and PIN are needed (CP01 Company Profile)');
-  if (!exp && (!p.address || !p.city || !PIN.test(p.pin || ''))) errors.push(`Address, city and PIN of ${p.name} are needed (LD01 Ledgers), then save the document again`);
+  if (!exp && !sh && (!p.address || !p.city || !PIN.test(p.pin || ''))) errors.push(`Address, city and PIN of ${p.name} are needed (LD01 Ledgers), then save the document again`);
   for (const l of goods) if (!l.hsn) errors.push(`${l.item}: no HSN`);
   const km = Math.round(Number(t?.distance_km)); if (!(km >= 1 && km <= 4000)) errors.push('Enter the distance in km (1 to 4000)');
   const mode = ['1', '2', '3', '4'].includes(String(t?.trans_mode)) ? String(t.trans_mode) : '1';
@@ -66,9 +66,10 @@ export async function buildEwb(db: Db, c: string, s: Awaited<ReturnType<typeof s
   const json = {
     supplyType: 'O', subSupplyType: sub, subSupplyDesc: sub === '8' ? str(t?.sub_desc, 20) || 'Delivery challan' : '', docType: s.docType, docNo: s.number, docDate: dmy(s.date),
     fromGstin: us.gstin, fromTrdName: us.trade || us.name, fromAddr1: a.line1 || '', fromAddr2: a.line2 || '', fromPlace: a.city || '', fromPincode: Number(a.pin) || 0, actFromStateCode: Number(us.state), fromStateCode: Number(us.state),
-    toGstin: exp ? 'URP' : p.gstin || 'URP', toTrdName: p.name, toAddr1: p.address || '', toAddr2: '', toPlace: p.city || '', toPincode: exp ? 999999 : Number(p.pin) || 0,
-    actToStateCode: exp ? 99 : Number(p.state || d.pos), toStateCode: exp ? 99 : Number(d.pos),
-    transactionType: 1, totalValue: sum('taxable'), cgstValue: sum('cgst'), sgstValue: sum('sgst'), igstValue: sum('igst'), cessValue: sum('cess'), cessNonAdvolValue: 0, otherValue: r2(total - sum('taxable') - sum('cgst') - sum('sgst') - sum('igst') - sum('cess')), totInvValue: total,
+    // FLW-04: Bill to - Ship to (transaction type 2): goods go to the delivery address; the bill stays with the buyer.
+    toGstin: exp ? 'URP' : p.gstin || 'URP', toTrdName: p.name, toAddr1: sh ? String(sh.line1 || sh.address || '').slice(0, 120) : p.address || '', toAddr2: sh?.line2 || '', toPlace: sh ? sh.city : p.city || '', toPincode: exp ? 999999 : Number(sh ? sh.pin : p.pin) || 0,
+    actToStateCode: exp ? 99 : Number(sh ? sh.state : p.state || d.pos), toStateCode: exp ? 99 : Number(d.pos),
+    transactionType: sh && !exp ? 2 : 1, totalValue: sum('taxable'), cgstValue: sum('cgst'), sgstValue: sum('sgst'), igstValue: sum('igst'), cessValue: sum('cess'), cessNonAdvolValue: 0, otherValue: r2(total - sum('taxable') - sum('cgst') - sum('sgst') - sum('igst') - sum('cess')), totInvValue: total,
     transporterId: tid || '', transporterName: str(t?.transporter_name, 100) || '', transDocNo: str(t?.trans_doc_no, 15) || '', transMode: mode, transDistance: String(km || 0),
     transDocDate: t?.trans_doc_dt ? dmy(String(t.trans_doc_dt)) : '', vehicleNo: vehicle || '', vehicleType: t?.odc ? 'O' : 'R',
     itemList: goods.map((l: any) => ({ productName: String(l.item).slice(0, 100), hsnCode: Number(l.hsn) || 0, quantity: l.qty, qtyUnit: l.uqc || 'OTH', taxableAmount: l.taxable,

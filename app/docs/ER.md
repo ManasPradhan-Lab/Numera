@@ -2,7 +2,7 @@
 
 Every table in the Numera database, grouped by area, with how they link. Generated from the live database by `npm run docs` — regenerate after every migration; never edit by hand.
 
-Source: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (169 migrations). 495 tables, 1419 links. Last made: 14-Dec-2026.
+Source: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (170 migrations). 496 tables, 1422 links. Last made: 15-Dec-2026.
 
 Reading the diagrams (they show keys and links only; every column is in the table list under each diagram): `PK` primary key · `FK` link to another table · a line `}o--||` means "many … belong to one …". Business tables carry `company_id` (the company they belong to); account-wide tables carry `tenant_id`. Each area is the module whose features declare the table, or whose table prefix it shares.
 
@@ -21,7 +21,7 @@ Reading the diagrams (they show keys and links only; every column is in the tabl
 - [3.4 Company secretarial](#er-company-secretarial) (4) — `cs_director`, `cs_filing`, `cs_meeting`, `cs_register`
 - [3.5 Documents](#er-documents) (3) — `doc_approval`, `doc_item`, `doc_version`
 - [3.6 Capex projects](#er-capex-projects) (2) — `capex_capitalisation`, `capex_project`
-- [4.1 Sales and billing](#er-sales-and-billing) (19) — `beat`, `beat_call`, `commission_run`, `company_dsc`, `mail_log`, `mail_setting`, `payment_promise`, `portal_notice`, `price_list`, `price_list_item`, `print_template`, `print_template_party`, `recurring_invoice`, `recurring_run`, `salesman`, `scheme`, `signed_doc`, `trade_doc_line`, `van_day`
+- [4.1 Sales and billing](#er-sales-and-billing) (20) — `beat`, `beat_call`, `commission_run`, `company_dsc`, `mail_log`, `mail_setting`, `party_address`, `payment_promise`, `portal_notice`, `price_list`, `price_list_item`, `print_template`, `print_template_party`, `recurring_invoice`, `recurring_run`, `salesman`, `scheme`, `signed_doc`, `trade_doc_line`, `van_day`
 - [4.2 POS](#er-pos) (4) — `pos_bill`, `pos_cash_move`, `pos_counter`, `pos_shift`
 - [4.3 CRM](#er-crm) (7) — `crm_campaign`, `crm_contact`, `crm_note`, `crm_target`, `crm_task`, `lead`, `lead_activity`
 - [4.4 Projects and services](#er-projects-and-services) (4) — `project`, `project_bill`, `project_task`, `staff_rate`
@@ -2924,6 +2924,12 @@ erDiagram
     uuid run_as FK
     uuid updated_by FK
   }
+  party_address {
+    uuid id PK
+    uuid company_id FK
+    uuid ledger_id FK
+    bpchar state_code FK
+  }
   payment_promise {
     uuid id PK
     uuid company_id FK
@@ -3018,7 +3024,7 @@ erDiagram
   van_day }o--|| salesman : "salesman_id"
 ```
 
-Links to tables in other areas: `app_user`, `company`, `godown`, `item`, `item_group`, `ledger`, `portal_link`, `trade_doc`, `uqc`, `voucher`.
+Links to tables in other areas: `app_user`, `company`, `godown`, `item`, `item_group`, `ledger`, `portal_link`, `state`, `trade_doc`, `uqc`, `voucher`.
 
 ## beat
 
@@ -3148,6 +3154,28 @@ Made in `300_invoice_mail.sql`.
 | run_as | uuid | yes | FK | `app_user.id` |
 | updated_by | uuid | yes | FK | `app_user.id` |
 | updated_at | timestamptz | no |  |  |
+
+## party_address
+
+Made in `1600_party_addresses.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| ledger_id | uuid | no | FK | `ledger.id` |
+| label | text | no |  |  |
+| name | text | yes |  |  |
+| gstin | text | yes |  |  |
+| line1 | text | no |  |  |
+| line2 | text | yes |  |  |
+| city | text | no |  |  |
+| pin | text | no |  |  |
+| state_code | bpchar | no | FK | `state.code` |
+| phone | text | yes |  |  |
+| is_default | bool | no |  |  |
+| active | bool | no |  |  |
+| created_at | timestamptz | no |  |  |
 
 ## payment_promise
 

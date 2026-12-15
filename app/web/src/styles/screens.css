@@ -498,3 +498,9 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 /* PRN-08 reminder letter: only the letter prints, on a letterhead */
 @media print{*:has(> .rm-letter) > :not(.rm-letter){display:none!important}.rm-letter>h2{display:none}.rm-letter .letter{background:none;border:0;padding:0}}
 .rm-head{margin-bottom:12px}.rm-to{margin-top:12px}
+/* FLW-04 ship-to block; company letterhead and page numbers on printed reports */
+.prt-co{border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}
+.prt-co b{font-size:var(--fs-md);display:block}.prt-co span{display:inline-block;margin-inline-end:14px;font-size:var(--fs-sm)}.prt-co .prt-at{float:right;margin:0;color:var(--muted)}
+@media print{main:has(.inv,.cheque-wrap,.labels,.ps,.rm-letter) .prt-co{display:none!important}
+  @page{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}
+  @page doc{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}}

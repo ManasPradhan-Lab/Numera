@@ -1,6 +1,6 @@
 # Numera — Configuration
 
-Everything needed to find, run and configure Numera: links, the machine, databases, environment settings, application settings and where each secret lives. Made from the code by `npm run docs`; last made: 14-Dec-2026, from `main` at 2212993 (2026-12-14).
+Everything needed to find, run and configure Numera: links, the machine, databases, environment settings, application settings and where each secret lives. Made from the code by `npm run docs`; last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15).
 
 # 1 Links
 
@@ -81,7 +81,7 @@ Online hosting (Render, DigitalOcean) was tried on 7-Dec and removed on 12-Dec-2
 | `numera` | The live books (demo company and real companies) | Homebrew PostgreSQL on the Mac, `DATABASE_URL` |
 | Desktop edition | Each desktop install has its own embedded PostgreSQL | `NUMERA_DATA` |
 
-Now: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 50 MB, 495 tables, 63 functions, 10 triggers, 169 migrations applied. Tables and links: `docs/ER.md`. Seeds: `01_reference.sql`, `02_demo.sql`. Backups: Settings › Backup (`scripts/backup-db.sh`).
+Now: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 52 MB, 496 tables, 63 functions, 10 triggers, 170 migrations applied. Tables and links: `docs/ER.md`. Seeds: `01_reference.sql`, `02_demo.sql`. Backups: Settings › Backup (`scripts/backup-db.sh`).
 
 # 4 Environment settings
 
