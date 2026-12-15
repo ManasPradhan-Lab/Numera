@@ -232,8 +232,11 @@ function Letters({ toast }: Ctx) {
       <label className="fld wide"><span>Other Fields (one per line: field = value)</span><textarea className="in" rows={3} placeholder={'ctc = 6,00,000\neffective = 01-01-2027'} value={f.extra} onChange={e => setF({ ...f, extra: e.target.value })} onBlur={() => f.template_id && f.employee_id && preview()} /></label></div>
       {pv && <>{pv.missing.length ? <p className="note">Still to fill: <b>{pv.missing.join(', ')}</b></p> : null}<div className="letter">{pv.body}</div></>}<Err msg={msg} />
       <div className="foot"><button className="btn" onClick={() => preview()}>Preview</button><span className="r"></span><button className="btn" onClick={close}>Close</button><button className="btn p" onClick={issue}>Issue Letter</button></div></div></div>}
-    {view && <div className="col view"><div className="cd"><h2 data-sn="4">{view.number} {view.title}</h2><p className="note no-print">{view.name} ({view.code}) · issued {ddmmyyyy(view.issued_on)}{view.issued_by ? ` by ${view.issued_by}` : ''}</p>
-      <div className="letter"><b>{view.company}</b>{'\n'}Ref: {view.number}{'\n\n'}{view.body}</div>
+    {view && <div className="col view"><div className="cd hr-letter print-solo"><h2 data-sn="4">{view.number} {view.title}</h2><p className="note no-print">{view.name} ({view.code}) · issued {ddmmyyyy(view.issued_on)}{view.issued_by ? ` by ${view.issued_by}` : ''}</p>
+      {/* PRN-12: printed alone on A4 portrait under the company letterhead */}
+      <div className="hl-head"><b className="inv-co">{view.company}</b>{view.co_address && <div>{typeof view.co_address === 'string' ? view.co_address : [view.co_address.line1, view.co_address.line2, view.co_address.city, view.co_address.pin].filter(Boolean).join(', ')}</div>}
+        {(view.co_phone || view.co_email) && <div>{[view.co_phone, view.co_email].filter(Boolean).join(' · ')}</div>}{view.co_cin && <div>CIN {view.co_cin}</div>}</div>
+      <div className="letter">Ref: {view.number}{'\n\n'}{view.body}</div>
       <div className="foot no-print"><span className="r"></span><button className="btn" onClick={close}>Close</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div></div>}
     {tp && <div className="col view"><div className="cd"><h2 data-sn="5">{tp.id ? `Template ${tp.code}` : 'New Template'}</h2><div className="fg">
       <label className="fld"><span>Code</span><input className="in" autoFocus={!tp.id} readOnly={!!tp.id} value={tp.code} onChange={e => setTp({ ...tp, code: e.target.value })} /></label>
