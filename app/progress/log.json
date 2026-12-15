@@ -848,5 +848,10 @@
   "date": "2026-12-08",
   "stage": "P4",
   "text": "Timesheets TSH-01..03: My Week grid across projects, helpdesk tickets and activities with keyboard entry and a running timer; weeks are submitted and approved or sent back, and a submitted week is locked everywhere; Utilisation shows available, logged and billable hours per person and where the time went."
+ },
+ {
+  "date": "2026-12-15",
+  "stage": "P1",
+  "text": "Flow research against Tally, Zoho, Busy and Odoo (FLW-01..06): one-click Make Sales Order / Challan / Invoice / GRN / Supplier Bill from a document with its pending lines; Copy as New; Bill to / Ship to delivery addresses on quotations, orders, challans and invoices, printed and sent in the e-invoice and e-way bill; Receive Payment and Pay Bill straight from the invoice, with Save and Print to the voucher print; one receipt or payment settles the oldest bills first. Every printed report now carries the company letterhead and page numbers."
  }
 ]

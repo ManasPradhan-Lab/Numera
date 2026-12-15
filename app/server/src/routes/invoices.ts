@@ -2,6 +2,7 @@
 import { sysLedger as gstSysLedger } from './gst.ts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { shipToOf } from './flow.ts';
 import { moveStock } from '../lib/stockmove.ts';
 import { Bad, companyOf, mustEdit, audit, str, h } from './common.ts';
 import { saveVoucher, voucherType, pendingBills } from './vouchers.ts';
@@ -185,6 +186,8 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     for (const l of acc as any[]) if (ie.has(l.ledger_id) && (l.dr || l.cr)) l.cost = [{ cost_centre_id: cc.id, amount: l.dr || l.cr }];
     (doc as any).cost_centre = { id: cc.id, name: cc.name };
   }
+  // FLW-04 Bill to / Ship to: the delivery address chosen is copied onto the document (Rule 46, e-invoice ShipDtls, e-way bill).
+  const ship = await shipToOf(db, c, party.id, b.ship_to_id); if (ship) (doc as any).ship_to = ship;
   return { party, lines, charges, acc, doc, totals: doc.totals };
 }
 

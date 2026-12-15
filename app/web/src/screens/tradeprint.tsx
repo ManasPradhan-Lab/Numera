@@ -1,6 +1,7 @@
 // PRN-01: the printed quotation, sales order, delivery challan, purchase order, goods receipt and rejection notes (OV01).
 // They follow the party's print template (PT01) like invoices: logo, colour, font, signatory, signature picture, footer
 // and standard terms per document. Every one of them is issued by us, so our name is on top and the party goes in the box.
+import { ShipToBlock } from './flow';
 import { ddmmyyyy } from '../lib/ui';
 import { imgUrl, STD, type PrintTpl } from '../lib/printtpl';
 import type { DocTermKey } from '../../../shared/printlayout';
@@ -25,7 +26,6 @@ export function TradeDocSheet({ d, K, tpl = STD, label = null }: { d: any; K: K;
   const terms = doc.terms || T.doc_terms?.[d.kind as DocTermKey] || '';
   const disc = d.lines.some((l: any) => l.discount_pct);
   const tax = (l: any) => intra ? [Math.round(l.tax * 50) / 100, l.tax - Math.round(l.tax * 50) / 100] : [l.tax];
-  const ship = d.party_contact?.ship_to || d.party_contact?.shipping;
   return <div className={`inv pt-${T.accent} pt-f-${T.font} pt-s-${T.size} pt-p-${T.paper}`}>
     {logo && T.logo_pos === 'centre' && <div className="inv-logo c"><img src={logo} alt="" /></div>}
     <div className="inv-h"><div className="inv-from">{logo && T.logo_pos === 'left' && <img className="inv-logo" src={logo} alt="" />}<div><b className="inv-co">{us.trade || us.name}</b>{show.tagline && T.tagline && <div className="inv-tag">{T.tagline}</div>}
@@ -35,10 +35,10 @@ export function TradeDocSheet({ d, K, tpl = STD, label = null }: { d: any; K: K;
         <div>No. <b className="code">{d.number}</b></div><div>Date {ddmmyyyy(d.date)}</div>{d.ref_no && d.ref_no !== '-' && <div>{K.ref} {d.ref_no}</div>}{d.due_date && K.due && <div>{K.due} {ddmmyyyy(d.due_date)}</div>}</div></div>
     <div className="inv-p"><div><span>{BOX[d.kind] || 'To'}</span><b>{party.trade || party.name || d.party}</b>{pAddr.map((x, i) => <div key={i}>{x}</div>)}{party.gstin ? <div>GSTIN {party.gstin}</div> : <div>Unregistered</div>}
       {party.state && <div>State {d.state_names?.party ? d.state_names.party + ', ' : ''}code {party.state}</div>}</div>
+      {doc.ship_to && K.side === 'sales' && <ShipToBlock s={doc.ship_to} />}
       <div>{PURPOSE[d.kind] && <><span>Purpose</span><b>{PURPOSE[d.kind]}</b></>}{(d.kind === 'rejection_in' || d.kind === 'rejection_out') && d.narration && <div>Reason: {d.narration}</div>}
         {doc.pos && K.side === 'sales' && <div>Place of supply {doc.pos}{d.pos_name ? ' ' + d.pos_name : ''}</div>}
         {d.kind === 'purchase_order' && <><span>Deliver to</span><b>{us.trade || us.name}</b>{usAddr.map((x, i) => <div key={i}>{x}</div>)}</>}
-        {ship && K.side === 'sales' && <div>Ship to: {typeof ship === 'string' ? ship : addrOf(ship).join(', ')}</div>}
         {d.kind === 'quotation' && d.due_date && <div><b>Valid until {ddmmyyyy(d.due_date)}</b></div>}</div></div>
     <table className="rp inv-l"><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th className="num">Qty</th><th className="num">Rate</th>{disc && <th className="num">Disc %</th>}<th className="num">Taxable</th><th className="num">GST %</th>
       {intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}<th className="num no-print">Done</th><th className="num no-print">Pending</th></tr></thead>
