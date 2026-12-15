@@ -1577,26 +1577,28 @@ SKL1,Screen,HRMS,Performance,SKL1,Skills Matrix,menu or Ctrl K,
 SKL1-1,Box,HRMS,Performance,SKL1,Skills,always,hrmsplus.tsx:201
 SKL1-2,Box,HRMS,Performance,SKL1,Matrix,always,hrmsplus.tsx:203
 PY01,Screen,HRMS,Payroll,PY01,Run Payroll,menu or Ctrl K,
-PY01-1,Form or pop-up,HRMS,Payroll,PY01,‹name›: this month only,when opened,payroll.tsx:67
-PY01-2,Box,HRMS,Payroll,PY01,Earlier Runs,only sometimes,payroll.tsx:72
+PY01-1,Form or pop-up,HRMS,Payroll,PY01,‹name›: this month only,when opened,payroll.tsx:72
+PY01-2,Box,HRMS,Payroll,PY01,Earlier Runs,only sometimes,payroll.tsx:77
+PY01-8,Box,HRMS,Payroll,PY01,Salary bank advice· ‹month name›,always,payroll.tsx:340
+PY01-9,Box,HRMS,Payroll,PY01,Email payslips,always,payroll.tsx:366
 SST1,Screen,HRMS,Payroll,SST1,Salary Structures,menu or Ctrl K,
-SST1-1,Form or pop-up,HRMS,Payroll,SST1,‹name›,when opened,payroll.tsx:93
+SST1-1,Form or pop-up,HRMS,Payroll,SST1,‹name›,when opened,payroll.tsx:98
 PHD1,Screen,HRMS,Payroll,PHD1,Pay Heads,menu or Ctrl K,
-PHD1-1,Form or pop-up,HRMS,Payroll,PHD1,New Pay Head / ‹name›,when opened,payroll.tsx:116
+PHD1-1,Form or pop-up,HRMS,Payroll,PHD1,New Pay Head / ‹name›,when opened,payroll.tsx:121
 PSL1,Screen,HRMS,Payroll,PSL1,Payslips,menu or Ctrl K,
 LN01,Screen,HRMS,Payroll,LN01,Loans and Advances,menu or Ctrl K,
-LN01-1,Form or pop-up,HRMS,Payroll,LN01,New Loan or Advance,when opened,payroll.tsx:294
+LN01-1,Form or pop-up,HRMS,Payroll,LN01,New Loan or Advance,when opened,payroll.tsx:299
 GRT1,Screen,HRMS,Payroll,GRT1,Gratuity,menu or Ctrl K,
 STA1,Screen,HRMS,Statutory,STA1,"PF, ESI and PT",menu or Ctrl K,
-STA1-1,Form or pop-up,HRMS,Statutory,STA1,Pay … for …,when opened,payroll.tsx:177
-STA1-2,Form or pop-up,HRMS,Statutory,STA1,Provident Fund,when opened,payroll.tsx:182
-STA1-3,Form or pop-up,HRMS,Statutory,STA1,ESI,when opened,payroll.tsx:186
-STA1-4,Form or pop-up,HRMS,Statutory,STA1,Professional Tax and LWF,when opened,payroll.tsx:188
+STA1-1,Form or pop-up,HRMS,Statutory,STA1,Pay … for …,when opened,payroll.tsx:182
+STA1-2,Form or pop-up,HRMS,Statutory,STA1,Provident Fund,when opened,payroll.tsx:187
+STA1-3,Form or pop-up,HRMS,Statutory,STA1,ESI,when opened,payroll.tsx:191
+STA1-4,Form or pop-up,HRMS,Statutory,STA1,Professional Tax and LWF,when opened,payroll.tsx:193
 TAX1,Screen,HRMS,Statutory,TAX1,Income Tax on Salary,menu or Ctrl K,
-TAX1-1,Form or pop-up,HRMS,Statutory,TAX1,‹name›,when opened,payroll.tsx:211
+TAX1-1,Form or pop-up,HRMS,Statutory,TAX1,‹name›,when opened,payroll.tsx:216
 F130,Screen,HRMS,Statutory,F130,Form 130 (TDS Certificate),menu or Ctrl K,
 F138,Screen,HRMS,Statutory,F138,Form 138 (Quarterly TDS),menu or Ctrl K,
-F138-1,Box,HRMS,Statutory,F138,Deposits,only sometimes,payroll.tsx:273
+F138-1,Box,HRMS,Statutory,F138,Deposits,only sometimes,payroll.tsx:278
 EC01,Screen,HRMS,Claims,EC01,Expense Claims,menu or Ctrl K,
 EC01-1,Form or pop-up,HRMS,Claims,EC01,New Claim,when opened,claims.tsx:38
 EC01-2,Form or pop-up,HRMS,Claims,EC01,‹number›· ‹title›,when opened,claims.tsx:51
@@ -1675,10 +1677,10 @@ AP01,Screen,Reports,Outstanding,AP01,Payables Ageing,menu or Ctrl K,
 RM01,Screen,Reports,Outstanding,RM01,Payment Reminders,menu or Ctrl K,
 RM01-1,Form or pop-up,Reports,Outstanding,RM01,‹levelName› to ‹name›,when opened,reminders.tsx:42
 SOA1,Screen,Reports,Outstanding,SOA1,Statement of Account,menu or Ctrl K,
-SOA1-1,Box,Reports,Outstanding,SOA1,Statement of account· Customer / Supplier,only sometimes,statement.tsx:59
-SOA1-2,Box,Reports,Outstanding,SOA1,Bills still open· ₹… past due,only sometimes,statement.tsx:69
+SOA1-1,Box,Reports,Outstanding,SOA1,Statement of account· Customer / Supplier,only sometimes,statement.tsx:60
+SOA1-2,Box,Reports,Outstanding,SOA1,Bills still open· ₹… past due,only sometimes,statement.tsx:71
 SOA1-3,Box,Reports,Outstanding,SOA1,‹title›,always,sendpanel.tsx:20
-SOA1-4,Box,Reports,Outstanding,SOA1,Send statements to all customers with a balance· … to …,always,statement.tsx:20
+SOA1-4,Box,Reports,Outstanding,SOA1,Send statements to all customers with a balance· … to …,always,statement.tsx:21
 CD01,Screen,Reports,Outstanding,CD01,Collections,menu or Ctrl K,
 CD01-1,Form or pop-up,Reports,Outstanding,CD01,Promise from ‹name›,when opened,collections.tsx:32
 CD01-2,Box,Reports,Outstanding,CD01,Customers,always,collections.tsx:38

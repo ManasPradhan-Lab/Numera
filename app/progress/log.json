@@ -863,5 +863,10 @@
   "date": "2026-12-15",
   "stage": "P1",
   "text": "Flow research round 3 (FLW-10..12): month-end statements to all customers with a balance from SOA1, or automatically on the 1st of each month; every new receipt emailed to the customer automatically (Email Settings); \"Deliver to\" our branch on purchase orders and a branch field on documents, so the right GSTIN buys and the PO prints the branch address."
+ },
+ {
+  "date": "2026-12-15",
+  "stage": "P1",
+  "text": "Flow research round 4 (FLW-13..16): UPI QR for the balance on customer statements; salary bank advice letter and bulk-upload CSV from Run Payroll; payslips emailed to employees as PDFs; Pay GST from GSTR-3B opens a payment voucher for what is owed on GST Payable."
  }
 ]

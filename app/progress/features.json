@@ -10257,6 +10257,86 @@
    }
   },
   {
+   "id": "FLW-13",
+   "module": "Sales and billing",
+   "name": "UPI QR on the statement of account",
+   "desc": "Statement for a customer who owes money shows a UPI QR and pay link for the balance, on screen, PDF and email",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/statements/:ledger"
+    ],
+    "screen": [
+     "statement"
+    ],
+    "tests": [
+     "flw13"
+    ]
+   }
+  },
+  {
+   "id": "FLW-14",
+   "module": "Payroll and HR",
+   "name": "Salary bank advice and bank upload CSV",
+   "desc": "For a posted payroll: letter to the bank with each account, IFSC and net pay, and a CSV for bulk upload; employees without bank details named",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/payroll/runs/:id/bank-advice",
+     "GET /api/payroll/runs/:id/bank-advice.csv"
+    ],
+    "screen": [
+     "payroll"
+    ],
+    "tests": [
+     "flw14"
+    ]
+   }
+  },
+  {
+   "id": "FLW-15",
+   "module": "Payroll and HR",
+   "name": "Payslips by email",
+   "desc": "Email each employee their payslip PDF for a posted month; untick anyone; logged per payslip and retried with the PDF",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "mail_log"
+    ],
+    "api": [
+     "GET /api/mail/payslips/:run",
+     "POST /api/mail/payslips/:run"
+    ],
+    "screen": [
+     "payroll"
+    ],
+    "tests": [
+     "flw15"
+    ]
+   }
+  },
+  {
+   "id": "FLW-16",
+   "module": "GST compliance",
+   "name": "Pay GST from GSTR-3B",
+   "desc": "After the 3B set-off, Pay GST opens a payment voucher for what is owed on GST Payable with the challan narration",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/gst/payable"
+    ],
+    "screen": [
+     "gstr3b"
+    ],
+    "tests": [
+     "flw16"
+    ]
+   }
+  },
+  {
    "id": "PRN-09",
    "module": "Print formats",
    "name": "Gate pass, visitor pass and barcode labels",

@@ -6,6 +6,8 @@ import type pg from 'pg';
 import { Bad, companyOf, h, todayIst } from './common.ts';
 import { pendingBills } from './vouchers.ts';
 import { simplePdf } from '../lib/simplepdf.ts';
+import { setting } from './settings.ts';
+import QRCode from 'qrcode';
 
 const inr = (n: number) => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const ymd = (d: any) => d instanceof Date ? d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : String(d || '').slice(0, 10);
@@ -33,13 +35,20 @@ export async function buildStatement(app: FastifyInstance, db: pg.Pool, headers:
     return { bill: b.bill_name, date, due, amount: Math.abs(b.pending), side: b.pending > 0 ? 'Dr' : 'Cr', overdue: due && due < today ? Math.round((Date.parse(today) - Date.parse(due)) / 864e5) : 0 };
   }) : [];
   const ct = L.contact || {};
+  // FLW-13 Pay by UPI: a customer who owes us gets the company UPI ID and a QR for the closing balance (as on invoices, SAL-09).
+  let upi: { id: string; name: string; amount: number; link: string } | null = null;
+  const upiId = String(await setting(db, c, 'sales.upi_id') || ''), upiOn = (await setting(db, c, 'print.upi_qr')) !== false;
+  if (side === 'customer' && upiId && upiOn && rep.closing > 0.004) {
+    const name = String(await setting(db, c, 'sales.upi_name') || '') || co.name; const amount = Math.round(rep.closing * 100) / 100;
+    upi = { id: upiId, name, amount, link: `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(name)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Statement ' + L.name).slice(0, 80)}` };
+  }
   return {
     from: rep.from, to: rep.to, side, today,
     company: { name: co.name, legal_name: co.legal_name, address: co.address || {}, phone: co.phone, email: co.email, gstin: co.gstin },
     party: { id: L.id, name: L.name, gstin: L.gstin, address: ct.address || null, city: ct.city || null, pin: ct.pin || null, email: ct.email || '', phone: ct.phone || '' },
     opening: rep.opening, debit: rep.debit, credit: rep.credit, closing: rep.closing,
     rows: rep.entries.map((e: any) => ({ date: e.date, what: WHAT[e.base_type] || e.type, number: e.number, ref: refs.get(e.voucher_id) || null, narration: e.narration, dr: e.dr, cr: e.cr, balance: e.balance })),
-    open, overdue: Math.round(open.filter(b => b.overdue > 0).reduce((a, b) => a + (b.side === 'Dr' ? b.amount : -b.amount), 0) * 100) / 100,
+    upi, open, overdue: Math.round(open.filter(b => b.overdue > 0).reduce((a, b) => a + (b.side === 'Dr' ? b.amount : -b.amount), 0) * 100) / 100,
   };
 }
 type Stmt = Awaited<ReturnType<typeof buildStatement>>;
@@ -49,13 +58,15 @@ export function statementText(s: Stmt) {
   const owe = s.side === 'customer' ? s.closing > 0 : s.closing < 0;
   return [`Dear ${s.party.name},`, '', `Please find your statement of account with ${s.company.name} from ${dmy(s.from)} to ${dmy(s.to)}.`, '',
     `Opening balance: Rs. ${drcr(s.opening)}`, `Closing balance: Rs. ${drcr(s.closing)}${s.closing ? (owe ? (s.side === 'customer' ? ' (due from you)' : ' (due from us)') : ' (in your favour)') : ''}`,
-    ...(s.overdue && s.side === 'customer' ? [`Of this, Rs. ${inr(Math.abs(s.overdue))} is past its due date.`] : []), '',
+    ...(s.overdue && s.side === 'customer' ? [`Of this, Rs. ${inr(Math.abs(s.overdue))} is past its due date.`] : []),
+    ...(s.upi ? ['', `Pay by UPI to ${s.upi.id} (${s.upi.name}): ${s.upi.link}`] : []), '',
     'If anything does not match your books, please tell us so that we can reconcile.', '', 'Regards,', s.company.name].join('\n');
 }
 
-export function statementPdf(s: Stmt) {
+export async function statementPdf(s: Stmt) {
   const a = s.company.address || {};
-  return simplePdf({
+  const qr = s.upi ? { png: await QRCode.toBuffer(s.upi.link, { type: 'png', margin: 1, errorCorrectionLevel: 'M', width: 220 }), lines: [`Scan to pay Rs. ${inr(s.upi.amount)}`, `UPI ${s.upi.id}`, s.upi.name] } : undefined;
+  return simplePdf({ qr,
     title: 'Statement of Account', from: [s.company.name, ...[a.line1, a.line2, [a.city, a.pin].filter(Boolean).join(' - ')].filter(Boolean), ...(s.company.gstin ? ['GSTIN ' + s.company.gstin] : [])],
     meta: [`Period ${dmy(s.from)} to ${dmy(s.to)}`, `Made on ${dmy(s.today)}`],
     to: { label: s.side === 'customer' ? 'Customer' : 'Supplier', lines: [s.party.name, ...[s.party.address, [s.party.city, s.party.pin].filter(Boolean).join(' - ')].filter(Boolean), ...(s.party.gstin ? ['GSTIN ' + s.party.gstin] : [])] },

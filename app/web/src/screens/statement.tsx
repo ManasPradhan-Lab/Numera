@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLoad, ddmmyyyy, send } from '../lib/ui';
 import { usePeriod, PeriodBar, plain, money, download } from '../lib/report';
 import { SendPanel } from './sendpanel';
+import { UpiQr } from './invoice';
 import type { Ctx } from '../shell/Shell';
 
 export const openStatement = (ledgerId: string, go: (c: string) => void) => { sessionStorage.setItem('nm_statement', ledgerId); go('SOA1'); };
@@ -65,7 +66,8 @@ export function Statement({ toast }: Ctx) {
             <td className="num">{plain(r.dr)}</td><td className="num">{plain(r.cr)}</td><td className="num">{money(r.balance) || '0.00'}</td></tr>)}
           {!s.rows.length && <tr><td colSpan={6} className="empty">No entries in this period.</td></tr>}</tbody>
         <tfoot><tr className="tot"><td></td><td>Total</td><td></td><td className="num">{plain(s.debit)}</td><td className="num">{plain(s.credit)}</td><td></td></tr>
-          <tr className="big"><td>{ddmmyyyy(s.to)}</td><td>Closing balance{s.closing ? (owe ? (s.side === 'customer' ? ' (due from you)' : ' (due from us)') : ' (in your favour)') : ''}</td><td></td><td></td><td></td><td className="num">{money(s.closing) || '0.00'}</td></tr></tfoot></table></div></div>}
+          <tr className="big"><td>{ddmmyyyy(s.to)}</td><td>Closing balance{s.closing ? (owe ? (s.side === 'customer' ? ' (due from you)' : ' (due from us)') : ' (in your favour)') : ''}</td><td></td><td></td><td></td><td className="num">{money(s.closing) || '0.00'}</td></tr></tfoot></table></div>
+      {s.upi && <div className="soa-upi"><UpiQr upi={s.upi} /></div>}</div>}
     {s && s.open.length > 0 && <div className="cd"><h2 data-sn="2">Bills still open{s.overdue ? ` · ₹${plain(s.overdue)} past due` : ''}</h2>
       <div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Date</th><th>Due</th><th className="num">Amount ₹</th><th className="num">Overdue</th></tr></thead>
         <tbody>{s.open.map((b: any) => <tr key={b.bill}><td className="code">{b.bill}</td><td>{ddmmyyyy(b.date)}</td><td>{ddmmyyyy(b.due)}</td><td className="num">{plain(b.amount)} {b.side}</td><td className="num">{b.overdue ? `${b.overdue} days` : ''}</td></tr>)}</tbody></table></div>

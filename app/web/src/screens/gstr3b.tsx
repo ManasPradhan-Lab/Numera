@@ -10,7 +10,7 @@ const H = [['iamt', 'IGST'], ['camt', 'CGST'], ['samt', 'SGST'], ['csamt', 'Cess
 const Heads = ({ r }: { r: any }) => <>{H.map(([k]) => <td key={k} className="num">{plain(r[k])}</td>)}</>;
 const HeadTh = () => <>{H.map(([k, n]) => <th key={k} className="num">{n}</th>)}</>;
 
-export function Gstr3b({ toast }: Ctx) {
+export function Gstr3b({ toast, go }: Ctx) {
   const { data: regs } = useLoad<any[]>('/api/gst-registrations');
   const [period, setPeriod] = useState(lastMonth()); const [gstin, setGstin] = useState(''); const [ask, setAsk] = useState(false);
   const { data: r, err, reload } = useLoad<any>(period ? `/api/gst/gstr3b?period=${period}${gstin ? '&gstin=' + gstin : ''}` : null);
@@ -22,7 +22,7 @@ export function Gstr3b({ toast }: Ctx) {
   return <div>
     <div className="path">GST › Returns › <b>GSTR-3B</b></div>
     <div className="ph"><div><h1>GSTR-3B</h1><p>Summary return of the month: tax on outward supplies (from GSTR-1), input tax credit (from purchase bills), and how the tax is paid.
-      {r && <> {r.blockers.length ? <span className="pill bad">{r.blockers.join('; ')}</span> : <span className="pill ok">Ties to the books</span>}{r.posted && <> <span className="pill info">Set-off posted: {r.posted.number}</span></>}</>}</p></div>
+      {r && <> {r.blockers.length ? <span className="pill bad">{r.blockers.join('; ')}</span> : <span className="pill ok">Ties to the books</span>}{r.posted && <> <span className="pill info">Set-off posted: {r.posted.number}</span> <button className="btn t no-print" onClick={() => payGst(r.period, r.gstin, go).catch(e => toast(e.message))} title="Opens a payment voucher for what is owed on GST Payable">Pay GST</button></>}</>}</p></div>
       <div className="tools rp-bar">
         {regs && regs.length > 1 && <label className="rp-d"><span>GSTIN</span><select className="in" value={gstin} onChange={e => setGstin(e.target.value)}>{regs.map((g: any) => <option key={g.gstin} value={g.gstin}>{g.gstin}</option>)}</select></label>}
         <label className="rp-d"><span>Month</span><input className="in" type="month" value={period} onChange={e => setPeriod(e.target.value)} /></label>
@@ -54,4 +54,12 @@ export function Gstr3b({ toast }: Ctx) {
       </div>
     </div>}
   </div>;
+}
+
+/** FLW-16 Fill a payment voucher with what is owed on GST Payable after the GSTR-3B set-off. */
+export async function payGst(period: string, gstin: string | undefined, go: Ctx['go']) {
+  const p = await send('GET', '/api/gst/payable');
+  if (!p.due) throw new Error('Nothing is owed on GST Payable: the set-off needs no cash, or it is already paid');
+  sessionStorage.setItem('nm_voucher_prefill', JSON.stringify({ narr: `GST paid for ${period}${gstin ? ' (GSTIN ' + gstin + ')' : ''} by challan (PMT-06), CPIN: `, lines: [{ ledger: p.ledger, dr: p.due }, { ledger: '', cr: p.due }] }));
+  go('PV01');
 }

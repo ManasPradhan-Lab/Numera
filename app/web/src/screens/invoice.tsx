@@ -175,7 +175,7 @@ function Irn({ e }: { e: any }) {
     <div>IRN <span className="code">{e.irn}</span></div><div>Ack No. {e.ack_no} · Ack Date {e.ack_dt}</div></div></div>;
 }
 
-function UpiQr({ upi }: { upi: any }) {
+export function UpiQr({ upi }: { upi: any }) {
   const [svg, setSvg] = useState('');
   useEffect(() => { QRCode.toString(upi.link, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(setSvg).catch(() => setSvg('')); }, [upi.link]);
   return <div className="upi"><div className="upi-qr" dangerouslySetInnerHTML={{ __html: svg }} /><div><b>Scan to pay ₹{f2(upi.amount)}</b><div>UPI {upi.id}</div><small>{upi.name}</small></div></div>;

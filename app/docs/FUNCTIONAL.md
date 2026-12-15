@@ -4,16 +4,16 @@ What each module does, for whom, and the rules it follows, arranged as one numbe
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 38586f4c (2026-12-15). **348 of 414 features built** (85.4% overall). Release notes: `docs/RELEASES.md`.
+Last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15). **349 of 418 features built** (85.3% overall). Release notes: `docs/RELEASES.md`.
 
 ## Feature tree
 
 - [0 The product](#f-0)
-- [1 Accounting](#f-1) — 52 of 54 built
+- [1 Accounting](#f-1) — 52 of 55 built
   - [1.1 Accounting](#f-1-1) — 25 of 26 built
     - [1.1.1 Indian chart of accounts and groups](#f-acc-01) · [1.1.2 All voucher types](#f-acc-02) · [1.1.3 Keyboard-first fast entry](#f-acc-03) · [1.1.4 Multi-branch and multi-GSTIN](#f-acc-04) · [1.1.5 Cost centres and dimensions](#f-acc-05) · [1.1.6 Bank feeds and auto-reconciliation](#f-acc-06) · [1.1.7 Receivables and payables ageing](#f-acc-07) · [1.1.8 Cheque printing and post-dated cheques](#f-acc-08) · [1.1.9 Interest on overdue amounts](#f-acc-09) · [1.1.10 Budgets](#f-acc-10) · [1.1.11 Multi-currency](#f-acc-11) · [1.1.12 Recurring journals and deferred revenue/expense](#f-acc-12) · [1.1.13 Year-end closing and lock dates](#f-acc-13) · [1.1.14 Schedule III financial statements](#f-acc-14) · [1.1.15 Bill-wise details and pending bills](#f-acc-15) · [1.1.16 Optional, memo, reversing and post-dated vouchers](#f-acc-16) · [1.1.17 Voucher templates (voucher classes)](#f-acc-17) · [1.1.18 Separate voucher number series](#f-acc-18) · [1.1.19 Cost categories and job costing](#f-acc-19) · [1.1.20 Bank reconciliation statement and cheque register](#f-acc-20) · [1.1.21 e-Payments from books](#f-acc-21) · [1.1.22 Ratio analysis, cash flow and funds flow](#f-acc-22) · [1.1.23 Scenario and what-if reports](#f-acc-23) · [1.1.24 Exception reports and data verification](#f-acc-24) · [1.1.25 Books and trial balance](#f-acc-25) · [1.1.26 Settle oldest bills first](#f-flw-06)
-  - [1.2 GST compliance](#f-1-2) — 19 of 20 built
-    - [1.2.1 GSTR-1 and GSTR-1A](#f-gst-01) · [1.2.2 GSTR-3B](#f-gst-02) · [1.2.3 IMS actions](#f-gst-03) · [1.2.4 GSTR-2B reconciliation](#f-gst-04) · [1.2.5 ITC tracking and blocked credit](#f-gst-05) · [1.2.6 Reverse charge](#f-gst-06) · [1.2.7 Composition scheme](#f-gst-07) · [1.2.8 GSTR-9 annual return data](#f-gst-08) · [1.2.9 GSTIN validation and status check](#f-gst-09) · [1.2.10 GST notice tracking](#f-gst-10) · [1.2.11 QRMP and IFF support](#f-gst-11) · [1.2.12 Return JSON and Excel export](#f-gst-12) · [1.2.13 GST data-quality check](#f-gst-13) · [1.2.14 IRN and signed QR through GSP](#f-gst-14) · [1.2.15 Bulk e-invoice](#f-gst-15) · [1.2.16 e-invoice cancellation](#f-gst-16) · [1.2.17 e-way bill Part A and B](#f-gst-17) · [1.2.18 Vehicle update and validity extension](#f-gst-18) · [1.2.19 30-day IRP reporting alert](#f-gst-19) · [1.2.20 e-invoice practice mode](#f-gst-20)
+  - [1.2 GST compliance](#f-1-2) — 19 of 21 built
+    - [1.2.1 GSTR-1 and GSTR-1A](#f-gst-01) · [1.2.2 GSTR-3B](#f-gst-02) · [1.2.3 IMS actions](#f-gst-03) · [1.2.4 GSTR-2B reconciliation](#f-gst-04) · [1.2.5 ITC tracking and blocked credit](#f-gst-05) · [1.2.6 Reverse charge](#f-gst-06) · [1.2.7 Composition scheme](#f-gst-07) · [1.2.8 GSTR-9 annual return data](#f-gst-08) · [1.2.9 GSTIN validation and status check](#f-gst-09) · [1.2.10 GST notice tracking](#f-gst-10) · [1.2.11 QRMP and IFF support](#f-gst-11) · [1.2.12 Return JSON and Excel export](#f-gst-12) · [1.2.13 GST data-quality check](#f-gst-13) · [1.2.14 IRN and signed QR through GSP](#f-gst-14) · [1.2.15 Bulk e-invoice](#f-gst-15) · [1.2.16 e-invoice cancellation](#f-gst-16) · [1.2.17 e-way bill Part A and B](#f-gst-17) · [1.2.18 Vehicle update and validity extension](#f-gst-18) · [1.2.19 30-day IRP reporting alert](#f-gst-19) · [1.2.20 e-invoice practice mode](#f-gst-20) · [1.2.21 Pay GST from GSTR-3B](#f-flw-16)
   - [1.3 TDS/TCS](#f-1-3) — 6 of 6 built
     - [1.3.1 TDS on bills and payments (Income Tax Act 2025)](#f-tds-01) · [1.3.2 TCS](#f-tds-02) · [1.3.3 Form 140 and 131 data, FVU file](#f-tds-03) · [1.3.4 Lower-deduction certificates](#f-tds-04) · [1.3.5 Per-party threshold tracking](#f-tds-05) · [1.3.6 PAN checks and higher rate without PAN](#f-tds-06)
   - [1.4 Fixed assets](#f-1-4) — 2 of 2 built
@@ -36,9 +36,9 @@ Last made: 15-Dec-2026, from `main` at 38586f4c (2026-12-15). **348 of 414 featu
     - [3.5.1 Document vault with expiry](#f-doc-01) · [3.5.2 Document approvals](#f-doc-02)
   - [3.6 Capex projects](#f-3-6) — 1 of 1 built
     - [3.6.1 Capex projects](#f-cpx-01)
-- [4 Sales](#f-4) — 59 of 80 built
-  - [4.1 Sales and billing](#f-4-1) — 18 of 25 built
-    - [4.1.1 Quotations and sales orders](#f-sal-01) · [4.1.2 Delivery challans](#f-sal-02) · [4.1.3 GST invoice, bill of supply, export invoice](#f-sal-03) · [4.1.4 Credit and debit notes](#f-sal-04) · [4.1.5 Recurring invoices](#f-sal-05) · [4.1.6 Price lists and customer-wise rates](#f-sal-06) · [4.1.7 Schemes, discounts and free quantity](#f-sal-07) · [4.1.8 Credit limit check](#f-sal-08) · [4.1.9 UPI QR and payment links](#f-sal-09) · [4.1.10 WhatsApp and email sharing](#f-sal-10) · [4.1.11 Custom invoice templates](#f-sal-11) · [4.1.12 Salesman, beat and commission](#f-sal-12) · [4.1.13 Customer portal](#f-sal-13) · [4.1.14 Digital signature on invoices](#f-sal-14) · [4.1.15 Collections dashboard](#f-sal-15) · [4.1.16 Field and van sales: beats, outlet calls, van stock, collections on mobile](#f-sal-31) · [4.1.17 Next document in one click](#f-flw-01) · [4.1.18 Copy as new](#f-flw-02) · [4.1.19 Bill to / Ship to (delivery addresses)](#f-flw-04) · [4.1.20 Receive payment / pay bill from the invoice](#f-flw-05) · [4.1.21 Place of supply from the delivery address](#f-flw-07) · [4.1.22 Statement of account by print, PDF, email or WhatsApp](#f-flw-08) · [4.1.23 Send the receipt after saving](#f-flw-09) · [4.1.24 Statements to all customers](#f-flw-10) · [4.1.25 Email every receipt automatically](#f-flw-11)
+- [4 Sales](#f-4) — 61 of 81 built
+  - [4.1 Sales and billing](#f-4-1) — 20 of 26 built
+    - [4.1.1 Quotations and sales orders](#f-sal-01) · [4.1.2 Delivery challans](#f-sal-02) · [4.1.3 GST invoice, bill of supply, export invoice](#f-sal-03) · [4.1.4 Credit and debit notes](#f-sal-04) · [4.1.5 Recurring invoices](#f-sal-05) · [4.1.6 Price lists and customer-wise rates](#f-sal-06) · [4.1.7 Schemes, discounts and free quantity](#f-sal-07) · [4.1.8 Credit limit check](#f-sal-08) · [4.1.9 UPI QR and payment links](#f-sal-09) · [4.1.10 WhatsApp and email sharing](#f-sal-10) · [4.1.11 Custom invoice templates](#f-sal-11) · [4.1.12 Salesman, beat and commission](#f-sal-12) · [4.1.13 Customer portal](#f-sal-13) · [4.1.14 Digital signature on invoices](#f-sal-14) · [4.1.15 Collections dashboard](#f-sal-15) · [4.1.16 Field and van sales: beats, outlet calls, van stock, collections on mobile](#f-sal-31) · [4.1.17 Next document in one click](#f-flw-01) · [4.1.18 Copy as new](#f-flw-02) · [4.1.19 Bill to / Ship to (delivery addresses)](#f-flw-04) · [4.1.20 Receive payment / pay bill from the invoice](#f-flw-05) · [4.1.21 Place of supply from the delivery address](#f-flw-07) · [4.1.22 Statement of account by print, PDF, email or WhatsApp](#f-flw-08) · [4.1.23 Send the receipt after saving](#f-flw-09) · [4.1.24 Statements to all customers](#f-flw-10) · [4.1.25 Email every receipt automatically](#f-flw-11) · [4.1.26 UPI QR on the statement of account](#f-flw-13)
   - [4.2 POS](#f-4-2) — 4 of 4 built
     - [4.2.1 Fast counter billing](#f-pos-01) · [4.2.2 Barcode scan billing](#f-pos-02) · [4.2.3 Cash drawer and day-end closing](#f-pos-03) · [4.2.4 Offline POS](#f-pos-04)
   - [4.3 CRM](#f-4-3) — 3 of 7 built
@@ -113,13 +113,13 @@ Last made: 15-Dec-2026, from `main` at 38586f4c (2026-12-15). **348 of 414 featu
     - [16.3.1 Floor production entry](#f-sfc-01) · [16.3.2 Machine efficiency (OEE)](#f-sfc-02)
   - [16.4 Product lifecycle](#f-16-4) — 8 of 8 built
     - [16.4.1 Parts and products](#f-plm-01) · [16.4.2 BOM revisions, compare and where-used](#f-plm-02) · [16.4.3 Drawings and documents](#f-plm-03) · [16.4.4 Change requests](#f-plm-04) · [16.4.5 Engineering change orders](#f-plm-05) · [16.4.6 Change impact](#f-plm-06) · [16.4.7 Change stages and approvers](#f-plm-07) · [16.4.8 PLM dashboard, product history and alerts](#f-plm-08)
-- [17 HRMS](#f-17) — 11 of 23 built
-  - [17.1 Payroll and HR](#f-17-1) — 11 of 18 built
-    - [17.1.1 Employees, attendance and leave](#f-hr-01) · [17.1.2 Salary structures and payslips](#f-hr-02) · [17.1.3 PF, ESI, professional tax, LWF](#f-hr-03) · [17.1.4 Salary TDS and Form 130](#f-hr-04) · [17.1.5 Gratuity, NPS, loans and advances](#f-hr-05) · [17.1.6 Expense claims](#f-hr-06) · [17.1.7 Biometric attendance import](#f-hr-07) · [17.1.8 Shifts and roster](#f-hr-08) · [17.1.9 Full and final settlement](#f-hr-09) · [17.1.10 Recruitment and onboarding](#f-hr-10) · [17.1.11 Appraisals](#f-hr-11) · [17.1.12 Organisation: departments, grades, positions, org chart](#f-hr-12) · [17.1.13 Attendance corrections (regularisation)](#f-hr-13) · [17.1.14 Training and skills matrix](#f-hr-14) · [17.1.15 HR letters and assets with people](#f-hr-15) · [17.1.16 Exit and clearance](#f-hr-16) · [17.1.17 HR analytics](#f-hr-17) · [17.1.18 Travel and expense: trips, advances, allowances, claims into payroll](#f-hr-31)
+- [17 HRMS](#f-17) — 12 of 25 built
+  - [17.1 Payroll and HR](#f-17-1) — 12 of 20 built
+    - [17.1.1 Employees, attendance and leave](#f-hr-01) · [17.1.2 Salary structures and payslips](#f-hr-02) · [17.1.3 PF, ESI, professional tax, LWF](#f-hr-03) · [17.1.4 Salary TDS and Form 130](#f-hr-04) · [17.1.5 Gratuity, NPS, loans and advances](#f-hr-05) · [17.1.6 Expense claims](#f-hr-06) · [17.1.7 Biometric attendance import](#f-hr-07) · [17.1.8 Shifts and roster](#f-hr-08) · [17.1.9 Full and final settlement](#f-hr-09) · [17.1.10 Recruitment and onboarding](#f-hr-10) · [17.1.11 Appraisals](#f-hr-11) · [17.1.12 Organisation: departments, grades, positions, org chart](#f-hr-12) · [17.1.13 Attendance corrections (regularisation)](#f-hr-13) · [17.1.14 Training and skills matrix](#f-hr-14) · [17.1.15 HR letters and assets with people](#f-hr-15) · [17.1.16 Exit and clearance](#f-hr-16) · [17.1.17 HR analytics](#f-hr-17) · [17.1.18 Travel and expense: trips, advances, allowances, claims into payroll](#f-hr-31) · [17.1.19 Salary bank advice and bank upload CSV](#f-flw-14) · [17.1.20 Payslips by email](#f-flw-15)
   - [17.2 Staff planning](#f-17-2) — 0 of 5 built
     - [17.2.1 Planning roles and staff](#f-stp-01) · [17.2.2 Planning board with clashes](#f-stp-02) · [17.2.3 Templates, copy week, auto-plan and publish](#f-stp-03) · [17.2.4 My schedule, open shifts, swaps](#f-stp-04) · [17.2.5 Planning analysis](#f-stp-05)
-- [18 Across the app](#f-18) — 57 of 64 built
-  - [18.1 Platform services](#f-18-1) — 33 of 36 built
+- [18 Across the app](#f-18) — 55 of 64 built
+  - [18.1 Platform services](#f-18-1) — 31 of 36 built
     - [18.1.1 Roles and permissions](#f-plt-01) · [18.1.2 Audit trail (edit log)](#f-plt-02) · [18.1.3 Approval workflows](#f-plt-03) · [18.1.4 Compliance calendar](#f-plt-04) · [18.1.5 Dashboards](#f-plt-05) · [18.1.6 Custom fields](#f-plt-06) · [18.1.7 Report builder](#f-plt-07) · [18.1.8 Open API and integrations](#f-plt-08) · [18.1.9 Tally and Excel import](#f-plt-09) · [18.1.10 Regional languages](#f-plt-10) · [18.1.11 Multi-company consolidation](#f-plt-11) · [18.1.12 Backup and restore](#f-plt-12) · [18.1.13 CA multi-client access](#f-plt-13) · [18.1.14 Data encryption and password policy](#f-plt-14) · [18.1.15 Global search](#f-plt-15) · [18.1.16 Saved report views and filters](#f-plt-16) · [18.1.17 Notifications and alerts](#f-plt-17) · [18.1.18 Export to Excel, PDF, JSON and XML](#f-plt-18) · [18.1.19 Customisation and add-ons](#f-plt-19) · [18.1.20 Split company data by year](#f-plt-20) · [18.1.21 Move from Tally or Busy in one step](#f-plt-31) · [18.1.22 Approval limits and phone approvals](#f-plt-32) · [18.1.23 Audit trail report for auditors (Companies Act rule 3(1), 11(g))](#f-plt-33) · [18.1.24 Users and login settings](#f-usr-01) · [18.1.25 Permission profiles](#f-usr-02) · [18.1.26 External user management](#f-usr-03) · [18.1.27 Sessions and sign-ins](#f-usr-04) · [18.1.28 Access review](#f-usr-05) · [18.1.29 Console for Numera staff](#f-con-01) · [18.1.30 Customers and their companies](#f-con-02) · [18.1.31 Module activation per company](#f-con-03) · [18.1.32 Plans and subscriptions](#f-con-04) · [18.1.33 Trial management](#f-con-05) · [18.1.34 Demo management](#f-con-06) · [18.1.35 Account gate on every request](#f-con-07) · [18.1.36 Console log](#f-con-08)
   - [18.2 Editions](#f-18-2) — 1 of 5 built
     - [18.2.1 Cloud web app](#f-edn-01) · [18.2.2 Mobile app (view and quick actions)](#f-edn-02) · [18.2.3 Desktop with local data](#f-edn-03) · [18.2.4 LAN multi-user on office server](#f-edn-04) · [18.2.5 Optional cloud sync for desktop](#f-edn-05)
@@ -289,7 +289,7 @@ Each can be switched on or off for a company from the Console (Module Activation
 
 <a id="f-1"></a>
 
-# 1 Accounting — 52 of 54 built
+# 1 Accounting — 52 of 55 built
 
 Menu groups: **Vouchers** (JV01, PV01, RV01, CV01, VP01, DN01, CN01, SA01, PA01, RJ01) · **From Paper** (AIP1) · **Masters** (LD01, GR01, CC01, FX01) · **Planning** (BU01, RE01, JB01) · **Fixed Assets** (FA01, FAC1, DEP1, FAS1, ITB1) · **Period** (MC01, PC01, SPL1, PC02) · **Banking** (BR01, BS01, CH01, PD01, CQ01, EP01, EPB1) · **GST Returns** (G101, G3B1, G2B1, IM01, ITC1, G901, IT04, QR01, CMP1, GQ01, PF01) · **GST Documents** (EI01, EW01) · **Tax Compliance** (MSM1, MSM2, MSM3, CAL1, RD01, NT01, NTA1) · **TDS and TCS** (TD01).
 
@@ -806,7 +806,7 @@ _On a receipt or payment, one amount against a bill-wise party is split over its
 
 <a id="f-1-2"></a>
 
-## 1.2 GST compliance — 19 of 20 built
+## 1.2 GST compliance — 19 of 21 built
 
 <a id="f-gst-01"></a>
 
@@ -1396,6 +1396,21 @@ _Sandbox to practise e-invoicing without touching live data._ Phase 1.
 - Live IRN generation and cancellation through a GST Suvidha Provider (GST-14, GST-16). This is paid and waits for approval.
 - Bulk generation (GST-15), and e-way bill Part A and B from the IRN (GST-17).
 - Fetching the e-invoice details back into GSTR-1 (the portal auto-fills them).
+
+<a id="f-flw-16"></a>
+
+### 1.2.21 FLW-16 Pay GST from GSTR-3B — In progress (70%)
+
+_After the 3B set-off, Pay GST opens a payment voucher for what is owed on GST Payable with the challan narration._ Phase 1.
+
+**Where:** Accounting › GST Returns › `G3B1` GSTR-3B
+
+**Still to prove:** database.
+
+#### What it does
+- After the GSTR-3B set-off journal is posted (G3B1), a "Pay GST" button opens a Payment Voucher (PV01) with GST Payable debited by what is still owed on it (its credit balance) and the narration "GST paid for <period> (GSTIN …) by challan (PMT-06), CPIN: " for the challan number. The user picks the bank and saves.
+- Nothing owed: it says so.
+- Why: Tally and Zoho record the GST payment from the return; in Numera the user had to find GST Payable and work out the amount.
 
 <a id="f-1-3"></a>
 
@@ -2289,13 +2304,13 @@ _Budget against spend for new projects, capital work in progress and capitalisat
 
 <a id="f-4"></a>
 
-# 4 Sales — 59 of 80 built
+# 4 Sales — 61 of 81 built
 
 Menu groups: **Documents** (QT01, SO01, DC01, SI01, AIV1, RI01, SR01, RIN1, IP01, OV01) · **Masters** (CU01, PT01, PRT1, PRT2, SM01, PL02, SC01) · **Customer Portal** (CPI1, CPU1, CPO1, CPQ1, CPD1, CPF1, CPB1, CPW1, CPL1, CPG1) · **POS** (POS1, POS2) · **CRM** (LE01, PP01, ACC1, TSK1, CPN1, FC01) · **Projects** (PJ01, TS01) · **Dealers** (DLR1, DLO1, SEC1, SCL1, FV01, DAP1, TGT1, DRT1, DPN1) · **Field Sales** (VAN1, VAN2, VAN3) · **Subscriptions** (SUB1, SBR1, SBI1, SUS1, SRN1, SCL2, SMD1, SRV1, SSR1, SSG1, SAN1, SPP1, SCU1) · **Appointments** (ADB1, ACA1, ABK1, ATY1, AAV1, ARS1, ARP1, ASE1) · **Service** (AMC1, WAR1, TKT1, CPA1) · **Exports** (SB01, ICN1, BRC1, ADV1) · **Checks** (MG01).
 
 <a id="f-4-1"></a>
 
-## 4.1 Sales and billing — 18 of 25 built
+## 4.1 Sales and billing — 20 of 26 built
 
 <a id="f-sal-01"></a>
 
@@ -2767,13 +2782,11 @@ _Save and Send on a receipt voucher; the printed receipt goes to the customer by
 
 <a id="f-flw-10"></a>
 
-### 4.1.24 FLW-10 Statements to all customers — In progress (75%)
+### 4.1.24 FLW-10 Statements to all customers — Built
 
 _Send to All Customers on SOA1 (each customer with a balance gets its own statement PDF by email; untick any) and an optional automatic send on the 1st of every month._ Phase 1.
 
 **Where:** Reports › Outstanding › `SOA1` Statement of Account
-
-**Still to prove:** tests.
 
 #### What it does
 - On Statement of Account (SOA1), "Send to All Customers" lists every customer (Sundry Debtors and their sub-groups) with a balance on the last day of the period, with the email address and when a statement was last sent.
@@ -2786,19 +2799,32 @@ _Send to All Customers on SOA1 (each customer with a balance gets its own statem
 
 <a id="f-flw-11"></a>
 
-### 4.1.25 FLW-11 Email every receipt automatically — In progress (75%)
+### 4.1.25 FLW-11 Email every receipt automatically — Built
 
 _Setting in Email Settings: each new receipt is emailed to the customer with its PDF once, retried if it fails._ Phase 1.
 
 **Where:** Settings › Setup › `ML01` Email Settings · Settings › Setup › `ML02` Sent Mail
-
-**Still to prove:** tests.
 
 #### What it does
 - Email Settings (ML01) has "Email each new receipt to the customer with the receipt PDF as soon as it is saved".
 - Only receipts saved after it is turned on are sent, so old receipts are never sent in a batch. Re-saving the settings keeps that start time.
 - Each receipt is sent once, to the party on its credit side that has an email address. Failed sends are tried again on the usual times and can be sent again from the sent log (ML02) with the PDF.
 - Why: Zoho's payment thank-you mail; customers ask for a receipt to close their own books.
+
+<a id="f-flw-13"></a>
+
+### 4.1.26 FLW-13 UPI QR on the statement of account — In progress (70%)
+
+_Statement for a customer who owes money shows a UPI QR and pay link for the balance, on screen, PDF and email._ Phase 1.
+
+**Where:** Reports › Outstanding › `SOA1` Statement of Account
+
+**Still to prove:** database.
+
+#### What it does
+- When the company has a UPI ID (Settings, sales.upi_id) and UPI QR printing is on, a statement for a customer who owes money shows "Scan to pay ₹<closing balance>" with a QR, on screen, on the PDF and in the email text (as a UPI pay link).
+- Suppliers and customers with nothing owed get no QR. The QR names the statement in the payment note.
+- Why: invoices already carry a UPI QR (SAL-09); the statement is where the customer sees the full amount owed.
 
 <a id="f-4-2"></a>
 
@@ -4352,13 +4378,13 @@ _Due dates per bill, phone reminders before due, traders excluded, year's tax di
 
 <a id="f-flw-12"></a>
 
-### 6.1.10 FLW-12 Deliver to our branch on purchase orders — In progress (30%)
+### 6.1.10 FLW-12 Deliver to our branch on purchase orders — In progress (45%)
 
 _Branch field on documents when there are several branches; the branch GSTIN buys or sells (tax split follows) and the PO prints Deliver to the branch address and GSTIN._ Phase 1.
 
 **Where:** Purchase › Documents › `PO01` Purchase Order
 
-**Still to prove:** database, screen, tests.
+**Still to prove:** database, screen.
 
 #### What it does
 - When the company has more than one branch, quotations, orders, challans, GRNs, invoices and bills have a branch field: "Deliver To (our branch)" on the purchase side and "Our Branch" on the sales side.
@@ -7557,13 +7583,13 @@ All PLM code is in server/src/plm/ with its own plm_* tables (module key "plm").
 
 <a id="f-17"></a>
 
-# 17 HRMS — 11 of 23 built
+# 17 HRMS — 12 of 25 built
 
 Menu groups: **People** (EM01, ORG1, ORC1, HLT1, EAS1, EXT1, FNF1, HRA1) · **Hiring** (RC01, RC02, OB01) · **Time and Leave** (AT01, LV01, BIO1, SH01, RS01, ATR1) · **Staff Planning** (SPB1, SPO1, SPM1, SPY1, SPA1, SPS1) · **Performance** (APR1, TRG1, SKL1) · **Payroll** (PY01, SST1, PHD1, PSL1, LN01, GRT1) · **Statutory** (STA1, TAX1, F130, F138) · **Claims** (EC01, TRV1, TPL1).
 
 <a id="f-17-1"></a>
 
-## 17.1 Payroll and HR — 11 of 18 built
+## 17.1 Payroll and HR — 12 of 20 built
 
 <a id="f-hr-01"></a>
 
@@ -7985,6 +8011,40 @@ _Travel policy by grade, trip request and approval from the phone, advance from 
 - Daily allowance paid at a fixed rate without bills: treated as reimbursement for business travel (not salary). Confirm when it should instead be shown as taxable allowance (e.g. above the actual spend).
 - Advance recovery through salary uses a deduction line, not a loan EMI; confirm this is fine for Form 16 / payslip presentation.
 
+<a id="f-flw-14"></a>
+
+### 17.1.19 FLW-14 Salary bank advice and bank upload CSV — In progress (70%)
+
+_For a posted payroll: letter to the bank with each account, IFSC and net pay, and a CSV for bulk upload; employees without bank details named._ Phase 1.
+
+**Where:** HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT · HRMS › Statutory › `TAX1` Income Tax on Salary
+
+**Still to prove:** database.
+
+#### What it does
+- Run Payroll (PY01), once the salary is posted: "Bank Advice" shows a letter to the bank: debit our account (the bank the salary was paid from) with the total, and credit each employee's account and IFSC with their net pay. Amount in words, signature line.
+- "Download CSV for Bank Upload": serial, beneficiary name (the name on the bank account where saved), account number, IFSC, amount, narration "Salary <month> <code>", for the bank's bulk-payment upload.
+- Employees with no account number or IFSC are named with their net pay so they are paid separately.
+- Only the owner and accountant can see it.
+- Why: Tally prints a salary payment advice and Zoho Payroll gives a bank transfer file; Numera had one lump payment only.
+
+#### Points for the CA panel
+- Banks differ in CSV layout; this is the common fields. Bank-specific formats can be added.
+
+<a id="f-flw-15"></a>
+
+### 17.1.20 FLW-15 Payslips by email — Built
+
+_Email each employee their payslip PDF for a posted month; untick anyone; logged per payslip and retried with the PDF._ Phase 1.
+
+**Where:** HRMS › Payroll › `PY01` Run Payroll · HRMS › Payroll › `SST1` Salary Structures · HRMS › Payroll › `PHD1` Pay Heads · HRMS › Payroll › `PSL1` Payslips · HRMS › Payroll › `LN01` Loans and Advances · HRMS › Payroll › `GRT1` Gratuity · HRMS › Statutory › `STA1` PF, ESI and PT · HRMS › Statutory › `TAX1` Income Tax on Salary
+
+#### What it does
+- Run Payroll (PY01), posted month: "Email Payslips" lists each employee with their email and net pay. Untick anyone, then send: each gets their own payslip PDF (earnings, deductions, net pay in words, PAN, UAN, last four digits of the bank account).
+- Employees with no email are listed as skipped. Each send is logged (ML02) against the payslip, and failed sends can be sent again with the PDF.
+- Only the owner and accountant can send.
+- Why: Zoho Payroll and greytHR email payslips every month; Numera had WhatsApp only.
+
 <a id="f-17-2"></a>
 
 ## 17.2 Staff planning — 0 of 5 built
@@ -8098,11 +8158,11 @@ All planning code is in server/src/pln/ with its own pln_* tables (module key "s
 
 <a id="f-18"></a>
 
-# 18 Across the app — 57 of 64 built
+# 18 Across the app — 55 of 64 built
 
 <a id="f-18-1"></a>
 
-## 18.1 Platform services — 33 of 36 built
+## 18.1 Platform services — 31 of 36 built
 
 Module notes: `docs/modules.md`.
 
@@ -8839,9 +8899,11 @@ _Create a customer account with owner sign-in (password made and shown once), fi
 
 <a id="f-con-03"></a>
 
-### 18.1.31 CON-03 Module activation per company — Built
+### 18.1.31 CON-03 Module activation per company — In progress (75%)
 
 _35 modules (Accounting Core always on) switched on or off per company in a keyboard grid with sets (Accounting only, Accounting + HRMS, Trading, Manufacturing, Services, HRMS only, Everything); needs and needed-by applied; a switched-off module disappears from menus, Ctrl K, side panel, phone app, and its API answers 403; data kept._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - Modules are defined in shared/modules.ts: 35 switchable modules plus Accounting Core (vouchers, masters, period, books and financial reports, outstanding, settings), which is always on.
@@ -8889,9 +8951,11 @@ _A demo account for a prospect is a full copy of a chosen demo company, with its
 
 <a id="f-con-07"></a>
 
-### 18.1.35 CON-07 Account gate on every request — Built
+### 18.1.35 CON-07 Account gate on every request — In progress (75%)
 
 _Every signed-in request checks the account: on hold, closed or ended demo cannot sign in or call the API; ended trial is read-only; switched-off modules' own APIs answer 403; /api/auth/me returns modules off, menu groups off, plan and days left._ Phase 4.
+
+**Still to prove:** tests.
 
 #### What it does
 - Runs after sign-in on every request: on hold, closed or ended demo: 401 with the reason, also at sign-in; ended trial: changes answer 402; switched-off module: its own API paths answer 403 with module_off.
@@ -10299,4 +10363,8 @@ Points each spec asks the CA panel to confirm. Answer them in the spec; they bec
 **[FLW-10 Statements to all customers](#f-flw-10)**
 
 - Customers with a credit balance (advances) also get a statement. Should they?
+
+**[FLW-14 Salary bank advice and bank upload CSV](#f-flw-14)**
+
+- Banks differ in CSV layout; this is the common fields. Bank-specific formats can be added.
 

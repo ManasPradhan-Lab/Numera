@@ -15,6 +15,7 @@ import { privateIp } from './integrations.ts';
 import { reminderList, reminderLetter } from './reminders.ts';
 import { buildStatement, statementText, statementPdf, receiptText, receiptPdf } from './statements.ts';
 import { voucherPrint } from './voucherprint.ts';
+import { payslipPdf } from './flowpay.ts';
 
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 const SECURITY = ['starttls', 'tls', 'none'];
@@ -252,6 +253,8 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
   /** The PDF of a logged statement (for the period in its subject) or receipt, made again for a retry. */
   const pdfAgain = async (c: string, m: any, headers: Record<string, string>) => {
     if (m.kind === 'receipt' && m.voucher_id) return (await receiptMail(c, m.voucher_id)).att;
+    if (m.kind === 'payslip' && m.payslip_id) { const p = await app.inject({ method: 'GET', url: `/api/payroll/payslips/${m.payslip_id}`, headers }); if (p.statusCode !== 200) return null;
+      const x = JSON.parse(p.body); return { filename: `Payslip ${x.month} ${x.code}.pdf`, content: await payslipPdf(x), contentType: 'application/pdf' }; }
     if (m.kind === 'statement' && m.ledger_id) { const p = String(m.subject).match(/(\d{2})-(\d{2})-(\d{4}) to (\d{2})-(\d{2})-(\d{4})/);
       return (await statementMail(c, headers, m.ledger_id, p ? `${p[3]}-${p[2]}-${p[1]}` : undefined, p ? `${p[6]}-${p[5]}-${p[4]}` : undefined)).att; }
     return null;
@@ -308,6 +311,37 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     const q = req.query || {}; if (!isUuid(req.params.ledger)) throw new Bad('Choose a customer or supplier', 404);
     const s = await buildStatement(app, db, fwd(req), companyOf(req), req.params.ledger, { from: q.from, to: q.upto });
     return { configured: !!(await cfgOf(companyOf(req))), attach_pdf: true, to: s.party.email, phone: s.party.phone, subject: `Statement of account ${dmy(s.from)} to ${dmy(s.to)} - ${s.company.name}`, body: statementText(s), log: await sentLog(companyOf(req), 'statement', 'ledger_id', s.party.id) };
+  }));
+
+  // ---- FLW-15 Payslips by email: each employee of a posted run with an email gets their payslip PDF ----
+  const payslipsOf = async (c: string, runId: string) => {
+    if (!isUuid(runId)) throw new Bad('No such payroll run', 404);
+    const r = (await db.query(`select id, month, status from payroll_run where id = $1 and company_id = $2`, [runId, c])).rows[0];
+    if (!r) throw new Bad('No such payroll run', 404); if (r.status !== 'posted') throw new Bad('Post the salary first', 409);
+    const rows = (await db.query(`select s.id, e.name, e.code, coalesce(e.email,'') email, s.net::float net,
+        (select to_char(max(m.sent_at) at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') from mail_log m where m.payslip_id = s.id and m.status = 'sent') sent_at
+      from payslip s join employee e on e.id = s.employee_id where s.run_id = $1 order by e.name`, [runId])).rows;
+    return { run: r, rows };
+  };
+  const payslipOnly = (req: any) => { if (!['owner', 'accountant'].includes(req.user?.role)) throw new Bad('Only the owner or accountant sends payslips', 403); };
+  app.get('/api/mail/payslips/:run', h(async (req) => { payslipOnly(req); const c = companyOf(req); const x = await payslipsOf(c, req.params.run); return { configured: !!(await cfgOf(c)), month: x.run.month, rows: x.rows }; }));
+  app.post('/api/mail/payslips/:run', h(async (req) => {
+    payslipOnly(req); const c = companyOf(req); const b = req.body || {};
+    const x = await payslipsOf(c, req.params.run); const cfg = await mustCfg(c); const only = Array.isArray(b.ids) ? b.ids.filter(isUuid) : null;
+    const out = { sent: 0, failed: 0, no_email: [] as string[], errors: [] as string[] };
+    for (const r of x.rows) {
+      if (only && !only.includes(r.id)) continue;
+      if (!r.email) { out.no_email.push(r.name); continue; }
+      try {
+        const p = await app.inject({ method: 'GET', url: `/api/payroll/payslips/${r.id}`, headers: fwd(req) }); const s = JSON.parse(p.body || '{}'); if (p.statusCode !== 200) throw new Error(s.error || 'Payslip not found');
+        const mon = new Date(x.run.month + '-01T00:00:00Z').toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const pdf = { filename: `Payslip ${x.run.month} ${r.code}.pdf`, content: await payslipPdf(s), contentType: 'application/pdf' };
+        const m = await deliver(c, cfg, { kind: 'payslip', to: addresses(r.email), subject: `Payslip for ${mon} - ${s.company}`, body: `Dear ${r.name},\n\nYour payslip for ${mon} is attached. Net pay: Rs. ${inr(r.net)}.\n\nRegards,\n${s.company}`, by: req.user.id }, [pdf]);
+        if (m) await db.query('update mail_log set payslip_id = $2 where id = $1', [m.id, r.id]);
+        if (m?.status === 'sent') out.sent++; else { out.failed++; if (m?.error) out.errors.push(`${r.name}: ${m.error}`); }
+      } catch (e: any) { out.failed++; out.errors.push(`${r.name}: ${String(e?.message || e).slice(0, 200)}`); }
+    }
+    return out;
   }));
 
   // ---- WhatsApp: share links only (wa.me); the share is logged ----

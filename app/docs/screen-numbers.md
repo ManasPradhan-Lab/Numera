@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-505 screens, 183 tabs, 1387 boxes, forms and pop-ups.
+505 screens, 183 tabs, 1389 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1680,26 +1680,28 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SKL1-1` | Box | Skills | always | hrmsplus.tsx:201 |
 | `SKL1-2` | Box | Matrix | always | hrmsplus.tsx:203 |
 | `PY01` | Screen | **Run Payroll** (Payroll) | menu or Ctrl K |  |
-| `PY01-1` | Form or pop-up | ‹name›: this month only | when opened | payroll.tsx:67 |
-| `PY01-2` | Box | Earlier Runs | only sometimes | payroll.tsx:72 |
+| `PY01-1` | Form or pop-up | ‹name›: this month only | when opened | payroll.tsx:72 |
+| `PY01-2` | Box | Earlier Runs | only sometimes | payroll.tsx:77 |
+| `PY01-8` | Box | Salary bank advice· ‹month name› | always | payroll.tsx:340 |
+| `PY01-9` | Box | Email payslips | always | payroll.tsx:366 |
 | `SST1` | Screen | **Salary Structures** (Payroll) | menu or Ctrl K |  |
-| `SST1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:93 |
+| `SST1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:98 |
 | `PHD1` | Screen | **Pay Heads** (Payroll) | menu or Ctrl K |  |
-| `PHD1-1` | Form or pop-up | New Pay Head / ‹name› | when opened | payroll.tsx:116 |
+| `PHD1-1` | Form or pop-up | New Pay Head / ‹name› | when opened | payroll.tsx:121 |
 | `PSL1` | Screen | **Payslips** (Payroll) | menu or Ctrl K |  |
 | `LN01` | Screen | **Loans and Advances** (Payroll) | menu or Ctrl K |  |
-| `LN01-1` | Form or pop-up | New Loan or Advance | when opened | payroll.tsx:294 |
+| `LN01-1` | Form or pop-up | New Loan or Advance | when opened | payroll.tsx:299 |
 | `GRT1` | Screen | **Gratuity** (Payroll) | menu or Ctrl K |  |
 | `STA1` | Screen | **PF, ESI and PT** (Statutory) | menu or Ctrl K |  |
-| `STA1-1` | Form or pop-up | Pay … for … | when opened | payroll.tsx:177 |
-| `STA1-2` | Form or pop-up | Provident Fund | when opened | payroll.tsx:182 |
-| `STA1-3` | Form or pop-up | ESI | when opened | payroll.tsx:186 |
-| `STA1-4` | Form or pop-up | Professional Tax and LWF | when opened | payroll.tsx:188 |
+| `STA1-1` | Form or pop-up | Pay … for … | when opened | payroll.tsx:182 |
+| `STA1-2` | Form or pop-up | Provident Fund | when opened | payroll.tsx:187 |
+| `STA1-3` | Form or pop-up | ESI | when opened | payroll.tsx:191 |
+| `STA1-4` | Form or pop-up | Professional Tax and LWF | when opened | payroll.tsx:193 |
 | `TAX1` | Screen | **Income Tax on Salary** (Statutory) | menu or Ctrl K |  |
-| `TAX1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:211 |
+| `TAX1-1` | Form or pop-up | ‹name› | when opened | payroll.tsx:216 |
 | `F130` | Screen | **Form 130 (TDS Certificate)** (Statutory) | menu or Ctrl K |  |
 | `F138` | Screen | **Form 138 (Quarterly TDS)** (Statutory) | menu or Ctrl K |  |
-| `F138-1` | Box | Deposits | only sometimes | payroll.tsx:273 |
+| `F138-1` | Box | Deposits | only sometimes | payroll.tsx:278 |
 | `EC01` | Screen | **Expense Claims** (Claims) | menu or Ctrl K |  |
 | `EC01-1` | Form or pop-up | New Claim | when opened | claims.tsx:38 |
 | `EC01-2` | Form or pop-up | ‹number›· ‹title› | when opened | claims.tsx:51 |
@@ -1783,10 +1785,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RM01` | Screen | **Payment Reminders** (Outstanding) | menu or Ctrl K |  |
 | `RM01-1` | Form or pop-up | ‹levelName› to ‹name› | when opened | reminders.tsx:42 |
 | `SOA1` | Screen | **Statement of Account** (Outstanding) | menu or Ctrl K |  |
-| `SOA1-1` | Box | Statement of account· Customer / Supplier | only sometimes | statement.tsx:59 |
-| `SOA1-2` | Box | Bills still open· ₹… past due | only sometimes | statement.tsx:69 |
+| `SOA1-1` | Box | Statement of account· Customer / Supplier | only sometimes | statement.tsx:60 |
+| `SOA1-2` | Box | Bills still open· ₹… past due | only sometimes | statement.tsx:71 |
 | `SOA1-3` | Box | ‹title› | always | sendpanel.tsx:20 |
-| `SOA1-4` | Box | Send statements to all customers with a balance· … to … | always | statement.tsx:20 |
+| `SOA1-4` | Box | Send statements to all customers with a balance· … to … | always | statement.tsx:21 |
 | `CD01` | Screen | **Collections** (Outstanding) | menu or Ctrl K |  |
 | `CD01-1` | Form or pop-up | Promise from ‹name› | when opened | collections.tsx:32 |
 | `CD01-2` | Box | Customers | always | collections.tsx:38 |
