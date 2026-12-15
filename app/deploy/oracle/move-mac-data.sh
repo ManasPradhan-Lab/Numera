@@ -13,7 +13,9 @@ echo "1/4 Dump the Mac database"
 pg_dump -Fc --no-owner --no-privileges -f "$HOME/$F" "$DATABASE_URL"
 echo "2/4 Stop the online app, restore into the server database"
 $SSH "cd /opt/numera && sudo docker compose stop numera"
-$SSH "cd /opt/numera && sudo docker compose exec -T db pg_restore -U numera -d numera --clean --if-exists --no-owner --no-privileges" < "$HOME/$F"
+# Start from an empty schema, so tables made by newer migrations on the server don't clash with the Mac's older set
+$SSH "cd /opt/numera && sudo docker compose exec -T db psql -U numera -d numera -v ON_ERROR_STOP=1 -c 'drop schema public cascade; create schema public;'"
+$SSH "cd /opt/numera && sudo docker compose exec -T db pg_restore -U numera -d numera --no-owner --no-privileges --exit-on-error" < "$HOME/$F"
 echo "3/4 Lock demo sign-ins online; owner gets the online password (OWNER_PASSWORD) instead of the Mac one"
 OWNER=$(get OWNER_EMAIL)
 $SSH "cd /opt/numera && sudo docker compose exec -T db psql -U numera -d numera -v ON_ERROR_STOP=1 -v owner='$OWNER'" <<'SQL'

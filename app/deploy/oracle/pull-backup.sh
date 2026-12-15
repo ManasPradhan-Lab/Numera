@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 get() { grep -E "^$1=" config.env.oracle | tail -1 | cut -d= -f2- | tr -d "\"'"; }
-IP=$(get IP); KEY="${ORACLE_KEY:-$HOME/.ssh/oracle-numera.key}"
+IP=$(get IP); KEY="${ORACLE_KEY:-$HOME/.ssh/oracle-numera.key}"; [ -f "$KEY" ] || KEY="$HOME/Projects/numera-cloud/oracle-numera.key"
 OUT="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Work/Smart Accounting/Numera backups/online"; mkdir -p "$OUT"
 F="$OUT/numera-online-$(date +%F).dump"; TMP="$F.part"
 ssh -i "$KEY" -o BatchMode=yes -o ConnectTimeout=20 ubuntu@"$IP" \
