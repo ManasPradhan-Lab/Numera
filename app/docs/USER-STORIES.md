@@ -4,14 +4,14 @@ One story per feature, with how we will know it is done, filed under the same nu
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15). 346 of 401 stories built.
+Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). 348 of 411 stories built.
 
 ## Story tree
 
 - [1 Accounting](#s-1): 1.1 Accounting US-ACC-01 to 06 · 1.2 GST compliance US-GST-01 to 20 · 1.3 TDS/TCS US-TDS-01 to 06 · 1.4 Fixed assets US-FA-01 to 02
 - [2 Compliance](#s-2): 2.1 Licences and renewals US-LIC-01 to 08 · 2.2 Labour law compliance US-LBR-01 to 10
 - [3 Finance](#s-3): 3.1 Treasury US-TRY-01 to 04 · 3.2 Costing and MIS US-CST-01 to 03 · 3.3 Internal audit US-IA-01 to 03 · 3.4 Company secretarial US-CS-01 to 02 · 3.5 Documents US-DOC-01 to 02 · 3.6 Capex projects US-CPX-01
-- [4 Sales](#s-4): 4.1 Sales and billing US-SAL-01 to 05 · 4.2 POS US-POS-01 to 04 · 4.3 CRM US-CRM-01 to 07 · 4.4 Projects and services US-PRJ-01 to 04 · 4.5 Exports and imports US-EXM-01 to 04 · 4.6 Dealer management US-DMS-01 to 08 · 4.7 Service and warranty US-SVC-01 to 04 · 4.8 Subscriptions US-SUB-01 to 10 · 4.9 Customer portal US-CPT-01 to 08 · 4.10 Appointments US-APT-01 to 06
+- [4 Sales](#s-4): 4.1 Sales and billing US-SAL-01 to 09 · 4.2 POS US-POS-01 to 04 · 4.3 CRM US-CRM-01 to 07 · 4.4 Projects and services US-PRJ-01 to 04 · 4.5 Exports and imports US-EXM-01 to 04 · 4.6 Dealer management US-DMS-01 to 08 · 4.7 Service and warranty US-SVC-01 to 04 · 4.8 Subscriptions US-SUB-01 to 10 · 4.9 Customer portal US-CPT-01 to 08 · 4.10 Appointments US-APT-01 to 06
 - [5 Tenders](#s-5): 5.1 Government tenders US-GEM-01 to 10
 - [6 Purchase](#s-6): 6.1 Purchase US-PUR-01 to 21 · 6.2 Sourcing US-SRC-01 to 03
 - [7 Vendors](#s-7): 7.1 Vendor portal US-VPT-01 to 04 · 7.2 Vendor management US-VMS-01 to 10
@@ -22,9 +22,9 @@ Last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15). 346 of 401 stories 
 - [12 eCommerce](#s-12): 12.1 eCommerce sync US-ECM-01 to 10
 - [13 Inventory](#s-13): 13.1 Inventory and warehouse US-INV-01 to 15 · 13.2 Front desk US-DSK-01 · 13.3 Logistics US-LOG-01 to 03 · 13.4 Warehouse operations US-WMS-01 to 02
 - [14 Fleet](#s-14): 14.1 Fleet management US-FLT-01 to 10
-- [15 ESG](#s-15): 15.1 ESG and BRSR US-ESG-01 to 10
+- [15 ESG](#s-15): 15.1 ESG and BRSR US-ESG-01 to 10 · 15.2 Print formats US-PRN-01 to 15
 - [16 Production](#s-16): 16.1 Manufacturing US-MFG-01 to 08 · 16.2 Plant maintenance US-PM-01 to 03 · 16.3 Shop floor US-SFC-01 to 02 · 16.4 Product lifecycle US-PLM-01 to 08
-- [17 HRMS](#s-17): 17.1 Payroll and HR US-HR-01 to 31 · 17.2 Staff planning US-STP-01 to 05 · 17.3 Print formats US-PRN-01 to 08
+- [17 HRMS](#s-17): 17.1 Payroll and HR US-HR-01 to 31 · 17.2 Staff planning US-STP-01 to 05
 - [18 Across the app](#s-18): 18.1 Platform services US-PLT-01 to 08 · 18.2 Editions US-EDN-01 to 05 · 18.3 AI and smart features US-AI-01 to 23
 
 <a id="s-1"></a>
@@ -1535,6 +1535,48 @@ Done when:
 - An invoice already fully settled says so instead.
 - After saving, "Save and Print" gives the receipt or payment advice (FLW-03).
 - Why: Zoho's "Record Payment" on the invoice; in Numera the user had to open the receipt voucher and look up the bill.
+
+<a id="s-flw-07"></a>
+
+### US-FLW-07 · Place of supply from the delivery address — In progress (45%)
+
+As the sales manager, I want place of supply from the delivery address: choosing a Ship To address suggests the place of supply (IGST s.10(1)(a) delivery state for the buyer, s.10(1)(b) buyer's state for a third person) with a Use button; never changed by itself.
+
+Done when:
+
+- On a sales invoice (SI01) and on quotations, orders and challans, choosing a Ship To address can show a short note under it with a "Use <state>" button. Nothing changes until the user presses it.
+- Goods sent to the buyer (the address has no GSTIN, or a GSTIN with the buyer's own PAN): the suggestion is the state where the delivery ends, IGST Act s.10(1)(a).
+- Goods sent to another business on the buyer's direction (the address has a GSTIN with a different PAN): the suggestion is the buyer's own state, s.10(1)(b) ("bill to, ship to").
+- No note when the place of supply already matches.
+- Why: Tally and Zoho leave the place of supply to the user; a Pune buyer's Goa site billed as intra-state is a common error that becomes a wrong CGST/SGST split.
+
+<a id="s-flw-08"></a>
+
+### US-FLW-08 · Statement of account by print, PDF, email or WhatsApp — Built
+
+As the sales manager, I want statement of account by print, PDF, email or WhatsApp: sOA1: a customer's or supplier's account for a period with references, running balance and open bills; PDF; emailed with the PDF through the mail server or shared on WhatsApp, logged.
+
+Done when:
+
+- Reports › Outstanding › Statement of Account (SOA1): choose a customer or supplier and a period.
+- Shows the opening balance, every invoice, receipt, payment, credit and debit note with its number and the party's reference (order or bill number), the running balance, totals and the closing balance with "due from you", "due from us" or "in your favour".
+- Below it, the bills still open with their dates, due dates and days overdue, and a line asking the party to report differences within 15 days.
+- Print (company letterhead, page numbers), Download PDF, and Email or WhatsApp (Alt+M): the email goes through the company's mail server (ML01) with the statement PDF attached and is logged in the sent log (ML02); WhatsApp opens a message with the balances and is logged too.
+- Ledgers that are not customers or suppliers are refused. Figures are those of the Ledger report (LR01).
+- Why: Zoho Books sends statements by email; Tally prints them; Numera had neither.
+
+<a id="s-flw-09"></a>
+
+### US-FLW-09 · Send the receipt after saving — Built
+
+As the sales manager, I want send the receipt after saving: save and Send on a receipt voucher; the printed receipt goes to the customer by email with a PDF or on WhatsApp, logged.
+
+Done when:
+
+- Receipt Voucher (RV01) has "Save and Send": it saves, opens the printed receipt (VP01) and the send box.
+- On VP01 a posted receipt shows "Email or WhatsApp" (Alt+M): the email carries the receipt as a PDF (amount in figures and words, mode and cheque number, bills it settles, "subject to realisation" for cheques) and is logged; WhatsApp opens a message with the same words (or sends through the WhatsApp module when it is on).
+- Only posted receipts can be sent; payment vouchers are refused.
+- Why: Zoho and Vyapar send a payment receipt as soon as the payment is recorded; customers ask for it to close their own books.
 
 ## 4.2 POS
 
@@ -4061,6 +4103,157 @@ Done when:
 - **Targets.** Scope 1, 2, 1+2, 3, energy, water, waste, LTIFR as a % cut from a base year; renewable share, waste recovered, women share, training hours as a level to reach. Progress = how far along the way, with met / on track (50%+) / behind.
 - **Dashboard.** Scope 1+2 with change on last year, Scope 3, intensity, energy, renewable share, water, waste, people, LTIFR, fines, pending complaints, BRSR answered, scorecard and quickest gains, drafts to approve and months with no data.
 
+## 15.2 Print formats
+
+<a id="s-prn-01"></a>
+
+### US-PRN-01 · Quotations, orders and challans in the print template — In progress (45%)
+
+As the ESG officer, I want quotations, orders and challans in the print template: oV01 prints quotations, sales orders, delivery challans (three copies, Rule 55), purchase orders, goods receipts and rejections in the party's PT01 template: logo, colour, signatory, signature, footer, per-document terms; our company is always the issuer; CGST/SGST or IGST columns.
+
+Done when:
+
+- Quotation, sales order, delivery challan, purchase order, goods receipt, rejection in/out print in the party's template (PT01): logo, colour, font, size, signatory, signature picture, footer.
+- Our company is always the issuer on top; the party is in the box (Quotation to, Order from, Consignee, Order placed on, Received from, Returned to). Before, a purchase order showed the supplier on top and our name nowhere.
+- Tax columns as on invoices: CGST and SGST within the state, IGST otherwise.
+- Standard terms per document type in the template (Terms on a quotation / sales order / delivery challan / purchase order), used when the document has none.
+- Delivery challan: Original for Consignee, Duplicate for Transporter, Triplicate for Consigner (Rule 55), with a receiver's signature line. A quotation shows our bank account; a PO shows Deliver to and asks the supplier to quote the PO number.
+
+<a id="s-prn-02"></a>
+
+### US-PRN-02 · Invoice print corrections — In progress (45%)
+
+As the ESG officer, I want invoice print corrections: debit note for goods returned carries our name as issuer; export buyer shown as outside India; due date hidden on notes; Rule 46 gaps (our address, buyer address, HSN, words) shown above the sheet.
+
+Done when:
+
+- A debit note for goods sent back to a supplier is issued by us: our name on top, the supplier in To (supplier). Before, the supplier's name was on top.
+- Export buyer without GSTIN shows Outside India (export) instead of Unregistered.
+- Credit and debit notes no longer show the original bill's due date.
+- Above the sheet (not printed): what Rule 46 needs but the masters lack (our address, the buyer's address for B2B or 50,000 and above, HSN/SAC, amount in words).
+
+<a id="s-prn-03"></a>
+
+### US-PRN-03 · Export and SEZ place of supply — In progress (45%)
+
+As the ESG officer, I want export and SEZ place of supply: an export to an overseas buyer defaults to place of supply 96 and takes IGST; a supply to an SEZ unit is inter-State (IGST Act s.7(5)) even within our state.
+
+Done when:
+
+- Sale to an overseas buyer with no state: place of supply 96 Foreign Country (it was our own state, which put CGST and SGST on an export with payment of tax).
+- Sale to an SEZ unit (or an export) is an inter-State supply under IGST Act s.7(5): IGST, even when the SEZ is in our state. Under LUT no tax, as before.
+
+<a id="s-prn-04"></a>
+
+### US-PRN-04 · Invoice PDF matches the printed invoice — In progress (45%)
+
+As the ESG officer, I want invoice PDF matches the printed invoice: pDF (email and signed): same title as print incl. export LUT/IGST declaration, copy marking, state names and codes, place of supply, reverse charge, tax per line, HSN summary, e-invoice IRN with signed QR code, UPI QR, credit/debit note reference and reason, certified line.
+
+Done when:
+
+- Same title as the print: Tax Invoice, Bill of Supply (with the composition declaration), Credit Note, Debit Note, Export Invoice (supply under LUT without payment of IGST / with payment of IGST).
+- Original for Recipient marking, our state, the buyer's address, state name and code, place of supply with name, reverse charge Yes/No, order reference.
+- Lines show GST rate and tax amount (Rule 46) and the amount; other charges listed; HSN summary beside the totals; TCS and foreign currency value.
+- e-Invoice: IRN, Ack No. and date and the signed QR code drawn as a QR; practice IRNs say so. UPI QR code for the amount due.
+- Credit/debit note: Against <invoice> dated ..., reason. Amount in words; certified line.
+
+<a id="s-prn-06"></a>
+
+### US-PRN-06 · Voucher print (receipt, payment, journal, contra) — In progress (70%)
+
+As the ESG officer, I want voucher print (receipt, payment, journal, contra): vP01 prints any voucher: our letterhead, the party who paid or was paid, bank and cheque/UPI details, lines with bill references, amount in figures and words, narration, Prepared/Checked/Approved or Receiver's signature and authorised signatory.
+
+Done when:
+
+- Print button on an opened voucher (Receipt, Payment, Journal, Contra) and menu Accounting > Vouchers > Voucher Print.
+- Our letterhead (default print template's colour, logo, signatory and signature), voucher title, number, date, reference.
+- Receipt: Received with thanks from (name, address, GSTIN) and Received in (bank or cash, cheque/UPI number and date, 'subject to realisation' for cheques). Payment: Paid to and Paid from.
+- Every line with its bill references, totals, amount in figures and words, narration.
+- Signature boxes: Prepared by (the user who entered it), Checked by, Approved by (Receiver's signature on a payment), For <company> Authorised Signatory.
+- API: GET /api/vouchers/:id/print.
+
+<a id="s-prn-08"></a>
+
+### US-PRN-08 · Reminder letter and payslip prints — In progress (70%)
+
+As the ESG officer, I want reminder letter and payslip prints: payment reminder prints alone on a letterhead with the customer's address; payslip shows net pay in words; Form 130 no longer shows a minus zero.
+
+Done when:
+
+- Payment reminder: printing shows only the letter, on our letterhead (name, address, phone, email, GSTIN), with the date and the customer's name and address.
+- Payslip: net pay in words under the net pay.
+- Form 130 Part B: 'Less tax deducted by this employer' shows 0 instead of -0 when nothing was deducted.
+
+<a id="s-prn-09"></a>
+
+### US-PRN-09 · Gate pass, visitor pass and barcode labels — In progress (35%)
+
+As the ESG officer, I want gate pass, visitor pass and barcode labels: visitor and gate pass print alone on A5 with company name, purpose, ID and signature lines; barcode label price includes GST as the buyer pays it.
+
+Done when:
+
+- Visitor and gate pass print alone on A5 with company name, purpose, ID and signature lines; barcode label price includes GST as the buyer pays it.
+
+<a id="s-prn-10"></a>
+
+### US-PRN-10 · Pick list and packing list prints — In progress (35%)
+
+As the ESG officer, I want pick list and packing list prints: warehouse pick list and packing list print alone on A4 portrait with the company name and checked-by lines, without the screen around them.
+
+Done when:
+
+- Warehouse pick list and packing list print alone on A4 portrait with the company name and checked-by lines, without the screen around them.
+
+<a id="s-prn-11"></a>
+
+### US-PRN-11 · Export packing list with exporter IEC — In progress (55%)
+
+As the ESG officer, I want export packing list with exporter IEC: company profile keeps the Importer-Exporter Code; the export packing list shows exporter (name, address, GSTIN, IEC) and consignee (address, country).
+
+Done when:
+
+- Company profile keeps the Importer-Exporter Code; the export packing list shows exporter (name, address, GSTIN, IEC) and consignee (address, country).
+
+<a id="s-prn-12"></a>
+
+### US-PRN-12 · HR letter print — In progress (55%)
+
+As the ESG officer, I want hR letter print: hR letters print alone on A4 under the company letterhead (name, address, phone, email, CIN).
+
+Done when:
+
+- HR letters print alone on A4 under the company letterhead (name, address, phone, email, CIN).
+
+<a id="s-prn-13"></a>
+
+### US-PRN-13 · Board meeting notice and minutes — In progress (55%)
+
+As the ESG officer, I want board meeting notice and minutes: print gives the notice of meeting (agenda, date, place, by order of the Board) or the minutes (present, leave of absence, chair, business and result, minutes text, chairperson with date and place); minutes no longer cut at 200 characters.
+
+Done when:
+
+- Print gives the notice of meeting (agenda, date, place, by order of the Board) or the minutes (present, leave of absence, chair, business and result, minutes text, chairperson with date and place); minutes no longer cut at 200 characters.
+
+<a id="s-prn-14"></a>
+
+### US-PRN-14 · Customer portal statement print — In progress (55%)
+
+As the ESG officer, I want customer portal statement print: the statement of account in the customer portal prints alone on A4 with our name, the customer and the period.
+
+Done when:
+
+- The statement of account in the customer portal prints alone on A4 with our name, the customer and the period.
+
+<a id="s-prn-15"></a>
+
+### US-PRN-15 · Report prints — In progress (35%)
+
+As the ESG officer, I want report prints: tab strips and empty answer boxes no longer print; typed answers print as text (BRSR, ESG scorecard); Board MIS pack prints whole on A4 portrait.
+
+Done when:
+
+- Tab strips and empty answer boxes no longer print; typed answers print as text (BRSR, ESG scorecard); Board MIS pack prints whole on A4 portrait.
+
 <a id="s-16"></a>
 
 # 16 Production
@@ -4662,87 +4855,6 @@ As the HR manager, I want planning analysis: planned hours against capacity (wee
 Done when:
 
 - Acceptance points to be written in the spec.
-
-## 17.3 Print formats
-
-<a id="s-prn-01"></a>
-
-### US-PRN-01 · Quotations, orders and challans in the print template — In progress (45%)
-
-As the HR manager, I want quotations, orders and challans in the print template: oV01 prints quotations, sales orders, delivery challans (three copies, Rule 55), purchase orders, goods receipts and rejections in the party's PT01 template: logo, colour, signatory, signature, footer, per-document terms; our company is always the issuer; CGST/SGST or IGST columns.
-
-Done when:
-
-- Quotation, sales order, delivery challan, purchase order, goods receipt, rejection in/out print in the party's template (PT01): logo, colour, font, size, signatory, signature picture, footer.
-- Our company is always the issuer on top; the party is in the box (Quotation to, Order from, Consignee, Order placed on, Received from, Returned to). Before, a purchase order showed the supplier on top and our name nowhere.
-- Tax columns as on invoices: CGST and SGST within the state, IGST otherwise.
-- Standard terms per document type in the template (Terms on a quotation / sales order / delivery challan / purchase order), used when the document has none.
-- Delivery challan: Original for Consignee, Duplicate for Transporter, Triplicate for Consigner (Rule 55), with a receiver's signature line. A quotation shows our bank account; a PO shows Deliver to and asks the supplier to quote the PO number.
-
-<a id="s-prn-02"></a>
-
-### US-PRN-02 · Invoice print corrections — In progress (45%)
-
-As the HR manager, I want invoice print corrections: debit note for goods returned carries our name as issuer; export buyer shown as outside India; due date hidden on notes; Rule 46 gaps (our address, buyer address, HSN, words) shown above the sheet.
-
-Done when:
-
-- A debit note for goods sent back to a supplier is issued by us: our name on top, the supplier in To (supplier). Before, the supplier's name was on top.
-- Export buyer without GSTIN shows Outside India (export) instead of Unregistered.
-- Credit and debit notes no longer show the original bill's due date.
-- Above the sheet (not printed): what Rule 46 needs but the masters lack (our address, the buyer's address for B2B or 50,000 and above, HSN/SAC, amount in words).
-
-<a id="s-prn-03"></a>
-
-### US-PRN-03 · Export and SEZ place of supply — In progress (45%)
-
-As the HR manager, I want export and SEZ place of supply: an export to an overseas buyer defaults to place of supply 96 and takes IGST; a supply to an SEZ unit is inter-State (IGST Act s.7(5)) even within our state.
-
-Done when:
-
-- Sale to an overseas buyer with no state: place of supply 96 Foreign Country (it was our own state, which put CGST and SGST on an export with payment of tax).
-- Sale to an SEZ unit (or an export) is an inter-State supply under IGST Act s.7(5): IGST, even when the SEZ is in our state. Under LUT no tax, as before.
-
-<a id="s-prn-04"></a>
-
-### US-PRN-04 · Invoice PDF matches the printed invoice — In progress (45%)
-
-As the HR manager, I want invoice PDF matches the printed invoice: pDF (email and signed): same title as print incl. export LUT/IGST declaration, copy marking, state names and codes, place of supply, reverse charge, tax per line, HSN summary, e-invoice IRN with signed QR code, UPI QR, credit/debit note reference and reason, certified line.
-
-Done when:
-
-- Same title as the print: Tax Invoice, Bill of Supply (with the composition declaration), Credit Note, Debit Note, Export Invoice (supply under LUT without payment of IGST / with payment of IGST).
-- Original for Recipient marking, our state, the buyer's address, state name and code, place of supply with name, reverse charge Yes/No, order reference.
-- Lines show GST rate and tax amount (Rule 46) and the amount; other charges listed; HSN summary beside the totals; TCS and foreign currency value.
-- e-Invoice: IRN, Ack No. and date and the signed QR code drawn as a QR; practice IRNs say so. UPI QR code for the amount due.
-- Credit/debit note: Against <invoice> dated ..., reason. Amount in words; certified line.
-
-<a id="s-prn-06"></a>
-
-### US-PRN-06 · Voucher print (receipt, payment, journal, contra) — In progress (70%)
-
-As the HR manager, I want voucher print (receipt, payment, journal, contra): vP01 prints any voucher: our letterhead, the party who paid or was paid, bank and cheque/UPI details, lines with bill references, amount in figures and words, narration, Prepared/Checked/Approved or Receiver's signature and authorised signatory.
-
-Done when:
-
-- Print button on an opened voucher (Receipt, Payment, Journal, Contra) and menu Accounting > Vouchers > Voucher Print.
-- Our letterhead (default print template's colour, logo, signatory and signature), voucher title, number, date, reference.
-- Receipt: Received with thanks from (name, address, GSTIN) and Received in (bank or cash, cheque/UPI number and date, 'subject to realisation' for cheques). Payment: Paid to and Paid from.
-- Every line with its bill references, totals, amount in figures and words, narration.
-- Signature boxes: Prepared by (the user who entered it), Checked by, Approved by (Receiver's signature on a payment), For <company> Authorised Signatory.
-- API: GET /api/vouchers/:id/print.
-
-<a id="s-prn-08"></a>
-
-### US-PRN-08 · Reminder letter and payslip prints — In progress (70%)
-
-As the HR manager, I want reminder letter and payslip prints: payment reminder prints alone on a letterhead with the customer's address; payslip shows net pay in words; Form 130 no longer shows a minus zero.
-
-Done when:
-
-- Payment reminder: printing shows only the letter, on our letterhead (name, address, phone, email, GSTIN), with the date and the customer's name and address.
-- Payslip: net pay in words under the net pay.
-- Form 130 Part B: 'Less tax deducted by this employer' shows 0 instead of -0 when nothing was deducted.
 
 <a id="s-18"></a>
 

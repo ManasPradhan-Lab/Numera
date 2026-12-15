@@ -10132,6 +10132,69 @@
    }
   },
   {
+   "id": "FLW-07",
+   "module": "Sales and billing",
+   "name": "Place of supply from the delivery address",
+   "desc": "Choosing a Ship To address suggests the place of supply (IGST s.10(1)(a) delivery state for the buyer, s.10(1)(b) buyer's state for a third person) with a Use button; never changed by itself",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/ledgers/:id/addresses"
+    ],
+    "screen": [
+     "salesinvoice"
+    ],
+    "tests": [
+     "flw07"
+    ]
+   }
+  },
+  {
+   "id": "FLW-08",
+   "module": "Sales and billing",
+   "name": "Statement of account by print, PDF, email or WhatsApp",
+   "desc": "SOA1: a customer's or supplier's account for a period with references, running balance and open bills; PDF; emailed with the PDF through the mail server or shared on WhatsApp, logged",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "mail_log"
+    ],
+    "api": [
+     "GET /api/statements/:ledger",
+     "GET /api/statements/:ledger/pdf",
+     "POST /api/mail/statement/:ledger"
+    ],
+    "screen": [
+     "statement"
+    ],
+    "tests": [
+     "flw08"
+    ]
+   }
+  },
+  {
+   "id": "FLW-09",
+   "module": "Sales and billing",
+   "name": "Send the receipt after saving",
+   "desc": "Save and Send on a receipt voucher; the printed receipt goes to the customer by email with a PDF or on WhatsApp, logged",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "mail_log"
+    ],
+    "api": [
+     "POST /api/mail/receipt/:id"
+    ],
+    "screen": [
+     "voucherprint"
+    ],
+    "tests": [
+     "flw09"
+    ]
+   }
+  },
+  {
    "id": "PRN-09",
    "module": "Print formats",
    "name": "Gate pass, visitor pass and barcode labels",

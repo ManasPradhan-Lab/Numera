@@ -2,7 +2,7 @@
 
 Every table in the Numera database, grouped by area, with how they link. Generated from the live database by `npm run docs` — regenerate after every migration; never edit by hand.
 
-Source: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (170 migrations). 496 tables, 1422 links. Last made: 15-Dec-2026.
+Source: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (172 migrations). 496 tables, 1422 links. Last made: 15-Dec-2026.
 
 Reading the diagrams (they show keys and links only; every column is in the table list under each diagram): `PK` primary key · `FK` link to another table · a line `}o--||` means "many … belong to one …". Business tables carry `company_id` (the company they belong to); account-wide tables carry `tenant_id`. Each area is the module whose features declare the table, or whose table prefix it shares.
 
@@ -442,6 +442,7 @@ Made in `001_platform.sql`.
 | books_from | date | no |  |  |
 | created_at | timestamptz | no |  |  |
 | is_demo_source | bool | no |  |  |
+| iec | text | yes |  |  |
 
 ## company_setting
 

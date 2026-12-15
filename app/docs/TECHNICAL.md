@@ -2,7 +2,7 @@
 
 How Numera is built, filed under the same numbered feature tree as the functional specification: the architecture first, then for each module the tables, API routes, screens and tests that prove each feature. The module tables are made from `progress/features.json` and checked against the live database, the registered routes and the last test run.
 
-Last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15). Database: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 496 tables, 63 functions, 10 triggers, 170 migrations applied. Tests: 767 of 768 pass (run 15/12/2026, 09:17:13).
+Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). Database: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 496 tables, 63 functions, 10 triggers, 172 migrations applied. Tests: 772 of 772 pass (run 15/12/2026, 09:40:43).
 
 ## Design tree
 
@@ -21,9 +21,9 @@ Last made: 15-Dec-2026, from `main` at 4307d5c (2026-12-15). Database: PostgreSQ
 - [12 eCommerce](#t-12): [12.1 eCommerce sync](#t-12-1)
 - [13 Inventory](#t-13): [13.1 Inventory and warehouse](#t-13-1) · [13.2 Front desk](#t-13-2) · [13.3 Logistics](#t-13-3) · [13.4 Warehouse operations](#t-13-4)
 - [14 Fleet](#t-14): [14.1 Fleet management](#t-14-1)
-- [15 ESG](#t-15): [15.1 ESG and BRSR](#t-15-1)
+- [15 ESG](#t-15): [15.1 ESG and BRSR](#t-15-1) · [15.2 Print formats](#t-15-2)
 - [16 Production](#t-16): [16.1 Manufacturing](#t-16-1) · [16.2 Plant maintenance](#t-16-2) · [16.3 Shop floor](#t-16-3) · [16.4 Product lifecycle](#t-16-4)
-- [17 HRMS](#t-17): [17.1 Payroll and HR](#t-17-1) · [17.2 Staff planning](#t-17-2) · [17.3 Print formats](#t-17-3)
+- [17 HRMS](#t-17): [17.1 Payroll and HR](#t-17-1) · [17.2 Staff planning](#t-17-2)
 - [18 Across the app](#t-18): [18.1 Platform services](#t-18-1) · [18.2 Editions](#t-18-2) · [18.3 AI and smart features](#t-18-3)
 - [19 Apps and links](#t-apps)
 - [20 Operations](#t-ops)
@@ -399,6 +399,9 @@ Migrations: `001_platform.sql`, `003_accounting.sql`, `017_reminders.sql`, `019_
 | [FLW-02](#f-flw-02) Copy as new | — | `GET /api/invoices/:id/edit` | `web/src/screens/invoiceprint.tsx` | `flw02` (1 pass) | In progress (45%) |
 | [FLW-04](#f-flw-04) Bill to / Ship to (delivery addresses) | `party_address` | `GET /api/ledgers/:id/addresses`, `POST /api/ledgers/:id/addresses`, `PUT /api/party-addresses/:id`, `DELETE /api/party-addresses/:id` | `web/src/screens/ledgers.tsx` | `flw04` (2 pass) | Built |
 | [FLW-05](#f-flw-05) Receive payment / pay bill from the invoice | — | `GET /api/ledgers/:id/pending-bills` | `web/src/screens/invoiceprint.tsx` | `flw05` (1 pass) | In progress (45%) |
+| [FLW-07](#f-flw-07) Place of supply from the delivery address | — | `GET /api/ledgers/:id/addresses` | `web/src/screens/salesinvoice.tsx` | `flw07` (1 pass) | In progress (45%) |
+| [FLW-08](#f-flw-08) Statement of account by print, PDF, email or WhatsApp | `mail_log` | `GET /api/statements/:ledger`, `GET /api/statements/:ledger/pdf`, `POST /api/mail/statement/:ledger` | `web/src/screens/statement.tsx` | `flw08` (2 pass) | Built |
+| [FLW-09](#f-flw-09) Send the receipt after saving | `mail_log` | `POST /api/mail/receipt/:id` | `web/src/screens/voucherprint.tsx` | `flw09` (1 pass) | Built |
 
 <a id="t-4-2"></a>
 
@@ -908,6 +911,28 @@ Migrations: `1050_esg.sql`.
 | [ESG-09](#f-esg-09) MSME ESG scorecard | — | `GET /api/esg/scorecard` | `web/src/screens/esg.tsx` | `esg09` (2 pass) | In progress (70%) |
 | [ESG-10](#f-esg-10) Targets and ESG dashboard | `esg_target` | `GET /api/esg/targets`, `POST /api/esg/targets`, `PUT /api/esg/targets/:id`, `DELETE /api/esg/targets/:id`, `GET /api/esg/dashboard` | `web/src/screens/esg.tsx` | `esg10` (1 pass) | Built |
 
+<a id="t-15-2"></a>
+
+## 15.2 Print formats
+
+Sellable modules: **Accounting Core** (`core`) · **Sales and Billing** (`sales`; API `/api/recurring`, `/api/price-lists`, `/api/schemes`, `/api/margin`) · **Exports and Imports** (`exim`; API `/api/exim`) · **Inventory** (`inventory`; API `/api/kits`, `/api/reorder`, `/api/season-events`, `/api/inventory`, `/api/stock/ageing`, `/api/stock/count-sheet`, `/api/stock/counts`, `/api/stock/expiry`, `/api/stock/movement`, `/api/stock/reorder`, `/api/stock/transfers`, `/api/stock/journals`) · **Gate and Visitors** (`gate`; API `/api/visitors`) · **Warehouse** (`warehouse`; API `/api/warehouse`; needs inventory) · **ESG and BRSR** (`esg`; API `/api/esg`) · **Costing and MIS** (`costing`; API `/api/costing`) · **Internal Audit** (`audit`; API `/api/audit/caro`, `/api/audit/controls`, `/api/audit/duties`, `/api/audit/queries`, `/api/audit/summary`) · **Company Secretarial** (`secretarial`; API `/api/cs`) · **Payroll** (`payroll`; API `/api/payroll`, `/api/me/payslips`; needs hrms).
+
+| Feature | Tables | API routes | Screens | Tests | Status |
+|---|---|---|---|---|---|
+| [PRN-01](#f-prn-01) Quotations, orders and challans in the print template | — | `GET /api/print-templates/for/:voucher` | `web/src/screens/docview.tsx`, `web/src/screens/printtemplates.tsx` | `prn.tpl` (1 pass) | In progress (45%) |
+| [PRN-02](#f-prn-02) Invoice print corrections | — | `GET /api/invoices/:id` | `web/src/screens/invoiceprint.tsx` | `prn.export` (1 pass) | In progress (45%) |
+| [PRN-03](#f-prn-03) Export and SEZ place of supply | — | `POST /api/invoices` | `web/src/screens/salesinvoice.tsx` | `prn.export` (1 pass) | In progress (45%) |
+| [PRN-04](#f-prn-04) Invoice PDF matches the printed invoice | — | `POST /api/invoices/:id/pdf` | `web/src/screens/invoiceprint.tsx` | `prn.pdf` (1 pass) | In progress (45%) |
+| [PRN-06](#f-prn-06) Voucher print (receipt, payment, journal, contra) | — | `GET /api/vouchers/:id/print` | `web/src/screens/voucherprint.tsx` | `prn.voucher` (1 pass) | In progress (70%) |
+| [PRN-08](#f-prn-08) Reminder letter and payslip prints | — | `GET /api/reminders/:id/letter`, `GET /api/payroll/payslips/:id` | `web/src/screens/reminders.tsx`, `web/src/screens/payroll.tsx` | `prn.letter` (1 pass) | In progress (70%) |
+| [PRN-09](#f-prn-09) Gate pass, visitor pass and barcode labels | — | — | `web/src/screens/visitors.tsx`, `web/src/screens/serials.tsx` | — | In progress (35%) |
+| [PRN-10](#f-prn-10) Pick list and packing list prints | — | — | `web/src/screens/warehouse.tsx` | — | In progress (35%) |
+| [PRN-11](#f-prn-11) Export packing list with exporter IEC | `1650_company_iec.sql` | `PUT /api/company/profile`, `GET /api/exim/exports` | `web/src/screens/setup.tsx`, `web/src/screens/exim.tsx` | `prn.iec` | In progress (55%) |
+| [PRN-12](#f-prn-12) HR letter print | — | `GET /api/hrms/letters/:id` | `web/src/screens/hrmsplus.tsx` | `prn.minutes` | In progress (55%) |
+| [PRN-13](#f-prn-13) Board meeting notice and minutes | — | `PUT /api/cs/meetings/:id`, `POST /api/cs/meetings/:id/sign` | `web/src/screens/secretarial.tsx` | `prn.minutes` | In progress (55%) |
+| [PRN-14](#f-prn-14) Customer portal statement print | — | `GET /api/cp/statement` | `web/src/screens/customerapp.tsx` | — | In progress (55%) |
+| [PRN-15](#f-prn-15) Report prints | — | — | `web/src/screens/costing.tsx`, `web/src/screens/esg.tsx`, `web/src/screens/internalaudit.tsx` | — | In progress (35%) |
+
 <a id="t-16"></a>
 
 # 16 Production
@@ -1025,21 +1050,6 @@ Migrations: `1400_appointments_planning.sql`.
 | [STP-03](#f-stp-03) Templates, copy week, auto-plan and publish | `pln_template` | `GET /api/pln/templates`, `POST /api/pln/templates`, `POST /api/pln/templates/generate`, `POST /api/pln/copy-week`, `POST /api/pln/auto-plan`, `POST /api/pln/publish`, `POST /api/pln/push-roster` | `web/src/screens/pln.tsx` | `stp03` (1 pass) | In progress (65%) |
 | [STP-04](#f-stp-04) My schedule, open shifts, swaps | `pln_request` | `GET /api/me/schedule`, `POST /api/me/shift-requests`, `GET /api/pln/requests`, `POST /api/pln/requests/:id/decide` | `web/src/screens/pln.tsx` | `stp04` (1 pass) | In progress (65%) |
 | [STP-05](#f-stp-05) Planning analysis | — | `GET /api/pln/analysis` | `web/src/screens/pln.tsx` | `stp05` (1 pass) | In progress (45%) |
-
-<a id="t-17-3"></a>
-
-## 17.3 Print formats
-
-Sellable modules: **Accounting Core** (`core`) · **Sales and Billing** (`sales`; API `/api/recurring`, `/api/price-lists`, `/api/schemes`, `/api/margin`) · **Payroll** (`payroll`; API `/api/payroll`, `/api/me/payslips`; needs hrms).
-
-| Feature | Tables | API routes | Screens | Tests | Status |
-|---|---|---|---|---|---|
-| [PRN-01](#f-prn-01) Quotations, orders and challans in the print template | — | `GET /api/print-templates/for/:voucher` | `web/src/screens/docview.tsx`, `web/src/screens/printtemplates.tsx` | `prn.tpl` (1 pass) | In progress (45%) |
-| [PRN-02](#f-prn-02) Invoice print corrections | — | `GET /api/invoices/:id` | `web/src/screens/invoiceprint.tsx` | `prn.export` (1 pass) | In progress (45%) |
-| [PRN-03](#f-prn-03) Export and SEZ place of supply | — | `POST /api/invoices` | `web/src/screens/salesinvoice.tsx` | `prn.export` (1 pass) | In progress (45%) |
-| [PRN-04](#f-prn-04) Invoice PDF matches the printed invoice | — | `POST /api/invoices/:id/pdf` | `web/src/screens/invoiceprint.tsx` | `prn.pdf` (1 pass) | In progress (45%) |
-| [PRN-06](#f-prn-06) Voucher print (receipt, payment, journal, contra) | — | `GET /api/vouchers/:id/print` | `web/src/screens/voucherprint.tsx` | `prn.voucher` (1 pass) | In progress (70%) |
-| [PRN-08](#f-prn-08) Reminder letter and payslip prints | — | `GET /api/reminders/:id/letter`, `GET /api/payroll/payslips/:id` | `web/src/screens/reminders.tsx`, `web/src/screens/payroll.tsx` | `prn.letter` (1 pass) | In progress (70%) |
 
 <a id="t-18"></a>
 
@@ -1188,7 +1198,7 @@ From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest
 
 ## 20.1 Migrations
 
-170 files in `db/migrations`, applied once each in name order by `npm run db:migrate` (`db/migrator.ts`, recorded in `schema_migrations`), then the seeds in `db/seed` (safe to re-run). Never edit an applied file; add a new one in your range (0.9).
+172 files in `db/migrations`, applied once each in name order by `npm run db:migrate` (`db/migrator.ts`, recorded in `schema_migrations`), then the seeds in `db/seed` (safe to re-run). Never edit an applied file; add a new one in your range (0.9).
 
 | Range | For | Files |
 |---|---|---|
@@ -1215,17 +1225,15 @@ From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest
 | 1300–1349 | Licences | `1300_licences.sql` |
 | 1350–1399 | Labour | `1350_labour.sql` |
 | 1400–1449 | Appointments and staff planning | `1400_appointments_planning.sql` |
-| 1450– | Later | `1600_party_addresses.sql` |
+| 1450– | Later | `1600_party_addresses.sql`, `1601_mail_statement_receipt.sql`, `1650_company_iec.sql` |
 
 ## 20.2 Tests and checks
 
-`npm test` runs `tests/*.test.ts` with `node --test` against the database in `DATABASE_URL` and saves `progress/out/tests.json`. Last run: 767 of 768 pass.
-
-Failing in the last run: `r19.demo-password: DEMO_USERS_PASSWORD moves demo sign-ins off the public default`.
+`npm test` runs `tests/*.test.ts` with `node --test` against the database in `DATABASE_URL` and saves `progress/out/tests.json`. Last run: 772 of 772 pass.
 
 Other checks: `npm run typecheck` (server and screens), `scripts/keys-check.mjs`, `menu-keys-check.mjs` and `enter-check.mjs` (keyboard on every screen), `npm run screens:number` (screen numbers), the Build Progress screen BP01 (theme file only, evidence per feature).
 
-Tests by prefix: `BUG-31` 1 · `BUG-32` 1 · `BUG-33` 1 · `BUG-34/35` 1 · `BUG-36` 1 · `BUG-37` 1 · `BUG-40` 1 · `BUG-41/42` 1 · `BUG-43` 1 · `BUG-44` 1 · `BUG-45` 1 · `BUG-46` 1 · `BUG-47` 1 · `BUG-48` 1 · `BUG-49` 1 · `BUG-50` 1 · `BUG-51` 1 · `BUG-52` 1 · `BUG-53` 1 · `BUG-54` 1 · `BUG-55` 1 · `BUG-56` 1 · `BUG-57` 1 · `BUG-58` 1 · `BUG-59` 1 · `BUG-60` 1 · `BUG-61/63` 1 · `BUG-62/64` 1 · `BUG-64` 1 · `BUG-65` 1 · `BUG-66` 1 · `BUG-67/69` 1 · `BUG-68` 1 · `BUG-70/71/72` 1 · `BUG-71` 1 · `BUG-73` 1 · `BUG-74` 1 · `BUG-75` 1 · `BUG-76` 1 · `BUG-77` 1 · `BUG-78` 1 · `Contract` 1 · `ESI` 1 · `UX-36` 1 · `acc` 40 · `access` 9 · `addon` 3 · `ai` 6 · `alerts` 1 · `api` 3 · `approvals` 7 · `apt` 1 · `apt01` 1 · `apt02` 1 · `apt03` 1 · `apt04` 1 · `apt06` 2 · `audit` 5 · `backup` 2 · `bank` 6 · `banksuggest` 2 · `bench` 2 · `benchmarks` 1 · `benefits` 3 · `bill` 3 · `billofentry` 2 · `blocked` 2 · `budgets` 1 · `ca` 2 · `careview` 3 · `cash` 1 · `claims` 2 · `close` 2 · `closemonth` 3 · `compliance` 1 · `con` 4 · `console` 10 · `cost` 6 · `cpt01` 1 · `cpt02` 1 · `cpt03` 1 · `cpt04` 1 · `cpt05` 1 · `cpt06` 1 · `cpt07` 1 · `cpt08` 1 · `cpx` 3 · `crm` 7 · `crm16` 8 · `cs` 5 · `customfields` 1 · `dashboard` 1 · `demo` 1 · `desktop` 5 · `dms` 11 · `dms15` 5 · `doc` 3 · `dsc` 1 · `each` 1 · `ecom01` 1 · `ecom02` 1 · `ecom03` 1 · `ecom04` 1 · `ecom05` 1 · `ecom06` 1 · `ecom07` 1 · `ecom08` 1 · `ecom09` 1 · `epay` 1 · `esg01` 2 · `esg02` 2 · `esg03` 1 · `esg04` 1 · `esg05` 1 · `esg06` 1 · `esg07` 1 · `esg08` 1 · `esg09` 2 · `esg10` 1 · `every` 1 · `exim` 8 · `export` 3 · `fa` 5 · `festreorder` 2 · `fix` 4 · `fleet01` 2 · `fleet02` 1 · `fleet03` 1 · `fleet04` 2 · `fleet05` 1 · `fleet06` 2 · `fleet07` 1 · `fleet08` 1 · `fleet09` 1 · `fleet10` 1 · `flw01` 1 · `flw02` 1 · `flw04` 2 · `flw05` 1 · `flw06` 1 · `fx` 3 · `fxinv` 3 · `gem01` 1 · `gem02` 1 · `gem03` 1 · `gem05` 1 · `gem07` 1 · `gem10` 1 · `gst` 39 · `guard` 1 · `hdk01` 2 · `hdk02` 2 · `hdk03` 2 · `hdk04` 4 · `hdk05` 1 · `hdk06` 2 · `hdk07` 2 · `hr` 4 · `hrms` 16 · `hrms17` 8 · `hsn` 2 · `ia` 5 · `import` 3 · `interest` 3 · `inv` 26 · `invmode` 2 · `jobcosting` 2 · `jobwork` 3 · `kits` 2 · `lang` 3 · `launcher` 5 · `lbr01` 2 · `lbr02` 1 · `lbr03` 1 · `lbr04` 1 · `lbr05` 1 · `lbr06` 1 · `lbr07` 1 · `lbr08` 1 · `lbr09` 1 · `lbr10` 1 · `lic01` 2 · `lic03` 1 · `lic04` 1 · `lic05` 1 · `lic06` 1 · `lic07` 1 · `lic08` 1 · `loan` 2 · `loanpack` 2 · `log` 4 · `mail` 7 · `maint` 5 · `margin` 2 · `me` 6 · `mfg` 2 · `mfgplan` 2 · `migrate` 3 · `mkt01` 2 · `mkt02` 1 · `mkt03` 1 · `mkt04` 1 · `mkt05` 1 · `mkt06` 1 · `mkt07` 1 · `mkt08` 1 · `mkt09` 1 · `mkt10` 1 · `modules` 3 · `msme` 3 · `notice` 3 · `noticeai` 4 · `ord` 3 · `payinsights` 1 · `payroll` 3 · `phone` 4 · `plat` 10 · `plm01` 1 · `plm02` 1 · `plm03` 1 · `plm04` 1 · `plm05` 1 · `plm06` 1 · `plm07` 1 · `plm08` 1 · `portal` 1 · `pos` 1 · `prefiling` 2 · `price` 3 · `print` 1 · `prn` 5 · `projects` 2 · `pur` 2 · `quality` 2 · `r18` 2 · `r19` 6 · `radar` 1 · `rb` 4 · `recurjournal` 2 · `rep` 8 · `rnt01` 2 · `rnt02` 1 · `rnt03` 1 · `rnt04` 1 · `rnt05` 1 · `rnt06` 1 · `rnt07` 1 · `rnt08` 1 · `sal` 6 · `salary` 3 · `salesmen` 2 · `screen` 2 · `search` 1 · `set` 1 · `sfc` 3 · `split` 1 · `src` 6 · `statutory` 3 · `stp` 1 · `stp01` 1 · `stp02` 1 · `stp03` 1 · `stp04` 1 · `stp05` 1 · `subs01` 2 · `subs02` 2 · `subs03` 1 · `subs04` 1 · `subs05` 2 · `subs06` 1 · `subs07` 1 · `subs08` 1 · `subs09` 2 · `subs10` 1 · `supplierscore` 1 · `svc` 5 · `tds` 7 · `the` 1 · `travel` 4 · `treasury` 6 · `tsh01` 2 · `tsh02` 1 · `tsh03` 1 · `van` 4 · `vendor` 7 · `views` 1 · `visitors` 2 · `vms01` 3 · `vms02` 3 · `vms03` 3 · `vms04` 3 · `vms05` 3 · `vms06` 3 · `vms07` 2 · `vms08` 2 · `vms09` 2 · `vms10` 2 · `vpt` 5 · `vpt14` 6 · `vtemplates` 2 · `wa` 1 · `wa01` 1 · `wa02` 1 · `wa03` 1 · `wa04` 1 · `wa05` 1 · `wa06` 1 · `wa07` 1 · `wa08` 1 · `wa09` 1 · `wa10` 1 · `whatif` 3 · `wip` 2 · `wms` 6.
+Tests by prefix: `BUG-31` 1 · `BUG-32` 1 · `BUG-33` 1 · `BUG-34/35` 1 · `BUG-36` 1 · `BUG-37` 1 · `BUG-40` 1 · `BUG-41/42` 1 · `BUG-43` 1 · `BUG-44` 1 · `BUG-45` 1 · `BUG-46` 1 · `BUG-47` 1 · `BUG-48` 1 · `BUG-49` 1 · `BUG-50` 1 · `BUG-51` 1 · `BUG-52` 1 · `BUG-53` 1 · `BUG-54` 1 · `BUG-55` 1 · `BUG-56` 1 · `BUG-57` 1 · `BUG-58` 1 · `BUG-59` 1 · `BUG-60` 1 · `BUG-61/63` 1 · `BUG-62/64` 1 · `BUG-64` 1 · `BUG-65` 1 · `BUG-66` 1 · `BUG-67/69` 1 · `BUG-68` 1 · `BUG-70/71/72` 1 · `BUG-71` 1 · `BUG-73` 1 · `BUG-74` 1 · `BUG-75` 1 · `BUG-76` 1 · `BUG-77` 1 · `BUG-78` 1 · `Contract` 1 · `ESI` 1 · `UX-36` 1 · `acc` 40 · `access` 9 · `addon` 3 · `ai` 6 · `alerts` 1 · `api` 3 · `approvals` 7 · `apt` 1 · `apt01` 1 · `apt02` 1 · `apt03` 1 · `apt04` 1 · `apt06` 2 · `audit` 5 · `backup` 2 · `bank` 6 · `banksuggest` 2 · `bench` 2 · `benchmarks` 1 · `benefits` 3 · `bill` 3 · `billofentry` 2 · `blocked` 2 · `budgets` 1 · `ca` 2 · `careview` 3 · `cash` 1 · `claims` 2 · `close` 2 · `closemonth` 3 · `compliance` 1 · `con` 4 · `console` 10 · `cost` 6 · `cpt01` 1 · `cpt02` 1 · `cpt03` 1 · `cpt04` 1 · `cpt05` 1 · `cpt06` 1 · `cpt07` 1 · `cpt08` 1 · `cpx` 3 · `crm` 7 · `crm16` 8 · `cs` 5 · `customfields` 1 · `dashboard` 1 · `demo` 1 · `desktop` 5 · `dms` 11 · `dms15` 5 · `doc` 3 · `dsc` 1 · `each` 1 · `ecom01` 1 · `ecom02` 1 · `ecom03` 1 · `ecom04` 1 · `ecom05` 1 · `ecom06` 1 · `ecom07` 1 · `ecom08` 1 · `ecom09` 1 · `epay` 1 · `esg01` 2 · `esg02` 2 · `esg03` 1 · `esg04` 1 · `esg05` 1 · `esg06` 1 · `esg07` 1 · `esg08` 1 · `esg09` 2 · `esg10` 1 · `every` 1 · `exim` 8 · `export` 3 · `fa` 5 · `festreorder` 2 · `fix` 4 · `fleet01` 2 · `fleet02` 1 · `fleet03` 1 · `fleet04` 2 · `fleet05` 1 · `fleet06` 2 · `fleet07` 1 · `fleet08` 1 · `fleet09` 1 · `fleet10` 1 · `flw01` 1 · `flw02` 1 · `flw04` 2 · `flw05` 1 · `flw06` 1 · `flw07` 1 · `flw08` 2 · `flw09` 1 · `fx` 3 · `fxinv` 3 · `gem01` 1 · `gem02` 1 · `gem03` 1 · `gem05` 1 · `gem07` 1 · `gem10` 1 · `gst` 39 · `guard` 1 · `hdk01` 2 · `hdk02` 2 · `hdk03` 2 · `hdk04` 4 · `hdk05` 1 · `hdk06` 2 · `hdk07` 2 · `hr` 4 · `hrms` 16 · `hrms17` 8 · `hsn` 2 · `ia` 5 · `import` 3 · `interest` 3 · `inv` 26 · `invmode` 2 · `jobcosting` 2 · `jobwork` 3 · `kits` 2 · `lang` 3 · `launcher` 5 · `lbr01` 2 · `lbr02` 1 · `lbr03` 1 · `lbr04` 1 · `lbr05` 1 · `lbr06` 1 · `lbr07` 1 · `lbr08` 1 · `lbr09` 1 · `lbr10` 1 · `lic01` 2 · `lic03` 1 · `lic04` 1 · `lic05` 1 · `lic06` 1 · `lic07` 1 · `lic08` 1 · `loan` 2 · `loanpack` 2 · `log` 4 · `mail` 7 · `maint` 5 · `margin` 2 · `me` 6 · `mfg` 2 · `mfgplan` 2 · `migrate` 3 · `mkt01` 2 · `mkt02` 1 · `mkt03` 1 · `mkt04` 1 · `mkt05` 1 · `mkt06` 1 · `mkt07` 1 · `mkt08` 1 · `mkt09` 1 · `mkt10` 1 · `modules` 3 · `msme` 3 · `notice` 3 · `noticeai` 4 · `ord` 3 · `payinsights` 1 · `payroll` 3 · `phone` 4 · `plat` 10 · `plm01` 1 · `plm02` 1 · `plm03` 1 · `plm04` 1 · `plm05` 1 · `plm06` 1 · `plm07` 1 · `plm08` 1 · `portal` 1 · `pos` 1 · `prefiling` 2 · `price` 3 · `print` 1 · `prn` 5 · `projects` 2 · `pur` 2 · `quality` 2 · `r18` 2 · `r19` 6 · `radar` 1 · `rb` 4 · `recurjournal` 2 · `rep` 8 · `rnt01` 2 · `rnt02` 1 · `rnt03` 1 · `rnt04` 1 · `rnt05` 1 · `rnt06` 1 · `rnt07` 1 · `rnt08` 1 · `sal` 6 · `salary` 3 · `salesmen` 2 · `screen` 2 · `search` 1 · `set` 1 · `sfc` 3 · `split` 1 · `src` 6 · `statutory` 3 · `stp` 1 · `stp01` 1 · `stp02` 1 · `stp03` 1 · `stp04` 1 · `stp05` 1 · `subs01` 2 · `subs02` 2 · `subs03` 1 · `subs04` 1 · `subs05` 2 · `subs06` 1 · `subs07` 1 · `subs08` 1 · `subs09` 2 · `subs10` 1 · `supplierscore` 1 · `svc` 5 · `tds` 7 · `the` 1 · `travel` 4 · `treasury` 6 · `tsh01` 2 · `tsh02` 1 · `tsh03` 1 · `van` 4 · `vendor` 7 · `views` 1 · `visitors` 2 · `vms01` 3 · `vms02` 3 · `vms03` 3 · `vms04` 3 · `vms05` 3 · `vms06` 3 · `vms07` 2 · `vms08` 2 · `vms09` 2 · `vms10` 2 · `vpt` 5 · `vpt14` 6 · `vtemplates` 2 · `wa` 1 · `wa01` 1 · `wa02` 1 · `wa03` 1 · `wa04` 1 · `wa05` 1 · `wa06` 1 · `wa07` 1 · `wa08` 1 · `wa09` 1 · `wa10` 1 · `whatif` 3 · `wip` 2 · `wms` 6.
 
 ## 20.3 Progress and documents
 

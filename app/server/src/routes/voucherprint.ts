@@ -33,7 +33,7 @@ export async function voucherPrint(db: pg.Pool | pg.PoolClient, c: string, id: s
   const sn = (await db.query(`select name from state where code = $1`, [us.state])).rows[0]?.name || null;
   const tpl = await templateFor(db, c, null);
   return { ...v, title: TITLE[v.kind] || v.type_name, lines, total, amount, words: inWords(amount), us: { ...us, state_name: sn },
-    party: p ? { name: p.ledger, gstin: p.gstin, address: [pc.address, pc.city, pc.pin].filter(Boolean).join(', ') || null, phone: pc.phone || null } : null,
+    party: p ? { id: p.ledger_id, name: p.ledger, gstin: p.gstin, email: pc.email || null, address: [pc.address, pc.city, pc.pin].filter(Boolean).join(', ') || null, phone: pc.phone || null } : null,
     instrument: money.map((l: any) => l.instrument).find(Boolean) || null, via: money.map((l: any) => l.ledger),
     template: { id: tpl.id, layout: tpl.layout, has_logo: !!tpl.logo, has_signature: !!tpl.signature } };
 }

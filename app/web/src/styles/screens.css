@@ -504,6 +504,15 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 @media print{main:has(.inv,.cheque-wrap,.labels,.ps,.rm-letter,.gk-pass,.print-solo) .prt-co{display:none!important}
   @page{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}
   @page doc{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}}
+/* FLW-08 Statement of Account (SOA1) */
+.soa-pick{width:240px}
+.soa-bar{margin-bottom:12px}
+.soa-head{display:flex;justify-content:space-between;gap:16px;padding:10px 14px}
+.soa-head>div>span{display:block}.soa-head b{display:block}.soa-head .r{text-align:right}
+@media print{.soa>h2{display:none}}
+/* FLW-07 place of supply suggestion under Ship To */
+.pos-hint{display:block;margin-top:4px;padding:4px 6px;background:var(--warn-s);color:var(--warn);border-radius:4px;font-size:var(--fs-xs);white-space:normal}
+.pos-hint .btn{font-size:var(--fs-xs);padding:0 4px;height:auto;text-decoration:underline}
 /* PRN-09 gate pass: our name, kind and three signature lines; prints alone at pass size */
 .gk-co{font-weight:700;font-size:var(--fs-kpi)}.gk-kind{color:var(--muted);text-transform:uppercase;font-size:var(--fs-sm);letter-spacing:.06em;margin-bottom:4px}
 .gk-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;padding:0 14px 12px;font-size:var(--fs-sm);color:var(--muted)}.gk-sign>div{border-top:1px solid var(--line);padding-top:4px}

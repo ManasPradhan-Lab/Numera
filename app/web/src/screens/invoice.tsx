@@ -100,7 +100,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <label className="fld"><span>{S ? 'Order / Ref. No.' : 'Supplier Bill No.'}{!S && <i> *</i>}</span><input className="in" maxLength={40} value={h.ref_no} onChange={e => setH({ ...h, ref_no: e.target.value })} /></label>
             <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
               {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>
-            {S && <ShipToField partyId={P?.id} value={ship} set={setShip} />}
+            {S && <ShipToField partyId={P?.id} value={ship} set={setShip} pos={{ value: h.pos, set: v => setH(x => ({ ...x, pos: v })), party: P, states: ref?.states }} />}
             <label className="fld"><span>Due Date</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
             {cur && <label className="fld"><span>Exchange rate ₹ for 1 {cur} <i>*</i></span><input className="in num" inputMode="decimal" value={fx} onChange={e => { fxTyped.current = true; setFx(e.target.value); }} aria-label={`Exchange rate for ${cur}`} title="Rates and charges below are in this currency; the books and GST returns get rupees at this rate" /></label>}
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}

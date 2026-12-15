@@ -79,7 +79,7 @@ put('HRMS/Claims', 'claims', 'travel', 'trips');
 put('Reports/Books', 'reports', 'insights');
 put('Reports/Financial', 'benchmarks', 'consolidation', 'loan-pack', 'cost-report');
 put('Reports/Review', 'ca-review', 'audit-trail');
-put('Reports/Outstanding', 'collections', 'reminders', 'interest');
+put('Reports/Outstanding', 'collections', 'reminders', 'interest', 'statements');
 put('Settings', 'integrations', 'backups', 'import', 'migrate', 'export', 'number-series', 'custom-fields', 'custom', 'addons', 'mail', 'dsc', 'approval-rules', 'approval-delegates', 'branches', 'gst-registrations', 'settings', 'company');
 
 /** Lists that many screens need to fill their drop-downs: readable with any profile. */

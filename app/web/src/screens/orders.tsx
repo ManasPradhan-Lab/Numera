@@ -163,7 +163,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
             <label className="fld"><span>{K.ref}</span><input className="in" maxLength={40} value={h.ref_no} onChange={e => setH({ ...h, ref_no: e.target.value })} /></label>
             {S && <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
               {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>}
-            {S && <ShipToField partyId={P?.id} value={ship} set={setShip} />}
+            {S && <ShipToField partyId={P?.id} value={ship} set={setShip} pos={{ value: h.pos, set: v => setH(x => ({ ...x, pos: v })), party: P, states: ref?.states }} />}
             {K.due && <label className="fld"><span>{K.due}</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} /></label>}
           </div></div>
         {pullFor && <PullPanel target={pullFor} partyId={P?.id} lines={lines} setLines={setLines} auto={auto} />}

@@ -1,8 +1,9 @@
 // FLW-01..05 Day-to-day flow (Dec 2026 research against Tally, Zoho, Busy, Odoo):
 // FLW-01 next-step buttons on a document (quotation → order → challan → invoice; PO → GRN → bill), FLW-02 copy as new,
 // FLW-04 delivery addresses (Bill to / Ship to),
-// FLW-05 receive or pay straight from an invoice or bill. Plus the company letterhead on printed reports.
+// FLW-05 receive or pay straight from an invoice or bill, FLW-07 place of supply hint under Ship To. Plus the company letterhead on printed reports.
 import { useEffect, useState } from 'react';
+import { posSuggestion } from '../../../shared/pos';
 import { useLoad, send, ddmmyyyy, Field } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 
@@ -77,14 +78,17 @@ export function DeliveryAddresses({ ledgerId, party, toast }: { ledgerId: string
 }
 
 /** Ship-to picker on quotations, orders, challans and invoices. The party's default address is picked unless one is set. */
-export function ShipToField({ partyId, value, set }: { partyId?: string; value: string; set: (v: string) => void }) {
+export function ShipToField({ partyId, value, set, pos }: { partyId?: string; value: string; set: (v: string) => void;
+  pos?: { value: string; set: (v: string) => void; party?: { gstin?: string | null; state_code?: string | null }; states?: { code: string; name: string }[] } }) {
   const { data } = useLoad<any[]>(partyId ? `/api/ledgers/${partyId}/addresses` : null);
   useEffect(() => { if (!data) return; if (value && value !== 'none' && !data.some(a => a.id === value)) { set(''); return; } if (!value) { const d = data.find(a => a.is_default); if (d) set(d.id); } }, [data]);
   if (!partyId || !data?.length) return null;
   const a = data.find(x => x.id === value);
   return <label className="fld"><span>Ship To</span><select className="in" value={value || 'none'} onChange={e => set(e.target.value)} aria-label="Ship to address">
     <option value="none">Same as billing address</option>{data.map(x => <option key={x.id} value={x.id}>{x.label} · {x.city}</option>)}</select>
-    {a && <small>{[a.line1, a.city, a.pin, 'state ' + a.state_code].join(', ')}{a.gstin ? ' · ' + a.gstin : ''}</small>}</label>;
+    {a && <small>{[a.line1, a.city, a.pin, 'state ' + a.state_code].join(', ')}{a.gstin ? ' · ' + a.gstin : ''}</small>}
+    {pos && (() => { const s = posSuggestion(a, pos.party, pos.value); if (!s) return null; const nm = pos.states?.find(x => x.code === s.code)?.name || '';
+      return <small className="pos-hint">{s.why} <button type="button" className="btn t" onClick={() => pos.set(s.code === pos.party?.state_code ? '' : s.code)}>Use {s.code} {nm}</button></small>; })()}</label>;
 }
 export const shipId = (v: string) => v && v !== 'none' ? v : undefined;
 
