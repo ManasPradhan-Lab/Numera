@@ -319,7 +319,7 @@ tr.mute td{color:var(--muted)}
 .ps-kv dd{text-align:start}
 .ps h3{font-size:var(--fs-body);margin:14px 0 6px}
 /* Printed reports keep their title and period (the toolbar stays off paper); invoices, cheques and labels print without it. */
-@media print{main:not(:has(.inv,.cheque-wrap,.labels,.rm-letter)) .ph{display:block!important;margin-bottom:6px}.ph .tools,.ph .rp-bar{display:none!important}}
+@media print{main:not(:has(.inv,.cheque-wrap,.labels,.rm-letter,.gk-pass)) .ph{display:block!important;margin-bottom:6px}.ph .tools,.ph .rp-bar{display:none!important}}
 /* RB01 report builder: saved list on the left, builder and result on the right; columns as tick chips */
 .ent.rb{grid-template-columns:240px minmax(0,1fr)}
 .rb-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
@@ -501,6 +501,32 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 /* FLW-04 ship-to block; company letterhead and page numbers on printed reports */
 .prt-co{border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}
 .prt-co b{font-size:var(--fs-md);display:block}.prt-co span{display:inline-block;margin-inline-end:14px;font-size:var(--fs-sm)}.prt-co .prt-at{float:right;margin:0;color:var(--muted)}
-@media print{main:has(.inv,.cheque-wrap,.labels,.ps,.rm-letter) .prt-co{display:none!important}
+@media print{main:has(.inv,.cheque-wrap,.labels,.ps,.rm-letter,.gk-pass,.print-solo) .prt-co{display:none!important}
   @page{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}
   @page doc{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}}
+/* PRN-09 gate pass: our name, kind and three signature lines; prints alone at pass size */
+.gk-co{font-weight:700;font-size:var(--fs-kpi)}.gk-kind{color:var(--muted);text-transform:uppercase;font-size:var(--fs-sm);letter-spacing:.06em;margin-bottom:4px}
+.gk-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;padding:0 14px 12px;font-size:var(--fs-sm);color:var(--muted)}.gk-sign>div{border-top:1px solid var(--line);padding-top:4px}
+@media print{.labels{page:doc}.toast{display:none!important}*:has(> .gk-pass) > :not(.gk-pass){display:none!important}.gk-pass{border:1px solid var(--line-strong);max-width:100mm;margin:0;page:pass}@page pass{size:A5 portrait;margin:10mm}}
+/* PRN-10 print-solo: a card that prints alone (pick list, packing lists, HR letter, minutes, statements). Its ancestors turn to
+   plain blocks so a named portrait page can apply; its form fields and buttons stay off paper. */
+.prn-head{display:none}
+@media print{*:has(.print-solo){display:block!important;grid-template-columns:none!important}
+  *:has(.print-solo) > :not(:has(.print-solo)):not(.print-solo){display:none!important}
+  main:has(.print-solo) .ph{display:none!important}
+  .print-solo{page:doc;border:0!important;max-width:none}.print-solo .fg,.print-solo .foot,.print-solo .errs,.print-solo button,.print-solo input,.print-solo select,.print-solo textarea{display:none!important}
+  .print-solo h2[data-sn]::before{display:none}.prn-head{display:flex!important;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-strong);padding:0 14px 6px;margin-bottom:6px}}
+
+/* PRN-12 HR letter: letterhead on top, prints alone without the heading box */
+.hl-head{border-bottom:1px solid var(--line-strong);padding-bottom:6px;margin:8px 0;font-size:var(--fs-sm);color:var(--muted)}.hl-head .inv-co{color:var(--ink)}
+@media print{.hr-letter>h2{display:none!important}.hr-letter .letter{background:none;border:0;padding:0;margin-top:14px}.hr-letter .hl-head{padding:0 0 8px}}
+
+/* PRN-13 meeting notice / minutes: shown only in print, the screen parts of the card are hidden */
+.cs-doc{display:none}
+@media print{.cs-print > :not(.cs-doc){display:none!important}.cs-print .cs-doc{display:block}.cs-doc h3{font-size:var(--fs-kpi);margin:14px 0 8px}.cs-doc p,.cs-doc li{line-height:1.5}
+  .cs-head{border-bottom:1px solid var(--line-strong);padding-bottom:6px;font-size:var(--fs-sm);color:var(--muted)}.cs-head .inv-co{color:var(--ink)}
+  .cs-doc .letter{background:none;border:0;padding:0;margin-top:12px}.cs-sign{display:flex;justify-content:space-between;margin-top:36px}}
+@media print{.print-solo.nohd>h2{display:none!important}.prn-head.col{flex-direction:column;align-items:flex-start;gap:4px}}
+/* PRN-15 report prints: no tab strips; typed answers print as plain text, empty boxes drop out */
+@media print{.tabs{display:none!important}textarea.in:placeholder-shown,input.in:placeholder-shown{display:none!important}
+  main .in{border-color:transparent!important;background:none!important;box-shadow:none!important;appearance:none;resize:none;padding-left:0}}

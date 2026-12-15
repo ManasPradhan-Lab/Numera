@@ -116,7 +116,7 @@ function Mis({ go, toast }: Ctx) {
         {!fin && <button className="btn p" onClick={() => run(async () => { await send('POST', `/api/costing/mis/${month}`, { commentary: com }); return 'Pack saved'; })} disabled={!f}>Save Pack</button>}</div></div>
     <Tabs t="MIS1" go={go} />
     {err && <div className="cd empty">{err}</div>}<Err msg={msg} />
-    {f && <div className="inv mis">
+    {f && <div className="inv mis print-solo">
       <h2 data-sn="1">Management Information: {new Date(month + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</h2>
       <p className="note">{f.fy} · {fin ? 'final' : m.saved ? 'draft saved' : 'not saved yet'} · figures as on {ddmmyyyy(f.made_on)}</p>
       <div className="tw"><table className="rp"><thead><tr><th>Results (₹)</th><th className="num">Month</th><th className="num">Same Month Last Year</th><th className="num">Year to Date</th><th className="num">Last Year to Date</th></tr></thead>

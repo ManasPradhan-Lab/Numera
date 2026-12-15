@@ -82,3 +82,28 @@ test('prn.letter: the reminder letter carries our letterhead and the customer’
   const L = ok(await S.call('GET', `/api/reminders/${kale}/letter?to=2026-07-31`));
   assert.equal(L.customer.address, 'Shop 7, Market Yard, Pune'); assert.equal(L.letterhead.gstin, '27AABCS1234F1Z5');
 });
+
+test('prn.iec: the company IEC is kept and checked, and the export list carries it with our address for the packing list', async () => {
+  const pr = ok(await S.call('GET', '/api/company/profile'));
+  assert.equal((await S.call('PUT', '/api/company/profile', { ...pr, iec: 'BAD' })).status, 400);
+  ok(await S.call('PUT', '/api/company/profile', { ...pr, iec: 'aabcs1234f', address: { line1: 'Plot 12, MIDC', city: 'Pune', pin: '411026' } }));
+  assert.equal(ok(await S.call('GET', '/api/company/profile')).iec, 'AABCS1234F');
+  const ex = ok(await S.call('POST', '/api/invoices', { kind: 'sales', date: '2026-06-12', party_id: id.uae, lines: [{ item_id: id.tile, qty: 2, rate: 1000 }] }));
+  const row = ok(await S.call('GET', '/api/exim/exports')).find((r: any) => r.voucher_id === ex.id);
+  assert.equal(row.iec, 'AABCS1234F'); assert.equal(row.co_address.city, 'Pune'); assert.equal(row.exporter.gstin, '27AABCS1234F1Z5');
+});
+
+test('prn.minutes: long minutes are kept whole (they were cut at 200 characters) and an HR letter carries the letterhead', async () => {
+  const d1 = ok(await S.call('POST', '/api/cs/directors', { name: 'Ravi Joshi', din: '04444444', role: 'managing_director', appointed_on: '2020-04-01' })).id;
+  const d2 = ok(await S.call('POST', '/api/cs/directors', { name: 'Meera Joshi', din: '05555555', role: 'director', appointed_on: '2020-04-01' })).id;
+  const m = ok(await S.call('POST', '/api/cs/meetings', { kind: 'board', date: '2026-05-10', notice_on: '2026-05-01', agenda: [{ item: 'Approve accounts', kind: 'board' }] }));
+  ok(await S.call('POST', `/api/cs/meetings/${m.id}/held`, { present: [d1, d2], chair: 'Ravi Joshi' }));
+  const text = 'RESOLVED THAT '.repeat(60).trim();
+  ok(await S.call('PUT', `/api/cs/meetings/${m.id}`, { minutes: text }));
+  assert.equal(ok(await S.call('GET', `/api/cs/meetings/${m.id}`)).minutes.length, text.length);
+  ok(await S.call('POST', `/api/cs/meetings/${m.id}/sign`, { minutes: text + ' Done.', signed_on: '2026-05-20' }));
+  assert.equal(ok(await S.call('GET', `/api/cs/meetings/${m.id}`)).minutes, text + ' Done.');
+  const emp = ok(await S.call('GET', '/api/hr/employees'))[0]; const tp = ok(await S.call('GET', '/api/hrms/letter-templates')).find((t: any) => t.code === 'EXPR');
+  if (emp && tp) { const l = ok(await S.call('POST', '/api/hrms/letters', { employee_id: emp.id, template_id: tp.id, fields: {} }));
+    const L = ok(await S.call('GET', `/api/hrms/letters/${l.id}`)); assert.equal(L.co_address.city, 'Pune'); }
+});
