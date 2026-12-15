@@ -6,3 +6,4 @@ progress/out/
 .DS_Store
 scratch/
 pages/dist/
+config.env.oracle
