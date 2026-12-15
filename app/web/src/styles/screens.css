@@ -490,3 +490,11 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 .pln-chip{border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:var(--r-sm);padding:4px 6px;margin:2px 0;background:var(--card);font-size:var(--fs-sm)}
 .pln-chip.draft{border-style:dashed}.pln-chip.warn{background:var(--warn-s)}.pln-chip.bad{background:var(--bad-s)}
 .pln-open td{background:var(--soft)}.pln-hol{background:var(--warn-s)}.pln-leave{background:var(--bad-s)}.pln-off{background:var(--soft)}
+/* FLW-03 voucher print (VP01), FLW-04 ship-to block, company letterhead and page numbers on printed reports */
+.vp-amt{font-size:var(--fs-h1)}
+.vp-sign{display:flex;gap:16px;margin-top:28px;align-items:flex-end}.vp-sign>div{flex:1;white-space:nowrap}.vp-sign .vp-for{flex:1.6;text-align:right}.vp-gap{height:44px}
+.prt-co{border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}
+.prt-co b{font-size:var(--fs-md);display:block}.prt-co span{display:inline-block;margin-inline-end:14px;font-size:var(--fs-sm)}.prt-co .prt-at{float:right;margin:0;color:var(--muted)}
+@media print{main:has(.inv,.cheque-wrap,.labels,.ps) .prt-co{display:none!important}
+  @page{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}
+  @page doc{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}}

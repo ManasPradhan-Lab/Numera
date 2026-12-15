@@ -1,6 +1,7 @@
 // Numera shell: ink top bar with module menus, side panel, code search, status bar.
 // Layout classes come from styles/app.css (approved home page); no styling here.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { PrintHead } from '../screens/flow';
 import { MODULES as ALL_MODULES, CODES, hashFor, moduleFeatures, type Item, type Module } from '../lib/menu';
 import { lettersFor } from '../../../shared/access';
 import { appFromPath } from '../../../shared/apps';
@@ -239,7 +240,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
         {onApps ? <>{coOpen && <div className="lnc-codd" onClick={e => e.stopPropagation()}>{coMenu}</div>}<Launcher tiles={tiles} email={me?.email || ''} name={me?.name}
           who={me?.access?.profile?.name || (me?.role ? me.role.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : undefined)} company={company} alerts={al?.alerts || []}
           open={openApp} go={go} search={first => { setQ(first); setK(0); qRef.current?.focus(); }} switchCompany={e => { e.stopPropagation(); setCoOpen(!coOpen); }} /></>
-          : canSee(current) ? screen({ tab: route.tab, company, toast, go }) : <div className="cd empty">Your permission profile ({me?.access?.profile?.name}) does not include {current.title} ({current.code}). Ask the owner if you need it.</div>}</main>
+          : canSee(current) ? <><PrintHead />{screen({ tab: route.tab, company, toast, go })}</> : <div className="cd empty">Your permission profile ({me?.access?.profile?.name}) does not include {current.title} ({current.code}). Ask the owner if you need it.</div>}</main>
     </div>
     <footer><span className="sn" title="Screen number: quote it when you report a problem. Boxes show their own number before their title.">{snTab ? snTab.split(' ').map(t => sn + '-' + t).join(' ') : sn}</span><span className={net.ok ? 'ok' : 'bad'}>{net.text}</span><span className="h">User <code>{me ? me.email.split('@')[0].toUpperCase() : 'VIEW'}</code></span>
       {y > 0 && <span className="h">Period 01-04-{y} to 31-03-{y + 1}</span>}
