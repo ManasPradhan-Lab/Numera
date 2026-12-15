@@ -149,6 +149,36 @@ CQ01,Screen,Accounting,Banking,CQ01,Cheque Printing,menu or Ctrl K,
 EP01,Screen,Accounting,Banking,EP01,e-Payments,menu or Ctrl K,
 EPB1,Screen,Accounting,Banking,EPB1,Payment Batches,menu or Ctrl K,
 EPB1-1,Form or pop-up,Accounting,Banking,EPB1,‹number›· ‹bank›,when opened,epay.tsx:54
+BFD1,Screen,Accounting,Bank Feeds and UPI,BFD1,Bank Feeds Dashboard,menu or Ctrl K,
+BFD1-1,Box,Accounting,Bank Feeds and UPI,BFD1,Banks,always,bankfeeds.tsx:43
+BFD1-2,Box,Accounting,Bank Feeds and UPI,BFD1,Large Debits This Week,always,bankfeeds.tsx:49
+BFD1-3,Box,Accounting,Bank Feeds and UPI,BFD1,Statements With Missing Lines,always,bankfeeds.tsx:51
+BFC1,Screen,Accounting,Bank Feeds and UPI,BFC1,Bank Connections,menu or Ctrl K,
+BFC1-1,Box,Accounting,Bank Feeds and UPI,BFC1,Feeds,always,bankfeeds.tsx:68
+BFC1-2,Form or pop-up,Accounting,Bank Feeds and UPI,BFC1,‹bank› / Connect a Bank,when opened,bankfeeds.tsx:74
+BFC1-3,Form or pop-up,Accounting,Bank Feeds and UPI,BFC1,Bring In a Statement: ‹bank›,when opened,bankfeeds.tsx:86
+BFS1,Screen,Accounting,Bank Feeds and UPI,BFS1,Feed Imports,menu or Ctrl K,
+BFS1-1,Box,Accounting,Bank Feeds and UPI,BFS1,Imports,always,bankfeeds.tsx:107
+BFL1,Screen,Accounting,Bank Feeds and UPI,BFL1,Feed Lines,menu or Ctrl K,
+BFL1-1,Box,Accounting,Bank Feeds and UPI,BFL1,Lines,always,bankfeeds.tsx:129
+BFL1-2,Form or pop-up,Accounting,Bank Feeds and UPI,BFL1,…· … in / out,when opened,bankfeeds.tsx:133
+BFR1,Screen,Accounting,Bank Feeds and UPI,BFR1,Bank Rules,menu or Ctrl K,
+BFR1-1,Box,Accounting,Bank Feeds and UPI,BFR1,Rules,always,bankfeeds.tsx:152
+BFR1-2,Form or pop-up,Accounting,Bank Feeds and UPI,BFR1,‹name› / New Rule,when opened,bankfeeds.tsx:157
+BFU1,Screen,Accounting,Bank Feeds and UPI,BFU1,UPI Collections,menu or Ctrl K,
+BFU1-1,Box,Accounting,Bank Feeds and UPI,BFU1,Payments,always,bankfeeds.tsx:182
+BFV1,Screen,Accounting,Bank Feeds and UPI,BFV1,UPI IDs and QR,menu or Ctrl K,
+BFV1-1,Box,Accounting,Bank Feeds and UPI,BFV1,UPI IDs,always,bankfeeds.tsx:199
+BFV1-2,Form or pop-up,Accounting,Bank Feeds and UPI,BFV1,Our UPI ID / A Party's UPI ID,when opened,bankfeeds.tsx:203
+BFV1-3,Box,Accounting,Bank Feeds and UPI,BFV1,UPI Payment QR,always,bankfeeds.tsx:209
+BFG1,Screen,Accounting,Bank Feeds and UPI,BFG1,Gateway Settlements,menu or Ctrl K,
+BFG1-1,Box,Accounting,Bank Feeds and UPI,BFG1,Settlements,always,bankfeeds.tsx:230
+BFG1-2,Form or pop-up,Accounting,Bank Feeds and UPI,BFG1,Bring In a Settlement,when opened,bankfeeds.tsx:234
+BFG1-3,Box,Accounting,Bank Feeds and UPI,BFG1,This Year by Gateway,only sometimes,bankfeeds.tsx:228
+BFG1-4,Box,Accounting,Bank Feeds and UPI,BFG1,‹provider› ‹settlement id›,only sometimes,bankfeeds.tsx:242
+BFA1,Screen,Accounting,Bank Feeds and UPI,BFA1,Account Aggregator Consents,menu or Ctrl K,
+BFA1-1,Box,Accounting,Bank Feeds and UPI,BFA1,Consents,always,bankfeeds.tsx:263
+BFA1-2,Form or pop-up,Accounting,Bank Feeds and UPI,BFA1,Record a Consent,when opened,bankfeeds.tsx:268
 G101,Screen,Accounting,GST Returns,G101,GSTR-1,menu or Ctrl K,
 G101-T1,Tab,Accounting,GST Returns,G101,Summary,,gstr1.tsx:36
 G101-T2,Tab,Accounting,GST Returns,G101,B2B,,gstr1.tsx:36

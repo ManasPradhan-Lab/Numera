@@ -10320,6 +10320,205 @@
     ],
     "tests": []
    }
+  },
+  {
+   "id": "BFU-01",
+   "module": "Bank feeds and UPI",
+   "name": "Bank connections and statement imports",
+   "desc": "One feed per bank ledger (statement file, Account Aggregator, API push, e-mailed statement); 24 Indian bank formats found from the file plus any CSV with the usual columns, MT940, CAMT.053; preview with totals and running-balance check; duplicates skipped by UTR, transaction id or narration across file and feed; matched to book entries on import; pause, resume; import log",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "bfu_connection",
+     "bfu_sync"
+    ],
+    "api": [
+     "GET /api/bfu/meta",
+     "GET /api/bfu/connections",
+     "POST /api/bfu/connections",
+     "PUT /api/bfu/connections/:id",
+     "POST /api/bfu/connections/:id/status",
+     "DELETE /api/bfu/connections/:id",
+     "POST /api/bfu/connections/:id/preview",
+     "POST /api/bfu/connections/:id/import",
+     "POST /api/bfu/connections/:id/push",
+     "GET /api/bfu/syncs"
+    ],
+    "screen": [
+     "bankfeeds"
+    ],
+    "tests": [
+     "bfu01"
+    ]
+   }
+  },
+  {
+   "id": "BFU-02",
+   "module": "Bank feeds and UPI",
+   "name": "Account Aggregator consents and data",
+   "desc": "Consents per bank feed with the AA (OneMoney, Finvu, CAMS Finserv, Anumati, NADL, Saafe, PhonePe AA, Protean, Yodlee AA), data period, fetch frequency, expiry and consent handle; status pending, active, paused, revoked, rejected and expired by date; ReBIT FI data (deposit account transactions with txnId, mode, balance) brought in from a file or pushed by the provider; repeat data skipped by transaction id",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "bfu_consent"
+    ],
+    "api": [
+     "GET /api/bfu/consents",
+     "POST /api/bfu/consents",
+     "POST /api/bfu/consents/:id/status"
+    ],
+    "screen": [
+     "bankfeeds"
+    ],
+    "tests": [
+     "bfu02"
+    ]
+   }
+  },
+  {
+   "id": "BFU-03",
+   "module": "Bank feeds and UPI",
+   "name": "Narrations and bank rules",
+   "desc": "Mode (UPI, IMPS, NEFT, RTGS, ACH, cheque, cash, card, charges, interest), UTR or RRN, UPI ID and name read from each narration (or the reference column); rules by words, starts with, exact, pattern or UPI ID, plus mode, amount range, money in or out and bank, to a ledger with a narration template; priority; try on open lines; rule made from a line; post on import or on Run; hits counted",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "bfu_rule",
+     "bfu_line"
+    ],
+    "api": [
+     "GET /api/bfu/rules",
+     "POST /api/bfu/rules",
+     "PUT /api/bfu/rules/:id",
+     "DELETE /api/bfu/rules/:id",
+     "POST /api/bfu/rules/test",
+     "GET /api/bfu/rules/from-line/:sid"
+    ],
+    "screen": [
+     "bankfeeds"
+    ],
+    "tests": [
+     "bfu03"
+    ]
+   }
+  },
+  {
+   "id": "BFU-04",
+   "module": "Bank feeds and UPI",
+   "name": "UPI IDs, collections, link and QR",
+   "desc": "Company UPI IDs by bank and parties' UPI IDs (typed or learned when a UPI line is posted); UPI link and QR for any amount, invoice and note (NPCI upi://pay); UPI and IMPS credits fitted to open invoices by invoice number in the note, known payer UPI ID, amount and payer name; one sure fit is posted as a receipt against the invoice on import; known payer with no invoice of that amount goes on account; collections by day",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "bfu_vpa"
+    ],
+    "api": [
+     "GET /api/bfu/vpas",
+     "POST /api/bfu/vpas",
+     "DELETE /api/bfu/vpas/:id",
+     "GET /api/bfu/upi/link",
+     "GET /api/bfu/upi/collections"
+    ],
+    "screen": [
+     "bankfeeds"
+    ],
+    "tests": [
+     "bfu04"
+    ]
+   }
+  },
+  {
+   "id": "BFU-05",
+   "module": "Bank feeds and UPI",
+   "name": "Payment gateway settlements",
+   "desc": "Settlement reports of Razorpay, PhonePe, Paytm, Cashfree, PayU, Pine Labs, CCAvenue, BharatPe, Juspay read row by row (payments, refunds, MDR fee, GST on fee, net); totals checked; receipts into the gateway clearing account for invoices named in a payment; payout journal: bank for the net, Payment Gateway Charges, GST on Gateway Charges (ITC to check), clearing for gross less refunds; tied to the bank credit by UTR or amount and date; MDR % by gateway",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "bfu_settlement",
+     "bfu_settlement_line",
+     "bfu_setting"
+    ],
+    "api": [
+     "GET /api/bfu/settlements",
+     "GET /api/bfu/settlements/:id",
+     "POST /api/bfu/settlements/import",
+     "POST /api/bfu/settlements/:id/receipts",
+     "POST /api/bfu/settlements/:id/post",
+     "DELETE /api/bfu/settlements/:id",
+     "GET /api/bfu/settlements-summary",
+     "PUT /api/bfu/settings"
+    ],
+    "screen": [
+     "bankfeeds"
+    ],
+    "tests": [
+     "bfu05"
+    ]
+   }
+  },
+  {
+   "id": "BFU-06",
+   "module": "Bank feeds and UPI",
+   "name": "Feed lines and posting",
+   "desc": "Every fed line with mode, UTR, UPI ID and name, and how it reached the books (matched, rule, UPI fit, settlement, by hand); possible invoices for UPI credits; post to a ledger and a bill in one step (receipt, payment or contra) and tie it to the line; run rules and UPI fitting again for a bank or all; export",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "bfu_line"
+    ],
+    "api": [
+     "GET /api/bfu/lines",
+     "POST /api/bfu/lines/:sid/post",
+     "POST /api/bfu/lines/run"
+    ],
+    "screen": [
+     "bankfeeds"
+    ],
+    "tests": [
+     "bfu01",
+     "bfu03",
+     "bfu04"
+    ]
+   }
+  },
+  {
+   "id": "BFU-07",
+   "module": "Bank feeds and UPI",
+   "name": "Balance checks and alerts",
+   "desc": "Bank balance from the feed against the books on the same date per bank; statements whose running balance jumps (lines missing); feeds not updated for 3 days; balance below the set minimum; debits at or above the set limit; AA consents expiring in 15 days; lines not in the books; all in the main alerts under Banking",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/bfu/alerts"
+    ],
+    "screen": [
+     "bankfeeds"
+    ],
+    "tests": [
+     "bfu07"
+    ]
+   }
+  },
+  {
+   "id": "BFU-08",
+   "module": "Bank feeds and UPI",
+   "name": "Bank feeds dashboard and module",
+   "desc": "Cash across banks from feeds and in the books, lines to post, share done without typing in 30 days (matched, rules, UPI, settlements), UPI this month, settlements to post, large debits, statements with gaps; module \"bankfeeds\" (Accounting › Bank Feeds and UPI, needs Banking) for sale alone, bundled or in full ERP",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/bfu/dashboard"
+    ],
+    "screen": [
+     "bankfeeds"
+    ],
+    "tests": [
+     "bfu07"
+    ]
+   }
   }
  ]
 }

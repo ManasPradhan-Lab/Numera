@@ -15,6 +15,8 @@ export const MODULE_DEFS: ModuleDef[] = [
     groups: ['Accounting/Vouchers', 'Accounting/From Paper', 'Accounting/Masters', 'Accounting/Period', 'Reports/Ask', 'Reports/Books', 'Reports/Financial', 'Reports/Custom', 'Reports/Review', 'Reports/Outstanding', 'Settings/Setup', 'Settings/Practice', 'Settings/Users and Access'] },
   { key: 'banking', name: 'Banking', area: 'Accounting', about: 'Bank reconciliation, statements, cheques, post-dated cheques, e-payments',
     groups: ['Accounting/Banking'], api: ['/api/bank/reco', '/api/bank/statement', '/api/bank/cheque', '/api/bank/cheques', '/api/bank/pdc', '/api/epay'] },
+  { key: 'bankfeeds', name: 'Bank Feeds and UPI', area: 'Accounting', about: 'Bank feeds from statement files of 24 Indian banks, MT940, CAMT.053, Account Aggregator consents and data, pushes by API; balance checks; bank rules; UPI IDs, UPI collections fitted to invoices, UPI links and QR; payment gateway settlements with MDR and GST',
+    groups: ['Accounting/Bank Feeds and UPI'], api: ['/api/bfu'], needs: ['banking'] },
   { key: 'gst', name: 'GST Returns and e-Invoice', area: 'Accounting', about: 'GSTR-1, 3B, 2B match, IMS, ITC register, GSTR-9, e-invoice, e-way bill',
     groups: ['Accounting/GST Returns', 'Accounting/GST Documents'], api: ['/api/gst/gstr1', '/api/gst/gstr3b', '/api/gst/gstr2b', '/api/gst/gstr9', '/api/gst/ims', '/api/gst/itc-register', '/api/gst/checks', '/api/gst/cmp08', '/api/gst/qrmp', '/api/gst/audit', '/api/einvoice', '/api/ewaybill', '/api/itc04'] },
   { key: 'compliance', name: 'Tax Compliance', area: 'Accounting', about: 'MSME payments and 43B(h), compliance calendar and radar, GST notices',

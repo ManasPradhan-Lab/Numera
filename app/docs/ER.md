@@ -2,17 +2,18 @@
 
 Every table in the Numera database, grouped by area, with how they link. Generated from the live database by `npm run docs` — regenerate after every migration; never edit by hand.
 
-Source: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (172 migrations). 496 tables, 1422 links. Last made: 15-Dec-2026.
+Source: PostgreSQL 17.11 (Homebrew) (175 migrations). 517 tables, 1485 links. Last made: 15-Dec-2026.
 
 Reading the diagrams (they show keys and links only; every column is in the table list under each diagram): `PK` primary key · `FK` link to another table · a line `}o--||` means "many … belong to one …". Business tables carry `company_id` (the company they belong to); account-wide tables carry `tenant_id`. Each area is the module whose features declare the table, or whose table prefix it shares.
 
 ## Areas
 
-- [Core and shared](#er-core-and-shared) (31) — `account_group`, `app_session`, `app_user`, `audit_log`, `branch`, `ca_review_item`, `company`, `company_setting`, `currency`, `fiscal_year`, `godown`, `gst_rate`, `gst_registration`, `item`, `ledger`, `portal_link`, `push_vapid`, `role`, `schema_migrations`, `setting_default`, `state`, `stock_move`, `tds_entry`, `tenant`, `timesheet`, `trade_doc`, `uqc`, `user_company`, `voucher`, `voucher_item`, `voucher_line`
+- [Core and shared](#er-core-and-shared) (43) — `account_group`, `app_session`, `app_user`, `audit_log`, `branch`, `ca_review_item`, `company`, `company_setting`, `currency`, `fiscal_year`, `godown`, `gst_rate`, `gst_registration`, `item`, `ledger`, `lns_application`, `lns_claim`, `lns_condition`, `lns_guarantee`, `lns_guarantee_fee`, `lns_move`, `portal_link`, `push_vapid`, `role`, `schema_migrations`, `setting_default`, `state`, `stock_move`, `tds_entry`, `tenant`, `timesheet`, `trade_doc`, `trd_bid`, `trd_counterparty`, `trd_platform`, `trd_setting`, `trd_unit`, `trd_unit_bill`, `uqc`, `user_company`, `voucher`, `voucher_item`, `voucher_line`
 - [1.1 Accounting](#er-accounting) (20) — `bank_instrument`, `bank_statement_line`, `bill_ref`, `budget`, `budget_line`, `cost_allocation`, `cost_category`, `cost_centre`, `currency_rate`, `epay_batch`, `epay_item`, `group_template`, `number_counter`, `number_series`, `party_reminder`, `recurring_journal`, `recurring_journal_run`, `voucher_template`, `voucher_type`, `voucher_type_template`
 - [1.2 GST compliance](#er-gst-compliance) (8) — `einvoice`, `ewaybill`, `gst_notice`, `gst_notice_step`, `gst_pmt06`, `gst_setoff`, `gstr2b`, `ims_action`
 - [1.3 TDS/TCS](#er-tds-tcs) (2) — `tds_cert`, `tds_challan`
 - [1.4 Fixed assets](#er-fixed-assets) (5) — `asset`, `asset_class`, `asset_move`, `depreciation_run`, `it_block_opening`
+- [1.5 Bank feeds and UPI](#er-bank-feeds-and-upi) (9) — `bfu_connection`, `bfu_consent`, `bfu_line`, `bfu_rule`, `bfu_setting`, `bfu_settlement`, `bfu_settlement_line`, `bfu_sync`, `bfu_vpa`
 - [2.1 Licences and renewals](#er-licences-and-renewals) (10) — `lic_file`, `lic_inspection`, `lic_licence`, `lic_obligation`, `lic_obligation_done`, `lic_period`, `lic_reminder`, `lic_renewal`, `lic_setting`, `lic_type`
 - [2.2 Labour law compliance](#er-labour-law-compliance) (12) — `lab_accident`, `lab_bonus`, `lab_contract_month`, `lab_contract_worker`, `lab_contractor`, `lab_establishment`, `lab_filing`, `lab_inspection`, `lab_maternity`, `lab_min_wage`, `lab_profile`, `lab_settings`
 - [3.1 Treasury](#er-treasury) (5) — `borrowing`, `dp_statement`, `investment`, `investment_accrual`, `lc_bg`
@@ -139,6 +140,41 @@ erDiagram
     uuid salesman_id FK
     uuid beat_id FK
   }
+  lns_application {
+    uuid id PK
+    uuid company_id FK
+    uuid borrowing_id FK
+    uuid created_by FK
+  }
+  lns_claim {
+    uuid id PK
+    uuid company_id FK
+    uuid borrowing_id FK
+    uuid asset_ledger_id FK
+    uuid sanction_voucher_id FK
+    uuid adjust_voucher_id FK
+    uuid created_by FK
+  }
+  lns_condition {
+    uuid id PK
+    uuid claim_id FK
+  }
+  lns_guarantee {
+    uuid id PK
+    uuid company_id FK
+    uuid borrowing_id FK
+  }
+  lns_guarantee_fee {
+    uuid id PK
+    uuid guarantee_id FK
+    uuid voucher_id FK
+  }
+  lns_move {
+    uuid id PK
+    uuid claim_id FK
+    uuid bank_ledger_id FK
+    uuid voucher_id FK
+  }
   portal_link {
     uuid id PK
     uuid company_id FK
@@ -200,6 +236,41 @@ erDiagram
     uuid approved_by FK
     uuid created_by FK
   }
+  trd_bid {
+    uuid id PK
+    uuid unit_id FK
+  }
+  trd_counterparty {
+    uuid id PK
+    uuid company_id FK
+    uuid ledger_id FK
+    uuid platform_id FK
+  }
+  trd_platform {
+    uuid id PK
+    uuid company_id FK
+    uuid bank_ledger_id FK
+  }
+  trd_setting {
+    uuid company_id PK
+    uuid discount_ledger_id FK
+    uuid charges_ledger_id FK
+    uuid gst_ledger_id FK
+    uuid payable_ledger_id FK
+  }
+  trd_unit {
+    uuid id PK
+    uuid company_id FK
+    uuid platform_id FK
+    uuid party_ledger_id FK
+    uuid voucher_id FK
+    uuid paid_voucher_id FK
+    uuid created_by FK
+  }
+  trd_unit_bill {
+    uuid unit_id PK
+    text bill_name PK
+  }
   uqc {
     text code PK
   }
@@ -241,8 +312,8 @@ erDiagram
   app_session }o--|| app_user : "user_id"
   app_session }o--|| company : "company_id"
   app_user }o--|| tenant : "tenant_id"
-  branch }o--|| company : "company_id"
   branch }o--|| gst_registration : "gst_registration_id"
+  branch }o--|| company : "company_id"
   ca_review_item }o--|| company : "company_id"
   ca_review_item }o--|| app_user : "reviewed_by"
   company }o--|| tenant : "tenant_id"
@@ -262,6 +333,20 @@ erDiagram
   ledger }o--|| account_group : "group_id"
   ledger }o--|| state : "state_code"
   ledger }o--|| currency : "currency"
+  lns_application }o--|| company : "company_id"
+  lns_application }o--|| app_user : "created_by"
+  lns_claim }o--|| voucher : "adjust_voucher_id"
+  lns_claim }o--|| app_user : "created_by"
+  lns_claim }o--|| company : "company_id"
+  lns_claim }o--|| ledger : "asset_ledger_id"
+  lns_claim }o--|| voucher : "sanction_voucher_id"
+  lns_condition }o--|| lns_claim : "claim_id"
+  lns_guarantee }o--|| company : "company_id"
+  lns_guarantee_fee }o--|| lns_guarantee : "guarantee_id"
+  lns_guarantee_fee }o--|| voucher : "voucher_id"
+  lns_move }o--|| lns_claim : "claim_id"
+  lns_move }o--|| ledger : "bank_ledger_id"
+  lns_move }o--|| voucher : "voucher_id"
   portal_link }o--|| company : "company_id"
   portal_link }o--|| ledger : "ledger_id"
   portal_link }o--|| app_user : "created_by"
@@ -283,6 +368,24 @@ erDiagram
   trade_doc }o--|| app_user : "created_by"
   trade_doc }o--|| ledger : "party_ledger_id"
   trade_doc }o--|| branch : "branch_id"
+  trd_bid }o--|| trd_unit : "unit_id"
+  trd_counterparty }o--|| company : "company_id"
+  trd_counterparty }o--|| ledger : "ledger_id"
+  trd_counterparty }o--|| trd_platform : "platform_id"
+  trd_platform }o--|| company : "company_id"
+  trd_platform }o--|| ledger : "bank_ledger_id"
+  trd_setting }o--|| company : "company_id"
+  trd_setting }o--|| ledger : "discount_ledger_id"
+  trd_setting }o--|| ledger : "charges_ledger_id"
+  trd_setting }o--|| ledger : "gst_ledger_id"
+  trd_setting }o--|| ledger : "payable_ledger_id"
+  trd_unit }o--|| company : "company_id"
+  trd_unit }o--|| trd_platform : "platform_id"
+  trd_unit }o--|| ledger : "party_ledger_id"
+  trd_unit }o--|| voucher : "voucher_id"
+  trd_unit }o--|| voucher : "paid_voucher_id"
+  trd_unit }o--|| app_user : "created_by"
+  trd_unit_bill }o--|| trd_unit : "unit_id"
   user_company }o--|| app_user : "user_id"
   user_company }o--|| company : "company_id"
   user_company }o--|| role : "role_id"
@@ -293,17 +396,17 @@ erDiagram
   voucher }o--|| currency : "currency"
   voucher }o--|| app_user : "created_by"
   voucher }o--|| ledger : "party_ledger_id"
-  voucher_item }o--|| trade_doc : "from_doc_id"
   voucher_item }o--|| voucher : "voucher_id"
   voucher_item }o--|| item : "item_id"
   voucher_item }o--|| godown : "godown_id"
   voucher_item }o--|| uqc : "uqc"
+  voucher_item }o--|| trade_doc : "from_doc_id"
   voucher_line }o--|| voucher : "voucher_id"
   voucher_line }o--|| ledger : "ledger_id"
   voucher_line }o--|| currency : "fx_currency"
 ```
 
-Links to tables in other areas: `access_profile`, `batch`, `beat`, `hd_ticket`, `item_group`, `number_series`, `price_list`, `project`, `project_task`, `salesman`, `stock_doc`, `tds_cert`, `tds_challan`, `voucher_type`.
+Links to tables in other areas: `access_profile`, `batch`, `beat`, `borrowing`, `hd_ticket`, `item_group`, `number_series`, `price_list`, `project`, `project_task`, `salesman`, `stock_doc`, `tds_cert`, `tds_challan`, `voucher_type`.
 
 ## account_group
 
@@ -599,6 +702,125 @@ Made in `003_accounting.sql`.
 | msme_checked_on | date | yes |  |  |
 | beat_seq | int4 | yes |  |  |
 
+## lns_application
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| number | text | no |  |  |
+| lender | text | no |  |  |
+| product | text | no |  |  |
+| scheme | text | yes |  |  |
+| amount | numeric | no |  |  |
+| purpose | text | yes |  |  |
+| status | text | no |  |  |
+| submitted_on | date | yes |  |  |
+| decided_on | date | yes |  |  |
+| sanctioned | numeric | yes |  |  |
+| rate | numeric | yes |  |  |
+| tenure_months | int4 | yes |  |  |
+| docs | jsonb | no |  |  |
+| borrowing_id | uuid | yes | FK | `borrowing.id` |
+| reason | text | yes |  |  |
+| note | text | yes |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+| updated_at | timestamptz | no |  |  |
+
+## lns_claim
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| number | text | no |  |  |
+| kind | text | no |  |  |
+| scheme | text | no |  |  |
+| authority | text | yes |  |  |
+| ref_no | text | yes |  |  |
+| borrowing_id | uuid | yes | FK | `borrowing.id` |
+| asset_ledger_id | uuid | yes | FK | `ledger.id` |
+| period_from | date | yes |  |  |
+| period_to | date | yes |  |  |
+| claimed | numeric | no |  |  |
+| rate | numeric | yes |  |  |
+| cap | numeric | yes |  |  |
+| status | text | no |  |  |
+| applied_on | date | yes |  |  |
+| sanctioned_on | date | yes |  |  |
+| sanctioned | numeric | yes |  |  |
+| received | numeric | no |  |  |
+| treatment | text | no |  |  |
+| life_years | int4 | yes |  |  |
+| released | numeric | no |  |  |
+| lock_in_until | date | yes |  |  |
+| sanction_voucher_id | uuid | yes | FK | `voucher.id` |
+| adjust_voucher_id | uuid | yes | FK | `voucher.id` |
+| reason | text | yes |  |  |
+| note | text | yes |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+| updated_at | timestamptz | no |  |  |
+
+## lns_condition
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| claim_id | uuid | no | FK | `lns_claim.id` |
+| what | text | no |  |  |
+| due_on | date | no |  |  |
+| every_months | int4 | yes |  |  |
+| done_on | date | yes |  |  |
+| note | text | yes |  |  |
+| created_at | timestamptz | no |  |  |
+
+## lns_guarantee
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| borrowing_id | uuid | no | FK | `borrowing.id` |
+| scheme | text | no |  |  |
+| guarantee_no | text | yes |  |  |
+| cover_pct | numeric | no |  |  |
+| covered_amount | numeric | no |  |  |
+| fee_pct | numeric | no |  |  |
+| start_on | date | no |  |  |
+| end_on | date | yes |  |  |
+| status | text | no |  |  |
+| note | text | yes |  |  |
+| created_at | timestamptz | no |  |  |
+
+## lns_guarantee_fee
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| guarantee_id | uuid | no | FK | `lns_guarantee.id` |
+| year_from | date | no |  |  |
+| base | numeric | no |  |  |
+| fee | numeric | no |  |  |
+| gst | numeric | no |  |  |
+| paid_on | date | no |  |  |
+| voucher_id | uuid | yes | FK | `voucher.id` |
+
+## lns_move
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| claim_id | uuid | no | FK | `lns_claim.id` |
+| kind | text | no |  |  |
+| date | date | no |  |  |
+| amount | numeric | no |  |  |
+| bank_ledger_id | uuid | yes | FK | `ledger.id` |
+| voucher_id | uuid | yes | FK | `voucher.id` |
+| note | text | yes |  |  |
+| created_at | timestamptz | no |  |  |
+
 ## portal_link
 
 Made in `084_portal.sql`.
@@ -787,6 +1009,107 @@ Made in `020_orders.sql`.
 | cancel_reason | text | yes |  |  |
 | created_by | uuid | yes | FK | `app_user.id` |
 | created_at | timestamptz | no |  |  |
+
+## trd_bid
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| unit_id | uuid | no | FK | `trd_unit.id` |
+| financier | text | no |  |  |
+| rate | numeric | no |  |  |
+| fee | numeric | no |  |  |
+| valid_to | date | yes |  |  |
+| status | text | no |  |  |
+| created_at | timestamptz | no |  |  |
+
+## trd_counterparty
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| ledger_id | uuid | no | FK | `ledger.id` |
+| platform_id | uuid | no | FK | `trd_platform.id` |
+| side | text | no |  |  |
+| code | text | yes |  |  |
+| limit_amount | numeric | yes |  |  |
+| max_days | int4 | no |  |  |
+| created_at | timestamptz | no |  |  |
+
+## trd_platform
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| platform | text | no |  |  |
+| role | text | no |  |  |
+| reg_no | text | yes |  |  |
+| registered_on | date | yes |  |  |
+| bank_ledger_id | uuid | yes | FK | `ledger.id` |
+| annual_fee | numeric | no |  |  |
+| fee_pct | numeric | no |  |  |
+| fee_min | numeric | no |  |  |
+| renew_on | date | yes |  |  |
+| status | text | no |  |  |
+| note | text | yes |  |  |
+| created_at | timestamptz | no |  |  |
+
+## trd_setting
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| company_id | uuid | no | PK | `company.id` |
+| discount_ledger_id | uuid | yes | FK | `ledger.id` |
+| charges_ledger_id | uuid | yes | FK | `ledger.id` |
+| gst_ledger_id | uuid | yes | FK | `ledger.id` |
+| payable_ledger_id | uuid | yes | FK | `ledger.id` |
+| gst_on_fee | numeric | no |  |  |
+| mandate_turnover | numeric | no |  |  |
+| updated_at | timestamptz | no |  |  |
+
+## trd_unit
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| number | text | no |  |  |
+| side | text | no |  |  |
+| platform_id | uuid | no | FK | `trd_platform.id` |
+| party_ledger_id | uuid | no | FK | `ledger.id` |
+| platform_ref | text | yes |  |  |
+| amount | numeric | no |  |  |
+| invoice_date | date | no |  |  |
+| due_date | date | no |  |  |
+| status | text | no |  |  |
+| uploaded_on | date | yes |  |  |
+| accepted_on | date | yes |  |  |
+| financed_on | date | yes |  |  |
+| financier | text | yes |  |  |
+| rate | numeric | yes |  |  |
+| discount | numeric | no |  |  |
+| charges | numeric | no |  |  |
+| charges_gst | numeric | no |  |  |
+| net | numeric | no |  |  |
+| voucher_id | uuid | yes | FK | `voucher.id` |
+| paid_voucher_id | uuid | yes | FK | `voucher.id` |
+| settled_on | date | yes |  |  |
+| reason | text | yes |  |  |
+| note | text | yes |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+| updated_at | timestamptz | no |  |  |
+
+## trd_unit_bill
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| unit_id | uuid | no | PK | `trd_unit.id` |
+| bill_name | text | no | PK |  |
+| bill_date | date | yes |  |  |
+| amount | numeric | no |  |  |
 
 ## uqc
 
@@ -1730,6 +2053,259 @@ Made in `094_fixed_assets.sql`.
 | rate | numeric | no | PK |  |
 | year_start | date | no | PK |  |
 | wdv | numeric | no |  |  |
+
+<a id="er-bank-feeds-and-upi"></a>
+
+# 1.5 Bank feeds and UPI
+
+```mermaid
+erDiagram
+  bfu_connection {
+    uuid id PK
+    uuid company_id FK
+    uuid ledger_id FK
+    uuid created_by FK
+  }
+  bfu_consent {
+    uuid id PK
+    uuid company_id FK
+    uuid connection_id FK
+    uuid created_by FK
+  }
+  bfu_line {
+    uuid statement_line_id PK
+    uuid company_id FK
+    uuid sync_id FK
+    uuid rule_id FK
+  }
+  bfu_rule {
+    uuid id PK
+    uuid company_id FK
+    uuid bank_ledger_id FK
+    uuid target_ledger_id FK
+  }
+  bfu_setting {
+    uuid company_id PK
+    uuid clearing_ledger_id FK
+    uuid fee_ledger_id FK
+  }
+  bfu_settlement {
+    uuid id PK
+    uuid company_id FK
+    uuid bank_ledger_id FK
+    uuid voucher_id FK
+    uuid statement_line_id FK
+    uuid created_by FK
+  }
+  bfu_settlement_line {
+    uuid id PK
+    uuid settlement_id FK
+  }
+  bfu_sync {
+    uuid id PK
+    uuid company_id FK
+    uuid connection_id FK
+    uuid created_by FK
+  }
+  bfu_vpa {
+    uuid id PK
+    uuid company_id FK
+    uuid bank_ledger_id FK
+    uuid party_ledger_id FK
+  }
+  bfu_consent }o--|| bfu_connection : "connection_id"
+  bfu_line }o--|| bfu_sync : "sync_id"
+  bfu_line }o--|| bfu_rule : "rule_id"
+  bfu_settlement_line }o--|| bfu_settlement : "settlement_id"
+  bfu_sync }o--|| bfu_connection : "connection_id"
+```
+
+Links to tables in other areas: `app_user`, `bank_statement_line`, `company`, `ledger`, `voucher`.
+
+## bfu_connection
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| ledger_id | uuid | no | FK | `ledger.id` |
+| method | text | no |  |  |
+| bank_code | text | yes |  |  |
+| account_mask | text | yes |  |  |
+| aa_handle | text | yes |  |  |
+| status | text | no |  |  |
+| low_balance | numeric | yes |  |  |
+| large_debit | numeric | yes |  |  |
+| last_sync_at | timestamptz | yes |  |  |
+| last_balance | numeric | yes |  |  |
+| last_balance_on | date | yes |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+
+## bfu_consent
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| connection_id | uuid | no | FK | `bfu_connection.id` |
+| aa_name | text | no |  |  |
+| handle | text | yes |  |  |
+| purpose | text | no |  |  |
+| fi_from | date | no |  |  |
+| fi_to | date | yes |  |  |
+| frequency | text | no |  |  |
+| expires_on | date | no |  |  |
+| status | text | no |  |  |
+| note | text | yes |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+| updated_at | timestamptz | no |  |  |
+
+## bfu_line
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| statement_line_id | uuid | no | PK | `bank_statement_line.id` |
+| company_id | uuid | no | FK | `company.id` |
+| sync_id | uuid | yes | FK | `bfu_sync.id` |
+| mode | text | yes |  |  |
+| utr | text | yes |  |  |
+| vpa | text | yes |  |  |
+| party_name | text | yes |  |  |
+| txn_id | text | yes |  |  |
+| rule_id | uuid | yes | FK | `bfu_rule.id` |
+| how | text | yes |  |  |
+
+## bfu_rule
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| name | text | no |  |  |
+| priority | int4 | no |  |  |
+| bank_ledger_id | uuid | yes | FK | `ledger.id` |
+| side | text | no |  |  |
+| op | text | no |  |  |
+| value | text | no |  |  |
+| mode | text | yes |  |  |
+| amount_min | numeric | yes |  |  |
+| amount_max | numeric | yes |  |  |
+| target_ledger_id | uuid | no | FK | `ledger.id` |
+| narration | text | yes |  |  |
+| auto_post | bool | no |  |  |
+| active | bool | no |  |  |
+| hits | int4 | no |  |  |
+| last_hit | date | yes |  |  |
+| created_at | timestamptz | no |  |  |
+
+## bfu_setting
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| company_id | uuid | no | PK | `company.id` |
+| auto_match | bool | no |  |  |
+| auto_upi | bool | no |  |  |
+| learn_vpa | bool | no |  |  |
+| clearing_ledger_id | uuid | yes | FK | `ledger.id` |
+| fee_ledger_id | uuid | yes | FK | `ledger.id` |
+| updated_at | timestamptz | no |  |  |
+
+## bfu_settlement
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| provider | text | no |  |  |
+| settlement_id | text | no |  |  |
+| settled_on | date | no |  |  |
+| bank_ledger_id | uuid | no | FK | `ledger.id` |
+| utr | text | yes |  |  |
+| gross | numeric | no |  |  |
+| fee | numeric | no |  |  |
+| tax | numeric | no |  |  |
+| refunds | numeric | no |  |  |
+| net | numeric | no |  |  |
+| voucher_id | uuid | yes | FK | `voucher.id` |
+| statement_line_id | uuid | yes | FK | `bank_statement_line.id` |
+| status | text | no |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+
+## bfu_settlement_line
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| settlement_id | uuid | no | FK | `bfu_settlement.id` |
+| payment_id | text | no |  |  |
+| kind | text | no |  |  |
+| method | text | yes |  |  |
+| paid_on | date | yes |  |  |
+| customer | text | yes |  |  |
+| invoice_ref | text | yes |  |  |
+| gross | numeric | no |  |  |
+| fee | numeric | no |  |  |
+| tax | numeric | no |  |  |
+| net | numeric | no |  |  |
+
+## bfu_sync
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| connection_id | uuid | no | FK | `bfu_connection.id` |
+| source | text | no |  |  |
+| format | text | yes |  |  |
+| file_name | text | yes |  |  |
+| lines | int4 | no |  |  |
+| added | int4 | no |  |  |
+| duplicates | int4 | no |  |  |
+| from_date | date | yes |  |  |
+| to_date | date | yes |  |  |
+| opening | numeric | yes |  |  |
+| closing | numeric | yes |  |  |
+| balance_ok | bool | yes |  |  |
+| breaks | jsonb | no |  |  |
+| auto_posted | int4 | no |  |  |
+| auto_matched | int4 | no |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+
+## bfu_vpa
+
+Made in `1450_bank_feeds_upi.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| vpa | text | no |  |  |
+| own | bool | no |  |  |
+| bank_ledger_id | uuid | yes | FK | `ledger.id` |
+| party_ledger_id | uuid | yes | FK | `ledger.id` |
+| label | text | yes |  |  |
+| source | text | no |  |  |
+| created_at | timestamptz | no |  |  |
 
 <a id="er-licences-and-renewals"></a>
 
@@ -7712,8 +8288,8 @@ erDiagram
   mkt_journey_run }o--|| mkt_journey : "journey_id"
   mkt_journey_run }o--|| mkt_contact : "contact_id"
   mkt_journey_run }o--|| mkt_message : "last_message_id"
-  mkt_list_member }o--|| mkt_list : "list_id"
   mkt_list_member }o--|| mkt_contact : "contact_id"
+  mkt_list_member }o--|| mkt_list : "list_id"
   mkt_message }o--|| mkt_journey : "journey_id"
   mkt_message }o--|| mkt_contact : "contact_id"
   mkt_message }o--|| mkt_provider : "provider_id"
@@ -8458,9 +9034,9 @@ erDiagram
   rent_booking_line }o--|| rent_item : "rent_item_id"
   rent_deposit }o--|| rent_booking : "booking_id"
   rent_move }o--|| rent_booking : "booking_id"
+  rent_move_line }o--|| rent_unit : "unit_id"
   rent_move_line }o--|| rent_move : "move_id"
   rent_move_line }o--|| rent_booking_line : "line_id"
-  rent_move_line }o--|| rent_unit : "unit_id"
   rent_rate }o--|| rent_item : "rent_item_id"
   rent_request }o--|| rent_booking : "booking_id"
   rent_request }o--|| rent_booking : "result_booking_id"
@@ -8758,8 +9334,8 @@ erDiagram
   }
   ecom_listing }o--|| ecom_channel : "channel_id"
   ecom_order }o--|| ecom_channel : "channel_id"
-  ecom_order_line }o--|| ecom_listing : "listing_id"
   ecom_order_line }o--|| ecom_order : "order_id"
+  ecom_order_line }o--|| ecom_listing : "listing_id"
   ecom_return }o--|| ecom_channel : "channel_id"
   ecom_return }o--|| ecom_order : "order_id"
   ecom_settlement }o--|| ecom_channel : "channel_id"
@@ -11296,8 +11872,8 @@ erDiagram
   appraisal }o--|| salary_structure : "structure_id"
   att_request }o--|| employee : "employee_id"
   attendance }o--|| employee : "employee_id"
-  candidate }o--|| employee : "employee_id"
   candidate }o--|| job_opening : "opening_id"
+  candidate }o--|| employee : "employee_id"
   emp_asset }o--|| employee : "employee_id"
   employee }o--|| employee : "manager_id"
   employee }o--|| shift : "shift_id"
