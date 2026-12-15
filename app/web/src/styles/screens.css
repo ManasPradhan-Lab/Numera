@@ -504,3 +504,12 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 @media print{main:has(.inv,.cheque-wrap,.labels,.ps,.rm-letter) .prt-co{display:none!important}
   @page{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}
   @page doc{@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:var(--fs-print)}}}
+/* FLW-08 Statement of Account (SOA1) */
+.soa-pick{width:240px}
+.soa-bar{margin-bottom:12px}
+.soa-head{display:flex;justify-content:space-between;gap:16px;padding:10px 14px}
+.soa-head>div>span{display:block}.soa-head b{display:block}.soa-head .r{text-align:right}
+@media print{.soa>h2{display:none}}
+/* FLW-07 place of supply suggestion under Ship To */
+.pos-hint{display:block;margin-top:4px;padding:4px 6px;background:var(--warn-s);color:var(--warn);border-radius:4px;font-size:var(--fs-xs);white-space:normal}
+.pos-hint .btn{font-size:var(--fs-xs);padding:0 4px;height:auto;text-decoration:underline}

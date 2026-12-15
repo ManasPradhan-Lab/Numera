@@ -1,0 +1,52 @@
+// FLW-08 SOA1 Statement of Account: a customer's or supplier's account for a period as it goes to them, with the bills
+// still open. Print it, download the PDF, email it from Numera or share it on WhatsApp.
+import { useEffect, useMemo, useState } from 'react';
+import { useLoad, ddmmyyyy } from '../lib/ui';
+import { usePeriod, PeriodBar, plain, money, download } from '../lib/report';
+import { SendPanel } from './sendpanel';
+import type { Ctx } from '../shell/Shell';
+
+export const openStatement = (ledgerId: string, go: (c: string) => void) => { sessionStorage.setItem('nm_statement', ledgerId); go('SOA1'); };
+
+export function Statement({ toast }: Ctx) {
+  const { p, setP, qs, ready } = usePeriod();
+  const { data: ledgers } = useLoad<any[]>('/api/ledgers');
+  const parties = useMemo(() => (ledgers || []).filter(l => ['sd', 'sc'].includes(l.group_code) || l.party_type), [ledgers]);
+  const byName = useMemo(() => new Map(parties.map(l => [l.name.toLowerCase(), l])), [parties]);
+  const [id, setId] = useState(() => sessionStorage.getItem('nm_statement') || ''); const [name, setName] = useState('');
+  const { data: s, err } = useLoad<any>(ready && id ? `/api/statements/${id}?${qs}` : null);
+  const [mail, setMail] = useState(false);
+  useEffect(() => setMail(false), [id]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.altKey && (e.key === 'm' || e.key === 'M') && s) { e.preventDefault(); setMail(true); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [s]);
+  const shown = name || (s?.party.name ?? '');
+  const pick = (v: string) => { setName(v); const l = byName.get(v.trim().toLowerCase()); if (l) { setId(l.id); sessionStorage.setItem('nm_statement', l.id); } };
+  const owe = s && (s.side === 'customer' ? s.closing > 0 : s.closing < 0);
+  return <>
+    <div className="path no-print">Reports › Outstanding › <b>Statement of Account</b></div>
+    <div className="ph no-print"><div><h1>Statement of Account</h1><p>{s ? `${s.party.name} · ${ddmmyyyy(s.from)} to ${ddmmyyyy(s.to)} · closing ${money(s.closing) || '0.00'}` : 'Choose a customer or supplier'}</p></div>
+      <PeriodBar p={p} setP={setP}>
+        <label className="rp-d"><span>Customer or supplier</span><input className="in soa-pick" list="nm-soa" value={shown} onChange={e => pick(e.target.value)} onFocus={e => e.target.select()} autoFocus={!id} aria-label="Customer or supplier" /></label>
+      </PeriodBar></div>
+    <datalist id="nm-soa">{parties.map(l => <option key={l.id} value={l.name}>{l.group_name}</option>)}</datalist>
+    {err && <p className="msg bad">{err}</p>}
+    {s && <div className="tools rp-bar no-print soa-bar">
+      <button className="btn" onClick={() => download(`/api/statements/${id}/pdf?${qs}`, toast)}>Download PDF</button>
+      <button className="btn p" onClick={() => setMail(true)} title="Alt+M">Email or WhatsApp</button></div>}
+    {s && mail && <SendPanel title={`Statement of account for ${s.party.name}`} url={`/api/mail/statement/${id}`} query={`from=${s.from}&upto=${s.to}`} extra={{ from: s.from, upto: s.to }}
+      kind="statement" share={{ ledger_id: id }} toast={toast} onClose={() => setMail(false)} sn="3" />}
+    {s && <div className="cd soa"><h2 data-sn="1">Statement of account · {s.side === 'customer' ? 'Customer' : 'Supplier'}</h2>
+      <div className="soa-head"><div><span className="muted">To</span><b>{s.party.name}</b>{[s.party.address, [s.party.city, s.party.pin].filter(Boolean).join(' - ')].filter(Boolean).map((x: string, i: number) => <div key={i}>{x}</div>)}{s.party.gstin && <div>GSTIN {s.party.gstin}</div>}</div>
+        <div className="r"><b>Period {ddmmyyyy(s.from)} to {ddmmyyyy(s.to)}</b><div>Made on {ddmmyyyy(s.today)}</div></div></div>
+      <div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Particulars</th><th>Ref.</th><th className="num">Debit ₹</th><th className="num">Credit ₹</th><th className="num">Balance ₹</th></tr></thead>
+        <tbody><tr className="grp"><td>{ddmmyyyy(s.from)}</td><td>Opening balance</td><td></td><td></td><td></td><td className="num">{money(s.opening) || '0.00'}</td></tr>
+          {s.rows.map((r: any, i: number) => <tr key={i}><td>{ddmmyyyy(r.date)}</td><td>{r.what} <span className="code">{r.number}</span>{r.narration && <small>{r.narration}</small>}</td><td>{r.ref || ''}</td>
+            <td className="num">{plain(r.dr)}</td><td className="num">{plain(r.cr)}</td><td className="num">{money(r.balance) || '0.00'}</td></tr>)}
+          {!s.rows.length && <tr><td colSpan={6} className="empty">No entries in this period.</td></tr>}</tbody>
+        <tfoot><tr className="tot"><td></td><td>Total</td><td></td><td className="num">{plain(s.debit)}</td><td className="num">{plain(s.credit)}</td><td></td></tr>
+          <tr className="big"><td>{ddmmyyyy(s.to)}</td><td>Closing balance{s.closing ? (owe ? (s.side === 'customer' ? ' (due from you)' : ' (due from us)') : ' (in your favour)') : ''}</td><td></td><td></td><td></td><td className="num">{money(s.closing) || '0.00'}</td></tr></tfoot></table></div></div>}
+    {s && s.open.length > 0 && <div className="cd"><h2 data-sn="2">Bills still open{s.overdue ? ` · ₹${plain(s.overdue)} past due` : ''}</h2>
+      <div className="tw"><table className="rp"><thead><tr><th>Bill</th><th>Date</th><th>Due</th><th className="num">Amount ₹</th><th className="num">Overdue</th></tr></thead>
+        <tbody>{s.open.map((b: any) => <tr key={b.bill}><td className="code">{b.bill}</td><td>{ddmmyyyy(b.date)}</td><td>{ddmmyyyy(b.due)}</td><td className="num">{plain(b.amount)} {b.side}</td><td className="num">{b.overdue ? `${b.overdue} days` : ''}</td></tr>)}</tbody></table></div>
+      <p className="note cd-pad">Please tell us within 15 days if anything does not match your books.</p></div>}
+  </>;
+}

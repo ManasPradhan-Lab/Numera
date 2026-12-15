@@ -1,7 +1,8 @@
 // PRN-06 VP01 Voucher Print: a receipt, payment, journal or contra voucher on paper, in the default print template's look.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLoad, ddmmyyyy } from '../lib/ui';
 import { imgUrl, type PrintTpl } from '../lib/printtpl';
+import { SendPanel } from './sendpanel';
 import type { Ctx } from '../shell/Shell';
 
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -29,9 +30,14 @@ export function VoucherSheet({ v }: { v: any }) {
   </div>;
 }
 
-export function VoucherPrint({ go }: Ctx) {
+export function VoucherPrint({ go, toast }: Ctx) {
   const [id] = useState(() => sessionStorage.getItem('nm_voucher_print'));
   const { data: v, err } = useLoad<any>(id ? `/api/vouchers/${id}/print` : null);
+  // FLW-09: a customer's receipt goes to them by email (PDF) or WhatsApp; "Save and Send" on RV01 opens this straight away.
+  const [mail, setMail] = useState(() => sessionStorage.getItem('nm_voucher_send') === id && !!id);
+  useEffect(() => { sessionStorage.removeItem('nm_voucher_send'); }, []);
+  const sendable = v?.kind === 'receipt' && v?.status === 'posted' && !!v?.party;
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.altKey && (e.key === 'm' || e.key === 'M') && sendable) { e.preventDefault(); setMail(true); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [sendable]);
   if (!id) return <div className="cd empty">Open a voucher (Receipt, Payment, Journal or Contra) and press Print.</div>;
   if (err) return <div className="cd empty">{err}</div>;
   if (!v) return <div className="cd empty">Loading…</div>;
@@ -39,7 +45,8 @@ export function VoucherPrint({ go }: Ctx) {
   return <>
     <div className="path no-print">Accounting › Vouchers › <b>{v.number}</b></div>
     <div className="ph no-print"><div><h1>{v.title} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
-      <div className="tools"><button className="btn" onClick={() => go(back)}>Back</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
+      <div className="tools"><button className="btn" onClick={() => go(back)}>Back</button>{sendable && <button className="btn" onClick={() => setMail(true)} title="Alt+M">Email or WhatsApp</button>}<button className="btn p" onClick={() => window.print()}>Print</button></div></div>
+    {sendable && mail && <SendPanel title={`Receipt ${v.number} to ${v.party.name}`} url={`/api/mail/receipt/${v.id}`} kind="receipt" share={{ voucher_id: v.id }} toast={toast} onClose={() => setMail(false)} sn="1" />}
     <div className="pt-paper pt-p-a4"><VoucherSheet v={v} /></div>
   </>;
 }

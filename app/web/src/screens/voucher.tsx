@@ -141,7 +141,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
     return { E, b: { type: T.base, branch_id: branch || null, date: v.date, ref_no: v.ref, narration: v.narr, status, is_optional: v.optional, is_postdated: v.postdated, reverse_on: v.reverse_on || null, lines } };
   };
   const reset = (keepDate: string) => { setV({ id: '', number: '', status: '', date: keepDate, ref: '', narr: '', optional: false, postdated: false, reverse_on: '', lines: [blankLine(), blankLine()] }); setErrs([]); setPending({}); dirty.current = false; };
-  const save = async (again: boolean, status: 'posted' | 'draft' = 'posted', print = false) => {
+  const save = async (again: boolean, status: 'posted' | 'draft' = 'posted', print = false, share = false) => {
     const { E, b } = body(status); setErrs(E); if (E.length) { toast('Fix the items in red, then save'); return; }
     try {
       const r = v.id ? await send('PUT', '/api/vouchers/' + v.id, b) : await send('POST', '/api/vouchers', b);
@@ -149,7 +149,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
       toast(status === 'draft' ? `Draft saved · ${f2(total)}` : `${r.number} saved · ${f2(total)}`);
       reLast(); reTypes(); reLed();
       if (again || !v.id) reset(v.date); else setV(s => ({ ...s, number: r.number || '', status: r.status }));
-      if (print && r.id) { openVoucherPrint(r.id, go); return; }
+      if (print && r.id) { if (share) sessionStorage.setItem('nm_voucher_send', r.id); openVoucherPrint(r.id, go); return; }
       if (!again) setTimeout(() => root.current?.querySelector<HTMLInputElement>('[data-f="ledger"]')?.focus(), 30);
     } catch (e: any) { setErrs([e.message]); toast(e.message); }
   };
@@ -259,6 +259,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
             {!ro && (!v.id || v.status === 'draft') && <button className="btn" onClick={() => save(false, 'draft')} title="Alt+D">Save as Draft</button>}
             {!ro && <button className="btn" onClick={() => save(true)}>Save and New</button>}
             {!ro && PRINTABLE.includes(T.base) && <button className="btn" onClick={() => save(false, 'posted', true)}>Save and Print</button>}
+            {!ro && T.base === 'receipt' && <button className="btn" onClick={() => save(false, 'posted', true, true)} title="Saves, then opens the receipt with the email and WhatsApp box">Save and Send</button>}
             {!ro && <button className="btn p" onClick={() => save(false)}>{v.status === 'draft' ? 'Post' : 'Save'} · Ctrl+S</button>}</div>}
         </div>
         {v.id && <CustomFields key={v.id} entity="voucher" id={v.id} toast={toast} readOnly={ro} />}
