@@ -1,0 +1,13 @@
+node_modules
+web/dist
+pages/dist
+progress/out
+scratch
+desktop
+tests
+.env
+.env.*
+config.env*
+*.log
+*.dump
+.DS_Store
