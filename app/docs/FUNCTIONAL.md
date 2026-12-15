@@ -4,7 +4,7 @@ What each module does, for whom, and the rules it follows, arranged as one numbe
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 6118184 (2026-12-15). **13 of 405 features built** (72.8% overall). Release notes: `docs/RELEASES.md`.
+Last made: 15-Dec-2026, from `main` at dfaaa17 (2026-12-15). **13 of 412 features built** (72.7% overall). Release notes: `docs/RELEASES.md`.
 
 ## Feature tree
 
@@ -25,7 +25,7 @@ Last made: 15-Dec-2026, from `main` at 6118184 (2026-12-15). **13 of 405 feature
     - [2.1.1 Licence register and ready Indian licence kinds](#f-lic-01) · [2.1.2 Expiry status, reminders, escalation, calendar and alerts](#f-lic-02) · [2.1.3 Document vault per licence and renewal](#f-lic-03) · [2.1.4 Renewal workflow with history](#f-lic-04) · [2.1.5 Fees and late fees to the books, prepaid spread](#f-lic-05) · [2.1.6 Conditions and licence returns](#f-lic-06) · [2.1.7 Inspections, notices and penalties](#f-lic-07) · [2.1.8 Dashboard, fees report and module](#f-lic-08)
   - [2.2 Labour law compliance](#f-2-2) — 0 of 10 built
     - [2.2.1 Establishments, settings and applicability](#f-lbr-01) · [2.2.2 Employee labour details](#f-lbr-02) · [2.2.3 State minimum wages and the pay check](#f-lbr-03) · [2.2.4 Statutory registers from HR and payroll](#f-lbr-04) · [2.2.5 Contract labour (principal employer duties)](#f-lbr-05) · [2.2.6 Bonus](#f-lbr-06) · [2.2.7 Gratuity register and liability](#f-lbr-07) · [2.2.8 Maternity benefit](#f-lbr-08) · [2.2.9 Accidents, inspections and labour returns](#f-lbr-09) · [2.2.10 Labour code checks and dashboard](#f-lbr-10)
-- [3 Finance](#f-3) — 0 of 22 built
+- [3 Finance](#f-3) — 0 of 29 built
   - [3.1 Treasury](#f-3-1) — 0 of 4 built
     - [3.1.1 Loans and credit limits](#f-try-01) · [3.1.2 Drawing power and stock statement](#f-try-02) · [3.1.3 Letters of credit and bank guarantees](#f-try-03) · [3.1.4 Deposits and investments](#f-try-04)
   - [3.2 Costing and MIS](#f-3-2) — 0 of 3 built
@@ -40,6 +40,8 @@ Last made: 15-Dec-2026, from `main` at 6118184 (2026-12-15). **13 of 405 feature
     - [3.6.1 Capex projects](#f-cpx-01)
   - [3.7 TReDS](#f-3-7) — 0 of 7 built
     - [3.7.1 Platforms and parties](#f-trd-01) · [3.7.2 Factoring units from open invoices](#f-trd-02) · [3.7.3 Financier bids and the best one](#f-trd-03) · [3.7.4 Financing posted without recourse](#f-trd-04) · [3.7.5 Supplier units: accept and pay](#f-trd-05) · [3.7.6 Dues, calendar and alerts](#f-trd-06) · [3.7.7 TReDS dashboard and invoices worth discounting](#f-trd-07)
+  - [3.8 Loans and subsidies](#f-3-8) — 0 of 7 built
+    - [3.8.1 Subsidy and incentive claims](#f-lns-01) · [3.8.2 Subsidy accounting](#f-lns-02) · [3.8.3 Interest subvention from the loan](#f-lns-03) · [3.8.4 PMEGP margin money](#f-lns-04) · [3.8.5 Credit guarantees and fees](#f-lns-05) · [3.8.6 Loan applications](#f-lns-06) · [3.8.7 Conditions, calendar, alerts, dashboard](#f-lns-07)
 - [4 Sales](#f-4) — 1 of 71 built
   - [4.1 Sales and billing](#f-4-1) — 1 of 16 built
     - [4.1.1 Quotations and sales orders](#f-sal-01) · [4.1.2 Delivery challans](#f-sal-02) · [4.1.3 GST invoice, bill of supply, export invoice](#f-sal-03) · [4.1.4 Credit and debit notes](#f-sal-04) · [4.1.5 Recurring invoices](#f-sal-05) · [4.1.6 Price lists and customer-wise rates](#f-sal-06) · [4.1.7 Schemes, discounts and free quantity](#f-sal-07) · [4.1.8 Credit limit check](#f-sal-08) · [4.1.9 UPI QR and payment links](#f-sal-09) · [4.1.10 WhatsApp and email sharing](#f-sal-10) · [4.1.11 Custom invoice templates](#f-sal-11) · [4.1.12 Salesman, beat and commission](#f-sal-12) · [4.1.13 Customer portal](#f-sal-13) · [4.1.14 Digital signature on invoices](#f-sal-14) · [4.1.15 Collections dashboard](#f-sal-15) · [4.1.16 Field and van sales: beats, outlet calls, van stock, collections on mobile](#f-sal-31)
@@ -177,7 +179,7 @@ every step except the CA review is proven; "Done" means a CA has also signed it 
 |---|---|---|
 | Accounting | Vouchers, From Paper, Masters, Planning, Fixed Assets, Period, Banking, Bank Feeds and UPI, GST Returns, GST Documents, Tax Compliance, TDS and TCS | 63 |
 | Compliance | Licences and Renewals, Labour Laws, Labour Registers | 19 |
-| Finance | Treasury, TReDS, Costing and MIS, Capex, Internal Audit, Secretarial, Documents | 21 |
+| Finance | Treasury, Loans and Subsidies, TReDS, Costing and MIS, Capex, Internal Audit, Secretarial, Documents | 26 |
 | Sales | Documents, Masters, Customer Portal, POS, CRM, Projects, Dealers, Field Sales, Subscriptions, Appointments, Service, Exports, Checks | 79 |
 | Tenders | Overview, Bidding, Bank Security, Orders and Payments, Setup | 11 |
 | Purchase | Documents, Sourcing, Checks | 13 |
@@ -244,6 +246,7 @@ Each can be switched on or off for a company from the Console (Module Activation
 | Plant Maintenance | Production | Machines, preventive maintenance, breakdowns, spares and downtime |  |
 | Shop Floor | Production | Floor entry and machine efficiency (OEE) |  |
 | Treasury | Finance | Loans and limits, drawing power, LCs and guarantees, FDs and investments |  |
+| Loans and Subsidies | Finance | Government subsidies and incentives from eligible to received (capital subsidy, interest subvention, SGST reimbursement, power and stamp duty, PMEGP margin money, PLI) with their accounting, conditions and lock-ins; CGTMSE and other credit guarantees with annual fees; loan applications under Mudra, Stand-Up India and PMEGP booked into Treasury | Treasury |
 | TReDS | Finance | TReDS invoice discounting on RXIL, M1xchange, Invoicemart, C2treds and DTX: factoring units from open invoices, financier bids ranked by cost, financing posted without recourse, supplier units accepted and paid on the due date, MSME 45-day and buyer mandate checks |  |
 | Costing and MIS | Finance | Standard costing, plant and product profit, board MIS pack |  |
 | Capex | Finance | Capex projects, budgets and capitalisation | Fixed Assets |
@@ -2248,9 +2251,9 @@ All labour code is in server/src/labour/ with its own lab_* tables (migration 13
 
 <a id="f-3"></a>
 
-# 3 Finance — 0 of 22 built
+# 3 Finance — 0 of 29 built
 
-Menu groups: **Treasury** (TL01, DP01, LG01, FD01) · **TReDS** (TRD1, TRP1, TRS1, TRB1) · **Costing and MIS** (STC1, PPF1, MIS1) · **Capex** (CPX1) · **Internal Audit** (RCM1, CRO1, SOD1, AUQ1) · **Secretarial** (MTG1, REG1, MCA1) · **Documents** (DOC1, DOC2).
+Menu groups: **Treasury** (TL01, DP01, LG01, FD01) · **Loans and Subsidies** (LSD1, LSC1, LSK1, LSG1, LSA1) · **TReDS** (TRD1, TRP1, TRS1, TRB1) · **Costing and MIS** (STC1, PPF1, MIS1) · **Capex** (CPX1) · **Internal Audit** (RCM1, CRO1, SOD1, AUQ1) · **Secretarial** (MTG1, REG1, MCA1) · **Documents** (DOC1, DOC2).
 
 <a id="f-3-1"></a>
 
@@ -2765,6 +2768,169 @@ All TReDS code is in server/src/trd/ with its own trd_* tables (migration 1500).
 #### Not covered yet
 - The platforms' own APIs need an agreement with each platform; units, acceptances and bids are typed in (or pasted) from the platform until then.
 - GST on platform charges is kept in its own ledger for the CA to confirm input credit.
+
+<a id="f-3-8"></a>
+
+## 3.8 Loans and subsidies — 0 of 7 built
+
+<a id="f-lns-01"></a>
+
+### 3.8.1 LNS-01 Subsidy and incentive claims — In progress (75%)
+
+_Register of government subsidies and incentives (capital investment subsidy, interest subvention, SGST reimbursement, power tariff and electricity duty, stamp duty refund, PMEGP margin money, PLI, export interest equalisation, training) by scheme and authority, from eligible to applied, query, sanctioned, received, rejected, lapsed or clawed back, with the scheme limit and days waiting._ Phase 4.
+
+**Where:** Finance › Loans and Subsidies › `LSD1` Loans and Subsidies Dashboard · Finance › Loans and Subsidies › `LSC1` Subsidy and Incentive Claims · Finance › Loans and Subsidies › `LSK1` Subsidy Conditions · Finance › Loans and Subsidies › `LSG1` Credit Guarantees · Finance › Loans and Subsidies › `LSA1` Loan Applications
+
+**Still to prove:** tests.
+
+#### What it does
+- Register of government subsidies and incentives (capital investment subsidy, interest subvention, SGST reimbursement, power tariff and electricity duty, stamp duty refund, PMEGP margin money, PLI, export interest equalisation, training) by scheme and authority, from eligible to applied, query, sanctioned, received, rejected, lapsed or clawed back, with the scheme limit and days waiting
+- Moves: eligible to applied (amount claimed needed) or lapsed; applied to query, sanctioned or rejected; query back to applied, or sanctioned, rejected, lapsed; sanctioned to received or clawed back.
+- The sanctioned amount cannot be above the scheme limit; rejecting or lapsing needs a reason.
+- Once anything is posted only the paperwork (authority, reference, lock-in, life, note) can change.
+
+#### Built to be sold on its own
+All code is in server/src/lns/ with its own lns_* tables (migration 1550). It reaches the books only through server/src/lns/common.ts (ledgers, journals, receipts and payments through the voucher route, Treasury borrowings and their outstanding, booking a loan through the Treasury route).
+
+#### Not covered yet
+- Scheme rules differ by state and change often: Numera records the sanction and its conditions as given, it does not decide eligibility.
+- No filing on state subsidy portals or the CGTMSE portal; reference numbers are typed in.
+
+<a id="f-lns-02"></a>
+
+### 3.8.2 LNS-02 Subsidy accounting — In progress (75%)
+
+_Sanction posts Government Subsidy Receivable against other income, deferred government grants, the asset's cost or the expense it pays for; money received by receipt; a deferred capital grant released to income straight-line over the asset life; clawbacks paid back from the bank against deferred grants or a refund expense._ Phase 4.
+
+**Where:** Finance › Loans and Subsidies › `LSD1` Loans and Subsidies Dashboard · Finance › Loans and Subsidies › `LSC1` Subsidy and Incentive Claims · Finance › Loans and Subsidies › `LSK1` Subsidy Conditions · Finance › Loans and Subsidies › `LSG1` Credit Guarantees · Finance › Loans and Subsidies › `LSA1` Loan Applications
+
+**Still to prove:** tests.
+
+#### What it does
+- Sanction posts Government Subsidy Receivable against other income, deferred government grants, the asset's cost or the expense it pays for; money received by receipt; a deferred capital grant released to income straight-line over the asset life; clawbacks paid back from the bank against deferred grants or a refund expense
+- Treatments (Ind AS 20 / AS 12): other income on sanction; deferred income released over the asset life; reduce the asset cost; reduce the expense (interest subvention credits Interest on Borrowings).
+- Receipts can come in parts; the claim is Received when the sanctioned amount is in.
+- Release due = sanctioned ÷ life years × years since sanction, less what is already released.
+- Clawback: the unreleased part comes out of deferred grants, the rest goes to Subsidy Refunded.
+
+#### Built to be sold on its own
+All code is in server/src/lns/ with its own lns_* tables (migration 1550). It reaches the books only through server/src/lns/common.ts (ledgers, journals, receipts and payments through the voucher route, Treasury borrowings and their outstanding, booking a loan through the Treasury route).
+
+#### Not covered yet
+- Scheme rules differ by state and change often: Numera records the sanction and its conditions as given, it does not decide eligibility.
+- No filing on state subsidy portals or the CGTMSE portal; reference numbers are typed in.
+
+<a id="f-lns-03"></a>
+
+### 3.8.3 LNS-03 Interest subvention from the loan — In progress (55%)
+
+_Interest subvention worked out from the linked Treasury loan's daily outstanding for the claim period at the subvention rate (never above the loan's own rate), capped at the scheme limit, with the loan interest for comparison._ Phase 4.
+
+**Where:** Finance › Loans and Subsidies › `LSD1` Loans and Subsidies Dashboard · Finance › Loans and Subsidies › `LSC1` Subsidy and Incentive Claims · Finance › Loans and Subsidies › `LSK1` Subsidy Conditions · Finance › Loans and Subsidies › `LSG1` Credit Guarantees · Finance › Loans and Subsidies › `LSA1` Loan Applications
+
+**Still to prove:** database, tests.
+
+#### What it does
+- Interest subvention worked out from the linked Treasury loan's daily outstanding for the claim period at the subvention rate (never above the loan's own rate), capped at the scheme limit, with the loan interest for comparison
+- Subvention = sum of each day's outstanding × rate ÷ 36,500; rate = the lower of the subvention rate and the loan rate.
+- A claim period of up to 5 years at a time; a claim to make shows in the calendar 30 days after the period ends.
+
+#### Built to be sold on its own
+All code is in server/src/lns/ with its own lns_* tables (migration 1550). It reaches the books only through server/src/lns/common.ts (ledgers, journals, receipts and payments through the voucher route, Treasury borrowings and their outstanding, booking a loan through the Treasury route).
+
+#### Not covered yet
+- Scheme rules differ by state and change often: Numera records the sanction and its conditions as given, it does not decide eligibility.
+- No filing on state subsidy portals or the CGTMSE portal; reference numbers are typed in.
+
+<a id="f-lns-04"></a>
+
+### 3.8.4 LNS-04 PMEGP margin money — In progress (55%)
+
+_PMEGP margin money received into a 3-year TDR held by the bank (PMEGP Margin Money TDR against deferred grants), lock-in counted from the loan's first disbursement, set off against the loan after the lock-in, refused before it; clawback if the unit closes._ Phase 4.
+
+**Where:** Finance › Loans and Subsidies › `LSD1` Loans and Subsidies Dashboard · Finance › Loans and Subsidies › `LSC1` Subsidy and Incentive Claims · Finance › Loans and Subsidies › `LSK1` Subsidy Conditions · Finance › Loans and Subsidies › `LSG1` Credit Guarantees · Finance › Loans and Subsidies › `LSA1` Loan Applications
+
+**Still to prove:** database, tests.
+
+#### What it does
+- PMEGP margin money received into a 3-year TDR held by the bank (PMEGP Margin Money TDR against deferred grants), lock-in counted from the loan's first disbursement, set off against the loan after the lock-in, refused before it; clawback if the unit closes
+- The bank keeps margin money as a TDR for 3 years with no interest either way on that part of the loan.
+- After the lock-in: loan Dr, PMEGP Margin Money TDR Cr; the deferred grant is released over the asset life like other capital grants.
+
+#### Built to be sold on its own
+All code is in server/src/lns/ with its own lns_* tables (migration 1550). It reaches the books only through server/src/lns/common.ts (ledgers, journals, receipts and payments through the voucher route, Treasury borrowings and their outstanding, booking a loan through the Treasury route).
+
+#### Not covered yet
+- Scheme rules differ by state and change often: Numera records the sanction and its conditions as given, it does not decide eligibility.
+- No filing on state subsidy portals or the CGTMSE portal; reference numbers are typed in.
+
+<a id="f-lns-05"></a>
+
+### 3.8.5 LNS-05 Credit guarantees and fees — In progress (75%)
+
+_Credit guarantees on Treasury loans (CGTMSE, CGFMU, CGSSI, CGSSD, ECLGS, other NCGTC) with cover and amount; the CGTMSE annual fee rate filled from its slabs up to ₹1 crore; fee years due from the start date; fee on the outstanding at the year's start (the guaranteed amount in year one) with GST, paid from the loan or a bank account._ Phase 4.
+
+**Where:** Finance › Loans and Subsidies › `LSD1` Loans and Subsidies Dashboard · Finance › Loans and Subsidies › `LSC1` Subsidy and Incentive Claims · Finance › Loans and Subsidies › `LSK1` Subsidy Conditions · Finance › Loans and Subsidies › `LSG1` Credit Guarantees · Finance › Loans and Subsidies › `LSA1` Loan Applications
+
+**Still to prove:** tests.
+
+#### What it does
+- Credit guarantees on Treasury loans (CGTMSE, CGFMU, CGSSI, CGSSD, ECLGS, other NCGTC) with cover and amount; the CGTMSE annual fee rate filled from its slabs up to ₹1 crore; fee years due from the start date; fee on the outstanding at the year's start (the guaranteed amount in year one) with GST, paid from the loan or a bank account
+- CGTMSE slabs used (guarantees from 1 April 2025): up to ₹10 lakh 0.37%, to ₹50 lakh 0.55%, to ₹1 crore 0.60%; above that the bank's rate is typed.
+- Every unpaid year is listed; fees post to Credit Guarantee Fee and GST on Guarantee Fee (ITC to check).
+- An unpaid fee ends the guarantee, so a fee due in 15 days raises an alert.
+
+#### Built to be sold on its own
+All code is in server/src/lns/ with its own lns_* tables (migration 1550). It reaches the books only through server/src/lns/common.ts (ledgers, journals, receipts and payments through the voucher route, Treasury borrowings and their outstanding, booking a loan through the Treasury route).
+
+#### Not covered yet
+- Scheme rules differ by state and change often: Numera records the sanction and its conditions as given, it does not decide eligibility.
+- No filing on state subsidy portals or the CGTMSE portal; reference numbers are typed in.
+
+<a id="f-lns-06"></a>
+
+### 3.8.6 LNS-06 Loan applications — In progress (75%)
+
+_Loan applications to banks and NBFCs with product and scheme (Mudra with its Shishu, Kishore, Tarun, Tarun Plus category, Stand-Up India, PMEGP, CGTMSE, PM SVANidhi, state), scheme limits checked, a document checklist, submitted, query, sanctioned with rate and tenure, rejected or withdrawn with a reason, and a sanctioned loan booked into Treasury._ Phase 4.
+
+**Where:** Finance › Loans and Subsidies › `LSD1` Loans and Subsidies Dashboard · Finance › Loans and Subsidies › `LSC1` Subsidy and Incentive Claims · Finance › Loans and Subsidies › `LSK1` Subsidy Conditions · Finance › Loans and Subsidies › `LSG1` Credit Guarantees · Finance › Loans and Subsidies › `LSA1` Loan Applications
+
+**Still to prove:** tests.
+
+#### What it does
+- Loan applications to banks and NBFCs with product and scheme (Mudra with its Shishu, Kishore, Tarun, Tarun Plus category, Stand-Up India, PMEGP, CGTMSE, PM SVANidhi, state), scheme limits checked, a document checklist, submitted, query, sanctioned with rate and tenure, rejected or withdrawn with a reason, and a sanctioned loan booked into Treasury
+- Limits: Mudra up to ₹20 lakh; Stand-Up India ₹10 lakh to ₹1 crore; PMEGP up to ₹50 lakh.
+- Submitting with documents still open needs a deliberate 'documents to follow'.
+- Booking makes the Treasury borrowing with its own ledger and repayment schedule.
+
+#### Built to be sold on its own
+All code is in server/src/lns/ with its own lns_* tables (migration 1550). It reaches the books only through server/src/lns/common.ts (ledgers, journals, receipts and payments through the voucher route, Treasury borrowings and their outstanding, booking a loan through the Treasury route).
+
+#### Not covered yet
+- Scheme rules differ by state and change often: Numera records the sanction and its conditions as given, it does not decide eligibility.
+- No filing on state subsidy portals or the CGTMSE portal; reference numbers are typed in.
+
+<a id="f-lns-07"></a>
+
+### 3.8.7 LNS-07 Conditions, calendar, alerts, dashboard — In progress (75%)
+
+_Conditions on sanctions (one-off or repeating every quarter, half year or year) moved to their next date when done; conditions, lock-in ends, subvention claims and guarantee fees in the Compliance Calendar; alerts for overdue conditions, fees due, PMEGP ready to set off, queries, claims waiting over 90 days, grants to release and eligible claims not applied; dashboard of claims, money to come, received this year, lock-ins, guarantees and applications._ Phase 4.
+
+**Where:** Finance › Loans and Subsidies › `LSD1` Loans and Subsidies Dashboard · Finance › Loans and Subsidies › `LSC1` Subsidy and Incentive Claims · Finance › Loans and Subsidies › `LSK1` Subsidy Conditions · Finance › Loans and Subsidies › `LSG1` Credit Guarantees · Finance › Loans and Subsidies › `LSA1` Loan Applications
+
+**Still to prove:** tests.
+
+#### What it does
+- Conditions on sanctions (one-off or repeating every quarter, half year or year) moved to their next date when done; conditions, lock-in ends, subvention claims and guarantee fees in the Compliance Calendar; alerts for overdue conditions, fees due, PMEGP ready to set off, queries, claims waiting over 90 days, grants to release and eligible claims not applied; dashboard of claims, money to come, received this year, lock-ins, guarantees and applications
+- A missed utilisation or CA certificate can hold back or claw back a subsidy, so overdue conditions are warnings.
+- The module needs Treasury, where the loans live.
+
+#### Built to be sold on its own
+All code is in server/src/lns/ with its own lns_* tables (migration 1550). It reaches the books only through server/src/lns/common.ts (ledgers, journals, receipts and payments through the voucher route, Treasury borrowings and their outstanding, booking a loan through the Treasury route).
+
+#### Not covered yet
+- Scheme rules differ by state and change often: Numera records the sanction and its conditions as given, it does not decide eligibility.
+- No filing on state subsidy portals or the CGTMSE portal; reference numbers are typed in.
 
 <a id="f-4"></a>
 

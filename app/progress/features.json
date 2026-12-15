@@ -10274,6 +10274,179 @@
      "trd07"
     ]
    }
+  },
+  {
+   "id": "LNS-01",
+   "module": "Loans and subsidies",
+   "name": "Subsidy and incentive claims",
+   "desc": "Register of government subsidies and incentives (capital investment subsidy, interest subvention, SGST reimbursement, power tariff and electricity duty, stamp duty refund, PMEGP margin money, PLI, export interest equalisation, training) by scheme and authority, from eligible to applied, query, sanctioned, received, rejected, lapsed or clawed back, with the scheme limit and days waiting",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lns_claim"
+    ],
+    "api": [
+     "GET /api/lns/meta",
+     "GET /api/lns/claims",
+     "GET /api/lns/claims/:id",
+     "POST /api/lns/claims",
+     "PUT /api/lns/claims/:id",
+     "DELETE /api/lns/claims/:id",
+     "POST /api/lns/claims/:id/status"
+    ],
+    "screen": [
+     "loansubsidy"
+    ],
+    "tests": [
+     "lns01",
+     "lns02"
+    ]
+   }
+  },
+  {
+   "id": "LNS-02",
+   "module": "Loans and subsidies",
+   "name": "Subsidy accounting",
+   "desc": "Sanction posts Government Subsidy Receivable against other income, deferred government grants, the asset's cost or the expense it pays for; money received by receipt; a deferred capital grant released to income straight-line over the asset life; clawbacks paid back from the bank against deferred grants or a refund expense",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lns_move"
+    ],
+    "api": [
+     "POST /api/lns/claims/:id/receive",
+     "POST /api/lns/claims/:id/release",
+     "POST /api/lns/claims/:id/clawback"
+    ],
+    "screen": [
+     "loansubsidy"
+    ],
+    "tests": [
+     "lns02",
+     "lns04"
+    ]
+   }
+  },
+  {
+   "id": "LNS-03",
+   "module": "Loans and subsidies",
+   "name": "Interest subvention from the loan",
+   "desc": "Interest subvention worked out from the linked Treasury loan's daily outstanding for the claim period at the subvention rate (never above the loan's own rate), capped at the scheme limit, with the loan interest for comparison",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/lns/claims/:id/subvention"
+    ],
+    "screen": [
+     "loansubsidy"
+    ],
+    "tests": [
+     "lns01",
+     "lns03"
+    ]
+   }
+  },
+  {
+   "id": "LNS-04",
+   "module": "Loans and subsidies",
+   "name": "PMEGP margin money",
+   "desc": "PMEGP margin money received into a 3-year TDR held by the bank (PMEGP Margin Money TDR against deferred grants), lock-in counted from the loan's first disbursement, set off against the loan after the lock-in, refused before it; clawback if the unit closes",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/lns/claims/:id/receive",
+     "POST /api/lns/claims/:id/adjust"
+    ],
+    "screen": [
+     "loansubsidy"
+    ],
+    "tests": [
+     "lns04"
+    ]
+   }
+  },
+  {
+   "id": "LNS-05",
+   "module": "Loans and subsidies",
+   "name": "Credit guarantees and fees",
+   "desc": "Credit guarantees on Treasury loans (CGTMSE, CGFMU, CGSSI, CGSSD, ECLGS, other NCGTC) with cover and amount; the CGTMSE annual fee rate filled from its slabs up to ₹1 crore; fee years due from the start date; fee on the outstanding at the year's start (the guaranteed amount in year one) with GST, paid from the loan or a bank account",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lns_guarantee",
+     "lns_guarantee_fee"
+    ],
+    "api": [
+     "GET /api/lns/guarantees",
+     "GET /api/lns/guarantee-rate",
+     "POST /api/lns/guarantees",
+     "POST /api/lns/guarantees/:id/status",
+     "POST /api/lns/guarantees/:id/pay"
+    ],
+    "screen": [
+     "loansubsidy"
+    ],
+    "tests": [
+     "lns01",
+     "lns05"
+    ]
+   }
+  },
+  {
+   "id": "LNS-06",
+   "module": "Loans and subsidies",
+   "name": "Loan applications",
+   "desc": "Loan applications to banks and NBFCs with product and scheme (Mudra with its Shishu, Kishore, Tarun, Tarun Plus category, Stand-Up India, PMEGP, CGTMSE, PM SVANidhi, state), scheme limits checked, a document checklist, submitted, query, sanctioned with rate and tenure, rejected or withdrawn with a reason, and a sanctioned loan booked into Treasury",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lns_application"
+    ],
+    "api": [
+     "GET /api/lns/applications",
+     "GET /api/lns/docs",
+     "POST /api/lns/applications",
+     "POST /api/lns/applications/:id/docs",
+     "POST /api/lns/applications/:id/status",
+     "POST /api/lns/applications/:id/book"
+    ],
+    "screen": [
+     "loansubsidy"
+    ],
+    "tests": [
+     "lns06"
+    ]
+   }
+  },
+  {
+   "id": "LNS-07",
+   "module": "Loans and subsidies",
+   "name": "Conditions, calendar, alerts, dashboard",
+   "desc": "Conditions on sanctions (one-off or repeating every quarter, half year or year) moved to their next date when done; conditions, lock-in ends, subvention claims and guarantee fees in the Compliance Calendar; alerts for overdue conditions, fees due, PMEGP ready to set off, queries, claims waiting over 90 days, grants to release and eligible claims not applied; dashboard of claims, money to come, received this year, lock-ins, guarantees and applications",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "lns_condition"
+    ],
+    "api": [
+     "POST /api/lns/claims/:id/conditions",
+     "POST /api/lns/conditions/:id/done",
+     "DELETE /api/lns/conditions/:id",
+     "GET /api/lns/dashboard",
+     "GET /api/lns/alerts",
+     "GET /api/compliance/calendar"
+    ],
+    "screen": [
+     "loansubsidy"
+    ],
+    "tests": [
+     "lns02",
+     "lns03",
+     "lns07"
+    ]
+   }
   }
  ]
 }

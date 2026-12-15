@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-516 screens, 183 tabs, 1417 boxes, forms and pop-ups.
+521 screens, 183 tabs, 1434 boxes, forms and pop-ups.
 
 
 ## Home
@@ -412,6 +412,28 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `FD01` | Screen | **FDs and Investments** (Treasury) | menu or Ctrl K |  |
 | `FD01-1` | Form or pop-up | New Investment | when opened | treasury.tsx:177 |
 | `FD01-2` | Form or pop-up | ‹name› | when opened | treasury.tsx:189 |
+| `LSD1` | Screen | **Loans and Subsidies Dashboard** (Loans and Subsidies) | menu or Ctrl K |  |
+| `LSD1-1` | Box | Conditions Coming Up | always | loansubsidy.tsx:42 |
+| `LSD1-2` | Box | By Kind | always | loansubsidy.tsx:44 |
+| `LSD1-3` | Box | Lock-ins Ending | always | loansubsidy.tsx:47 |
+| `LSD1-4` | Box | Credit Guarantees | always | loansubsidy.tsx:49 |
+| `LSD1-5` | Box | Waiting Long | always | loansubsidy.tsx:51 |
+| `LSC1` | Screen | **Subsidy and Incentive Claims** (Loans and Subsidies) | menu or Ctrl K |  |
+| `LSC1-1` | Box | Claims | always | loansubsidy.tsx:70 |
+| `LSC1-2` | Form or pop-up | ‹number› / New Claim | when opened | loansubsidy.tsx:74 |
+| `LSC1-3` | Form or pop-up | ‹number› | when opened | loansubsidy.tsx:88 |
+| `LSK1` | Screen | **Subsidy Conditions** (Loans and Subsidies) | menu or Ctrl K |  |
+| `LSK1-1` | Box | Conditions | always | loansubsidy.tsx:127 |
+| `LSK1-2` | Form or pop-up | Add a Condition | when opened | loansubsidy.tsx:132 |
+| `LSG1` | Screen | **Credit Guarantees** (Loans and Subsidies) | menu or Ctrl K |  |
+| `LSG1-1` | Box | Guarantees | always | loansubsidy.tsx:149 |
+| `LSG1-2` | Form or pop-up | Add a Guarantee | when opened | loansubsidy.tsx:153 |
+| `LSG1-3` | Form or pop-up | ‹scheme name› | when opened | loansubsidy.tsx:160 |
+| `LSA1` | Screen | **Loan Applications** (Loans and Subsidies) | menu or Ctrl K |  |
+| `LSA1-1` | Box | Applications | always | loansubsidy.tsx:182 |
+| `LSA1-2` | Form or pop-up | New Application | when opened | loansubsidy.tsx:186 |
+| `LSA1-3` | Form or pop-up | ‹number› | when opened | loansubsidy.tsx:192 |
+| `LSA1-4` | Form or pop-up | Documents | when opened | loansubsidy.tsx:195 |
 | `TRD1` | Screen | **TReDS Dashboard** (TReDS) | menu or Ctrl K |  |
 | `TRD1-1` | Box | Invoices Worth Discounting | always | treds.tsx:41 |
 | `TRD1-2` | Box | Dues to the Platforms | always | treds.tsx:46 |

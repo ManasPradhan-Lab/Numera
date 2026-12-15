@@ -2,14 +2,14 @@
 
 How Numera is built, filed under the same numbered feature tree as the functional specification: the architecture first, then for each module the tables, API routes, screens and tests that prove each feature. The module tables are made from `progress/features.json` and checked against the live database, the registered routes and the last test run.
 
-Last made: 15-Dec-2026, from `main` at 6118184 (2026-12-15). Database: PostgreSQL 17.11 (Homebrew), 510 tables, 63 functions, 10 triggers, 171 migrations applied. Tests: 27 of 30 pass (run 15/12/2026, 09:34:20).
+Last made: 15-Dec-2026, from `main` at dfaaa17 (2026-12-15). Database: PostgreSQL 17.11 (Homebrew), 516 tables, 63 functions, 10 triggers, 172 migrations applied. Tests: 27 of 30 pass (run 15/12/2026, 09:34:20).
 
 ## Design tree
 
 - [0 Architecture](#t-0)
 - [1 Accounting](#t-1): [1.1 Accounting](#t-1-1) · [1.2 GST compliance](#t-1-2) · [1.3 TDS/TCS](#t-1-3) · [1.4 Fixed assets](#t-1-4) · [1.5 Bank feeds and UPI](#t-1-5)
 - [2 Compliance](#t-2): [2.1 Licences and renewals](#t-2-1) · [2.2 Labour law compliance](#t-2-2)
-- [3 Finance](#t-3): [3.1 Treasury](#t-3-1) · [3.2 Costing and MIS](#t-3-2) · [3.3 Internal audit](#t-3-3) · [3.4 Company secretarial](#t-3-4) · [3.5 Documents](#t-3-5) · [3.6 Capex projects](#t-3-6) · [3.7 TReDS](#t-3-7)
+- [3 Finance](#t-3): [3.1 Treasury](#t-3-1) · [3.2 Costing and MIS](#t-3-2) · [3.3 Internal audit](#t-3-3) · [3.4 Company secretarial](#t-3-4) · [3.5 Documents](#t-3-5) · [3.6 Capex projects](#t-3-6) · [3.7 TReDS](#t-3-7) · [3.8 Loans and subsidies](#t-3-8)
 - [4 Sales](#t-4): [4.1 Sales and billing](#t-4-1) · [4.2 POS](#t-4-2) · [4.3 CRM](#t-4-3) · [4.4 Projects and services](#t-4-4) · [4.5 Exports and imports](#t-4-5) · [4.6 Dealer management](#t-4-6) · [4.7 Service and warranty](#t-4-7) · [4.8 Subscriptions](#t-4-8) · [4.9 Customer portal](#t-4-9) · [4.10 Appointments](#t-4-10)
 - [5 Tenders](#t-5): [5.1 Government tenders](#t-5-1)
 - [6 Purchase](#t-6): [6.1 Purchase](#t-6-1) · [6.2 Sourcing](#t-6-2)
@@ -400,6 +400,24 @@ Migrations: `1500_treds.sql`.
 | [TRD-05](#f-trd-05) Supplier units: accept and pay | — | `POST /api/trd/units (side buy)`, `POST /api/trd/units/:id/status`, `POST /api/trd/units/:id/finance`, `POST /api/trd/units/:id/settle` | `web/src/screens/treds.tsx` | `trd05` | In progress (35%) |
 | [TRD-06](#f-trd-06) Dues, calendar and alerts | — | `GET /api/trd/alerts`, `GET /api/compliance/calendar` | `web/src/screens/treds.tsx` | `trd05` | In progress (55%) |
 | [TRD-07](#f-trd-07) TReDS dashboard and invoices worth discounting | — | `GET /api/trd/dashboard` | `web/src/screens/treds.tsx` | `trd07` | In progress (55%) |
+
+<a id="t-3-8"></a>
+
+## 3.8 Loans and subsidies
+
+Sellable module: **Loans and Subsidies** (`loansubsidy`; API `/api/lns`; needs treasury).
+
+Migrations: `1550_loans_subsidies.sql`.
+
+| Feature | Tables | API routes | Screens | Tests | Status |
+|---|---|---|---|---|---|
+| [LNS-01](#f-lns-01) Subsidy and incentive claims | `lns_claim` | `GET /api/lns/meta`, `GET /api/lns/claims`, `GET /api/lns/claims/:id`, `POST /api/lns/claims`, `PUT /api/lns/claims/:id`, `DELETE /api/lns/claims/:id`, `POST /api/lns/claims/:id/status` | `web/src/screens/loansubsidy.tsx` | `lns01`, `lns02` | In progress (75%) |
+| [LNS-02](#f-lns-02) Subsidy accounting | `lns_move` | `POST /api/lns/claims/:id/receive`, `POST /api/lns/claims/:id/release`, `POST /api/lns/claims/:id/clawback` | `web/src/screens/loansubsidy.tsx` | `lns02`, `lns04` | In progress (75%) |
+| [LNS-03](#f-lns-03) Interest subvention from the loan | — | `GET /api/lns/claims/:id/subvention` | `web/src/screens/loansubsidy.tsx` | `lns01`, `lns03` | In progress (55%) |
+| [LNS-04](#f-lns-04) PMEGP margin money | — | `POST /api/lns/claims/:id/receive`, `POST /api/lns/claims/:id/adjust` | `web/src/screens/loansubsidy.tsx` | `lns04` | In progress (55%) |
+| [LNS-05](#f-lns-05) Credit guarantees and fees | `lns_guarantee`, `lns_guarantee_fee` | `GET /api/lns/guarantees`, `GET /api/lns/guarantee-rate`, `POST /api/lns/guarantees`, `POST /api/lns/guarantees/:id/status`, `POST /api/lns/guarantees/:id/pay` | `web/src/screens/loansubsidy.tsx` | `lns01`, `lns05` | In progress (75%) |
+| [LNS-06](#f-lns-06) Loan applications | `lns_application` | `GET /api/lns/applications`, `GET /api/lns/docs`, `POST /api/lns/applications`, `POST /api/lns/applications/:id/docs`, `POST /api/lns/applications/:id/status`, `POST /api/lns/applications/:id/book` | `web/src/screens/loansubsidy.tsx` | `lns06` | In progress (75%) |
+| [LNS-07](#f-lns-07) Conditions, calendar, alerts, dashboard | `lns_condition` | `POST /api/lns/claims/:id/conditions`, `POST /api/lns/conditions/:id/done`, `DELETE /api/lns/conditions/:id`, `GET /api/lns/dashboard`, `GET /api/lns/alerts`, `GET /api/compliance/calendar` | `web/src/screens/loansubsidy.tsx` | `lns02`, `lns03`, `lns07` | In progress (75%) |
 
 <a id="t-4"></a>
 
@@ -1205,7 +1223,7 @@ From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest
 
 ## 20.1 Migrations
 
-171 files in `db/migrations`, applied once each in name order by `npm run db:migrate` (`db/migrator.ts`, recorded in `schema_migrations`), then the seeds in `db/seed` (safe to re-run). Never edit an applied file; add a new one in your range (0.9).
+172 files in `db/migrations`, applied once each in name order by `npm run db:migrate` (`db/migrator.ts`, recorded in `schema_migrations`), then the seeds in `db/seed` (safe to re-run). Never edit an applied file; add a new one in your range (0.9).
 
 | Range | For | Files |
 |---|---|---|
@@ -1232,7 +1250,7 @@ From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest
 | 1300–1349 | Licences | `1300_licences.sql` |
 | 1350–1399 | Labour | `1350_labour.sql` |
 | 1400–1449 | Appointments and staff planning | `1400_appointments_planning.sql` |
-| 1450– | Later | `1450_bank_feeds_upi.sql`, `1500_treds.sql` |
+| 1450– | Later | `1450_bank_feeds_upi.sql`, `1500_treds.sql`, `1550_loans_subsidies.sql` |
 
 ## 20.2 Tests and checks
 

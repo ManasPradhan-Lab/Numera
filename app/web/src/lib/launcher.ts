@@ -78,6 +78,7 @@ export const TILES: Tile[] = [
   { key: 'bankfeeds', name: 'Bank Feeds and UPI', cat: 'fin', menu: 'Accounting', groups: ['Bank Feeds and UPI'], icon: I.bank, about: 'Bank feeds, Account Aggregator, rules, UPI collections, gateway payouts' },
   { key: 'gst', name: 'GST', cat: 'fin', menu: 'Accounting', groups: ['GST Returns', 'GST Documents'], icon: I.pct, about: 'GSTR-1, 3B, 2B match, IMS, GSTR-9, e-invoice, e-way bill' },
   { key: 'tds', name: 'TDS and TCS', cat: 'fin', menu: 'Accounting', groups: ['TDS and TCS'], icon: I.tax, about: 'Deductions, challans, returns, certificates' },
+  { key: 'loansubsidy', name: 'Loans and Subsidies', cat: 'fin', menu: 'Finance', groups: ['Loans and Subsidies'], icon: I.coin, about: 'Subsidy claims, interest subvention, PMEGP, CGTMSE fees, loan applications' },
   { key: 'treds', name: 'TReDS', cat: 'fin', menu: 'Finance', groups: ['TReDS'], icon: I.coin, about: 'Invoice discounting: units, bids, financing, supplier dues' },
   { key: 'treasury', name: 'Treasury', cat: 'fin', menu: 'Finance', groups: ['Treasury'], icon: I.coin, about: 'Loans and limits, drawing power, LCs, FDs' },
   { key: 'costing', name: 'Costing and MIS', cat: 'fin', menu: 'Finance', groups: ['Costing and MIS'], icon: I.chart, about: 'Standard costing, plant and product profit, board MIS' },

@@ -379,6 +379,28 @@ LG01-2,Form or pop-up,Finance,Treasury,LG01,LC / Guarantee ‹number›,when ope
 FD01,Screen,Finance,Treasury,FD01,FDs and Investments,menu or Ctrl K,
 FD01-1,Form or pop-up,Finance,Treasury,FD01,New Investment,when opened,treasury.tsx:177
 FD01-2,Form or pop-up,Finance,Treasury,FD01,‹name›,when opened,treasury.tsx:189
+LSD1,Screen,Finance,Loans and Subsidies,LSD1,Loans and Subsidies Dashboard,menu or Ctrl K,
+LSD1-1,Box,Finance,Loans and Subsidies,LSD1,Conditions Coming Up,always,loansubsidy.tsx:42
+LSD1-2,Box,Finance,Loans and Subsidies,LSD1,By Kind,always,loansubsidy.tsx:44
+LSD1-3,Box,Finance,Loans and Subsidies,LSD1,Lock-ins Ending,always,loansubsidy.tsx:47
+LSD1-4,Box,Finance,Loans and Subsidies,LSD1,Credit Guarantees,always,loansubsidy.tsx:49
+LSD1-5,Box,Finance,Loans and Subsidies,LSD1,Waiting Long,always,loansubsidy.tsx:51
+LSC1,Screen,Finance,Loans and Subsidies,LSC1,Subsidy and Incentive Claims,menu or Ctrl K,
+LSC1-1,Box,Finance,Loans and Subsidies,LSC1,Claims,always,loansubsidy.tsx:70
+LSC1-2,Form or pop-up,Finance,Loans and Subsidies,LSC1,‹number› / New Claim,when opened,loansubsidy.tsx:74
+LSC1-3,Form or pop-up,Finance,Loans and Subsidies,LSC1,‹number›,when opened,loansubsidy.tsx:88
+LSK1,Screen,Finance,Loans and Subsidies,LSK1,Subsidy Conditions,menu or Ctrl K,
+LSK1-1,Box,Finance,Loans and Subsidies,LSK1,Conditions,always,loansubsidy.tsx:127
+LSK1-2,Form or pop-up,Finance,Loans and Subsidies,LSK1,Add a Condition,when opened,loansubsidy.tsx:132
+LSG1,Screen,Finance,Loans and Subsidies,LSG1,Credit Guarantees,menu or Ctrl K,
+LSG1-1,Box,Finance,Loans and Subsidies,LSG1,Guarantees,always,loansubsidy.tsx:149
+LSG1-2,Form or pop-up,Finance,Loans and Subsidies,LSG1,Add a Guarantee,when opened,loansubsidy.tsx:153
+LSG1-3,Form or pop-up,Finance,Loans and Subsidies,LSG1,‹scheme name›,when opened,loansubsidy.tsx:160
+LSA1,Screen,Finance,Loans and Subsidies,LSA1,Loan Applications,menu or Ctrl K,
+LSA1-1,Box,Finance,Loans and Subsidies,LSA1,Applications,always,loansubsidy.tsx:182
+LSA1-2,Form or pop-up,Finance,Loans and Subsidies,LSA1,New Application,when opened,loansubsidy.tsx:186
+LSA1-3,Form or pop-up,Finance,Loans and Subsidies,LSA1,‹number›,when opened,loansubsidy.tsx:192
+LSA1-4,Form or pop-up,Finance,Loans and Subsidies,LSA1,Documents,when opened,loansubsidy.tsx:195
 TRD1,Screen,Finance,TReDS,TRD1,TReDS Dashboard,menu or Ctrl K,
 TRD1-1,Box,Finance,TReDS,TRD1,Invoices Worth Discounting,always,treds.tsx:41
 TRD1-2,Box,Finance,TReDS,TRD1,Dues to the Platforms,always,treds.tsx:46

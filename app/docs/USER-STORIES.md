@@ -4,13 +4,13 @@ One story per feature, with how we will know it is done, filed under the same nu
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 6118184 (2026-12-15). 13 of 405 stories built.
+Last made: 15-Dec-2026, from `main` at dfaaa17 (2026-12-15). 13 of 412 stories built.
 
 ## Story tree
 
 - [1 Accounting](#s-1): 1.1 Accounting US-ACC-01 to 25 · 1.2 GST compliance US-GST-01 to 20 · 1.3 TDS/TCS US-TDS-01 to 06 · 1.4 Fixed assets US-FA-01 to 02 · 1.5 Bank feeds and UPI US-BFU-01 to 08
 - [2 Compliance](#s-2): 2.1 Licences and renewals US-LIC-01 to 08 · 2.2 Labour law compliance US-LBR-01 to 10
-- [3 Finance](#s-3): 3.1 Treasury US-TRY-01 to 04 · 3.2 Costing and MIS US-CST-01 to 03 · 3.3 Internal audit US-IA-01 to 03 · 3.4 Company secretarial US-CS-01 to 02 · 3.5 Documents US-DOC-01 to 02 · 3.6 Capex projects US-CPX-01 · 3.7 TReDS US-TRD-01 to 07
+- [3 Finance](#s-3): 3.1 Treasury US-TRY-01 to 04 · 3.2 Costing and MIS US-CST-01 to 03 · 3.3 Internal audit US-IA-01 to 03 · 3.4 Company secretarial US-CS-01 to 02 · 3.5 Documents US-DOC-01 to 02 · 3.6 Capex projects US-CPX-01 · 3.7 TReDS US-TRD-01 to 07 · 3.8 Loans and subsidies US-LNS-01 to 07
 - [4 Sales](#s-4): 4.1 Sales and billing US-SAL-01 to 31 · 4.2 POS US-POS-01 to 04 · 4.3 CRM US-CRM-01 to 07 · 4.4 Projects and services US-PRJ-01 to 04 · 4.5 Exports and imports US-EXM-01 to 04 · 4.6 Dealer management US-DMS-01 to 08 · 4.7 Service and warranty US-SVC-01 to 04 · 4.8 Subscriptions US-SUB-01 to 10 · 4.9 Customer portal US-CPT-01 to 08 · 4.10 Appointments US-APT-01 to 06
 - [5 Tenders](#s-5): 5.1 Government tenders US-GEM-01 to 10
 - [6 Purchase](#s-6): 6.1 Purchase US-PUR-01 to 21 · 6.2 Sourcing US-SRC-01 to 03
@@ -1426,6 +1426,97 @@ Done when:
 - Money awaiting acceptance and open for bids, discounted this year, cost, effective rate and saving against the cash credit; dues to platforms and supplier units waiting; open invoices of customers on TReDS with 15 days or more to run, with estimated cost and the cash credit comparison
 - Suggestions: invoices of customers registered on an active platform, not already in a unit, 15 days or more to due, largest amount × days first.
 - Estimated at the company's average TReDS rate this year (9% until a unit is financed) plus platform charges and GST.
+
+## 3.8 Loans and subsidies
+
+<a id="s-lns-01"></a>
+
+### US-LNS-01 · Subsidy and incentive claims — In progress (75%)
+
+As the finance manager, I want subsidy and incentive claims: register of government subsidies and incentives (capital investment subsidy, interest subvention, SGST reimbursement, power tariff and electricity duty, stamp duty refund, PMEGP margin money, PLI, export interest equalisation, training) by scheme and authority, from eligible to applied, query, sanctioned, received, rejected, lapsed or clawed back, with the scheme limit and days waiting.
+
+Done when:
+
+- Register of government subsidies and incentives (capital investment subsidy, interest subvention, SGST reimbursement, power tariff and electricity duty, stamp duty refund, PMEGP margin money, PLI, export interest equalisation, training) by scheme and authority, from eligible to applied, query, sanctioned, received, rejected, lapsed or clawed back, with the scheme limit and days waiting
+- Moves: eligible to applied (amount claimed needed) or lapsed; applied to query, sanctioned or rejected; query back to applied, or sanctioned, rejected, lapsed; sanctioned to received or clawed back.
+- The sanctioned amount cannot be above the scheme limit; rejecting or lapsing needs a reason.
+- Once anything is posted only the paperwork (authority, reference, lock-in, life, note) can change.
+
+<a id="s-lns-02"></a>
+
+### US-LNS-02 · Subsidy accounting — In progress (75%)
+
+As the finance manager, I want subsidy accounting: sanction posts Government Subsidy Receivable against other income, deferred government grants, the asset's cost or the expense it pays for; money received by receipt; a deferred capital grant released to income straight-line over the asset life; clawbacks paid back from the bank against deferred grants or a refund expense.
+
+Done when:
+
+- Sanction posts Government Subsidy Receivable against other income, deferred government grants, the asset's cost or the expense it pays for; money received by receipt; a deferred capital grant released to income straight-line over the asset life; clawbacks paid back from the bank against deferred grants or a refund expense
+- Treatments (Ind AS 20 / AS 12): other income on sanction; deferred income released over the asset life; reduce the asset cost; reduce the expense (interest subvention credits Interest on Borrowings).
+- Receipts can come in parts; the claim is Received when the sanctioned amount is in.
+- Release due = sanctioned ÷ life years × years since sanction, less what is already released.
+- Clawback: the unreleased part comes out of deferred grants, the rest goes to Subsidy Refunded.
+
+<a id="s-lns-03"></a>
+
+### US-LNS-03 · Interest subvention from the loan — In progress (55%)
+
+As the finance manager, I want interest subvention from the loan: interest subvention worked out from the linked Treasury loan's daily outstanding for the claim period at the subvention rate (never above the loan's own rate), capped at the scheme limit, with the loan interest for comparison.
+
+Done when:
+
+- Interest subvention worked out from the linked Treasury loan's daily outstanding for the claim period at the subvention rate (never above the loan's own rate), capped at the scheme limit, with the loan interest for comparison
+- Subvention = sum of each day's outstanding × rate ÷ 36,500; rate = the lower of the subvention rate and the loan rate.
+- A claim period of up to 5 years at a time; a claim to make shows in the calendar 30 days after the period ends.
+
+<a id="s-lns-04"></a>
+
+### US-LNS-04 · PMEGP margin money — In progress (55%)
+
+As the finance manager, I want pMEGP margin money: pMEGP margin money received into a 3-year TDR held by the bank (PMEGP Margin Money TDR against deferred grants), lock-in counted from the loan's first disbursement, set off against the loan after the lock-in, refused before it; clawback if the unit closes.
+
+Done when:
+
+- PMEGP margin money received into a 3-year TDR held by the bank (PMEGP Margin Money TDR against deferred grants), lock-in counted from the loan's first disbursement, set off against the loan after the lock-in, refused before it; clawback if the unit closes
+- The bank keeps margin money as a TDR for 3 years with no interest either way on that part of the loan.
+- After the lock-in: loan Dr, PMEGP Margin Money TDR Cr; the deferred grant is released over the asset life like other capital grants.
+
+<a id="s-lns-05"></a>
+
+### US-LNS-05 · Credit guarantees and fees — In progress (75%)
+
+As the finance manager, I want credit guarantees and fees: credit guarantees on Treasury loans (CGTMSE, CGFMU, CGSSI, CGSSD, ECLGS, other NCGTC) with cover and amount; the CGTMSE annual fee rate filled from its slabs up to ₹1 crore; fee years due from the start date; fee on the outstanding at the year's start (the guaranteed amount in year one) with GST, paid from the loan or a bank account.
+
+Done when:
+
+- Credit guarantees on Treasury loans (CGTMSE, CGFMU, CGSSI, CGSSD, ECLGS, other NCGTC) with cover and amount; the CGTMSE annual fee rate filled from its slabs up to ₹1 crore; fee years due from the start date; fee on the outstanding at the year's start (the guaranteed amount in year one) with GST, paid from the loan or a bank account
+- CGTMSE slabs used (guarantees from 1 April 2025): up to ₹10 lakh 0.37%, to ₹50 lakh 0.55%, to ₹1 crore 0.60%; above that the bank's rate is typed.
+- Every unpaid year is listed; fees post to Credit Guarantee Fee and GST on Guarantee Fee (ITC to check).
+- An unpaid fee ends the guarantee, so a fee due in 15 days raises an alert.
+
+<a id="s-lns-06"></a>
+
+### US-LNS-06 · Loan applications — In progress (75%)
+
+As the finance manager, I want loan applications: loan applications to banks and NBFCs with product and scheme (Mudra with its Shishu, Kishore, Tarun, Tarun Plus category, Stand-Up India, PMEGP, CGTMSE, PM SVANidhi, state), scheme limits checked, a document checklist, submitted, query, sanctioned with rate and tenure, rejected or withdrawn with a reason, and a sanctioned loan booked into Treasury.
+
+Done when:
+
+- Loan applications to banks and NBFCs with product and scheme (Mudra with its Shishu, Kishore, Tarun, Tarun Plus category, Stand-Up India, PMEGP, CGTMSE, PM SVANidhi, state), scheme limits checked, a document checklist, submitted, query, sanctioned with rate and tenure, rejected or withdrawn with a reason, and a sanctioned loan booked into Treasury
+- Limits: Mudra up to ₹20 lakh; Stand-Up India ₹10 lakh to ₹1 crore; PMEGP up to ₹50 lakh.
+- Submitting with documents still open needs a deliberate 'documents to follow'.
+- Booking makes the Treasury borrowing with its own ledger and repayment schedule.
+
+<a id="s-lns-07"></a>
+
+### US-LNS-07 · Conditions, calendar, alerts, dashboard — In progress (75%)
+
+As the finance manager, I want conditions, calendar, alerts, dashboard: conditions on sanctions (one-off or repeating every quarter, half year or year) moved to their next date when done; conditions, lock-in ends, subvention claims and guarantee fees in the Compliance Calendar; alerts for overdue conditions, fees due, PMEGP ready to set off, queries, claims waiting over 90 days, grants to release and eligible claims not applied; dashboard of claims, money to come, received this year, lock-ins, guarantees and applications.
+
+Done when:
+
+- Conditions on sanctions (one-off or repeating every quarter, half year or year) moved to their next date when done; conditions, lock-in ends, subvention claims and guarantee fees in the Compliance Calendar; alerts for overdue conditions, fees due, PMEGP ready to set off, queries, claims waiting over 90 days, grants to release and eligible claims not applied; dashboard of claims, money to come, received this year, lock-ins, guarantees and applications
+- A missed utilisation or CA certificate can hold back or claw back a subsidy, so overdue conditions are warnings.
+- The module needs Treasury, where the loans live.
 
 <a id="s-4"></a>
 

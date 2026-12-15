@@ -4,6 +4,7 @@ What reached `main`, newest first, from the git history (merged pull requests an
 
 ## 15-Dec-2026
 
+- TReDS invoice discounting module (TRD-01..07) (`dfaaa17`)
 - BFU-01..08: Bank feeds and UPI (Accounting › Bank Feeds and UPI) (`6118184`)
 
 ## 14-Dec-2026

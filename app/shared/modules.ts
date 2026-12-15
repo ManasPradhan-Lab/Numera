@@ -93,6 +93,8 @@ export const MODULE_DEFS: ModuleDef[] = [
   { key: 'shopfloor', name: 'Shop Floor', area: 'Production', about: 'Floor entry and machine efficiency (OEE)', groups: ['Production/Shop Floor'], api: ['/api/shopfloor'] },
 
   { key: 'treasury', name: 'Treasury', area: 'Finance', about: 'Loans and limits, drawing power, LCs and guarantees, FDs and investments', groups: ['Finance/Treasury'], api: ['/api/treasury'] },
+  { key: 'loansubsidy', name: 'Loans and Subsidies', area: 'Finance', about: 'Government subsidies and incentives from eligible to received (capital subsidy, interest subvention, SGST reimbursement, power and stamp duty, PMEGP margin money, PLI) with their accounting, conditions and lock-ins; CGTMSE and other credit guarantees with annual fees; loan applications under Mudra, Stand-Up India and PMEGP booked into Treasury',
+    groups: ['Finance/Loans and Subsidies'], api: ['/api/lns'], needs: ['treasury'] },
   { key: 'treds', name: 'TReDS', area: 'Finance', about: 'TReDS invoice discounting on RXIL, M1xchange, Invoicemart, C2treds and DTX: factoring units from open invoices, financier bids ranked by cost, financing posted without recourse, supplier units accepted and paid on the due date, MSME 45-day and buyer mandate checks',
     groups: ['Finance/TReDS'], api: ['/api/trd'] },
   { key: 'costing', name: 'Costing and MIS', area: 'Finance', about: 'Standard costing, plant and product profit, board MIS pack', groups: ['Finance/Costing and MIS'], api: ['/api/costing'] },
