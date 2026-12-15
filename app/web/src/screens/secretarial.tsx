@@ -34,9 +34,34 @@ function Summary() {
     .map(([l, v]) => <div key={l as string}><small>{l}</small><b>{v}</b></div>)}</section>;
 }
 
+// PRN-13: what Print gives for a meeting: the notice (planned) or the minutes (held), as Secretarial Standards SS-1 and SS-2 lay them out.
+const BODY: Record<string, string> = { board: 'Board of Directors', agm: 'Annual General Meeting of the Members', egm: 'Extraordinary General Meeting of the Members' };
+const coAddr = (a: any) => !a ? '' : typeof a === 'string' ? a : [a.line1, a.line2, a.city, a.pin].filter(Boolean).join(', ');
+function MeetingDoc({ m, co, dirs }: { m: any; co: any; dirs: any[] }) {
+  const gen = ['agm', 'egm'].includes(m.kind); const of = gen ? (BODY[m.kind] ?? KIND[m.kind]) : m.kind === 'board' ? 'the Board of Directors' : `the ${KIND[m.kind]}`;
+  const when = `${ddmmyyyy(m.date)}${m.time ? ` at ${m.time}` : ''}`; const where = m.mode === 'video' ? 'through video conferencing' : `at ${m.venue || 'the registered office'}${m.mode === 'hybrid' ? ' (video conferencing also available)' : ''}`;
+  const head = <div className="cs-head"><b className="inv-co">{co?.legal_name || co?.name}</b>{co?.cin && <div>CIN {co.cin}</div>}{coAddr(co?.address) && <div>Registered office: {coAddr(co?.address)}</div>}</div>;
+  const sec = dirs.find(z => z.role === 'company_secretary' && !z.ceased_on);
+  if (m.status !== 'held') return <div className="cs-doc">{head}
+    <h3>Notice of Meeting {m.number}</h3>
+    <p>Notice is given that a meeting of {gen ? 'the Members' : of} of {co?.legal_name || co?.name} will be held on {when} {where}, to transact the following business:</p>
+    <ol>{m.agenda.map((a: any, i: number) => <li key={i}>{a.item}{a.kind !== 'board' && a.kind !== 'noting' ? ` (${AKIND[a.kind]})` : ''}</li>)}</ol>
+    {m.status === 'cancelled' && <p><b>This meeting was cancelled{m.cancel_reason ? `: ${m.cancel_reason}` : ''}.</b></p>}
+    <div className="cs-sign"><div>By order of the Board<br />For {co?.legal_name || co?.name}<br /><br /><br />{sec ? <>{sec.name}<br />Company Secretary</> : 'Director'}</div><div>Date: {m.notice_on ? ddmmyyyy(m.notice_on) : ''}<br />Place: {co?.address?.city ?? ''}</div></div></div>;
+  const present = (m.attendance ?? []).filter((a: any) => a.present), absent = (m.attendance ?? []).filter((a: any) => !a.present);
+  return <div className="cs-doc">{head}
+    <h3>Minutes of the meeting {m.number} of {of} held on {when} {where}</h3>
+    {gen ? <p><b>Members present:</b> {m.members_present}</p> : <><p><b>Present:</b> {present.map((a: any) => `${a.name}${a.mode === 'video' ? ' (by video)' : ''}`).join(', ')}</p>{absent.length ? <p><b>Leave of absence:</b> {absent.map((a: any) => a.name).join(', ')}</p> : null}</>}
+    <p><b>Chairperson:</b> {m.chair}. The quorum was present throughout.</p>
+    <table className="rp"><thead><tr><th>#</th><th>Business</th><th>Kind</th><th>Result</th></tr></thead><tbody>{m.agenda.map((a: any, i: number) => <tr key={i}><td>{i + 1}</td><td>{a.item}</td><td>{AKIND[a.kind]}</td><td>{a.result ? RES[a.result] : ''}</td></tr>)}</tbody></table>
+    {m.minutes ? <div className="letter">{m.minutes}</div> : <p><b>Draft: minutes not written yet.</b></p>}
+    <div className="cs-sign"><div>{m.minutes_signed_on ? 'Chairperson' : 'Draft minutes, not signed'}<br /><br /><br />{m.chair}</div><div>Date: {m.minutes_signed_on ? ddmmyyyy(m.minutes_signed_on) : ''}<br />Place: {co?.address?.city ?? ''}</div></div></div>;
+}
+
 // ---------- MTG1 ----------
 function Meetings({ go, toast }: Ctx) {
   const { data: list, reload } = useLoad<any[]>('/api/cs/meetings'); const { data: dirs, reload: reloadD } = useLoad<any[]>('/api/cs/directors');
+  const { data: co } = useLoad<any>('/api/company/profile');
   const [fy, setFy] = useState(fyOf(today())); const { data: ck, reload: reloadC } = useLoad<any>('/api/cs/checks?fy=' + fy);
   const [f, setF] = useState<any>(null); const [sel, setSel] = useState<any>(null); const [d, setD] = useState<any>(null); const [x, setX] = useState<any>({}); const [msg, setMsg] = useState('');
   const run = async (fn: () => Promise<any>, m: (r: any) => string) => { setMsg(''); try { const r = await fn(); toast(m(r)); setF(null); setSel(null); setD(null); reload(); reloadD(); reloadC(); } catch (e: any) { setMsg(e.message); } };
@@ -62,7 +87,7 @@ function Meetings({ go, toast }: Ctx) {
           : <tr><td colSpan={6} className="empty">{dirs ? 'No directors entered.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
       <div className="cd"><h2 data-sn="2">Checks for FY <select className="in" aria-label="Year" value={fy} onChange={e => setFy(e.target.value)}>{[0, 1, 2].map(k => { const y = +fyOf(today()).slice(0, 4) - k; const v = `${y}-${String((y + 1) % 100).padStart(2, '0')}`; return <option key={v} value={v}>{v}</option>; })}</select></h2>
         <div className="tw"><table className="rp"><tbody>{(ck?.checks ?? []).map((c: any, i: number) => <tr key={i}><td className="wr">{c.text}</td><td><span className={'pill ' + (c.ok ? 'ok' : 'bad')}>{c.ok ? 'In order' : 'Needs action'}</span></td></tr>)}</tbody></table></div></div></div>
-      {sel && <div className="col view"><div className="cd"><h2 data-sn="3">{sel.number} · {KIND[sel.kind]}</h2>
+      {sel && <div className="col view"><div className="cd print-solo cs-print"><MeetingDoc m={sel} co={co} dirs={dirs ?? []} /><h2 data-sn="3">{sel.number} · {KIND[sel.kind]}</h2>
         <p className="note">{ddmmyyyy(sel.date)}{sel.time ? ` at ${sel.time}` : ''}{sel.venue ? `, ${sel.venue}` : ''}{sel.mode !== 'physical' ? ` (${sel.mode})` : ''}. Notice {sel.notice_on ? ddmmyyyy(sel.notice_on) : 'not entered'}{sel.short_notice ? ', shorter notice agreed' : ''}.{sel.cancel_reason ? ` Cancelled: ${sel.cancel_reason}.` : ''}</p>
         <div className="tw"><table className="rp"><thead><tr><th>#</th><th>Agenda Item</th><th>Kind</th><th>Result</th></tr></thead><tbody>{sel.agenda.map((a: any, i: number) => <tr key={i}><td>{i + 1}</td><td className="wr">{a.item}{a.mgt14 ? <small>MGT-14 to file</small> : null}</td><td>{AKIND[a.kind]}</td>
           <td>{sel.status === 'planned' && a.kind !== 'noting' ? <select className="in" aria-label={'result ' + (i + 1)} value={x.results?.[i] ?? 'passed'} onChange={e => setX({ ...x, results: { ...x.results, [i]: e.target.value } })}>{Object.entries(RES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select> : a.result ? RES[a.result] : ''}</td></tr>)}</tbody></table></div>

@@ -8,9 +8,11 @@ import { inr, plain, csv, ExportMenu } from '../lib/report';
 import { openVoucher } from './voucher';
 import { MOVE_KIND } from '../lib/stockkinds';
 import { LANGS, printLabel, regional } from '../lib/printlang';
-import { DEFAULT_LAYOUT, type Layout } from '../../../shared/printlayout';
+import { DEFAULT_LAYOUT } from '../../../shared/printlayout';
+import { STD, imgUrl, type PrintTpl } from '../lib/printtpl';
 import QRCode from 'qrcode';
 import type { Ctx } from '../shell/Shell';
+import { makeFrom, takeMakeFrom, settleBill, ShipToField, ShipToBlock, shipId } from './flow';
 import { PullPanel, PriceNote, BatchFields, SerialFields, ScanBox, addScanned, usePricing, type PL } from './orders';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -39,10 +41,14 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const blankCh = (): CH => ({ ledger: '', amount: '', gst: '', to_stock: !S, by: 'value' });
   const [charges, setCharges] = useState<CH[]>([]);
   const [editing, setEditing] = useState<{ id: string; number: string } | null>(null);
+  const [ship, setShip] = useState(''); const [auto, setAuto] = useState('');
+  // FLW-01/02: opened with "Make Invoice" from an order or challan (its lines are pulled in), or "Copy as New".
+  useEffect(() => { const m = takeMakeFrom(); if (!m) return; setH(x => ({ ...x, party: m.party, narration: m.narration || '' })); setShip(m.ship_to_id || '');
+    if (m.copy) setLines([...m.copy.map(l => ({ ...blank(), ...l })), blank()]); else if (m.doc_id) setAuto(m.doc_id); }, []);
   // Opened with "Change" from the printed invoice: load it as entered.
   useEffect(() => { const id = sessionStorage.getItem(EDIT_KEY); if (!id) return; sessionStorage.removeItem(EDIT_KEY);
     send('GET', `/api/invoices/${id}/edit`).then((v: any) => { if (v.kind !== kind) return; setEditing({ id: v.id, number: v.number });
-      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, low: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' }); setCc(v.doc?.cost_centre?.id || ''); setSm(v.doc?.salesman?.id || 'none');
+      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, low: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' }); setShip(v.doc?.ship_to?.id || 'none'); setCc(v.doc?.cost_centre?.id || ''); setSm(v.doc?.salesman?.id || 'none');
       setLines([...v.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(v.doc?.fx?.rate ? Math.round(l.rate / v.doc.fx.rate * 10000) / 10000 : l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '',
         from_doc_id: l.from_doc_id || undefined, from_line_no: l.from_line_no || undefined, from: l.from_number || undefined })), blank()]);
       setCharges((v.doc?.charges || []).map((x: any) => ({ ledger: x.name, amount: String(x.fx_amount ?? x.taxable), gst: String(x.gst_rate), to_stock: !!x.to_stock, by: x.by || 'value' }))); }).catch((e: any) => setErr(e.message)); }, []);
@@ -57,7 +63,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const [fx, setFx] = useState(''); const fxTyped = useRef(false);
   useEffect(() => { fxTyped.current = false; }, [cur]);
   useEffect(() => { if (!cur || fxTyped.current) return; send('GET', `/api/fx/rate/${cur}?date=${h.date}`).then((r: any) => setFx(r.rate ? String(r.rate) : '')).catch(() => {}); }, [cur, h.date]);
-  const body = () => ({ kind, date: h.date, party_id: P?.id, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, fx_rate: cur ? Number(fx) || undefined : undefined, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined, cost_centre_id: cc || undefined, salesman_id: S ? sm || undefined : undefined,
+  const body = () => ({ kind, date: h.date, party_id: P?.id, ship_to_id: S ? shipId(ship) : undefined, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, fx_rate: cur ? Number(fx) || undefined : undefined, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined, cost_centre_id: cc || undefined, salesman_id: S ? sm || undefined : undefined,
     lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined, serials: l.serials || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })),
     charges: charges.filter(x => x.ledger || x.amount).map(x => ({ ledger_id: chBy(x.ledger)?.id, amount: Number(x.amount), gst_rate: x.gst === '' ? null : Number(x.gst), to_stock: !S && x.to_stock, by: x.by })) });
@@ -71,7 +77,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
     if (p.item !== undefined) { const it = itemBy(p.item); if (it) { n[i].uqc = it.uqc; if (!n[i].rate) n[i].rate = String((S ? it.sale_rate : it.purchase_rate) ?? ''); if (!n[i].qty) n[i].qty = '1'; } }
     if (i === n.length - 1 && n[i].item) n.push(blank()); return n; });
   const save = async (print: boolean) => {
-    try { unknownItems(lines.map(l => l.item), itemBy); const r = await send(editing ? 'PUT' : 'POST', editing ? '/api/invoices/' + editing.id : '/api/invoices', body()); toast(`${r.number} ${editing ? 'changed' : 'saved'} · ₹${f2(r.total)}${r.warning ? ' · ' + r.warning : ''}`); reload(); setEditing(null);
+    try { unknownItems(lines.map(l => l.item), itemBy); const r = await send(editing ? 'PUT' : 'POST', editing ? '/api/invoices/' + editing.id : '/api/invoices', body()); toast(`${r.number} ${editing ? 'changed' : 'saved'} · ₹${f2(r.total)}${r.warning ? ' · ' + r.warning : ''}`); reload(); setEditing(null); setShip(''); setAuto('');
       setSm(''); setCc(''); setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false, tx: '' }); setPv(null); setErr('');
       if (print) openInvoicePrint(r.id, go); } catch (e: any) { setErr(e.message); }
   };
@@ -94,13 +100,14 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <label className="fld"><span>{S ? 'Order / Ref. No.' : 'Supplier Bill No.'}{!S && <i> *</i>}</span><input className="in" maxLength={40} value={h.ref_no} onChange={e => setH({ ...h, ref_no: e.target.value })} /></label>
             <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
               {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>
+            {S && <ShipToField partyId={P?.id} value={ship} set={setShip} pos={{ value: h.pos, set: v => setH(x => ({ ...x, pos: v })), party: P, states: ref?.states }} />}
             <label className="fld"><span>Due Date</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
             {cur && <label className="fld"><span>Exchange rate ₹ for 1 {cur} <i>*</i></span><input className="in num" inputMode="decimal" value={fx} onChange={e => { fxTyped.current = true; setFx(e.target.value); }} aria-label={`Exchange rate for ${cur}`} title="Rates and charges below are in this currency; the books and GST returns get rupees at this rate" /></label>}
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
           </div></div>
         {editing ? <div className="cd"><div className="foot"><span className="pill warn">Changing {editing.number}: the number stays; books, bill and stock are redone when you save</span><span className="r"></span>
           <button className="btn" onClick={() => { setEditing(null); setSm(''); setCc(''); setLines([blank(), blank()]); setCharges([]); setH({ ...h, party: '', ref_no: '', due: '', lut: false, narration: '', over: false, below: false, low: false }); }}>Stop Changing</button></div></div>
-          : <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} />}
+          : <PullPanel target={kind} partyId={P?.id} lines={lines} setLines={setLines} auto={auto} />}
         <div className="cd"><h2 data-sn="2">Items</h2>
           <div className="fg"><ScanBox onItem={addScanned(setLines)} /></div>
           <div className="tw"><table className="lines"><thead><tr><th>#</th><th>Item <span className="req-mark">*</span></th><th className="num">Qty</th><th>Unit</th><th className="num">Rate {cur || '₹'}</th><th className="num">Disc %</th><th className="num">Taxable ₹</th><th className="num">GST</th><th></th></tr></thead>
@@ -213,32 +220,34 @@ const COPIES = ['Original for Recipient', 'Duplicate for Transporter', 'Triplica
 const addrOf = (x: any) => [x?.line1 || x?.address, x?.line2, [x?.city, x?.pin].filter(Boolean).join(' - ')].filter(Boolean) as string[];
 
 /** SAL-11: the template an invoice prints with (layout + where its pictures are). Purchase bills keep the standard look. */
-export type PrintTpl = { id: string | null; layout: Layout; has_logo?: boolean; has_signature?: boolean; v?: number };
-const STD: PrintTpl = { id: null, layout: DEFAULT_LAYOUT };
-const imgUrl = (t: PrintTpl, which: 'logo' | 'signature') => t.id && (which === 'logo' ? t.has_logo : t.has_signature) ? `/api/print-templates/${t.id}/${which}${t.v ? '?v=' + t.v : ''}` : '';
+export type { PrintTpl } from '../lib/printtpl';
 
 /** One printed sheet of an invoice, in the chosen template. Used by IP01 and by the PT01 designer preview. */
 export function InvoiceSheet({ v, tpl = STD, lang = 'en', label = null }: { v: any; tpl?: PrintTpl; lang?: string; label?: string | null }) {
   const d = v.doc, t = d.totals, S = v.kind === 'sales' || v.kind === 'creditnote'; const intra = d.intra;
+  // PRN-02: we issue every document here except a supplier's purchase bill, so a debit note for goods sent back carries our name on top.
+  const U = v.kind !== 'purchase';
   const T = S ? tpl.layout : DEFAULT_LAYOUT, show = T.show; const logo = S && show.logo ? imgUrl(tpl, 'logo') : '', sign = S && show.signature ? imgUrl(tpl, 'signature') : '';
   const head = docTitle(v); const L = printLabel(lang);
   // BUG-18: in the item table the regional word goes under the English one, so long Tamil or Telugu labels do not push the tax columns off the page.
   const H = (k: Parameters<typeof L>[0]) => { const x = L(k), at = x.indexOf(' / '); return at < 0 ? x : <>{x.slice(0, at)}<br /><span className="inv-rg">{x.slice(at + 3)}</span></>; };
   const headL = lang === 'en' ? head : head === 'Tax Invoice' ? L('tax_invoice') : head === 'Bill of Supply' ? L('bill_of_supply') : head;
-  const [from, to] = S ? [d.supplier, d.party] : [d.party, d.supplier];
+  const [from, to] = U ? [d.supplier, d.party] : [d.party, d.supplier];
   // BUG-02: names and addresses of both sides (Rule 46); old invoices take the party address from the ledger.
   const pAddr = addrOf(d.party?.address || d.party?.city ? d.party : v.party_contact), sAddr = addrOf(d.supplier?.address || {});
-  const [fromAddr, toAddr] = S ? [sAddr, pAddr] : [pAddr, sAddr];
-  const sn = v.state_names || {}; const [fromSt, toSt] = S ? [sn.supplier, sn.party] : [sn.party, sn.supplier];
+  const [fromAddr, toAddr] = U ? [sAddr, pAddr] : [pAddr, sAddr];
+  const sn = v.state_names || {}; const [fromSt, toSt] = U ? [sn.supplier, sn.party] : [sn.party, sn.supplier];
+  const abroad = d.kind === 'export_invoice' && !to.gstin && (d.pos === '96' || v.party_treatment === 'overseas');
   const disc = show.disc_col || v.lines.some((l: any) => l.discount_pct); const terms = d.terms || (S ? T.terms : '');
   const blank = <td></td>;
   return <div className={`inv pt-${T.accent} pt-f-${T.font} pt-s-${T.size} pt-p-${T.paper}`} key={label || 'one'}>
     {logo && T.logo_pos === 'centre' && <div className="inv-logo c"><img src={logo} alt="" /></div>}
     <div className="inv-h"><div className="inv-from">{logo && T.logo_pos === 'left' && <img className="inv-logo" src={logo} alt="" />}<div><b className="inv-co">{from.trade || from.name}</b>{S && show.tagline && T.tagline && <div className="inv-tag">{T.tagline}</div>}{from.trade && from.name && from.trade !== from.name && <div>{from.name}</div>}{fromAddr.map((x, i) => <div key={i}>{x}</div>)}{(!S || show.contact) && (from.phone || from.email) && <div>{[from.phone, from.email].filter(Boolean).join(' · ')}</div>}{from.gstin && <div>GSTIN {from.gstin}</div>}{from.state && <div>State {fromSt ? fromSt + ', ' : ''}code {from.state}</div>}</div></div>
-      <div className="inv-t">{logo && T.logo_pos === 'right' && <img className="inv-logo" src={logo} alt="" />}{label && <div className="inv-copy">{label}</div>}<b className="inv-title">{headL}</b>{d.kind === 'bill_of_supply' && <div className="inv-decl">Composition taxable person, not eligible to collect tax on supplies</div>}<div>{L('no')} <b className="code">{S || d.against ? v.number : v.ref_no}</b></div><div>{L('date')} {ddmmyyyy(v.date)}</div>{!S && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
+      <div className="inv-t">{logo && T.logo_pos === 'right' && <img className="inv-logo" src={logo} alt="" />}{label && <div className="inv-copy">{label}</div>}<b className="inv-title">{headL}</b>{d.kind === 'bill_of_supply' && <div className="inv-decl">Composition taxable person, not eligible to collect tax on supplies</div>}<div>{L('no')} <b className="code">{U ? v.number : v.ref_no}</b></div><div>{L('date')} {ddmmyyyy(v.date)}</div>{!U && <div>Our ref. {v.number}</div>}{d.against && <div>Against {d.against.number}{d.against.ref_no && !S ? ' (' + d.against.ref_no + ')' : ''} dated {ddmmyyyy(d.against.date)}</div>}</div></div>
     {v.einvoice && <Irn e={v.einvoice} />}
-    <div className="inv-p"><div><span>{S ? L('bill_to') : L('received_by')}</span><b>{to.trade || to.name}</b>{toAddr.map((x, i) => <div key={i}>{x}</div>)}{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>Unregistered</div>}{to.state && <div>State {toSt ? toSt + ', ' : ''}code {to.state}</div>}</div>
-      <div><span>{L('place')}</span><b>{d.pos} {v.pos_name}</b>{d.kind !== 'bill_of_supply' && <div>{L('reverse')}: <b>{d.rcm?.total ? L('yes') : L('no_')}</b></div>}{d.due_date && <div>{L('due')} {ddmmyyyy(d.due_date)}</div>}{show.custom && (v.custom || []).map((x: any) => <div key={x.label}>{x.label}: {x.value === true ? 'Yes' : x.value === false ? 'No' : String(x.value)}</div>)}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
+    <div className="inv-p"><div><span>{S ? L('bill_to') : U ? 'To (supplier)' : L('received_by')}</span><b>{to.trade || to.name}</b>{toAddr.map((x, i) => <div key={i}>{x}</div>)}{to.gstin ? <div>GSTIN {to.gstin}</div> : <div>{abroad ? 'Outside India (export)' : 'Unregistered'}</div>}{to.state && <div>State {toSt ? toSt + ', ' : ''}code {to.state}</div>}</div>
+      {d.ship_to && <ShipToBlock s={d.ship_to} />}
+      <div><span>{L('place')}</span><b>{d.pos} {v.pos_name}</b>{d.kind !== 'bill_of_supply' && <div>{L('reverse')}: <b>{d.rcm?.total ? L('yes') : L('no_')}</b></div>}{d.due_date && !d.against && <div>{L('due')} {ddmmyyyy(d.due_date)}</div>}{show.custom && (v.custom || []).map((x: any) => <div key={x.label}>{x.label}: {x.value === true ? 'Yes' : x.value === false ? 'No' : String(x.value)}</div>)}{v.ref_no && S && !d.against && <div>Order ref. {v.ref_no}</div>}</div></div>
     <table className="rp inv-l"><thead><tr><th>#</th><th>{H('item')}</th><th>HSN/SAC</th><th className="num">{H('qty')}</th><th className="num">{H('rate')}</th>{disc && <th className="num">Disc %</th>}<th className="num">{H('taxable')}</th><th className="num">GST %</th>{intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}</tr></thead>
       <tbody>{v.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{show.description && l.description && <small>{l.description}</small>}{show.batches && l.batches && <small>Batch {l.batches}</small>}</td><td className="code">{l.hsn}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td>{disc && <td className="num">{l.discount_pct || ''}</td>}
         <td className="num">{f2(l.taxable)}</td><td className="num">{d.kind === 'bill_of_supply' ? '—' : l.gst_rate}</td>{intra ? <><td className="num">{f2(l.cgst)}</td><td className="num">{f2(l.sgst)}</td></> : <td className="num">{f2(l.igst)}</td>}</tr>)}
@@ -250,14 +259,37 @@ export function InvoiceSheet({ v, tpl = STD, lang = 'en', label = null }: { v: a
         {show.words && <p><b>{L('words')}:</b> {d.words}</p>}{show.bank && v.bank && <p><b>Bank:</b> {v.bank.name} · A/c {v.bank.acno}{v.bank.ifsc ? ' · IFSC ' + v.bank.ifsc : ''}</p>}{show.upi && v.upi && <UpiQr upi={v.upi} />}{d.reason && <p><b>Reason:</b> {d.reason}</p>}{show.terms && terms && <p className="inv-terms">{terms}</p>}</div>
       <dl className="kv inv-tot"><dt>{L('taxable')}</dt><dd>{f2(t.taxable)}</dd>{t.cgst ? <><dt>CGST</dt><dd>{f2(t.cgst)}</dd><dt>SGST</dt><dd>{f2(t.sgst)}</dd></> : null}{t.igst ? <><dt>IGST</dt><dd>{f2(t.igst)}</dd></> : null}
         {t.cess ? <><dt>Cess</dt><dd>{f2(t.cess)}</dd></> : null}{t.round ? <><dt>Round off</dt><dd>{f2(t.round)}</dd></> : null}<dt><b>{d.against ? 'Note total' : L('total')} ₹</b></dt><dd><b>{f2(t.total)}</b></dd>{d.fx && <><dt><b>Invoice value {d.fx.currency}</b></dt><dd><b>{f2(d.fx.total)}</b></dd><dt>Rate used</dt><dd>₹{d.fx.rate} per {d.fx.currency}</dd>{d.fx.igst_refund ? <><dt>Payable by buyer</dt><dd>{d.fx.currency} {f2(d.fx.total)} (IGST {f2(d.fx.igst_refund)} paid by us, refund claimed)</dd></> : null}</>}{d.tcs?.tax ? <><dt>TCS u/s {d.tcs.sec.replace(' Table', '')} @ {d.tcs.rate}%</dt><dd>{f2(d.tcs.tax)}</dd><dt><b>Total receivable ₹</b></dt><dd><b>{f2(t.net)}</b></dd></> : null}</dl></div>
-    {S && <div className="inv-s"><div>{show.certified && <>Certified that the particulars given above are true and correct.{regional(lang, 'certified') && <div>{regional(lang, 'certified')}</div>}</>}</div>
+    {U && <div className="inv-s"><div>{show.certified && <>Certified that the particulars given above are true and correct.{regional(lang, 'certified') && <div>{regional(lang, 'certified')}</div>}</>}</div>
       <div>For {from.trade || from.name}{sign ? <div className="inv-sign"><img src={sign} alt="" /></div> : <><br /><br /><br /></>}{T.signatory && <div><b>{T.signatory}</b>{T.designation ? ', ' + T.designation : ''}</div>}{L('signatory')}</div></div>}
     {S && show.footer && T.footer && <div className="inv-foot">{T.footer}</div>}
   </div>;
 }
 
+/** PRN-05: what Rule 46 / 53 asks to be on the invoice but is missing from the masters, shown above the sheet (never printed). */
+export function printGaps(v: any): string[] {
+  const d = v.doc || {}, us = d.supplier || {}, to = d.party || {}, out: string[] = [];
+  const has = (x: any) => !!(x?.address && (typeof x.address === 'string' ? x.address.trim() : x.address.line1 || x.address.city)) || !!x?.city;
+  if (!has(us)) out.push('Our address is not on the invoice: add it in Company Settings (Rule 46(a))');
+  const pc = v.party_contact || {};
+  if (!has(to) && !pc.address && !pc.city && (to.gstin || (d.totals?.total || 0) >= 50000)) out.push(`${to.name || 'The customer'}'s address is missing: add it on the ledger (Rule 46(e)/(f))`);
+  const noHsn = (v.lines || []).filter((l: any) => !l.hsn).map((l: any) => l.item);
+  if (noHsn.length) out.push(`No HSN/SAC code on ${noHsn.join(', ')}: add it on the item (Rule 46(g))`);
+  if (!d.words) out.push('Amount in words is missing');
+  return out;
+}
+function PrintChecks({ v }: { v: any }) {
+  const g = printGaps(v); if (!g.length) return null;
+  return <div className="cd no-print"><ul className="errs">{g.map(x => <li key={x}>{x}</li>)}</ul></div>;
+}
+
 const docTitle = (v: any) => { const d = v.doc, S = v.kind === 'sales' || v.kind === 'creditnote';
   return d.kind === 'credit_note' ? 'Credit Note' : d.kind === 'debit_note' ? 'Debit Note' : d.kind === 'bill_of_supply' ? 'Bill of Supply' : d.kind === 'export_invoice' ? (d.lut ? 'Export Invoice (supply under LUT without payment of IGST)' : 'Export Invoice (with payment of IGST)') : S ? 'Tax Invoice' : 'Purchase Bill'; };
+
+/** FLW-02 Copy as New: same party, ship-to and lines (rates as entered); new date and number. */
+async function copyInvoice(id: string, kind: string, go: Ctx['go']) {
+  const e = await send('GET', `/api/invoices/${id}/edit`); const fx = e.doc?.fx?.rate;
+  makeFrom({ party: e.party, ship_to_id: e.doc?.ship_to?.id, copy: e.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(fx ? Math.round(l.rate / fx * 10000) / 10000 : l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '' })) }, kind === 'purchase' ? 'PI01' : 'SI01', go);
+}
 
 export function InvoicePrint({ go, toast }: Ctx) {
   const id = sessionStorage.getItem(PRINT_KEY);
@@ -280,9 +312,10 @@ export function InvoicePrint({ go, toast }: Ctx) {
   return <>
     <div className="path no-print">{S ? 'Sales' : 'Purchase'} › <b>{v.number}</b></div>
     <div className="ph no-print"><div><h1>{docTitle(v)} {v.number}</h1><p>{v.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill ok">Posted</span>}</p></div>
-      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} toast={toast} />}{v.kind === 'sales' && v.status === 'posted' && <WaButton kind="invoice" id={v.id} toast={toast} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button>{['sales', 'creditnote', 'debitnote'].includes(v.kind) && <PdfButtons v={v} toast={toast} template={tpl.id} />}
+      <div className="tools"><button className="btn" onClick={() => go(S ? 'SI01' : 'PI01')}>Back</button>{v.kind === 'sales' && v.status === 'posted' && <ShareButtons v={v} toast={toast} />}{v.kind === 'sales' && v.status === 'posted' && <WaButton kind="invoice" id={v.id} toast={toast} />}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => changeInvoice(v.id, v.kind, go)}>Change</button>}{['sales', 'purchase'].includes(v.kind) && v.status === 'posted' && <button className="btn" onClick={() => settleBill(v.id, go).catch(e => toast(e.message))}>{v.kind === 'sales' ? 'Receive Payment' : 'Pay Bill'}</button>}{['sales', 'purchase'].includes(v.kind) && <button className="btn" onClick={() => copyInvoice(v.id, v.kind, go).catch(e => toast(e.message))} title="A new invoice with the same party and items">Copy as New</button>}<button className="btn" onClick={() => openVoucher(v.id, v.kind, go)}>Accounting Entry</button>{['sales', 'creditnote', 'debitnote'].includes(v.kind) && <PdfButtons v={v} toast={toast} template={tpl.id} />}
         {S && tpls?.templates.length > 0 && <select className="in" aria-label="Print template" title="Print template (PT01)" value={tpl.id || ''} onChange={e => setTpl(e.target.value)}>{!tpl.id && <option value="">Standard</option>}{tpls.templates.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
         {S && <select className="in" aria-label="Print language" title="Print language" value={lang} onChange={e => setLang(e.target.value)}>{Object.entries(LANGS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}{marked && <select className="in" aria-label="Copy" value={cp} onChange={e => setCopy(e.target.value)}>{[...COPIES, ALL3].map(x => <option key={x}>{x}</option>)}</select>}<button className="btn p" onClick={() => window.print()}>Print</button></div></div>
+    {S && <PrintChecks v={v} />}
     {S && v.kind === 'sales' && v.status === 'posted' && <MailPanel v={v} toast={toast} />}
     <div className={`pt-paper pt-p-${S ? tpl.layout.paper : 'a4'}`}>{marked ? (cp === ALL3 ? COPIES.map(sheet) : sheet(cp)) : sheet(null)}</div>
   </>;
@@ -312,7 +345,7 @@ export function StockSummary({ toast }: Ctx) {
           {led.rows.map((m: any, i: number) => <tr key={i}><td>{ddmmyyyy(m.date)}</td><td>{m.number}<small>{MOVE_KIND[m.kind] || m.kind}</small></td><td>{m.party}</td><td>{m.godown}</td><td className="num">{m.qty > 0 ? m.qty : ''}</td><td className="num">{m.qty < 0 ? -m.qty : ''}</td><td className="num">{m.balance}</td></tr>)}</tbody></table></td></tr>])}
       {data && !data.rows.length && <tr><td colSpan={6} className="empty">No stock yet. Enter opening stock below, or a purchase bill (PI01).</td></tr>}</tbody>
       {data?.rows.length > 0 && <tfoot><tr className="tot"><td colSpan={5}>Total closing stock</td><td className="num">{inr(data.total)}</td></tr></tfoot>}</table></div></div>
-    <div className="cd"><h2 data-sn="1">Opening Stock</h2>{err && <p className="msg bad">{err}</p>}
+    <div className="cd no-print"><h2 data-sn="1">Opening Stock</h2>{err && <p className="msg bad">{err}</p>}
       <div className="tools rp-bar pad"><label className="rp-d"><span>Item</span><input className="in" list="nm-st-items" value={f.item} onChange={e => setF({ ...f, item: e.target.value })} style={{ width: 240 }} /></label>
         <label className="rp-d"><span>Godown</span><select className="in" value={f.godown_id} onChange={e => setF({ ...f, godown_id: e.target.value })}>{godowns?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
         <label className="rp-d"><span>Quantity{it ? ' (' + it.uqc + ')' : ''}</span><input className="in num" inputMode="decimal" value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} /></label>

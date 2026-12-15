@@ -56,11 +56,11 @@ export function BarcodeLabels(_: Ctx) {
       <label className="fld"><span>Item <i>*</i></span><input className="in" list="nm-bl-items" value={name} onChange={e => { setName(e.target.value); setUqc(''); }} autoComplete="off" /></label>
       <label className="fld"><span>Unit</span><select className="in" value={uqc || it?.uqc || ''} onChange={e => setUqc(e.target.value)} disabled={!it}>{it?.units.map((u: any) => <option key={u.uqc} value={u.uqc}>{u.uqc}{u.barcode ? ` · ${u.barcode}` : ''}</option>)}</select></label>
       <label className="fld"><span>Labels</span><input className="in num" inputMode="numeric" value={count} onChange={e => setCount(e.target.value)} /></label>
-      <label className="chkl fl"><input type="checkbox" checked={price} onChange={e => setPrice(e.target.checked)} />Show selling price</label>
+      <label className="chkl fl"><input type="checkbox" checked={price} onChange={e => setPrice(e.target.checked)} />Show selling price (with GST, as a buyer pays it)</label>
     </div>{it && !text && <p className="note">This item has no barcode and no item code. Add one in Items (IT01).</p>}</div>
     {it && text && <div className="labels">{Array.from({ length: n }, (_, k) => <div className="label" key={k}>
       <b>{it.name}</b><Barcode text={text} /><span className="code">{text}</span>
-      {price && rate > 0 && <span>₹{rate.toLocaleString('en-IN', { minimumFractionDigits: 2 })} / {unit?.uqc}</span>}</div>)}</div>}
+      {price && rate > 0 && <span>₹{(it.gst_rate != null ? Math.round(rate * (100 + Number(it.gst_rate))) / 100 : rate).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / {unit?.uqc}{it.gst_rate != null ? ' incl. GST' : ''}</span>}</div>)}</div>}
     <datalist id="nm-bl-items">{items?.filter(i => i.is_active && !i.is_service).map(i => <option key={i.id} value={i.name}>{i.code || ''}</option>)}</datalist>
   </div>;
 }

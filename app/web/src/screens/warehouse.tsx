@@ -76,7 +76,7 @@ function Putaway({ go, toast }: Ctx) {
 }
 
 // ---------- PCK1 ----------
-function Picks({ go, toast }: Ctx) {
+function Picks({ go, toast, company }: Ctx) {
   const { data: list, reload } = useLoad<any[]>('/api/warehouse/pick-lists'); const { data: src, reload: rs } = useLoad<any[]>('/api/warehouse/pick-sources');
   const [f, setF] = useState<any>(null); const [sel, setSel] = useState<any>(null); const [x, setX] = useState<any>({}); const [msg, setMsg] = useState('');
   const run = async (fn: () => Promise<any>, m: (r: any) => string) => { setMsg(''); try { const r = await fn(); toast(m(r)); setF(null); setSel(null); reload(); rs(); } catch (e: any) { setMsg(e.message); } };
@@ -94,12 +94,13 @@ function Picks({ go, toast }: Ctx) {
         <label className="fld"><span>Picker</span><input className="in" value={f.picker} onChange={e => setF({ ...f, picker: e.target.value })} /></label></div>
         <Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setF(null)}>Close</button><button className="btn p" onClick={() => { const [k, id] = f.src.split(':'); run(() => send('POST', '/api/warehouse/pick-lists', { [k === 'order' ? 'trade_doc_id' : 'voucher_id']: id, picker: f.picker }), r => `${r.number} made`); }}>Make Pick List</button></div></div></div>}
-      {sel && <div className="col view"><div className="cd"><h2 data-sn="2">{sel.number} · {sel.doc}</h2><p className="note">{sel.party}; {sel.godown}{sel.cancel_reason ? `. ${sel.cancel_reason}` : ''}</p>
+      {sel && <div className="col view"><div className="cd print-solo"><div className="print-only prn-head"><b className="inv-co">{company?.name}</b><span>Pick List</span></div><h2 data-sn="2">{sel.number} · {sel.doc}</h2><p className="note">{sel.party}; {sel.godown}{sel.cancel_reason ? `. ${sel.cancel_reason}` : ''}</p>
         <div className="tw"><table className="rp"><thead><tr><th>Item</th><th className="num">Qty</th><th>{sel.status === 'open' ? 'Take From' : 'Picked From'}</th></tr></thead>
           <tbody>{sel.lines.map((l: any) => <tr key={l.item_id}><td>{l.item}</td><td className="num">{q3(l.qty)}</td><td className="mono">{(sel.status === 'open' ? l.from : l.picked ?? []).map((b: any) => `${b.bin} × ${q3(b.qty)}`).join(', ')}{l.short ? <small className="neg-t">short {q3(l.short)}</small> : null}</td></tr>)}</tbody></table></div>
         {sel.status === 'open' && <div className="fg"><label className="fld"><span>Picker</span><input className="in" autoFocus value={x.picker} onChange={e => setX({ ...x, picker: e.target.value })} /></label>
           <label className="fld wide"><span>Note (if short)</span><input className="in" value={x.note} onChange={e => setX({ ...x, note: e.target.value })} /></label></div>}
         {!['dispatched', 'cancelled'].includes(sel.status) && <div className="fg"><label className="fld wide"><span>Reason (to cancel)</span><input className="in" value={x.reason} onChange={e => setX({ ...x, reason: e.target.value })} /></label></div>}
+        <div className="print-only gk-sign"><div>Picked by{sel.picker ? ': ' + sel.picker : ''}</div><div>Checked by</div><div>Date</div></div>
         <Err msg={msg} />
         <div className="foot">{!['dispatched', 'cancelled'].includes(sel.status) && <button className="btn" onClick={() => run(() => send('POST', `/api/warehouse/pick-lists/${sel.id}/cancel`, { reason: x.reason }), () => `${sel.number} cancelled`)}>Cancel</button>}
           <button className="btn" onClick={() => window.print()}>Print</button><span className="r"></span><button className="btn" onClick={() => setSel(null)}>Close</button>
@@ -109,7 +110,7 @@ function Picks({ go, toast }: Ctx) {
 }
 
 // ---------- PKD1 ----------
-function Pack({ go, toast }: Ctx) {
+function Pack({ go, toast, company }: Ctx) {
   const { data: list, reload } = useLoad<any[]>('/api/warehouse/pick-lists'); const todo = (list ?? []).filter(p => ['picked', 'packed'].includes(p.status));
   const [pid, setPid] = useState(''); const pick = pid || todo[0]?.id || ''; const { data: p, reload: rp } = useLoad<any>(pick ? '/api/warehouse/pick-lists/' + pick : null);
   const [code, setCode] = useState(''); const [box, setBox] = useState<any>({ weight_kg: '', dims: '' }); const [ref, setRef] = useState(''); const [msg, setMsg] = useState(''); const [last, setLast] = useState('');
@@ -123,7 +124,7 @@ function Pack({ go, toast }: Ctx) {
         {p?.status === 'packed' ? <button className="btn p" onClick={() => run(() => send('POST', `/api/warehouse/pick-lists/${pick}/dispatch`, { ref }), r => `Dispatched: ${r.ref}`)}>Confirm Dispatch</button>
           : <button className="btn p" onClick={() => run(() => send('POST', `/api/warehouse/pick-lists/${pick}/packed`, {}), r => `Packed in ${r.packages} packages`)} disabled={!p}>Mark Packed</button>}</div></div>
     <Tabs t="PKD1" go={go} /><Err msg={msg} />
-    {p ? <div className="ent"><div className="col view"><div className="cd inv pk"><h2 data-sn="1">Packing List {p.number} · {p.doc}</h2><p className="note">{p.party}; {p.godown}; {p.packages.length} packages{p.packages.some((k: any) => k.weight_kg) ? `, ${q3(p.packages.reduce((a: number, k: any) => a + (+k.weight_kg || 0), 0))} kg` : ''}</p>
+    {p ? <div className="ent"><div className="col view"><div className="cd inv pk print-solo"><div className="print-only prn-head"><b className="inv-co">{company?.name}</b><span>Packing List</span></div><h2 data-sn="1">Packing List {p.number} · {p.doc}</h2><p className="note">{p.party}; {p.godown}; {p.packages.length} packages{p.packages.some((k: any) => k.weight_kg) ? `, ${q3(p.packages.reduce((a: number, k: any) => a + (+k.weight_kg || 0), 0))} kg` : ''}</p>
         <div className="tw"><table className="rp"><thead><tr><th>Package</th><th>Item</th><th className="num">Qty</th><th>Serials</th><th>Weight / Size</th></tr></thead>
           <tbody>{p.packages.length ? p.packages.flatMap((k: any) => k.lines.map((l: any, i: number) => <tr key={k.seq + l.item_id}><td>{i === 0 ? `${k.seq}${k.closed ? '' : ' (open)'}` : ''}</td><td>{l.item}</td><td className="num">{q3(l.qty)}</td><td className="mono">{(l.serials ?? []).join(', ')}</td><td>{i === 0 ? [k.weight_kg ? `${k.weight_kg} kg` : '', k.dims ?? ''].filter(Boolean).join(', ') : ''}</td></tr>))
             : <tr><td colSpan={5} className="empty">Nothing packed yet.</td></tr>}</tbody></table></div></div>
