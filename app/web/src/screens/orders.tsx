@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, ddmmyyyy, unknownItems, DateInput } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
+import { TradeDocSheet, CHALLAN_COPIES } from './tradeprint';
+import { STD, type PrintTpl } from '../lib/printtpl';
+const ALL3 = 'All three copies';
 
 const today = () => new Date().toLocaleDateString('en-CA');
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -201,6 +204,8 @@ export function DocView({ go, toast }: Ctx) {
   const id = sessionStorage.getItem(VIEW_KEY);
   const { data: d, err, reload } = useLoad<any>(id ? '/api/orders/' + id : null);
   const [ask, setAsk] = useState<null | 'close' | 'cancel'>(null); const [reason, setReason] = useState('');
+  const { data: forTpl } = useLoad<any>(id ? '/api/print-templates/for/' + id : null); const { data: tpls } = useLoad<any>('/api/print-templates');
+  const [pickTpl, setTpl] = useState(''); const [copy, setCopy] = useState<string | null>(null);
   if (!id) return <div className="cd empty">Open a document from its screen (Quotation, Sales Order, Delivery Challan, Purchase Order, Goods Receipt or a Rejection).</div>;
   if (err) return <div className="cd empty">{err}</div>;
   if (!d) return <div className="cd empty">Loading…</div>;
@@ -208,10 +213,10 @@ export function DocView({ go, toast }: Ctx) {
   const act = async (what: 'approve' | 'close' | 'cancel') => {
     try { await send('POST', `/api/orders/${d.id}/${what}`, { reason }); toast(`${d.number} ${what === 'approve' ? 'approved' : what === 'close' ? 'short-closed' : 'cancelled'}`); setAsk(null); setReason(''); reload(); } catch (e: any) { toast(e.message); }
   };
-  const [from, to] = S ? [doc.supplier, doc.party] : [doc.party, doc.supplier];
-  // UX-05: addresses on the print, as on invoices.
-  const addrOf = (x: any) => [x?.line1 || x?.address, x?.line2, [x?.city, x?.pin].filter(Boolean).join(' - ')].filter(Boolean) as string[];
-  const coAddr = addrOf(doc.supplier?.address || {}), ptAddr = addrOf(doc.party?.address || doc.party?.city ? doc.party : d.party_contact);
+  // PRN-01: printed in the party's template (PT01); a delivery challan in three copies (Rule 55).
+  const tpl: PrintTpl = (pickTpl && tpls?.templates.find((x: any) => x.id === pickTpl)) || forTpl || STD;
+  const dc = d.kind === 'delivery_challan'; const cp = copy ?? (tpl.layout.copies === 'three' ? ALL3 : CHALLAN_COPIES[0]);
+  const sheet = (label: string | null) => <TradeDocSheet key={label || 'one'} d={d} K={K} tpl={tpl} label={label} />;
   const open = d.status === 'open';
   return <>
     <div className="path no-print">{S ? 'Sales' : 'Purchase'} › {K.title} › <b>{d.number}</b></div>
@@ -220,21 +225,12 @@ export function DocView({ go, toast }: Ctx) {
         {open && d.approval === 'pending' && <button className="btn" onClick={() => act('approve')}>Approve</button>}
         {open && d.state !== 'Completed' && d.kind !== 'quotation' && d.made.length > 0 && <button className="btn" onClick={() => setAsk('close')}>Short Close</button>}
         {d.status !== 'cancelled' && !d.made.length && <button className="btn" onClick={() => setAsk('cancel')}>Cancel</button>}
+        {tpls?.templates.length > 0 && <select className="in" aria-label="Print template" title="Print template (PT01)" value={tpl.id || ''} onChange={e => setTpl(e.target.value)}>{!tpl.id && <option value="">Standard</option>}{tpls.templates.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+        {dc && <select className="in" aria-label="Copy" value={cp} onChange={e => setCopy(e.target.value)}>{[...CHALLAN_COPIES, ALL3].map(x => <option key={x}>{x}</option>)}</select>}
         <button className="btn p" onClick={() => window.print()}>Print</button></div></div>
     {ask && <div className="cd no-print"><div className="fg"><label className="fld"><span>{ask === 'close' ? 'Why will the rest not be supplied?' : 'Reason for cancelling'} <i>*</i></span><input className="in" autoFocus maxLength={300} value={reason} onChange={e => setReason(e.target.value)} /></label></div>
       <div className="foot"><span className="r"></span><button className="btn" onClick={() => { setAsk(null); setReason(''); }}>Keep It</button><button className="btn p" disabled={!reason.trim()} onClick={() => act(ask)}>{ask === 'close' ? 'Short Close' : 'Cancel Document'}</button></div></div>}
-    <div className="inv">
-      <div className="inv-h"><div><b className="inv-co">{from?.trade || from?.name}</b>{(S ? coAddr : ptAddr).map((x, i) => <div key={i}>{x}</div>)}{from?.gstin && <div>GSTIN {from.gstin}</div>}{from?.state && <div>State {(S ? d.state_names?.supplier : d.state_names?.party) ? (S ? d.state_names?.supplier : d.state_names?.party) + ', ' : ''}code {from.state}</div>}</div>
-        <div className="inv-t"><b>{K.title}</b><div>No. <b className="code">{d.number}</b></div><div>Date {ddmmyyyy(d.date)}</div>{d.ref_no && <div>{K.ref} {d.ref_no}</div>}{d.due_date && K.due && <div>{K.due} {ddmmyyyy(d.due_date)}</div>}</div></div>
-      <div className="inv-p"><div><span>{S ? 'To' : 'Supplier'}</span><b>{S ? to?.name : from?.name}</b>{ptAddr.map((x, i) => <div key={i}>{x}</div>)}{(S ? to : from)?.gstin ? <div>GSTIN {(S ? to : from).gstin}</div> : <div>Unregistered</div>}{(S ? to : from)?.state && <div>State {d.state_names?.party ? d.state_names.party + ', ' : ''}code {(S ? to : from).state}</div>}</div>
-        <div>{d.kind === 'delivery_challan' && <><span>Purpose</span><b>Supply against order; not a tax invoice</b></>}{REJ(d.kind) && <><span>Purpose</span><b>{d.kind === 'rejection_out' ? 'Goods returned to supplier; not a tax invoice' : 'Goods received back from customer'}</b>{d.narration && <div>Reason: {d.narration}</div>}</>}{doc.pos && <div>Place of supply {doc.pos}{d.pos_name ? ' ' + d.pos_name : ''}</div>}{d.kind === 'quotation' && d.due_date && <div><b>Valid until {ddmmyyyy(d.due_date)}</b></div>}</div></div>
-      <table className="rp inv-l"><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Disc %</th><th className="num">Taxable</th><th className="num">GST %</th><th className="num">Tax</th><th className="num no-print">Done</th><th className="num no-print">Pending</th></tr></thead>
-        <tbody>{d.lines.map((l: any) => <tr key={l.line_no}><td>{l.line_no}</td><td>{l.item}{l.from_number && <small>From {l.from_number}</small>}{l.godown && <small>{l.godown}</small>}</td><td className="code">{l.hsn || ''}</td><td className="num">{l.qty} {l.uqc}</td><td className="num">{f2(l.rate)}</td><td className="num">{l.discount_pct || ''}</td>
-          <td className="num">{f2(l.taxable)}</td><td className="num">{l.gst_rate}</td><td className="num">{f2(l.tax)}</td><td className="num no-print">{l.done || ''}</td><td className="num no-print">{l.left > 0 ? l.left : ''}</td></tr>)}</tbody>
-        <tfoot><tr className="tot"><td></td><td colSpan={5}>Total</td><td className="num">{f2(t.taxable)}</td><td></td><td className="num">{f2((t.cgst || 0) + (t.sgst || 0) + (t.igst || 0) + (t.cess || 0))}</td><td className="no-print" colSpan={2}></td></tr></tfoot></table>
-      <div className="inv-f"><div><p><b>Total ₹{f2(t.total)}</b> · {doc.words}</p>{doc.terms ? <p><b>Terms:</b> {doc.terms}</p> : d.kind === 'quotation' ? <p className="note">Prices are subject to the terms agreed at the time of order.</p> : null}{d.cancel_reason && <p><b>Cancelled:</b> {d.cancel_reason}</p>}</div></div>
-      <div className="inv-s"><div>{d.kind === 'delivery_challan' ? 'Received the above goods in good condition.' : ''}</div><div>For {(S ? doc.supplier : doc.supplier)?.trade || doc.supplier?.name}<br /><br /><br />Authorised Signatory</div></div>
-    </div>
+    <div className={`pt-paper pt-p-${tpl.layout.paper}`}>{dc ? (cp === ALL3 ? CHALLAN_COPIES.map(sheet) : sheet(cp)) : sheet(null)}</div>
     {d.made.length > 0 && <div className="cd no-print"><h2 data-sn="1">Made from this document</h2><ul className="ls">{d.made.map((m: any) => <li key={m.id}><span className="code">{m.number}</span><span>{m.kind === 'sales' ? 'Sales invoice' : m.kind === 'purchase' ? 'Purchase bill' : DOC[m.kind as DocKind]?.title}</span><span className="r">{ddmmyyyy(m.date)}</span></li>)}</ul></div>}
   </>;
 }

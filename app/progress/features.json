@@ -9913,6 +9913,123 @@
      "stp05"
     ]
    }
+  },
+  {
+   "id": "PRN-01",
+   "module": "Print formats",
+   "name": "Quotations, orders and challans in the print template",
+   "desc": "OV01 prints quotations, sales orders, delivery challans (three copies, Rule 55), purchase orders, goods receipts and rejections in the party's PT01 template: logo, colour, signatory, signature, footer, per-document terms; our company is always the issuer; CGST/SGST or IGST columns",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/print-templates/for/:voucher"
+    ],
+    "screen": [
+     "docview",
+     "printtemplates"
+    ],
+    "tests": [
+     "prn.tpl"
+    ]
+   }
+  },
+  {
+   "id": "PRN-02",
+   "module": "Print formats",
+   "name": "Invoice print corrections",
+   "desc": "Debit note for goods returned carries our name as issuer; export buyer shown as outside India; due date hidden on notes; Rule 46 gaps (our address, buyer address, HSN, words) shown above the sheet",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/invoices/:id"
+    ],
+    "screen": [
+     "invoiceprint"
+    ],
+    "tests": [
+     "prn.export"
+    ]
+   }
+  },
+  {
+   "id": "PRN-03",
+   "module": "Print formats",
+   "name": "Export and SEZ place of supply",
+   "desc": "An export to an overseas buyer defaults to place of supply 96 and takes IGST; a supply to an SEZ unit is inter-State (IGST Act s.7(5)) even within our state",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/invoices"
+    ],
+    "screen": [
+     "salesinvoice"
+    ],
+    "tests": [
+     "prn.export"
+    ]
+   }
+  },
+  {
+   "id": "PRN-04",
+   "module": "Print formats",
+   "name": "Invoice PDF matches the printed invoice",
+   "desc": "PDF (email and signed): same title as print incl. export LUT/IGST declaration, copy marking, state names and codes, place of supply, reverse charge, tax per line, HSN summary, e-invoice IRN with signed QR code, UPI QR, credit/debit note reference and reason, certified line",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/invoices/:id/pdf"
+    ],
+    "screen": [
+     "invoiceprint"
+    ],
+    "tests": [
+     "prn.pdf"
+    ]
+   }
+  },
+  {
+   "id": "PRN-06",
+   "module": "Print formats",
+   "name": "Voucher print (receipt, payment, journal, contra)",
+   "desc": "VP01 prints any voucher: our letterhead, the party who paid or was paid, bank and cheque/UPI details, lines with bill references, amount in figures and words, narration, Prepared/Checked/Approved or Receiver's signature and authorised signatory",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/vouchers/:id/print"
+    ],
+    "screen": [
+     "voucherprint"
+    ],
+    "tests": [
+     "prn.voucher"
+    ]
+   }
+  },
+  {
+   "id": "PRN-08",
+   "module": "Print formats",
+   "name": "Reminder letter and payslip prints",
+   "desc": "Payment reminder prints alone on a letterhead with the customer's address; payslip shows net pay in words; Form 130 no longer shows a minus zero",
+   "phase": 4,
+   "evidence": {
+    "db": [],
+    "api": [
+     "GET /api/reminders/:id/letter",
+     "GET /api/payroll/payslips/:id"
+    ],
+    "screen": [
+     "reminders",
+     "payroll"
+    ],
+    "tests": [
+     "prn.letter"
+    ]
+   }
   }
  ]
 }

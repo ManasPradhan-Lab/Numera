@@ -64,7 +64,12 @@ export async function reminderLetter(db: pg.Pool | pg.PoolClient, c: string, id:
   const lines = bills.map((b: any) => `${b.bill || 'Bill'} dated ${dmy(b.date)}, due ${dmy(b.due || b.date)}: ${money(b)} (${b.days} days overdue)`);
   const text = [`Dear ${r.name},`, '', lead, '', ...lines, '', `Total overdue: ${overdueText}${!fxMode && p.balance > r.overdue + 0.004 ? ` (total outstanding ₹${inr(p.balance)})` : ''}`, '',
     'If you have already paid, please share the payment details so that we can update our books. Otherwise, kindly arrange the payment at the earliest.', '', 'Regards,', co.name].join('\n');
-  return { to, level, levelName: LEVELS[level], subject, text, currency: fxMode ? cur : 'INR', overdueFx, customer: { id: r.id, name: r.name, phone: r.phone, email: r.email }, company: co.name, bills, overdue: r.overdue, balance: p.balance };
+  // PRN-08: letterhead and the customer's address for the printed letter.
+  const head = (await db.query(`select co.address, co.phone, co.email, (select gstin from gst_registration g where g.company_id = co.id order by valid_from desc limit 1) gstin,
+      (select contact from ledger where id = $2) contact from company co where co.id = $1`, [c, r.id])).rows[0] || {};
+  const ct = head.contact || {};
+  return { to, level, levelName: LEVELS[level], subject, text, currency: fxMode ? cur : 'INR', overdueFx, customer: { id: r.id, name: r.name, phone: r.phone, email: r.email, address: [ct.address, ct.city, ct.pin].filter(Boolean).join(', ') || null }, company: co.name,
+    letterhead: { address: head.address || null, phone: head.phone || null, email: head.email || null, gstin: head.gstin || null }, bills, overdue: r.overdue, balance: p.balance };
 }
 
 export function registerReminders(app: FastifyInstance, db: pg.Pool) {

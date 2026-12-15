@@ -25,7 +25,7 @@ const addDays = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).to
 type Kind = 'sales' | 'purchase';
 
 /** Our GST registration for a branch (or the default one) and its state. */
-async function supplier(db: pg.Pool | pg.PoolClient, c: string, branchId: string | null, d: string) {
+export async function supplier(db: pg.Pool | pg.PoolClient, c: string, branchId: string | null, d: string) {
   const reg = branchId ? (await db.query(`select g.* from branch b join gst_registration g on g.id = b.gst_registration_id where b.id = $1`, [branchId])).rows[0] : null;
   const r = reg ?? (await db.query(`select * from gst_registration where company_id = $1 and valid_from <= $2 and (valid_to is null or valid_to >= $2) order by valid_from limit 1`, [c, d])).rows[0];
   const co = (await db.query('select name, legal_name, state_code, address, phone, email from company where id = $1', [c])).rows[0];
@@ -54,10 +54,14 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   }
   const toInr = (n: number) => cur ? n * fxRate : n;
   const us = await supplier(db, c, b?.branch_id || null, b.date);
-  const pos = str(b?.place_of_supply, 2) || (kind === 'sales' ? party.state_code : us.state) || us.state;
+  // PRN-03: an export (overseas buyer) is a supply to place of supply 96 Foreign Country unless one is given.
+  const abroad = kind === 'sales' && party.gst_treatment === 'overseas';
+  const pos = str(b?.place_of_supply, 2) || (kind === 'sales' ? party.state_code || (abroad ? '96' : null) : us.state) || us.state;
   if (!(await db.query('select 1 from state where code = $1', [pos])).rowCount) throw new Bad('Choose the place of supply (state)');
   const theirState = kind === 'sales' ? pos : (party.state_code || pos);
-  const intra = kind === 'sales' ? pos === us.state : theirState === us.state;
+  // PRN-03: supplies to an SEZ and exports are inter-State supplies (IGST Act s.7(5)), even inside our own state.
+  const zeroRated = kind === 'sales' && ['sez', 'overseas'].includes(party.gst_treatment);
+  const intra = zeroRated ? false : kind === 'sales' ? pos === us.state : theirState === us.state;
   const exportLut = kind === 'sales' && ['sez', 'overseas'].includes(party.gst_treatment) && !!b?.lut;
   // Suppliers under composition or not registered charge no GST on their bills.
   const partyNoTax = kind === 'purchase' && ['composition', 'unregistered', 'consumer'].includes(party.gst_treatment);
@@ -314,9 +318,9 @@ export function registerInvoices(app: FastifyInstance, db: pg.Pool) {
       from voucher v join voucher_type vt on vt.id = v.voucher_type_id left join state s on s.code = v.place_of_supply where v.id = $1 and v.company_id = $2 and v.doc is not null`, [req.params.id, c])).rows[0];
     if (!v) throw new Bad('No such invoice', 404);
     // BUG-02: addresses on the print (Rule 46). Old invoices kept no party address, so the ledger's is used for them.
-    const pc = (await db.query(`select l.contact, (select name from state where code = $2) ps, (select name from state where code = $3) ss
+    const pc = (await db.query(`select l.contact, l.gst_treatment, (select name from state where code = $2) ps, (select name from state where code = $3) ss
       from voucher x left join ledger l on l.id = x.party_ledger_id where x.id = $1`, [v.id, v.doc?.party?.state || null, v.doc?.supplier?.state || null])).rows[0];
-    v.party_contact = pc?.contact || {}; v.state_names = { party: pc?.ps || null, supplier: pc?.ss || null };
+    v.party_contact = pc?.contact || {}; v.state_names = { party: pc?.ps || null, supplier: pc?.ss || null }; v.party_treatment = pc?.gst_treatment || null;
     if (v.kind === 'sales') v.bank = (await db.query(`select l.name, l.bank->>'acno' acno, l.bank->>'ifsc' ifsc from ledger l join account_group g on g.id = l.group_id
       where l.company_id = $1 and g.code = 'bank' and l.is_active and coalesce(l.bank->>'acno','') <> '' order by l.created_at limit 1`, [c])).rows[0] || null;
     v.custom = (await db.query(`select f.label, cv.value from custom_field f join custom_value cv on cv.field_id = f.id and cv.record_id = $1 where f.on_print and f.is_active order by f.sort, f.label`, [v.id])).rows;
