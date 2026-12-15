@@ -103,7 +103,7 @@ async function asUser<T>(db: pg.Pool, user: string, company: string, fn: (header
   try { return await fn({ cookie: 'nm_sid=' + tok }); } finally { await db.query('delete from app_session where token_hash = $1', [hash]); }
 }
 
-export let runMailJobs: (opts?: { anyHour?: boolean }) => Promise<{ invoices: number; reminders: number; retried: number }> = async () => ({ invoices: 0, reminders: 0, retried: 0 });
+export let runMailJobs: (opts?: { anyHour?: boolean; today?: string }) => Promise<{ invoices: number; reminders: number; retried: number; receipts: number; statements: number }> = async () => ({ invoices: 0, reminders: 0, retried: 0, receipts: 0, statements: 0 });
 
 export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { scheduler?: boolean } = {}) {
   const cfgOf = async (c: string): Promise<(Cfg & Record<string, any>) | null> => (await db.query('select * from mail_setting where company_id = $1', [c])).rows[0] || null;
@@ -177,18 +177,19 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     const every = Number(b.reminder_every ?? 7); if (!Number.isInteger(every) || every < 1 || every > 60) throw new Bad('Remind again after 1 to 60 days');
     const hour = Number(b.reminder_hour ?? 10); if (!Number.isInteger(hour) || hour < 0 || hour > 23) throw new Bad('The reminder hour is 0 to 23');
     const pw = typeof b.password === 'string' && b.password.length ? seal(Buffer.from(b.password.slice(0, 500), 'utf8')) : b.clear_password ? null : before?.password ?? null;
-    const autoInv = !!b.auto_invoice, autoRem = !!b.auto_reminder;
+    const autoInv = !!b.auto_invoice, autoRem = !!b.auto_reminder, autoRc = !!b.auto_receipt, autoSt = !!b.auto_statement;
     const row = [c, host, port, security, str(b.username, 200) || null, pw, str(b.from_name, 100) || null, from[0], reply[0] || null, !!b.bcc_self, b.attach_pdf !== false,
       str(b.invoice_subject, 250) || null, str(b.invoice_body, 5000) || null, autoInv, autoInv ? (before?.auto_invoice ? before.auto_invoice_since : new Date()) : null,
-      autoRem, every, hour, autoInv || autoRem ? req.user.id : null, req.user.id];
+      autoRem, every, hour, autoInv || autoRem || autoRc || autoSt ? req.user.id : null, req.user.id,
+      autoRc, autoRc ? (before?.auto_receipt ? before.auto_receipt_since : new Date()) : null, autoSt];
     await db.query(`insert into mail_setting (company_id, host, port, security, username, password, from_name, from_email, reply_to, bcc_self, attach_pdf, invoice_subject, invoice_body,
-        auto_invoice, auto_invoice_since, auto_reminder, reminder_every, reminder_hour, run_as, updated_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+        auto_invoice, auto_invoice_since, auto_reminder, reminder_every, reminder_hour, run_as, updated_by, auto_receipt, auto_receipt_since, auto_statement) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
       on conflict (company_id) do update set host = excluded.host, port = excluded.port, security = excluded.security, username = excluded.username, password = excluded.password, from_name = excluded.from_name,
         from_email = excluded.from_email, reply_to = excluded.reply_to, bcc_self = excluded.bcc_self, attach_pdf = excluded.attach_pdf, invoice_subject = excluded.invoice_subject, invoice_body = excluded.invoice_body,
         auto_invoice = excluded.auto_invoice, auto_invoice_since = excluded.auto_invoice_since, auto_reminder = excluded.auto_reminder, reminder_every = excluded.reminder_every, reminder_hour = excluded.reminder_hour,
-        run_as = excluded.run_as, updated_by = excluded.updated_by, updated_at = now()`, row);
+        run_as = excluded.run_as, updated_by = excluded.updated_by, auto_receipt = excluded.auto_receipt, auto_receipt_since = excluded.auto_receipt_since, auto_statement = excluded.auto_statement, updated_at = now()`, row);
     await audit(db, req, 'mail_setting', c, before ? 'update' : 'insert', before ? { host: before.host, from_email: before.from_email, auto_invoice: before.auto_invoice, auto_reminder: before.auto_reminder } : null,
-      { host, port, security, from_email: from[0], auto_invoice: autoInv, auto_reminder: autoRem, password: pw && pw !== before?.password ? 'changed' : undefined });
+      { host, port, security, from_email: from[0], auto_invoice: autoInv, auto_reminder: autoRem, auto_receipt: autoRc, auto_statement: autoSt, password: pw && pw !== before?.password ? 'changed' : undefined });
     return { ok: true };
   }));
   app.delete('/api/mail/settings', h(async (req) => {
@@ -248,6 +249,43 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     if (v.status !== 'posted') throw new Bad('This receipt is not posted', 409);
     return { v, subject: `Payment receipt ${v.number} - Rs. ${inr(v.amount)} - ${v.us.trade || v.us.name}`, body: receiptText(v), att: await pdfBuf(receiptPdf(v), `Receipt ${v.number}`) };
   };
+  /** The PDF of a logged statement (for the period in its subject) or receipt, made again for a retry. */
+  const pdfAgain = async (c: string, m: any, headers: Record<string, string>) => {
+    if (m.kind === 'receipt' && m.voucher_id) return (await receiptMail(c, m.voucher_id)).att;
+    if (m.kind === 'statement' && m.ledger_id) { const p = String(m.subject).match(/(\d{2})-(\d{2})-(\d{4}) to (\d{2})-(\d{2})-(\d{4})/);
+      return (await statementMail(c, headers, m.ledger_id, p ? `${p[3]}-${p[2]}-${p[1]}` : undefined, p ? `${p[6]}-${p[5]}-${p[4]}` : undefined)).att; }
+    return null;
+  };
+  // FLW-10 Statements to all customers with a balance (by hand from SOA1, or on the 1st of the month when turned on).
+  const customersWithBalance = async (c: string, upto: string) => (await db.query(`
+      with recursive g(id) as (select id from account_group where company_id = $1 and code = 'sd' union all select a.id from account_group a join g on a.parent_id = g.id)
+      select l.id, l.name, coalesce(l.contact->>'email','') email, coalesce(l.contact->>'phone','') phone,
+        round((coalesce(l.opening_balance,0) + coalesce((select sum(b.dr - b.cr) from book_line b where b.ledger_id = l.id and b.date <= $2 and (b.reverse_on is null or b.reverse_on > $2)), 0))::numeric, 2)::float closing,
+        (select to_char(max(m.created_at) at time zone 'Asia/Kolkata','YYYY-MM-DD') from mail_log m where m.ledger_id = l.id and m.kind = 'statement' and m.status = 'sent') last_sent
+      from ledger l where l.company_id = $1 and l.group_id in (select id from g) and l.is_active order by l.name`, [c, upto])).rows.filter((r: any) => Math.abs(r.closing) > 0.004);
+  const bulkStatements = async (c: string, cfg: Cfg, headers: Record<string, string>, from: string | undefined, upto: string, by: string | null, auto: boolean, only?: string[]) => {
+    const out = { sent: 0, failed: 0, no_email: [] as string[], errors: [] as string[] };
+    for (const r of await customersWithBalance(c, upto)) {
+      if (only && !only.includes(r.id)) continue;
+      if (!r.email) { out.no_email.push(r.name); continue; }
+      try {
+        const m = await statementMail(c, headers, r.id, from, upto);
+        const x = await deliver(c, cfg, { kind: 'statement', ledger_id: r.id, to: addresses(r.email), subject: m.subject, body: m.body, auto, by }, [m.att]);
+        if (x?.status === 'sent') out.sent++; else { out.failed++; if (x?.error) out.errors.push(`${r.name}: ${x.error}`); }
+      } catch (e: any) { out.failed++; out.errors.push(`${r.name}: ${String(e?.message || e).slice(0, 200)}`); }
+    }
+    return out;
+  };
+  const ymdOk = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined;
+  app.get('/api/mail/statements', h(async (req) => {
+    const c = companyOf(req); const q = req.query || {}; const upto = ymdOk(q.upto) || todayIst();
+    return { upto, configured: !!(await cfgOf(c)), rows: await customersWithBalance(c, upto) };
+  }));
+  app.post('/api/mail/statements', h(async (req) => {
+    mustEdit(req, 'sales'); const c = companyOf(req); const cfg = await mustCfg(c); const b = req.body || {};
+    const only = Array.isArray(b.ids) ? b.ids.filter(isUuid) : undefined;
+    return bulkStatements(c, cfg, fwd(req), ymdOk(b.from), ymdOk(b.upto) || todayIst(), req.user.id, false, only);
+  }));
   app.post('/api/mail/statement/:ledger', h(async (req) => {
     mustEdit(req, 'sales'); const c = companyOf(req); const cfg = await mustCfg(c); const b = req.body || {};
     if (!isUuid(req.params.ledger)) throw new Bad('Choose a customer or supplier', 404);
@@ -306,18 +344,16 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     if (m.channel !== 'email' || m.status !== 'failed') throw new Bad('Only a failed email can be sent again', 409);
     if (m.kind === 'invoice' && m.voucher_id) { const x = await invoiceAgain(c, cfg, m, fwd(req)); return sendOrSay(await deliver(c, cfg, x.row, x.att)); }
     if (!m.to_addr) throw new Bad('This message has no address to send to', 409);
-    // A statement or receipt goes again with its PDF, made afresh (the statement for the period in its subject).
-    if (m.kind === 'receipt' && m.voucher_id) { const x = await receiptMail(c, m.voucher_id); return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }, [x.att])); }
-    if (m.kind === 'statement' && m.ledger_id) { const p = String(m.subject).match(/(\d{2})-(\d{2})-(\d{4}) to (\d{2})-(\d{2})-(\d{4})/);
-      const x = await statementMail(c, fwd(req), m.ledger_id, p ? `${p[3]}-${p[2]}-${p[1]}` : undefined, p ? `${p[6]}-${p[5]}-${p[4]}` : undefined);
-      return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }, [x.att])); }
+    // A statement or receipt goes again with its PDF, made afresh.
+    const att = await pdfAgain(c, m, fwd(req));
+    if (att) return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }, [att]));
     return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }));
   }));
 
   // ---- Automatic sends ----
   runMailJobs = async (o = {}) => {
-    const out = { invoices: 0, reminders: 0, retried: 0 };
-    const cos = (await db.query(`select * from mail_setting where (auto_invoice or auto_reminder) and run_as is not null`)).rows;
+    const out = { invoices: 0, reminders: 0, retried: 0, receipts: 0, statements: 0 };
+    const cos = (await db.query(`select * from mail_setting where (auto_invoice or auto_reminder or auto_receipt or auto_statement) and run_as is not null`)).rows;
     for (const cfg of cos) {
       const c = cfg.company_id;
       await asUser(db, cfg.run_as, c, async (headers) => {
@@ -337,12 +373,27 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
             }
           }
         }
+        if (cfg.auto_receipt) {
+          // FLW-11 New posted receipts since this was turned on, from customers with an email address, not sent before.
+          const ids = (await db.query(`select distinct v.id, v.created_at from voucher v join voucher_type vt on vt.id = v.voucher_type_id join voucher_line vl on vl.voucher_id = v.id join ledger l on l.id = vl.ledger_id
+            where v.company_id = $1 and vt.base_type = 'receipt' and v.status = 'posted' and v.created_at >= $2 and vl.cr > 0 and coalesce(l.contact->>'email','') <> ''
+              and not exists (select 1 from mail_log m where m.voucher_id = v.id and m.kind = 'receipt' and m.channel = 'email') order by v.created_at limit 20`, [c, cfg.auto_receipt_since])).rows;
+          for (const { id } of ids) {
+            try {
+              const m = await receiptMail(c, id); const to = addresses(m.v.party?.email); if (!to.length) continue;
+              if (await deliver(c, cfg, { kind: 'receipt', voucher_id: id, ledger_id: m.v.party?.id || null, to, subject: m.subject, body: m.body, auto: true, by: cfg.run_as }, [m.att])) out.receipts++;
+            } catch (e: any) {
+              await db.query(`insert into mail_log (company_id, kind, voucher_id, to_addr, subject, auto, status, error, attempts, next_at, created_by) values ($1,'receipt',$2,'','',true,'failed',$3,1, null,$4) on conflict do nothing`,
+                [c, id, String(e?.message || e).slice(0, 300), cfg.run_as]);
+            }
+          }
+        }
         // Automatic sends that failed, tried again on the back-off times.
         const again = (await db.query(`select * from mail_log where company_id = $1 and auto and status = 'failed' and channel = 'email' and next_at <= now() limit 20`, [c])).rows;
         for (const m of again) {
           try {
             if (m.kind === 'invoice' && m.voucher_id) { const x = await invoiceAgain(c, cfg, m, headers); await deliver(c, cfg, x.row, x.att); }
-            else if (m.to_addr) await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body });
+            else if (m.to_addr) { const att = await pdfAgain(c, m, headers); await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }, att ? [att] : undefined); }
             else await db.query('update mail_log set next_at = null where id = $1', [m.id]);
           } catch (e: any) {
             await db.query(`update mail_log set error = $2, attempts = attempts + 1,
@@ -351,9 +402,19 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
           out.retried++;
         }
       });
+      // FLW-10 Statements once a month, on or after the 1st at the reminder hour: from the start of the year to the end of last month.
+      const hourNow = +new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false });
+      if (cfg.auto_statement && (o.anyHour || hourNow >= cfg.reminder_hour)) {
+        const today = o.today || todayIst(); const month = today.slice(0, 7);
+        const claim = await db.query(`update mail_setting set statement_last_month = $2 where company_id = $1 and statement_last_month is distinct from $2 returning company_id`, [c, month]);
+        if (claim.rowCount) {
+          const upto = addDays(month + '-01', -1); const y = +upto.slice(0, 4), mo = +upto.slice(5, 7); const from = `${mo >= 4 ? y : y - 1}-04-01`;
+          await asUser(db, cfg.run_as, c, async (headers) => { out.statements += (await bulkStatements(c, cfg, headers, from, upto, cfg.run_as, true)).sent; });
+        }
+      }
       // Reminders: once a day after the chosen hour (IST), to overdue customers whose follow-up is due.
       if (cfg.auto_reminder) {
-        const today = todayIst(); const hour = +new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false });
+        const today = todayIst(); const hour = hourNow;
         if (!o.anyHour && hour < cfg.reminder_hour) continue;
         const claim = await db.query(`update mail_setting set reminder_last_run = $2 where company_id = $1 and reminder_last_run is distinct from $2 returning company_id`, [c, today]);
         if (!claim.rowCount) continue;

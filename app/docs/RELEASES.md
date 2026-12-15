@@ -4,8 +4,8 @@ What reached `main`, newest first, from the git history (merged pull requests an
 
 ## 15-Dec-2026
 
-- Merge main (print formats part 2) into flow round 2 (`9e2fab22`)
-- Flow round 2: place of supply hint from Ship To, Statement of Account (SOA1) with PDF/email/WhatsApp, send receipt after saving (FLW-07..09) (`d630b0b6`)
+- **PR 74** · Flow round 2: place of supply from Ship To, Statement of Account, send receipt after saving (FLW-07..09) (`38586f4c`)
+- **PR 72** · Print formats part 2: gate/visitor pass, labels, pick and packing lists, export packing list with IEC, HR letters, board notice and minutes, portal statement, report prints (`ebbef2e3`)
 - **PR 70** · Flow improvements: next-document buttons, copy as new, Bill to / Ship to, receive/pay from invoice, oldest bills first (`dceb6523`)
 - **PR 69** · Print formats check: export/SEZ IGST, trade docs in print templates, invoice PDF parity, voucher print VP01 (`4307d5cb`)
 - **PR 68** · Docs page search description; refresh docs (`296ff2b9`)
@@ -37,12 +37,5 @@ What reached `main`, newest first, from the git history (merged pull requests an
 - **PR 52** · Customer portal: sign-in, invoices, pay online, quotes, Form 16A, disputes (CPT-01..08) (`b35ba371`)
 - **PR 51** · Marketing: surveys and NPS, sign-up forms, dashboard (MKT-08..10) (`77ba5a53`)
 - **PR 50** · One link per app, and demo sign-ins per job and module (`d5c944d1`)
-- **PR 49** · Timesheets: weekly grid with timers, approvals, utilisation (TSH-01..03) (`0a931f18`)
-- **PR 48** · Marketing: campaigns, tracking and results, journeys (MKT-05..07) (`247180e0`)
-- **PR 47** · Rental: booking page, customer portal hires, hire requests, phone Hire tab (RNT-08) (`cc4667d2`)
-- **PR 46** · Helpdesk: support plans and billing of ticket time (HDK-07) (`769c6795`)
-- **PR 45** · Fleet management FLT-01..10: vehicles, drivers, renewals, fuel, trips, service, tyres, costs, driver phone tab (`e0acc6eb`)
-- **PR 44** · Rental: dashboard, on-rent register, utilisation and ROI (RNT-07) (`18d3a038`)
-- **PR 40** · Helpdesk: satisfaction ratings and Helpdesk Reports (HDK-06) (`7b4553d2`)
-- **PR 43** · Merge pull request #43 from ManasPradhan-Lab/claude/project-thread-3hq2ca (`9c60e951`)
+- **PR 49** · Merge pull request #49 from ManasPradhan-Lab/claude/project-thread-j68ap4 (`0a931f18`)
 

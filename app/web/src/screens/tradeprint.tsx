@@ -38,7 +38,9 @@ export function TradeDocSheet({ d, K, tpl = STD, label = null }: { d: any; K: K;
       {doc.ship_to && K.side === 'sales' && <ShipToBlock s={doc.ship_to} />}
       <div>{PURPOSE[d.kind] && <><span>Purpose</span><b>{PURPOSE[d.kind]}</b></>}{(d.kind === 'rejection_in' || d.kind === 'rejection_out') && d.narration && <div>Reason: {d.narration}</div>}
         {doc.pos && K.side === 'sales' && <div>Place of supply {doc.pos}{d.pos_name ? ' ' + d.pos_name : ''}</div>}
-        {d.kind === 'purchase_order' && <><span>Deliver to</span><b>{us.trade || us.name}</b>{usAddr.map((x, i) => <div key={i}>{x}</div>)}</>}
+        {d.kind === 'purchase_order' && (doc.deliver_to ? <><span>Deliver to</span><b>{us.trade || us.name}, {doc.deliver_to.name}</b>{[doc.deliver_to.line1, doc.deliver_to.line2, [doc.deliver_to.city, doc.deliver_to.pin].filter(Boolean).join(' - ')].filter(Boolean).map((x: string, i: number) => <div key={i}>{x}</div>)}
+          {doc.deliver_to.gstin && <div>GSTIN {doc.deliver_to.gstin}</div>}{doc.deliver_to.state && <div>State {doc.deliver_to.state_name ? doc.deliver_to.state_name + ', ' : ''}code {doc.deliver_to.state}</div>}</>
+          : <><span>Deliver to</span><b>{us.trade || us.name}</b>{usAddr.map((x, i) => <div key={i}>{x}</div>)}</>)}
         {d.kind === 'quotation' && d.due_date && <div><b>Valid until {ddmmyyyy(d.due_date)}</b></div>}</div></div>
     <table className="rp inv-l"><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th className="num">Qty</th><th className="num">Rate</th>{disc && <th className="num">Disc %</th>}<th className="num">Taxable</th><th className="num">GST %</th>
       {intra ? <><th className="num">CGST</th><th className="num">SGST</th></> : <th className="num">IGST</th>}<th className="num no-print">Done</th><th className="num no-print">Pending</th></tr></thead>

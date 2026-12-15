@@ -6,7 +6,7 @@ import type { Ctx } from '../shell/Shell';
 import { TradeDocSheet, CHALLAN_COPIES } from './tradeprint';
 import { STD, type PrintTpl } from '../lib/printtpl';
 const ALL3 = 'All three copies';
-import { makeFrom, takeMakeFrom, NEXT, ShipToField, shipId } from './flow';
+import { makeFrom, takeMakeFrom, NEXT, ShipToField, shipId, BranchField } from './flow';
 
 const today = () => new Date().toLocaleDateString('en-CA');
 const f2 = (n: number) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -119,9 +119,9 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
   const [h, setH] = useState({ party: '', date: today(), pos: '', ref_no: '', due: '', narration: '', terms: '', over: false, below: false });
   const [lines, setLines] = useState<PL[]>([blankLine(), blankLine()]);
   const [pv, setPv] = useState<any>(null); const [err, setErr] = useState('');
-  const [ship, setShip] = useState(''); const [auto, setAuto] = useState('');
+  const [ship, setShip] = useState(''); const [auto, setAuto] = useState(''); const [branch, setBranch] = useState('');
   // FLW-01/02: "Make ..." from the earlier document (its lines are pulled in), or "Copy as New".
-  useEffect(() => { const m = takeMakeFrom(); if (!m) return; setH(x => ({ ...x, party: m.party, terms: m.terms || '', narration: m.narration || '' })); setShip(m.ship_to_id || '');
+  useEffect(() => { const m = takeMakeFrom(); if (!m) return; setH(x => ({ ...x, party: m.party, terms: m.terms || '', narration: m.narration || '' })); setShip(m.ship_to_id || ''); setBranch(m.branch_id || '');
     if (m.copy) setLines([...m.copy.map(l => ({ ...blankLine(), ...l })), blankLine()]); else if (m.doc_id) setAuto(m.doc_id); }, []);
   // Purchase order started from Reorder (RO01): supplier and lines come filled in.
   useEffect(() => { if (kind !== 'purchase_order') return; const raw = sessionStorage.getItem('nm_po_prefill'); if (!raw) return; sessionStorage.removeItem('nm_po_prefill');
@@ -131,7 +131,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
   const itemBy = (n: string) => items?.find(i => i.name.toLowerCase() === n.trim().toLowerCase());
   const pullFor = kind === 'quotation' || kind === 'purchase_order' ? null : kind;
   usePricing(K.side, P?.id, h.date, lines, setLines, itemBy);
-  const body = () => ({ kind, date: h.date, party_id: P?.id, ship_to_id: S ? shipId(ship) : undefined, place_of_supply: h.pos || undefined, ref_no: h.ref_no || undefined, due_date: h.due || undefined, narration: h.narration, terms: h.terms, allow_over_limit: h.over, allow_below_list: h.below,
+  const body = () => ({ kind, date: h.date, party_id: P?.id, ship_to_id: S ? shipId(ship) : undefined, branch_id: branch || undefined, place_of_supply: h.pos || undefined, ref_no: h.ref_no || undefined, due_date: h.due || undefined, narration: h.narration, terms: h.terms, allow_over_limit: h.over, allow_below_list: h.below,
     lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined, serials: l.serials || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })) });
   const tm = useRef<number>(0);
@@ -164,6 +164,7 @@ export function DocEntry({ toast, go, kind }: Ctx & { kind: DocKind }) {
             {S && <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
               {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>}
             {S && <ShipToField partyId={P?.id} value={ship} set={setShip} pos={{ value: h.pos, set: v => setH(x => ({ ...x, pos: v })), party: P, states: ref?.states }} />}
+            <BranchField value={branch} set={setBranch} purchase={!S} />
             {K.due && <label className="fld"><span>{K.due}</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} /></label>}
           </div></div>
         {pullFor && <PullPanel target={pullFor} partyId={P?.id} lines={lines} setLines={setLines} auto={auto} />}
@@ -235,8 +236,8 @@ export function DocView({ go, toast }: Ctx) {
         {d.status !== 'cancelled' && !d.made.length && <button className="btn" onClick={() => setAsk('cancel')}>Cancel</button>}
         {tpls?.templates.length > 0 && <select className="in" aria-label="Print template" title="Print template (PT01)" value={tpl.id || ''} onChange={e => setTpl(e.target.value)}>{!tpl.id && <option value="">Standard</option>}{tpls.templates.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
         {dc && <select className="in" aria-label="Copy" value={cp} onChange={e => setCopy(e.target.value)}>{[...CHALLAN_COPIES, ALL3].map(x => <option key={x}>{x}</option>)}</select>}
-        {open && d.approval !== 'pending' && d.state !== 'Completed' && (NEXT[d.kind] || []).map(n => <button key={n.code} className="btn" onClick={() => makeFrom({ doc_id: d.id, party: d.party, ship_to_id: doc.ship_to?.id }, n.code, go)}>{n.label}</button>)}
-        <button className="btn" title="A new document with the same party and items" onClick={() => makeFrom({ party: d.party, ship_to_id: doc.ship_to?.id, terms: doc.terms || '', copy: d.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '' })) }, K.code, go)}>Copy as New</button>
+        {open && d.approval !== 'pending' && d.state !== 'Completed' && (NEXT[d.kind] || []).map(n => <button key={n.code} className="btn" onClick={() => makeFrom({ doc_id: d.id, party: d.party, ship_to_id: doc.ship_to?.id, branch_id: doc.deliver_to?.branch_id }, n.code, go)}>{n.label}</button>)}
+        <button className="btn" title="A new document with the same party and items" onClick={() => makeFrom({ party: d.party, ship_to_id: doc.ship_to?.id, branch_id: doc.deliver_to?.branch_id, terms: doc.terms || '', copy: d.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '' })) }, K.code, go)}>Copy as New</button>
         <button className="btn p" onClick={() => window.print()}>Print</button></div></div>
     {ask && <div className="cd no-print"><div className="fg"><label className="fld"><span>{ask === 'close' ? 'Why will the rest not be supplied?' : 'Reason for cancelling'} <i>*</i></span><input className="in" autoFocus maxLength={300} value={reason} onChange={e => setReason(e.target.value)} /></label></div>
       <div className="foot"><span className="r"></span><button className="btn" onClick={() => { setAsk(null); setReason(''); }}>Keep It</button><button className="btn p" disabled={!reason.trim()} onClick={() => act(ask)}>{ask === 'close' ? 'Short Close' : 'Cancel Document'}</button></div></div>}

@@ -13,7 +13,7 @@ const take = <T,>(k: string): T | null => { try { const s = sessionStorage.getIt
 const put = (k: string, v: unknown) => sessionStorage.setItem(k, JSON.stringify(v));
 
 // ---------- FLW-01 / FLW-02: open the next document with this one's lines, or a copy ----------
-export type MakeFrom = { doc_id?: string; party: string; ship_to_id?: string; copy?: { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string }[]; terms?: string; narration?: string };
+export type MakeFrom = { doc_id?: string; party: string; ship_to_id?: string; branch_id?: string; copy?: { item: string; qty: string; uqc: string; rate: string; disc: string; godown: string }[]; terms?: string; narration?: string };
 const MAKE_KEY = 'nm_make_from';
 export const makeFrom = (m: MakeFrom, code: string, go: Ctx['go']) => { put(MAKE_KEY, m); go(code); };
 export const takeMakeFrom = () => take<MakeFrom>(MAKE_KEY);
@@ -91,6 +91,17 @@ export function ShipToField({ partyId, value, set, pos }: { partyId?: string; va
       return <small className="pos-hint">{s.why} <button type="button" className="btn t" onClick={() => pos.set(s.code === pos.party?.state_code ? '' : s.code)}>Use {s.code} {nm}</button></small>; })()}</label>;
 }
 export const shipId = (v: string) => v && v !== 'none' ? v : undefined;
+
+/** FLW-12 Our branch on a document, shown only when the company has more than one. On the purchase side it is where the
+ *  goods are to be delivered (printed as "Deliver to" on the purchase order) and whose GSTIN buys. */
+export function BranchField({ value, set, purchase }: { value: string; set: (v: string) => void; purchase?: boolean }) {
+  const { data } = useLoad<any[]>('/api/branches');
+  if (!data || data.length < 2) return null;
+  const b = data.find(x => x.id === value);
+  return <label className="fld"><span>{purchase ? 'Deliver To (our branch)' : 'Our Branch'}</span><select className="in" value={value} onChange={e => set(e.target.value)} aria-label={purchase ? 'Deliver to branch' : 'Our branch'}>
+    <option value="">Head office / main registration</option>{data.map(x => <option key={x.id} value={x.id}>{x.name}{x.gstin ? ' · ' + x.gstin : ''}</option>)}</select>
+    {b && <small>{[b.address?.line1, b.address?.city, b.address?.pin, b.state].filter(Boolean).join(', ')}</small>}</label>;
+}
 
 /** "Ship to" block on a printed document. */
 export function ShipToBlock({ s, label = 'Ship to' }: { s: any; label?: string }) {

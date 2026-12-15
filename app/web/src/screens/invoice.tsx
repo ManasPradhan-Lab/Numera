@@ -12,7 +12,7 @@ import { DEFAULT_LAYOUT } from '../../../shared/printlayout';
 import { STD, imgUrl, type PrintTpl } from '../lib/printtpl';
 import QRCode from 'qrcode';
 import type { Ctx } from '../shell/Shell';
-import { makeFrom, takeMakeFrom, settleBill, ShipToField, ShipToBlock, shipId } from './flow';
+import { makeFrom, takeMakeFrom, settleBill, ShipToField, ShipToBlock, shipId, BranchField } from './flow';
 import { PullPanel, PriceNote, BatchFields, SerialFields, ScanBox, addScanned, usePricing, type PL } from './orders';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -41,14 +41,14 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const blankCh = (): CH => ({ ledger: '', amount: '', gst: '', to_stock: !S, by: 'value' });
   const [charges, setCharges] = useState<CH[]>([]);
   const [editing, setEditing] = useState<{ id: string; number: string } | null>(null);
-  const [ship, setShip] = useState(''); const [auto, setAuto] = useState('');
+  const [ship, setShip] = useState(''); const [auto, setAuto] = useState(''); const [branch, setBranch] = useState('');
   // FLW-01/02: opened with "Make Invoice" from an order or challan (its lines are pulled in), or "Copy as New".
-  useEffect(() => { const m = takeMakeFrom(); if (!m) return; setH(x => ({ ...x, party: m.party, narration: m.narration || '' })); setShip(m.ship_to_id || '');
+  useEffect(() => { const m = takeMakeFrom(); if (!m) return; setH(x => ({ ...x, party: m.party, narration: m.narration || '' })); setShip(m.ship_to_id || ''); setBranch(m.branch_id || '');
     if (m.copy) setLines([...m.copy.map(l => ({ ...blank(), ...l })), blank()]); else if (m.doc_id) setAuto(m.doc_id); }, []);
   // Opened with "Change" from the printed invoice: load it as entered.
   useEffect(() => { const id = sessionStorage.getItem(EDIT_KEY); if (!id) return; sessionStorage.removeItem(EDIT_KEY);
     send('GET', `/api/invoices/${id}/edit`).then((v: any) => { if (v.kind !== kind) return; setEditing({ id: v.id, number: v.number });
-      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, low: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' }); setShip(v.doc?.ship_to?.id || 'none'); setCc(v.doc?.cost_centre?.id || ''); setSm(v.doc?.salesman?.id || 'none');
+      setH({ party: v.party, date: v.date, pos: v.place_of_supply || '', ref_no: v.ref_no || '', due: v.doc?.due_date || '', lut: !!v.doc?.lut, narration: v.narration || '', over: false, below: false, low: false, tx: (S ? v.doc?.tcs?.nature : v.doc?.tds?.nature) || 'none' }); setShip(v.doc?.ship_to?.id || 'none'); setBranch(v.branch_id || ''); setCc(v.doc?.cost_centre?.id || ''); setSm(v.doc?.salesman?.id || 'none');
       setLines([...v.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(v.doc?.fx?.rate ? Math.round(l.rate / v.doc.fx.rate * 10000) / 10000 : l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '',
         from_doc_id: l.from_doc_id || undefined, from_line_no: l.from_line_no || undefined, from: l.from_number || undefined })), blank()]);
       setCharges((v.doc?.charges || []).map((x: any) => ({ ledger: x.name, amount: String(x.fx_amount ?? x.taxable), gst: String(x.gst_rate), to_stock: !!x.to_stock, by: x.by || 'value' }))); }).catch((e: any) => setErr(e.message)); }, []);
@@ -63,7 +63,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
   const [fx, setFx] = useState(''); const fxTyped = useRef(false);
   useEffect(() => { fxTyped.current = false; }, [cur]);
   useEffect(() => { if (!cur || fxTyped.current) return; send('GET', `/api/fx/rate/${cur}?date=${h.date}`).then((r: any) => setFx(r.rate ? String(r.rate) : '')).catch(() => {}); }, [cur, h.date]);
-  const body = () => ({ kind, date: h.date, party_id: P?.id, ship_to_id: S ? shipId(ship) : undefined, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, fx_rate: cur ? Number(fx) || undefined : undefined, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined, cost_centre_id: cc || undefined, salesman_id: S ? sm || undefined : undefined,
+  const body = () => ({ kind, date: h.date, party_id: P?.id, ship_to_id: S ? shipId(ship) : undefined, branch_id: branch || undefined, place_of_supply: h.pos || undefined, ref_no: h.ref_no, due_date: h.due || undefined, lut: h.lut, fx_rate: cur ? Number(fx) || undefined : undefined, narration: h.narration, allow_over_limit: h.over, allow_below_list: h.below, allow_below_margin: h.low, [S ? 'tcs' : 'tds']: h.tx || undefined, cost_centre_id: cc || undefined, salesman_id: S ? sm || undefined : undefined,
     lines: lines.map(l => ({ it: itemBy(l.item), l })).filter(x => x.it).map(({ it, l }) => ({ item_id: it.id, qty: Number(l.qty), uqc: l.uqc || it.uqc, rate: Number(l.rate), discount_pct: Number(l.disc || 0), godown_id: l.godown || undefined, scheme_id: l.scheme_id, description: l.description, batch_no: l.batch_no || undefined, expiry_date: l.expiry_date || undefined, serials: l.serials || undefined,
       from_doc_id: l.from_doc_id, from_line_no: l.from_line_no })),
     charges: charges.filter(x => x.ledger || x.amount).map(x => ({ ledger_id: chBy(x.ledger)?.id, amount: Number(x.amount), gst_rate: x.gst === '' ? null : Number(x.gst), to_stock: !S && x.to_stock, by: x.by })) });
@@ -101,6 +101,7 @@ export function InvoiceEntry({ toast, go, kind }: Ctx & { kind: 'sales' | 'purch
             <label className="fld"><span>Place of Supply</span><select className="in" value={h.pos} onChange={e => setH({ ...h, pos: e.target.value })}><option value="">{P?.state_code ? 'Party’s state (' + P.state_code + ')' : 'Our state'}</option>
               {ref?.states.map((s: any) => <option key={s.code} value={s.code}>{s.code} {s.name}</option>)}</select></label>
             {S && <ShipToField partyId={P?.id} value={ship} set={setShip} pos={{ value: h.pos, set: v => setH(x => ({ ...x, pos: v })), party: P, states: ref?.states }} />}
+            <BranchField value={branch} set={setBranch} purchase={!S} />
             <label className="fld"><span>Due Date</span><DateInput className="in" value={h.due} onChange={e => setH({ ...h, due: e.target.value })} title="Blank: date plus the party’s credit days" /></label>
             {cur && <label className="fld"><span>Exchange rate ₹ for 1 {cur} <i>*</i></span><input className="in num" inputMode="decimal" value={fx} onChange={e => { fxTyped.current = true; setFx(e.target.value); }} aria-label={`Exchange rate for ${cur}`} title="Rates and charges below are in this currency; the books and GST returns get rupees at this rate" /></label>}
             {exportParty && <label className="fld"><span>Export</span><span className="row"><label className="chkl"><input type="checkbox" checked={h.lut} onChange={e => setH({ ...h, lut: e.target.checked })} />Under LUT (no IGST)</label></span></label>}
@@ -288,7 +289,7 @@ const docTitle = (v: any) => { const d = v.doc, S = v.kind === 'sales' || v.kind
 /** FLW-02 Copy as New: same party, ship-to and lines (rates as entered); new date and number. */
 async function copyInvoice(id: string, kind: string, go: Ctx['go']) {
   const e = await send('GET', `/api/invoices/${id}/edit`); const fx = e.doc?.fx?.rate;
-  makeFrom({ party: e.party, ship_to_id: e.doc?.ship_to?.id, copy: e.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(fx ? Math.round(l.rate / fx * 10000) / 10000 : l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '' })) }, kind === 'purchase' ? 'PI01' : 'SI01', go);
+  makeFrom({ party: e.party, ship_to_id: e.doc?.ship_to?.id, branch_id: e.doc?.deliver_to?.branch_id, copy: e.lines.map((l: any) => ({ item: l.item, qty: String(l.qty), uqc: l.uqc, rate: String(fx ? Math.round(l.rate / fx * 10000) / 10000 : l.rate), disc: l.discount_pct ? String(l.discount_pct) : '', godown: l.godown_id || '' })) }, kind === 'purchase' ? 'PI01' : 'SI01', go);
 }
 
 export function InvoicePrint({ go, toast }: Ctx) {
