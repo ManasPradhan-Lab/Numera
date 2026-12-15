@@ -406,34 +406,34 @@ DOC2,Screen,Finance,Documents,DOC2,Document Approvals,menu or Ctrl K,
 DOC2-4,Form or pop-up,Finance,Documents,DOC2,‹number›· ‹title›,when opened,documents.tsx:119
 QT01,Screen,Sales,Documents,QT01,Quotation,menu or Ctrl K,
 QT01-1,Box,Sales,Documents,QT01,Customer / Supplier and Details,always,orders.tsx:158
-QT01-2,Box,Sales,Documents,QT01,Items,always,orders.tsx:170
-QT01-3,Form or pop-up,Sales,Documents,QT01,Reason,when opened,orders.tsx:193
-QT01-4,Form or pop-up,Sales,Documents,QT01,Terms and Narration,when opened,orders.tsx:194
-QT01-5,Box,Sales,Documents,QT01,Totals,always,orders.tsx:198
+QT01-2,Box,Sales,Documents,QT01,Items,always,orders.tsx:171
+QT01-3,Form or pop-up,Sales,Documents,QT01,Reason,when opened,orders.tsx:194
+QT01-4,Form or pop-up,Sales,Documents,QT01,Terms and Narration,when opened,orders.tsx:195
+QT01-5,Box,Sales,Documents,QT01,Totals,always,orders.tsx:199
 QT01-6,Box,Sales,Documents,QT01,Pending for this party,always,orders.tsx:103
-QT01-7,Box,Sales,Documents,QT01,‹title›s,always,orders.tsx:200
+QT01-7,Box,Sales,Documents,QT01,‹title›s,always,orders.tsx:201
 SO01,Screen,Sales,Documents,SO01,Sales Order,menu or Ctrl K,
 SO01-1,Box,Sales,Documents,SO01,Customer / Supplier and Details,always,orders.tsx:158
-SO01-2,Box,Sales,Documents,SO01,Items,always,orders.tsx:170
-SO01-3,Form or pop-up,Sales,Documents,SO01,Reason,when opened,orders.tsx:193
-SO01-4,Form or pop-up,Sales,Documents,SO01,Terms and Narration,when opened,orders.tsx:194
-SO01-5,Box,Sales,Documents,SO01,Totals,always,orders.tsx:198
+SO01-2,Box,Sales,Documents,SO01,Items,always,orders.tsx:171
+SO01-3,Form or pop-up,Sales,Documents,SO01,Reason,when opened,orders.tsx:194
+SO01-4,Form or pop-up,Sales,Documents,SO01,Terms and Narration,when opened,orders.tsx:195
+SO01-5,Box,Sales,Documents,SO01,Totals,always,orders.tsx:199
 SO01-6,Box,Sales,Documents,SO01,Pending for this party,always,orders.tsx:103
-SO01-7,Box,Sales,Documents,SO01,‹title›s,always,orders.tsx:200
+SO01-7,Box,Sales,Documents,SO01,‹title›s,always,orders.tsx:201
 DC01,Screen,Sales,Documents,DC01,Delivery Challan,menu or Ctrl K,
 DC01-1,Box,Sales,Documents,DC01,Customer / Supplier and Details,always,orders.tsx:158
-DC01-2,Box,Sales,Documents,DC01,Items,always,orders.tsx:170
-DC01-3,Form or pop-up,Sales,Documents,DC01,Reason,when opened,orders.tsx:193
-DC01-4,Form or pop-up,Sales,Documents,DC01,Terms and Narration,when opened,orders.tsx:194
-DC01-5,Box,Sales,Documents,DC01,Totals,always,orders.tsx:198
+DC01-2,Box,Sales,Documents,DC01,Items,always,orders.tsx:171
+DC01-3,Form or pop-up,Sales,Documents,DC01,Reason,when opened,orders.tsx:194
+DC01-4,Form or pop-up,Sales,Documents,DC01,Terms and Narration,when opened,orders.tsx:195
+DC01-5,Box,Sales,Documents,DC01,Totals,always,orders.tsx:199
 DC01-6,Box,Sales,Documents,DC01,Pending for this party,always,orders.tsx:103
-DC01-7,Box,Sales,Documents,DC01,‹title›s,always,orders.tsx:200
+DC01-7,Box,Sales,Documents,DC01,‹title›s,always,orders.tsx:201
 SI01,Screen,Sales,Documents,SI01,Sales Invoice,menu or Ctrl K,
 SI01-1,Box,Sales,Documents,SI01,Customer / Supplier and Details,always,invoice.tsx:91
-SI01-2,Box,Sales,Documents,SI01,Items,always,invoice.tsx:111
-SI01-3,Box,Sales,Documents,SI01,Narration,always,invoice.tsx:147
-SI01-4,Box,Sales,Documents,SI01,Totals,always,invoice.tsx:150
-SI01-5,Box,Sales,Documents,SI01,Recent ‹title›s,always,invoice.tsx:157
+SI01-2,Box,Sales,Documents,SI01,Items,always,invoice.tsx:112
+SI01-3,Box,Sales,Documents,SI01,Narration,always,invoice.tsx:148
+SI01-4,Box,Sales,Documents,SI01,Totals,always,invoice.tsx:151
+SI01-5,Box,Sales,Documents,SI01,Recent ‹title›s,always,invoice.tsx:158
 SI01-6,Box,Sales,Documents,SI01,Pending for this party,always,orders.tsx:103
 AIV1,Screen,Sales,Documents,AIV1,Invoice by Typing or Voice,menu or Ctrl K,
 AIV1-1,Box,Sales,Documents,AIV1,AI is not available yet,always,ai.tsx:36
@@ -450,16 +450,16 @@ SR01-1,Form or pop-up,Sales,Documents,SR01,‹number›· ‹dealer›,when open
 SR01-2,Form or pop-up,Sales,Documents,SR01,Note a Dealer Return,when opened,dealerplus.tsx:163
 RIN1,Screen,Sales,Documents,RIN1,Rejection In,menu or Ctrl K,
 RIN1-1,Box,Sales,Documents,RIN1,Customer / Supplier and Details,always,orders.tsx:158
-RIN1-2,Box,Sales,Documents,RIN1,Items,always,orders.tsx:170
-RIN1-3,Form or pop-up,Sales,Documents,RIN1,Reason,when opened,orders.tsx:193
-RIN1-4,Form or pop-up,Sales,Documents,RIN1,Terms and Narration,when opened,orders.tsx:194
-RIN1-5,Box,Sales,Documents,RIN1,Totals,always,orders.tsx:198
+RIN1-2,Box,Sales,Documents,RIN1,Items,always,orders.tsx:171
+RIN1-3,Form or pop-up,Sales,Documents,RIN1,Reason,when opened,orders.tsx:194
+RIN1-4,Form or pop-up,Sales,Documents,RIN1,Terms and Narration,when opened,orders.tsx:195
+RIN1-5,Box,Sales,Documents,RIN1,Totals,always,orders.tsx:199
 RIN1-6,Box,Sales,Documents,RIN1,Pending for this party,always,orders.tsx:103
-RIN1-7,Box,Sales,Documents,RIN1,‹title›s,always,orders.tsx:200
+RIN1-7,Box,Sales,Documents,RIN1,‹title›s,always,orders.tsx:201
 IP01,Screen,Sales,Documents,IP01,Invoice Print,menu or Ctrl K,
-IP01-1,Box,Sales,Documents,IP01,Email Invoice ‹number›,always,invoice.tsx:205
+IP01-1,Box,Sales,Documents,IP01,Email Invoice ‹number›,always,invoice.tsx:206
 OV01,Screen,Sales,Documents,OV01,Order / Challan View,menu or Ctrl K,
-OV01-1,Box,Sales,Documents,OV01,Made from this document,only sometimes,orders.tsx:244
+OV01-1,Box,Sales,Documents,OV01,Made from this document,only sometimes,orders.tsx:245
 CU01,Screen,Sales,Masters,CU01,Customers,menu or Ctrl K,
 CU01-1,Form or pop-up,Sales,Masters,CU01,Edit ledger / New ledger,when opened,ledgers.tsx:68
 CU01-3,Box,Sales,Masters,CU01,Delivery Addresses (Ship to),always,flow.tsx:58
@@ -786,38 +786,38 @@ GTS1-1,Box,Tenders,Setup,GTS1,Tender Profile,always,tenders.tsx:467
 GTS1-2,Box,Tenders,Setup,GTS1,Days and Rates,always,tenders.tsx:480
 PO01,Screen,Purchase,Documents,PO01,Purchase Order,menu or Ctrl K,
 PO01-1,Box,Purchase,Documents,PO01,Customer / Supplier and Details,always,orders.tsx:158
-PO01-2,Box,Purchase,Documents,PO01,Items,always,orders.tsx:170
-PO01-3,Form or pop-up,Purchase,Documents,PO01,Reason,when opened,orders.tsx:193
-PO01-4,Form or pop-up,Purchase,Documents,PO01,Terms and Narration,when opened,orders.tsx:194
-PO01-5,Box,Purchase,Documents,PO01,Totals,always,orders.tsx:198
+PO01-2,Box,Purchase,Documents,PO01,Items,always,orders.tsx:171
+PO01-3,Form or pop-up,Purchase,Documents,PO01,Reason,when opened,orders.tsx:194
+PO01-4,Form or pop-up,Purchase,Documents,PO01,Terms and Narration,when opened,orders.tsx:195
+PO01-5,Box,Purchase,Documents,PO01,Totals,always,orders.tsx:199
 PO01-6,Box,Purchase,Documents,PO01,Pending for this party,always,orders.tsx:103
-PO01-7,Box,Purchase,Documents,PO01,‹title›s,always,orders.tsx:200
+PO01-7,Box,Purchase,Documents,PO01,‹title›s,always,orders.tsx:201
 GR02,Screen,Purchase,Documents,GR02,Goods Receipt,menu or Ctrl K,
 GR02-1,Box,Purchase,Documents,GR02,Customer / Supplier and Details,always,orders.tsx:158
-GR02-2,Box,Purchase,Documents,GR02,Items,always,orders.tsx:170
-GR02-3,Form or pop-up,Purchase,Documents,GR02,Reason,when opened,orders.tsx:193
-GR02-4,Form or pop-up,Purchase,Documents,GR02,Terms and Narration,when opened,orders.tsx:194
-GR02-5,Box,Purchase,Documents,GR02,Totals,always,orders.tsx:198
+GR02-2,Box,Purchase,Documents,GR02,Items,always,orders.tsx:171
+GR02-3,Form or pop-up,Purchase,Documents,GR02,Reason,when opened,orders.tsx:194
+GR02-4,Form or pop-up,Purchase,Documents,GR02,Terms and Narration,when opened,orders.tsx:195
+GR02-5,Box,Purchase,Documents,GR02,Totals,always,orders.tsx:199
 GR02-6,Box,Purchase,Documents,GR02,Pending for this party,always,orders.tsx:103
-GR02-7,Box,Purchase,Documents,GR02,‹title›s,always,orders.tsx:200
+GR02-7,Box,Purchase,Documents,GR02,‹title›s,always,orders.tsx:201
 PI01,Screen,Purchase,Documents,PI01,Purchase Bill,menu or Ctrl K,
 PI01-1,Box,Purchase,Documents,PI01,Customer / Supplier and Details,always,invoice.tsx:91
-PI01-2,Box,Purchase,Documents,PI01,Items,always,invoice.tsx:111
-PI01-3,Box,Purchase,Documents,PI01,Narration,always,invoice.tsx:147
-PI01-4,Box,Purchase,Documents,PI01,Totals,always,invoice.tsx:150
-PI01-5,Box,Purchase,Documents,PI01,Recent ‹title›s,always,invoice.tsx:157
+PI01-2,Box,Purchase,Documents,PI01,Items,always,invoice.tsx:112
+PI01-3,Box,Purchase,Documents,PI01,Narration,always,invoice.tsx:148
+PI01-4,Box,Purchase,Documents,PI01,Totals,always,invoice.tsx:151
+PI01-5,Box,Purchase,Documents,PI01,Recent ‹title›s,always,invoice.tsx:158
 PI01-6,Box,Purchase,Documents,PI01,Pending for this party,always,orders.tsx:103
 PR01,Screen,Purchase,Documents,PR01,Purchase Return,menu or Ctrl K,
 PR01-1,Form or pop-up,Purchase,Documents,PR01,‹number›· ‹dealer›,when opened,dealerplus.tsx:154
 PR01-2,Form or pop-up,Purchase,Documents,PR01,Note a Dealer Return,when opened,dealerplus.tsx:163
 ROU1,Screen,Purchase,Documents,ROU1,Rejection Out,menu or Ctrl K,
 ROU1-1,Box,Purchase,Documents,ROU1,Customer / Supplier and Details,always,orders.tsx:158
-ROU1-2,Box,Purchase,Documents,ROU1,Items,always,orders.tsx:170
-ROU1-3,Form or pop-up,Purchase,Documents,ROU1,Reason,when opened,orders.tsx:193
-ROU1-4,Form or pop-up,Purchase,Documents,ROU1,Terms and Narration,when opened,orders.tsx:194
-ROU1-5,Box,Purchase,Documents,ROU1,Totals,always,orders.tsx:198
+ROU1-2,Box,Purchase,Documents,ROU1,Items,always,orders.tsx:171
+ROU1-3,Form or pop-up,Purchase,Documents,ROU1,Reason,when opened,orders.tsx:194
+ROU1-4,Form or pop-up,Purchase,Documents,ROU1,Terms and Narration,when opened,orders.tsx:195
+ROU1-5,Box,Purchase,Documents,ROU1,Totals,always,orders.tsx:199
 ROU1-6,Box,Purchase,Documents,ROU1,Pending for this party,always,orders.tsx:103
-ROU1-7,Box,Purchase,Documents,ROU1,‹title›s,always,orders.tsx:200
+ROU1-7,Box,Purchase,Documents,ROU1,‹title›s,always,orders.tsx:201
 LC01,Screen,Purchase,Documents,LC01,Landed Cost,menu or Ctrl K,
 LC01-1,Box,Purchase,Documents,LC01,Cost,always,landed.tsx:36
 LC01-2,Box,Purchase,Documents,LC01,Purchase Bills,always,landed.tsx:44
@@ -1189,7 +1189,7 @@ IT01,Screen,Inventory,Stock,IT01,Items,menu or Ctrl K,
 IT01-1,Form or pop-up,Inventory,Stock,IT01,Edit item / New item,when opened,items.tsx:78
 GD01,Screen,Inventory,Stock,GD01,Godowns,menu or Ctrl K,
 ST01,Screen,Inventory,Stock,ST01,Stock Summary,menu or Ctrl K,
-ST01-1,Box,Inventory,Stock,ST01,Opening Stock,always,invoice.tsx:348
+ST01-1,Box,Inventory,Stock,ST01,Opening Stock,always,invoice.tsx:349
 KT01,Screen,Inventory,Stock,KT01,Kits,menu or Ctrl K,
 KT01-1,Form or pop-up,Inventory,Stock,KT01,‹name› / New kit,when opened,kits.tsx:33
 IVM1,Screen,Inventory,Stock,IVM1,Stock-only Mode,menu or Ctrl K,
@@ -1675,9 +1675,10 @@ AP01,Screen,Reports,Outstanding,AP01,Payables Ageing,menu or Ctrl K,
 RM01,Screen,Reports,Outstanding,RM01,Payment Reminders,menu or Ctrl K,
 RM01-1,Form or pop-up,Reports,Outstanding,RM01,‹levelName› to ‹name›,when opened,reminders.tsx:42
 SOA1,Screen,Reports,Outstanding,SOA1,Statement of Account,menu or Ctrl K,
-SOA1-1,Box,Reports,Outstanding,SOA1,Statement of account· Customer / Supplier,only sometimes,statement.tsx:37
-SOA1-2,Box,Reports,Outstanding,SOA1,Bills still open· ₹… past due,only sometimes,statement.tsx:47
+SOA1-1,Box,Reports,Outstanding,SOA1,Statement of account· Customer / Supplier,only sometimes,statement.tsx:59
+SOA1-2,Box,Reports,Outstanding,SOA1,Bills still open· ₹… past due,only sometimes,statement.tsx:69
 SOA1-3,Box,Reports,Outstanding,SOA1,‹title›,always,sendpanel.tsx:20
+SOA1-4,Box,Reports,Outstanding,SOA1,Send statements to all customers with a balance· … to …,always,statement.tsx:20
 CD01,Screen,Reports,Outstanding,CD01,Collections,menu or Ctrl K,
 CD01-1,Form or pop-up,Reports,Outstanding,CD01,Promise from ‹name›,when opened,collections.tsx:32
 CD01-2,Box,Reports,Outstanding,CD01,Customers,always,collections.tsx:38
@@ -1702,9 +1703,9 @@ DS01-3,Box,Settings,Setup,DS01,Signed PDFs,always,dsc.tsx:41
 ML01,Screen,Settings,Setup,ML01,Email Settings,menu or Ctrl K,
 ML01-4,Box,Settings,Setup,ML01,Mail Server …,always,mail.tsx:37
 ML01-5,Box,Settings,Setup,ML01,Automatic Sending,always,mail.tsx:49
-ML01-6,Box,Settings,Setup,ML01,Invoice Email Wording,always,mail.tsx:55
-ML01-7,Box,Settings,Setup,ML01,Send a Test,always,mail.tsx:62
-ML01-8,Box,Settings,Setup,ML01,WhatsApp,always,mail.tsx:65
+ML01-6,Box,Settings,Setup,ML01,Invoice Email Wording,always,mail.tsx:57
+ML01-7,Box,Settings,Setup,ML01,Send a Test,always,mail.tsx:64
+ML01-8,Box,Settings,Setup,ML01,WhatsApp,always,mail.tsx:67
 ML02,Screen,Settings,Setup,ML02,Sent Mail,menu or Ctrl K,
 AIS1,Screen,Settings,Setup,AIS1,AI Helpers,menu or Ctrl K,
 AIS1-1,Box,Settings,Setup,AIS1,AI is not available yet,always,ai.tsx:36
@@ -1738,9 +1739,9 @@ CO01-2,Box,Settings,Setup,CO01,GST rates (‹length›),only sometimes,settings.
 CO01-3,Box,Settings,Setup,CO01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
 CO01-4,Box,Settings,Setup,CO01,Mail Server …,always,mail.tsx:37
 CO01-5,Box,Settings,Setup,CO01,Automatic Sending,always,mail.tsx:49
-CO01-6,Box,Settings,Setup,CO01,Invoice Email Wording,always,mail.tsx:55
-CO01-7,Box,Settings,Setup,CO01,Send a Test,always,mail.tsx:62
-CO01-8,Box,Settings,Setup,CO01,WhatsApp,always,mail.tsx:65
+CO01-6,Box,Settings,Setup,CO01,Invoice Email Wording,always,mail.tsx:57
+CO01-7,Box,Settings,Setup,CO01,Send a Test,always,mail.tsx:64
+CO01-8,Box,Settings,Setup,CO01,WhatsApp,always,mail.tsx:67
 API1,Screen,Settings,Setup,API1,API and Webhooks,menu or Ctrl K,
 API1-1,Form or pop-up,Settings,Setup,API1,‹label›,when opened,integrations.tsx:21
 API1-2,Box,Settings,Setup,API1,API Keys,always,integrations.tsx:25
@@ -1752,9 +1753,9 @@ RF01-2,Box,Settings,Setup,RF01,GST rates (‹length›),only sometimes,settings.
 RF01-3,Box,Settings,Setup,RF01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
 RF01-4,Box,Settings,Setup,RF01,Mail Server …,always,mail.tsx:37
 RF01-5,Box,Settings,Setup,RF01,Automatic Sending,always,mail.tsx:49
-RF01-6,Box,Settings,Setup,RF01,Invoice Email Wording,always,mail.tsx:55
-RF01-7,Box,Settings,Setup,RF01,Send a Test,always,mail.tsx:62
-RF01-8,Box,Settings,Setup,RF01,WhatsApp,always,mail.tsx:65
+RF01-6,Box,Settings,Setup,RF01,Invoice Email Wording,always,mail.tsx:57
+RF01-7,Box,Settings,Setup,RF01,Send a Test,always,mail.tsx:64
+RF01-8,Box,Settings,Setup,RF01,WhatsApp,always,mail.tsx:67
 AQ01,Screen,Settings,Setup,AQ01,Approvals,menu or Ctrl K,
 AQ01-1,Form or pop-up,Settings,Setup,AQ01,‹number›· ₹…,when opened,approvals.tsx:50
 AQ01-4,Form or pop-up,Settings,Setup,AQ01,‹number›· ‹title›,when opened,documents.tsx:119
@@ -1819,9 +1820,9 @@ US01-2,Box,Settings,Users and Access,US01,GST rates (‹length›),only sometime
 US01-3,Box,Settings,Users and Access,US01,"Units, UQC (‹length›)",only sometimes,settings.tsx:45
 US01-4,Box,Settings,Users and Access,US01,Mail Server …,always,mail.tsx:37
 US01-5,Box,Settings,Users and Access,US01,Automatic Sending,always,mail.tsx:49
-US01-6,Box,Settings,Users and Access,US01,Invoice Email Wording,always,mail.tsx:55
-US01-7,Box,Settings,Users and Access,US01,Send a Test,always,mail.tsx:62
-US01-8,Box,Settings,Users and Access,US01,WhatsApp,always,mail.tsx:65
+US01-6,Box,Settings,Users and Access,US01,Invoice Email Wording,always,mail.tsx:57
+US01-7,Box,Settings,Users and Access,US01,Send a Test,always,mail.tsx:64
+US01-8,Box,Settings,Users and Access,US01,WhatsApp,always,mail.tsx:67
 PW01,Screen,Settings,Users and Access,PW01,Change Password,menu or Ctrl K,
 CA01,Screen,Settings,Practice,CA01,My Clients,menu or Ctrl K,
 CA01-1,Box,Settings,Practice,CA01,Invitations,only sometimes,practice.tsx:18

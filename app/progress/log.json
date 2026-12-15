@@ -858,5 +858,10 @@
   "date": "2026-12-15",
   "stage": "P1",
   "text": "Flow research round 2 (FLW-07..09): the place of supply is suggested from the Ship To address (delivery state for the buyer, buyer's state when goods go to a third person) with a Use button; new Statement of Account screen (SOA1) with print, PDF, email with the PDF and WhatsApp; receipts go to the customer by email or WhatsApp straight after saving (Save and Send)."
+ },
+ {
+  "date": "2026-12-15",
+  "stage": "P1",
+  "text": "Flow research round 3 (FLW-10..12): month-end statements to all customers with a balance from SOA1, or automatically on the 1st of each month; every new receipt emailed to the customer automatically (Email Settings); \"Deliver to\" our branch on purchase orders and a branch field on documents, so the right GSTIN buys and the PO prints the branch address."
  }
 ]

@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-505 screens, 183 tabs, 1386 boxes, forms and pop-ups.
+505 screens, 183 tabs, 1387 boxes, forms and pop-ups.
 
 
 ## Home
@@ -444,34 +444,34 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 |---|---|---|---|---|
 | `QT01` | Screen | **Quotation** (Documents) | menu or Ctrl K |  |
 | `QT01-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
-| `QT01-2` | Box | Items | always | orders.tsx:170 |
-| `QT01-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
-| `QT01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
-| `QT01-5` | Box | Totals | always | orders.tsx:198 |
+| `QT01-2` | Box | Items | always | orders.tsx:171 |
+| `QT01-3` | Form or pop-up | Reason | when opened | orders.tsx:194 |
+| `QT01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:195 |
+| `QT01-5` | Box | Totals | always | orders.tsx:199 |
 | `QT01-6` | Box | Pending for this party | always | orders.tsx:103 |
-| `QT01-7` | Box | ‹title›s | always | orders.tsx:200 |
+| `QT01-7` | Box | ‹title›s | always | orders.tsx:201 |
 | `SO01` | Screen | **Sales Order** (Documents) | menu or Ctrl K |  |
 | `SO01-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
-| `SO01-2` | Box | Items | always | orders.tsx:170 |
-| `SO01-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
-| `SO01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
-| `SO01-5` | Box | Totals | always | orders.tsx:198 |
+| `SO01-2` | Box | Items | always | orders.tsx:171 |
+| `SO01-3` | Form or pop-up | Reason | when opened | orders.tsx:194 |
+| `SO01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:195 |
+| `SO01-5` | Box | Totals | always | orders.tsx:199 |
 | `SO01-6` | Box | Pending for this party | always | orders.tsx:103 |
-| `SO01-7` | Box | ‹title›s | always | orders.tsx:200 |
+| `SO01-7` | Box | ‹title›s | always | orders.tsx:201 |
 | `DC01` | Screen | **Delivery Challan** (Documents) | menu or Ctrl K |  |
 | `DC01-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
-| `DC01-2` | Box | Items | always | orders.tsx:170 |
-| `DC01-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
-| `DC01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
-| `DC01-5` | Box | Totals | always | orders.tsx:198 |
+| `DC01-2` | Box | Items | always | orders.tsx:171 |
+| `DC01-3` | Form or pop-up | Reason | when opened | orders.tsx:194 |
+| `DC01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:195 |
+| `DC01-5` | Box | Totals | always | orders.tsx:199 |
 | `DC01-6` | Box | Pending for this party | always | orders.tsx:103 |
-| `DC01-7` | Box | ‹title›s | always | orders.tsx:200 |
+| `DC01-7` | Box | ‹title›s | always | orders.tsx:201 |
 | `SI01` | Screen | **Sales Invoice** (Documents) | menu or Ctrl K |  |
 | `SI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:91 |
-| `SI01-2` | Box | Items | always | invoice.tsx:111 |
-| `SI01-3` | Box | Narration | always | invoice.tsx:147 |
-| `SI01-4` | Box | Totals | always | invoice.tsx:150 |
-| `SI01-5` | Box | Recent ‹title›s | always | invoice.tsx:157 |
+| `SI01-2` | Box | Items | always | invoice.tsx:112 |
+| `SI01-3` | Box | Narration | always | invoice.tsx:148 |
+| `SI01-4` | Box | Totals | always | invoice.tsx:151 |
+| `SI01-5` | Box | Recent ‹title›s | always | invoice.tsx:158 |
 | `SI01-6` | Box | Pending for this party | always | orders.tsx:103 |
 | `AIV1` | Screen | **Invoice by Typing or Voice** (Documents) | menu or Ctrl K |  |
 | `AIV1-1` | Box | AI is not available yet | always | ai.tsx:36 |
@@ -488,16 +488,16 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `SR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `RIN1` | Screen | **Rejection In** (Documents) | menu or Ctrl K |  |
 | `RIN1-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
-| `RIN1-2` | Box | Items | always | orders.tsx:170 |
-| `RIN1-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
-| `RIN1-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
-| `RIN1-5` | Box | Totals | always | orders.tsx:198 |
+| `RIN1-2` | Box | Items | always | orders.tsx:171 |
+| `RIN1-3` | Form or pop-up | Reason | when opened | orders.tsx:194 |
+| `RIN1-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:195 |
+| `RIN1-5` | Box | Totals | always | orders.tsx:199 |
 | `RIN1-6` | Box | Pending for this party | always | orders.tsx:103 |
-| `RIN1-7` | Box | ‹title›s | always | orders.tsx:200 |
+| `RIN1-7` | Box | ‹title›s | always | orders.tsx:201 |
 | `IP01` | Screen | **Invoice Print** (Documents) | menu or Ctrl K |  |
-| `IP01-1` | Box | Email Invoice ‹number› | always | invoice.tsx:205 |
+| `IP01-1` | Box | Email Invoice ‹number› | always | invoice.tsx:206 |
 | `OV01` | Screen | **Order / Challan View** (Documents) | menu or Ctrl K |  |
-| `OV01-1` | Box | Made from this document | only sometimes | orders.tsx:244 |
+| `OV01-1` | Box | Made from this document | only sometimes | orders.tsx:245 |
 | `CU01` | Screen | **Customers** (Masters) | menu or Ctrl K |  |
 | `CU01-1` | Form or pop-up | Edit ledger / New ledger | when opened | ledgers.tsx:68 |
 | `CU01-3` | Box | Delivery Addresses (Ship to) | always | flow.tsx:58 |
@@ -834,38 +834,38 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 |---|---|---|---|---|
 | `PO01` | Screen | **Purchase Order** (Documents) | menu or Ctrl K |  |
 | `PO01-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
-| `PO01-2` | Box | Items | always | orders.tsx:170 |
-| `PO01-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
-| `PO01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
-| `PO01-5` | Box | Totals | always | orders.tsx:198 |
+| `PO01-2` | Box | Items | always | orders.tsx:171 |
+| `PO01-3` | Form or pop-up | Reason | when opened | orders.tsx:194 |
+| `PO01-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:195 |
+| `PO01-5` | Box | Totals | always | orders.tsx:199 |
 | `PO01-6` | Box | Pending for this party | always | orders.tsx:103 |
-| `PO01-7` | Box | ‹title›s | always | orders.tsx:200 |
+| `PO01-7` | Box | ‹title›s | always | orders.tsx:201 |
 | `GR02` | Screen | **Goods Receipt** (Documents) | menu or Ctrl K |  |
 | `GR02-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
-| `GR02-2` | Box | Items | always | orders.tsx:170 |
-| `GR02-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
-| `GR02-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
-| `GR02-5` | Box | Totals | always | orders.tsx:198 |
+| `GR02-2` | Box | Items | always | orders.tsx:171 |
+| `GR02-3` | Form or pop-up | Reason | when opened | orders.tsx:194 |
+| `GR02-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:195 |
+| `GR02-5` | Box | Totals | always | orders.tsx:199 |
 | `GR02-6` | Box | Pending for this party | always | orders.tsx:103 |
-| `GR02-7` | Box | ‹title›s | always | orders.tsx:200 |
+| `GR02-7` | Box | ‹title›s | always | orders.tsx:201 |
 | `PI01` | Screen | **Purchase Bill** (Documents) | menu or Ctrl K |  |
 | `PI01-1` | Box | Customer / Supplier and Details | always | invoice.tsx:91 |
-| `PI01-2` | Box | Items | always | invoice.tsx:111 |
-| `PI01-3` | Box | Narration | always | invoice.tsx:147 |
-| `PI01-4` | Box | Totals | always | invoice.tsx:150 |
-| `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:157 |
+| `PI01-2` | Box | Items | always | invoice.tsx:112 |
+| `PI01-3` | Box | Narration | always | invoice.tsx:148 |
+| `PI01-4` | Box | Totals | always | invoice.tsx:151 |
+| `PI01-5` | Box | Recent ‹title›s | always | invoice.tsx:158 |
 | `PI01-6` | Box | Pending for this party | always | orders.tsx:103 |
 | `PR01` | Screen | **Purchase Return** (Documents) | menu or Ctrl K |  |
 | `PR01-1` | Form or pop-up | ‹number›· ‹dealer› | when opened | dealerplus.tsx:154 |
 | `PR01-2` | Form or pop-up | Note a Dealer Return | when opened | dealerplus.tsx:163 |
 | `ROU1` | Screen | **Rejection Out** (Documents) | menu or Ctrl K |  |
 | `ROU1-1` | Box | Customer / Supplier and Details | always | orders.tsx:158 |
-| `ROU1-2` | Box | Items | always | orders.tsx:170 |
-| `ROU1-3` | Form or pop-up | Reason | when opened | orders.tsx:193 |
-| `ROU1-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:194 |
-| `ROU1-5` | Box | Totals | always | orders.tsx:198 |
+| `ROU1-2` | Box | Items | always | orders.tsx:171 |
+| `ROU1-3` | Form or pop-up | Reason | when opened | orders.tsx:194 |
+| `ROU1-4` | Form or pop-up | Terms and Narration | when opened | orders.tsx:195 |
+| `ROU1-5` | Box | Totals | always | orders.tsx:199 |
 | `ROU1-6` | Box | Pending for this party | always | orders.tsx:103 |
-| `ROU1-7` | Box | ‹title›s | always | orders.tsx:200 |
+| `ROU1-7` | Box | ‹title›s | always | orders.tsx:201 |
 | `LC01` | Screen | **Landed Cost** (Documents) | menu or Ctrl K |  |
 | `LC01-1` | Box | Cost | always | landed.tsx:36 |
 | `LC01-2` | Box | Purchase Bills | always | landed.tsx:44 |
@@ -1272,7 +1272,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `IT01-1` | Form or pop-up | Edit item / New item | when opened | items.tsx:78 |
 | `GD01` | Screen | **Godowns** (Stock) | menu or Ctrl K |  |
 | `ST01` | Screen | **Stock Summary** (Stock) | menu or Ctrl K |  |
-| `ST01-1` | Box | Opening Stock | always | invoice.tsx:348 |
+| `ST01-1` | Box | Opening Stock | always | invoice.tsx:349 |
 | `KT01` | Screen | **Kits** (Stock) | menu or Ctrl K |  |
 | `KT01-1` | Form or pop-up | ‹name› / New kit | when opened | kits.tsx:33 |
 | `IVM1` | Screen | **Stock-only Mode** (Stock) | menu or Ctrl K |  |
@@ -1783,9 +1783,10 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RM01` | Screen | **Payment Reminders** (Outstanding) | menu or Ctrl K |  |
 | `RM01-1` | Form or pop-up | ‹levelName› to ‹name› | when opened | reminders.tsx:42 |
 | `SOA1` | Screen | **Statement of Account** (Outstanding) | menu or Ctrl K |  |
-| `SOA1-1` | Box | Statement of account· Customer / Supplier | only sometimes | statement.tsx:37 |
-| `SOA1-2` | Box | Bills still open· ₹… past due | only sometimes | statement.tsx:47 |
+| `SOA1-1` | Box | Statement of account· Customer / Supplier | only sometimes | statement.tsx:59 |
+| `SOA1-2` | Box | Bills still open· ₹… past due | only sometimes | statement.tsx:69 |
 | `SOA1-3` | Box | ‹title› | always | sendpanel.tsx:20 |
+| `SOA1-4` | Box | Send statements to all customers with a balance· … to … | always | statement.tsx:20 |
 | `CD01` | Screen | **Collections** (Outstanding) | menu or Ctrl K |  |
 | `CD01-1` | Form or pop-up | Promise from ‹name› | when opened | collections.tsx:32 |
 | `CD01-2` | Box | Customers | always | collections.tsx:38 |
@@ -1815,9 +1816,9 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `ML01` | Screen | **Email Settings** (Setup) | menu or Ctrl K |  |
 | `ML01-4` | Box | Mail Server … | always | mail.tsx:37 |
 | `ML01-5` | Box | Automatic Sending | always | mail.tsx:49 |
-| `ML01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
-| `ML01-7` | Box | Send a Test | always | mail.tsx:62 |
-| `ML01-8` | Box | WhatsApp | always | mail.tsx:65 |
+| `ML01-6` | Box | Invoice Email Wording | always | mail.tsx:57 |
+| `ML01-7` | Box | Send a Test | always | mail.tsx:64 |
+| `ML01-8` | Box | WhatsApp | always | mail.tsx:67 |
 | `ML02` | Screen | **Sent Mail** (Setup) | menu or Ctrl K |  |
 | `AIS1` | Screen | **AI Helpers** (Setup) | menu or Ctrl K |  |
 | `AIS1-1` | Box | AI is not available yet | always | ai.tsx:36 |
@@ -1851,9 +1852,9 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `CO01-3` | Box | Units, UQC (‹length›) | only sometimes | settings.tsx:45 |
 | `CO01-4` | Box | Mail Server … | always | mail.tsx:37 |
 | `CO01-5` | Box | Automatic Sending | always | mail.tsx:49 |
-| `CO01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
-| `CO01-7` | Box | Send a Test | always | mail.tsx:62 |
-| `CO01-8` | Box | WhatsApp | always | mail.tsx:65 |
+| `CO01-6` | Box | Invoice Email Wording | always | mail.tsx:57 |
+| `CO01-7` | Box | Send a Test | always | mail.tsx:64 |
+| `CO01-8` | Box | WhatsApp | always | mail.tsx:67 |
 | `API1` | Screen | **API and Webhooks** (Setup) | menu or Ctrl K |  |
 | `API1-1` | Form or pop-up | ‹label› | when opened | integrations.tsx:21 |
 | `API1-2` | Box | API Keys | always | integrations.tsx:25 |
@@ -1865,9 +1866,9 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `RF01-3` | Box | Units, UQC (‹length›) | only sometimes | settings.tsx:45 |
 | `RF01-4` | Box | Mail Server … | always | mail.tsx:37 |
 | `RF01-5` | Box | Automatic Sending | always | mail.tsx:49 |
-| `RF01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
-| `RF01-7` | Box | Send a Test | always | mail.tsx:62 |
-| `RF01-8` | Box | WhatsApp | always | mail.tsx:65 |
+| `RF01-6` | Box | Invoice Email Wording | always | mail.tsx:57 |
+| `RF01-7` | Box | Send a Test | always | mail.tsx:64 |
+| `RF01-8` | Box | WhatsApp | always | mail.tsx:67 |
 | `AQ01` | Screen | **Approvals** (Setup) | menu or Ctrl K |  |
 | `AQ01-1` | Form or pop-up | ‹number›· ₹… | when opened | approvals.tsx:50 |
 | `AQ01-4` | Form or pop-up | ‹number›· ‹title› | when opened | documents.tsx:119 |
@@ -1932,9 +1933,9 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `US01-3` | Box | Units, UQC (‹length›) | only sometimes | settings.tsx:45 |
 | `US01-4` | Box | Mail Server … | always | mail.tsx:37 |
 | `US01-5` | Box | Automatic Sending | always | mail.tsx:49 |
-| `US01-6` | Box | Invoice Email Wording | always | mail.tsx:55 |
-| `US01-7` | Box | Send a Test | always | mail.tsx:62 |
-| `US01-8` | Box | WhatsApp | always | mail.tsx:65 |
+| `US01-6` | Box | Invoice Email Wording | always | mail.tsx:57 |
+| `US01-7` | Box | Send a Test | always | mail.tsx:64 |
+| `US01-8` | Box | WhatsApp | always | mail.tsx:67 |
 | `PW01` | Screen | **Change Password** (Users and Access) | menu or Ctrl K |  |
 | `CA01` | Screen | **My Clients** (Practice) | menu or Ctrl K |  |
 | `CA01-1` | Box | Invitations | only sometimes | practice.tsx:18 |

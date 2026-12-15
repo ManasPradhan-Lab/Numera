@@ -54,7 +54,11 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
     if (!(fxRate > 0) || fxRate > 100000) throw new Bad(`Give the exchange rate: rupees for 1 ${cur} (Currencies and Rates, FX01)`);
   }
   const toInr = (n: number) => cur ? n * fxRate : n;
-  const us = await supplier(db, c, b?.branch_id || null, b.date);
+  // FLW-12 Our branch: its GST registration bills; on the purchase side it is also where the goods are to be delivered.
+  const br = b?.branch_id ? (await db.query(`select b.id, b.name, b.address, b.state_code, g.gstin, s.name state_name from branch b left join gst_registration g on g.id = b.gst_registration_id
+      left join state s on s.code = b.state_code where b.id::text = $1 and b.company_id = $2`, [String(b.branch_id), c])).rows[0] : null;
+  if (b?.branch_id && !br) throw new Bad('Choose one of your branches');
+  const us = await supplier(db, c, br?.id || null, b.date);
   // PRN-03: an export (overseas buyer) is a supply to place of supply 96 Foreign Country unless one is given.
   const abroad = kind === 'sales' && party.gst_treatment === 'overseas';
   const pos = str(b?.place_of_supply, 2) || (kind === 'sales' ? party.state_code || (abroad ? '96' : null) : us.state) || us.state;
@@ -188,6 +192,9 @@ export async function computeInvoice(db: pg.Pool | pg.PoolClient, c: string, kin
   }
   // FLW-04 Bill to / Ship to: the delivery address chosen is copied onto the document (Rule 46, e-invoice ShipDtls, e-way bill).
   const ship = await shipToOf(db, c, party.id, b.ship_to_id); if (ship) (doc as any).ship_to = ship;
+  if (br) { const a = br.address || {};
+    (doc as any).deliver_to = { branch_id: br.id, name: br.name, line1: a.line1 || null, line2: a.line2 || null, city: a.city || null, pin: a.pin || null,
+      address: [a.line1, a.line2].filter(Boolean).join(', ') || null, state: br.state_code, state_name: br.state_name, gstin: br.gstin || null }; }
   return { party, lines, charges, acc, doc, totals: doc.totals };
 }
 

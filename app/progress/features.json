@@ -10195,6 +10195,68 @@
    }
   },
   {
+   "id": "FLW-10",
+   "module": "Sales and billing",
+   "name": "Statements to all customers",
+   "desc": "Send to All Customers on SOA1 (each customer with a balance gets its own statement PDF by email; untick any) and an optional automatic send on the 1st of every month",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "mail_setting"
+    ],
+    "api": [
+     "GET /api/mail/statements",
+     "POST /api/mail/statements"
+    ],
+    "screen": [
+     "statement"
+    ],
+    "tests": [
+     "flw10"
+    ]
+   }
+  },
+  {
+   "id": "FLW-11",
+   "module": "Sales and billing",
+   "name": "Email every receipt automatically",
+   "desc": "Setting in Email Settings: each new receipt is emailed to the customer with its PDF once, retried if it fails",
+   "phase": 1,
+   "evidence": {
+    "db": [
+     "mail_setting"
+    ],
+    "api": [
+     "PUT /api/mail/settings"
+    ],
+    "screen": [
+     "mail"
+    ],
+    "tests": [
+     "flw11"
+    ]
+   }
+  },
+  {
+   "id": "FLW-12",
+   "module": "Purchase",
+   "name": "Deliver to our branch on purchase orders",
+   "desc": "Branch field on documents when there are several branches; the branch GSTIN buys or sells (tax split follows) and the PO prints Deliver to the branch address and GSTIN",
+   "phase": 1,
+   "evidence": {
+    "db": [],
+    "api": [
+     "POST /api/orders"
+    ],
+    "screen": [
+     "purchaseorder"
+    ],
+    "tests": [
+     "flw12"
+    ]
+   }
+  },
+  {
    "id": "PRN-09",
    "module": "Print formats",
    "name": "Gate pass, visitor pass and barcode labels",

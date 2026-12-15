@@ -23,7 +23,7 @@ function Settings({ toast }: Ctx) {
   const { data: s, reload } = useLoad<any>('/api/mail/settings');
   const [f, setF] = useState<any>(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [testTo, setTestTo] = useState('');
   useEffect(() => { if (s && !f) setF({ host: s.host || '', port: s.port || 587, security: s.security || 'starttls', username: s.username || '', password: '', from_name: s.from_name || '', from_email: s.from_email || '', reply_to: s.reply_to || '',
-    bcc_self: !!s.bcc_self, attach_pdf: s.set ? s.attach_pdf : true, invoice_subject: s.invoice_subject || '', invoice_body: s.invoice_body || '', auto_invoice: !!s.auto_invoice, auto_reminder: !!s.auto_reminder,
+    bcc_self: !!s.bcc_self, attach_pdf: s.set ? s.attach_pdf : true, invoice_subject: s.invoice_subject || '', invoice_body: s.invoice_body || '', auto_invoice: !!s.auto_invoice, auto_reminder: !!s.auto_reminder, auto_receipt: !!s.auto_receipt, auto_statement: !!s.auto_statement,
     reminder_every: s.reminder_every || 7, reminder_hour: s.reminder_hour ?? 10 }); }, [s]);
   if (!s || !f) return <div className="cd empty">Loading…</div>;
   const set = (k: string, v: any) => setF({ ...f, [k]: v });
@@ -48,7 +48,9 @@ function Settings({ toast }: Ctx) {
           <label className="chkl"><input type="checkbox" checked={f.bcc_self} onChange={e => set('bcc_self', e.target.checked)} />Send me a copy of every email</label></div>
       <h2 data-sn="5">Automatic Sending</h2>
         <div className="fg one"><label className="chkl"><input type="checkbox" checked={f.auto_invoice} onChange={e => set('auto_invoice', e.target.checked)} />Email each new sales invoice to the customer as soon as it is saved (only invoices made after this is turned on; customers with an email on their ledger)</label>
-          <label className="chkl"><input type="checkbox" checked={f.auto_reminder} onChange={e => set('auto_reminder', e.target.checked)} />Email payment reminders every day to customers with overdue bills whose follow-up date has come (level rises from friendly to final, as on Payment Reminders RM01)</label></div>
+          <label className="chkl"><input type="checkbox" checked={f.auto_reminder} onChange={e => set('auto_reminder', e.target.checked)} />Email payment reminders every day to customers with overdue bills whose follow-up date has come (level rises from friendly to final, as on Payment Reminders RM01)</label>
+          <label className="chkl"><input type="checkbox" checked={f.auto_receipt} onChange={e => set('auto_receipt', e.target.checked)} />Email each new receipt to the customer with the receipt PDF as soon as it is saved (only receipts made after this is turned on)</label>
+          <label className="chkl"><input type="checkbox" checked={f.auto_statement} onChange={e => set('auto_statement', e.target.checked)} />Email a statement of account on the 1st of every month to each customer with a balance (from the start of the year to the end of last month, at the reminder hour)</label></div>
         <div className="fg"><label className="fld"><span>Remind again after (days)</span><input className="in num" inputMode="numeric" value={f.reminder_every} onChange={e => set('reminder_every', e.target.value)} /></label>
           <label className="fld"><span>Send reminders after (hour, IST)</span><select className="in" value={f.reminder_hour} onChange={e => set('reminder_hour', +e.target.value)}>{Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, '0')}:00</option>)}</select></label></div>
         <p className="note cd-pad">Automatic sends use the rights of the person who turns them on. A send that fails is tried again after 5 minutes, 30 minutes and 2 hours; all of them are on Sent Mail (ML02).</p>

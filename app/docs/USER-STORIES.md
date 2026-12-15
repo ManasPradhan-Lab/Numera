@@ -4,16 +4,16 @@ One story per feature, with how we will know it is done, filed under the same nu
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). 348 of 411 stories built.
+Last made: 15-Dec-2026, from `main` at 38586f4c (2026-12-15). 348 of 414 stories built.
 
 ## Story tree
 
 - [1 Accounting](#s-1): 1.1 Accounting US-ACC-01 to 06 · 1.2 GST compliance US-GST-01 to 20 · 1.3 TDS/TCS US-TDS-01 to 06 · 1.4 Fixed assets US-FA-01 to 02
 - [2 Compliance](#s-2): 2.1 Licences and renewals US-LIC-01 to 08 · 2.2 Labour law compliance US-LBR-01 to 10
 - [3 Finance](#s-3): 3.1 Treasury US-TRY-01 to 04 · 3.2 Costing and MIS US-CST-01 to 03 · 3.3 Internal audit US-IA-01 to 03 · 3.4 Company secretarial US-CS-01 to 02 · 3.5 Documents US-DOC-01 to 02 · 3.6 Capex projects US-CPX-01
-- [4 Sales](#s-4): 4.1 Sales and billing US-SAL-01 to 09 · 4.2 POS US-POS-01 to 04 · 4.3 CRM US-CRM-01 to 07 · 4.4 Projects and services US-PRJ-01 to 04 · 4.5 Exports and imports US-EXM-01 to 04 · 4.6 Dealer management US-DMS-01 to 08 · 4.7 Service and warranty US-SVC-01 to 04 · 4.8 Subscriptions US-SUB-01 to 10 · 4.9 Customer portal US-CPT-01 to 08 · 4.10 Appointments US-APT-01 to 06
+- [4 Sales](#s-4): 4.1 Sales and billing US-SAL-01 to 11 · 4.2 POS US-POS-01 to 04 · 4.3 CRM US-CRM-01 to 07 · 4.4 Projects and services US-PRJ-01 to 04 · 4.5 Exports and imports US-EXM-01 to 04 · 4.6 Dealer management US-DMS-01 to 08 · 4.7 Service and warranty US-SVC-01 to 04 · 4.8 Subscriptions US-SUB-01 to 10 · 4.9 Customer portal US-CPT-01 to 08 · 4.10 Appointments US-APT-01 to 06
 - [5 Tenders](#s-5): 5.1 Government tenders US-GEM-01 to 10
-- [6 Purchase](#s-6): 6.1 Purchase US-PUR-01 to 21 · 6.2 Sourcing US-SRC-01 to 03
+- [6 Purchase](#s-6): 6.1 Purchase US-PUR-01 to 12 · 6.2 Sourcing US-SRC-01 to 03
 - [7 Vendors](#s-7): 7.1 Vendor portal US-VPT-01 to 04 · 7.2 Vendor management US-VMS-01 to 10
 - [8 Helpdesk](#s-8): 8.1 Helpdesk US-HDK-01 to 07 · 8.2 Timesheets US-TSH-01 to 03
 - [9 Marketing](#s-9): 9.1 Marketing US-MKT-01 to 10
@@ -1578,6 +1578,32 @@ Done when:
 - Only posted receipts can be sent; payment vouchers are refused.
 - Why: Zoho and Vyapar send a payment receipt as soon as the payment is recorded; customers ask for it to close their own books.
 
+<a id="s-flw-10"></a>
+
+### US-FLW-10 · Statements to all customers — In progress (75%)
+
+As the sales manager, I want statements to all customers: send to All Customers on SOA1 (each customer with a balance gets its own statement PDF by email; untick any) and an optional automatic send on the 1st of every month.
+
+Done when:
+
+- On Statement of Account (SOA1), "Send to All Customers" lists every customer (Sundry Debtors and their sub-groups) with a balance on the last day of the period, with the email address and when a statement was last sent.
+- Each customer can be unticked. "Send N Statements" emails each one its own statement PDF for the period through the company mail server. Customers with no email are listed as skipped. Every send is logged in ML02.
+- Email Settings (ML01) has "Email a statement of account on the 1st of every month". The first run on or after the 1st, at the reminder hour, sends every customer with a balance and an email a statement from 1 April of the year to the end of the last month. It runs once a month.
+- Why: Zoho Books sends statements to many customers at once; month-end follow-up was one customer at a time in Numera.
+
+<a id="s-flw-11"></a>
+
+### US-FLW-11 · Email every receipt automatically — In progress (75%)
+
+As the sales manager, I want email every receipt automatically: setting in Email Settings: each new receipt is emailed to the customer with its PDF once, retried if it fails.
+
+Done when:
+
+- Email Settings (ML01) has "Email each new receipt to the customer with the receipt PDF as soon as it is saved".
+- Only receipts saved after it is turned on are sent, so old receipts are never sent in a batch. Re-saving the settings keeps that start time.
+- Each receipt is sent once, to the party on its credit side that has an email address. Failed sends are tried again on the usual times and can be sent again from the sent log (ML02) with the PDF.
+- Why: Zoho's payment thank-you mail; customers ask for a receipt to close their own books.
+
 ## 4.2 POS
 
 <a id="s-pos-01"></a>
@@ -2549,6 +2575,20 @@ Done when:
 - **Reminders**: the owner and accountant get a phone notification 7, 3 and 1 days before a bill's due date and when it is late (days set in Company Settings › Payables), each only once per bill. Alerts show "due within 7 days" and "beyond 45 days".
 - **Tax Disallowance (MSM2)** for a financial year: bills of the year unpaid at year end whose due date has passed are disallowed; bills due after year end are disallowed if not paid by the due date, "Paid in time" if paid by then, and "Pay by due date" while there is still time. Shows the tax it costs at the rate entered (default 25.17%). Disallowed amounts are allowed in the year paid; MSMED interest is never allowed (section 23). Export to Excel for the tax audit report (Form 3CD).
 - **MSME Form I (MSM3)**: amounts due beyond 45 days on 30 September and 31 March, by supplier, with the date due since and a reason for delay typed in and kept; due with the MCA by 31 October and 30 April. For companies; others see it for follow-up.
+
+<a id="s-flw-12"></a>
+
+### US-FLW-12 · Deliver to our branch on purchase orders — In progress (30%)
+
+As the purchase manager, I want deliver to our branch on purchase orders: branch field on documents when there are several branches; the branch GSTIN buys or sells (tax split follows) and the PO prints Deliver to the branch address and GSTIN.
+
+Done when:
+
+- When the company has more than one branch, quotations, orders, challans, GRNs, invoices and bills have a branch field: "Deliver To (our branch)" on the purchase side and "Our Branch" on the sales side.
+- The branch's GST registration is the one that buys or sells, so a Maharashtra supplier delivering to the Karnataka branch is charged IGST. The branch address, GSTIN and state are kept on the document.
+- The purchase order prints "Deliver to <company>, <branch>" with that address and GSTIN, so the supplier ships to the right place and bills the right GSTIN.
+- "Receive Goods" and "Enter Supplier Bill" from the order, and Copy as New, carry the branch along. A branch of another company is refused.
+- Why: Zoho and Odoo carry a delivery address on purchase orders; with several GSTINs a wrong "deliver to" means the wrong GSTIN on the supplier's invoice and ITC trouble.
 
 ## 6.2 Sourcing
 
@@ -4206,7 +4246,7 @@ Done when:
 
 <a id="s-prn-11"></a>
 
-### US-PRN-11 · Export packing list with exporter IEC — In progress (55%)
+### US-PRN-11 · Export packing list with exporter IEC — In progress (70%)
 
 As the ESG officer, I want export packing list with exporter IEC: company profile keeps the Importer-Exporter Code; the export packing list shows exporter (name, address, GSTIN, IEC) and consignee (address, country).
 
@@ -4216,7 +4256,7 @@ Done when:
 
 <a id="s-prn-12"></a>
 
-### US-PRN-12 · HR letter print — In progress (55%)
+### US-PRN-12 · HR letter print — In progress (70%)
 
 As the ESG officer, I want hR letter print: hR letters print alone on A4 under the company letterhead (name, address, phone, email, CIN).
 
@@ -4226,7 +4266,7 @@ Done when:
 
 <a id="s-prn-13"></a>
 
-### US-PRN-13 · Board meeting notice and minutes — In progress (55%)
+### US-PRN-13 · Board meeting notice and minutes — In progress (70%)
 
 As the ESG officer, I want board meeting notice and minutes: print gives the notice of meeting (agenda, date, place, by order of the Board) or the minutes (present, leave of absence, chair, business and result, minutes text, chairperson with date and place); minutes no longer cut at 200 characters.
 

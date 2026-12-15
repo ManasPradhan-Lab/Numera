@@ -4,7 +4,7 @@ What each module does, for whom, and the rules it follows, arranged as one numbe
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). **348 of 411 features built** (85.5% overall). Release notes: `docs/RELEASES.md`.
+Last made: 15-Dec-2026, from `main` at 38586f4c (2026-12-15). **348 of 414 features built** (85.4% overall). Release notes: `docs/RELEASES.md`.
 
 ## Feature tree
 
@@ -36,9 +36,9 @@ Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). **348 of 411 featu
     - [3.5.1 Document vault with expiry](#f-doc-01) · [3.5.2 Document approvals](#f-doc-02)
   - [3.6 Capex projects](#f-3-6) — 1 of 1 built
     - [3.6.1 Capex projects](#f-cpx-01)
-- [4 Sales](#f-4) — 59 of 78 built
-  - [4.1 Sales and billing](#f-4-1) — 18 of 23 built
-    - [4.1.1 Quotations and sales orders](#f-sal-01) · [4.1.2 Delivery challans](#f-sal-02) · [4.1.3 GST invoice, bill of supply, export invoice](#f-sal-03) · [4.1.4 Credit and debit notes](#f-sal-04) · [4.1.5 Recurring invoices](#f-sal-05) · [4.1.6 Price lists and customer-wise rates](#f-sal-06) · [4.1.7 Schemes, discounts and free quantity](#f-sal-07) · [4.1.8 Credit limit check](#f-sal-08) · [4.1.9 UPI QR and payment links](#f-sal-09) · [4.1.10 WhatsApp and email sharing](#f-sal-10) · [4.1.11 Custom invoice templates](#f-sal-11) · [4.1.12 Salesman, beat and commission](#f-sal-12) · [4.1.13 Customer portal](#f-sal-13) · [4.1.14 Digital signature on invoices](#f-sal-14) · [4.1.15 Collections dashboard](#f-sal-15) · [4.1.16 Field and van sales: beats, outlet calls, van stock, collections on mobile](#f-sal-31) · [4.1.17 Next document in one click](#f-flw-01) · [4.1.18 Copy as new](#f-flw-02) · [4.1.19 Bill to / Ship to (delivery addresses)](#f-flw-04) · [4.1.20 Receive payment / pay bill from the invoice](#f-flw-05) · [4.1.21 Place of supply from the delivery address](#f-flw-07) · [4.1.22 Statement of account by print, PDF, email or WhatsApp](#f-flw-08) · [4.1.23 Send the receipt after saving](#f-flw-09)
+- [4 Sales](#f-4) — 59 of 80 built
+  - [4.1 Sales and billing](#f-4-1) — 18 of 25 built
+    - [4.1.1 Quotations and sales orders](#f-sal-01) · [4.1.2 Delivery challans](#f-sal-02) · [4.1.3 GST invoice, bill of supply, export invoice](#f-sal-03) · [4.1.4 Credit and debit notes](#f-sal-04) · [4.1.5 Recurring invoices](#f-sal-05) · [4.1.6 Price lists and customer-wise rates](#f-sal-06) · [4.1.7 Schemes, discounts and free quantity](#f-sal-07) · [4.1.8 Credit limit check](#f-sal-08) · [4.1.9 UPI QR and payment links](#f-sal-09) · [4.1.10 WhatsApp and email sharing](#f-sal-10) · [4.1.11 Custom invoice templates](#f-sal-11) · [4.1.12 Salesman, beat and commission](#f-sal-12) · [4.1.13 Customer portal](#f-sal-13) · [4.1.14 Digital signature on invoices](#f-sal-14) · [4.1.15 Collections dashboard](#f-sal-15) · [4.1.16 Field and van sales: beats, outlet calls, van stock, collections on mobile](#f-sal-31) · [4.1.17 Next document in one click](#f-flw-01) · [4.1.18 Copy as new](#f-flw-02) · [4.1.19 Bill to / Ship to (delivery addresses)](#f-flw-04) · [4.1.20 Receive payment / pay bill from the invoice](#f-flw-05) · [4.1.21 Place of supply from the delivery address](#f-flw-07) · [4.1.22 Statement of account by print, PDF, email or WhatsApp](#f-flw-08) · [4.1.23 Send the receipt after saving](#f-flw-09) · [4.1.24 Statements to all customers](#f-flw-10) · [4.1.25 Email every receipt automatically](#f-flw-11)
   - [4.2 POS](#f-4-2) — 4 of 4 built
     - [4.2.1 Fast counter billing](#f-pos-01) · [4.2.2 Barcode scan billing](#f-pos-02) · [4.2.3 Cash drawer and day-end closing](#f-pos-03) · [4.2.4 Offline POS](#f-pos-04)
   - [4.3 CRM](#f-4-3) — 3 of 7 built
@@ -60,9 +60,9 @@ Last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15). **348 of 411 featu
 - [5 Tenders](#f-5) — 10 of 10 built
   - [5.1 Government tenders](#f-5-1) — 10 of 10 built
     - [5.1.1 Tender profile and settings](#f-gem-01) · [5.1.2 Tender finder, paste import and watch-lists](#f-gem-02) · [5.1.3 Bid register: stages, dates, corrigenda, tasks, go/no-go](#f-gem-03) · [5.1.4 Bid preparation: checklist, eligibility, price build-up](#f-gem-04) · [5.1.5 EMD and bid security](#f-gem-05) · [5.1.6 Results, reverse auction and competitors](#f-gem-06) · [5.1.7 GeM orders, LOAs and work orders](#f-gem-07) · [5.1.8 Performance security (PBG, ePBG)](#f-gem-08) · [5.1.9 CRAC and government payments](#f-gem-09) · [5.1.10 Bid document library, dashboard, reports and alerts](#f-gem-10)
-- [6 Purchase](#f-6) — 11 of 12 built
-  - [6.1 Purchase](#f-6-1) — 8 of 9 built
-    - [6.1.1 Purchase requests and orders with approvals](#f-pur-01) · [6.1.2 Goods receipt note (GRN)](#f-pur-02) · [6.1.3 Purchase invoices and bills](#f-pur-03) · [6.1.4 Landed cost](#f-pur-04) · [6.1.5 Import bill of entry](#f-pur-05) · [6.1.6 MSME 45-day payment tracking](#f-pur-06) · [6.1.7 Vendor portal](#f-pur-07) · [6.1.8 Vendor management](#f-pur-08) · [6.1.9 MSME 45-day tracker with alerts and 43B(h) disallowance](#f-pur-21)
+- [6 Purchase](#f-6) — 11 of 13 built
+  - [6.1 Purchase](#f-6-1) — 8 of 10 built
+    - [6.1.1 Purchase requests and orders with approvals](#f-pur-01) · [6.1.2 Goods receipt note (GRN)](#f-pur-02) · [6.1.3 Purchase invoices and bills](#f-pur-03) · [6.1.4 Landed cost](#f-pur-04) · [6.1.5 Import bill of entry](#f-pur-05) · [6.1.6 MSME 45-day payment tracking](#f-pur-06) · [6.1.7 Vendor portal](#f-pur-07) · [6.1.8 Vendor management](#f-pur-08) · [6.1.9 MSME 45-day tracker with alerts and 43B(h) disallowance](#f-pur-21) · [6.1.10 Deliver to our branch on purchase orders](#f-flw-12)
   - [6.2 Sourcing](#f-6-2) — 3 of 3 built
     - [6.2.1 Requests for quotation](#f-src-01) · [6.2.2 Quote comparison](#f-src-02) · [6.2.3 Rate contracts and vendor contracts](#f-src-03)
 - [7 Vendors](#f-7) — 14 of 14 built
@@ -2289,13 +2289,13 @@ _Budget against spend for new projects, capital work in progress and capitalisat
 
 <a id="f-4"></a>
 
-# 4 Sales — 59 of 78 built
+# 4 Sales — 59 of 80 built
 
 Menu groups: **Documents** (QT01, SO01, DC01, SI01, AIV1, RI01, SR01, RIN1, IP01, OV01) · **Masters** (CU01, PT01, PRT1, PRT2, SM01, PL02, SC01) · **Customer Portal** (CPI1, CPU1, CPO1, CPQ1, CPD1, CPF1, CPB1, CPW1, CPL1, CPG1) · **POS** (POS1, POS2) · **CRM** (LE01, PP01, ACC1, TSK1, CPN1, FC01) · **Projects** (PJ01, TS01) · **Dealers** (DLR1, DLO1, SEC1, SCL1, FV01, DAP1, TGT1, DRT1, DPN1) · **Field Sales** (VAN1, VAN2, VAN3) · **Subscriptions** (SUB1, SBR1, SBI1, SUS1, SRN1, SCL2, SMD1, SRV1, SSR1, SSG1, SAN1, SPP1, SCU1) · **Appointments** (ADB1, ACA1, ABK1, ATY1, AAV1, ARS1, ARP1, ASE1) · **Service** (AMC1, WAR1, TKT1, CPA1) · **Exports** (SB01, ICN1, BRC1, ADV1) · **Checks** (MG01).
 
 <a id="f-4-1"></a>
 
-## 4.1 Sales and billing — 18 of 23 built
+## 4.1 Sales and billing — 18 of 25 built
 
 <a id="f-sal-01"></a>
 
@@ -2764,6 +2764,41 @@ _Save and Send on a receipt voucher; the printed receipt goes to the customer by
 - On VP01 a posted receipt shows "Email or WhatsApp" (Alt+M): the email carries the receipt as a PDF (amount in figures and words, mode and cheque number, bills it settles, "subject to realisation" for cheques) and is logged; WhatsApp opens a message with the same words (or sends through the WhatsApp module when it is on).
 - Only posted receipts can be sent; payment vouchers are refused.
 - Why: Zoho and Vyapar send a payment receipt as soon as the payment is recorded; customers ask for it to close their own books.
+
+<a id="f-flw-10"></a>
+
+### 4.1.24 FLW-10 Statements to all customers — In progress (75%)
+
+_Send to All Customers on SOA1 (each customer with a balance gets its own statement PDF by email; untick any) and an optional automatic send on the 1st of every month._ Phase 1.
+
+**Where:** Reports › Outstanding › `SOA1` Statement of Account
+
+**Still to prove:** tests.
+
+#### What it does
+- On Statement of Account (SOA1), "Send to All Customers" lists every customer (Sundry Debtors and their sub-groups) with a balance on the last day of the period, with the email address and when a statement was last sent.
+- Each customer can be unticked. "Send N Statements" emails each one its own statement PDF for the period through the company mail server. Customers with no email are listed as skipped. Every send is logged in ML02.
+- Email Settings (ML01) has "Email a statement of account on the 1st of every month". The first run on or after the 1st, at the reminder hour, sends every customer with a balance and an email a statement from 1 April of the year to the end of the last month. It runs once a month.
+- Why: Zoho Books sends statements to many customers at once; month-end follow-up was one customer at a time in Numera.
+
+#### Points for the CA panel
+- Customers with a credit balance (advances) also get a statement. Should they?
+
+<a id="f-flw-11"></a>
+
+### 4.1.25 FLW-11 Email every receipt automatically — In progress (75%)
+
+_Setting in Email Settings: each new receipt is emailed to the customer with its PDF once, retried if it fails._ Phase 1.
+
+**Where:** Settings › Setup › `ML01` Email Settings · Settings › Setup › `ML02` Sent Mail
+
+**Still to prove:** tests.
+
+#### What it does
+- Email Settings (ML01) has "Email each new receipt to the customer with the receipt PDF as soon as it is saved".
+- Only receipts saved after it is turned on are sent, so old receipts are never sent in a batch. Re-saving the settings keeps that start time.
+- Each receipt is sent once, to the party on its credit side that has an email address. Failed sends are tried again on the usual times and can be sent again from the sent log (ML02) with the PDF.
+- Why: Zoho's payment thank-you mail; customers ask for a receipt to close their own books.
 
 <a id="f-4-2"></a>
 
@@ -4072,13 +4107,13 @@ All tender code is in server/src/tenders/ with its own gt_* tables (module key "
 
 <a id="f-6"></a>
 
-# 6 Purchase — 11 of 12 built
+# 6 Purchase — 11 of 13 built
 
 Menu groups: **Documents** (PO01, GR02, PI01, PR01, ROU1, LC01, BE01, AIB1) · **Sourcing** (RFQ1, QCS1, RCT1, VCN1) · **Checks** (SS01).
 
 <a id="f-6-1"></a>
 
-## 6.1 Purchase — 8 of 9 built
+## 6.1 Purchase — 8 of 10 built
 
 <a id="f-pur-01"></a>
 
@@ -4314,6 +4349,23 @@ _Due dates per bill, phone reminders before due, traders excluded, year's tax di
 
 #### Points for the CA panel
 - Default tax rate 25.17% (domestic company, section 115BAA) for the "tax it costs" figure: should it read the company's own regime?
+
+<a id="f-flw-12"></a>
+
+### 6.1.10 FLW-12 Deliver to our branch on purchase orders — In progress (30%)
+
+_Branch field on documents when there are several branches; the branch GSTIN buys or sells (tax split follows) and the PO prints Deliver to the branch address and GSTIN._ Phase 1.
+
+**Where:** Purchase › Documents › `PO01` Purchase Order
+
+**Still to prove:** database, screen, tests.
+
+#### What it does
+- When the company has more than one branch, quotations, orders, challans, GRNs, invoices and bills have a branch field: "Deliver To (our branch)" on the purchase side and "Our Branch" on the sales side.
+- The branch's GST registration is the one that buys or sells, so a Maharashtra supplier delivering to the Karnataka branch is charged IGST. The branch address, GSTIN and state are kept on the document.
+- The purchase order prints "Deliver to <company>, <branch>" with that address and GSTIN, so the supplier ships to the right place and bills the right GSTIN.
+- "Receive Goods" and "Enter Supplier Bill" from the order, and Copy as New, carry the branch along. A branch of another company is refused.
+- Why: Zoho and Odoo carry a delivery address on purchase orders; with several GSTINs a wrong "deliver to" means the wrong GSTIN on the supplier's invoice and ITC trouble.
 
 <a id="f-6-2"></a>
 
@@ -6909,13 +6961,13 @@ _Warehouse pick list and packing list print alone on A4 portrait with the compan
 
 <a id="f-prn-11"></a>
 
-### 15.2.9 PRN-11 Export packing list with exporter IEC — In progress (55%)
+### 15.2.9 PRN-11 Export packing list with exporter IEC — In progress (70%)
 
 _Company profile keeps the Importer-Exporter Code; the export packing list shows exporter (name, address, GSTIN, IEC) and consignee (address, country)._ Phase 4.
 
 **Where:** Sales › Exports › `SB01` Shipping Bills and LUT · Sales › Exports › `ICN1` Export Incentives · Sales › Exports › `BRC1` Foreign Payments · Sales › Exports › `ADV1` Advance and EPCG Licences
 
-**Still to prove:** database, tests.
+**Still to prove:** database.
 
 #### What it does
 - Company profile keeps the Importer-Exporter Code; the export packing list shows exporter (name, address, GSTIN, IEC) and consignee (address, country).
@@ -6925,11 +6977,11 @@ _Company profile keeps the Importer-Exporter Code; the export packing list shows
 
 <a id="f-prn-12"></a>
 
-### 15.2.10 PRN-12 HR letter print — In progress (55%)
+### 15.2.10 PRN-12 HR letter print — In progress (70%)
 
 _HR letters print alone on A4 under the company letterhead (name, address, phone, email, CIN)._ Phase 4.
 
-**Still to prove:** database, tests.
+**Still to prove:** database.
 
 #### What it does
 - HR letters print alone on A4 under the company letterhead (name, address, phone, email, CIN).
@@ -6939,13 +6991,13 @@ _HR letters print alone on A4 under the company letterhead (name, address, phone
 
 <a id="f-prn-13"></a>
 
-### 15.2.11 PRN-13 Board meeting notice and minutes — In progress (55%)
+### 15.2.11 PRN-13 Board meeting notice and minutes — In progress (70%)
 
 _Print gives the notice of meeting (agenda, date, place, by order of the Board) or the minutes (present, leave of absence, chair, business and result, minutes text, chairperson with date and place); minutes no longer cut at 200 characters._ Phase 4.
 
 **Where:** Finance › Secretarial › `MTG1` Meetings and Minutes · Finance › Secretarial › `REG1` Statutory Registers · Finance › Secretarial › `MCA1` MCA Filings
 
-**Still to prove:** database, tests.
+**Still to prove:** database.
 
 #### What it does
 - Print gives the notice of meeting (agenda, date, place, by order of the Board) or the minutes (present, leave of absence, chair, business and result, minutes text, chairperson with date and place); minutes no longer cut at 200 characters.
@@ -10243,4 +10295,8 @@ Points each spec asks the CA panel to confirm. Answer them in the spec; they bec
 **[FLW-08 Statement of account by print, PDF, email or WhatsApp](#f-flw-08)**
 
 - Should the statement also carry the closing balance confirmation format used at year end (balance confirmation for audit)?
+
+**[FLW-10 Statements to all customers](#f-flw-10)**
+
+- Customers with a credit balance (advances) also get a statement. Should they?
 
