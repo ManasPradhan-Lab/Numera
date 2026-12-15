@@ -93,6 +93,9 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     if (gt) for (const a of gt) add({ ...a, area: 'Tenders' });
 
     // LIC-02: licences expired or expiring, renewals to start, licence returns overdue, replies to authorities overdue (skipped when Licences is off).
+    // BFU-07: bank balance against the books, statements with missing lines, stale feeds, low balance, large debits, AA consents (skipped when Bank Feeds is off).
+    const bfu = await get('/api/bfu/alerts');
+    if (bfu) for (const a of bfu) add({ ...a, area: 'Banking' });
     const lic = await get('/api/lic/alerts');
     if (lic) for (const a of lic) add({ ...a, area: 'Licences' });
 

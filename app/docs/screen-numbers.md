@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-503 screens, 183 tabs, 1380 boxes, forms and pop-ups.
+512 screens, 183 tabs, 1401 boxes, forms and pop-ups.
 
 
 ## Home
@@ -169,6 +169,36 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `EP01` | Screen | **e-Payments** (Banking) | menu or Ctrl K |  |
 | `EPB1` | Screen | **Payment Batches** (Banking) | menu or Ctrl K |  |
 | `EPB1-1` | Form or pop-up | ‹number›· ‹bank› | when opened | epay.tsx:54 |
+| `BFD1` | Screen | **Bank Feeds Dashboard** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFD1-1` | Box | Banks | always | bankfeeds.tsx:43 |
+| `BFD1-2` | Box | Large Debits This Week | always | bankfeeds.tsx:49 |
+| `BFD1-3` | Box | Statements With Missing Lines | always | bankfeeds.tsx:51 |
+| `BFC1` | Screen | **Bank Connections** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFC1-1` | Box | Feeds | always | bankfeeds.tsx:68 |
+| `BFC1-2` | Form or pop-up | ‹bank› / Connect a Bank | when opened | bankfeeds.tsx:74 |
+| `BFC1-3` | Form or pop-up | Bring In a Statement: ‹bank› | when opened | bankfeeds.tsx:86 |
+| `BFS1` | Screen | **Feed Imports** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFS1-1` | Box | Imports | always | bankfeeds.tsx:107 |
+| `BFL1` | Screen | **Feed Lines** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFL1-1` | Box | Lines | always | bankfeeds.tsx:129 |
+| `BFL1-2` | Form or pop-up | …· … in / out | when opened | bankfeeds.tsx:133 |
+| `BFR1` | Screen | **Bank Rules** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFR1-1` | Box | Rules | always | bankfeeds.tsx:152 |
+| `BFR1-2` | Form or pop-up | ‹name› / New Rule | when opened | bankfeeds.tsx:157 |
+| `BFU1` | Screen | **UPI Collections** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFU1-1` | Box | Payments | always | bankfeeds.tsx:182 |
+| `BFV1` | Screen | **UPI IDs and QR** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFV1-1` | Box | UPI IDs | always | bankfeeds.tsx:199 |
+| `BFV1-2` | Form or pop-up | Our UPI ID / A Party's UPI ID | when opened | bankfeeds.tsx:203 |
+| `BFV1-3` | Box | UPI Payment QR | always | bankfeeds.tsx:209 |
+| `BFG1` | Screen | **Gateway Settlements** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFG1-1` | Box | Settlements | always | bankfeeds.tsx:230 |
+| `BFG1-2` | Form or pop-up | Bring In a Settlement | when opened | bankfeeds.tsx:234 |
+| `BFG1-3` | Box | This Year by Gateway | only sometimes | bankfeeds.tsx:228 |
+| `BFG1-4` | Box | ‹provider› ‹settlement id› | only sometimes | bankfeeds.tsx:242 |
+| `BFA1` | Screen | **Account Aggregator Consents** (Bank Feeds and UPI) | menu or Ctrl K |  |
+| `BFA1-1` | Box | Consents | always | bankfeeds.tsx:263 |
+| `BFA1-2` | Form or pop-up | Record a Consent | when opened | bankfeeds.tsx:268 |
 | `G101` | Screen | **GSTR-1** (GST Returns) | menu or Ctrl K |  |
 | `G101-T1` | Tab | Summary |  | gstr1.tsx:36 |
 | `G101-T2` | Tab | B2B |  | gstr1.tsx:36 |
