@@ -3,6 +3,7 @@
 import { CustomFields } from '../lib/custom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoad, send, drcr, ddmmyyyy, DateInput } from '../lib/ui';
+import { takeVoucherPrefill } from './flow';
 import type { Ctx } from '../shell/Shell';
 
 export const VTYPES: Record<string, { base: string; name: string; key?: string }> = {
@@ -29,6 +30,17 @@ const f2 = (x: number) => x.toLocaleString('en-IN', { minimumFractionDigits: 2, 
 const show = (v: string) => n(v) ? f2(n(v)) : '';
 const today = () => new Date().toLocaleDateString('en-CA');
 const OPEN_KEY = 'nm_open_voucher';
+const PRINT_KEY = 'nm_voucher_print';
+/** PRN-06: open the printed voucher (VP01). */
+export const openVoucherPrint = (id: string, go: (c: string) => void) => { sessionStorage.setItem(PRINT_KEY, id); go('VP01'); };
+const PRINTABLE = ['receipt', 'payment', 'journal', 'contra', 'revjournal'];
+/** FLW-06: which bills "Oldest bills first" will settle (the server splits it the same way when saving). */
+const fifoNote = (pend: any[] | undefined, side: 'dr' | 'cr', amt: number) => {
+  let left = amt; const out: string[] = [];
+  for (const p of pend || []) { if (left <= 0) break; if (!((side === 'cr' && p.pending > 0) || (side === 'dr' && p.pending < 0))) continue;
+    const t = Math.min(left, Math.abs(p.pending)); out.push(`${p.bill_name} ${f2(t)}`); left = Math.round((left - t) * 100) / 100; }
+  return (out.length ? 'Settles ' + out.join(', ') : 'No pending bills on this side') + (left > 0 ? ` · ${f2(left)} on account` : '');
+};
 /** Ask the voucher screen to open an existing voucher (used by the day book and ledger report). */
 export const openVoucher = (id: string, base: string, go: (c: string) => void) => {
   sessionStorage.setItem(OPEN_KEY, id); go(Object.entries(VTYPES).find(([, t]) => t.base === base)?.[0] || 'JV01');
@@ -74,6 +86,12 @@ export function Voucher({ tab, toast, go }: Ctx) {
         ref_type: l.bills[0]?.ref_type || 'new', bill: l.bills[0]?.bill_name || '', due: l.bills[0]?.due_date || '', mode: l.bank?.mode || '', instr: l.bank?.instrument_no || '', fxa: l.fx ? String(l.fx.amount) : '', rate: l.fx ? String(l.fx.rate) : '' })) }); })
       .catch(e => toast(e.message));
   useEffect(() => { const id = sessionStorage.getItem(OPEN_KEY); if (id) { sessionStorage.removeItem(OPEN_KEY); load(id); } }, []);
+  // FLW-05: opened from an invoice or bill with "Receive Payment" / "Pay Bill": party, amount and bill are filled in.
+  const prefilled = useRef(false);
+  useEffect(() => { const p = takeVoucherPrefill(); if (!p) return; prefilled.current = true; dirty.current = true;
+    setV(s => ({ ...s, date: p.date || s.date, narr: p.narr || '', ref: p.ref || '', lines: [...p.lines.map(l => ({ ...blankLine(), ledger: l.ledger, dr: l.dr ? String(l.dr) : '', cr: l.cr ? String(l.cr) : '', ref_type: l.ref_type || 'new', bill: l.bill || '' })), blankLine()] }));
+    setTimeout(() => { const e = root.current?.querySelectorAll<HTMLInputElement>('[data-f="ledger"]'); const empty = [...(e || [])].find(x => !x.value); (empty || e?.[0])?.focus(); }, 300); }, []);
+  useEffect(() => { if (prefilled.current && ledgers) { prefilled.current = false; v.lines.forEach(l => loadPending(led(l.ledger))); } }, [ledgers]);
 
   const tot = useMemo(() => { let d = 0, c = 0; v.lines.forEach(l => { d += n(l.dr); c += n(l.cr); }); d = Math.round(d * 100) / 100; c = Math.round(c * 100) / 100; return { d, c, df: Math.round((d - c) * 100) / 100 }; }, [v.lines]);
   const setLine = (i: number, patch: Partial<Line>) => { dirty.current = true; setV(s => {
@@ -123,7 +141,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
     return { E, b: { type: T.base, branch_id: branch || null, date: v.date, ref_no: v.ref, narration: v.narr, status, is_optional: v.optional, is_postdated: v.postdated, reverse_on: v.reverse_on || null, lines } };
   };
   const reset = (keepDate: string) => { setV({ id: '', number: '', status: '', date: keepDate, ref: '', narr: '', optional: false, postdated: false, reverse_on: '', lines: [blankLine(), blankLine()] }); setErrs([]); setPending({}); dirty.current = false; };
-  const save = async (again: boolean, status: 'posted' | 'draft' = 'posted') => {
+  const save = async (again: boolean, status: 'posted' | 'draft' = 'posted', print = false, share = false) => {
     const { E, b } = body(status); setErrs(E); if (E.length) { toast('Fix the items in red, then save'); return; }
     try {
       const r = v.id ? await send('PUT', '/api/vouchers/' + v.id, b) : await send('POST', '/api/vouchers', b);
@@ -131,6 +149,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
       toast(status === 'draft' ? `Draft saved · ${f2(total)}` : `${r.number} saved · ${f2(total)}`);
       reLast(); reTypes(); reLed();
       if (again || !v.id) reset(v.date); else setV(s => ({ ...s, number: r.number || '', status: r.status }));
+      if (print && r.id) { if (share) sessionStorage.setItem('nm_voucher_send', r.id); openVoucherPrint(r.id, go); return; }
       if (!again) setTimeout(() => root.current?.querySelector<HTMLInputElement>('[data-f="ledger"]')?.focus(), 30);
     } catch (e: any) { setErrs([e.message]); toast(e.message); }
   };
@@ -212,8 +231,8 @@ export function Voucher({ tab, toast, go }: Ctx) {
                   </div> : null}
                   {L?.is_bill_wise && (n(l.dr) || n(l.cr)) ? <div className="row bw">
                     <select className="in" value={l.ref_type} onChange={e => { setLine(i, { ref_type: e.target.value }); loadPending(L); }} aria-label="Bill reference type">
-                      <option value="new">New bill</option><option value="against">Against bill</option><option value="advance">Advance</option><option value="on_account">On account</option></select>
-                    {l.ref_type !== 'on_account' && <input className="in" list={'nm-bills-' + i} placeholder={l.ref_type === 'new' ? 'Bill no. (blank = voucher no.)' : 'Bill no.'} value={l.bill} onChange={e => setLine(i, { bill: e.target.value })} aria-label="Bill number" />}
+                      <option value="new">New bill</option><option value="against">Against bill</option><option value="fifo">Oldest bills first</option><option value="advance">Advance</option><option value="on_account">On account</option></select>
+                    {l.ref_type === 'fifo' && <small>{fifoNote(pend, n(l.dr) ? 'dr' : 'cr', n(l.dr) || n(l.cr))}</small>}{!['on_account', 'fifo'].includes(l.ref_type) && <input className="in" list={'nm-bills-' + i} placeholder={l.ref_type === 'new' ? 'Bill no. (blank = voucher no.)' : 'Bill no.'} value={l.bill} onChange={e => setLine(i, { bill: e.target.value })} aria-label="Bill number" />}
                     {l.ref_type === 'new' && <DateInput className="in" value={l.due} onChange={e => setLine(i, { due: e.target.value })} title="Due date" aria-label="Due date" />}
                     <datalist id={'nm-bills-' + i}>{pend?.map(p => <option key={p.bill_name} value={p.bill_name}>{`${drcr(p.pending)} · ${ddmmyyyy(p.bill_date)}`}</option>)}</datalist>
                   </div> : null}
@@ -235,9 +254,12 @@ export function Voucher({ tab, toast, go }: Ctx) {
           : <div className="foot">{!tot.d && !tot.c ? <span className="pill info">Empty</span> : !tot.df ? <span className="pill ok">Balanced</span> : <span className="pill bad">Difference {f2(Math.abs(tot.df))} {tot.df > 0 ? 'Dr' : 'Cr'}</span>}
             <span className="r"></span>
             {v.id && v.status === 'posted' && <button className="btn t" onClick={() => setCancelling('')}>Cancel Voucher</button>}
+            {v.id && v.status !== 'draft' && <button className="btn" onClick={() => openVoucherPrint(v.id, go)} title="Print the voucher (VP01)">Print</button>}
             {v.id && <button className="btn" onClick={() => reset(v.date)}>New</button>}
             {!ro && (!v.id || v.status === 'draft') && <button className="btn" onClick={() => save(false, 'draft')} title="Alt+D">Save as Draft</button>}
             {!ro && <button className="btn" onClick={() => save(true)}>Save and New</button>}
+            {!ro && PRINTABLE.includes(T.base) && <button className="btn" onClick={() => save(false, 'posted', true)}>Save and Print</button>}
+            {!ro && T.base === 'receipt' && <button className="btn" onClick={() => save(false, 'posted', true, true)} title="Saves, then opens the receipt with the email and WhatsApp box">Save and Send</button>}
             {!ro && <button className="btn p" onClick={() => save(false)}>{v.status === 'draft' ? 'Post' : 'Save'} · Ctrl+S</button>}</div>}
         </div>
         {v.id && <CustomFields key={v.id} entity="voucher" id={v.id} toast={toast} readOnly={ro} />}

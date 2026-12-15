@@ -475,6 +475,7 @@ function page() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Numera Docs</title>
+<meta name="claude:search" content="Documentation for Numera, accounting and compliance software for Indian businesses: functional specification, technical design, user stories, ER diagram, configuration and release notes on one page with a tab for each. A contents panel on the left lists every module and feature, with a finder. Like a product spec site or developer handbook.">
 <style>
 :root{--ground:#f5f6f8;--paper:#fff;--ink:#0b1220;--soft:#5b6474;--rule:#e3e6eb;--blue:#1f63e0;--navy:#1f2a44;--code:#eef1f5;--wash:#eaf1fd}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ground:#0d1117;--paper:#151b24;--ink:#e8ecf2;--soft:#9aa4b2;--rule:#263040;--blue:#6ea0ff;--navy:#a9bde6;--code:#1d2532;--wash:#17233a;color-scheme:dark}}

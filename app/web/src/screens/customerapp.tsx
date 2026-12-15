@@ -55,7 +55,7 @@ export function CustomerApp() {
     <div className="pt-head"><div><span>Customer portal of {me.company}</span><h1>{me.customer}</h1><p>Signed in as {me.name} ({me.email})</p></div><div className="tools"><button className="btn" onClick={out}>Sign Out</button></div></div>
     {me.welcome && t === 'home' && <div className="cd note">{me.welcome}</div>}
     <div className="cd"><div className="tabs" role="tablist">{TABS.filter(([k]) => show(k)).map(([k, n], i) => <button key={k} role="tab" data-sn={'T' + (i + 1)} aria-selected={k === t} className={k === t ? 'on' : ''} onClick={() => go(k)}>{n}</button>)}</div></div>
-    {t === 'home' && <CHome go={go} me={me} />}{t === 'invoices' && <CInvoices go={go} me={me} />}{t === 'pay' && <CPay />}{t === 'statement' && <CStatement />}{t === 'quotes' && <CQuotes me={me} />}
+    {t === 'home' && <CHome go={go} me={me} />}{t === 'invoices' && <CInvoices go={go} me={me} />}{t === 'pay' && <CPay />}{t === 'statement' && <CStatement me={me} />}{t === 'quotes' && <CQuotes me={me} />}
     {t === 'docs' && <CDocs me={me} />}{t === 'disputes' && <CDisputes />}{t === 'support' && <CSupport />}{t === 'more' && <><PortalSubscriptions base="/api/cp/via/subs" /><PortalRentals base="/api/cp/via/rent" /><p className="note">Subscriptions and equipment hires with {me.company} show here.</p></>}
     {t === 'me' && <CMe me={me} />}
     <p className="note pt-foot">Your sign-in ends after an hour without use. Powered by Numera.</p>
@@ -143,9 +143,11 @@ function CPay() {
       <tbody>{hist.map(h => <tr key={h.id}><td className="mono">{h.number}<small>{h.method ?? ''}</small></td><td>{h.started}</td><td className="num">{amt(h.amount)}</td><td><Pill s={h.status} />{h.error && <small>{h.error}</small>}</td><td>{h.receipt ?? ''}</td></tr>)}</tbody></table></div></div> : null}</>;
 }
 
-function CStatement() {
+function CStatement({ me }: { me: any }) {
   const [p, setP] = useState({ from: ago(90), to: today() }); const { d, err } = useC<any>(`/api/cp/statement?from=${p.from}&to=${p.to}`); const { d: rc } = useC<any[]>('/api/cp/receipts');
-  return <><div className="cd"><h2 data-sn="19">Statement of Account</h2><div className="fg"><label className="fld"><span>From</span><input className="in" type="date" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /></label><label className="fld"><span>To</span><input className="in" type="date" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /></label></div>
+  return <><div className="cd print-solo nohd"><h2 data-sn="19">Statement of Account</h2>
+    {/* PRN-14: printed alone on A4 with who it is from, who it is for and the period */}
+    <div className="print-only prn-head col"><b className="inv-co">{me.company}</b><span>Statement of account of <b>{me.customer}</b> from {ddmmyyyy(p.from)} to {ddmmyyyy(p.to)}</span></div><div className="fg"><label className="fld"><span>From</span><input className="in" type="date" value={p.from} onChange={e => setP({ ...p, from: e.target.value })} /></label><label className="fld"><span>To</span><input className="in" type="date" value={p.to} onChange={e => setP({ ...p, to: e.target.value })} /></label></div>
     <Err msg={err} />{d && <><div className="tw"><table className="rp"><thead><tr><th>Date</th><th>Entry</th><th className="num">Debit</th><th className="num">Credit</th><th className="num">Balance</th></tr></thead>
       <tbody><tr><td>{ddmmyyyy(d.from)}</td><td>Opening balance</td><td></td><td></td><td className="num">{amt(d.opening) || '0.00'}</td></tr>{d.rows.map((r: any, i: number) => <tr key={i}><td>{ddmmyyyy(r.date)}</td><td>{r.type} {r.number}</td><td className="num">{amt(r.debit)}</td><td className="num">{amt(r.credit)}</td><td className="num">{amt(r.balance) || '0.00'}</td></tr>)}
         <tr><td colSpan={2}><b>Closing balance</b></td><td className="num"><b>{amt(d.debits)}</b></td><td className="num"><b>{amt(d.credits)}</b></td><td className="num"><b>{amt(d.closing) || '0.00'}</b></td></tr></tbody></table></div>

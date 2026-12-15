@@ -2,7 +2,7 @@
 
 How Numera is built, filed under the same numbered feature tree as the functional specification: the architecture first, then for each module the tables, API routes, screens and tests that prove each feature. The module tables are made from `progress/features.json` and checked against the live database, the registered routes and the last test run.
 
-Last made: 15-Dec-2026, from `main` at 6118184 (2026-12-15). Database: PostgreSQL 17.11 (Homebrew), 510 tables, 63 functions, 10 triggers, 171 migrations applied. Tests: 27 of 30 pass (run 15/12/2026, 09:34:20).
+Last made: 15-Dec-2026, from `main` at dfaaa17 (2026-12-15). Database: PostgreSQL 17.11 (Homebrew), 517 tables, 63 functions, 10 triggers, 175 migrations applied. Tests: 27 of 30 pass (run 15/12/2026, 09:34:20).
 
 ## Design tree
 
@@ -21,7 +21,7 @@ Last made: 15-Dec-2026, from `main` at 6118184 (2026-12-15). Database: PostgreSQ
 - [12 eCommerce](#t-12): [12.1 eCommerce sync](#t-12-1)
 - [13 Inventory](#t-13): [13.1 Inventory and warehouse](#t-13-1) · [13.2 Front desk](#t-13-2) · [13.3 Logistics](#t-13-3) · [13.4 Warehouse operations](#t-13-4)
 - [14 Fleet](#t-14): [14.1 Fleet management](#t-14-1)
-- [15 ESG](#t-15): [15.1 ESG and BRSR](#t-15-1)
+- [15 ESG](#t-15): [15.1 ESG and BRSR](#t-15-1) · [15.2 Print formats](#t-15-2)
 - [16 Production](#t-16): [16.1 Manufacturing](#t-16-1) · [16.2 Plant maintenance](#t-16-2) · [16.3 Shop floor](#t-16-3) · [16.4 Product lifecycle](#t-16-4)
 - [17 HRMS](#t-17): [17.1 Payroll and HR](#t-17-1) · [17.2 Staff planning](#t-17-2)
 - [18 Across the app](#t-18): [18.1 Platform services](#t-18-1) · [18.2 Editions](#t-18-2) · [18.3 AI and smart features](#t-18-3)
@@ -173,6 +173,7 @@ Migrations: `001_platform.sql`, `002_reference.sql`, `003_accounting.sql`, `011_
 | [ACC-23](#f-acc-23) Scenario and what-if reports | `voucher` | `GET /api/reports/trial-balance`, `GET /api/reports/profit-loss`, `GET /api/reports/balance-sheet` | `web/src/screens/statements.tsx` | `whatif.pl`, `whatif.tb_bs` | In progress (75%) |
 | [ACC-24](#f-acc-24) Exception reports and data verification | `account_group`, `ledger`, `voucher`, `voucher_line` | `GET /api/reports/exceptions` | `web/src/screens/exceptions.tsx` | `acc.exceptions` | In progress (75%) |
 | [ACC-25](#f-acc-25) Books and trial balance | `account_group`, `ledger`, `voucher`, `voucher_line` | `GET /api/reports/daybook`, `GET /api/reports/ledger/:id`, `GET /api/reports/trial-balance` | `web/src/screens/daybook.tsx`, `web/src/screens/ledgerreport.tsx`, `web/src/screens/trialbalance.tsx` | `rep.daybook`, `rep.ledger`, `rep.tb` | In progress (75%) |
+| [FLW-06](#f-flw-06) Settle oldest bills first | — | `POST /api/vouchers` | `web/src/screens/voucher.tsx` | `flw06` | In progress (55%) |
 
 <a id="t-1-2"></a>
 
@@ -411,7 +412,7 @@ Migrations: `1500_treds.sql`.
 
 Sellable modules: **Accounting Core** (`core`) · **Sales and Billing** (`sales`; API `/api/recurring`, `/api/price-lists`, `/api/schemes`, `/api/margin`) · **Field and Van Sales** (`fieldsales`; API `/api/van`; needs sales, inventory).
 
-Migrations: `001_platform.sql`, `003_accounting.sql`, `017_reminders.sql`, `019_stock.sql`, `020_orders.sql`, `026_price_lists_schemes.sql`, `032_recurring.sql`, `034_promises.sql`, `065_salesman.sql`, `084_portal.sql`, `085_dsc.sql`, `300_invoice_mail.sql`, `301_print_templates.sql`, `404_van_sales.sql`.
+Migrations: `001_platform.sql`, `003_accounting.sql`, `017_reminders.sql`, `019_stock.sql`, `020_orders.sql`, `026_price_lists_schemes.sql`, `032_recurring.sql`, `034_promises.sql`, `065_salesman.sql`, `084_portal.sql`, `085_dsc.sql`, `1600_party_addresses.sql`, `300_invoice_mail.sql`, `301_print_templates.sql`, `404_van_sales.sql`.
 
 | Feature | Tables | API routes | Screens | Tests | Status |
 |---|---|---|---|---|---|
@@ -431,6 +432,13 @@ Migrations: `001_platform.sql`, `003_accounting.sql`, `017_reminders.sql`, `019_
 | [SAL-14](#f-sal-14) Digital signature on invoices | `company_dsc`, `signed_doc` | `POST /api/dsc`, `POST /api/invoices/:id/pdf`, `POST /api/dsc/verify` | `web/src/screens/dsc.tsx` | `dsc` | In progress (75%) |
 | [SAL-15](#f-sal-15) Collections dashboard | `payment_promise` | `GET /api/collections`, `GET /api/collections/promises`, `POST /api/collections/promises` | `web/src/screens/collections.tsx` | `sal.collections` | In progress (75%) |
 | [SAL-31](#f-sal-31) Field and van sales: beats, outlet calls, van stock, collections on mobile | `beat_call`, `van_day` | `GET /api/van/salesmen`, `PUT /api/van/salesmen/:id`, `PUT /api/van/beats/:id/sequence`, `GET /api/van/today`, `GET /api/van/calls`, `POST /api/van/calls`, `POST /api/van/calls/:id/:action`, `GET /api/van/days`, `POST /api/van/days`, `POST /api/van/days/:id/close`, `GET /api/van/performance` | `web/src/screens/vansales.tsx`, `web/src/screens/mobile.tsx` | `van.` | In progress (75%) |
+| [FLW-01](#f-flw-01) Next document in one click | — | `GET /api/orders/pending` | `web/src/screens/docview.tsx` | `flw01` | In progress (30%) |
+| [FLW-02](#f-flw-02) Copy as new | — | `GET /api/invoices/:id/edit` | `web/src/screens/invoiceprint.tsx` | `flw02` | In progress (30%) |
+| [FLW-04](#f-flw-04) Bill to / Ship to (delivery addresses) | `party_address` | `GET /api/ledgers/:id/addresses`, `POST /api/ledgers/:id/addresses`, `PUT /api/party-addresses/:id`, `DELETE /api/party-addresses/:id` | `web/src/screens/ledgers.tsx` | `flw04` | In progress (75%) |
+| [FLW-05](#f-flw-05) Receive payment / pay bill from the invoice | — | `GET /api/ledgers/:id/pending-bills` | `web/src/screens/invoiceprint.tsx` | `flw05` | In progress (30%) |
+| [FLW-07](#f-flw-07) Place of supply from the delivery address | — | `GET /api/ledgers/:id/addresses` | `web/src/screens/salesinvoice.tsx` | `flw07` | In progress (30%) |
+| [FLW-08](#f-flw-08) Statement of account by print, PDF, email or WhatsApp | `mail_log` | `GET /api/statements/:ledger`, `GET /api/statements/:ledger/pdf`, `POST /api/mail/statement/:ledger` | `web/src/screens/statement.tsx` | `flw08` | In progress (75%) |
+| [FLW-09](#f-flw-09) Send the receipt after saving | `mail_log` | `POST /api/mail/receipt/:id` | `web/src/screens/voucherprint.tsx` | `flw09` | In progress (75%) |
 
 <a id="t-4-2"></a>
 
@@ -940,6 +948,28 @@ Migrations: `1050_esg.sql`.
 | [ESG-09](#f-esg-09) MSME ESG scorecard | — | `GET /api/esg/scorecard` | `web/src/screens/esg.tsx` | `esg09` (2 pass) | In progress (70%) |
 | [ESG-10](#f-esg-10) Targets and ESG dashboard | `esg_target` | `GET /api/esg/targets`, `POST /api/esg/targets`, `PUT /api/esg/targets/:id`, `DELETE /api/esg/targets/:id`, `GET /api/esg/dashboard` | `web/src/screens/esg.tsx` | `esg10` (1 pass) | Built |
 
+<a id="t-15-2"></a>
+
+## 15.2 Print formats
+
+Sellable modules: **Accounting Core** (`core`) · **Sales and Billing** (`sales`; API `/api/recurring`, `/api/price-lists`, `/api/schemes`, `/api/margin`) · **Exports and Imports** (`exim`; API `/api/exim`) · **Inventory** (`inventory`; API `/api/kits`, `/api/reorder`, `/api/season-events`, `/api/inventory`, `/api/stock/ageing`, `/api/stock/count-sheet`, `/api/stock/counts`, `/api/stock/expiry`, `/api/stock/movement`, `/api/stock/reorder`, `/api/stock/transfers`, `/api/stock/journals`) · **Gate and Visitors** (`gate`; API `/api/visitors`) · **Warehouse** (`warehouse`; API `/api/warehouse`; needs inventory) · **ESG and BRSR** (`esg`; API `/api/esg`) · **Costing and MIS** (`costing`; API `/api/costing`) · **Internal Audit** (`audit`; API `/api/audit/caro`, `/api/audit/controls`, `/api/audit/duties`, `/api/audit/queries`, `/api/audit/summary`) · **Company Secretarial** (`secretarial`; API `/api/cs`) · **Payroll** (`payroll`; API `/api/payroll`, `/api/me/payslips`; needs hrms).
+
+| Feature | Tables | API routes | Screens | Tests | Status |
+|---|---|---|---|---|---|
+| [PRN-01](#f-prn-01) Quotations, orders and challans in the print template | — | `GET /api/print-templates/for/:voucher` | `web/src/screens/docview.tsx`, `web/src/screens/printtemplates.tsx` | `prn.tpl` | In progress (30%) |
+| [PRN-02](#f-prn-02) Invoice print corrections | — | `GET /api/invoices/:id` | `web/src/screens/invoiceprint.tsx` | `prn.export` | In progress (30%) |
+| [PRN-03](#f-prn-03) Export and SEZ place of supply | — | `POST /api/invoices` | `web/src/screens/salesinvoice.tsx` | `prn.export` | In progress (30%) |
+| [PRN-04](#f-prn-04) Invoice PDF matches the printed invoice | — | `POST /api/invoices/:id/pdf` | `web/src/screens/invoiceprint.tsx` | `prn.pdf` | In progress (30%) |
+| [PRN-06](#f-prn-06) Voucher print (receipt, payment, journal, contra) | — | `GET /api/vouchers/:id/print` | `web/src/screens/voucherprint.tsx` | `prn.voucher` | In progress (55%) |
+| [PRN-08](#f-prn-08) Reminder letter and payslip prints | — | `GET /api/reminders/:id/letter`, `GET /api/payroll/payslips/:id` | `web/src/screens/reminders.tsx`, `web/src/screens/payroll.tsx` | `prn.letter` | In progress (55%) |
+| [PRN-09](#f-prn-09) Gate pass, visitor pass and barcode labels | — | — | `web/src/screens/visitors.tsx`, `web/src/screens/serials.tsx` | — | In progress (35%) |
+| [PRN-10](#f-prn-10) Pick list and packing list prints | — | — | `web/src/screens/warehouse.tsx` | — | In progress (35%) |
+| [PRN-11](#f-prn-11) Export packing list with exporter IEC | `1650_company_iec.sql` | `PUT /api/company/profile`, `GET /api/exim/exports` | `web/src/screens/setup.tsx`, `web/src/screens/exim.tsx` | `prn.iec` | In progress (55%) |
+| [PRN-12](#f-prn-12) HR letter print | — | `GET /api/hrms/letters/:id` | `web/src/screens/hrmsplus.tsx` | `prn.minutes` | In progress (55%) |
+| [PRN-13](#f-prn-13) Board meeting notice and minutes | — | `PUT /api/cs/meetings/:id`, `POST /api/cs/meetings/:id/sign` | `web/src/screens/secretarial.tsx` | `prn.minutes` | In progress (55%) |
+| [PRN-14](#f-prn-14) Customer portal statement print | — | `GET /api/cp/statement` | `web/src/screens/customerapp.tsx` | — | In progress (55%) |
+| [PRN-15](#f-prn-15) Report prints | — | — | `web/src/screens/costing.tsx`, `web/src/screens/esg.tsx`, `web/src/screens/internalaudit.tsx` | — | In progress (35%) |
+
 <a id="t-16"></a>
 
 # 16 Production
@@ -1205,7 +1235,7 @@ From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest
 
 ## 20.1 Migrations
 
-171 files in `db/migrations`, applied once each in name order by `npm run db:migrate` (`db/migrator.ts`, recorded in `schema_migrations`), then the seeds in `db/seed` (safe to re-run). Never edit an applied file; add a new one in your range (0.9).
+174 files in `db/migrations`, applied once each in name order by `npm run db:migrate` (`db/migrator.ts`, recorded in `schema_migrations`), then the seeds in `db/seed` (safe to re-run). Never edit an applied file; add a new one in your range (0.9).
 
 | Range | For | Files |
 |---|---|---|
@@ -1232,7 +1262,7 @@ From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest
 | 1300–1349 | Licences | `1300_licences.sql` |
 | 1350–1399 | Labour | `1350_labour.sql` |
 | 1400–1449 | Appointments and staff planning | `1400_appointments_planning.sql` |
-| 1450– | Later | `1450_bank_feeds_upi.sql`, `1500_treds.sql` |
+| 1450– | Later | `1450_bank_feeds_upi.sql`, `1500_treds.sql`, `1600_party_addresses.sql`, `1601_mail_statement_receipt.sql`, `1650_company_iec.sql` |
 
 ## 20.2 Tests and checks
 

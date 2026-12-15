@@ -22,8 +22,10 @@ export type Template = { id: string | null; name: string; layout: Layout; logo: 
 export async function templateFor(db: pg.Pool | pg.PoolClient, c: string, voucherId: string | null, pick?: string | null): Promise<Template> {
   const cols = 'id, name, layout, logo, logo_type, signature, signature_type';
   let t = isUuid(pick) ? (await db.query(`select ${cols} from print_template where company_id = $1 and id = $2`, [c, pick])).rows[0] : null;
-  if (!t && voucherId) t = (await db.query(`select ${cols.split(', ').map(x => 't.' + x).join(', ')} from voucher v join print_template_party p on p.ledger_id = v.party_ledger_id
-    join print_template t on t.id = p.template_id where v.id = $1 and v.company_id = $2`, [voucherId, c])).rows[0];
+  // PRN-01: a quotation, order or challan (trade_doc) follows its party's template too.
+  if (!t && voucherId) t = (await db.query(`select ${cols.split(', ').map(x => 't.' + x).join(', ')} from (select party_ledger_id, company_id from voucher where id = $1
+      union all select party_ledger_id, company_id from trade_doc where id = $1) v join print_template_party p on p.ledger_id = v.party_ledger_id
+    join print_template t on t.id = p.template_id where v.company_id = $2 limit 1`, [voucherId, c])).rows[0];
   if (!t) t = (await db.query(`select ${cols} from print_template where company_id = $1 and is_default`, [c])).rows[0];
   if (!t) return { id: null, name: 'Standard', layout: DEFAULT_LAYOUT, logo: null, logo_type: null, signature: null, signature_type: null };
   return { ...t, layout: normLayout(t.layout) };

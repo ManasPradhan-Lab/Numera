@@ -6,6 +6,7 @@ import type pg from 'pg';
 import { sysLedger } from './gst.ts';
 import { Bad, companyOf, mustEdit, audit, h, str, todayIst } from './common.ts';
 import { monthAttendance } from './hr.ts';
+import { inWords } from '../lib/words.ts';
 
 type Db = pg.Pool | pg.PoolClient;
 const r0 = (n: number) => Math.round(n);
@@ -258,6 +259,7 @@ export function registerPayroll(app: FastifyInstance, db: pg.Pool) {
         e.code, e.name, e.department, e.designation, e.pan, e.uan, e.esic_no, e.bank, to_char(e.doj,'YYYY-MM-DD') doj, co.name company, co.address company_address
       from payslip s join payroll_run p on p.id = s.run_id join employee e on e.id = s.employee_id join company co on co.id = s.company_id where s.id = $1 and s.company_id = $2`, [req.params.id, c])).rows[0];
     if (!s) throw new Bad('No such payslip', 404);
+    s.net_words = inWords(s.net); // PRN-07: net pay in words on the payslip
     const ytdFrom = (+s.month.slice(5, 7) >= 4 ? s.month.slice(0, 4) : String(+s.month.slice(0, 4) - 1)) + '-04';
     const ytd = (await db.query(`select coalesce(sum(x.gross),0)::float gross, coalesce(sum(x.net),0)::float net from payslip x join payroll_run p on p.id = x.run_id where x.employee_id = $1 and p.status = 'posted' and p.month between $2 and $3`, [s.employee_id, ytdFrom, s.month])).rows[0];
     return { ...s, month_name: monthName(s.month), ytd: { from: ytdFrom, ...ytd }, bank: s.bank?.acno ? { ...s.bank, acno: '…' + String(s.bank.acno).slice(-4) } : null };

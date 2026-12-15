@@ -2,13 +2,13 @@
 
 Every table in the Numera database, grouped by area, with how they link. Generated from the live database by `npm run docs` — regenerate after every migration; never edit by hand.
 
-Source: PostgreSQL 17.11 (Homebrew) (171 migrations). 510 tables, 1465 links. Last made: 15-Dec-2026.
+Source: PostgreSQL 17.11 (Homebrew) (175 migrations). 517 tables, 1485 links. Last made: 15-Dec-2026.
 
 Reading the diagrams (they show keys and links only; every column is in the table list under each diagram): `PK` primary key · `FK` link to another table · a line `}o--||` means "many … belong to one …". Business tables carry `company_id` (the company they belong to); account-wide tables carry `tenant_id`. Each area is the module whose features declare the table, or whose table prefix it shares.
 
 ## Areas
 
-- [Core and shared](#er-core-and-shared) (31) — `account_group`, `app_session`, `app_user`, `audit_log`, `branch`, `ca_review_item`, `company`, `company_setting`, `currency`, `fiscal_year`, `godown`, `gst_rate`, `gst_registration`, `item`, `ledger`, `portal_link`, `push_vapid`, `role`, `schema_migrations`, `setting_default`, `state`, `stock_move`, `tds_entry`, `tenant`, `timesheet`, `trade_doc`, `uqc`, `user_company`, `voucher`, `voucher_item`, `voucher_line`
+- [Core and shared](#er-core-and-shared) (37) — `account_group`, `app_session`, `app_user`, `audit_log`, `branch`, `ca_review_item`, `company`, `company_setting`, `currency`, `fiscal_year`, `godown`, `gst_rate`, `gst_registration`, `item`, `ledger`, `lns_application`, `lns_claim`, `lns_condition`, `lns_guarantee`, `lns_guarantee_fee`, `lns_move`, `portal_link`, `push_vapid`, `role`, `schema_migrations`, `setting_default`, `state`, `stock_move`, `tds_entry`, `tenant`, `timesheet`, `trade_doc`, `uqc`, `user_company`, `voucher`, `voucher_item`, `voucher_line`
 - [1.1 Accounting](#er-accounting) (20) — `bank_instrument`, `bank_statement_line`, `bill_ref`, `budget`, `budget_line`, `cost_allocation`, `cost_category`, `cost_centre`, `currency_rate`, `epay_batch`, `epay_item`, `group_template`, `number_counter`, `number_series`, `party_reminder`, `recurring_journal`, `recurring_journal_run`, `voucher_template`, `voucher_type`, `voucher_type_template`
 - [1.2 GST compliance](#er-gst-compliance) (8) — `einvoice`, `ewaybill`, `gst_notice`, `gst_notice_step`, `gst_pmt06`, `gst_setoff`, `gstr2b`, `ims_action`
 - [1.3 TDS/TCS](#er-tds-tcs) (2) — `tds_cert`, `tds_challan`
@@ -23,7 +23,7 @@ Reading the diagrams (they show keys and links only; every column is in the tabl
 - [3.5 Documents](#er-documents) (3) — `doc_approval`, `doc_item`, `doc_version`
 - [3.6 Capex projects](#er-capex-projects) (2) — `capex_capitalisation`, `capex_project`
 - [3.7 TReDS](#er-treds) (6) — `trd_bid`, `trd_counterparty`, `trd_platform`, `trd_setting`, `trd_unit`, `trd_unit_bill`
-- [4.1 Sales and billing](#er-sales-and-billing) (19) — `beat`, `beat_call`, `commission_run`, `company_dsc`, `mail_log`, `mail_setting`, `payment_promise`, `portal_notice`, `price_list`, `price_list_item`, `print_template`, `print_template_party`, `recurring_invoice`, `recurring_run`, `salesman`, `scheme`, `signed_doc`, `trade_doc_line`, `van_day`
+- [4.1 Sales and billing](#er-sales-and-billing) (20) — `beat`, `beat_call`, `commission_run`, `company_dsc`, `mail_log`, `mail_setting`, `party_address`, `payment_promise`, `portal_notice`, `price_list`, `price_list_item`, `print_template`, `print_template_party`, `recurring_invoice`, `recurring_run`, `salesman`, `scheme`, `signed_doc`, `trade_doc_line`, `van_day`
 - [4.2 POS](#er-pos) (4) — `pos_bill`, `pos_cash_move`, `pos_counter`, `pos_shift`
 - [4.3 CRM](#er-crm) (7) — `crm_campaign`, `crm_contact`, `crm_note`, `crm_target`, `crm_task`, `lead`, `lead_activity`
 - [4.4 Projects and services](#er-projects-and-services) (4) — `project`, `project_bill`, `project_task`, `staff_rate`
@@ -140,6 +140,41 @@ erDiagram
     uuid price_list_id FK
     uuid salesman_id FK
     uuid beat_id FK
+  }
+  lns_application {
+    uuid id PK
+    uuid company_id FK
+    uuid borrowing_id FK
+    uuid created_by FK
+  }
+  lns_claim {
+    uuid id PK
+    uuid company_id FK
+    uuid borrowing_id FK
+    uuid asset_ledger_id FK
+    uuid sanction_voucher_id FK
+    uuid adjust_voucher_id FK
+    uuid created_by FK
+  }
+  lns_condition {
+    uuid id PK
+    uuid claim_id FK
+  }
+  lns_guarantee {
+    uuid id PK
+    uuid company_id FK
+    uuid borrowing_id FK
+  }
+  lns_guarantee_fee {
+    uuid id PK
+    uuid guarantee_id FK
+    uuid voucher_id FK
+  }
+  lns_move {
+    uuid id PK
+    uuid claim_id FK
+    uuid bank_ledger_id FK
+    uuid voucher_id FK
   }
   portal_link {
     uuid id PK
@@ -264,6 +299,20 @@ erDiagram
   ledger }o--|| account_group : "group_id"
   ledger }o--|| state : "state_code"
   ledger }o--|| currency : "currency"
+  lns_application }o--|| company : "company_id"
+  lns_application }o--|| app_user : "created_by"
+  lns_claim }o--|| voucher : "adjust_voucher_id"
+  lns_claim }o--|| app_user : "created_by"
+  lns_claim }o--|| company : "company_id"
+  lns_claim }o--|| ledger : "asset_ledger_id"
+  lns_claim }o--|| voucher : "sanction_voucher_id"
+  lns_condition }o--|| lns_claim : "claim_id"
+  lns_guarantee }o--|| company : "company_id"
+  lns_guarantee_fee }o--|| lns_guarantee : "guarantee_id"
+  lns_guarantee_fee }o--|| voucher : "voucher_id"
+  lns_move }o--|| lns_claim : "claim_id"
+  lns_move }o--|| ledger : "bank_ledger_id"
+  lns_move }o--|| voucher : "voucher_id"
   portal_link }o--|| company : "company_id"
   portal_link }o--|| ledger : "ledger_id"
   portal_link }o--|| app_user : "created_by"
@@ -305,7 +354,7 @@ erDiagram
   voucher_line }o--|| currency : "fx_currency"
 ```
 
-Links to tables in other areas: `access_profile`, `batch`, `beat`, `hd_ticket`, `item_group`, `number_series`, `price_list`, `project`, `project_task`, `salesman`, `stock_doc`, `tds_cert`, `tds_challan`, `voucher_type`.
+Links to tables in other areas: `access_profile`, `batch`, `beat`, `borrowing`, `hd_ticket`, `item_group`, `number_series`, `price_list`, `project`, `project_task`, `salesman`, `stock_doc`, `tds_cert`, `tds_challan`, `voucher_type`.
 
 ## account_group
 
@@ -444,6 +493,7 @@ Made in `001_platform.sql`.
 | books_from | date | no |  |  |
 | created_at | timestamptz | no |  |  |
 | is_demo_source | bool | no |  |  |
+| iec | text | yes |  |  |
 
 ## company_setting
 
@@ -599,6 +649,125 @@ Made in `003_accounting.sql`.
 | msme_activity | text | yes |  |  |
 | msme_checked_on | date | yes |  |  |
 | beat_seq | int4 | yes |  |  |
+
+## lns_application
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| number | text | no |  |  |
+| lender | text | no |  |  |
+| product | text | no |  |  |
+| scheme | text | yes |  |  |
+| amount | numeric | no |  |  |
+| purpose | text | yes |  |  |
+| status | text | no |  |  |
+| submitted_on | date | yes |  |  |
+| decided_on | date | yes |  |  |
+| sanctioned | numeric | yes |  |  |
+| rate | numeric | yes |  |  |
+| tenure_months | int4 | yes |  |  |
+| docs | jsonb | no |  |  |
+| borrowing_id | uuid | yes | FK | `borrowing.id` |
+| reason | text | yes |  |  |
+| note | text | yes |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+| updated_at | timestamptz | no |  |  |
+
+## lns_claim
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| number | text | no |  |  |
+| kind | text | no |  |  |
+| scheme | text | no |  |  |
+| authority | text | yes |  |  |
+| ref_no | text | yes |  |  |
+| borrowing_id | uuid | yes | FK | `borrowing.id` |
+| asset_ledger_id | uuid | yes | FK | `ledger.id` |
+| period_from | date | yes |  |  |
+| period_to | date | yes |  |  |
+| claimed | numeric | no |  |  |
+| rate | numeric | yes |  |  |
+| cap | numeric | yes |  |  |
+| status | text | no |  |  |
+| applied_on | date | yes |  |  |
+| sanctioned_on | date | yes |  |  |
+| sanctioned | numeric | yes |  |  |
+| received | numeric | no |  |  |
+| treatment | text | no |  |  |
+| life_years | int4 | yes |  |  |
+| released | numeric | no |  |  |
+| lock_in_until | date | yes |  |  |
+| sanction_voucher_id | uuid | yes | FK | `voucher.id` |
+| adjust_voucher_id | uuid | yes | FK | `voucher.id` |
+| reason | text | yes |  |  |
+| note | text | yes |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+| updated_at | timestamptz | no |  |  |
+
+## lns_condition
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| claim_id | uuid | no | FK | `lns_claim.id` |
+| what | text | no |  |  |
+| due_on | date | no |  |  |
+| every_months | int4 | yes |  |  |
+| done_on | date | yes |  |  |
+| note | text | yes |  |  |
+| created_at | timestamptz | no |  |  |
+
+## lns_guarantee
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| borrowing_id | uuid | no | FK | `borrowing.id` |
+| scheme | text | no |  |  |
+| guarantee_no | text | yes |  |  |
+| cover_pct | numeric | no |  |  |
+| covered_amount | numeric | no |  |  |
+| fee_pct | numeric | no |  |  |
+| start_on | date | no |  |  |
+| end_on | date | yes |  |  |
+| status | text | no |  |  |
+| note | text | yes |  |  |
+| created_at | timestamptz | no |  |  |
+
+## lns_guarantee_fee
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| guarantee_id | uuid | no | FK | `lns_guarantee.id` |
+| year_from | date | no |  |  |
+| base | numeric | no |  |  |
+| fee | numeric | no |  |  |
+| gst | numeric | no |  |  |
+| paid_on | date | no |  |  |
+| voucher_id | uuid | yes | FK | `voucher.id` |
+
+## lns_move
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| claim_id | uuid | no | FK | `lns_claim.id` |
+| kind | text | no |  |  |
+| date | date | no |  |  |
+| amount | numeric | no |  |  |
+| bank_ledger_id | uuid | yes | FK | `ledger.id` |
+| voucher_id | uuid | yes | FK | `voucher.id` |
+| note | text | yes |  |  |
+| created_at | timestamptz | no |  |  |
 
 ## portal_link
 
@@ -3341,6 +3510,12 @@ erDiagram
     uuid run_as FK
     uuid updated_by FK
   }
+  party_address {
+    uuid id PK
+    uuid company_id FK
+    uuid ledger_id FK
+    bpchar state_code FK
+  }
   payment_promise {
     uuid id PK
     uuid company_id FK
@@ -3435,7 +3610,7 @@ erDiagram
   van_day }o--|| salesman : "salesman_id"
 ```
 
-Links to tables in other areas: `app_user`, `company`, `godown`, `item`, `item_group`, `ledger`, `portal_link`, `trade_doc`, `uqc`, `voucher`.
+Links to tables in other areas: `app_user`, `company`, `godown`, `item`, `item_group`, `ledger`, `portal_link`, `state`, `trade_doc`, `uqc`, `voucher`.
 
 ## beat
 
@@ -3565,6 +3740,28 @@ Made in `300_invoice_mail.sql`.
 | run_as | uuid | yes | FK | `app_user.id` |
 | updated_by | uuid | yes | FK | `app_user.id` |
 | updated_at | timestamptz | no |  |  |
+
+## party_address
+
+Made in `1600_party_addresses.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| ledger_id | uuid | no | FK | `ledger.id` |
+| label | text | no |  |  |
+| name | text | yes |  |  |
+| gstin | text | yes |  |  |
+| line1 | text | no |  |  |
+| line2 | text | yes |  |  |
+| city | text | no |  |  |
+| pin | text | no |  |  |
+| state_code | bpchar | no | FK | `state.code` |
+| phone | text | yes |  |  |
+| is_default | bool | no |  |  |
+| active | bool | no |  |  |
+| created_at | timestamptz | no |  |  |
 
 ## payment_promise
 
