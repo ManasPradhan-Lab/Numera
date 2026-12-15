@@ -4,7 +4,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf
 
 const clean = (s: unknown) => String(s ?? '').replace(/₹/g, 'Rs.').replace(/[–—]/g, '-').replace(/[^\x20-\x7E]/g, ' ');
 export type Col = { h: string; w: number; right?: boolean };
-export type SimpleDoc = { title: string; from: string[]; to: { label: string; lines: string[] }; meta: string[]; cols: Col[]; rows: string[][]; bold?: number[]; after: string[]; sign?: string };
+export type SimpleDoc = { title: string; from: string[]; to: { label: string; lines: string[] }; meta: string[]; cols: Col[]; rows: string[][]; bold?: number[]; after: string[]; sign?: string; qr?: { png: Buffer; lines: string[] } };
 
 export async function simplePdf(d: SimpleDoc): Promise<Buffer> {
   const pdf = await PDFDocument.create(); const F = await pdf.embedFont(StandardFonts.Helvetica), B = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -29,6 +29,10 @@ export async function simplePdf(d: SimpleDoc): Promise<Buffer> {
     y -= 13;
   });
   y -= 6; for (const l of d.after) { if (y < M + 30) newPage(); text(l, M, 9); y -= 13; }
+  // FLW-13 a UPI QR to pay the balance, with its words beside it.
+  if (d.qr) { const q = await pdf.embedPng(d.qr.png).catch(() => null);
+    if (q) { const s = 70; if (y - s < M + 30) newPage(); y -= 6; page.drawImage(q, { x: M, y: y - s, width: s, height: s });
+      d.qr.lines.forEach((l, i) => page.drawText(clean(l), { x: M + s + 10, y: y - 14 - i * 12, size: i ? 8.5 : 9.5, font: i ? F : B, color: i ? muted : ink })); y -= s + 6; } }
   if (d.sign) { if (y < M + 60) newPage(); y -= 30; page.drawText(clean(d.sign), { x: W - M - F.widthOfTextAtSize(clean(d.sign), 9), y, size: 9, font: F, color: ink }); }
   pages.forEach((p, i) => { const s = `Page ${i + 1} of ${pages.length}`; p.drawText(s, { x: W - M - F.widthOfTextAtSize(s, 7.5), y: 22, size: 7.5, font: F, color: muted }); });
   return Buffer.from(await pdf.save());

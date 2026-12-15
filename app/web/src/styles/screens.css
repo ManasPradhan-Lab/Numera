@@ -539,3 +539,6 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 /* PRN-15 report prints: no tab strips; typed answers print as plain text, empty boxes drop out */
 @media print{.tabs{display:none!important}textarea.in:placeholder-shown,input.in:placeholder-shown{display:none!important}
   main .in{border-color:transparent!important;background:none!important;box-shadow:none!important;appearance:none;resize:none;padding-left:0}}
+.soa-upi{padding:10px 14px}
+/* FLW-14 salary bank advice letter */
+.bank-advice .pad p{margin:0 0 10px}.ba-sign{margin-top:28px!important;text-align:right}

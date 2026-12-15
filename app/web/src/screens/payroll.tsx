@@ -1,8 +1,8 @@
 // PY01 Run Payroll, SST1 Salary Structures, PHD1 Pay Heads, PSL1 Payslips (HR-02).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLoad, send, ddmmyyyy, DateInput } from '../lib/ui';
 import { WaButton } from '../lib/wa';
-import { csv } from '../lib/report';
+import { csv, download, plain } from '../lib/report';
 import type { Ctx } from '../shell/Shell';
 
 const TABS: Record<string, string> = { PY01: 'Run Payroll', SST1: 'Salary Structures', PHD1: 'Pay Heads', PSL1: 'Payslips', STA1: 'PF, ESI and PT', TAX1: 'Income Tax', F130: 'Form 130', F138: 'Form 138', LN01: 'Loans and Advances', GRT1: 'Gratuity' };
@@ -37,6 +37,8 @@ function Run({ go, toast, open }: Ctx & { open: (id: string) => void }) {
   const doit = async (fn: () => Promise<any>, done?: string) => { setMsg(''); try { await fn(); if (done) toast(done); both(); } catch (e: any) { setMsg(e.message); } };
   const workOut = () => doit(() => send('POST', '/api/payroll/runs', { month }), `Salary for ${mname(month)} worked out`);
   const post = (allow = false) => doit(() => send('POST', `/api/payroll/runs/${run.id}/post`, { allow_unmarked: allow }), 'Salary journal posted');
+  const [panel, setPanel] = useState<'' | 'advice' | 'mail'>('');
+  useEffect(() => setPanel(''), [run?.id]);
   const pay = () => doit(() => send('POST', `/api/payroll/runs/${run.id}/pay`, { bank_ledger_id: bank, date: payOn }), 'Salary payment entered');
   const cancel = () => { const reason = run.status === 'posted' ? window.prompt('Reason for cancelling this payroll') : 'draft'; if (reason) doit(() => send('POST', `/api/payroll/runs/${run.id}/cancel`, { reason }), 'Payroll cancelled'); };
   const saveAdj = () => adj && doit(async () => { await send('PUT', `/api/payroll/runs/${run.id}/adjust/${adj.emp.employee_id}`, { adjust: adj.list }); setAdj(null); });
@@ -62,8 +64,11 @@ function Run({ go, toast, open }: Ctx & { open: (id: string) => void }) {
       {run && <div className="foot">{run.voucher && <span className="note">Journal {run.voucher}{run.pay_voucher ? ` · paid ${run.pay_voucher}` : ''}</span>}<span className="r"></span>
         {run.status !== 'cancelled' && <button className="btn" onClick={cancel}>{run.status === 'draft' ? 'Discard Draft' : 'Cancel Payroll'}</button>}
         {run.status === 'draft' && <button className="btn p" onClick={() => post(false)}>Post Salary</button>}
+        {run.status === 'posted' && <><button className="btn" onClick={() => setPanel('advice')} title="Letter and CSV for the bank to credit each employee">Bank Advice</button><button className="btn" onClick={() => setPanel('mail')}>Email Payslips</button></>}
         {run.status === 'posted' && !run.pay_voucher && <><select className="in" value={bank} onChange={e => setBank(e.target.value)}><option value="">Pay from…</option>{banks.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
-          <DateInput className="in" value={payOn} onChange={e => setPayOn(e.target.value)} /><button className="btn p" onClick={pay} disabled={!bank}>Pay Salary</button></>}</div>}</div></div>
+          <DateInput className="in" value={payOn} onChange={e => setPayOn(e.target.value)} /><button className="btn p" onClick={pay} disabled={!bank}>Pay Salary</button></>}</div>}
+      {run && panel === 'advice' && <BankAdvice runId={run.id} toast={toast} onClose={() => setPanel('')} />}
+      {run && panel === 'mail' && <PayslipMail runId={run.id} toast={toast} onClose={() => setPanel('')} />}</div></div>
       {adj && <div className="col view"><div className="cd"><h2 data-sn="1">{adj.emp.name}: this month only</h2><p className="note">Bonus, arrears, incentive, advance recovery, fines: for {mname(month)} only.</p>
         {adj.list.map((a, i) => <div key={i} className="fg"><label className="fld"><span>What</span><input className="in" value={a.name ?? ''} onChange={e => setAdj({ ...adj, list: adj.list.map((x, j) => j === i ? { ...x, name: e.target.value } : x) })} /></label>
           <label className="fld"><span>Type</span><select className="in" value={a.kind} onChange={e => setAdj({ ...adj, list: adj.list.map((x, j) => j === i ? { ...x, kind: e.target.value } : x) })}><option value="earning">Add to pay</option><option value="deduction">Deduct</option></select></label>
@@ -323,4 +328,48 @@ function Gratuity({ go, toast }: Ctx) {
           <td className="row-act">{!r.paid && r.eligible && <button className="btn t" onClick={() => pay(r)}>Pay</button>}</td></tr>)
           : <tr><td colSpan={7} className="empty">No employees.</td></tr>}</tbody></table></div><p className="note">Wages are from the latest posted payslip, with the Code on Wages 50% rule. For accounts under Ind AS 19 / AS 15 an actuarial valuation is still needed.</p></div></>}
   </>;
+}
+
+// FLW-14 Salary bank advice (letter to the bank + CSV for bulk upload) and FLW-15 payslips by email, from PY01.
+const useEsc = (f: () => void) => useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') f(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [f]);
+
+export function BankAdvice({ runId, toast, onClose }: { runId: string; toast: (m: string) => void; onClose: () => void }) {
+  const { data: a, err } = useLoad<any>(`/api/payroll/runs/${runId}/bank-advice`); useEsc(onClose);
+  if (err) return <div className="cd"><p className="msg bad">{err}</p></div>;
+  if (!a) return <div className="cd"><p className="note cd-pad">Loading…</p></div>;
+  return <div className="cd print-solo bank-advice"><h2 data-sn="8">Salary bank advice · {a.month_name}</h2>
+    <div className="pad">
+      <p className="print-only"><b>{a.company}</b></p>
+      <p>Date: {ddmmyyyy(a.today)}</p>
+      <p>To,<br />The Branch Manager{a.bank ? <><br />{a.bank}</> : null}</p>
+      <p><b>Subject: Salary transfer for {a.month_name}</b></p>
+      <p>Please debit our account{a.bank_acno ? ` No. ${a.bank_acno}` : ''} with ₹{plain(a.total)} ({a.words}) and credit the accounts below with the amounts shown, as salary for {a.month_name}.</p>
+      <div className="tw"><table className="rp"><thead><tr><th>Sr.</th><th>Beneficiary</th><th>Account No.</th><th>IFSC</th><th className="num">Amount ₹</th></tr></thead>
+        <tbody>{a.rows.map((r: any, i: number) => <tr key={r.code}><td>{i + 1}</td><td>{r.name}<small className="no-print">{r.code}</small></td><td className="code">{r.acno}</td><td className="code">{r.ifsc}</td><td className="num">{plain(r.net)}</td></tr>)}</tbody>
+        <tfoot><tr className="tot"><td colSpan={4}>Total ({a.rows.length} employees)</td><td className="num">{plain(a.total)}</td></tr></tfoot></table></div>
+      <p className="ba-sign">For {a.company}<br /><br /><br />Authorised Signatory</p>
+      {a.missing.length > 0 && <p className="msg bad no-print">No bank account or IFSC for {a.missing.map((m: any) => `${m.name} (₹${plain(m.net)})`).join(', ')}: pay them separately or add the details in Employees.</p>}
+    </div>
+    <div className="foot no-print"><span className="r">{a.pay_voucher ? `Salary paid ${a.pay_voucher} on ${ddmmyyyy(a.paid_on)}` : 'Salary not paid in the books yet'}</span><button className="btn" onClick={onClose}>Close</button>
+      <button className="btn" onClick={() => download(`/api/payroll/runs/${runId}/bank-advice.csv`, toast)}>Download CSV for Bank Upload</button><button className="btn p" onClick={() => window.print()}>Print Letter</button></div>
+  </div>;
+}
+
+export function PayslipMail({ runId, toast, onClose }: { runId: string; toast: (m: string) => void; onClose: () => void }) {
+  const { data, reload, err } = useLoad<any>(`/api/mail/payslips/${runId}`); useEsc(onClose);
+  const [off, setOff] = useState<Set<string>>(new Set()); const [busy, setBusy] = useState(false); const [res, setRes] = useState<any>(null);
+  if (err) return <div className="cd"><p className="msg bad">{err}</p></div>;
+  if (!data) return <div className="cd"><p className="note cd-pad">Loading…</p></div>;
+  const ready = data.rows.filter((r: any) => r.email && !off.has(r.id));
+  const flip = (id: string) => { const n = new Set(off); if (n.has(id)) n.delete(id); else n.add(id); setOff(n); };
+  const go = async () => { setBusy(true); try { const r = await send('POST', `/api/mail/payslips/${runId}`, { ids: ready.map((x: any) => x.id) }); setRes(r); toast(`${r.sent} payslip${r.sent === 1 ? '' : 's'} emailed`); reload(); } catch (e: any) { toast(e.message); } finally { setBusy(false); } };
+  return <div className="cd no-print mail-panel"><h2 data-sn="9">Email payslips</h2>
+    {!data.configured && <p className="note cd-pad">Set up the mail server first (Settings › Setup › Email Settings, ML01).</p>}
+    <div className="tw"><table className="rp"><thead><tr><th>Send</th><th>Employee</th><th>Email</th><th className="num">Net ₹</th><th>Sent</th></tr></thead><tbody>
+      {data.rows.map((r: any) => <tr key={r.id}><td><input type="checkbox" aria-label={'Send to ' + r.name} disabled={!r.email} checked={!!r.email && !off.has(r.id)} onChange={() => flip(r.id)} /></td>
+        <td>{r.name}<small>{r.code}</small></td><td>{r.email || <span className="muted">No email saved</span>}</td><td className="num">{plain(r.net)}</td><td>{r.sent_at || ''}</td></tr>)}</tbody></table></div>
+    {res && <p className="note cd-pad">{res.sent} sent{res.failed ? `, ${res.failed} not sent (${res.errors.slice(0, 3).join('; ')})` : ''}{res.no_email.length ? `; no email for ${res.no_email.length}` : ''}.</p>}
+    <div className="foot esc"><span className="r">{ready.length} of {data.rows.length} will get their payslip PDF</span><button className="btn" onClick={onClose}>Close</button>
+      <button className="btn p" disabled={busy || !ready.length || !data.configured} onClick={go}>{busy ? 'Sending…' : `Email ${ready.length} Payslips`}</button></div>
+  </div>;
 }

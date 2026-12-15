@@ -4,6 +4,7 @@ What reached `main`, newest first, from the git history (merged pull requests an
 
 ## 15-Dec-2026
 
+- **PR 76** · Flow round 3: statements to all customers, automatic receipt emails, deliver-to branch on POs (FLW-10..12) (`4b657c52`)
 - **PR 74** · Flow round 2: place of supply from Ship To, Statement of Account, send receipt after saving (FLW-07..09) (`38586f4c`)
 - **PR 72** · Print formats part 2: gate/visitor pass, labels, pick and packing lists, export packing list with IEC, HR letters, board notice and minutes, portal statement, report prints (`ebbef2e3`)
 - **PR 70** · Flow improvements: next-document buttons, copy as new, Bill to / Ship to, receive/pay from invoice, oldest bills first (`dceb6523`)
@@ -36,6 +37,5 @@ What reached `main`, newest first, from the git history (merged pull requests an
 - **PR 54** · ESG and BRSR reporting (ESG-01..10) (`74704954`)
 - **PR 52** · Customer portal: sign-in, invoices, pay online, quotes, Form 16A, disputes (CPT-01..08) (`b35ba371`)
 - **PR 51** · Marketing: surveys and NPS, sign-up forms, dashboard (MKT-08..10) (`77ba5a53`)
-- **PR 50** · One link per app, and demo sign-ins per job and module (`d5c944d1`)
-- **PR 49** · Merge pull request #49 from ManasPradhan-Lab/claude/project-thread-j68ap4 (`0a931f18`)
+- **PR 50** · Merge pull request #50 from ManasPradhan-Lab/claude/project-thread-sc90ub (`d5c944d1`)
 

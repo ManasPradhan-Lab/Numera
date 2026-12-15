@@ -4,14 +4,14 @@ One story per feature, with how we will know it is done, filed under the same nu
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 38586f4c (2026-12-15). 348 of 414 stories built.
+Last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15). 349 of 418 stories built.
 
 ## Story tree
 
-- [1 Accounting](#s-1): 1.1 Accounting US-ACC-01 to 06 · 1.2 GST compliance US-GST-01 to 20 · 1.3 TDS/TCS US-TDS-01 to 06 · 1.4 Fixed assets US-FA-01 to 02
+- [1 Accounting](#s-1): 1.1 Accounting US-ACC-01 to 06 · 1.2 GST compliance US-GST-01 to 16 · 1.3 TDS/TCS US-TDS-01 to 06 · 1.4 Fixed assets US-FA-01 to 02
 - [2 Compliance](#s-2): 2.1 Licences and renewals US-LIC-01 to 08 · 2.2 Labour law compliance US-LBR-01 to 10
 - [3 Finance](#s-3): 3.1 Treasury US-TRY-01 to 04 · 3.2 Costing and MIS US-CST-01 to 03 · 3.3 Internal audit US-IA-01 to 03 · 3.4 Company secretarial US-CS-01 to 02 · 3.5 Documents US-DOC-01 to 02 · 3.6 Capex projects US-CPX-01
-- [4 Sales](#s-4): 4.1 Sales and billing US-SAL-01 to 11 · 4.2 POS US-POS-01 to 04 · 4.3 CRM US-CRM-01 to 07 · 4.4 Projects and services US-PRJ-01 to 04 · 4.5 Exports and imports US-EXM-01 to 04 · 4.6 Dealer management US-DMS-01 to 08 · 4.7 Service and warranty US-SVC-01 to 04 · 4.8 Subscriptions US-SUB-01 to 10 · 4.9 Customer portal US-CPT-01 to 08 · 4.10 Appointments US-APT-01 to 06
+- [4 Sales](#s-4): 4.1 Sales and billing US-SAL-01 to 13 · 4.2 POS US-POS-01 to 04 · 4.3 CRM US-CRM-01 to 07 · 4.4 Projects and services US-PRJ-01 to 04 · 4.5 Exports and imports US-EXM-01 to 04 · 4.6 Dealer management US-DMS-01 to 08 · 4.7 Service and warranty US-SVC-01 to 04 · 4.8 Subscriptions US-SUB-01 to 10 · 4.9 Customer portal US-CPT-01 to 08 · 4.10 Appointments US-APT-01 to 06
 - [5 Tenders](#s-5): 5.1 Government tenders US-GEM-01 to 10
 - [6 Purchase](#s-6): 6.1 Purchase US-PUR-01 to 12 · 6.2 Sourcing US-SRC-01 to 03
 - [7 Vendors](#s-7): 7.1 Vendor portal US-VPT-01 to 04 · 7.2 Vendor management US-VMS-01 to 10
@@ -24,7 +24,7 @@ Last made: 15-Dec-2026, from `main` at 38586f4c (2026-12-15). 348 of 414 stories
 - [14 Fleet](#s-14): 14.1 Fleet management US-FLT-01 to 10
 - [15 ESG](#s-15): 15.1 ESG and BRSR US-ESG-01 to 10 · 15.2 Print formats US-PRN-01 to 15
 - [16 Production](#s-16): 16.1 Manufacturing US-MFG-01 to 08 · 16.2 Plant maintenance US-PM-01 to 03 · 16.3 Shop floor US-SFC-01 to 02 · 16.4 Product lifecycle US-PLM-01 to 08
-- [17 HRMS](#s-17): 17.1 Payroll and HR US-HR-01 to 31 · 17.2 Staff planning US-STP-01 to 05
+- [17 HRMS](#s-17): 17.1 Payroll and HR US-HR-01 to 15 · 17.2 Staff planning US-STP-01 to 05
 - [18 Across the app](#s-18): 18.1 Platform services US-PLT-01 to 08 · 18.2 Editions US-EDN-01 to 05 · 18.3 AI and smart features US-AI-01 to 23
 
 <a id="s-1"></a>
@@ -668,6 +668,18 @@ Done when:
 - **While an IRN is active**, the invoice cannot be changed or cancelled in the books.
 - **Cancelling an IRN** is allowed only within 24 hours of the acknowledgement, with the IRP reason code (duplicate, data entry mistake, order cancelled, others) and a remark. After that, a credit note is the way. A cancelled IRN's document number cannot be used again, so the invoice is cancelled and a new one issued.
 - **Live mode** is refused with a clear message until a GST Suvidha Provider is connected.
+
+<a id="s-flw-16"></a>
+
+### US-FLW-16 · Pay GST from GSTR-3B — In progress (70%)
+
+As the accountant, I want pay GST from GSTR-3B: after the 3B set-off, Pay GST opens a payment voucher for what is owed on GST Payable with the challan narration.
+
+Done when:
+
+- After the GSTR-3B set-off journal is posted (G3B1), a "Pay GST" button opens a Payment Voucher (PV01) with GST Payable debited by what is still owed on it (its credit balance) and the narration "GST paid for <period> (GSTIN …) by challan (PMT-06), CPIN: " for the challan number. The user picks the bank and saves.
+- Nothing owed: it says so.
+- Why: Tally and Zoho record the GST payment from the return; in Numera the user had to find GST Payable and work out the amount.
 
 ## 1.3 TDS/TCS
 
@@ -1580,7 +1592,7 @@ Done when:
 
 <a id="s-flw-10"></a>
 
-### US-FLW-10 · Statements to all customers — In progress (75%)
+### US-FLW-10 · Statements to all customers — Built
 
 As the sales manager, I want statements to all customers: send to All Customers on SOA1 (each customer with a balance gets its own statement PDF by email; untick any) and an optional automatic send on the 1st of every month.
 
@@ -1593,7 +1605,7 @@ Done when:
 
 <a id="s-flw-11"></a>
 
-### US-FLW-11 · Email every receipt automatically — In progress (75%)
+### US-FLW-11 · Email every receipt automatically — Built
 
 As the sales manager, I want email every receipt automatically: setting in Email Settings: each new receipt is emailed to the customer with its PDF once, retried if it fails.
 
@@ -1603,6 +1615,18 @@ Done when:
 - Only receipts saved after it is turned on are sent, so old receipts are never sent in a batch. Re-saving the settings keeps that start time.
 - Each receipt is sent once, to the party on its credit side that has an email address. Failed sends are tried again on the usual times and can be sent again from the sent log (ML02) with the PDF.
 - Why: Zoho's payment thank-you mail; customers ask for a receipt to close their own books.
+
+<a id="s-flw-13"></a>
+
+### US-FLW-13 · UPI QR on the statement of account — In progress (70%)
+
+As the sales manager, I want uPI QR on the statement of account: statement for a customer who owes money shows a UPI QR and pay link for the balance, on screen, PDF and email.
+
+Done when:
+
+- When the company has a UPI ID (Settings, sales.upi_id) and UPI QR printing is on, a statement for a customer who owes money shows "Scan to pay ₹<closing balance>" with a QR, on screen, on the PDF and in the email text (as a UPI pay link).
+- Suppliers and customers with nothing owed get no QR. The QR names the statement in the payment note.
+- Why: invoices already carry a UPI QR (SAL-09); the statement is where the customer sees the full amount owed.
 
 ## 4.2 POS
 
@@ -2578,7 +2602,7 @@ Done when:
 
 <a id="s-flw-12"></a>
 
-### US-FLW-12 · Deliver to our branch on purchase orders — In progress (30%)
+### US-FLW-12 · Deliver to our branch on purchase orders — In progress (45%)
 
 As the purchase manager, I want deliver to our branch on purchase orders: branch field on documents when there are several branches; the branch GSTIN buys or sells (tax split follows) and the PO prints Deliver to the branch address and GSTIN.
 
@@ -4844,6 +4868,33 @@ Done when:
 - **Booking the claim** sets the advance off: journal Dr Employee Reimbursements Payable Cr Employee Travel Advances for the smaller of advance and claim. What is left is repaid from the bank or with salary (not taxed). When the advance was larger, the trip shows "Recover from salary" and the next payroll deducts "Travel advance recovery" (TRADV), credited to the advance ledger, until fully recovered.
 - **Cancel** a booked claim (not yet paid): its vouchers and the set-off are cancelled and the trip is open to claim again.
 
+<a id="s-flw-14"></a>
+
+### US-FLW-14 · Salary bank advice and bank upload CSV — In progress (70%)
+
+As the HR manager, I want salary bank advice and bank upload CSV: for a posted payroll: letter to the bank with each account, IFSC and net pay, and a CSV for bulk upload; employees without bank details named.
+
+Done when:
+
+- Run Payroll (PY01), once the salary is posted: "Bank Advice" shows a letter to the bank: debit our account (the bank the salary was paid from) with the total, and credit each employee's account and IFSC with their net pay. Amount in words, signature line.
+- "Download CSV for Bank Upload": serial, beneficiary name (the name on the bank account where saved), account number, IFSC, amount, narration "Salary <month> <code>", for the bank's bulk-payment upload.
+- Employees with no account number or IFSC are named with their net pay so they are paid separately.
+- Only the owner and accountant can see it.
+- Why: Tally prints a salary payment advice and Zoho Payroll gives a bank transfer file; Numera had one lump payment only.
+
+<a id="s-flw-15"></a>
+
+### US-FLW-15 · Payslips by email — Built
+
+As the HR manager, I want payslips by email: email each employee their payslip PDF for a posted month; untick anyone; logged per payslip and retried with the PDF.
+
+Done when:
+
+- Run Payroll (PY01), posted month: "Email Payslips" lists each employee with their email and net pay. Untick anyone, then send: each gets their own payslip PDF (earnings, deductions, net pay in words, PAN, UAN, last four digits of the bank account).
+- Employees with no email are listed as skipped. Each send is logged (ML02) against the payslip, and failed sends can be sent again with the PDF.
+- Only the owner and accountant can send.
+- Why: Zoho Payroll and greytHR email payslips every month; Numera had WhatsApp only.
+
 ## 17.2 Staff planning
 
 <a id="s-stp-01"></a>
@@ -5342,7 +5393,7 @@ Done when:
 
 <a id="s-con-03"></a>
 
-### US-CON-03 · Module activation per company — Built
+### US-CON-03 · Module activation per company — In progress (75%)
 
 As the owner, I want module activation per company: 35 modules (Accounting Core always on) switched on or off per company in a keyboard grid with sets (Accounting only, Accounting + HRMS, Trading, Manufacturing, Services, HRMS only, Everything); needs and needed-by applied; a switched-off module disappears from menus, Ctrl K, side panel, phone app, and its API answers 403; data kept.
 
@@ -5396,7 +5447,7 @@ Done when:
 
 <a id="s-con-07"></a>
 
-### US-CON-07 · Account gate on every request — Built
+### US-CON-07 · Account gate on every request — In progress (75%)
 
 As the owner, I want account gate on every request: every signed-in request checks the account: on hold, closed or ended demo cannot sign in or call the API; ended trial is read-only; switched-off modules' own APIs answer 403; /api/auth/me returns modules off, menu groups off, plan and days left.
 
