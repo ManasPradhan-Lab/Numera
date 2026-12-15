@@ -88,6 +88,7 @@ export async function checkVoucher(db: pg.Pool | pg.PoolClient, company: string,
     }
     const amt = l.dr || l.cr;
     for (const b of l.bills!) {
+      if (b.ref_type === 'fifo') { if (l.bills!.length > 1 || l.fx) throw new Bad(`${where(i)}: "oldest bills first" is for one rupee amount on the line`); continue; }   // FLW-06, expanded when saved
       if (!REF_TYPES.includes(b.ref_type)) throw new Bad(`${where(i)}: bill type must be new, against, advance or on account`);
       if (b.amount < 0) throw new Bad(`${where(i)}: bill amounts cannot be negative`);
       if (!b.bill_name && b.ref_type === 'against') throw new Bad(`${where(i)}: give the bill number it settles`);
@@ -132,6 +133,19 @@ export async function checkVoucher(db: pg.Pool | pg.PoolClient, company: string,
   return { lines, info, dr, party: party?.ledger_id ?? null };
 }
 
+/** FLW-06 Split an amount over the pending bills it can settle, oldest first (a credit settles receivables, a debit payables); the rest on account. */
+export async function oldestFirst(db: pg.Pool | pg.PoolClient, ledgerId: string, side: 'dr' | 'cr', amount: number, exceptVoucher: string | null = null): Promise<Bill[]> {
+  const out: Bill[] = []; let left = Math.round(amount * 100) / 100;
+  for (const p of await pendingBills(db, ledgerId, exceptVoucher)) {
+    if (left <= 0) break;
+    if (!((side === 'cr' && p.pending > 0) || (side === 'dr' && p.pending < 0))) continue;
+    const take = Math.round(Math.min(left, Math.abs(p.pending)) * 100) / 100;
+    out.push({ ref_type: 'against', bill_name: p.bill_name, amount: take }); left = Math.round((left - take) * 100) / 100;
+  }
+  if (left > 0) out.push({ ref_type: 'on_account', bill_name: '', amount: left });
+  return out;
+}
+
 /** Pending bills of a party ledger: new bills less amounts settled against them. Positive = receivable side (Dr). */
 export async function pendingBills(db: pg.Pool | pg.PoolClient, ledgerId: string, exceptVoucher: string | null = null) {
   return (await db.query(`
@@ -164,6 +178,8 @@ export async function saveVoucher(client: pg.PoolClient, req: any, c: string, t:
   for (const l of lines) {
     const L = info.get(l.ledger_id)!;
     if (L.is_bill_wise && !l.bills!.length) l.bills = [{ ref_type: ['receipt', 'payment'].includes(t.base_type) ? 'on_account' : 'new', bill_name: '', amount: l.dr || l.cr, fx_amount: l.fx?.amount ?? null }];
+    // FLW-06 "Oldest bills first": one amount settles the party's pending bills from the oldest; anything left stays on account.
+    if (l.bills!.length === 1 && l.bills![0].ref_type === 'fifo') l.bills = await oldestFirst(client, l.ledger_id, l.dr ? 'dr' : 'cr', l.dr || l.cr, existing?.id ?? null);
     for (const b of l.bills!.filter(b => b.ref_type === 'against')) {
       const p = (await pendingBills(client, l.ledger_id, existing?.id ?? null)).find(x => x.bill_name === b.bill_name);
       if (!p) throw new Bad(`${L.name}: no pending bill ${b.bill_name}`);

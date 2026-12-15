@@ -13,6 +13,8 @@ import { sealP12 as seal, openP12 as unseal, invoicePdf } from '../lib/invoicepd
 import { templateFor } from './printtemplates.ts';
 import { privateIp } from './integrations.ts';
 import { reminderList, reminderLetter } from './reminders.ts';
+import { buildStatement, statementText, statementPdf, receiptText, receiptPdf } from './statements.ts';
+import { voucherPrint } from './voucherprint.ts';
 
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 const SECURITY = ['starttls', 'tls', 'none'];
@@ -233,10 +235,47 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     return sendOrSay(await reminderSend(c, cfg, req.params.ledger, req.body || {}, req.user.id, false));
   }));
 
+  // ---- FLW-08 Statement of account, FLW-09 receipt ----
+  const pdfBuf = async (d: Promise<Buffer>, name: string) => ({ filename: name.replace(/[\\/:*?"<>|]/g, '-') + '.pdf', content: await d, contentType: 'application/pdf' });
+  const statementMail = async (c: string, headers: Record<string, string>, ledger: string, from?: string, upto?: string) => {
+    const s = await buildStatement(app, db, headers, c, ledger, { from, to: upto });
+    const subject = `Statement of account ${dmy(s.from)} to ${dmy(s.to)} - ${s.company.name}`;
+    return { s, subject, body: statementText(s), att: await pdfBuf(statementPdf(s), `Statement ${s.party.name} ${s.from} to ${s.to}`) };
+  };
+  const receiptMail = async (c: string, id: string) => {
+    const v = await voucherPrint(db, c, id);
+    if (v.kind !== 'receipt') throw new Bad('Only a receipt voucher goes to the customer this way');
+    if (v.status !== 'posted') throw new Bad('This receipt is not posted', 409);
+    return { v, subject: `Payment receipt ${v.number} - Rs. ${inr(v.amount)} - ${v.us.trade || v.us.name}`, body: receiptText(v), att: await pdfBuf(receiptPdf(v), `Receipt ${v.number}`) };
+  };
+  app.post('/api/mail/statement/:ledger', h(async (req) => {
+    mustEdit(req, 'sales'); const c = companyOf(req); const cfg = await mustCfg(c); const b = req.body || {};
+    if (!isUuid(req.params.ledger)) throw new Bad('Choose a customer or supplier', 404);
+    const m = await statementMail(c, fwd(req), req.params.ledger, b.from, b.upto);
+    const to = addresses(b.to ?? m.s.party.email); if (!to.length) throw new Bad(`Give ${m.s.party.name}'s email address (or save it on the ledger)`);
+    return sendOrSay(await deliver(c, cfg, { kind: 'statement', ledger_id: m.s.party.id, to, cc: addresses(b.cc), subject: str(b.subject, 250) || m.subject, body: str(b.body, 5000) || m.body, by: req.user.id }, [m.att]));
+  }));
+  app.post('/api/mail/receipt/:id', h(async (req) => {
+    mustEdit(req, 'sales'); const c = companyOf(req); const cfg = await mustCfg(c); const b = req.body || {};
+    const m = await receiptMail(c, req.params.id);
+    const to = addresses(b.to ?? m.v.party?.email); if (!to.length) throw new Bad(`Give ${m.v.party?.name || 'the customer'}'s email address (or save it on the ledger)`);
+    return sendOrSay(await deliver(c, cfg, { kind: 'receipt', voucher_id: m.v.id, ledger_id: m.v.party?.id || null, to, cc: addresses(b.cc), subject: str(b.subject, 250) || m.subject, body: str(b.body, 5000) || m.body, by: req.user.id }, [m.att]));
+  }));
+  // The words for the email box and the WhatsApp message, before anything is sent.
+  const sentLog = async (c: string, kind: string, col: 'voucher_id' | 'ledger_id', id: string) => (await db.query(`select m.id, m.channel, m.status, m.error, m.to_addr, m.auto, to_char(coalesce(m.sent_at, m.created_at) at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') at, u.name by
+      from mail_log m left join app_user u on u.id = m.created_by where m.${col} = $1 and m.company_id = $2 and m.kind = $3 order by m.created_at desc limit 20`, [id, c, kind])).rows;
+  app.get('/api/mail/receipt/:id', h(async (req) => { const c = companyOf(req); const m = await receiptMail(c, req.params.id);
+    return { configured: !!(await cfgOf(c)), attach_pdf: true, to: m.v.party?.email || '', phone: m.v.party?.phone || '', subject: m.subject, body: m.body, log: await sentLog(c, 'receipt', 'voucher_id', m.v.id) }; }));
+  app.get('/api/mail/statement/:ledger', h(async (req) => {
+    const q = req.query || {}; if (!isUuid(req.params.ledger)) throw new Bad('Choose a customer or supplier', 404);
+    const s = await buildStatement(app, db, fwd(req), companyOf(req), req.params.ledger, { from: q.from, to: q.upto });
+    return { configured: !!(await cfgOf(companyOf(req))), attach_pdf: true, to: s.party.email, phone: s.party.phone, subject: `Statement of account ${dmy(s.from)} to ${dmy(s.to)} - ${s.company.name}`, body: statementText(s), log: await sentLog(companyOf(req), 'statement', 'ledger_id', s.party.id) };
+  }));
+
   // ---- WhatsApp: share links only (wa.me); the share is logged ----
   app.post('/api/mail/share', h(async (req) => {
     mustEdit(req, 'sales'); const c = companyOf(req); const b = req.body || {};
-    if (!['invoice', 'reminder'].includes(b.kind)) throw new Bad('Say what was shared: invoice or reminder');
+    if (!['invoice', 'reminder', 'statement', 'receipt'].includes(b.kind)) throw new Bad('Say what was shared: invoice, reminder, statement or receipt');
     const v = isUuid(b.voucher_id) ? (await db.query('select id, party_ledger_id from voucher where id = $1 and company_id = $2', [b.voucher_id, c])).rows[0] : null;
     const l = isUuid(b.ledger_id) ? (await db.query('select id from ledger where id = $1 and company_id = $2', [b.ledger_id, c])).rows[0] : null;
     if (!v && !l) throw new Bad('Choose the invoice or customer that was shared');
@@ -267,6 +306,11 @@ export function registerMail(app: FastifyInstance, db: pg.Pool, opts: { schedule
     if (m.channel !== 'email' || m.status !== 'failed') throw new Bad('Only a failed email can be sent again', 409);
     if (m.kind === 'invoice' && m.voucher_id) { const x = await invoiceAgain(c, cfg, m, fwd(req)); return sendOrSay(await deliver(c, cfg, x.row, x.att)); }
     if (!m.to_addr) throw new Bad('This message has no address to send to', 409);
+    // A statement or receipt goes again with its PDF, made afresh (the statement for the period in its subject).
+    if (m.kind === 'receipt' && m.voucher_id) { const x = await receiptMail(c, m.voucher_id); return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }, [x.att])); }
+    if (m.kind === 'statement' && m.ledger_id) { const p = String(m.subject).match(/(\d{2})-(\d{2})-(\d{4}) to (\d{2})-(\d{2})-(\d{4})/);
+      const x = await statementMail(c, fwd(req), m.ledger_id, p ? `${p[3]}-${p[2]}-${p[1]}` : undefined, p ? `${p[6]}-${p[5]}-${p[4]}` : undefined);
+      return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }, [x.att])); }
     return sendOrSay(await deliver(c, cfg, { id: m.id, kind: m.kind, to: addresses(m.to_addr), cc: addresses(m.cc), subject: m.subject, body: m.body }));
   }));
 

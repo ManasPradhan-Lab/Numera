@@ -44,7 +44,8 @@ export function registerExim(app: FastifyInstance, db: pg.Pool) {
     await audit(db, req, 'exim_lut', r.id, 'insert', null, { fy, arn }); return { id: r.id, fy }; }));
 
   // ---------- EXM-01 export invoices and shipping bills ----------
-  const exportsOf = async (c: string, where = '', args: any[] = []) => (await db.query(`select v.id voucher_id, v.number, to_char(v.date,'YYYY-MM-DD') date, l.name party, v.doc->'fx' fx, (v.doc->>'lut')::boolean lut,
+  const exportsOf = async (c: string, where = '', args: any[] = []) => (await db.query(`select v.id voucher_id, v.number, to_char(v.date,'YYYY-MM-DD') date, l.name party,
+      v.doc->'supplier' exporter, v.doc->'party' buyer, l.contact buyer_contact, (select iec from company where id = v.company_id) iec, (select address from company where id = v.company_id) co_address, v.doc->'fx' fx, (v.doc->>'lut')::boolean lut,
       (v.doc->'totals'->>'total')::float total, s.id, s.sb_no, to_char(s.sb_date,'YYYY-MM-DD') sb_date, s.port_code, to_char(s.leo_date,'YYYY-MM-DD') leo_date, s.currency, s.fob_fc::float fob_fc, s.exch_rate::float exch_rate,
       s.fob_inr::float fob_inr, s.packages, s.origin, s.scheme, s.rodtep_pct::float rodtep_pct, s.drawback_pct::float drawback_pct, s.rodtep_amount::float rodtep_amount, s.drawback_amount::float drawback_amount,
       case when iv.status = 'posted' then s.incentive_voucher_id end incentive_voucher_id,

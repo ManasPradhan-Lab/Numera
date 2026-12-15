@@ -51,7 +51,7 @@ function ShippingBills({ go, toast }: Ctx) {
     <Tabs t="SB01" go={go} /><Summary />
     {lut && !lut.current && <div className="cd no-print"><p className="note">No LUT is on file for {lut.fy}. Without it, exports must charge IGST and claim a refund. File it on the GST portal (Form GST RFD-11) and enter the ARN here.</p></div>}
     <div className="ent"><div className="col view"><div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Invoice</th><th>Buyer</th><th className="num">Value</th><th>Shipping Bill</th><th className="num">FOB (₹)</th><th>Realise By</th><th className="num">Still to Come</th><th>Status</th></tr></thead>
-      <tbody>{list?.length ? list.map(r => <tr key={r.voucher_id} className="click" onClick={() => open(r)}><td><b>{r.number}</b><small>{ddmmyyyy(r.date)}{r.lut ? ' · under LUT' : ''}</small></td><td>{r.party}</td><td className="num">{fc(r.currency, r.invoice_fc)}</td>
+      <tbody>{list?.length ? list.map(r => <tr key={r.voucher_id} className="click" onClick={() => open(r)}><td><b>{r.number}</b><small>{ddmmyyyy(r.date)}{r.lut ? ' · under LUT' : ''}</small></td><td>{r.party}</td><td className="num">{fc(r.currency, r.invoice_fc || r.invoice_inr)}</td>
         <td>{r.sb_no ? <>{r.sb_no}<small>{r.port_code} · {ddmmyyyy(r.sb_date)}</small></> : <span className="pill warn">Not entered</span>}</td><td className="num">{r.fob_inr ? amt(r.fob_inr) : ''}</td><td>{r.realise_by ? ddmmyyyy(r.realise_by) : ''}</td>
         <td className="num">{r.id ? fc(r.currency, r.pending_fc) : ''}</td><td>{r.id ? <Pill s={r.state} /> : ''}</td></tr>)
         : <tr><td colSpan={8} className="empty">{list ? 'No export invoices yet. Make a sales invoice to an overseas customer (Sales › Sales Invoice) and it shows here.' : 'Loading…'}</td></tr>}</tbody></table></div></div>
@@ -63,7 +63,7 @@ function ShippingBills({ go, toast }: Ctx) {
         <label className="fld"><span>Filed On</span><DateInput className="in" value={l.filed_on} onChange={e => setL({ ...l, filed_on: e.target.value })} /></label></div>
         <p className="note">Valid from 1 April to 31 March of the year unless you change it.</p><Err msg={msg} />
         <div className="foot"><span className="r"></span><button className="btn" onClick={() => setL(null)}>Close</button><button className="btn p" onClick={saveLut}>Save</button></div></div></div>}
-      {f && inv && <div className="col view"><div className="cd"><h2 data-sn="3">{inv.number} <small>{inv.party} · {fc(inv.currency, inv.invoice_fc)}</small></h2><div className="fg">
+      {f && inv && <div className="col view"><div className="cd"><h2 data-sn="3">{inv.number} <small>{inv.party} · {fc(inv.currency, inv.invoice_fc || inv.invoice_inr)}</small></h2><div className="fg">
         {fld('sb_no', 'Shipping Bill No.')}<label className="fld"><span>Shipping Bill Date</span><DateInput className="in" value={f.sb_date} onChange={e => set('sb_date', e.target.value)} /></label>
         {fld('port_code', 'Port Code', { placeholder: 'INNSA1', maxLength: 6 })}<label className="fld"><span>Let Export Order Date</span><DateInput className="in" value={f.leo_date} onChange={e => set('leo_date', e.target.value)} /></label>
         {fld('fob_fc', `FOB Value (${inv.currency})`, { inputMode: 'decimal' })}{fld('exch_rate', 'Customs Exchange Rate', { inputMode: 'decimal' })}
@@ -79,13 +79,17 @@ function ShippingBills({ go, toast }: Ctx) {
   </>;
 }
 
+const addr = (x: any) => { const a = x?.address && typeof x.address === 'object' ? x.address : x; const t = [a?.line1 || (typeof x?.address === 'string' ? x.address : ''), a?.line2, a?.city, a?.pin].filter(Boolean).join(', '); return t ? <div>{t}</div> : null; };
 function PackingList({ r, close }: { r: any; close: () => void }) {
   const t = (k: string) => r.packages.reduce((a: number, p: any) => a + (+p[k] || 0), 0);
   return <>
     <div className="ph no-print"><div><h1>Packing List</h1><p>Print or save as PDF to send with the shipping documents.</p></div><div className="tools rp-bar"><button className="btn" onClick={close}>Close</button><button className="btn p" onClick={() => window.print()}>Print</button></div></div>
-    <div className="inv pk"><h2 data-sn="5">Packing List</h2>
-      <p>Invoice <b>{r.number}</b> dated {ddmmyyyy(r.date)} · Buyer <b>{r.party}</b></p>
-      <p>Shipping bill {r.sb_no} dated {ddmmyyyy(r.sb_date)} · Port {r.port_code}{r.origin ? ` · Certificate of origin ${r.origin}` : ''}</p>
+    <div className="inv pk print-solo"><h2 data-sn="5">Packing List</h2>
+      {/* PRN-11: exporter with IEC and GSTIN, consignee with address and country, as the shipping documents need */}
+      <div className="inv-p"><div><span>Exporter</span><b>{r.exporter?.trade || r.exporter?.name}</b>{addr(r.exporter?.address?.line1 ? r.exporter.address : r.co_address)}{r.exporter?.gstin && <div>GSTIN {r.exporter.gstin}</div>}<div>IEC {r.iec || <span className="neg-t no-print">not set: add it in Company Profile</span>}</div></div>
+        <div><span>Consignee</span><b>{r.buyer?.name || r.party}</b>{addr(r.buyer?.address ? r.buyer : r.buyer_contact)}{r.buyer_contact?.country && <div>{r.buyer_contact.country}</div>}</div></div>
+      <p>Invoice <b>{r.number}</b> dated {ddmmyyyy(r.date)}</p>
+      <p>Shipping bill {r.sb_no} dated {ddmmyyyy(r.sb_date)} · Port of loading {r.port_code}{r.origin ? ` · Certificate of origin ${r.origin}` : ''}</p>
       <table className="rp"><thead><tr><th>Marks and Nos.</th><th>Description of Goods</th><th className="num">Qty</th><th className="num">Net Weight (kg)</th><th className="num">Gross Weight (kg)</th><th>Size</th></tr></thead>
         <tbody>{r.packages.map((p: any, i: number) => <tr key={i}><td>{p.marks}</td><td>{p.description}</td><td className="num">{p.qty}</td><td className="num">{p.net_kg}</td><td className="num">{p.gross_kg}</td><td>{p.size}</td></tr>)}
           <tr className="tot"><td colSpan={2}>Total</td><td className="num">{t('qty')}</td><td className="num">{t('net_kg')}</td><td className="num">{t('gross_kg')}</td><td></td></tr></tbody></table>

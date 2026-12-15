@@ -142,6 +142,9 @@ export async function load(db: Db, c: string, id: string) {
   const x = (await db.query(`select (select name from state where code = $1) ps, (select name from state where code = $2) ss, (select name from state where code = $3) pos,
       (select contact from ledger where id = $4) contact`, [d.doc?.party?.state || null, d.doc?.supplier?.state || null, d.doc?.pos || null, d.party_ledger_id])).rows[0];
   d.state_names = { party: x.ps, supplier: x.ss }; d.pos_name = x.pos; d.party_contact = x.contact || {};
+  // PRN-01: a quotation prints our bank account, as the invoice does.
+  if (d.kind === 'quotation') d.bank = (await db.query(`select l.name, l.bank->>'acno' acno, l.bank->>'ifsc' ifsc from ledger l join account_group g on g.id = l.group_id
+    where l.company_id = $1 and g.code = 'bank' and l.is_active and coalesce(l.bank->>'acno','') <> '' order by l.created_at limit 1`, [c])).rows[0] || null;
   return d;
 }
 const stateOf = (d: any) => d.status === 'cancelled' ? 'Cancelled' : REJECTION.has(d.kind) ? 'Posted' : d.status === 'closed' ? 'Short closed' : d.approval === 'pending' ? 'Awaiting approval'

@@ -93,6 +93,7 @@ export function CompanyProfile({ toast }: Ctx) {
         <Field label="Legal name" hint="As on the PAN and GST registration"><input value={f.legal_name || ''} onChange={set('legal_name')} /></Field>
         <Field label="PAN"><input value={f.pan || ''} onChange={e => setF({ ...f, pan: e.target.value.toUpperCase() })} maxLength={10} /></Field>
         <Field label="CIN / LLPIN"><input value={f.cin || ''} onChange={e => setF({ ...f, cin: e.target.value.toUpperCase() })} maxLength={21} /></Field>
+        <Field label="IEC (exports)"><input value={f.iec || ''} onChange={e => setF({ ...f, iec: e.target.value.toUpperCase() })} maxLength={10} aria-label="Importer-Exporter Code" /></Field>
         <Field label="Address line 1" wide><input value={f.address.line1} onChange={setA('line1')} maxLength={100} /></Field>
         <Field label="Address line 2" wide><input value={f.address.line2} onChange={setA('line2')} maxLength={100} /></Field>
         <Field label="City / Place"><input value={f.address.city} onChange={setA('city')} maxLength={50} /></Field>

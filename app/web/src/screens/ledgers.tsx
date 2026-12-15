@@ -6,6 +6,7 @@ import { useLoad, send, drcr, Field } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 import { gstinProblem } from '../../../shared/gstin';
 import { LANGS } from '../lib/printlang';
+import { DeliveryAddresses } from './flow';
 
 type L = { id: string; name: string; alias: string | null; group_name: string; group_id: string; nature: string; opening: number; closing: number; gstin: string | null; party_type: string | null; system_code: string | null; entries: number };
 const BLANK = { name: '', alias: '', group_id: '', opening: '', opening_dc: 'Dr', party_type: '', gstin: '', state_code: '', pan: '', gst_treatment: '', is_bill_wise: false, credit_days: '', credit_limit: '', interest_rate: '', interest_grace: '', phone: '', email: '', address: '', city: '', pin: '', acno: '', ifsc: '', msme_type: '', msme_activity: '', udyam_no: '', currency: '', opening_fx: '', tds_section: '', tcs_code: '' };
@@ -110,6 +111,7 @@ export function Ledgers({ toast, tab }: Ctx) {
         <div className="fbar"><button className="btn p" onClick={save}>Save</button><button className="btn" onClick={() => setEdit(null)}>Close</button>
           {edit.id && !edit.system_code && <button className="btn t r" onClick={del}>Delete</button>}</div>
         {edit.id && <CustomFields key={edit.id} entity="ledger" id={edit.id} toast={toast} />}
+        {edit.id && isParty && <DeliveryAddresses key={'da' + edit.id} ledgerId={edit.id} party={edit.name} toast={toast} />}
       </div>}
     </div>
   </>;

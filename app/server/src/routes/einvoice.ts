@@ -58,6 +58,8 @@ export async function buildEinvoice(db: Db, v: any) {
     SellerDtls: { Gstin: us.gstin, LglNm: us.name, TrdNm: us.trade, Addr1: a.line1 || '', ...(a.line2 ? { Addr2: a.line2 } : {}), Loc: a.city || '', Pin: Number(a.pin) || 0, Stcd: us.state, ...(us.phone ? { Ph: String(us.phone).replace(/\D/g, '').slice(0, 12) } : {}), ...(us.email ? { Em: us.email } : {}) },
     BuyerDtls: exp ? { Gstin: 'URP', LglNm: p.name, Pos: '96', Addr1: p.address || 'Outside India', Loc: p.city || 'Outside India', Pin: 999999, Stcd: '96' }
       : { Gstin: p.gstin || 'URP', LglNm: p.name, Pos: d.pos, Addr1: p.address || '', Loc: p.city || '', Pin: Number(p.pin) || 0, Stcd: p.state || d.pos, ...(p.phone ? { Ph: String(p.phone).replace(/\D/g, '').slice(0, 12) } : {}) },
+    // FLW-04: goods delivered somewhere other than the buyer's address
+    ...(d.ship_to ? { ShipDtls: { ...(d.ship_to.gstin ? { Gstin: d.ship_to.gstin } : {}), LglNm: d.ship_to.name || p.name, Addr1: String(d.ship_to.line1 || d.ship_to.address || '').slice(0, 100), ...(d.ship_to.line2 ? { Addr2: String(d.ship_to.line2).slice(0, 100) } : {}), Loc: d.ship_to.city, Pin: Number(d.ship_to.pin) || 0, Stcd: d.ship_to.state } } : {}),
     ItemList: items,
     ValDtls: { AssVal: sum('AssAmt'), CgstVal: sum('CgstAmt'), SgstVal: sum('SgstAmt'), IgstVal: sum('IgstAmt'), CesVal: sum('CesAmt'), StCesVal: 0, Discount: 0, OthChrg: 0, RndOffAmt: t.round || 0, TotInvVal: t.total ?? r2(sum('TotItemVal') + (t.round || 0)) },
     ...(typ === 'CRN' && d.against ? { RefDtls: { PrecDocDtls: [{ InvNo: d.against.number, InvDt: dmy(d.against.date) }] } } : {}),
