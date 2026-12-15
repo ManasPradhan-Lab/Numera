@@ -1,6 +1,6 @@
 # Numera — Configuration
 
-Everything needed to find, run and configure Numera: links, the machine, databases, environment settings, application settings and where each secret lives. Made from the code by `npm run docs`; last made: 15-Dec-2026, from `main` at 9e2fab22 (2026-12-15).
+Everything needed to find, run and configure Numera: links, the machine, databases, environment settings, application settings and where each secret lives. Made from the code by `npm run docs`; last made: 15-Dec-2026, from `main` at 5b4691b (2026-12-15).
 
 # 1 Links
 
@@ -81,7 +81,7 @@ Online hosting (Render, DigitalOcean) was tried on 7-Dec and removed on 12-Dec-2
 | `numera` | The live books (demo company and real companies) | Homebrew PostgreSQL on the Mac, `DATABASE_URL` |
 | Desktop edition | Each desktop install has its own embedded PostgreSQL | `NUMERA_DATA` |
 
-Now: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 54 MB, 496 tables, 63 functions, 10 triggers, 172 migrations applied. Tables and links: `docs/ER.md`. Seeds: `01_reference.sql`, `02_demo.sql`. Backups: Settings › Backup (`scripts/backup-db.sh`).
+Now: PostgreSQL 17.11 (Homebrew), 61 MB, 517 tables, 63 functions, 10 triggers, 175 migrations applied. Tables and links: `docs/ER.md`. Seeds: `01_reference.sql`, `02_demo.sql`. Backups: Settings › Backup (`scripts/backup-db.sh`).
 
 # 4 Environment settings
 
@@ -95,6 +95,7 @@ Set in `app/.env` on the Mac (template `.env.example`). Read by the code:
 | `APPDATA` | Windows user data folder (desktop edition) | system |
 | `APPS_XLSX_OUT` | npm run apps:xlsx also writes the Excel here | — |
 | `APP_URL` | Address used in links that leave the app (WhatsApp, booking and helpdesk links) | the address of the request |
+| `BFU_DEBUG` | — | — |
 | `CONSOLE_ADMINS` | Comma-separated e-mails made Console staff by db:migrate (OWNER_EMAIL is added too) | — |
 | `DATABASE_URL` | The PostgreSQL database the server, migrations, tests and scripts use | postgresql://numera:numera_dev@localhost:5432/numera |
 | `DEMO_PASSWORD` | Sets the password of demo@numera.local once, while it has none | — |
@@ -125,15 +126,6 @@ Set in `app/.env` on the Mac (template `.env.example`). Read by the code:
 
 Defaults in `setting_default` (seeded); each company changes them in Settings. 62 settings:
 
-## AI
-
-| Key | Setting | Default | Help |
-|---|---|---|---|
-| `ai.auto_post` | Post bills from trusted suppliers automatically | `true` | Turn off to review every AI-read bill |
-| `ai.monthly_tokens` | Monthly AI limit (tokens) | `3000000` | AI features stop for the month when this many tokens are used; 0 = no limit |
-| `ai.on` | AI helpers on | `true` | Bill scanning, invoice from a prompt, paper-book reading and questions about the books (uses the Claude API key in .env) |
-| `ai.trust_after` | Trust a supplier after (bills) | `5` | After this many bills from a supplier were read and posted with no correction, their next AI-read bills post without review |
-
 ## Accounting
 
 | Key | Setting | Default | Help |
@@ -147,6 +139,15 @@ Defaults in `setting_default` (seeded); each company changes them in Settings. 6
 | `acc.optional_vouchers_on` | Allow optional and memo vouchers | `true` |  |
 | `acc.overdue_interest` | Interest on overdue bills % a year | `0` | Charged to customers on bills past their due date (a customer can have its own rate). 0 = none |
 | `acc.rbi_bank_rate` | RBI bank rate % | `6.25` | Interest to micro and small suppliers paid late is three times this, compounded monthly (MSMED Act section 16). 6.25% from 5 Dec 2026: change it when RBI does |
+
+## AI
+
+| Key | Setting | Default | Help |
+|---|---|---|---|
+| `ai.auto_post` | Post bills from trusted suppliers automatically | `true` | Turn off to review every AI-read bill |
+| `ai.monthly_tokens` | Monthly AI limit (tokens) | `3000000` | AI features stop for the month when this many tokens are used; 0 = no limit |
+| `ai.on` | AI helpers on | `true` | Bill scanning, invoice from a prompt, paper-book reading and questions about the books (uses the Claude API key in .env) |
+| `ai.trust_after` | Trust a supplier after (bills) | `5` | After this many bills from a supplier were read and posted with no correction, their next AI-read bills post without review |
 
 ## Appearance
 
@@ -168,6 +169,20 @@ Defaults in `setting_default` (seeded); each company changes them in Settings. 6
 | `backup.daily` | Daily automatic backup | `true` |  |
 | `backup.retention_days` | Keep backups for days | `30` |  |
 
+## Gate
+
+| Key | Setting | Default | Help |
+|---|---|---|---|
+| `dsk.overstay_hours` | Visitors in for more than (hours) | `8` | A visitor still inside after this many hours shows in alerts |
+
+## General
+
+| Key | Setting | Default | Help |
+|---|---|---|---|
+| `gen.date_format` | Date format | `"DD-MM-YYYY"` |  |
+| `gen.decimals` | Decimals for amounts | `2` |  |
+| `gen.number_format` | Number format | `"indian"` | Indian = 12,34,567.00 (lakh and crore) |
+
 ## GST
 
 | Key | Setting | Default | Help |
@@ -183,20 +198,6 @@ Defaults in `setting_default` (seeded); each company changes them in Settings. 6
 | `gst.hsn_digits` | HSN digits to report | `"4"` | 4 if last year's turnover was up to ₹5 crore, 6 above (Notification 78/2020-CT) |
 | `gst.on` | GST is applicable | `true` |  |
 | `gst.round_off` | Round off invoice total | `"nearest_rupee"` |  |
-
-## Gate
-
-| Key | Setting | Default | Help |
-|---|---|---|---|
-| `dsk.overstay_hours` | Visitors in for more than (hours) | `8` | A visitor still inside after this many hours shows in alerts |
-
-## General
-
-| Key | Setting | Default | Help |
-|---|---|---|---|
-| `gen.date_format` | Date format | `"DD-MM-YYYY"` |  |
-| `gen.decimals` | Decimals for amounts | `2` |  |
-| `gen.number_format` | Number format | `"indian"` | Indian = 12,34,567.00 (lakh and crore) |
 
 ## Income Tax
 

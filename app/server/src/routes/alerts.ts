@@ -93,6 +93,15 @@ export function registerAlerts(app: FastifyInstance, db: pg.Pool) {
     if (gt) for (const a of gt) add({ ...a, area: 'Tenders' });
 
     // LIC-02: licences expired or expiring, renewals to start, licence returns overdue, replies to authorities overdue (skipped when Licences is off).
+    // BFU-07: bank balance against the books, statements with missing lines, stale feeds, low balance, large debits, AA consents (skipped when Bank Feeds is off).
+    // TRD-06: TReDS dues to the platform, units waiting for acceptance, MSME 45 days, buyer mandate (skipped when TReDS is off).
+    // LNS-07: subsidy conditions, guarantee fees, PMEGP lock-ins, queries (skipped when Loans and Subsidies is off).
+    const lns = await get('/api/lns/alerts');
+    if (lns) for (const a of lns) add({ ...a, area: 'Loans and Subsidies' });
+    const trd = await get('/api/trd/alerts');
+    if (trd) for (const a of trd) add({ ...a, area: 'TReDS' });
+    const bfu = await get('/api/bfu/alerts');
+    if (bfu) for (const a of bfu) add({ ...a, area: 'Banking' });
     const lic = await get('/api/lic/alerts');
     if (lic) for (const a of lic) add({ ...a, area: 'Licences' });
 
