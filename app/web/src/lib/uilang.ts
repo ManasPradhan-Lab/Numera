@@ -2,7 +2,7 @@
 // Codes (JV01, SI01...) stay the same, so search and shortcuts do not change. Wording to be checked by a native speaker.
 const HI: Record<string, string> = {
   'Home': 'होम', 'Accounting': 'लेखा', 'Vouchers': 'वाउचर', 'Journal Voucher': 'जर्नल वाउचर', 'Payment Voucher': 'भुगतान वाउचर', 'Receipt Voucher': 'प्राप्ति वाउचर',
-  'Contra Voucher': 'कॉन्ट्रा वाउचर', 'Debit Note': 'डेबिट नोट', 'Credit Note': 'क्रेडिट नोट', 'Sales Voucher': 'बिक्री वाउचर', 'Purchase Voucher': 'खरीद वाउचर',
+  'Contra Voucher': 'कॉन्ट्रा वाउचर', 'Voucher Print': 'वाउचर प्रिंट', 'Debit Note': 'डेबिट नोट', 'Credit Note': 'क्रेडिट नोट', 'Sales Voucher': 'बिक्री वाउचर', 'Purchase Voucher': 'खरीद वाउचर',
   'Reversing Journal': 'उलट जर्नल', 'From Paper': 'कागज़ से', 'Read Paper Books': 'कागज़ी बही पढ़ें', 'Masters': 'मास्टर', 'Ledgers': 'खाते (लेजर)', 'Account Groups': 'खाता समूह',
   'Cost Centres': 'लागत केंद्र', 'Currencies and Rates': 'मुद्राएँ और दरें', 'Planning': 'योजना', 'Budgets': 'बजट', 'Recurring and Deferred Entries': 'आवर्ती और आस्थगित प्रविष्टियाँ',
   'Job Costing': 'जॉब लागत', 'Fixed Assets': 'स्थायी संपत्ति', 'Asset Register': 'संपत्ति रजिस्टर', 'Asset Classes': 'संपत्ति वर्ग', 'Depreciation Run': 'मूल्यह्रास चलाएँ',

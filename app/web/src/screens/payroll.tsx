@@ -149,6 +149,7 @@ function Payslip({ id, close, toast }: { id: string; close: () => void; toast: (
         <tbody>{Array.from({ length: n }, (_, i) => <tr key={i}><td>{earn[i]?.name ?? ''}</td><td className="num">{earn[i] ? rs(earn[i].full) : ''}</td><td className="num">{earn[i] ? rs(earn[i].amount) : ''}</td><td>{ded[i]?.name ?? ''}</td><td className="num">{ded[i] ? rs(ded[i].amount) : ''}</td></tr>)}</tbody>
         <tfoot><tr><td>Gross Pay</td><td /><td className="num">{rs(s.gross)}</td><td>Total Deductions</td><td className="num">{rs(s.deductions)}</td></tr></tfoot></table>
       <div className="ps-net"><span>Net Pay</span><b>₹{rs(s.net)}</b></div>
+      {s.net_words && <p className="ps-words">{s.net_words}</p>}
       {er.length > 0 && <p className="note">Paid by the employer on top of pay: {er.map((l: any) => `${l.name.replace('Employer: ', '')} ₹${rs(l.amount)}`).join(', ')}.</p>}
       <p className="note">Paid this year (from {mname(s.ytd.from)}): gross ₹{rs(s.ytd.gross)}, net ₹{rs(s.ytd.net)}. This is a computer-made payslip and needs no signature.</p></div>
   </>;
@@ -250,7 +251,7 @@ function Form130({ go }: Ctx) {
         {c.surcharge ? <tr><td>Surcharge</td><td className="num">{rs(c.surcharge)}</td></tr> : null}<tr><td>Health and education cess 4%</td><td className="num">{rs(c.cess)}</td></tr>
         <tr><td><b>Tax for the year</b></td><td className="num"><b>{rs(c.tax)}</b></td></tr>
         {f.prev_tds ? <tr><td>Less tax deducted by earlier employer</td><td className="num">−{rs(f.prev_tds)}</td></tr> : null}
-        <tr><td>Less tax deducted by this employer</td><td className="num">−{rs(f.tds_deducted)}</td></tr>
+        <tr><td>Less tax deducted by this employer</td><td className="num">{f.tds_deducted ? '−' : ''}{rs(f.tds_deducted)}</td></tr>
         <tr><td><b>{f.payable >= 0 ? 'Tax still payable' : 'Tax deducted in excess'}</b></td><td className="num"><b>{rs(Math.abs(f.payable))}</b></td></tr></tbody></table>
       <p className="note">Figures from the posted salary in Numera. The employer verifies and signs (digital signature) before issue.</p></div>}
   </>;

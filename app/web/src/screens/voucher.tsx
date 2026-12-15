@@ -29,6 +29,9 @@ const f2 = (x: number) => x.toLocaleString('en-IN', { minimumFractionDigits: 2, 
 const show = (v: string) => n(v) ? f2(n(v)) : '';
 const today = () => new Date().toLocaleDateString('en-CA');
 const OPEN_KEY = 'nm_open_voucher';
+const PRINT_KEY = 'nm_voucher_print';
+/** PRN-06: open the printed voucher (VP01). */
+export const openVoucherPrint = (id: string, go: (c: string) => void) => { sessionStorage.setItem(PRINT_KEY, id); go('VP01'); };
 /** Ask the voucher screen to open an existing voucher (used by the day book and ledger report). */
 export const openVoucher = (id: string, base: string, go: (c: string) => void) => {
   sessionStorage.setItem(OPEN_KEY, id); go(Object.entries(VTYPES).find(([, t]) => t.base === base)?.[0] || 'JV01');
@@ -235,6 +238,7 @@ export function Voucher({ tab, toast, go }: Ctx) {
           : <div className="foot">{!tot.d && !tot.c ? <span className="pill info">Empty</span> : !tot.df ? <span className="pill ok">Balanced</span> : <span className="pill bad">Difference {f2(Math.abs(tot.df))} {tot.df > 0 ? 'Dr' : 'Cr'}</span>}
             <span className="r"></span>
             {v.id && v.status === 'posted' && <button className="btn t" onClick={() => setCancelling('')}>Cancel Voucher</button>}
+            {v.id && v.status !== 'draft' && <button className="btn" onClick={() => openVoucherPrint(v.id, go)} title="Print the voucher (VP01)">Print</button>}
             {v.id && <button className="btn" onClick={() => reset(v.date)}>New</button>}
             {!ro && (!v.id || v.status === 'draft') && <button className="btn" onClick={() => save(false, 'draft')} title="Alt+D">Save as Draft</button>}
             {!ro && <button className="btn" onClick={() => save(true)}>Save and New</button>}

@@ -314,11 +314,12 @@ a.btn.t{text-decoration:none;display:inline-flex;align-items:center}
 .ps-kv{grid-template-columns:repeat(3,auto 1fr);margin-bottom:12px}
 .ps-net{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line-strong);margin-top:10px;padding-top:8px}
 .ps-net b{font-size:var(--fs-kpi)}
+.ps-words{margin:2px 0 0;text-align:right;color:var(--muted);font-size:var(--fs-sm)}
 tr.mute td{color:var(--muted)}
 .ps-kv dd{text-align:start}
 .ps h3{font-size:var(--fs-body);margin:14px 0 6px}
 /* Printed reports keep their title and period (the toolbar stays off paper); invoices, cheques and labels print without it. */
-@media print{main:not(:has(.inv,.cheque-wrap,.labels)) .ph{display:block!important;margin-bottom:6px}.ph .tools,.ph .rp-bar{display:none!important}}
+@media print{main:not(:has(.inv,.cheque-wrap,.labels,.rm-letter)) .ph{display:block!important;margin-bottom:6px}.ph .tools,.ph .rp-bar{display:none!important}}
 /* RB01 report builder: saved list on the left, builder and result on the right; columns as tick chips */
 .ent.rb{grid-template-columns:240px minmax(0,1fr)}
 .rb-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
@@ -490,3 +491,10 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 .pln-chip{border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:var(--r-sm);padding:4px 6px;margin:2px 0;background:var(--card);font-size:var(--fs-sm)}
 .pln-chip.draft{border-style:dashed}.pln-chip.warn{background:var(--warn-s)}.pln-chip.bad{background:var(--bad-s)}
 .pln-open td{background:var(--soft)}.pln-hol{background:var(--warn-s)}.pln-leave{background:var(--bad-s)}.pln-off{background:var(--soft)}
+/* PRN-06 voucher print: four signature boxes under the voucher */
+.vp-sign{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px;font-size:var(--fs-sm)}
+.vp-sign>div{border-top:1px solid var(--line);padding-top:6px;min-height:48px}
+.vp-sign>div:last-child{text-align:right}
+/* PRN-08 reminder letter: only the letter prints, on a letterhead */
+@media print{*:has(> .rm-letter) > :not(.rm-letter){display:none!important}.rm-letter>h2{display:none}.rm-letter .letter{background:none;border:0;padding:0}}
+.rm-head{margin-bottom:12px}.rm-to{margin-top:12px}

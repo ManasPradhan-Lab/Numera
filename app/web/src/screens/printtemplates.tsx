@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLoad, send } from '../lib/ui';
 import { InvoiceSheet, type PrintTpl } from './invoice';
-import { ACCENTS, SHOW, DEFAULT_LAYOUT, normLayout, type Layout, type ShowKey } from '../../../shared/printlayout';
+import { ACCENTS, SHOW, DOC_TERMS, DEFAULT_LAYOUT, normLayout, type Layout, type ShowKey, type DocTermKey } from '../../../shared/printlayout';
 import type { Ctx } from '../shell/Shell';
 
 const toB64 = (f: File) => new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = bad; r.readAsDataURL(f); });
@@ -53,7 +53,7 @@ export function PrintTemplates({ toast }: Ctx) {
   const v = real || SAMPLE;
   return <div>
     <div className="path">Sales › Setup › <b>Invoice Templates</b></div>
-    <div className="ph"><div><h1>Invoice Templates</h1><p>How invoices, credit notes and debit notes print and how their PDF looks (also the PDF sent by email). GSTIN, HSN, tax and the signatory always print, as the GST rules require.</p></div>
+    <div className="ph"><div><h1>Invoice Templates</h1><p>How invoices, credit notes, debit notes, quotations, orders, delivery challans and vouchers print, and how their PDF looks (also the PDF sent by email). GSTIN, HSN, tax and the signatory always print, as the GST rules require.</p></div>
       <div className="tools"><button className="btn" onClick={() => { setF(blank()); setMsg(''); }}>New Template</button></div></div>
     <div className="cd"><div className="tw"><table className="rp"><thead><tr><th>Template</th><th>Paper</th><th>Colour</th><th>Customers</th><th>Changed</th></tr></thead><tbody>
       {data?.templates.map((t: any) => <tr key={t.id} className={'click' + (t.id === f?.id ? ' on' : '')} onClick={() => { setF({ ...t }); setMsg(''); }}>
@@ -70,6 +70,7 @@ export function PrintTemplates({ toast }: Ctx) {
         <div className="fg one"><div className="fld"><span>Colour</span><div className="pt-sw" role="radiogroup" aria-label="Colour">{ACCENTS.map(a => <button key={a} type="button" role="radio" aria-checked={L.accent === a} aria-label={a} title={a} className={`pt-${a}${L.accent === a ? ' on' : ''}`} onClick={() => set('accent', a)} />)}</div></div>
           <label className="fld"><span>Line under our name</span><input className="in" maxLength={120} value={L.tagline} onChange={e => set('tagline', e.target.value)} placeholder="Dealers in electrical goods since 1995" /></label>
           <label className="fld"><span>Standard terms (when the invoice has none)</span><textarea className="in" rows={3} maxLength={1000} value={L.terms} onChange={e => set('terms', e.target.value)} placeholder="Goods once sold will not be taken back. Subject to Pune jurisdiction." /></label>
+          {(Object.keys(DOC_TERMS) as DocTermKey[]).map(k => <label key={k} className="fld"><span>Terms on a {DOC_TERMS[k].toLowerCase()} (when it has none)</span><textarea className="in" rows={2} maxLength={1000} value={L.doc_terms[k]} onChange={e => set('doc_terms', { ...L.doc_terms, [k]: e.target.value })} aria-label={`Terms on a ${DOC_TERMS[k].toLowerCase()}`} /></label>)}
           <label className="fld"><span>Footer</span><input className="in" maxLength={240} value={L.footer} onChange={e => set('footer', e.target.value)} placeholder="Thank you for your business" /></label></div>
         <div className="fg"><label className="fld"><span>Signatory name</span><input className="in" maxLength={80} value={L.signatory} onChange={e => set('signatory', e.target.value)} /></label>
           <label className="fld"><span>Designation</span><input className="in" maxLength={60} value={L.designation} onChange={e => set('designation', e.target.value)} placeholder="Partner" /></label></div>
