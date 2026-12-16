@@ -1717,17 +1717,17 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | No. | Kind | Name | Shows | Source |
 |---|---|---|---|---|
 | `ANA1` | Screen | **Ask Numera** (Assistant) | menu or Ctrl K |  |
-| `ANA1-1` | Box | Conversations | always | asknumera.tsx:92 |
-| `ANA1-2` | Box | Ask | always | asknumera.tsx:97 |
+| `ANA1-1` | Box | Conversations | always | asknumera.tsx:95 |
+| `ANA1-2` | Box | Ask | always | asknumera.tsx:100 |
 | `ANK1` | Screen | **Knowledge and Sources** (Assistant) | menu or Ctrl K |  |
-| `ANK1-1` | Box | Try a Search | always | asknumera.tsx:115 |
-| `ANK1-2` | Box | Your Sources | always | asknumera.tsx:120 |
+| `ANK1-1` | Box | Try a Search | always | asknumera.tsx:118 |
+| `ANK1-2` | Box | Your Sources | always | asknumera.tsx:123 |
 | `ANN1` | Screen | **Teach Numera** (Assistant) | menu or Ctrl K |  |
-| `ANN1-1` | Box | Notes | always | asknumera.tsx:137 |
-| `ANN1-2` | Form or pop-up | Edit Note / New Note | when opened | asknumera.tsx:140 |
+| `ANN1-1` | Box | Notes | always | asknumera.tsx:140 |
+| `ANN1-2` | Form or pop-up | Edit Note / New Note | when opened | asknumera.tsx:143 |
 | `ANU1` | Screen | **Use and Feedback** (Assistant) | menu or Ctrl K |  |
-| `ANU1-1` | Box | This Month | always | asknumera.tsx:154 |
-| `ANU1-2` | Box | Not Answered Well | always | asknumera.tsx:158 |
+| `ANU1-1` | Box | This Month | always | asknumera.tsx:157 |
+| `ANU1-2` | Box | Not Answered Well | always | asknumera.tsx:161 |
 
 ## Reports
 

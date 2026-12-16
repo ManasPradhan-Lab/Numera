@@ -2,77 +2,46 @@
 
 What reached `main`, newest first, from the git history (merged pull requests and direct commits). Every change on `main` reaches the Mac at the next double-click of `Start Numera.command`. Last made: 16-Dec-2026.
 
+## 16-Dec-2026
+
+- **PR 79** · Ask Numera agent with RAG, and AI Services screen (`425fecc5`)
+
 ## 15-Dec-2026
 
-- **PR 78** · Host Numera on Oracle Cloud (numera.medoraerp.in) (`beb1183`)
-- **PR 77** · Flow round 4: UPI QR on statements, salary bank advice, payslips by email, Pay GST (FLW-13..16) (`f6d84f0`)
-- **PR 76** · Flow round 3: statements to all customers, automatic receipt emails, deliver-to branch on POs (FLW-10..12) (`4b657c5`)
-- **PR 74** · Flow round 2: place of supply from Ship To, Statement of Account, send receipt after saving (FLW-07..09) (`38586f4`)
-- **PR 72** · Print formats part 2: gate/visitor pass, labels, pick and packing lists, export packing list with IEC, HR letters, board notice and minutes, portal statement, report prints (`ebbef2e`)
-- **PR 70** · Flow improvements: next-document buttons, copy as new, Bill to / Ship to, receive/pay from invoice, oldest bills first (`dceb652`)
-- **PR 69** · Print formats check: export/SEZ IGST, trade docs in print templates, invoice PDF parity, voucher print VP01 (`4307d5c`)
-- **PR 68** · Docs page search description; refresh docs (`296ff2b`)
+- **PR 78** · Host Numera on Oracle Cloud (numera.medoraerp.in) (`beb11831`)
+- **PR 77** · Flow round 4: UPI QR on statements, salary bank advice, payslips by email, Pay GST (FLW-13..16) (`f6d84f09`)
+- **PR 76** · Flow round 3: statements to all customers, automatic receipt emails, deliver-to branch on POs (FLW-10..12) (`4b657c52`)
+- **PR 74** · Flow round 2: place of supply from Ship To, Statement of Account, send receipt after saving (FLW-07..09) (`38586f4c`)
+- **PR 72** · Print formats part 2: gate/visitor pass, labels, pick and packing lists, export packing list with IEC, HR letters, board notice and minutes, portal statement, report prints (`ebbef2e3`)
+- **PR 70** · Flow improvements: next-document buttons, copy as new, Bill to / Ship to, receive/pay from invoice, oldest bills first (`dceb6523`)
+- **PR 69** · Print formats check: export/SEZ IGST, trade docs in print templates, invoice PDF parity, voucher print VP01 (`4307d5cb`)
+- **PR 68** · Docs page search description; refresh docs (`296ff2b9`)
 
 ## 14-Dec-2026
 
-- **PR 67** · Numera documentation set like Medora's (`2212993`)
+- **PR 67** · Numera documentation set like Medora's (`22129936`)
 
 ## 12-Dec-2026
 
-- **PR 66** · Online demo on GitHub Pages: the real app's screens with sample books (`d6e468a`)
-- **PR 65** · Remove online hosting (DigitalOcean, Render); Numera runs on the Mac only (`5997b57`)
+- **PR 66** · Online demo on GitHub Pages: the real app's screens with sample books (`d6e468a7`)
+- **PR 65** · Remove online hosting (DigitalOcean, Render); Numera runs on the Mac only (`5997b57f`)
 
 ## 08-Dec-2026
 
-- **PR 64** · appointments and staff planning (APT-01..06, STP-01..05) (`84e3ec6`)
-- **PR 63** · labour law compliance (Compliance menu) (`f22f56b`)
-- UX-54: timesheet approvals and utilisation show a plain note to non-approvers (`210cb88`)
-- **PR 62** · BUG-103: move demo sign-ins off the public default password (`760c29f`)
-- **PR 61** · Government tenders module (GeM, CPPP, EMD/PBG, CRAC) (`0121838`)
-- **PR 60** · Round 19 regression fixes (BUG-99..102, UX-53) (`9605308`)
-- **PR 59** · Licences and renewals tracker (LIC-01..08) in a new Compliance menu (`dbc61aa`)
-- **PR 58** · Launch pad home with app tiles (option A) (`bf03868`)
-- **PR 57** · BUG-98: run migrations by number (fresh DB fails at 1200_whatsapp) (`eb372d9`)
-- **PR 56** · WhatsApp Business API module (WA-01..10) (`295b292`)
-- **PR 53** · eCommerce sync: marketplace orders, stock, returns, payouts and TCS into the books (ECM-01..10) (`d15a07b`)
-- **PR 55** · PLM: parts, BOM revisions, drawings, engineering change orders with approvals and impact (`50eed8f`)
-- **PR 54** · ESG and BRSR reporting (ESG-01..10) (`7470495`)
-- **PR 52** · Customer portal: sign-in, invoices, pay online, quotes, Form 16A, disputes (CPT-01..08) (`b35ba37`)
-- **PR 51** · Marketing: surveys and NPS, sign-up forms, dashboard (MKT-08..10) (`77ba5a5`)
-- **PR 50** · One link per app, and demo sign-ins per job and module (`d5c944d`)
-- **PR 49** · Timesheets: weekly grid with timers, approvals, utilisation (TSH-01..03) (`0a931f1`)
-- **PR 48** · Marketing: campaigns, tracking and results, journeys (MKT-05..07) (`247180e`)
-- **PR 47** · Rental: booking page, customer portal hires, hire requests, phone Hire tab (RNT-08) (`cc4667d`)
-- **PR 46** · Helpdesk: support plans and billing of ticket time (HDK-07) (`769c679`)
-- **PR 45** · Fleet management FLT-01..10: vehicles, drivers, renewals, fuel, trips, service, tyres, costs, driver phone tab (`e0acc6e`)
-- **PR 44** · Rental: dashboard, on-rent register, utilisation and ROI (RNT-07) (`18d3a03`)
-- **PR 40** · Helpdesk: satisfaction ratings and Helpdesk Reports (HDK-06) (`7b4553d`)
-- **PR 43** · Rental: security deposits and rent billing with GST (RNT-05, RNT-06) (`9c60e95`)
-- **PR 42** · Marketing MKT-01..04: audience, consent, templates, sending services (`eadc540`)
-- **PR 41** · Rental menu: Hindi names (fixes lang.menu test) (`60058ed`)
-- **PR 39** · Subscriptions SUB-09..10: customer self-service, sign-up pages, MRR and churn analytics (`93fa0d8`)
-- **PR 38** · Rental: deliveries to site, returns and inspection (RNT-03, RNT-04) (`91a499e`)
-- **PR 37** · Rental: items, units, rates, quotes, bookings and availability (RNT-01, RNT-02) (`6be3a49`)
-- **PR 36** · Subscriptions SUB-05..08: usage billing, renewals, mandates and dunning, revenue recognition (`f4c4caf`)
-- **PR 35** · Helpdesk: help centre, e-mail/WhatsApp intake, knowledge base (HDK-04/05) (`cbf140d`)
-- **PR 31** · Console: multi-tenant admin, module activation, subscriptions, trials, demos (`7a8fdd8`)
-- **PR 34** · SUB-01..04 Subscriptions and recurring billing (`904c01c`)
-- **PR 33** · Helpdesk HDK-01..03: tickets, SLA on working hours, assignment, rules, canned replies (`da01df3`)
-- **PR 32** · USR-01..05 Users, permission profiles, external users, sessions, access review (`bb028af`)
-- **PR 30** · VMS-10 Payables dashboard (`4d1789d`)
-- **PR 29** · VMS-09 Supplier performance (`0afddf1`)
-- **PR 28** · VMS-08 Early-payment discounts (`7cbba97`)
-- **PR 27** · Round 18 fixes: BUG-97, UX-51/52 (`d0ef5a0`)
-- **PR 26** · VMS-07 Payment runs (`0a24dd6`)
-
-## 07-Dec-2026
-
-- CA review packs: 22 more checks tied to features (`f3a95fd`)
-- Fix merged progress log (`a5cd423`)
-- Merge main (`15dafff`)
-- UX-37..45 closed; phone HR screens; pick list cancel rule refined (picked or dispatched only) (`70c4665`)
-- of https://github.com/ManasPradhan-Lab/numera (`acc5f2a`)
-- UX-41 drawing power: customer advances off debtors, creditors for goods only; UX-42 bill on a pick list cannot be cancelled; UX-43/44 MCA filings only from the calendar and not before their event (`2fa059d`)
-- UX-37 night-shift punch count, UX-38 HRMS breadcrumbs, UX-39 late-coming rule (172_late_rule.sql), UX-45 closed capex project's CWIP ledger takes no entries (`da46564`)
-- Merge main; phone HR screens (`dd95919`)
+- **PR 64** · appointments and staff planning (APT-01..06, STP-01..05) (`84e3ec61`)
+- **PR 63** · labour law compliance (Compliance menu) (`f22f56b4`)
+- UX-54: timesheet approvals and utilisation show a plain note to non-approvers (`210cb881`)
+- **PR 62** · BUG-103: move demo sign-ins off the public default password (`760c29f2`)
+- **PR 61** · Government tenders module (GeM, CPPP, EMD/PBG, CRAC) (`0121838a`)
+- **PR 60** · Round 19 regression fixes (BUG-99..102, UX-53) (`96053082`)
+- **PR 59** · Licences and renewals tracker (LIC-01..08) in a new Compliance menu (`dbc61aa3`)
+- **PR 58** · Launch pad home with app tiles (option A) (`bf038684`)
+- **PR 57** · BUG-98: run migrations by number (fresh DB fails at 1200_whatsapp) (`eb372d91`)
+- **PR 56** · WhatsApp Business API module (WA-01..10) (`295b292e`)
+- **PR 53** · eCommerce sync: marketplace orders, stock, returns, payouts and TCS into the books (ECM-01..10) (`d15a07b8`)
+- **PR 55** · PLM: parts, BOM revisions, drawings, engineering change orders with approvals and impact (`50eed8f4`)
+- **PR 54** · ESG and BRSR reporting (ESG-01..10) (`74704954`)
+- **PR 52** · Customer portal: sign-in, invoices, pay online, quotes, Form 16A, disputes (CPT-01..08) (`b35ba371`)
+- **PR 51** · Marketing: surveys and NPS, sign-up forms, dashboard (MKT-08..10) (`77ba5a53`)
+- **PR 50** · Merge pull request #50 from ManasPradhan-Lab/claude/project-thread-sc90ub (`d5c944d1`)
 

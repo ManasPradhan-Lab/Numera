@@ -1609,17 +1609,17 @@ TRV1-4,Form or pop-up,HRMS,Claims,TRV1,Claim for ‹number›,when opened,travel
 TPL1,Screen,HRMS,Claims,TPL1,Travel Policy,menu or Ctrl K,
 TPL1-1,Form or pop-up,HRMS,Claims,TPL1,Allowances and Limits by Grade,when opened,travel.tsx:49
 ANA1,Screen,Ask Numera,Assistant,ANA1,Ask Numera,menu or Ctrl K,
-ANA1-1,Box,Ask Numera,Assistant,ANA1,Conversations,always,asknumera.tsx:92
-ANA1-2,Box,Ask Numera,Assistant,ANA1,Ask,always,asknumera.tsx:97
+ANA1-1,Box,Ask Numera,Assistant,ANA1,Conversations,always,asknumera.tsx:95
+ANA1-2,Box,Ask Numera,Assistant,ANA1,Ask,always,asknumera.tsx:100
 ANK1,Screen,Ask Numera,Assistant,ANK1,Knowledge and Sources,menu or Ctrl K,
-ANK1-1,Box,Ask Numera,Assistant,ANK1,Try a Search,always,asknumera.tsx:115
-ANK1-2,Box,Ask Numera,Assistant,ANK1,Your Sources,always,asknumera.tsx:120
+ANK1-1,Box,Ask Numera,Assistant,ANK1,Try a Search,always,asknumera.tsx:118
+ANK1-2,Box,Ask Numera,Assistant,ANK1,Your Sources,always,asknumera.tsx:123
 ANN1,Screen,Ask Numera,Assistant,ANN1,Teach Numera,menu or Ctrl K,
-ANN1-1,Box,Ask Numera,Assistant,ANN1,Notes,always,asknumera.tsx:137
-ANN1-2,Form or pop-up,Ask Numera,Assistant,ANN1,Edit Note / New Note,when opened,asknumera.tsx:140
+ANN1-1,Box,Ask Numera,Assistant,ANN1,Notes,always,asknumera.tsx:140
+ANN1-2,Form or pop-up,Ask Numera,Assistant,ANN1,Edit Note / New Note,when opened,asknumera.tsx:143
 ANU1,Screen,Ask Numera,Assistant,ANU1,Use and Feedback,menu or Ctrl K,
-ANU1-1,Box,Ask Numera,Assistant,ANU1,This Month,always,asknumera.tsx:154
-ANU1-2,Box,Ask Numera,Assistant,ANU1,Not Answered Well,always,asknumera.tsx:158
+ANU1-1,Box,Ask Numera,Assistant,ANU1,This Month,always,asknumera.tsx:157
+ANU1-2,Box,Ask Numera,Assistant,ANU1,Not Answered Well,always,asknumera.tsx:161
 ASK1,Screen,Reports,Ask,ASK1,Ask Your Books,menu or Ctrl K,
 ASK1-1,Box,Reports,Ask,ASK1,AI is not available yet,always,ai.tsx:36
 ASK1-2,Box,Reports,Ask,ASK1,Drafts,always,ai.tsx:44

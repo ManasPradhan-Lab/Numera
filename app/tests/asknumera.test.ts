@@ -7,7 +7,7 @@ import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { signedIn } from './session.ts';
 import { setAiForTests } from '../server/src/lib/ai.ts';
 import { setAiFetchForTests, sealKey, openKey } from '../server/src/lib/aiservices.ts';
-import { chunk, setPgvectorForTests, forgetSync } from '../server/src/lib/rag.ts';
+import { chunk, setPgvectorForTests, forgetSync, setEmbedPauseForTests } from '../server/src/lib/rag.ts';
 
 let S: Awaited<ReturnType<typeof signedIn>>;
 const ok = (r: any) => { assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
@@ -18,10 +18,11 @@ let asSales: (method: string, url: string, payload?: unknown) => Promise<{ statu
 // a tiny "meaning" model: words hashed into 64 numbers, with a few synonyms mapped together
 const SYN: Record<string, string> = { udhaar: 'credit', baaki: 'credit', payment: 'credit', days: 'terms', rent: 'lease', premises: 'lease' };
 const vec = (t: string) => { const v = new Array(64).fill(0); for (const w of t.toLowerCase().match(/[a-z]+/g) || []) { const x = SYN[w] || w; let h = 0; for (const ch of x) h = (h * 31 + ch.charCodeAt(0)) % 64; v[h] += 1; } return v; };
-const calls: any[] = []; let chatScript: ((body: any) => any)[] = [];
+const calls: any[] = []; let chatScript: ((body: any) => any)[] = []; let tooMany = 0;
 const fakeFetch = async (url: string, init: any) => {
   const body = JSON.parse(init.body); calls.push({ url, body, auth: init.headers.authorization });
   const json = (j: any) => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
+  if (url.endsWith('/embeddings') && tooMany > 0) { tooMany--; return { ok: false, status: 429, json: async () => ({}), text: async () => 'Resource exhausted' }; }
   if (url.endsWith('/embeddings')) return json({ data: body.input.map((t: string, i: number) => ({ index: i, embedding: vec(t) })) });
   if (url.endsWith('/chat/completions')) { const f = chatScript.shift(); if (!f) return { ok: false, status: 500, json: async () => ({}), text: async () => 'no answer queued' }; return json(f(body)); }
   return { ok: false, status: 404, json: async () => ({}), text: async () => 'not found' };
@@ -32,7 +33,7 @@ async function pdf(text: string) { const d = await PDFDocument.create(); const p
 
 before(async () => {
   for (const k of ENV) { saved[k] = process.env[k]; delete process.env[k]; }
-  setAiForTests(null); setAiFetchForTests(fakeFetch);
+  setAiForTests(null); setAiFetchForTests(fakeFetch); setEmbedPauseForTests(0);
   S = await signedIn('owner');
   // a second person in the same company with the sales role
   const u = (await S.db.query(`insert into app_user (tenant_id, email, name) select tenant_id, $2, 'Sales Person' from company where id = $1 returning id`, [S.company, `sales${Date.now()}@numera.test`])).rows[0].id;
@@ -41,7 +42,7 @@ before(async () => {
   await S.db.query(`insert into app_session (token_hash, user_id, company_id, expires_at) values ($1,$2,$3, now() + interval '1 hour')`, [createHash('sha256').update(tok).digest('hex'), u, S.company]);
   asSales = async (method, url, payload) => { const r = await S.app.inject({ method: method as any, url, payload: payload as any, headers: { cookie: 'nm_sid=' + tok } }); let body: any; try { body = r.body ? JSON.parse(r.body) : null; } catch { body = r.body; } return { status: r.statusCode, body }; };
 });
-after(async () => { setAiFetchForTests(null); setAiForTests(null); setPgvectorForTests(null); for (const k of ENV) if (saved[k] != null) process.env[k] = saved[k]; await S.done(); });
+after(async () => { setEmbedPauseForTests(1500); setAiFetchForTests(null); setAiForTests(null); setPgvectorForTests(null); for (const k of ENV) if (saved[k] != null) process.env[k] = saved[k]; await S.done(); });
 
 test('ask02.chunks: passages split under their headings', () => {
   const parts = chunk('# Guide\n\nIntro text that is long enough to keep.\n\n## Steps\n\nFirst do this and then do that, all of it.\n\n' + 'Long sentence here. '.repeat(120), 'Doc');
@@ -105,10 +106,15 @@ test('aik01.services: set up a free OpenAI-compatible service; key never comes b
 });
 
 test('ask05.model: a local model answers with tools, citations and screens; meaning search with and without pgvector (ask03)', async () => {
+  const gem = ok(await S.call('GET', '/api/ai-services')).presets.find((p: any) => p.key === 'gemini');
+  assert.equal(gem.base_url, 'https://generativelanguage.googleapis.com/v1beta/openai'); assert.equal(gem.free, true); assert.ok(gem.chat_model && gem.embed_model, 'Gemini does answers and meaning search');
   const st = ok(await S.call('GET', '/api/ask/status')); assert.equal(st.mode, 'model'); assert.equal(st.answers.free, true); assert.equal(st.embeddings.name, 'Ollama here');
+  await S.db.query(`update rag_chunk set embedded = '{}' where company_id = $1`, [S.company]);
+  tooMany = 1;   // a free tier says "too many requests" once: the background embedding waits and carries on
   ok(await S.call('POST', '/api/ask/reindex', {}));
   // wait for the background embedding of help + company passages
   for (let i = 0; i < 100; i++) { const s = ok(await S.call('GET', '/api/ask/status')); if (s.embeddings.done >= s.embeddings.of) break; await new Promise(r => setTimeout(r, 200)); }
+  assert.equal(tooMany, 0, "the too-many-requests answer was met and waited out");
   calls.length = 0;
   chatScript.push(callTool('search_knowledge', { query: 'how many days udhaar for dealers', only: 'company' }), callTool('open_screen', { code: 'DLR1', why: 'Dealer credit limits' }),
     (b: any) => { const sys = b.messages[0].content; assert.match(sys, /Dealer|dealer/); const tool = b.messages.filter((m: any) => m.role === 'tool'); assert.ok(tool.length === 2);
@@ -135,6 +141,10 @@ test('ask05.model: a local model answers with tools, citations and screens; mean
   setAiFetchForTests(async (url, init) => { if (url.endsWith('/chat/completions') && JSON.parse(init.body).tools) return { ok: false, status: 400, json: async () => ({}), text: async () => 'model does not support tools' }; return fakeFetch(url, init); });
   chatScript.length = 0; chatScript.push(say('Dealers get 45 days [1].'));
   const r3 = ok(await S.call('POST', '/api/ask', { question: 'dealer credit days?' })); assert.match(r3.note, /cannot use tools/); assert.match(r3.answer, /45 days/);
+  // a free tier out of its limit for today: the question is still answered, by search only, with a plain note
+  setAiFetchForTests(async (url, init) => url.endsWith('/chat/completions') ? { ok: false, status: 429, json: async () => ({}), text: async () => 'RESOURCE_EXHAUSTED' } : fakeFetch(url, init));
+  const r4 = ok(await S.call('POST', '/api/ask', { question: 'dealer credit days?' }));
+  assert.equal(r4.mode, 'search'); assert.equal(r4.model, null); assert.match(r4.note, /too many requests.*search only/); assert.match(r4.answer, /Credit terms|found/);
   setAiFetchForTests(fakeFetch);
   // usage
   const u = ok(await S.call('GET', '/api/ask/usage')); assert.ok(u.month.find((m: any) => m.mode === 'model').questions >= 3);

@@ -55,7 +55,7 @@ export function AiServices({ toast }: Ctx) {
         <Err msg={msg} /><div className="foot">{f.id && <button className="btn t" onClick={() => del(f.id)}>Remove</button>}<span className="r" /><button className="btn" onClick={() => { setF(null); setMsg(''); }}>Cancel</button><button className="btn p" onClick={save}>Save and Test</button></div></div>
         : <div className="cd"><h2 data-sn="4">How to Keep It Free</h2><div className="ask-a">{`1. Leave it as it is: Ask Numera finds the right help, screens, documents and notes by words, at no cost.
 2. For written answers at no cost, install Ollama on the server (ollama pull qwen2.5:7b and nomic-embed-text) and add "Ollama on our server". A small server answers slowly; search by meaning works well.
-3. Or use a free tier: Google Gemini, Groq or OpenRouter (models ending in :free). They have daily limits.
+3. Or use a free tier. Google Gemini is the easiest: get a free key at aistudio.google.com, press Google Gemini above and paste it; it does both written answers and search by meaning. Groq and OpenRouter (models ending in :free) do answers only. All have daily limits, and free tiers may use what is sent to improve their products.
 4. Choose Claude where quality matters, and keep the monthly limit in AI Helpers.`}</div></div>}</div></div>
   </div>;
 }

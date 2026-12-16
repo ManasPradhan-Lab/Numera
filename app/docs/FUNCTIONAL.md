@@ -4,7 +4,7 @@ What each module does, for whom, and the rules it follows, arranged as one numbe
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 16-Dec-2026, from `main` at beb1183 (2026-12-15). **356 of 426 features built** (85.4% overall). Release notes: `docs/RELEASES.md`.
+Last made: 16-Dec-2026, from `main` at 425fecc5 (2026-12-16). **356 of 427 features built** (85.3% overall). Release notes: `docs/RELEASES.md`.
 
 ## Feature tree
 
@@ -118,9 +118,9 @@ Last made: 16-Dec-2026, from `main` at beb1183 (2026-12-15). **356 of 426 featur
     - [17.1.1 Employees, attendance and leave](#f-hr-01) · [17.1.2 Salary structures and payslips](#f-hr-02) · [17.1.3 PF, ESI, professional tax, LWF](#f-hr-03) · [17.1.4 Salary TDS and Form 130](#f-hr-04) · [17.1.5 Gratuity, NPS, loans and advances](#f-hr-05) · [17.1.6 Expense claims](#f-hr-06) · [17.1.7 Biometric attendance import](#f-hr-07) · [17.1.8 Shifts and roster](#f-hr-08) · [17.1.9 Full and final settlement](#f-hr-09) · [17.1.10 Recruitment and onboarding](#f-hr-10) · [17.1.11 Appraisals](#f-hr-11) · [17.1.12 Organisation: departments, grades, positions, org chart](#f-hr-12) · [17.1.13 Attendance corrections (regularisation)](#f-hr-13) · [17.1.14 Training and skills matrix](#f-hr-14) · [17.1.15 HR letters and assets with people](#f-hr-15) · [17.1.16 Exit and clearance](#f-hr-16) · [17.1.17 HR analytics](#f-hr-17) · [17.1.18 Travel and expense: trips, advances, allowances, claims into payroll](#f-hr-31) · [17.1.19 Salary bank advice and bank upload CSV](#f-flw-14) · [17.1.20 Payslips by email](#f-flw-15)
   - [17.2 Staff planning](#f-17-2) — 0 of 5 built
     - [17.2.1 Planning roles and staff](#f-stp-01) · [17.2.2 Planning board with clashes](#f-stp-02) · [17.2.3 Templates, copy week, auto-plan and publish](#f-stp-03) · [17.2.4 My schedule, open shifts, swaps](#f-stp-04) · [17.2.5 Planning analysis](#f-stp-05)
-- [18 Ask Numera](#f-18) — 4 of 7 built
-  - [18.1 Ask Numera](#f-18-1) — 4 of 7 built
-    - [18.1.1 Ask Numera on every screen](#f-ask-01) · [18.1.2 Search index (RAG) over help, screens and company knowledge](#f-ask-02) · [18.1.3 Search by meaning (embeddings, pgvector)](#f-ask-03) · [18.1.4 Teach Numera notes](#f-ask-04) · [18.1.5 Agent with tools on any AI model](#f-ask-05) · [18.1.6 Who sees what in Ask Numera](#f-ask-06) · [18.1.7 Ask Numera use and feedback](#f-ask-07)
+- [18 Ask Numera](#f-18) — 4 of 8 built
+  - [18.1 Ask Numera](#f-18-1) — 4 of 8 built
+    - [18.1.1 Ask Numera on every screen](#f-ask-01) · [18.1.2 Search index (RAG) over help, screens and company knowledge](#f-ask-02) · [18.1.3 Search by meaning (embeddings, pgvector)](#f-ask-03) · [18.1.4 Teach Numera notes](#f-ask-04) · [18.1.5 Agent with tools on any AI model](#f-ask-05) · [18.1.6 Who sees what in Ask Numera](#f-ask-06) · [18.1.7 Ask Numera use and feedback](#f-ask-07) · [18.1.8 Suggested questions by screen](#f-ask-08)
 - [19 Across the app](#f-19) — 58 of 65 built
   - [19.1 Platform services](#f-19-1) — 33 of 36 built
     - [19.1.1 Roles and permissions](#f-plt-01) · [19.1.2 Audit trail (edit log)](#f-plt-02) · [19.1.3 Approval workflows](#f-plt-03) · [19.1.4 Compliance calendar](#f-plt-04) · [19.1.5 Dashboards](#f-plt-05) · [19.1.6 Custom fields](#f-plt-06) · [19.1.7 Report builder](#f-plt-07) · [19.1.8 Open API and integrations](#f-plt-08) · [19.1.9 Tally and Excel import](#f-plt-09) · [19.1.10 Regional languages](#f-plt-10) · [19.1.11 Multi-company consolidation](#f-plt-11) · [19.1.12 Backup and restore](#f-plt-12) · [19.1.13 CA multi-client access](#f-plt-13) · [19.1.14 Data encryption and password policy](#f-plt-14) · [19.1.15 Global search](#f-plt-15) · [19.1.16 Saved report views and filters](#f-plt-16) · [19.1.17 Notifications and alerts](#f-plt-17) · [19.1.18 Export to Excel, PDF, JSON and XML](#f-plt-18) · [19.1.19 Customisation and add-ons](#f-plt-19) · [19.1.20 Split company data by year](#f-plt-20) · [19.1.21 Move from Tally or Busy in one step](#f-plt-31) · [19.1.22 Approval limits and phone approvals](#f-plt-32) · [19.1.23 Audit trail report for auditors (Companies Act rule 3(1), 11(g))](#f-plt-33) · [19.1.24 Users and login settings](#f-usr-01) · [19.1.25 Permission profiles](#f-usr-02) · [19.1.26 External user management](#f-usr-03) · [19.1.27 Sessions and sign-ins](#f-usr-04) · [19.1.28 Access review](#f-usr-05) · [19.1.29 Console for Numera staff](#f-con-01) · [19.1.30 Customers and their companies](#f-con-02) · [19.1.31 Module activation per company](#f-con-03) · [19.1.32 Plans and subscriptions](#f-con-04) · [19.1.33 Trial management](#f-con-05) · [19.1.34 Demo management](#f-con-06) · [19.1.35 Account gate on every request](#f-con-07) · [19.1.36 Console log](#f-con-08)
@@ -8163,13 +8163,13 @@ All planning code is in server/src/pln/ with its own pln_* tables (module key "s
 
 <a id="f-18"></a>
 
-# 18 Ask Numera — 4 of 7 built
+# 18 Ask Numera — 4 of 8 built
 
 Menu groups: **Assistant** (ANA1, ANK1, ANN1, ANU1).
 
 <a id="f-18-1"></a>
 
-## 18.1 Ask Numera — 4 of 7 built
+## 18.1 Ask Numera — 4 of 8 built
 
 <a id="f-ask-01"></a>
 
@@ -8292,6 +8292,30 @@ Questions this month by how they were answered (search only, a model, Claude) an
 
 #### Where it is
 - API: GET /api/ask/usage. Tests: ask05.model, ask01.search.
+
+<a id="f-ask-08"></a>
+
+### 18.1.8 ASK-08 Suggested questions by screen — In progress (50%)
+
+_Up to five suggested questions in the Ask panel that follow the screen it was opened on (GST, sales, purchase, stock, HR, money, documents); three areas on the Ask page; read-only questions only._ Phase 4.
+
+**Where:** Ask Numera › Assistant › `ANA1` Ask Numera · Ask Numera › Assistant › `ANK1` Knowledge and Sources · Ask Numera › Assistant › `ANN1` Teach Numera · Ask Numera › Assistant › `ANU1` Use and Feedback
+
+**Still to prove:** database, api.
+
+#### What it does
+Before the first question, the Ask Numera panel shows up to five suggested questions that suit the screen it was opened on. The screen's group decides first (GST Returns, GST Documents, TDS and TCS and Tax Compliance get the GST and TDS set; Banking gets Money and books; the Document Vault gets Your documents), then its top menu (Sales, Purchase and Vendors, Inventory and Production, HRMS, Accounting, Finance and Reports, Compliance, Settings). Other screens get a general set. The rest of the five are everyday questions (what is due this month, a Hinglish sales question, a document question). The Ask page shows three areas of three questions each. Pressing a question asks it.
+
+Every suggested question is one Numera can answer today from the books tools, the due list, help pages, documents or notes. None asks Numera to post, change, file or pay anything: it only reads and suggests.
+
+#### Areas
+Money and books, Sales, Purchase, GST and TDS, Stock, Payroll and HR, Your documents, How do I…, Hindi and Hinglish (web/src/lib/asksuggest.ts).
+
+#### Where it is
+- Screen: web/src/screens/asknumera.tsx (Chat), web/src/lib/asksuggest.ts. Tests: ask08.suggest.
+
+#### Points for review
+- Add or change the questions for an area as customers ask new things (Use and Feedback shows what people ask).
 
 <a id="f-19"></a>
 
@@ -9850,6 +9874,8 @@ _Claude, OpenAI-compatible (Ollama, Gemini, Groq, OpenRouter, OpenAI) and Voyage
 
 #### What it does
 The owner adds AI services: Claude (Anthropic), any OpenAI-compatible API (Ollama or LM Studio on own server, Google Gemini, Groq, OpenRouter, OpenAI) or Voyage AI, from ready presets with every field editable: name, address, key, model for answers, model for embeddings, free or paid. A Test button makes a one-word call and a one-word embedding and shows the result. For each job the owner picks Automatic, a service, or Off: Ask Numera answers, search by meaning, and the AI helpers (bill scanning, invoice by voice, paper books, notice assistant; Claude only, as they read photos and PDFs). Automatic uses a free service first, then a paid one; with none, answers are search only and search is by words, at no cost. Services set in the server's .env (ANTHROPIC_API_KEY, LOCAL_AI_URL with LOCAL_AI_MODEL and LOCAL_EMBED_MODEL, VOYAGE_API_KEY) are used when nothing on the screen fits.
+
+Google Gemini on a free AI Studio key covers both written answers and search by meaning: the preset uses gemini-3.5-flash-lite for answers (about 500 questions a day free as of Dec 2026; gemini-3.8-flash answers better but allows about 20 a day) and gemini-embedding-001 for embeddings, through Google's OpenAI-compatible address. When a free tier says "too many requests", indexing waits and carries on (up to four waits), and a question falls back to search only with a plain-words note. The preset's note warns that on free tiers Google may use what is sent to improve its products, so billing should be on before real books are used.
 
 #### Rules
 - Keys are stored encrypted (AES-256-GCM, key from the server secret), shown only as the last 4 characters, and never sent back to a screen. If the server secret changes, the key must be entered again.

@@ -4,7 +4,7 @@ One story per feature, with how we will know it is done, filed under the same nu
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 16-Dec-2026, from `main` at beb1183 (2026-12-15). 356 of 426 stories built.
+Last made: 16-Dec-2026, from `main` at 425fecc5 (2026-12-16). 356 of 427 stories built.
 
 ## Story tree
 
@@ -25,7 +25,7 @@ Last made: 16-Dec-2026, from `main` at beb1183 (2026-12-15). 356 of 426 stories 
 - [15 ESG](#s-15): 15.1 ESG and BRSR US-ESG-01 to 10 · 15.2 Print formats US-PRN-01 to 15
 - [16 Production](#s-16): 16.1 Manufacturing US-MFG-01 to 08 · 16.2 Plant maintenance US-PM-01 to 03 · 16.3 Shop floor US-SFC-01 to 02 · 16.4 Product lifecycle US-PLM-01 to 08
 - [17 HRMS](#s-17): 17.1 Payroll and HR US-HR-01 to 15 · 17.2 Staff planning US-STP-01 to 05
-- [18 Ask Numera](#s-18): 18.1 Ask Numera US-ASK-01 to 07
+- [18 Ask Numera](#s-18): 18.1 Ask Numera US-ASK-01 to 08
 - [19 Across the app](#s-19): 19.1 Platform services US-PLT-01 to 08 · 19.2 Editions US-EDN-01 to 05 · 19.3 AI and smart features US-AI-01 to 01
 
 <a id="s-1"></a>
@@ -5019,6 +5019,16 @@ Done when:
 ### US-ASK-07 · Ask Numera use and feedback — In progress (70%)
 
 As the user, I want ask Numera use and feedback: questions by how answered and model, tokens, time, helpful marks, Claude use against the monthly limit; not-helpful and nothing-found questions for managers.
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-ask-08"></a>
+
+### US-ASK-08 · Suggested questions by screen — In progress (50%)
+
+As the user, I want suggested questions by screen: up to five suggested questions in the Ask panel that follow the screen it was opened on (GST, sales, purchase, stock, HR, money, documents); three areas on the Ask page; read-only questions only.
 
 Done when:
 

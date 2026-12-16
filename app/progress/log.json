@@ -873,5 +873,10 @@
   "date": "2026-12-16",
   "stage": "P4",
   "text": "Ask Numera (ASK-01..07): an assistant on every screen (Alt Q) that answers from the books, Document Vault, help articles, Teach Numera notes and Numera help with sources and screens to open (RAG: PostgreSQL full-text search, plus search by meaning with pgvector when set up). AI Services (AIK-01): connect Claude, a free local model (Ollama), Gemini, Groq, OpenRouter, OpenAI or Voyage and choose one per job; free search-only by default."
+ },
+ {
+  "date": "2026-12-16",
+  "stage": "P4",
+  "text": "Ask Numera suggested questions (ASK-08): the Ask panel suggests up to five questions that suit the screen it was opened on (GST, sales, purchase, stock, HR, money, documents); the Ask page shows three areas. AI Services: the Google Gemini preset now uses gemini-3.5-flash-lite for answers and gemini-embedding-001 for search by meaning on the free AI Studio key; free-tier 'too many requests' is waited out during indexing and explained in plain words."
  }
 ]

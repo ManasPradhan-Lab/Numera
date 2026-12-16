@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLoad, send } from '../lib/ui';
 import type { Ctx } from '../shell/Shell';
 import { openVoucher } from './voucher';
+import { suggestFor, PAGE_AREAS } from '../lib/asksuggest';
 
 const TITLES: Record<string, string> = { ANA1: 'Ask Numera', ANK1: 'Knowledge and Sources', ANN1: 'Teach Numera', ANU1: 'Use and Feedback' };
 const MODE: Record<string, [string, string]> = { claude: ['Claude', 'info'], model: ['AI model', 'info'], search: ['Search only · free', 'ok'], off: ['Switched off', 'mute'] };
@@ -13,7 +14,6 @@ const Err = ({ msg }: { msg: string }) => msg ? <ul className="errs"><li>{msg}</
 const Head = ({ title, text, children }: { title: string; text: string; children?: any }) => <div className="ph"><div><h1>{title}</h1><p>{text}</p></div><div className="tools rp-bar">{children}</div></div>;
 const row = (fn: () => void) => ({ className: 'click', tabIndex: 0, onClick: fn, onKeyDown: (e: any) => { if (e.key === 'Enter') { e.preventDefault(); fn(); } } });
 const openLink = (link?: string | null) => { if (link) location.hash = link; };
-const SAMPLES = ['How do I file GSTR-1?', 'Who owes us more than ₹50,000 for over 60 days?', 'Is mahine ki bikri kitni hui?', 'When does our godown lease end?', 'Where do I set up e-invoice?'];
 
 /** One answer: the text, then sources, entries and screens to open. */
 function Answer({ m, go, rate }: { m: any; go: (c: string) => void; rate?: (v: number) => void }) {
@@ -50,7 +50,10 @@ function Chat({ go, screen, chatId, setChatId, compact }: { go: (c: string) => v
   return <div className={'ask-chat' + (compact ? ' c' : '')}>
     <div className="ask-list">
       {!list.length && !busy && <div className="ask-empty"><p>Ask about your books, GST, documents, or how to do something in Numera. Answers say where they come from.</p>
-        <div className="ask-sm">{SAMPLES.map(s => <button key={s} className="btn t" onClick={() => ask(s)}>{s}</button>)}</div></div>}
+        {compact ? (() => { const sg = suggestFor(screen); return <div className="ask-area"><small>{sg.title}</small>
+          <div className="ask-sm">{sg.questions.map(s => <button key={s} className="btn t" onClick={() => ask(s)}>{s}</button>)}</div></div>; })()
+          : PAGE_AREAS.map(a => <div key={a.name} className="ask-area"><small>{a.name}</small>
+            <div className="ask-sm">{a.questions.map(s => <button key={s} className="btn t" onClick={() => ask(s)}>{s}</button>)}</div></div>)}</div>}
       {list.map(m => <Answer key={m.id} m={m} go={go} rate={rate(m.id)} />)}
       {busy && <div className="ask-m"><div className="ask-q">{q}</div><p className="note">{mode === 'search' ? 'Searching…' : 'Looking in your books and documents…'}</p></div>}
       <div ref={end} />
