@@ -23,7 +23,7 @@ export async function migrate(url: string, o: { dir: string; reset?: boolean; de
       file text primary key, sha256 text not null, applied_at timestamptz not null default now())`);
     const done = new Map((await client.query('select file, sha256 from schema_migrations')).rows.map(r => [r.file, r.sha256]));
     const dir = join(o.dir, 'migrations'); let applied = 0;
-    for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort(byNumber)) {
+    for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && !f.startsWith('.')).sort(byNumber)) {
       const sql = readFileSync(join(dir, f), 'utf8');
       const sha = createHash('sha256').update(sql).digest('hex');
       if (done.has(f)) {
@@ -39,7 +39,7 @@ export async function migrate(url: string, o: { dir: string; reset?: boolean; de
       } catch (e) { await client.query('rollback'); throw new Error(`${f}: ${(e as Error).message}`); }
     }
     const sdir = join(o.dir, 'seed');
-    for (const f of readdirSync(sdir).filter(f => f.endsWith('.sql')).sort()) {
+    for (const f of readdirSync(sdir).filter(f => f.endsWith('.sql') && !f.startsWith('.')).sort()) {
       if (o.demo === false && /demo/i.test(f)) continue;
       await client.query(readFileSync(join(sdir, f), 'utf8'));
       log(`seeded ${f}`);
