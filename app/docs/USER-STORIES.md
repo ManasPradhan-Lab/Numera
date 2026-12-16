@@ -4,7 +4,7 @@ One story per feature, with how we will know it is done, filed under the same nu
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 16-Dec-2026, from `main` at 425fecc5 (2026-12-16). 356 of 427 stories built.
+Last made: 16-Dec-2026, from `main` at eb8dc424 (2026-12-16). 356 of 427 stories built.
 
 ## Story tree
 

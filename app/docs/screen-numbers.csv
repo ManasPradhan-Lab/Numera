@@ -1731,10 +1731,9 @@ AIS1-6,Box,Settings,Setup,AIS1,Status,always,ai.tsx:186
 AIS1-7,Box,Settings,Setup,AIS1,Settings,always,ai.tsx:190
 AIS1-8,Box,Settings,Setup,AIS1,Use this month,always,ai.tsx:196
 AIK1,Screen,Settings,Setup,AIK1,AI Services,menu or Ctrl K,
-AIK1-1,Box,Settings,Setup,AIK1,Who Does Each Job,always,aiservices.tsx:26
-AIK1-2,Box,Settings,Setup,AIK1,Services,always,aiservices.tsx:32
-AIK1-3,Form or pop-up,Settings,Setup,AIK1,Change Service / Add a Service,when opened,aiservices.tsx:42
-AIK1-4,Box,Settings,Setup,AIK1,How to Keep It Free,only sometimes,aiservices.tsx:56
+AIK1-1,Box,Settings,Setup,AIK1,Who Does Each Job,always,aiservices.tsx:29
+AIK1-2,Box,Settings,Setup,AIK1,Services,always,aiservices.tsx:35
+AIK1-3,Form or pop-up,Settings,Setup,AIK1,Edit Service / Add a Service,when opened,aiservices.tsx:46
 DSK1,Screen,Settings,Setup,DSK1,This Computer,menu or Ctrl K,
 DSK1-1,Box,Settings,Setup,DSK1,Desktop app,always,desktop.tsx:18
 DSK1-2,Box,Settings,Setup,DSK1,Data,always,desktop.tsx:27

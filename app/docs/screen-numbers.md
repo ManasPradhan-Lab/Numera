@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-510 screens, 183 tabs, 1402 boxes, forms and pop-ups.
+510 screens, 183 tabs, 1401 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1849,10 +1849,9 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `AIS1-7` | Box | Settings | always | ai.tsx:190 |
 | `AIS1-8` | Box | Use this month | always | ai.tsx:196 |
 | `AIK1` | Screen | **AI Services** (Setup) | menu or Ctrl K |  |
-| `AIK1-1` | Box | Who Does Each Job | always | aiservices.tsx:26 |
-| `AIK1-2` | Box | Services | always | aiservices.tsx:32 |
-| `AIK1-3` | Form or pop-up | Change Service / Add a Service | when opened | aiservices.tsx:42 |
-| `AIK1-4` | Box | How to Keep It Free | only sometimes | aiservices.tsx:56 |
+| `AIK1-1` | Box | Who Does Each Job | always | aiservices.tsx:29 |
+| `AIK1-2` | Box | Services | always | aiservices.tsx:35 |
+| `AIK1-3` | Form or pop-up | Edit Service / Add a Service | when opened | aiservices.tsx:46 |
 | `DSK1` | Screen | **This Computer** (Setup) | menu or Ctrl K |  |
 | `DSK1-1` | Box | Desktop app | always | desktop.tsx:18 |
 | `DSK1-2` | Box | Data | always | desktop.tsx:27 |

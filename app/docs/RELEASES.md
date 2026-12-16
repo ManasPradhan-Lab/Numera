@@ -4,6 +4,7 @@ What reached `main`, newest first, from the git history (merged pull requests an
 
 ## 16-Dec-2026
 
+- **PR 80** · Ask Numera suggested questions by screen (ASK-08); Gemini free key for answers and search (`eb8dc424`)
 - **PR 79** · Ask Numera agent with RAG, and AI Services screen (`425fecc5`)
 
 ## 15-Dec-2026

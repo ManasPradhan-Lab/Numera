@@ -582,3 +582,12 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 .ask-page{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px;align-items:start}
 .ask-main{min-width:0}
 @media (max-width:900px){.ask-page{grid-template-columns:1fr}}
+
+/* AIK1 add / edit a service: a dialog over the screen */
+.aik-bg{position:fixed;inset:0;z-index:40;background:var(--shadow-pop-c);display:flex;align-items:flex-start;justify-content:center;padding:calc(var(--h-bar) + 24px) 12px 12px;overflow:auto}
+.aik-dlg{width:min(560px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-pop);padding:16px 18px;display:grid;gap:12px}
+.aik-dlg h2{margin:0}
+.aik-dlg .fld small.note{display:block;margin-top:4px;color:var(--muted)}
+.aik-acts{white-space:nowrap}.aik-acts .btn+.btn{margin-left:4px}
+.aik-note{max-width:420px;white-space:normal;overflow-wrap:anywhere}
+.aik-dlg .fld.wide{grid-column:1/-1}
