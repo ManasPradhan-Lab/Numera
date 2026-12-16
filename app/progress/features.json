@@ -10614,6 +10614,21 @@
    }
   },
   {
+   "id": "ASK-08",
+   "module": "Ask Numera",
+   "name": "Suggested questions by screen",
+   "desc": "Up to five suggested questions in the Ask panel that follow the screen it was opened on (GST, sales, purchase, stock, HR, money, documents); three areas on the Ask page; read-only questions only",
+   "phase": 4,
+   "evidence": {
+    "screen": [
+     "asknumera"
+    ],
+    "tests": [
+     "ask08.suggest"
+    ]
+   }
+  },
+  {
    "id": "AIK-01",
    "module": "AI and smart features",
    "name": "AI Services: connect AI APIs, one per job",

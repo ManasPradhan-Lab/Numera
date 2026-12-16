@@ -91,6 +91,11 @@ export function registerAskNumera(app: FastifyInstance, db: pg.Pool) {
     for (const x of first) if (actions.size < 3 && (x.kind === 'screen' ? offer(x.ref_id) : x.kind === 'help' && x.link && x.n <= 3 ? offer(LINK_CODE.get(x.link) || '') : null)) { /* offered */ }
 
     let answer = ''; let mode = 'search'; let model: string | null = null; let tokens = { input: 0, output: 0 }; let used: { tool: string }[] = []; let entries: any[] = []; let note = '';
+    // search only (no model, or the model's service is out of its limit or down): the best passages, plainly, at no cost
+    const searchOnly = () => { const top = first.filter(x => x.kind !== 'screen').slice(0, 3); const scr = first.filter(x => x.kind === 'screen').slice(0, 3);
+      return !first.length ? `I could not find anything on that in Numera's help or your documents. Try other words, or a screen name.`
+        : [top.length ? `Here is what I found:` : '', ...top.map(x => `[${x.n}] ${x.title}${x.heading && x.heading !== x.title ? ` › ${x.heading.split(' › ').pop()}` : ''}: ${x.snippet.replace(/[«»]/g, '').replace(/\s+/g, ' ').trim()}`),
+          scr.length ? `Screens: ${scr.map(x => x.title).join(', ')}.` : ''].filter(Boolean).join('\n\n'); };
     if (svc) {
       const { tools: bt, sources } = booksTools(db, req, inject, c, fy);
       const pass = (hs: (Hit & { n: number })[]) => hs.map(x => ({ ref: `[${x.n}]`, from: KIND_NAME[x.kind] || x.kind, title: x.title, section: x.heading, text: x.body.slice(0, 2500) }));
@@ -119,17 +124,17 @@ ${JSON.stringify(pass(first))}`;
         const r = await aiAsk(db, req, 'asknumera', system, msgs, tools, 8, svc); answer = r.answer; tokens = r.tokens; used = r.used; mode = 'claude';
       } else {
         let r; try { r = await openaiAsk(svc, system, msgs, tools); }
-        catch (e: any) { if (!/tool|function/i.test(String(e?.message))) throw e; r = await openaiAsk(svc, system, msgs, []); note = 'This model cannot use tools, so figures from the books were not looked up.'; }
-        answer = r.answer; tokens = r.tokens; used = r.used; mode = 'model';
+        catch (e: any) {
+          if ([429, 502, 503].includes(e?.code) && !/tool|function/i.test(String(e?.message))) r = null, note = `${e.message} This answer is from search only.`;
+          else if (!/tool|function/i.test(String(e?.message))) throw e;
+          else { r = await openaiAsk(svc, system, msgs, []); note = 'This model cannot use tools, so figures from the books were not looked up.'; }
+        }
+        if (r) { answer = r.answer; tokens = r.tokens; used = r.used; mode = 'model'; } else answer = searchOnly();
       }
-      model = svc.chat_model; entries = [...sources.values()].slice(0, 40);
+      if (mode !== 'search') model = svc.chat_model; entries = [...sources.values()].slice(0, 40);
       if (!answer) answer = 'I could not find an answer to that. Try asking it another way, or open one of the passages below.';
     } else {
-      // search only (no model): the best passages, plainly, at no cost
-      const top = first.filter(x => x.kind !== 'screen').slice(0, 3); const scr = first.filter(x => x.kind === 'screen').slice(0, 3);
-      answer = !first.length ? `I could not find anything on that in Numera's help or your documents. Try other words, or a screen name.`
-        : [top.length ? `Here is what I found:` : '', ...top.map(x => `[${x.n}] ${x.title}${x.heading && x.heading !== x.title ? ` › ${x.heading.split(' › ').pop()}` : ''}: ${x.snippet.replace(/[«»]/g, '').replace(/\s+/g, ' ').trim()}`),
-          scr.length ? `Screens: ${scr.map(x => x.title).join(', ')}.` : ''].filter(Boolean).join('\n\n');
+      answer = searchOnly();
       note = 'Search only: no AI model is set up, so this costs nothing. For written answers and figures from your books, add a service in Settings › AI Services.';
     }
 

@@ -554,6 +554,8 @@ a.lng{display:inline-flex;align-items:center;text-decoration:none;margin-inline-
 .ask-chat:not(.c) .ask-list{max-height:62vh}
 .ask-empty p{color:var(--muted);margin:6px 0 10px}
 .ask-sm{display:flex;flex-wrap:wrap;gap:6px}
+.ask-area{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.ask-area>small{color:var(--muted);font-weight:600}
 .ask-sm .btn,.ask-presets .btn{font-size:var(--fs-sm)}
 .ask-m{border-bottom:1px solid var(--line);padding:10px 0}
 .ask-q{font-weight:600;color:var(--brand-t);margin-bottom:6px;white-space:pre-wrap}

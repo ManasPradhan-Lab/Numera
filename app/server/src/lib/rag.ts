@@ -45,13 +45,21 @@ export async function pgvectorOn(db: Db) {
 }
 const busy = new Set<string>();
 /** Give every chunk in scope (help + the company's) a vector from this model. Runs in the background; safe to call often. */
+let pauseMs = 1500;
+const pause = (ms: number) => new Promise(r => setTimeout(r, ms));
+/** Tests: no waiting between batches. */
+export function setEmbedPauseForTests(ms: number) { pauseMs = ms; }
 export async function embedMissing(db: Db, svc: Service, company: string | null, limit = 2000) {
-  const model = embedId(svc); const lock = model + '|' + company; if (busy.has(lock)) return 0; busy.add(lock); let done = 0;
+  const model = embedId(svc); const lock = model + '|' + company; if (busy.has(lock)) return 0; busy.add(lock); let done = 0; let waits = 0;
   try {
     for (;;) {
       const rows = (await db.query(`select id, coalesce(heading, '') || E'\\n' || body t from rag_chunk where (company_id is null or company_id = $1) and not ($2 = any(embedded)) order by company_id nulls last limit 64`, [company, model])).rows;
       if (!rows.length || done >= limit) break;
-      const v = await embed(svc, rows.map((r: any) => r.t.slice(0, 6000)), 'document');
+      let v: number[][];
+      // Free tiers (Gemini, Voyage) allow a few requests a minute: go slowly, and wait out "too many requests" a few times.
+      try { v = await embed(svc, rows.map((r: any) => r.t.slice(0, 6000)), 'document'); }
+      catch (e: any) { if (e?.code !== 429 || ++waits > 4) throw e; await pause(pauseMs * 20); continue; }
+      if (svc.free && pauseMs) await pause(pauseMs);
       for (let i = 0; i < rows.length; i++) {
         if (!v[i]?.length) continue;
         await db.query(`insert into rag_vec (chunk_id, model, company_id, embedding) select id, $2, company_id, $3 from rag_chunk where id = $1 on conflict (chunk_id, model) do update set embedding = excluded.embedding`, [rows[i].id, model, v[i]]);

@@ -29,7 +29,7 @@ export const PRESETS = [
   { key: 'claude', name: 'Claude (Anthropic)', kind: 'anthropic', base_url: null, chat_model: 'claude-opus-5-5', embed_model: null, free: false, needs_key: true, note: 'Best answers and the only one that reads bill photos and PDFs. Paid per use.' },
   { key: 'claude-light', name: 'Claude Haiku (Anthropic)', kind: 'anthropic', base_url: null, chat_model: 'claude-haiku-5-5', embed_model: null, free: false, needs_key: true, note: 'Cheaper, faster Claude for everyday questions. Paid per use.' },
   { key: 'ollama', name: 'Ollama on our server', kind: 'openai', base_url: 'http://localhost:11434/v1', chat_model: 'qwen2.5:7b', embed_model: 'nomic-embed-text', free: true, needs_key: false, note: 'Free: runs on your own machine (ollama pull qwen2.5:7b and nomic-embed-text). Needs memory; small servers are slow at answers but fine for search.' },
-  { key: 'gemini', name: 'Google Gemini', kind: 'openai', base_url: 'https://generativelanguage.googleapis.com/v1beta/openai', chat_model: 'gemini-2.5-flash', embed_model: 'gemini-embedding-001', free: true, needs_key: true, note: 'Free tier with daily limits (key from Google AI Studio); paid above it.' },
+  { key: 'gemini', name: 'Google Gemini', kind: 'openai', base_url: 'https://generativelanguage.googleapis.com/v1beta/openai', chat_model: 'gemini-3.5-flash-lite', embed_model: 'gemini-embedding-001', free: true, needs_key: true, note: 'Free key from Google AI Studio (aistudio.google.com › Get API key). Does answers and meaning search. Free limits (Dec 2026): Flash-Lite about 500 questions a day; gemini-3.8-flash answers better but allows about 20 a day. On the free tier Google may use what is sent to improve its products, so turn on billing in AI Studio before using it with real books.' },
   { key: 'groq', name: 'Groq', kind: 'openai', base_url: 'https://api.groq.com/openai/v1', chat_model: 'llama-3.3-70b-versatile', embed_model: null, free: true, needs_key: true, note: 'Free tier with rate limits; very fast answers. No embeddings.' },
   { key: 'openrouter', name: 'OpenRouter', kind: 'openai', base_url: 'https://openrouter.ai/api/v1', chat_model: 'meta-llama/llama-3.3-70b-instruct:free', embed_model: null, free: true, needs_key: true, note: 'Many models behind one key; models ending in :free cost nothing.' },
   { key: 'openai', name: 'OpenAI', kind: 'openai', base_url: 'https://api.openai.com/v1', chat_model: 'gpt-5-mini', embed_model: 'text-embedding-3-small', free: false, needs_key: true, note: 'Paid per use.' },
@@ -81,7 +81,8 @@ async function post(s: Service, path: string, body: any, timeoutMs = 120_000) {
   let r: Awaited<ReturnType<Fetch>>;
   try { r = await (fakeFetch || (fetch as any))(url, init); }
   catch (e: any) { throw new Bad(`Could not reach ${s.name} (${e?.name === 'TimeoutError' ? 'it took too long' : e?.cause?.code || e?.message || 'no answer'}).`, 503); }
-  if (!r.ok) { const t = (await r.text().catch(() => '')).slice(0, 300); throw new Bad(`${s.name} refused (${r.status})${t ? ': ' + t.replace(/\s+/g, ' ') : ''}`, r.status === 429 ? 429 : 502); }
+  if (!r.ok) { const t = (await r.text().catch(() => '')).slice(0, 300); if (r.status === 429) throw new Bad(`${s.name} says too many requests: its free limit for now (or for today) is used up. Numera keeps answering with search only; try again later or choose another service.`, 429);
+    throw new Bad(`${s.name} refused (${r.status})${t ? ': ' + t.replace(/\s+/g, ' ') : ''}`, 502); }
   return r.json();
 }
 
