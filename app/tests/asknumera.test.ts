@@ -6,7 +6,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { signedIn } from './session.ts';
 import { setAiForTests } from '../server/src/lib/ai.ts';
-import { setAiFetchForTests, sealKey, openKey } from '../server/src/lib/aiservices.ts';
+import { setAiFetchForTests, sealKey, openKey, openaiAsk, embed, testService, type Service } from '../server/src/lib/aiservices.ts';
 import { chunk, setPgvectorForTests, forgetSync, setEmbedPauseForTests } from '../server/src/lib/rag.ts';
 
 let S: Awaited<ReturnType<typeof signedIn>>;
@@ -168,4 +168,36 @@ test('ask05.claude: Claude answers when chosen; its use counts against the month
   ok(await S.call('PUT', '/api/settings/ask.on', { value: false })); assert.equal((await S.call('POST', '/api/ask', { question: 'hello there' })).status, 409);
   ok(await S.call('PUT', '/api/settings/ask.on', { value: true }));
   ok(await S.call('DELETE', `/api/ai-services/${sv.id}`));
+});
+
+test('aik01.gemini: Google keys of both kinds (AQ. and AIza) go to Gemini\'s own API in x-goog-api-key; tools and search work', async () => {
+  const seen: any[] = []; let round = 0;
+  setAiFetchForTests(async (url: string, init: any) => {
+    const body = JSON.parse(init.body); seen.push({ url, body, h: init.headers });
+    const json = (j: any) => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
+    if (url.endsWith(':batchEmbedContents')) return json({ embeddings: body.requests.map((r: any) => ({ values: vec(r.content.parts[0].text) })) });
+    if (url.endsWith(':generateContent')) {
+      if (round++ === 0) return json({ candidates: [{ content: { role: 'model', parts: [{ functionCall: { id: 'f1', name: 'cash_and_bank', args: {} }, thoughtSignature: 'sig-1' }] } }], usageMetadata: { promptTokenCount: 50, candidatesTokenCount: 5 } });
+      return json({ candidates: [{ content: { role: 'model', parts: [{ text: 'thinking', thought: true }, { text: 'Cash is ₹0.00.' }] } }], usageMetadata: { promptTokenCount: 70, candidatesTokenCount: 6 } });
+    }
+    return { ok: false, status: 400, json: async () => ({}), text: async () => 'Please pass a valid API key' };
+  });
+  try {
+    for (const key of ['AQ.test-new-format', 'AIzaTestOldFormat']) {
+      round = 0; seen.length = 0;
+      const g: Service = { id: null, name: 'Google Gemini', kind: 'openai', base_url: 'https://generativelanguage.googleapis.com/v1beta/openai/', key, chat_model: 'gemini-3.5-flash-lite', embed_model: 'gemini-embedding-001', free: true, from: 'screen' };
+      const tools = [{ name: 'cash_and_bank', description: 'Balances', input_schema: { type: 'object', properties: {} }, run: async () => ({ cash: 0 }) },
+        { name: 'stock', description: 'Stock', input_schema: { type: 'object', properties: { item: { type: 'string', default: 'x' } }, additionalProperties: false }, run: async () => ({}) }];
+      const r = await openaiAsk(g, 'You help.', [{ role: 'user', content: 'cash?' }], tools);
+      assert.equal(r.answer, 'Cash is ₹0.00.'); assert.deepEqual(r.used.map(u => u.tool), ['cash_and_bank']); assert.deepEqual(r.tokens, { input: 120, output: 11 });
+      assert.equal(seen[0].url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
+      assert.equal(seen[0].h['x-goog-api-key'], key); assert.equal(seen[0].h.authorization, undefined, 'one credential only');
+      const decl = seen[0].body.tools[0].functionDeclarations; assert.equal(decl[0].parameters, undefined); assert.deepEqual(decl[1].parameters, { type: 'object', properties: { item: { type: 'string' } } });
+      const back = seen[1].body.contents; assert.equal(back[1].parts[0].thoughtSignature, 'sig-1', 'the model turn goes back as received');
+      assert.deepEqual(back[2].parts[0].functionResponse, { id: 'f1', name: 'cash_and_bank', response: { result: { cash: 0 } } });
+      const v = await embed(g, ['lease end', 'rent'], 'document'); assert.equal(v.length, 2); assert.equal(v[0].length, 64);
+      assert.equal(seen.at(-1).body.requests[0].taskType, 'RETRIEVAL_DOCUMENT'); assert.equal(seen.at(-1).body.requests[0].model, 'models/gemini-embedding-001');
+      round = 1; const t = await testService(g, async () => ''); assert.equal(t.ok, true); assert.match(t.note, /64 numbers/);
+    }
+  } finally { setAiFetchForTests(fakeFetch); }
 });
