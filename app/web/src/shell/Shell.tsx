@@ -10,6 +10,7 @@ import { tr, both, uiLang, setUiLang } from '../lib/uilang';
 import { api, onLive, snapshot } from '../lib/api';
 import { send } from '../lib/ui';
 import { openLedger } from '../screens/ledgerreport';
+import { AskPanel } from '../screens/asknumera';
 import { installKeys } from '../lib/keys';
 import { tileByKey, tileOfCode, tileMenu, visibleTiles, openTileKey, setOpenTile, touchTile, touchScreen, TILE_BY_KEY, type TileState } from '../lib/launcher';
 import { Launcher, AppSwitcher } from '../screens/launcher';
@@ -26,7 +27,7 @@ export const LOGO = <span style={{ display: 'contents' }} dangerouslySetInnerHTM
 
 const SHORTCUTS: [string, string][] = [['Ctrl K', 'Search menus or type a screen code'], ['Alt A', 'Switch app'], ['Alt Home', 'Back to the launch pad'], ['Enter', 'Next field (Shift+Enter goes back)'], ['Tab', 'Next field or button'],
   ['Ctrl S / Ctrl Enter', 'Save: presses the blue button'], ['Esc', 'Close the open form or menu'], ['↑ ↓', 'Move in lists and grids; Enter opens a row'],
-  ['Alt ← →', 'Switch tabs on a screen'], ['Alt M', 'Email the open invoice'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['F1 or ?', 'This list']];
+  ['Alt ← →', 'Switch tabs on a screen'], ['Alt M', 'Email the open invoice'], ['Alt G', 'Godown of the current invoice or order line (Tab skips it)'], ['↓ on a menu', 'Open the top menu; ← → for the next module'], ['Alt Q', 'Ask Numera: ask anything, on any screen'], ['F1 or ?', 'This list']];
 export type Me = { name: string; email: string; role: string | null; access?: { profile: { id: string; name: string; perms: Record<string, string> } | null; must_change?: boolean; home?: string | null }; modules_off?: string[]; groups_off?: string[]; console_role?: string | null;
   account?: { kind: string; plan: string | null; ends_on: string | null; days_left: number | null; read_only: string | null } } | null;
 /** CON-03: the menus without the groups of modules switched off for this company (from /api/auth/me), and the codes they hid. */
@@ -76,6 +77,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   // PLT-17 alerts: what needs attention, refreshed on each screen change and every 5 minutes.
   const [al, setAl] = useState<{ alerts: any[]; count: number } | null>(null); const [alOpen, setAlOpen] = useState(false);
   const [help, setHelp] = useState(false);
+  const [ask, setAsk] = useState(false);   // ASK-01 Ask Numera panel (Alt Q)
   const loadAlerts = () => { if (!me) return; api('/api/alerts').then(setAl).catch(() => setAl(null)); };
   useEffect(() => { loadAlerts(); const t = window.setInterval(loadAlerts, 300000); return () => clearInterval(t); }, [me, route.screen]);
   const snooze = (code: string, days: number) => send('POST', '/api/alerts/snooze', { code, days }).then(loadAlerts).catch(() => {});
@@ -106,6 +108,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
     stamp(); const offLive = onLive(() => { stamp(); loadPct(); }); const off = () => { offLive(); clearInterval(pt); };
     const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); qRef.current?.focus(); }
       else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key.toLowerCase() === 'a' || e.code === 'KeyA')) { e.preventDefault(); setSw(o => !o); }
+      else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyQ' || e.key.toLowerCase() === 'q')) { e.preventDefault(); setAsk(o => !o); }
       else if (e.altKey && e.key === 'Home') { e.preventDefault(); setSw(false); location.hash = '#/apps'; } else if (e.key === 'Escape') { setDd(null); setMenuOpen(false); setHelp(false); }
       // UX-09: F1 (or ? outside a field) shows the keyboard shortcuts
       else if (e.key === 'F1' || (e.key === '?' && !(e.target as HTMLElement)?.matches?.('input, textarea, select'))) { e.preventDefault(); setHelp(h => !h); } };
@@ -151,7 +154,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
   const built = (it: Item) => !!(it.screen && screens[it.screen]);
   // USR-02: a permission profile hides the menus and screens it gives no View right on.
   const perms = me?.access?.profile?.perms;
-  const canSee = (it: Item) => { const c = CODES[it.code]; return !perms || ['PW01', 'CA01'].includes(it.code) || !c?.group || lettersFor(perms, `${c.module}/${c.group}`).includes('v'); };
+  const canSee = (it: Item) => { const c = CODES[it.code]; return !perms || ['PW01', 'CA01'].includes(it.code) || c?.module === 'Ask Numera' || !c?.group || lettersFor(perms, `${c.module}/${c.group}`).includes('v'); };
   // USR-01: a user's own start screen, once per sign-in, when the address names none
   useEffect(() => { const h = me?.access?.home; if (h && CODES[h] && (!location.hash || location.hash === '#/home') && !sessionStorage.getItem('nm-home-done')) { sessionStorage.setItem('nm-home-done', '1'); go(h); } }, [me?.access?.home]);
   const modSeen = (name: string) => name === 'Home' || MODULES.find(x => x.name === name)!.groups.some(g => g.items.some(canSee));
@@ -206,7 +209,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
           <button className={n === k ? 'k' : ''} onMouseDown={e => e.preventDefault()} onClick={() => pick(h)}><code>{h.code}</code><span>{h.title}{h.sub && <em>{h.sub}</em>}</span></button></div>)
           : <button disabled>{q.trim().length < 2 ? 'Type a little more' : 'Nothing found'}</button>}</div>
       </div>
-      <div className="ic"><button className="ib h" title="Keyboard shortcuts (F1)" aria-expanded={help} onClick={() => setHelp(!help)}><Icon k="help" /></button>
+      <div className="ic">{!offCodes.has('ANA1') && <button className="ib" title="Ask Numera (Alt Q)" aria-expanded={ask} onClick={() => setAsk(!ask)}><Icon k="spark" /></button>}<button className="ib h" title="Keyboard shortcuts (F1)" aria-expanded={help} onClick={() => setHelp(!help)}><Icon k="help" /></button>
         {help && <div className="al" role="dialog" aria-label="Keyboard shortcuts"><div className="al-h"><b data-snf="TOP1-2">Keyboard Shortcuts</b><span>F1 or ? to show or hide</span></div>
           <dl className="kv keys-k">{SHORTCUTS.map(([k, t]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{t}</dd></div>)}</dl></div>}<button className="ib" title="Alerts" aria-expanded={alOpen} onClick={() => setAlOpen(!alOpen)}><Icon k="bell" />{al?.count ? <b className="ib-n">{al.count > 99 ? '99+' : al.count}</b> : null}</button>
         {alOpen && <div className="al" role="dialog" aria-label="Alerts"><div className="al-h"><b data-snf="TOP1-3">Alerts</b><span>{al?.count ? `${al.count} need${al.count === 1 ? 's' : ''} attention` : 'Nothing needs attention'}</span></div>
@@ -246,6 +249,7 @@ export function Shell({ route, screens, me, onSignOut }: { route: { screen: stri
       {y > 0 && <span className="h">Period 01-04-{y} to 31-03-{y + 1}</span>}
       <span className="r">{clock.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></footer>
     <div className={'toast' + (msg ? ' o' : '')}>{msg}</div>
+    {!offCodes.has('ANA1') && <AskPanel open={ask} close={() => setAsk(false)} go={go} screen={current.code} />}
     {sw && <AppSwitcher tiles={tiles} current={tile?.key} open={t => openApp(t)} close={() => setSw(false)} />}
   </>;
 }

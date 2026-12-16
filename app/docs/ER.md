@@ -2,7 +2,7 @@
 
 Every table in the Numera database, grouped by area, with how they link. Generated from the live database by `npm run docs` — regenerate after every migration; never edit by hand.
 
-Source: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (174 migrations). 496 tables, 1423 links. Last made: 15-Dec-2026.
+Source: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (175 migrations). 504 tables, 1439 links. Last made: 16-Dec-2026.
 
 Reading the diagrams (they show keys and links only; every column is in the table list under each diagram): `PK` primary key · `FK` link to another table · a line `}o--||` means "many … belong to one …". Business tables carry `company_id` (the company they belong to); account-wide tables carry `tenant_id`. Each area is the module whose features declare the table, or whose table prefix it shares.
 
@@ -54,9 +54,10 @@ Reading the diagrams (they show keys and links only; every column is in the tabl
 - [16.4 Product lifecycle](#er-product-lifecycle) (11) — `plm_bom`, `plm_bom_line`, `plm_doc`, `plm_doc_file`, `plm_eco`, `plm_eco_event`, `plm_ecr`, `plm_part`, `plm_part_mfr`, `plm_part_rev`, `plm_stage`
 - [17.1 Payroll and HR](#er-payroll-and-hr) (42) — `appraisal`, `appraisal_cycle`, `att_request`, `attendance`, `candidate`, `emp_asset`, `employee`, `employee_loan`, `employee_skill`, `exit_case`, `exit_clearance`, `exit_settlement`, `expense_claim`, `expense_claim_line`, `expense_receipt`, `holiday`, `hr_letter`, `hr_letter_template`, `job_opening`, `leave_opening`, `leave_request`, `leave_type`, `onboarding_task`, `org_department`, `org_designation`, `org_grade`, `org_position`, `payroll_run`, `payslip`, `punch`, `punch_import`, `roster`, `salary_component`, `salary_structure`, `shift`, `skill`, `statutory_payment`, `tax_declaration`, `training`, `training_seat`, `travel_policy`, `trip`
 - [17.2 Staff planning](#er-staff-planning) (5) — `pln_member`, `pln_request`, `pln_role`, `pln_shift`, `pln_template`
-- [18.1 Platform services](#er-platform-services) (26) — `access_profile`, `addon_install`, `alert_snooze`, `api_key`, `approval_delegate`, `approval_request`, `approval_rule`, `audit_seal`, `company_backup`, `company_invite`, `company_module`, `compliance_done`, `console_log`, `console_plan`, `console_subscription`, `custom_field`, `custom_value`, `demo_account`, `import_run`, `import_voucher_map`, `login_event`, `report_view`, `saved_report`, `user_setting`, `webhook`, `webhook_delivery`
-- [18.2 Editions](#er-editions) (4) — `client_request`, `push_subscription`, `sync_key`, `sync_snapshot`
-- [18.3 AI and smart features](#er-ai-and-smart-features) (9) — `ai_draft`, `ai_question`, `ai_usage`, `benchmark_consent`, `benchmark_pool`, `gst_notice_draft`, `gst_notice_paper`, `month_close`, `season_event`
+- [18.1 Ask Numera](#er-ask-numera) (6) — `ask_chat`, `ask_message`, `ask_note`, `rag_chunk`, `rag_source`, `rag_vec`
+- [19.1 Platform services](#er-platform-services) (26) — `access_profile`, `addon_install`, `alert_snooze`, `api_key`, `approval_delegate`, `approval_request`, `approval_rule`, `audit_seal`, `company_backup`, `company_invite`, `company_module`, `compliance_done`, `console_log`, `console_plan`, `console_subscription`, `custom_field`, `custom_value`, `demo_account`, `import_run`, `import_voucher_map`, `login_event`, `report_view`, `saved_report`, `user_setting`, `webhook`, `webhook_delivery`
+- [19.2 Editions](#er-editions) (4) — `client_request`, `push_subscription`, `sync_key`, `sync_snapshot`
+- [19.3 AI and smart features](#er-ai-and-smart-features) (11) — `ai_assignment`, `ai_draft`, `ai_provider`, `ai_question`, `ai_usage`, `benchmark_consent`, `benchmark_pool`, `gst_notice_draft`, `gst_notice_paper`, `month_close`, `season_event`
 
 <a id="er-core-and-shared"></a>
 
@@ -12213,9 +12214,147 @@ Made in `1400_appointments_planning.sql`.
 | employee_id | uuid | yes | FK | `employee.id` |
 | active | bool | no |  |  |
 
+<a id="er-ask-numera"></a>
+
+# 18.1 Ask Numera
+
+```mermaid
+erDiagram
+  ask_chat {
+    uuid id PK
+    uuid company_id FK
+    uuid user_id FK
+  }
+  ask_message {
+    uuid id PK
+    uuid chat_id FK
+    uuid company_id FK
+  }
+  ask_note {
+    uuid id PK
+    uuid company_id FK
+    uuid created_by FK
+  }
+  rag_chunk {
+    uuid id PK
+    uuid source_id FK
+    uuid company_id FK
+  }
+  rag_source {
+    uuid id PK
+    uuid company_id FK
+  }
+  rag_vec {
+    uuid chunk_id PK
+    text model PK
+    uuid company_id FK
+  }
+  ask_message }o--|| ask_chat : "chat_id"
+  rag_chunk }o--|| rag_source : "source_id"
+  rag_vec }o--|| rag_chunk : "chunk_id"
+```
+
+Links to tables in other areas: `app_user`, `company`.
+
+## ask_chat
+
+Made in `1700_ask_numera.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| user_id | uuid | yes | FK | `app_user.id` |
+| title | text | no |  |  |
+| created_at | timestamptz | no |  |  |
+| updated_at | timestamptz | no |  |  |
+
+## ask_message
+
+Made in `1700_ask_numera.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| chat_id | uuid | no | FK | `ask_chat.id` |
+| company_id | uuid | no | FK | `company.id` |
+| question | text | no |  |  |
+| answer | text | no |  |  |
+| mode | text | no |  |  |
+| model | text | yes |  |  |
+| sources | jsonb | no |  |  |
+| entries | jsonb | no |  |  |
+| actions | jsonb | no |  |  |
+| tools | jsonb | no |  |  |
+| input_tokens | int4 | no |  |  |
+| output_tokens | int4 | no |  |  |
+| ms | int4 | no |  |  |
+| feedback | int2 | yes |  |  |
+| at | timestamptz | no |  |  |
+
+## ask_note
+
+Made in `1700_ask_numera.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| title | text | no |  |  |
+| body | text | no |  |  |
+| audience | text | no |  |  |
+| active | bool | no |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| updated_at | timestamptz | no |  |  |
+
+## rag_chunk
+
+Made in `1700_ask_numera.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| source_id | uuid | no | FK | `rag_source.id` |
+| company_id | uuid | yes | FK | `company.id` |
+| n | int4 | no |  |  |
+| heading | text | yes |  |  |
+| body | text | no |  |  |
+| tsv | tsvector | yes |  |  |
+| simple_tsv | tsvector | yes |  |  |
+| embedded | text[] | no |  |  |
+
+## rag_source
+
+Made in `1700_ask_numera.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | yes | FK | `company.id` |
+| kind | text | no |  |  |
+| ref_id | text | no |  |  |
+| title | text | no |  |  |
+| link | text | yes |  |  |
+| sha256 | text | no |  |  |
+| status | text | no |  |  |
+| note | text | yes |  |  |
+| chunks | int4 | no |  |  |
+| indexed_at | timestamptz | no |  |  |
+
+## rag_vec
+
+Made in `1700_ask_numera.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| chunk_id | uuid | no | PK | `rag_chunk.id` |
+| model | text | no | PK |  |
+| company_id | uuid | yes | FK | `company.id` |
+| embedding | float4[] | no |  |  |
+
 <a id="er-platform-services"></a>
 
-# 18.1 Platform services
+# 19.1 Platform services
 
 ```mermaid
 erDiagram
@@ -12783,7 +12922,7 @@ Made in `096_open_api.sql`.
 
 <a id="er-editions"></a>
 
-# 18.2 Editions
+# 19.2 Editions
 
 ```mermaid
 erDiagram
@@ -12876,16 +13015,27 @@ Made in `087_sync.sql`.
 
 <a id="er-ai-and-smart-features"></a>
 
-# 18.3 AI and smart features
+# 19.3 AI and smart features
 
 ```mermaid
 erDiagram
+  ai_assignment {
+    uuid company_id PK
+    text purpose PK
+    uuid provider_id FK
+    uuid updated_by FK
+  }
   ai_draft {
     uuid id PK
     uuid company_id FK
     uuid party_ledger_id FK
     uuid created_by FK
     uuid posted_by FK
+  }
+  ai_provider {
+    uuid id PK
+    uuid company_id FK
+    uuid created_by FK
   }
   ai_question {
     uuid id PK
@@ -12926,9 +13076,23 @@ erDiagram
     uuid id PK
     uuid company_id FK
   }
+  ai_assignment }o--|| ai_provider : "provider_id"
 ```
 
 Links to tables in other areas: `app_user`, `company`, `gst_notice`, `ledger`.
+
+## ai_assignment
+
+Made in `1700_ask_numera.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| company_id | uuid | no | PK | `company.id` |
+| purpose | text | no | PK |  |
+| provider_id | uuid | yes | FK | `ai_provider.id` |
+| mode | text | no |  |  |
+| updated_by | uuid | yes | FK | `app_user.id` |
+| updated_at | timestamptz | no |  |  |
 
 ## ai_draft
 
@@ -12958,6 +13122,30 @@ Made in `086_ai.sql`.
 | created_at | timestamptz | no |  |  |
 | posted_by | uuid | yes | FK | `app_user.id` |
 | posted_at | timestamptz | yes |  |  |
+
+## ai_provider
+
+Made in `1700_ask_numera.sql`.
+
+| Column | Type | Null | Key | Links to |
+|---|---|---|---|---|
+| id | uuid | no | PK |  |
+| company_id | uuid | no | FK | `company.id` |
+| name | text | no |  |  |
+| kind | text | no |  |  |
+| base_url | text | yes |  |  |
+| key_sealed | bytea | yes |  |  |
+| key_hint | text | yes |  |  |
+| chat_model | text | yes |  |  |
+| embed_model | text | yes |  |  |
+| free | bool | no |  |  |
+| active | bool | no |  |  |
+| tested_at | timestamptz | yes |  |  |
+| test_ok | bool | yes |  |  |
+| test_note | text | yes |  |  |
+| created_by | uuid | yes | FK | `app_user.id` |
+| created_at | timestamptz | no |  |  |
+| updated_at | timestamptz | no |  |  |
 
 ## ai_question
 

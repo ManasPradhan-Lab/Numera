@@ -10462,6 +10462,183 @@
     ],
     "tests": []
    }
+  },
+  {
+   "id": "ASK-01",
+   "module": "Ask Numera",
+   "name": "Ask Numera on every screen",
+   "desc": "Assistant panel on every screen (Alt Q) and full page with conversations; answers in any Indian language with numbered sources, voucher numbers and screens to open; knows the current screen; helpful / not helpful; read-only (AI prepares, a person approves); free search-only mode without any AI service",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ask_chat",
+     "ask_message"
+    ],
+    "api": [
+     "POST /api/ask",
+     "GET /api/ask/status",
+     "GET /api/ask/chats",
+     "GET /api/ask/chats/:id",
+     "DELETE /api/ask/chats/:id",
+     "POST /api/ask/messages/:id/feedback"
+    ],
+    "screen": [
+     "asknumera"
+    ],
+    "tests": [
+     "ask01"
+    ]
+   }
+  },
+  {
+   "id": "ASK-02",
+   "module": "Ask Numera",
+   "name": "Search index (RAG) over help, screens and company knowledge",
+   "desc": "Feature guides and screens (shared), Document Vault PDF/Word/Excel text, helpdesk articles and Teach Numera notes cut into passages; PostgreSQL full-text search, company and help ranked apart and merged; index status, test search, refresh",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rag_source",
+     "rag_chunk"
+    ],
+    "api": [
+     "GET /api/ask/search",
+     "GET /api/ask/sources",
+     "POST /api/ask/reindex"
+    ],
+    "screen": [
+     "asknumera"
+    ],
+    "tests": [
+     "ask02",
+     "ask01"
+    ]
+   }
+  },
+  {
+   "id": "ASK-03",
+   "module": "Ask Numera",
+   "name": "Search by meaning (embeddings, pgvector)",
+   "desc": "Vectors from the chosen embedding service (Ollama, Gemini, OpenAI, Voyage), one per passage per model, made in the background; fused with word search; pgvector when installed, else compared in the app",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "rag_vec"
+    ],
+    "api": [
+     "GET /api/ask/search"
+    ],
+    "screen": [
+     "asknumera"
+    ],
+    "tests": [
+     "ask05.model"
+    ]
+   }
+  },
+  {
+   "id": "ASK-04",
+   "module": "Ask Numera",
+   "name": "Teach Numera notes",
+   "desc": "Owner and accountants write notes (credit terms, rules, who approves) for everyone or managers only; answers cite them",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ask_note"
+    ],
+    "api": [
+     "GET /api/ask/notes",
+     "POST /api/ask/notes",
+     "PUT /api/ask/notes/:id"
+    ],
+    "screen": [
+     "asknumera"
+    ],
+    "tests": [
+     "ask04"
+    ]
+   }
+  },
+  {
+   "id": "ASK-05",
+   "module": "Ask Numera",
+   "name": "Agent with tools on any AI model",
+   "desc": "Passages up front plus tools: search knowledge, open screen, what is due, and read-only books tools; Claude or any OpenAI-compatible model (Ollama, Gemini, Groq, OpenRouter, OpenAI); models without tools still answer from passages",
+   "phase": 4,
+   "evidence": {
+    "api": [
+     "POST /api/ask"
+    ],
+    "screen": [
+     "asknumera"
+    ],
+    "tests": [
+     "ask05"
+    ]
+   }
+  },
+  {
+   "id": "ASK-06",
+   "module": "Ask Numera",
+   "name": "Who sees what in Ask Numera",
+   "desc": "Passages checked per person: modules switched off, Document Vault access (confidential files, profiles), Helpdesk access, managers-only notes; vault can be kept out (ask.documents)",
+   "phase": 4,
+   "evidence": {
+    "api": [
+     "GET /api/ask/search"
+    ],
+    "screen": [
+     "asknumera"
+    ],
+    "tests": [
+     "ask04"
+    ]
+   }
+  },
+  {
+   "id": "ASK-07",
+   "module": "Ask Numera",
+   "name": "Ask Numera use and feedback",
+   "desc": "Questions by how answered and model, tokens, time, helpful marks, Claude use against the monthly limit; not-helpful and nothing-found questions for managers",
+   "phase": 4,
+   "evidence": {
+    "api": [
+     "GET /api/ask/usage"
+    ],
+    "screen": [
+     "asknumera"
+    ],
+    "tests": [
+     "ask05.model"
+    ]
+   }
+  },
+  {
+   "id": "AIK-01",
+   "module": "AI and smart features",
+   "name": "AI Services: connect AI APIs, one per job",
+   "desc": "Claude, OpenAI-compatible (Ollama, Gemini, Groq, OpenRouter, OpenAI) and Voyage from presets; key sealed, last 4 shown; Test button; per job (answers, embeddings, AI helpers) Automatic free-first, a service, or off; .env services as fallback",
+   "phase": 4,
+   "evidence": {
+    "db": [
+     "ai_provider",
+     "ai_assignment"
+    ],
+    "api": [
+     "GET /api/ai-services",
+     "POST /api/ai-services",
+     "PUT /api/ai-services/:id",
+     "DELETE /api/ai-services/:id",
+     "POST /api/ai-services/:id/test",
+     "PUT /api/ai-services/jobs/:purpose"
+    ],
+    "screen": [
+     "aiservices"
+    ],
+    "tests": [
+     "aik01"
+    ]
+   }
   }
  ]
 }

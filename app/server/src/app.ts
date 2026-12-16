@@ -155,6 +155,8 @@ import { registerEcommerce } from './ecom/index.ts';
 import { registerPlm } from './plm/index.ts';
 import { registerEsg } from './esg/index.ts';
 import { registerAppointments } from './apt/index.ts';
+import { registerAskNumera } from './ask/index.ts';
+import { registerAiServices } from './routes/aiservices.ts';
 import { registerStaffPlanning } from './pln/index.ts';
 import { registerTenders } from './tenders/index.ts';
 import { registerLicencesModule } from './lic/index.ts';
@@ -198,6 +200,8 @@ export function buildApp(opts: { logger?: boolean | object; scheduler?: boolean;
   if (db) registerFleet(app, db);   // FLT-01..10 fleet management
   if (db) registerEcommerce(app, db, { scheduler: opts.scheduler });   // ECM-01..10 eCommerce sync
   if (db) registerPlm(app, db);     // PLM-01..08 product lifecycle management
+  if (db) registerAiServices(app, db);   // AIK1 AI services: APIs and which one does each job
+  if (db) registerAskNumera(app, db);   // ASK-01..08 Ask Numera assistant (RAG over help, documents, notes; books tools)
   if (db) registerAppointments(app, db, { scheduler: opts.scheduler });   // APT-01..06 appointments and booking pages
   if (db) registerStaffPlanning(app, db);   // STP-01..05 staff planning
   if (db) registerEsg(app, db);     // ESG-01..10 ESG and BRSR reporting

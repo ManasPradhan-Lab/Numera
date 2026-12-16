@@ -868,5 +868,10 @@
   "date": "2026-12-15",
   "stage": "P1",
   "text": "Flow research round 4 (FLW-13..16): UPI QR for the balance on customer statements; salary bank advice letter and bulk-upload CSV from Run Payroll; payslips emailed to employees as PDFs; Pay GST from GSTR-3B opens a payment voucher for what is owed on GST Payable."
+ },
+ {
+  "date": "2026-12-16",
+  "stage": "P4",
+  "text": "Ask Numera (ASK-01..07): an assistant on every screen (Alt Q) that answers from the books, Document Vault, help articles, Teach Numera notes and Numera help with sources and screens to open (RAG: PostgreSQL full-text search, plus search by meaning with pgvector when set up). AI Services (AIK-01): connect Claude, a free local model (Ollama), Gemini, Groq, OpenRouter, OpenAI or Voyage and choose one per job; free search-only by default."
  }
 ]

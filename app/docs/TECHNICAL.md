@@ -2,7 +2,7 @@
 
 How Numera is built, filed under the same numbered feature tree as the functional specification: the architecture first, then for each module the tables, API routes, screens and tests that prove each feature. The module tables are made from `progress/features.json` and checked against the live database, the registered routes and the last test run.
 
-Last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15). Database: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 496 tables, 63 functions, 10 triggers, 174 migrations applied. Tests: 780 of 781 pass (run 15/12/2026, 10:20:51).
+Last made: 16-Dec-2026, from `main` at beb1183 (2026-12-15). Database: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 504 tables, 98 functions, 10 triggers, 175 migrations applied. Tests: 787 of 788 pass (run 16/12/2026, 12:03:07).
 
 ## Design tree
 
@@ -24,9 +24,10 @@ Last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15). Database: PostgreS
 - [15 ESG](#t-15): [15.1 ESG and BRSR](#t-15-1) · [15.2 Print formats](#t-15-2)
 - [16 Production](#t-16): [16.1 Manufacturing](#t-16-1) · [16.2 Plant maintenance](#t-16-2) · [16.3 Shop floor](#t-16-3) · [16.4 Product lifecycle](#t-16-4)
 - [17 HRMS](#t-17): [17.1 Payroll and HR](#t-17-1) · [17.2 Staff planning](#t-17-2)
-- [18 Across the app](#t-18): [18.1 Platform services](#t-18-1) · [18.2 Editions](#t-18-2) · [18.3 AI and smart features](#t-18-3)
-- [19 Apps and links](#t-apps)
-- [20 Operations](#t-ops)
+- [18 Ask Numera](#t-18): [18.1 Ask Numera](#t-18-1)
+- [19 Across the app](#t-19): [19.1 Platform services](#t-19-1) · [19.2 Editions](#t-19-2) · [19.3 AI and smart features](#t-19-3)
+- [20 Apps and links](#t-apps)
+- [21 Operations](#t-ops)
 
 <a id="t-0"></a>
 
@@ -1060,11 +1061,33 @@ Migrations: `1400_appointments_planning.sql`.
 
 <a id="t-18"></a>
 
-# 18 Across the app
+# 18 Ask Numera
 
 <a id="t-18-1"></a>
 
-## 18.1 Platform services
+## 18.1 Ask Numera
+
+Sellable module: **Ask Numera** (`asknumera`; API `/api/ask`).
+
+Migrations: `1700_ask_numera.sql`.
+
+| Feature | Tables | API routes | Screens | Tests | Status |
+|---|---|---|---|---|---|
+| [ASK-01](#f-ask-01) Ask Numera on every screen | `ask_chat`, `ask_message` | `POST /api/ask`, `GET /api/ask/status`, `GET /api/ask/chats`, `GET /api/ask/chats/:id`, `DELETE /api/ask/chats/:id`, `POST /api/ask/messages/:id/feedback` | `web/src/screens/asknumera.tsx` | `ask01` (1 pass) | Built |
+| [ASK-02](#f-ask-02) Search index (RAG) over help, screens and company knowledge | `rag_source`, `rag_chunk` | `GET /api/ask/search`, `GET /api/ask/sources`, `POST /api/ask/reindex` | `web/src/screens/asknumera.tsx` | `ask02`, `ask01` (2 pass) | Built |
+| [ASK-03](#f-ask-03) Search by meaning (embeddings, pgvector) | `rag_vec` | `GET /api/ask/search` | `web/src/screens/asknumera.tsx` | `ask05.model` (1 pass) | Built |
+| [ASK-04](#f-ask-04) Teach Numera notes | `ask_note` | `GET /api/ask/notes`, `POST /api/ask/notes`, `PUT /api/ask/notes/:id` | `web/src/screens/asknumera.tsx` | `ask04` (1 pass) | Built |
+| [ASK-05](#f-ask-05) Agent with tools on any AI model | — | `POST /api/ask` | `web/src/screens/asknumera.tsx` | `ask05` (2 pass) | In progress (70%) |
+| [ASK-06](#f-ask-06) Who sees what in Ask Numera | — | `GET /api/ask/search` | `web/src/screens/asknumera.tsx` | `ask04` (1 pass) | In progress (70%) |
+| [ASK-07](#f-ask-07) Ask Numera use and feedback | — | `GET /api/ask/usage` | `web/src/screens/asknumera.tsx` | `ask05.model` (1 pass) | In progress (70%) |
+
+<a id="t-19"></a>
+
+# 19 Across the app
+
+<a id="t-19-1"></a>
+
+## 19.1 Platform services
 
 Sellable modules: **Accounting Core** (`core`) · **Tax Compliance** (`compliance`; API `/api/msme`, `/api/compliance`, `/api/radar`, `/api/gst/notices`, `/api/gst/notice-ai`) · **Sales and Billing** (`sales`; API `/api/recurring`, `/api/price-lists`, `/api/schemes`, `/api/margin`).
 
@@ -1102,16 +1125,16 @@ Migrations: `001_platform.sql`, `003_accounting.sql`, `004_items.sql`, `006_auth
 | [USR-05](#f-usr-05) Access review | `access_profile` | `GET /api/access/review` | `web/src/screens/access.tsx` | `access.sessions` (1 pass) | Built |
 | [CON-01](#f-con-01) Console for Numera staff | `console_log` | `GET /api/console/me`, `GET /api/console/overview` | `web/src/screens/console.tsx` | `console` (10 pass) | Built |
 | [CON-02](#f-con-02) Customers and their companies | `tenant`, `console_log` | `GET /api/console/customers`, `POST /api/console/customers`, `GET /api/console/customers/:id`, `PUT /api/console/customers/:id`, `POST /api/console/customers/:id/status`, `POST /api/console/customers/:id/companies`, `POST /api/console/customers/:id/owner`, `POST /api/console/users/:id/password`, `GET /api/console/companies` | `web/src/screens/console.tsx` | `console` (10 pass) | Built |
-| [CON-03](#f-con-03) Module activation per company | `company_module` | `GET /api/console/modules`, `POST /api/console/modules`, `POST /api/console/modules/reset` | `web/src/screens/console.tsx`, `web/src/screens/Shell.tsx` | `console`, `modules` (12 pass) | In progress (75%) |
+| [CON-03](#f-con-03) Module activation per company | `company_module` | `GET /api/console/modules`, `POST /api/console/modules`, `POST /api/console/modules/reset` | `web/src/screens/console.tsx`, `web/src/screens/Shell.tsx` | `console`, `modules` (13 pass) | Built |
 | [CON-04](#f-con-04) Plans and subscriptions | `console_plan`, `console_subscription` | `GET /api/console/plans`, `POST /api/console/plans`, `PUT /api/console/plans/:code`, `POST /api/console/customers/:id/subscription`, `PUT /api/console/customers/:id/subscription` | `web/src/screens/console.tsx` | `console` (10 pass) | Built |
 | [CON-05](#f-con-05) Trial management | `console_subscription` | `GET /api/console/trials`, `POST /api/console/customers/:id/trial` | `web/src/screens/console.tsx` | `console` (10 pass) | Built |
 | [CON-06](#f-con-06) Demo management | `demo_account` | `GET /api/console/demos`, `POST /api/console/demos`, `POST /api/console/demos/:id/reset`, `POST /api/console/demos/:id/extend`, `POST /api/console/demos/:id/end`, `DELETE /api/console/demos/:id`, `POST /api/console/demo-sources` | `web/src/screens/console.tsx` | `console` (10 pass) | Built |
-| [CON-07](#f-con-07) Account gate on every request | `company_module` | `GET /api/auth/me` | `web/src/screens/Shell.tsx` | `console`, `modules` (12 pass) | In progress (75%) |
+| [CON-07](#f-con-07) Account gate on every request | `company_module` | `GET /api/auth/me` | `web/src/screens/Shell.tsx` | `console`, `modules` (13 pass) | Built |
 | [CON-08](#f-con-08) Console log | `console_log` | `GET /api/console/log` | `web/src/screens/console.tsx` | `console` (10 pass) | Built |
 
-<a id="t-18-2"></a>
+<a id="t-19-2"></a>
 
-## 18.2 Editions
+## 19.2 Editions
 
 Sellable module: **Accounting Core** (`core`).
 
@@ -1125,13 +1148,13 @@ Migrations: `001_platform.sql`, `006_auth.sql`, `083_visitors.sql`, `087_sync.sq
 | [EDN-04](#f-edn-04) LAN multi-user on office server | `app_session`, `user_company` | `PUT /api/desktop/mode` | `web/src/screens/desktop.tsx` | `desktop: office-network`, `desktop: this computer` (1 pass) | In progress (55%) |
 | [EDN-05](#f-edn-05) Optional cloud sync for desktop | `sync_key`, `sync_snapshot` | `POST /api/sync/keys`, `POST /api/sync/upload`, `GET /api/sync/latest`, `PUT /api/desktop/sync`, `POST /api/desktop/sync/now`, `POST /api/desktop/sync/restore` | `web/src/screens/desktop.tsx` | `desktop: cloud copy` (2 pass) | In progress (70%) |
 
-<a id="t-18-3"></a>
+<a id="t-19-3"></a>
 
-## 18.3 AI and smart features
+## 19.3 AI and smart features
 
 Sellable modules: **Accounting Core** (`core`) · **GST Returns and e-Invoice** (`gst`; API `/api/gst/gstr1`, `/api/gst/gstr3b`, `/api/gst/gstr2b`, `/api/gst/gstr9`, `/api/gst/ims`, `/api/gst/itc-register`, `/api/gst/checks`, `/api/gst/cmp08`, `/api/gst/qrmp`, `/api/gst/audit`, `/api/einvoice`, `/api/ewaybill`, `/api/itc04`) · **Tax Compliance** (`compliance`; API `/api/msme`, `/api/compliance`, `/api/radar`, `/api/gst/notices`, `/api/gst/notice-ai`) · **Sales and Billing** (`sales`; API `/api/recurring`, `/api/price-lists`, `/api/schemes`, `/api/margin`) · **Inventory** (`inventory`; API `/api/kits`, `/api/reorder`, `/api/season-events`, `/api/inventory`, `/api/stock/ageing`, `/api/stock/count-sheet`, `/api/stock/counts`, `/api/stock/expiry`, `/api/stock/movement`, `/api/stock/reorder`, `/api/stock/transfers`, `/api/stock/journals`).
 
-Migrations: `001_platform.sql`, `003_accounting.sql`, `004_items.sql`, `011_bank.sql`, `019_stock.sql`, `040_gstr2b.sql`, `045_ims.sql`, `046_einvoice.sql`, `048_ewaybill.sql`, `050_tds.sql`, `053_compliance.sql`, `081_season_events.sql`, `086_ai.sql`, `099_notice_assistant.sql`, `150_month_close.sql`, `151_benchmarks.sql`.
+Migrations: `001_platform.sql`, `003_accounting.sql`, `004_items.sql`, `011_bank.sql`, `019_stock.sql`, `040_gstr2b.sql`, `045_ims.sql`, `046_einvoice.sql`, `048_ewaybill.sql`, `050_tds.sql`, `053_compliance.sql`, `081_season_events.sql`, `086_ai.sql`, `099_notice_assistant.sql`, `150_month_close.sql`, `151_benchmarks.sql`, `1700_ask_numera.sql`.
 
 | Feature | Tables | API routes | Screens | Tests | Status |
 |---|---|---|---|---|---|
@@ -1158,10 +1181,11 @@ Migrations: `001_platform.sql`, `003_accounting.sql`, `004_items.sql`, `011_bank
 | [AI-21](#f-ai-21) Close-the-month agent | `month_close` | `GET /api/close/:month`, `POST /api/close/:month/run`, `POST /api/close/:month/do`, `POST /api/close/:month/close`, `POST /api/close/:month/memo` | `web/src/screens/closemonth.tsx` | `close.month` (2 pass) | Built |
 | [AI-22](#f-ai-22) Loan-ready pack | `voucher`, `ledger`, `bank_statement_line` | `GET /api/loan-pack`, `POST /api/loan-pack/note` | `web/src/screens/loanpack.tsx` | `loan.pack` (2 pass) | Built |
 | [AI-23](#f-ai-23) Peer benchmarks | `benchmark_consent`, `benchmark_pool` | `GET /api/benchmarks`, `POST /api/benchmarks/consent`, `POST /api/benchmarks/explain` | `web/src/screens/benchmarks.tsx` | `bench` (2 pass) | Built |
+| [AIK-01](#f-aik-01) AI Services: connect AI APIs, one per job | `ai_provider`, `ai_assignment` | `GET /api/ai-services`, `POST /api/ai-services`, `PUT /api/ai-services/:id`, `DELETE /api/ai-services/:id`, `POST /api/ai-services/:id/test`, `PUT /api/ai-services/jobs/:purpose` | `web/src/screens/aiservices.tsx` | `aik01` (2 pass) | Built |
 
 <a id="t-apps"></a>
 
-# 19 Apps and links
+# 20 Apps and links
 
 From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest and icon (`server/src/routes/apps.ts`).
 
@@ -1201,11 +1225,11 @@ From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest
 
 <a id="t-ops"></a>
 
-# 20 Operations
+# 21 Operations
 
-## 20.1 Migrations
+## 21.1 Migrations
 
-174 files in `db/migrations`, applied once each in name order by `npm run db:migrate` (`db/migrator.ts`, recorded in `schema_migrations`), then the seeds in `db/seed` (safe to re-run). Never edit an applied file; add a new one in your range (0.9).
+175 files in `db/migrations`, applied once each in name order by `npm run db:migrate` (`db/migrator.ts`, recorded in `schema_migrations`), then the seeds in `db/seed` (safe to re-run). Never edit an applied file; add a new one in your range (0.9).
 
 | Range | For | Files |
 |---|---|---|
@@ -1232,19 +1256,19 @@ From `shared/apps.ts`. Each app is served at `/app/<key>/` with its own manifest
 | 1300–1349 | Licences | `1300_licences.sql` |
 | 1350–1399 | Labour | `1350_labour.sql` |
 | 1400–1449 | Appointments and staff planning | `1400_appointments_planning.sql` |
-| 1450– | Later | `1600_party_addresses.sql`, `1601_mail_statement_receipt.sql`, `1602_mail_auto_receipt_statement.sql`, `1603_mail_payslip.sql`, `1650_company_iec.sql` |
+| 1450– | Later | `1600_party_addresses.sql`, `1601_mail_statement_receipt.sql`, `1602_mail_auto_receipt_statement.sql`, `1603_mail_payslip.sql`, `1650_company_iec.sql`, `1700_ask_numera.sql` |
 
-## 20.2 Tests and checks
+## 21.2 Tests and checks
 
-`npm test` runs `tests/*.test.ts` with `node --test` against the database in `DATABASE_URL` and saves `progress/out/tests.json`. Last run: 780 of 781 pass.
+`npm test` runs `tests/*.test.ts` with `node --test` against the database in `DATABASE_URL` and saves `progress/out/tests.json`. Last run: 787 of 788 pass.
 
-Failing in the last run: `modules: no screen calls an /api path owned by a module it does not belong to`.
+Failing in the last run: `r19.demo-password: DEMO_USERS_PASSWORD moves demo sign-ins off the public default`.
 
 Other checks: `npm run typecheck` (server and screens), `scripts/keys-check.mjs`, `menu-keys-check.mjs` and `enter-check.mjs` (keyboard on every screen), `npm run screens:number` (screen numbers), the Build Progress screen BP01 (theme file only, evidence per feature).
 
-Tests by prefix: `BUG-31` 1 · `BUG-32` 1 · `BUG-33` 1 · `BUG-34/35` 1 · `BUG-36` 1 · `BUG-37` 1 · `BUG-40` 1 · `BUG-41/42` 1 · `BUG-43` 1 · `BUG-44` 1 · `BUG-45` 1 · `BUG-46` 1 · `BUG-47` 1 · `BUG-48` 1 · `BUG-49` 1 · `BUG-50` 1 · `BUG-51` 1 · `BUG-52` 1 · `BUG-53` 1 · `BUG-54` 1 · `BUG-55` 1 · `BUG-56` 1 · `BUG-57` 1 · `BUG-58` 1 · `BUG-59` 1 · `BUG-60` 1 · `BUG-61/63` 1 · `BUG-62/64` 1 · `BUG-64` 1 · `BUG-65` 1 · `BUG-66` 1 · `BUG-67/69` 1 · `BUG-68` 1 · `BUG-70/71/72` 1 · `BUG-71` 1 · `BUG-73` 1 · `BUG-74` 1 · `BUG-75` 1 · `BUG-76` 1 · `BUG-77` 1 · `BUG-78` 1 · `Contract` 1 · `ESI` 1 · `UX-36` 1 · `acc` 40 · `access` 9 · `addon` 3 · `ai` 6 · `alerts` 1 · `api` 3 · `approvals` 7 · `apt` 1 · `apt01` 1 · `apt02` 1 · `apt03` 1 · `apt04` 1 · `apt06` 2 · `audit` 5 · `backup` 2 · `bank` 6 · `banksuggest` 2 · `bench` 2 · `benchmarks` 1 · `benefits` 3 · `bill` 3 · `billofentry` 2 · `blocked` 2 · `budgets` 1 · `ca` 2 · `careview` 3 · `cash` 1 · `claims` 2 · `close` 2 · `closemonth` 3 · `compliance` 1 · `con` 4 · `console` 10 · `cost` 6 · `cpt01` 1 · `cpt02` 1 · `cpt03` 1 · `cpt04` 1 · `cpt05` 1 · `cpt06` 1 · `cpt07` 1 · `cpt08` 1 · `cpx` 3 · `crm` 7 · `crm16` 8 · `cs` 5 · `customfields` 1 · `dashboard` 1 · `demo` 1 · `desktop` 5 · `dms` 11 · `dms15` 5 · `doc` 3 · `dsc` 1 · `each` 1 · `ecom01` 1 · `ecom02` 1 · `ecom03` 1 · `ecom04` 1 · `ecom05` 1 · `ecom06` 1 · `ecom07` 1 · `ecom08` 1 · `ecom09` 1 · `epay` 1 · `esg01` 2 · `esg02` 2 · `esg03` 1 · `esg04` 1 · `esg05` 1 · `esg06` 1 · `esg07` 1 · `esg08` 1 · `esg09` 2 · `esg10` 1 · `every` 1 · `exim` 8 · `export` 3 · `fa` 5 · `festreorder` 2 · `fix` 4 · `fleet01` 2 · `fleet02` 1 · `fleet03` 1 · `fleet04` 2 · `fleet05` 1 · `fleet06` 2 · `fleet07` 1 · `fleet08` 1 · `fleet09` 1 · `fleet10` 1 · `flw01` 1 · `flw02` 1 · `flw04` 2 · `flw05` 1 · `flw06` 1 · `flw07` 1 · `flw08` 2 · `flw09` 1 · `flw10` 1 · `flw11` 1 · `flw12` 1 · `flw13` 1 · `flw14` 1 · `flw15` 1 · `flw16` 1 · `fx` 3 · `fxinv` 3 · `gem01` 1 · `gem02` 1 · `gem03` 1 · `gem05` 1 · `gem07` 1 · `gem10` 1 · `gst` 39 · `guard` 1 · `hdk01` 2 · `hdk02` 2 · `hdk03` 2 · `hdk04` 4 · `hdk05` 1 · `hdk06` 2 · `hdk07` 2 · `hr` 4 · `hrms` 16 · `hrms17` 8 · `hsn` 2 · `ia` 5 · `import` 3 · `interest` 3 · `inv` 26 · `invmode` 2 · `jobcosting` 2 · `jobwork` 3 · `kits` 2 · `lang` 3 · `launcher` 5 · `lbr01` 2 · `lbr02` 1 · `lbr03` 1 · `lbr04` 1 · `lbr05` 1 · `lbr06` 1 · `lbr07` 1 · `lbr08` 1 · `lbr09` 1 · `lbr10` 1 · `lic01` 2 · `lic03` 1 · `lic04` 1 · `lic05` 1 · `lic06` 1 · `lic07` 1 · `lic08` 1 · `loan` 2 · `loanpack` 2 · `log` 4 · `mail` 7 · `maint` 5 · `margin` 2 · `me` 6 · `mfg` 2 · `mfgplan` 2 · `migrate` 3 · `mkt01` 2 · `mkt02` 1 · `mkt03` 1 · `mkt04` 1 · `mkt05` 1 · `mkt06` 1 · `mkt07` 1 · `mkt08` 1 · `mkt09` 1 · `mkt10` 1 · `modules` 3 · `msme` 3 · `notice` 3 · `noticeai` 4 · `ord` 3 · `payinsights` 1 · `payroll` 3 · `phone` 4 · `plat` 10 · `plm01` 1 · `plm02` 1 · `plm03` 1 · `plm04` 1 · `plm05` 1 · `plm06` 1 · `plm07` 1 · `plm08` 1 · `portal` 1 · `pos` 1 · `prefiling` 2 · `price` 3 · `print` 1 · `prn` 7 · `projects` 2 · `pur` 2 · `quality` 2 · `r18` 2 · `r19` 6 · `radar` 1 · `rb` 4 · `recurjournal` 2 · `rep` 8 · `rnt01` 2 · `rnt02` 1 · `rnt03` 1 · `rnt04` 1 · `rnt05` 1 · `rnt06` 1 · `rnt07` 1 · `rnt08` 1 · `sal` 6 · `salary` 3 · `salesmen` 2 · `screen` 2 · `search` 1 · `set` 1 · `sfc` 3 · `split` 1 · `src` 6 · `statutory` 3 · `stp` 1 · `stp01` 1 · `stp02` 1 · `stp03` 1 · `stp04` 1 · `stp05` 1 · `subs01` 2 · `subs02` 2 · `subs03` 1 · `subs04` 1 · `subs05` 2 · `subs06` 1 · `subs07` 1 · `subs08` 1 · `subs09` 2 · `subs10` 1 · `supplierscore` 1 · `svc` 5 · `tds` 7 · `the` 1 · `travel` 4 · `treasury` 6 · `tsh01` 2 · `tsh02` 1 · `tsh03` 1 · `van` 4 · `vendor` 7 · `views` 1 · `visitors` 2 · `vms01` 3 · `vms02` 3 · `vms03` 3 · `vms04` 3 · `vms05` 3 · `vms06` 3 · `vms07` 2 · `vms08` 2 · `vms09` 2 · `vms10` 2 · `vpt` 5 · `vpt14` 6 · `vtemplates` 2 · `wa` 1 · `wa01` 1 · `wa02` 1 · `wa03` 1 · `wa04` 1 · `wa05` 1 · `wa06` 1 · `wa07` 1 · `wa08` 1 · `wa09` 1 · `wa10` 1 · `whatif` 3 · `wip` 2 · `wms` 6.
+Tests by prefix: `BUG-31` 1 · `BUG-32` 1 · `BUG-33` 1 · `BUG-34/35` 1 · `BUG-36` 1 · `BUG-37` 1 · `BUG-40` 1 · `BUG-41/42` 1 · `BUG-43` 1 · `BUG-44` 1 · `BUG-45` 1 · `BUG-46` 1 · `BUG-47` 1 · `BUG-48` 1 · `BUG-49` 1 · `BUG-50` 1 · `BUG-51` 1 · `BUG-52` 1 · `BUG-53` 1 · `BUG-54` 1 · `BUG-55` 1 · `BUG-56` 1 · `BUG-57` 1 · `BUG-58` 1 · `BUG-59` 1 · `BUG-60` 1 · `BUG-61/63` 1 · `BUG-62/64` 1 · `BUG-64` 1 · `BUG-65` 1 · `BUG-66` 1 · `BUG-67/69` 1 · `BUG-68` 1 · `BUG-70/71/72` 1 · `BUG-71` 1 · `BUG-73` 1 · `BUG-74` 1 · `BUG-75` 1 · `BUG-76` 1 · `BUG-77` 1 · `BUG-78` 1 · `Contract` 1 · `ESI` 1 · `UX-36` 1 · `acc` 40 · `access` 9 · `addon` 3 · `ai` 6 · `aik01` 2 · `alerts` 1 · `api` 3 · `approvals` 7 · `apt` 1 · `apt01` 1 · `apt02` 1 · `apt03` 1 · `apt04` 1 · `apt06` 2 · `ask01` 1 · `ask02` 1 · `ask04` 1 · `ask05` 2 · `audit` 5 · `backup` 2 · `bank` 6 · `banksuggest` 2 · `bench` 2 · `benchmarks` 1 · `benefits` 3 · `bill` 3 · `billofentry` 2 · `blocked` 2 · `budgets` 1 · `ca` 2 · `careview` 3 · `cash` 1 · `claims` 2 · `close` 2 · `closemonth` 3 · `compliance` 1 · `con` 4 · `console` 10 · `cost` 6 · `cpt01` 1 · `cpt02` 1 · `cpt03` 1 · `cpt04` 1 · `cpt05` 1 · `cpt06` 1 · `cpt07` 1 · `cpt08` 1 · `cpx` 3 · `crm` 7 · `crm16` 8 · `cs` 5 · `customfields` 1 · `dashboard` 1 · `demo` 1 · `desktop` 5 · `dms` 11 · `dms15` 5 · `doc` 3 · `dsc` 1 · `each` 1 · `ecom01` 1 · `ecom02` 1 · `ecom03` 1 · `ecom04` 1 · `ecom05` 1 · `ecom06` 1 · `ecom07` 1 · `ecom08` 1 · `ecom09` 1 · `epay` 1 · `esg01` 2 · `esg02` 2 · `esg03` 1 · `esg04` 1 · `esg05` 1 · `esg06` 1 · `esg07` 1 · `esg08` 1 · `esg09` 2 · `esg10` 1 · `every` 1 · `exim` 8 · `export` 3 · `fa` 5 · `festreorder` 2 · `fix` 4 · `fleet01` 2 · `fleet02` 1 · `fleet03` 1 · `fleet04` 2 · `fleet05` 1 · `fleet06` 2 · `fleet07` 1 · `fleet08` 1 · `fleet09` 1 · `fleet10` 1 · `flw01` 1 · `flw02` 1 · `flw04` 2 · `flw05` 1 · `flw06` 1 · `flw07` 1 · `flw08` 2 · `flw09` 1 · `flw10` 1 · `flw11` 1 · `flw12` 1 · `flw13` 1 · `flw14` 1 · `flw15` 1 · `flw16` 1 · `fx` 3 · `fxinv` 3 · `gem01` 1 · `gem02` 1 · `gem03` 1 · `gem05` 1 · `gem07` 1 · `gem10` 1 · `gst` 39 · `guard` 1 · `hdk01` 2 · `hdk02` 2 · `hdk03` 2 · `hdk04` 4 · `hdk05` 1 · `hdk06` 2 · `hdk07` 2 · `hr` 4 · `hrms` 16 · `hrms17` 8 · `hsn` 2 · `ia` 5 · `import` 3 · `interest` 3 · `inv` 26 · `invmode` 2 · `jobcosting` 2 · `jobwork` 3 · `kits` 2 · `lang` 3 · `launcher` 5 · `lbr01` 2 · `lbr02` 1 · `lbr03` 1 · `lbr04` 1 · `lbr05` 1 · `lbr06` 1 · `lbr07` 1 · `lbr08` 1 · `lbr09` 1 · `lbr10` 1 · `lic01` 2 · `lic03` 1 · `lic04` 1 · `lic05` 1 · `lic06` 1 · `lic07` 1 · `lic08` 1 · `loan` 2 · `loanpack` 2 · `log` 4 · `mail` 7 · `maint` 5 · `margin` 2 · `me` 6 · `mfg` 2 · `mfgplan` 2 · `migrate` 3 · `mkt01` 2 · `mkt02` 1 · `mkt03` 1 · `mkt04` 1 · `mkt05` 1 · `mkt06` 1 · `mkt07` 1 · `mkt08` 1 · `mkt09` 1 · `mkt10` 1 · `modules` 3 · `msme` 3 · `notice` 3 · `noticeai` 4 · `ord` 3 · `payinsights` 1 · `payroll` 3 · `phone` 4 · `plat` 10 · `plm01` 1 · `plm02` 1 · `plm03` 1 · `plm04` 1 · `plm05` 1 · `plm06` 1 · `plm07` 1 · `plm08` 1 · `portal` 1 · `pos` 1 · `prefiling` 2 · `price` 3 · `print` 1 · `prn` 7 · `projects` 2 · `pur` 2 · `quality` 2 · `r18` 2 · `r19` 6 · `radar` 1 · `rb` 4 · `recurjournal` 2 · `rep` 8 · `rnt01` 2 · `rnt02` 1 · `rnt03` 1 · `rnt04` 1 · `rnt05` 1 · `rnt06` 1 · `rnt07` 1 · `rnt08` 1 · `sal` 6 · `salary` 3 · `salesmen` 2 · `screen` 2 · `search` 1 · `set` 1 · `sfc` 3 · `split` 1 · `src` 6 · `statutory` 3 · `stp` 1 · `stp01` 1 · `stp02` 1 · `stp03` 1 · `stp04` 1 · `stp05` 1 · `subs01` 2 · `subs02` 2 · `subs03` 1 · `subs04` 1 · `subs05` 2 · `subs06` 1 · `subs07` 1 · `subs08` 1 · `subs09` 2 · `subs10` 1 · `supplierscore` 1 · `svc` 5 · `tds` 7 · `the` 1 · `travel` 4 · `treasury` 6 · `tsh01` 2 · `tsh02` 1 · `tsh03` 1 · `van` 4 · `vendor` 7 · `views` 1 · `visitors` 2 · `vms01` 3 · `vms02` 3 · `vms03` 3 · `vms04` 3 · `vms05` 3 · `vms06` 3 · `vms07` 2 · `vms08` 2 · `vms09` 2 · `vms10` 2 · `vpt` 5 · `vpt14` 6 · `vtemplates` 2 · `wa` 1 · `wa01` 1 · `wa02` 1 · `wa03` 1 · `wa04` 1 · `wa05` 1 · `wa06` 1 · `wa07` 1 · `wa08` 1 · `wa09` 1 · `wa10` 1 · `whatif` 3 · `wip` 2 · `wms` 6.
 
-## 20.3 Progress and documents
+## 21.3 Progress and documents
 
 `progress/features.json` lists every feature and its evidence; `server/src/progress.ts` checks it against the live database, routes, screens, tests, specs and `progress/reviews.json`. `npm run progress:snapshot` writes the one-file progress page, `npm run features:xlsx` the features Excel, `npm run apps:xlsx` the apps Excel and `npm run docs` these documents.
 

@@ -4,7 +4,7 @@ What each module does, for whom, and the rules it follows, arranged as one numbe
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15). **349 of 418 features built** (85.3% overall). Release notes: `docs/RELEASES.md`.
+Last made: 16-Dec-2026, from `main` at beb1183 (2026-12-15). **356 of 426 features built** (85.4% overall). Release notes: `docs/RELEASES.md`.
 
 ## Feature tree
 
@@ -118,14 +118,17 @@ Last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15). **349 of 418 featu
     - [17.1.1 Employees, attendance and leave](#f-hr-01) · [17.1.2 Salary structures and payslips](#f-hr-02) · [17.1.3 PF, ESI, professional tax, LWF](#f-hr-03) · [17.1.4 Salary TDS and Form 130](#f-hr-04) · [17.1.5 Gratuity, NPS, loans and advances](#f-hr-05) · [17.1.6 Expense claims](#f-hr-06) · [17.1.7 Biometric attendance import](#f-hr-07) · [17.1.8 Shifts and roster](#f-hr-08) · [17.1.9 Full and final settlement](#f-hr-09) · [17.1.10 Recruitment and onboarding](#f-hr-10) · [17.1.11 Appraisals](#f-hr-11) · [17.1.12 Organisation: departments, grades, positions, org chart](#f-hr-12) · [17.1.13 Attendance corrections (regularisation)](#f-hr-13) · [17.1.14 Training and skills matrix](#f-hr-14) · [17.1.15 HR letters and assets with people](#f-hr-15) · [17.1.16 Exit and clearance](#f-hr-16) · [17.1.17 HR analytics](#f-hr-17) · [17.1.18 Travel and expense: trips, advances, allowances, claims into payroll](#f-hr-31) · [17.1.19 Salary bank advice and bank upload CSV](#f-flw-14) · [17.1.20 Payslips by email](#f-flw-15)
   - [17.2 Staff planning](#f-17-2) — 0 of 5 built
     - [17.2.1 Planning roles and staff](#f-stp-01) · [17.2.2 Planning board with clashes](#f-stp-02) · [17.2.3 Templates, copy week, auto-plan and publish](#f-stp-03) · [17.2.4 My schedule, open shifts, swaps](#f-stp-04) · [17.2.5 Planning analysis](#f-stp-05)
-- [18 Across the app](#f-18) — 55 of 64 built
-  - [18.1 Platform services](#f-18-1) — 31 of 36 built
-    - [18.1.1 Roles and permissions](#f-plt-01) · [18.1.2 Audit trail (edit log)](#f-plt-02) · [18.1.3 Approval workflows](#f-plt-03) · [18.1.4 Compliance calendar](#f-plt-04) · [18.1.5 Dashboards](#f-plt-05) · [18.1.6 Custom fields](#f-plt-06) · [18.1.7 Report builder](#f-plt-07) · [18.1.8 Open API and integrations](#f-plt-08) · [18.1.9 Tally and Excel import](#f-plt-09) · [18.1.10 Regional languages](#f-plt-10) · [18.1.11 Multi-company consolidation](#f-plt-11) · [18.1.12 Backup and restore](#f-plt-12) · [18.1.13 CA multi-client access](#f-plt-13) · [18.1.14 Data encryption and password policy](#f-plt-14) · [18.1.15 Global search](#f-plt-15) · [18.1.16 Saved report views and filters](#f-plt-16) · [18.1.17 Notifications and alerts](#f-plt-17) · [18.1.18 Export to Excel, PDF, JSON and XML](#f-plt-18) · [18.1.19 Customisation and add-ons](#f-plt-19) · [18.1.20 Split company data by year](#f-plt-20) · [18.1.21 Move from Tally or Busy in one step](#f-plt-31) · [18.1.22 Approval limits and phone approvals](#f-plt-32) · [18.1.23 Audit trail report for auditors (Companies Act rule 3(1), 11(g))](#f-plt-33) · [18.1.24 Users and login settings](#f-usr-01) · [18.1.25 Permission profiles](#f-usr-02) · [18.1.26 External user management](#f-usr-03) · [18.1.27 Sessions and sign-ins](#f-usr-04) · [18.1.28 Access review](#f-usr-05) · [18.1.29 Console for Numera staff](#f-con-01) · [18.1.30 Customers and their companies](#f-con-02) · [18.1.31 Module activation per company](#f-con-03) · [18.1.32 Plans and subscriptions](#f-con-04) · [18.1.33 Trial management](#f-con-05) · [18.1.34 Demo management](#f-con-06) · [18.1.35 Account gate on every request](#f-con-07) · [18.1.36 Console log](#f-con-08)
-  - [18.2 Editions](#f-18-2) — 1 of 5 built
-    - [18.2.1 Cloud web app](#f-edn-01) · [18.2.2 Mobile app (view and quick actions)](#f-edn-02) · [18.2.3 Desktop with local data](#f-edn-03) · [18.2.4 LAN multi-user on office server](#f-edn-04) · [18.2.5 Optional cloud sync for desktop](#f-edn-05)
-  - [18.3 AI and smart features](#f-18-3) — 23 of 23 built
-    - [18.3.1 Purchase bill scanning](#f-ai-01) · [18.3.2 Trusted-supplier auto-approval](#f-ai-02) · [18.3.3 Chat assistant over the books](#f-ai-03) · [18.3.4 Invoice drafted from a prompt](#f-ai-04) · [18.3.5 Bank transaction suggestions](#f-ai-05) · [18.3.6 Late-payer insights](#f-ai-06) · [18.3.7 Anomaly flags and cash forecast](#f-ai-07) · [18.3.8 Supplier compliance score](#f-ai-08) · [18.3.9 Pre-filing auditor](#f-ai-09) · [18.3.10 HSN and GST rate finder](#f-ai-10) · [18.3.11 Blocked-credit checker](#f-ai-11) · [18.3.12 Compliance radar](#f-ai-12) · [18.3.13 Margin guard](#f-ai-13) · [18.3.14 Voice and WhatsApp billing in Indian languages](#f-ai-14) · [18.3.15 Paper-book digitiser](#f-ai-15) · [18.3.16 Collection coach](#f-ai-16) · [18.3.17 Festival-aware reorder](#f-ai-17) · [18.3.18 Fraud and error guard](#f-ai-18) · [18.3.19 Ask in your language](#f-ai-19) · [18.3.20 GST notice assistant](#f-ai-20) · [18.3.21 Close-the-month agent](#f-ai-21) · [18.3.22 Loan-ready pack](#f-ai-22) · [18.3.23 Peer benchmarks](#f-ai-23)
-- [19 Open questions for the CA panel](#f-ca)
+- [18 Ask Numera](#f-18) — 4 of 7 built
+  - [18.1 Ask Numera](#f-18-1) — 4 of 7 built
+    - [18.1.1 Ask Numera on every screen](#f-ask-01) · [18.1.2 Search index (RAG) over help, screens and company knowledge](#f-ask-02) · [18.1.3 Search by meaning (embeddings, pgvector)](#f-ask-03) · [18.1.4 Teach Numera notes](#f-ask-04) · [18.1.5 Agent with tools on any AI model](#f-ask-05) · [18.1.6 Who sees what in Ask Numera](#f-ask-06) · [18.1.7 Ask Numera use and feedback](#f-ask-07)
+- [19 Across the app](#f-19) — 58 of 65 built
+  - [19.1 Platform services](#f-19-1) — 33 of 36 built
+    - [19.1.1 Roles and permissions](#f-plt-01) · [19.1.2 Audit trail (edit log)](#f-plt-02) · [19.1.3 Approval workflows](#f-plt-03) · [19.1.4 Compliance calendar](#f-plt-04) · [19.1.5 Dashboards](#f-plt-05) · [19.1.6 Custom fields](#f-plt-06) · [19.1.7 Report builder](#f-plt-07) · [19.1.8 Open API and integrations](#f-plt-08) · [19.1.9 Tally and Excel import](#f-plt-09) · [19.1.10 Regional languages](#f-plt-10) · [19.1.11 Multi-company consolidation](#f-plt-11) · [19.1.12 Backup and restore](#f-plt-12) · [19.1.13 CA multi-client access](#f-plt-13) · [19.1.14 Data encryption and password policy](#f-plt-14) · [19.1.15 Global search](#f-plt-15) · [19.1.16 Saved report views and filters](#f-plt-16) · [19.1.17 Notifications and alerts](#f-plt-17) · [19.1.18 Export to Excel, PDF, JSON and XML](#f-plt-18) · [19.1.19 Customisation and add-ons](#f-plt-19) · [19.1.20 Split company data by year](#f-plt-20) · [19.1.21 Move from Tally or Busy in one step](#f-plt-31) · [19.1.22 Approval limits and phone approvals](#f-plt-32) · [19.1.23 Audit trail report for auditors (Companies Act rule 3(1), 11(g))](#f-plt-33) · [19.1.24 Users and login settings](#f-usr-01) · [19.1.25 Permission profiles](#f-usr-02) · [19.1.26 External user management](#f-usr-03) · [19.1.27 Sessions and sign-ins](#f-usr-04) · [19.1.28 Access review](#f-usr-05) · [19.1.29 Console for Numera staff](#f-con-01) · [19.1.30 Customers and their companies](#f-con-02) · [19.1.31 Module activation per company](#f-con-03) · [19.1.32 Plans and subscriptions](#f-con-04) · [19.1.33 Trial management](#f-con-05) · [19.1.34 Demo management](#f-con-06) · [19.1.35 Account gate on every request](#f-con-07) · [19.1.36 Console log](#f-con-08)
+  - [19.2 Editions](#f-19-2) — 1 of 5 built
+    - [19.2.1 Cloud web app](#f-edn-01) · [19.2.2 Mobile app (view and quick actions)](#f-edn-02) · [19.2.3 Desktop with local data](#f-edn-03) · [19.2.4 LAN multi-user on office server](#f-edn-04) · [19.2.5 Optional cloud sync for desktop](#f-edn-05)
+  - [19.3 AI and smart features](#f-19-3) — 24 of 24 built
+    - [19.3.1 Purchase bill scanning](#f-ai-01) · [19.3.2 Trusted-supplier auto-approval](#f-ai-02) · [19.3.3 Chat assistant over the books](#f-ai-03) · [19.3.4 Invoice drafted from a prompt](#f-ai-04) · [19.3.5 Bank transaction suggestions](#f-ai-05) · [19.3.6 Late-payer insights](#f-ai-06) · [19.3.7 Anomaly flags and cash forecast](#f-ai-07) · [19.3.8 Supplier compliance score](#f-ai-08) · [19.3.9 Pre-filing auditor](#f-ai-09) · [19.3.10 HSN and GST rate finder](#f-ai-10) · [19.3.11 Blocked-credit checker](#f-ai-11) · [19.3.12 Compliance radar](#f-ai-12) · [19.3.13 Margin guard](#f-ai-13) · [19.3.14 Voice and WhatsApp billing in Indian languages](#f-ai-14) · [19.3.15 Paper-book digitiser](#f-ai-15) · [19.3.16 Collection coach](#f-ai-16) · [19.3.17 Festival-aware reorder](#f-ai-17) · [19.3.18 Fraud and error guard](#f-ai-18) · [19.3.19 Ask in your language](#f-ai-19) · [19.3.20 GST notice assistant](#f-ai-20) · [19.3.21 Close-the-month agent](#f-ai-21) · [19.3.22 Loan-ready pack](#f-ai-22) · [19.3.23 Peer benchmarks](#f-ai-23) · [19.3.24 AI Services: connect AI APIs, one per job](#f-aik-01)
+- [20 Open questions for the CA panel](#f-ca)
 
 <a id="f-0"></a>
 
@@ -190,8 +193,9 @@ every step except the CA review is proven; "Done" means a CA has also signed it 
 | ESG | Overview, Environment, Social and Governance, Reports, Setup | 15 |
 | Production | Manufacturing, Quality, Maintenance, Shop Floor, Product Lifecycle, Engineering Changes | 26 |
 | HRMS | People, Hiring, Time and Leave, Staff Planning, Performance, Payroll, Statutory, Claims | 39 |
+| Ask Numera | Assistant | 4 |
 | Reports | Ask, Books, Financial, Custom, Review, Outstanding | 31 |
-| Settings | Setup, Users and Access, Practice | 33 |
+| Settings | Setup, Users and Access, Practice | 34 |
 
 ## 0.2 Sellable modules
 
@@ -217,6 +221,7 @@ Each can be switched on or off for a company from the Console (Module Activation
 | Subscriptions and Recurring Billing | Sales | Plans, add-ons, coupons, subscriptions with trials and renewals, billing runs | Sales and Billing |
 | Customer Portal | Sales | Customer sign-ins; invoices, statement and ageing; pay online through a gateway; accept quotations; Form 16A, balance confirmations and disputes; subscriptions, rentals and tickets in one place | Sales and Billing |
 | Appointments | Sales | Appointment types with price and GST, staff and rooms, weekly hours and time off, public booking page, move or cancel by link, WhatsApp and e-mail confirmations and reminders, pay while booking, desk calendar, check-in, GST invoice, reports |  |
+| Ask Numera | Platform | Assistant on every screen (Alt Q): answers from your books, Document Vault, help articles and company notes and from Numera help, with sources; screens to open; free search-only mode, or a free local model, Claude, Gemini or Groq for written answers |  |
 | Service and Warranty | Sales | AMC contracts, warranty, service tickets, complaints and CAPA |  |
 | Exports and Imports | Sales | Shipping bills, LUT, export incentives, foreign payments, licences |  |
 | Helpdesk | Helpdesk | Ticket inbox, help centre and customer ticket links, e-mail and WhatsApp intake, knowledge base, satisfaction ratings and reports, support plans and billing of ticket time, SLA policies on working hours, rules, canned replies, teams |  |
@@ -8158,17 +8163,149 @@ All planning code is in server/src/pln/ with its own pln_* tables (module key "s
 
 <a id="f-18"></a>
 
-# 18 Across the app — 55 of 64 built
+# 18 Ask Numera — 4 of 7 built
+
+Menu groups: **Assistant** (ANA1, ANK1, ANN1, ANU1).
 
 <a id="f-18-1"></a>
 
-## 18.1 Platform services — 31 of 36 built
+## 18.1 Ask Numera — 4 of 7 built
+
+<a id="f-ask-01"></a>
+
+### 18.1.1 ASK-01 Ask Numera on every screen — Built
+
+_Assistant panel on every screen (Alt Q) and full page with conversations; answers in any Indian language with numbered sources, voucher numbers and screens to open; knows the current screen; helpful / not helpful; read-only (AI prepares, a person approves); free search-only mode without any AI service._ Phase 4.
+
+**Where:** Ask Numera › Assistant › `ANA1` Ask Numera · Ask Numera › Assistant › `ANK1` Knowledge and Sources · Ask Numera › Assistant › `ANN1` Teach Numera · Ask Numera › Assistant › `ANU1` Use and Feedback
+
+#### What it does
+An assistant that opens on any screen with Alt Q (or the spark button in the top bar) and as a full page (ANA1) with past conversations. Ask in plain words, typed or spoken, in English, Hindi, Hinglish or another Indian language. Each answer shows where it comes from: numbered sources (Numera help, a Document Vault file, a help article, a company note), the voucher numbers behind figures, and buttons to open the right screen. It knows which screen it was opened on. Follow-up questions keep the conversation. Each answer can be marked helpful or not.
+
+#### Rules
+- Ask Numera only reads. It never saves, posts, files or sends anything: it offers screens to open and the user does the work there (plan guardrail: AI prepares, a person approves).
+- Works at no cost with no AI service: it then shows the best passages and screens it found ("Search only"). With a service chosen in AIK1 it writes the answer.
+- Conversations are the user's own: other users cannot open them. Ask Numera can be switched off per company (setting ask.on).
+
+#### Where it is
+- Tables: ask_chat, ask_message (migration 1700_ask_numera.sql).
+- API: POST /api/ask, GET /api/ask/status, GET /api/ask/chats, GET /api/ask/chats/:id, DELETE /api/ask/chats/:id, POST /api/ask/messages/:id/feedback.
+- Screen: web/src/screens/asknumera.tsx (AskPanel in the shell, ANA1). Server: server/src/ask/index.ts. Tests: tests/asknumera.test.ts (ask01).
+
+<a id="f-ask-02"></a>
+
+### 18.1.2 ASK-02 Search index (RAG) over help, screens and company knowledge — Built
+
+_Feature guides and screens (shared), Document Vault PDF/Word/Excel text, helpdesk articles and Teach Numera notes cut into passages; PostgreSQL full-text search, company and help ranked apart and merged; index status, test search, refresh._ Phase 4.
+
+**Where:** Ask Numera › Assistant › `ANA1` Ask Numera · Ask Numera › Assistant › `ANK1` Knowledge and Sources · Ask Numera › Assistant › `ANN1` Teach Numera · Ask Numera › Assistant › `ANU1` Use and Feedback
+
+#### What it does
+Retrieval for Ask Numera (RAG). Read into the index: every Numera feature guide and every screen in the menus (shared by all companies, read again only when changed), and per company the Document Vault (text of PDF, Word and Excel files; scanned PDFs and photos are listed as "no text"), published helpdesk articles and Teach Numera notes. Text is cut into passages under their headings. Search by words uses PostgreSQL full-text search (English and plain word forms, prefix matches), free and always on; the company's own passages and Numera help are ranked apart and merged, so the company's best passage is never crowded out. ANK1 shows what was read, passages per source, files with no text, and a test search; the owner or an accountant can refresh the index or read everything again.
+
+#### Where it is
+- Tables: rag_source, rag_chunk (generated tsvector columns, GIN indexes).
+- API: GET /api/ask/search, GET /api/ask/sources, POST /api/ask/reindex.
+- Code: server/src/lib/rag.ts (chunk, syncHelp, syncCompany, fileText, search). PDF text via unpdf. Tests: ask02, ask01.
+
+<a id="f-ask-03"></a>
+
+### 18.1.3 ASK-03 Search by meaning (embeddings, pgvector) — Built
+
+_Vectors from the chosen embedding service (Ollama, Gemini, OpenAI, Voyage), one per passage per model, made in the background; fused with word search; pgvector when installed, else compared in the app._ Phase 4.
+
+**Where:** Ask Numera › Assistant › `ANA1` Ask Numera · Ask Numera › Assistant › `ANK1` Knowledge and Sources · Ask Numera › Assistant › `ANN1` Teach Numera · Ask Numera › Assistant › `ANU1` Use and Feedback
+
+#### What it does
+When an embedding service is chosen in AIK1 (free: Ollama nomic-embed-text, or Gemini free tier; paid: OpenAI, Voyage), every passage gets a vector and questions are also matched by meaning ("premises" finds the godown lease). Results from words and from meaning are merged by rank (reciprocal rank fusion). Vectors are made in the background after the index changes; ANK1 shows how many are done. Several embedding models can sit side by side (one vector per passage per model), so switching services does not lose the old ones.
+
+#### Rules
+- Vectors are compared by pgvector when the database has it (Docker image pgvector/pgvector:pg17, or brew install pgvector on the Mac); without it the same comparison runs in the app. Nothing breaks either way.
+- If the embedding service is down, search falls back to words alone.
+
+#### Where it is
+- Table: rag_vec (chunk, model, real[] vector). Migration 1700 tries create extension vector and carries on without it.
+- Code: server/src/lib/rag.ts (embedMissing, search), server/src/lib/aiservices.ts (embed). Tests: ask05.model (with and without pgvector).
+
+<a id="f-ask-04"></a>
+
+### 18.1.4 ASK-04 Teach Numera notes — Built
+
+_Owner and accountants write notes (credit terms, rules, who approves) for everyone or managers only; answers cite them._ Phase 4.
+
+**Where:** Ask Numera › Assistant › `ANA1` Ask Numera · Ask Numera › Assistant › `ANK1` Knowledge and Sources · Ask Numera › Assistant › `ANN1` Teach Numera · Ask Numera › Assistant › `ANU1` Use and Feedback
+
+#### What it does
+The owner or an accountant writes short notes for Ask Numera: credit terms, discount rules, who approves what, how a job is done here. Answers use and name them. A note is for everyone or for managers only (owner and accountants). Notes can be stopped and used again.
+
+#### Where it is
+- Table: ask_note. API: GET /api/ask/notes, POST /api/ask/notes, PUT /api/ask/notes/:id. Tests: ask04.notes.
+
+<a id="f-ask-05"></a>
+
+### 18.1.5 ASK-05 Agent with tools on any AI model — In progress (70%)
+
+_Passages up front plus tools: search knowledge, open screen, what is due, and read-only books tools; Claude or any OpenAI-compatible model (Ollama, Gemini, Groq, OpenRouter, OpenAI); models without tools still answer from passages._ Phase 4.
+
+**Where:** Ask Numera › Assistant › `ANA1` Ask Numera · Ask Numera › Assistant › `ANK1` Knowledge and Sources · Ask Numera › Assistant › `ANN1` Teach Numera · Ask Numera › Assistant › `ANU1` Use and Feedback
+
+**Still to prove:** database.
+
+#### What it does
+With an answer service chosen in AIK1, Ask Numera works as an agent. The passages found for the question are given up front, and it can use tools: search_knowledge (more passages, help or company only), open_screen (offer a screen button), whats_due (alerts: dues, compliance dates, stock to reorder, expiring licences), and the read-only books tools of Ask Your Books (profit and loss, outstanding, stock, ledger statement, find entries, sales by party, item or month, cash and bank). Figures come only from the books tools; how-to and policy answers cite passages as [1], [2]. It replies in the language and script of the question.
+
+#### Rules
+- Works with Claude (paid, counted in the monthly AI limit of AI Helpers) or any OpenAI-compatible model: Ollama on own server (free), Gemini, Groq or OpenRouter free tiers, OpenAI. A model that cannot use tools still answers from the passages, with a note.
+- Books tools go through the normal report routes with the user's own sign-in, so roles and permission profiles apply.
+
+#### Where it is
+- Code: server/src/ask/index.ts, server/src/routes/ai.ts (booksTools), server/src/lib/aiservices.ts (openaiAsk), server/src/lib/ai.ts (aiAsk). Tests: ask05.model, ask05.claude.
+
+<a id="f-ask-06"></a>
+
+### 18.1.6 ASK-06 Who sees what in Ask Numera — In progress (70%)
+
+_Passages checked per person: modules switched off, Document Vault access (confidential files, profiles), Helpdesk access, managers-only notes; vault can be kept out (ask.documents)._ Phase 4.
+
+**Where:** Ask Numera › Assistant › `ANA1` Ask Numera · Ask Numera › Assistant › `ANK1` Knowledge and Sources · Ask Numera › Assistant › `ANN1` Teach Numera · Ask Numera › Assistant › `ANU1` Use and Feedback
+
+**Still to prove:** database.
+
+#### What it does
+Every passage is checked for the person asking before it is used: screens and help of modules switched off for the company are left out; a Document Vault file is used only if that person can open it in the vault (confidential files stay with owner, accountants and their uploader; permission profiles apply); help articles only if the person can open the Helpdesk knowledge base; managers-only notes only for the owner and accountants. The Document Vault can be kept out of Ask Numera entirely (setting ask.documents).
+
+#### Where it is
+- Code: server/src/ask/index.ts (visible). Tests: ask04.notes.
+
+<a id="f-ask-07"></a>
+
+### 18.1.7 ASK-07 Ask Numera use and feedback — In progress (70%)
+
+_Questions by how answered and model, tokens, time, helpful marks, Claude use against the monthly limit; not-helpful and nothing-found questions for managers._ Phase 4.
+
+**Where:** Ask Numera › Assistant › `ANA1` Ask Numera · Ask Numera › Assistant › `ANK1` Knowledge and Sources · Ask Numera › Assistant › `ANN1` Teach Numera · Ask Numera › Assistant › `ANU1` Use and Feedback
+
+**Still to prove:** database.
+
+#### What it does
+Questions this month by how they were answered (search only, a model, Claude) and model, tokens in and out, average time, helpful and not helpful marks, and Claude use by all AI features against the monthly limit. Owner and accountants see the questions marked not helpful or with nothing found, to know what to add to Teach Numera or the Document Vault.
+
+#### Where it is
+- API: GET /api/ask/usage. Tests: ask05.model, ask01.search.
+
+<a id="f-19"></a>
+
+# 19 Across the app — 58 of 65 built
+
+<a id="f-19-1"></a>
+
+## 19.1 Platform services — 33 of 36 built
 
 Module notes: `docs/modules.md`.
 
 <a id="f-plt-01"></a>
 
-### 18.1.1 PLT-01 Roles and permissions — Built
+### 19.1.1 PLT-01 Roles and permissions — Built
 
 _Control who sees and edits what._ Phase 1.
 
@@ -8196,7 +8333,7 @@ Built-in roles: owner, accountant, CA reviewer, viewer, sales, purchase, store, 
 
 <a id="f-plt-02"></a>
 
-### 18.1.2 PLT-02 Audit trail (edit log) — Built
+### 19.1.2 PLT-02 Audit trail (edit log) — Built
 
 _Every change logged, cannot be switched off, 8 years._ Phase 1.
 
@@ -8221,7 +8358,7 @@ Edit Log (AU01, Settings > Setup):
 
 <a id="f-plt-03"></a>
 
-### 18.1.3 PLT-03 Approval workflows — Built
+### 19.1.3 PLT-03 Approval workflows — Built
 
 _Approve orders, bills, discounts and payments._ Phase 2.
 
@@ -8251,7 +8388,7 @@ _Approve orders, bills, discounts and payments._ Phase 2.
 
 <a id="f-plt-04"></a>
 
-### 18.1.4 PLT-04 Compliance calendar — Built
+### 19.1.4 PLT-04 Compliance calendar — Built
 
 _Due dates for GST, TDS and other filings._ Phase 1.
 
@@ -8284,7 +8421,7 @@ _Due dates for GST, TDS and other filings._ Phase 1.
 
 <a id="f-plt-05"></a>
 
-### 18.1.5 PLT-05 Dashboards — Built
+### 19.1.5 PLT-05 Dashboards — Built
 
 _Sales, cash, stock and dues at a glance._ Phase 1.
 
@@ -8311,7 +8448,7 @@ _Sales, cash, stock and dues at a glance._ Phase 1.
 
 <a id="f-plt-06"></a>
 
-### 18.1.6 PLT-06 Custom fields — Built
+### 19.1.6 PLT-06 Custom fields — Built
 
 _Add your own fields to masters and vouchers._ Phase 2.
 
@@ -8334,7 +8471,7 @@ _Add your own fields to masters and vouchers._ Phase 2.
 
 <a id="f-plt-07"></a>
 
-### 18.1.7 PLT-07 Report builder — Built
+### 19.1.7 PLT-07 Report builder — Built
 
 _Build and save custom reports._ Phase 3.
 
@@ -8358,7 +8495,7 @@ _Build and save custom reports._ Phase 3.
 
 <a id="f-plt-08"></a>
 
-### 18.1.8 PLT-08 Open API and integrations — Built
+### 19.1.8 PLT-08 Open API and integrations — Built
 
 _Connect e-commerce, banks and other apps._ Phase 3.
 
@@ -8378,7 +8515,7 @@ _Connect e-commerce, banks and other apps._ Phase 3.
 
 <a id="f-plt-09"></a>
 
-### 18.1.9 PLT-09 Tally and Excel import — Built
+### 19.1.9 PLT-09 Tally and Excel import — Built
 
 _Bring masters and opening data from Tally or Excel._ Phase 1.
 
@@ -8402,7 +8539,7 @@ _Bring masters and opening data from Tally or Excel._ Phase 1.
 
 <a id="f-plt-10"></a>
 
-### 18.1.10 PLT-10 Regional languages — Built
+### 19.1.10 PLT-10 Regional languages — Built
 
 _Screens and invoices in Hindi and regional languages._ Phase 3.
 
@@ -8432,7 +8569,7 @@ web/src/shell/Shell.tsx, tests/languages.test.ts.
 
 <a id="f-plt-11"></a>
 
-### 18.1.11 PLT-11 Multi-company consolidation — Built
+### 19.1.11 PLT-11 Multi-company consolidation — Built
 
 _Combined reports across companies._ Phase 3.
 
@@ -8467,7 +8604,7 @@ server/src/routes/consolidation.ts (registered from reports.ts), web/src/screens
 
 <a id="f-plt-12"></a>
 
-### 18.1.12 PLT-12 Backup and restore — Built
+### 19.1.12 PLT-12 Backup and restore — Built
 
 _Automatic backups and restore._ Phase 1.
 
@@ -8495,7 +8632,7 @@ _Automatic backups and restore._ Phase 1.
 
 <a id="f-plt-13"></a>
 
-### 18.1.13 PLT-13 CA multi-client access — Built
+### 19.1.13 PLT-13 CA multi-client access — Built
 
 _CAs manage many clients from one login._ Phase 3.
 
@@ -8527,7 +8664,7 @@ server/src/routes/practice.ts, web/src/screens/practice.tsx, tests/practice.test
 
 <a id="f-plt-14"></a>
 
-### 18.1.14 PLT-14 Data encryption and password policy — Built
+### 19.1.14 PLT-14 Data encryption and password policy — Built
 
 _Encrypted data, password rules, user lockout._ Phase 1.
 
@@ -8554,7 +8691,7 @@ plat.password
 
 <a id="f-plt-15"></a>
 
-### 18.1.15 PLT-15 Global search — Built
+### 19.1.15 PLT-15 Global search — Built
 
 _Find any master, voucher or report from one search box._ Phase 1.
 
@@ -8576,7 +8713,7 @@ _Find any master, voucher or report from one search box._ Phase 1.
 
 <a id="f-plt-16"></a>
 
-### 18.1.16 PLT-16 Saved report views and filters — Built
+### 19.1.16 PLT-16 Saved report views and filters — Built
 
 _Save filters, columns and periods per report._ Phase 1.
 
@@ -8600,7 +8737,7 @@ _Save filters, columns and periods per report._ Phase 1.
 
 <a id="f-plt-17"></a>
 
-### 18.1.17 PLT-17 Notifications and alerts — Built
+### 19.1.17 PLT-17 Notifications and alerts — Built
 
 _Due dates, approvals, renewals and GST activity alerts._ Phase 1.
 
@@ -8628,7 +8765,7 @@ _Due dates, approvals, renewals and GST activity alerts._ Phase 1.
 
 <a id="f-plt-18"></a>
 
-### 18.1.18 PLT-18 Export to Excel, PDF, JSON and XML — Built
+### 19.1.18 PLT-18 Export to Excel, PDF, JSON and XML — Built
 
 _Export any report or master._ Phase 1.
 
@@ -8656,7 +8793,7 @@ _Export any report or master._ Phase 1.
 
 <a id="f-plt-19"></a>
 
-### 18.1.19 PLT-19 Customisation and add-ons — Built
+### 19.1.19 PLT-19 Customisation and add-ons — Built
 
 _Scripting, plug-ins and marketplace extensions._ Phase 3.
 
@@ -8697,7 +8834,7 @@ server/src/routes/addons.ts, web/src/screens/addons.tsx, tests/addons.test.ts.
 
 <a id="f-plt-20"></a>
 
-### 18.1.20 PLT-20 Split company data by year — Built
+### 19.1.20 PLT-20 Split company data by year — Built
 
 _Split a large company file into financial years._ Phase 2.
 
@@ -8723,7 +8860,7 @@ _Split a large company file into financial years._ Phase 2.
 
 <a id="f-plt-31"></a>
 
-### 18.1.21 PLT-31 Move from Tally or Busy in one step — In progress (75%)
+### 19.1.21 PLT-31 Move from Tally or Busy in one step — In progress (75%)
 
 _Masters, opening balances and old vouchers from Tally XML or Busy Excel in one preview and one run; no duplicates on re-run; undo._ Phase 1.
 
@@ -8748,7 +8885,7 @@ _Masters, opening balances and old vouchers from Tally XML or Busy Excel in one 
 
 <a id="f-plt-32"></a>
 
-### 18.1.22 PLT-32 Approval limits and phone approvals — In progress (75%)
+### 19.1.22 PLT-32 Approval limits and phone approvals — In progress (75%)
 
 _Amount bands for POs, payments, bills and expense claims; manager approves claims; decide from the phone with lines and bills; stand-ins while away; escalation._ Phase 2.
 
@@ -8771,7 +8908,7 @@ _Amount bands for POs, payments, bills and expense claims; manager approves clai
 
 <a id="f-plt-33"></a>
 
-### 18.1.23 PLT-33 Audit trail report for auditors (Companies Act rule 3(1), 11(g)) — In progress (75%)
+### 19.1.23 PLT-33 Audit trail report for auditors (Companies Act rule 3(1), 11(g)) — In progress (75%)
 
 _Edit log summary by record, action and user; entries changed field by field; cancellations; back-dated entries; master and setting changes; row hashes and chained seals with integrity check; Excel workbook for the auditor._ Phase 1.
 
@@ -8796,7 +8933,7 @@ _Edit log summary by record, action and user; entries changed field by field; ca
 
 <a id="f-usr-01"></a>
 
-### 18.1.24 USR-01 Users and login settings — Built
+### 19.1.24 USR-01 Users and login settings — Built
 
 _Owner manages every user of the company in one place: designation, department, employee code, menu language, start screen; login valid from/to, sign-in hours (India time), days of the week, allowed office network; must change password; reset password, sign out everywhere, switch off or unlock; per-company access end date and back-dated entry limit._ Phase 4.
 
@@ -8814,7 +8951,7 @@ _Owner manages every user of the company in one place: designation, department, 
 
 <a id="f-usr-02"></a>
 
-### 18.1.25 USR-02 Permission profiles — Built
+### 19.1.25 USR-02 Permission profiles — Built
 
 _Named profiles on top of a system role with rights per menu module or group and action (view, create, edit, delete/cancel, approve, export); a profile only narrows its role; enforced on every API request; menus and screens without View are hidden._ Phase 4.
 
@@ -8831,7 +8968,7 @@ _Named profiles on top of a system role with rights per menu module or group and
 
 <a id="f-usr-03"></a>
 
-### 18.1.26 USR-03 External user management — Built
+### 19.1.26 USR-03 External user management — Built
 
 _One list of everyone outside the business who can reach the company: CA and auditor logins (with end dates, invite with profile), supplier portal logins, customer portal links, dealer order links, supplier registration links; switch off or take away._ Phase 4.
 
@@ -8846,7 +8983,7 @@ _One list of everyone outside the business who can reach the company: CA and aud
 
 <a id="f-usr-04"></a>
 
-### 18.1.27 USR-04 Sessions and sign-ins — Built
+### 19.1.27 USR-04 Sessions and sign-ins — Built
 
 _Who is signed in now (address, browser, last active) with End; every sign-in attempt with result, failed only filter._ Phase 4.
 
@@ -8859,7 +8996,7 @@ _Who is signed in now (address, browser, last active) with End; every sign-in at
 
 <a id="f-usr-05"></a>
 
-### 18.1.28 USR-05 Access review — Built
+### 19.1.28 USR-05 Access review — Built
 
 _Who can do what by menu (V C E D A X) for each person, with points for the auditor: makes and approves, outside logins, end dates, never signed in or idle 90 days, password never changed; download for the auditor._ Phase 4.
 
@@ -8875,7 +9012,7 @@ _Who can do what by menu (V C E D A X) for each person, with points for the audi
 
 <a id="f-con-01"></a>
 
-### 18.1.29 CON-01 Console for Numera staff — Built
+### 19.1.29 CON-01 Console for Numera staff — Built
 
 _Separate admin portal (#/console) above every customer account, only for staff sign-ins (admin changes, support looks); overview of customers, trials, demos, on hold, companies, users online, what ends this week, module use, recent changes._ Phase 4.
 
@@ -8887,7 +9024,7 @@ _Separate admin portal (#/console) above every customer account, only for staff 
 
 <a id="f-con-02"></a>
 
-### 18.1.30 CON-02 Customers and their companies — Built
+### 19.1.30 CON-02 Customers and their companies — Built
 
 _Create a customer account with owner sign-in (password made and shown once), first company and plan; edit contact; put on hold (signs everyone out, no sign-in) or close; add companies and owner sign-ins; reset passwords; all companies list._ Phase 4.
 
@@ -8899,11 +9036,9 @@ _Create a customer account with owner sign-in (password made and shown once), fi
 
 <a id="f-con-03"></a>
 
-### 18.1.31 CON-03 Module activation per company — In progress (75%)
+### 19.1.31 CON-03 Module activation per company — Built
 
 _35 modules (Accounting Core always on) switched on or off per company in a keyboard grid with sets (Accounting only, Accounting + HRMS, Trading, Manufacturing, Services, HRMS only, Everything); needs and needed-by applied; a switched-off module disappears from menus, Ctrl K, side panel, phone app, and its API answers 403; data kept._ Phase 4.
-
-**Still to prove:** tests.
 
 #### What it does
 - Modules are defined in shared/modules.ts: 35 switchable modules plus Accounting Core (vouchers, masters, period, books and financial reports, outstanding, settings), which is always on.
@@ -8915,7 +9050,7 @@ _35 modules (Accounting Core always on) switched on or off per company in a keyb
 
 <a id="f-con-04"></a>
 
-### 18.1.32 CON-04 Plans and subscriptions — Built
+### 19.1.32 CON-04 Plans and subscriptions — Built
 
 _Plans as sets of modules with limits on companies and users and trial days (prices later); subscription history per customer (paid, trial, demo, free; start and end dates; own limits); plan limits enforced when adding companies and users._ Phase 4.
 
@@ -8927,7 +9062,7 @@ _Plans as sets of modules with limits on companies and users and trial days (pri
 
 <a id="f-con-05"></a>
 
-### 18.1.33 CON-05 Trial management — Built
+### 19.1.33 CON-05 Trial management — Built
 
 _Start a customer as a free trial for the plan's trial days; list with days left, entries made, last use; extend, convert to a paid plan, or end; after the end date the books are read-only (changes refused with a clear message) until extended or converted._ Phase 4.
 
@@ -8939,7 +9074,7 @@ _Start a customer as a free trial for the plan's trial days; list with days left
 
 <a id="f-con-06"></a>
 
-### 18.1.34 CON-06 Demo management — Built
+### 19.1.34 CON-06 Demo management — Built
 
 _A demo account for a prospect is a full copy of a chosen demo company, with its own sign-in and end date; reset puts the copy back; extend, end (sign-in refused after) or remove; the source company is never touched._ Phase 4.
 
@@ -8951,11 +9086,9 @@ _A demo account for a prospect is a full copy of a chosen demo company, with its
 
 <a id="f-con-07"></a>
 
-### 18.1.35 CON-07 Account gate on every request — In progress (75%)
+### 19.1.35 CON-07 Account gate on every request — Built
 
 _Every signed-in request checks the account: on hold, closed or ended demo cannot sign in or call the API; ended trial is read-only; switched-off modules' own APIs answer 403; /api/auth/me returns modules off, menu groups off, plan and days left._ Phase 4.
-
-**Still to prove:** tests.
 
 #### What it does
 - Runs after sign-in on every request: on hold, closed or ended demo: 401 with the reason, also at sign-in; ended trial: changes answer 402; switched-off module: its own API paths answer 403 with module_off.
@@ -8964,7 +9097,7 @@ _Every signed-in request checks the account: on hold, closed or ended demo canno
 
 <a id="f-con-08"></a>
 
-### 18.1.36 CON-08 Console log — Built
+### 19.1.36 CON-08 Console log — Built
 
 _Every Console change (customers, plans, trials, demos, module switches, passwords) logged with who and when; filter by kind; per-customer history._ Phase 4.
 
@@ -8972,15 +9105,15 @@ _Every Console change (customers, plans, trials, demos, module switches, passwor
 - Every Console change is logged: when, which staff sign-in, what (customer created, put on hold, plan set, trial extended, modules switched with on and off lists, demo reset ...), customer and company, details.
 - Filter by kind; each customer page shows its own history. The log is not part of company backups.
 
-<a id="f-18-2"></a>
+<a id="f-19-2"></a>
 
-## 18.2 Editions — 1 of 5 built
+## 19.2 Editions — 1 of 5 built
 
 Module notes: `docs/apps.md`.
 
 <a id="f-edn-01"></a>
 
-### 18.2.1 EDN-01 Cloud web app — Built
+### 19.2.1 EDN-01 Cloud web app — Built
 
 _Use from any browser, multi-user, multi-branch._ Phase 1.
 
@@ -8997,7 +9130,7 @@ Numera runs as a web app: a Fastify API and PostgreSQL 16, with React screens se
 
 <a id="f-edn-02"></a>
 
-### 18.2.2 EDN-02 Mobile app (view and quick actions) — In progress (75%)
+### 19.2.2 EDN-02 Mobile app (view and quick actions) — In progress (75%)
 
 _Dashboards, approvals, quick invoice, receipt, stock check._ Phase 1.
 
@@ -9066,7 +9199,7 @@ Files: web/src/lib/phone.ts, server/src/routes/phone.ts, db/migrations/250_phone
 
 <a id="f-edn-03"></a>
 
-### 18.2.3 EDN-03 Desktop with local data — In progress (55%)
+### 19.2.3 EDN-03 Desktop with local data — In progress (55%)
 
 _Installed app, data on your own computer, works offline._ Phase 2.
 
@@ -9092,7 +9225,7 @@ _Installed app, data on your own computer, works offline._ Phase 2.
 
 <a id="f-edn-04"></a>
 
-### 18.2.4 EDN-04 LAN multi-user on office server — In progress (55%)
+### 19.2.4 EDN-04 LAN multi-user on office server — In progress (55%)
 
 _Several users on one office server._ Phase 2.
 
@@ -9115,7 +9248,7 @@ _Several users on one office server._ Phase 2.
 
 <a id="f-edn-05"></a>
 
-### 18.2.5 EDN-05 Optional cloud sync for desktop — In progress (70%)
+### 19.2.5 EDN-05 Optional cloud sync for desktop — In progress (70%)
 
 _Sync desktop data to cloud only if turned on._ Phase 2.
 
@@ -9136,13 +9269,13 @@ _Sync desktop data to cloud only if turned on._ Phase 2.
 #### Not yet
 - Two-way sync (working on the same books online and on the desktop at once). The online copy is a safe store, not a second place to enter data.
 
-<a id="f-18-3"></a>
+<a id="f-19-3"></a>
 
-## 18.3 AI and smart features — 23 of 23 built
+## 19.3 AI and smart features — 24 of 24 built
 
 <a id="f-ai-01"></a>
 
-### 18.3.1 AI-01 Purchase bill scanning — Built
+### 19.3.1 AI-01 Purchase bill scanning — Built
 
 _Photo or PDF of a bill becomes a draft purchase entry._ Phase 1.
 
@@ -9164,7 +9297,7 @@ _Photo or PDF of a bill becomes a draft purchase entry._ Phase 1.
 
 <a id="f-ai-02"></a>
 
-### 18.3.2 AI-02 Trusted-supplier auto-approval — Built
+### 19.3.2 AI-02 Trusted-supplier auto-approval — Built
 
 _After N correctly read bills from a supplier, AI entries post without review (owner can switch off)._ Phase 2.
 
@@ -9185,7 +9318,7 @@ _After N correctly read bills from a supplier, AI entries post without review (o
 
 <a id="f-ai-03"></a>
 
-### 18.3.3 AI-03 Chat assistant over the books — Built
+### 19.3.3 AI-03 Chat assistant over the books — Built
 
 _Ask questions about sales, dues and stock in plain words._ Phase 2.
 
@@ -9201,7 +9334,7 @@ _Ask questions about sales, dues and stock in plain words._ Phase 2.
 
 <a id="f-ai-04"></a>
 
-### 18.3.4 AI-04 Invoice drafted from a prompt — Built
+### 19.3.4 AI-04 Invoice drafted from a prompt — Built
 
 _Type what you sold, get a draft invoice._ Phase 2.
 
@@ -9219,7 +9352,7 @@ _Type what you sold, get a draft invoice._ Phase 2.
 
 <a id="f-ai-05"></a>
 
-### 18.3.5 AI-05 Bank transaction suggestions — Built
+### 19.3.5 AI-05 Bank transaction suggestions — Built
 
 _Suggests the ledger for each bank line._ Phase 1.
 
@@ -9243,7 +9376,7 @@ _Suggests the ledger for each bank line._ Phase 1.
 
 <a id="f-ai-06"></a>
 
-### 18.3.6 AI-06 Late-payer insights — Built
+### 19.3.6 AI-06 Late-payer insights — Built
 
 _Shows which customers usually pay late._ Phase 2.
 
@@ -9264,7 +9397,7 @@ _Shows which customers usually pay late._ Phase 2.
 
 <a id="f-ai-07"></a>
 
-### 18.3.7 AI-07 Anomaly flags and cash forecast — Built
+### 19.3.7 AI-07 Anomaly flags and cash forecast — Built
 
 _Flags unusual entries and forecasts cash._ Phase 2.
 
@@ -9294,7 +9427,7 @@ _Flags unusual entries and forecasts cash._ Phase 2.
 
 <a id="f-ai-08"></a>
 
-### 18.3.8 AI-08 Supplier compliance score — Built
+### 19.3.8 AI-08 Supplier compliance score — Built
 
 _Scores suppliers on GSTR-1 filing, GSTIN status and past mismatches; warns before paying one whose invoices may not reach 2B._ Phase 1.
 
@@ -9320,7 +9453,7 @@ _Scores suppliers on GSTR-1 filing, GSTIN status and past mismatches; warns befo
 
 <a id="f-ai-09"></a>
 
-### 18.3.9 AI-09 Pre-filing auditor — Built
+### 19.3.9 AI-09 Pre-filing auditor — Built
 
 _Before GSTR-1 or 3B, checks every invoice against HSN rates, e-invoice status, 2B, IMS and last month; explains issues with one-click fixes._ Phase 1.
 
@@ -9347,7 +9480,7 @@ _Before GSTR-1 or 3B, checks every invoice against HSN rates, e-invoice status, 
 
 <a id="f-ai-10"></a>
 
-### 18.3.10 AI-10 HSN and GST rate finder — Built
+### 19.3.10 AI-10 HSN and GST rate finder — Built
 
 _Suggests HSN and rate from item name or photo, with the rate notification and confidence._ Phase 1.
 
@@ -9371,7 +9504,7 @@ _Suggests HSN and rate from item name or photo, with the rate notification and c
 
 <a id="f-ai-11"></a>
 
-### 18.3.11 AI-11 Blocked-credit checker — Built
+### 19.3.11 AI-11 Blocked-credit checker — Built
 
 _Flags expenses where ITC is blocked (food, cars, gifts) and suggests treatment._ Phase 1.
 
@@ -9406,7 +9539,7 @@ _Flags expenses where ITC is blocked (food, cars, gifts) and suggests treatment.
 
 <a id="f-ai-12"></a>
 
-### 18.3.12 AI-12 Compliance radar — Built
+### 19.3.12 AI-12 Compliance radar — Built
 
 _Warns before crossing thresholds: e-invoice turnover, 30-day IRP, TDS per party, MSME 45 days, e-way bill expiry, composition limit._ Phase 1.
 
@@ -9436,7 +9569,7 @@ _Warns before crossing thresholds: e-invoice turnover, 30-day IRP, TDS per party
 
 <a id="f-ai-13"></a>
 
-### 18.3.13 AI-13 Margin guard — Built
+### 19.3.13 AI-13 Margin guard — Built
 
 _Warns at billing when price, discount or scheme takes a sale below cost or minimum margin._ Phase 1.
 
@@ -9458,7 +9591,7 @@ _Warns at billing when price, discount or scheme takes a sale below cost or mini
 
 <a id="f-ai-14"></a>
 
-### 18.3.14 AI-14 Voice and WhatsApp billing in Indian languages — Built
+### 19.3.14 AI-14 Voice and WhatsApp billing in Indian languages — Built
 
 _"Ramesh ko 10 bag cement, 380 rupaye" spoken or typed becomes a draft invoice; customers reorder on WhatsApp._ Phase 2.
 
@@ -9473,7 +9606,7 @@ _"Ramesh ko 10 bag cement, 380 rupaye" spoken or typed becomes a draft invoice; 
 
 <a id="f-ai-15"></a>
 
-### 18.3.15 AI-15 Paper-book digitiser — Built
+### 19.3.15 AI-15 Paper-book digitiser — Built
 
 _Reads handwritten ledgers, kachcha bills and challans into entries._ Phase 2.
 
@@ -9494,7 +9627,7 @@ _Reads handwritten ledgers, kachcha bills and challans into entries._ Phase 2.
 
 <a id="f-ai-16"></a>
 
-### 18.3.16 AI-16 Collection coach — Built
+### 19.3.16 AI-16 Collection coach — Built
 
 _Predicts late payers, picks best day and channel, writes reminders in the customer's language._ Phase 2.
 
@@ -9514,7 +9647,7 @@ _Predicts late payers, picks best day and channel, writes reminders in the custo
 
 <a id="f-ai-17"></a>
 
-### 18.3.17 AI-17 Festival-aware reorder — Built
+### 19.3.17 AI-17 Festival-aware reorder — Built
 
 _Forecasts demand from season, festivals, weddings and monsoon; drafts purchase orders._ Phase 2.
 
@@ -9540,7 +9673,7 @@ _Forecasts demand from season, festivals, weddings and monsoon; drafts purchase 
 
 <a id="f-ai-18"></a>
 
-### 18.3.18 AI-18 Fraud and error guard — Built
+### 19.3.18 AI-18 Fraud and error guard — Built
 
 _Flags duplicate bills, edits after filing, round-tripping, after-hours changes._ Phase 2.
 
@@ -9564,7 +9697,7 @@ _Flags duplicate bills, edits after filing, round-tripping, after-hours changes.
 
 <a id="f-ai-19"></a>
 
-### 18.3.19 AI-19 Ask in your language — Built
+### 19.3.19 AI-19 Ask in your language — Built
 
 _Questions in Hindi or regional languages, by text or voice, with figures linked to source entries._ Phase 2.
 
@@ -9579,7 +9712,7 @@ _Questions in Hindi or regional languages, by text or voice, with figures linked
 
 <a id="f-ai-20"></a>
 
-### 18.3.20 AI-20 GST notice assistant — Built
+### 19.3.20 AI-20 GST notice assistant — Built
 
 _Reads a GST notice, pulls related invoices and reconciliations, drafts a reply for the CA._ Phase 3.
 
@@ -9610,7 +9743,7 @@ tests/noticeai.test.ts (3): months and fields; read, log, figures (ITC 2,340 cla
 
 <a id="f-ai-21"></a>
 
-### 18.3.21 AI-21 Close-the-month agent — Built
+### 19.3.21 AI-21 Close-the-month agent — Built
 
 _Reconciles banks, posts depreciation and accruals, matches 2B, lists open items for approval._ Phase 3.
 
@@ -9650,7 +9783,7 @@ tests/closemonth.test.ts (2): month ends; checklist (bank with 5 unmatched lines
 
 <a id="f-ai-22"></a>
 
-### 18.3.22 AI-22 Loan-ready pack — Built
+### 19.3.22 AI-22 Loan-ready pack — Built
 
 _One-click bank-ready pack: statements, ratios, GST and bank summaries._ Phase 3.
 
@@ -9677,7 +9810,7 @@ tests/loanpack.test.ts (2): 12-month window and return words; a company with GST
 
 <a id="f-ai-23"></a>
 
-### 18.3.23 AI-23 Peer benchmarks — Built
+### 19.3.23 AI-23 Peer benchmarks — Built
 
 _Compare margins, stock days, collection days with similar businesses (anonymised, with consent)._ Phase 3.
 
@@ -9707,9 +9840,28 @@ tests/benchmarks.test.ts (2): bands, quartiles, standing words, key; nothing in 
 - UX-33: once a day the server refreshes the pool rows of every company that has consented, so peers see current figures even if nobody opens BM01. It runs as the owner who gave consent, only while they are still the owner, through a five-minute session that is removed after the run.
 - UX-34: the daily refresh also removes pool rows whose company no longer consents or no longer exists (keys are kept only when they match a consenting company and one of its years).
 
+<a id="f-aik-01"></a>
+
+### 19.3.24 AIK-01 AI Services: connect AI APIs, one per job — Built
+
+_Claude, OpenAI-compatible (Ollama, Gemini, Groq, OpenRouter, OpenAI) and Voyage from presets; key sealed, last 4 shown; Test button; per job (answers, embeddings, AI helpers) Automatic free-first, a service, or off; .env services as fallback._ Phase 4.
+
+**Where:** Settings › Setup › `AIK1` AI Services
+
+#### What it does
+The owner adds AI services: Claude (Anthropic), any OpenAI-compatible API (Ollama or LM Studio on own server, Google Gemini, Groq, OpenRouter, OpenAI) or Voyage AI, from ready presets with every field editable: name, address, key, model for answers, model for embeddings, free or paid. A Test button makes a one-word call and a one-word embedding and shows the result. For each job the owner picks Automatic, a service, or Off: Ask Numera answers, search by meaning, and the AI helpers (bill scanning, invoice by voice, paper books, notice assistant; Claude only, as they read photos and PDFs). Automatic uses a free service first, then a paid one; with none, answers are search only and search is by words, at no cost. Services set in the server's .env (ANTHROPIC_API_KEY, LOCAL_AI_URL with LOCAL_AI_MODEL and LOCAL_EMBED_MODEL, VOYAGE_API_KEY) are used when nothing on the screen fits.
+
+#### Rules
+- Keys are stored encrypted (AES-256-GCM, key from the server secret), shown only as the last 4 characters, and never sent back to a screen. If the server secret changes, the key must be entered again.
+- Only the owner changes services; owner and accountants can see them and run Test.
+
+#### Where it is
+- Tables: ai_provider, ai_assignment (migration 1700). API: GET /api/ai-services, POST /api/ai-services, PUT /api/ai-services/:id, DELETE /api/ai-services/:id, POST /api/ai-services/:id/test, PUT /api/ai-services/jobs/:purpose.
+- Code: server/src/routes/aiservices.ts, server/src/lib/aiservices.ts; web/src/screens/asknumera.tsx (AiServices). Tests: aik01.services, aik01.keys.
+
 <a id="f-ca"></a>
 
-# 19 Open questions for the CA panel
+# 20 Open questions for the CA panel
 
 Points each spec asks the CA panel to confirm. Answer them in the spec; they become rules or settings.
 

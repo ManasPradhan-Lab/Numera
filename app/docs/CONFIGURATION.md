@@ -1,6 +1,6 @@
 # Numera — Configuration
 
-Everything needed to find, run and configure Numera: links, the machine, databases, environment settings, application settings and where each secret lives. Made from the code by `npm run docs`; last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15).
+Everything needed to find, run and configure Numera: links, the machine, databases, environment settings, application settings and where each secret lives. Made from the code by `npm run docs`; last made: 16-Dec-2026, from `main` at beb1183 (2026-12-15).
 
 # 1 Links
 
@@ -81,7 +81,7 @@ Online hosting (Render, DigitalOcean) was tried on 7-Dec and removed on 12-Dec-2
 | `numera` | The live books (demo company and real companies) | Homebrew PostgreSQL on the Mac, `DATABASE_URL` |
 | Desktop edition | Each desktop install has its own embedded PostgreSQL | `NUMERA_DATA` |
 
-Now: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 62 MB, 496 tables, 63 functions, 10 triggers, 174 migrations applied. Tables and links: `docs/ER.md`. Seeds: `01_reference.sql`, `02_demo.sql`. Backups: Settings › Backup (`scripts/backup-db.sh`).
+Now: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 61 MB, 504 tables, 98 functions, 10 triggers, 175 migrations applied. Tables and links: `docs/ER.md`. Seeds: `01_reference.sql`, `02_demo.sql`. Backups: Settings › Backup (`scripts/backup-db.sh`).
 
 # 4 Environment settings
 
@@ -95,6 +95,7 @@ Set in `app/.env` on the Mac (template `.env.example`). Read by the code:
 | `APPDATA` | Windows user data folder (desktop edition) | system |
 | `APPS_XLSX_OUT` | npm run apps:xlsx also writes the Excel here | — |
 | `APP_URL` | Address used in links that leave the app (WhatsApp, booking and helpdesk links) | the address of the request |
+| `ASK_DEBUG` | Print Ask Numera search and embedding errors to the server log | — |
 | `CONSOLE_ADMINS` | Comma-separated e-mails made Console staff by db:migrate (OWNER_EMAIL is added too) | — |
 | `DATABASE_URL` | The PostgreSQL database the server, migrations, tests and scripts use | postgresql://numera:numera_dev@localhost:5432/numera |
 | `DEMO_PASSWORD` | Sets the password of demo@numera.local once, while it has none | — |
@@ -103,6 +104,10 @@ Set in `app/.env` on the Mac (template `.env.example`). Read by the code:
 | `DOCS_OUT` | npm run docs also writes the documents here | — |
 | `FEATURES_XLSX_OUT` | npm run features:xlsx also writes the Excel here | — |
 | `HOST` | Address to listen on | 127.0.0.1 (0.0.0.0 when PORT is set) |
+| `LOCAL_AI_KEY` | Key for LOCAL_AI_URL when it needs one | — |
+| `LOCAL_AI_MODEL` | Model on LOCAL_AI_URL that writes Ask Numera answers (e.g. qwen2.5:7b) | — |
+| `LOCAL_AI_URL` | Address of a free OpenAI-compatible AI server for Ask Numera (Ollama: http://localhost:11434/v1); companies can also set services on AIK1 AI Services | — (Ask Numera searches only) |
+| `LOCAL_EMBED_MODEL` | Model on LOCAL_AI_URL for Ask Numera search by meaning (e.g. nomic-embed-text) | — (search by words only) |
 | `LOCAL_URL` | Base for links in the apps Excel, the Pages recorder and the sample-books seeder | http://localhost:4310 |
 | `NODE_ENV` | production = secure cookies, cached app pages, no test codes shown, db:reset refused | development |
 | `NUMERA_AI_MODEL` | Claude model used by the AI features | claude-opus-5-5 |
@@ -119,11 +124,13 @@ Set in `app/.env` on the Mac (template `.env.example`). Read by the code:
 | `PUBLIC_URL` | Address used in marketing mail links and booking links when APP_URL is not set | http://localhost:4310 |
 | `PUSH_CONTACT` | Contact sent with web push messages | the Pages demo address |
 | `SESSION_SECRET` | Secret that signs links and keys (booking links, payment test hooks, signing keys, benchmark sharing); any long random string | numera-local (set your own) |
+| `VOYAGE_API_KEY` | Voyage AI key for Ask Numera search by meaning | — |
+| `VOYAGE_MODEL` | Voyage embedding model | voyage-4-lite |
 | `XDG_DATA_HOME` | Linux user data folder (desktop edition) | system |
 
 # 5 Application settings
 
-Defaults in `setting_default` (seeded); each company changes them in Settings. 62 settings:
+Defaults in `setting_default` (seeded); each company changes them in Settings. 65 settings:
 
 ## AI
 
@@ -133,6 +140,9 @@ Defaults in `setting_default` (seeded); each company changes them in Settings. 6
 | `ai.monthly_tokens` | Monthly AI limit (tokens) | `3000000` | AI features stop for the month when this many tokens are used; 0 = no limit |
 | `ai.on` | AI helpers on | `true` | Bill scanning, invoice from a prompt, paper-book reading and questions about the books (uses the Claude API key in .env) |
 | `ai.trust_after` | Trust a supplier after (bills) | `5` | After this many bills from a supplier were read and posted with no correction, their next AI-read bills post without review |
+| `ask.answer` | Ask Numera answers with | `"auto"` | auto = the free local model when one is set up, else Claude when its key is set, else search only (free). claude and local force one; search never sends anything out |
+| `ask.documents` | Read the Document Vault for Ask Numera | `true` | PDF, Word and Excel files in the vault are read into the search index (text only, kept in this database) |
+| `ask.on` | Ask Numera on | `true` | The assistant on every screen (Alt Q). With no model set up it still finds the right passages, screens and documents at no cost |
 
 ## Accounting
 

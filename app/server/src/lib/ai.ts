@@ -6,18 +6,26 @@ import Anthropic from '@anthropic-ai/sdk';
 import type pg from 'pg';
 import { Bad } from '../routes/common.ts';
 import { setting } from '../routes/settings.ts';
+import { serviceFor, type Service } from './aiservices.ts';
 
 export const AI_MODEL = process.env.NUMERA_AI_MODEL || 'claude-opus-5-5';
 type Create = (p: any) => Promise<any>;
 let fake: Create | null = null;
 /** Tests replace the service with a function that answers like it. */
 export const setAiForTests = (f: Create | null) => { fake = f; };
-let real: Anthropic | null = null;
+const clients = new Map<string, Anthropic>();
 export const aiKeySet = () => !!(fake || process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+/** The Claude service for the AI helpers: chosen on AIK1 AI Services, else the .env key. In tests: a stand-in. */
+async function claudeFor(db: pg.Pool | pg.PoolClient, c: string): Promise<Service | null> {
+  const s = await serviceFor(db, c, 'helpers');
+  if (s) return s;
+  return fake ? { id: null, name: 'Claude', kind: 'anthropic', base_url: null, key: null, chat_model: AI_MODEL, embed_model: null, free: false, from: 'env' } : null;
+}
 
-async function create(p: any) {
+async function create(p: any, svc?: Service | null) {
   if (fake) return fake(p);
-  if (!real) real = new Anthropic({ maxRetries: 2, timeout: 180_000 });
+  const k = svc?.key || ''; let real = clients.get(k);
+  if (!real) { real = new Anthropic({ maxRetries: 2, timeout: 180_000, ...(k ? { apiKey: k } : {}) }); clients.set(k, real); }
   // Server-side fallback: if the model declines a request, the service retries it on a suitable model in the same call.
   return real.beta.messages.create({ ...p, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } as any);
 }
@@ -27,23 +35,28 @@ export async function usedThisMonth(db: pg.Pool | pg.PoolClient, c: string) {
 }
 
 /** Can AI be used now for this company? Returns the reason when not. */
-export async function aiStatus(db: pg.Pool | pg.PoolClient, c: string) {
+export async function aiStatus(db: pg.Pool | pg.PoolClient, c: string, svc?: Service | null) {
   const on = (await setting(db, c, 'ai.on')) !== false; const cap = Number(await setting(db, c, 'ai.monthly_tokens') ?? 0); const used = await usedThisMonth(db, c);
-  const reason = !aiKeySet() ? 'The AI service key is not set yet. Add ANTHROPIC_API_KEY to the .env file of the app and restart it.'
+  const s = svc !== undefined ? svc : await claudeFor(db, c);
+  const reason = !s ? 'No Claude service is set up yet. Add one in Settings › AI Services (or ANTHROPIC_API_KEY in the app\'s .env).'
     : !on ? 'AI helpers are switched off for this company (Settings, AI).'
     : cap > 0 && used >= cap ? `This month's AI limit of ${cap.toLocaleString('en-IN')} tokens is used up. The owner can raise it in Settings, AI.` : null;
-  return { ready: !reason, reason, key: aiKeySet(), on, model: AI_MODEL, used, cap };
+  const out = { ready: !reason, reason, key: !!s, on, model: s?.chat_model || AI_MODEL, service: s?.name ?? null, used, cap } as { ready: boolean; reason: string | null; key: boolean; on: boolean; model: string; service: string | null; used: number; cap: number; svc?: Service | null };
+  // the service (with its key) is for this process only: not enumerable, so spreading or sending the status never carries the key
+  Object.defineProperty(out, 'svc', { value: s, enumerable: false });
+  return out;
 }
 
 /** One call to the service, with the checks before and the usage written after. */
-export async function aiCall(db: pg.Pool | pg.PoolClient, req: any, feature: string, params: any) {
-  const c = req.user.company_id; const st = await aiStatus(db, c);
+export async function aiCall(db: pg.Pool | pg.PoolClient, req: any, feature: string, params: any, svc?: Service | null) {
+  const c = req.user.company_id; const st = await aiStatus(db, c, svc);
   if (!st.ready) throw new Bad(st.reason!, 503);
+  const model = st.svc?.chat_model || AI_MODEL;
   let r: any;
-  try { r = await create({ model: AI_MODEL, max_tokens: 16000, ...params }); }
+  try { r = await create({ model, max_tokens: 16000, ...params }, st.svc); }
   catch (e: any) {
-    await db.query(`insert into ai_usage (company_id, user_id, feature, model, ok) values ($1,$2,$3,$4,false)`, [c, req.user.id, feature, AI_MODEL]);
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new Bad('The AI service key was not accepted. Check ANTHROPIC_API_KEY in .env.', 503);
+    await db.query(`insert into ai_usage (company_id, user_id, feature, model, ok) values ($1,$2,$3,$4,false)`, [c, req.user.id, feature, model]);
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new Bad('The Claude key was not accepted. Check it in Settings › AI Services.', 503);
     if (e instanceof Anthropic.RateLimitError) throw new Bad('The AI service is busy. Try again in a minute.', 429);
     if (e instanceof Anthropic.APIConnectionError) throw new Bad('Could not reach the AI service. Check the internet connection.', 503);
     if (e instanceof Anthropic.APIError) throw new Bad(`The AI service could not answer (${e.status ?? 'no status'}). Try again.`, 502);
@@ -51,7 +64,7 @@ export async function aiCall(db: pg.Pool | pg.PoolClient, req: any, feature: str
   }
   const u = r.usage || {};
   const tin = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
-  await db.query(`insert into ai_usage (company_id, user_id, feature, model, input_tokens, output_tokens) values ($1,$2,$3,$4,$5,$6)`, [c, req.user.id, feature, r.model || AI_MODEL, tin, u.output_tokens || 0]);
+  await db.query(`insert into ai_usage (company_id, user_id, feature, model, input_tokens, output_tokens) values ($1,$2,$3,$4,$5,$6)`, [c, req.user.id, feature, r.model || model, tin, u.output_tokens || 0]);
   if (r.stop_reason === 'refusal') throw new Bad('The AI service declined to read this. Enter it by hand.', 422);
   r._tokens = { input: tin, output: u.output_tokens || 0 };
   return r;
@@ -85,11 +98,11 @@ export function fileBlock(b64: string, mime: string) {
 
 export type AiTool = { name: string; description: string; input_schema: any; run: (input: any) => Promise<any> };
 /** A question answered with read-only tools over the books. Returns the answer text and every tool result used. */
-export async function aiAsk(db: pg.Pool | pg.PoolClient, req: any, feature: string, system: string, messages: any[], tools: AiTool[], maxRounds = 8) {
+export async function aiAsk(db: pg.Pool | pg.PoolClient, req: any, feature: string, system: string, messages: any[], tools: AiTool[], maxRounds = 8, svc?: Service | null) {
   const defs = tools.map(t => ({ name: t.name, description: t.description, input_schema: t.input_schema }));
   const used: { tool: string; input: any; result: any }[] = []; const msgs = [...messages]; let tokens = { input: 0, output: 0 };
   for (let round = 0; round < maxRounds; round++) {
-    const r = await aiCall(db, req, feature, { system, messages: msgs, tools: defs, output_config: { effort: 'medium' } });
+    const r = await aiCall(db, req, feature, { system, messages: msgs, tools: defs, output_config: { effort: 'medium' } }, svc);
     tokens = { input: tokens.input + r._tokens.input, output: tokens.output + r._tokens.output };
     if (r.stop_reason === 'pause_turn') { msgs.push({ role: 'assistant', content: r.content }); continue; }
     const calls = (r.content || []).filter((b: any) => b.type === 'tool_use');
@@ -123,4 +136,14 @@ export function bestMatch<T extends { name: string; alias?: string | null }>(nam
     }
   }
   return { row: score >= 0.5 ? best : null, score: Math.round(score * 100) / 100 };
+}
+
+/** AIK1 Test button: a one-word Claude call with the service's own key (not counted against the monthly limit). */
+export async function claudePing(s: Service) {
+  const r = await create({ model: s.chat_model || AI_MODEL, max_tokens: 20, messages: [{ role: 'user', content: 'Reply with the word OK.' }] }, s).catch((e: any) => {
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new Bad('The key was not accepted', 400);
+    if (e instanceof Anthropic.NotFoundError) throw new Bad(`No model called ${s.chat_model}`, 400);
+    throw new Bad('Claude did not answer: ' + (e?.message || e), 502);
+  });
+  return `"${(r.content || []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('').trim().slice(0, 30)}" from ${r.model || s.chat_model}`;
 }
