@@ -43,6 +43,8 @@ export const MODULE_DEFS: ModuleDef[] = [
     groups: ['Sales/Customer Portal'], api: ['/api/cportal'], needs: ['sales'] },
   { key: 'appointments', name: 'Appointments', area: 'Sales', about: 'Appointment types with price and GST, staff and rooms, weekly hours and time off, public booking page, move or cancel by link, WhatsApp and e-mail confirmations and reminders, pay while booking, desk calendar, check-in, GST invoice, reports',
     groups: ['Sales/Appointments'], api: ['/api/apt'] },
+  { key: 'asknumera', name: 'Ask Numera', area: 'Platform', about: 'Assistant on every screen (Alt Q): answers from your books, Document Vault, help articles and company notes and from Numera help, with sources; screens to open; free search-only mode, or a free local model, Claude, Gemini or Groq for written answers',
+    groups: ['Ask Numera/Assistant'], api: ['/api/ask'] },
   { key: 'service', name: 'Service and Warranty', area: 'Sales', about: 'AMC contracts, warranty, service tickets, complaints and CAPA', groups: ['Sales/Service'], api: ['/api/service'] },
   { key: 'exim', name: 'Exports and Imports', area: 'Sales', about: 'Shipping bills, LUT, export incentives, foreign payments, licences', groups: ['Sales/Exports'], api: ['/api/exim'] },
 

@@ -47,7 +47,7 @@ CADDY
 $SSH "cat > /opt/numera/compose.yaml" <<'COMPOSE'
 services:
   db:
-    image: postgres:17
+    image: pgvector/pgvector:pg17   # PostgreSQL 17 + pgvector (Ask Numera search by meaning)
     env_file: ./db.env
     restart: always
     command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=60", "-c", "max_locks_per_transaction=1024", "-c", "timezone=Asia/Kolkata"]

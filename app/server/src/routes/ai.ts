@@ -316,6 +316,26 @@ items only for sold or bought entries that list goods. Set unsure true where you
     const c = companyOf(req); const question = str(req.body?.question, 1000); if (question.length < 2) throw new Bad('Type or say a question');
     const co = (await db.query(`select name from company where id = $1`, [c])).rows[0];
     const fy = (await db.query(`select to_char(starts_on,'YYYY-MM-DD') s, to_char(ends_on,'YYYY-MM-DD') e from fiscal_year where company_id = $1 and $2::date between starts_on and ends_on`, [c, today()]).catch(() => ({ rows: [] as any[] }))).rows[0];
+    const { tools, sources } = booksTools(db, req, inject, c, fy);
+    const prev = (Array.isArray(req.body?.history) ? req.body.history : []).slice(-6).flatMap((t: any) => [{ role: 'user', content: str(t.q, 1000) || '...' }, { role: 'assistant', content: str(t.a, 3000) || '...' }]);
+    const system = `You answer questions about the accounts of ${co?.name || 'this business'} in India, for its owner or staff. Today is ${today()}${fy ? `; the financial year runs ${fy.s} to ${fy.e}` : ''}.
+Use only figures from the tools; never estimate a figure. If the tools cannot answer, say so plainly. Say which period a figure is for.
+Reply in the language and script the question was asked in (Hindi in Devanagari, Hinglish in Latin letters, Tamil in Tamil script, and so on), short and plain, as a helpful accountant would speak.
+Amounts in rupees with Indian grouping (₹12,34,567.00). When a figure comes from particular entries, name their voucher numbers so the user can open them.`;
+    const r = await aiAsk(db, req, 'ask', system, [...prev, { role: 'user', content: question }], tools);
+    const src = [...sources.values()].slice(0, 40);
+    await db.query(`insert into ai_question (company_id, user_id, question, answer, sources) values ($1,$2,$3,$4,$5)`, [c, req.user.id, question, r.answer, JSON.stringify(src)]);
+    return { answer: r.answer, sources: src, tools: r.used.map(u => u.tool), tokens: r.tokens };
+  }));
+  app.get('/api/ai/questions', h(async (req) => (await db.query(`select id, question, answer, sources, to_char(at at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') at from ai_question where company_id = $1 and user_id = $2 order by at desc limit 50`, [companyOf(req), req.user.id])).rows));
+
+  // Usage figure for the alerts / settings screen.
+  app.get('/api/ai/usage', h(async (req) => ({ used: await usedThisMonth(db, companyOf(req)) })));
+}
+
+/** AI-03/19 read-only tools over the books, shared by Ask Your Books and Ask Numera. Every figure comes through the normal
+ *  report routes with the user's own cookie (app.inject), so roles and permission profiles apply. */
+export function booksTools(db: pg.Pool, req: any, inject: (req: any, method: string, url: string, payload?: any) => Promise<{ status: number; body: any }>, c: string, fy?: { s: string; e: string }) {
     const sources = new Map<string, any>();
     const keep = (rows: any[]) => { for (const r of rows || []) if (r?.id && r?.number) sources.set(r.id, { id: r.id, number: r.number, date: r.date, party: r.party ?? null, amount: r.amount ?? null, type: r.type ?? null, base_type: r.base_type ?? null }); return rows; };
     const get = async (url: string) => { const r = await inject(req, 'GET', url); if (r.status !== 200) throw new Error(r.body?.error || 'Not available'); return r.body; };
@@ -344,18 +364,5 @@ items only for sold or bought entries that list goods. Set unsure true where you
         run: async (i) => { const to = isDate(i.to) ? i.to : today(); return (await db.query(`select l.name, g.code grp, (l.opening_balance + coalesce((select sum(dr - cr) from book_line b where b.ledger_id = l.id and b.date <= $2), 0))::float balance
             from ledger l join account_group g on g.id = l.group_id where l.company_id = $1 and g.code in ('cash','bank') order by g.code, l.name`, [c, to])).rows; } },
     ];
-    const prev = (Array.isArray(req.body?.history) ? req.body.history : []).slice(-6).flatMap((t: any) => [{ role: 'user', content: str(t.q, 1000) || '...' }, { role: 'assistant', content: str(t.a, 3000) || '...' }]);
-    const system = `You answer questions about the accounts of ${co?.name || 'this business'} in India, for its owner or staff. Today is ${today()}${fy ? `; the financial year runs ${fy.s} to ${fy.e}` : ''}.
-Use only figures from the tools; never estimate a figure. If the tools cannot answer, say so plainly. Say which period a figure is for.
-Reply in the language and script the question was asked in (Hindi in Devanagari, Hinglish in Latin letters, Tamil in Tamil script, and so on), short and plain, as a helpful accountant would speak.
-Amounts in rupees with Indian grouping (₹12,34,567.00). When a figure comes from particular entries, name their voucher numbers so the user can open them.`;
-    const r = await aiAsk(db, req, 'ask', system, [...prev, { role: 'user', content: question }], tools);
-    const src = [...sources.values()].slice(0, 40);
-    await db.query(`insert into ai_question (company_id, user_id, question, answer, sources) values ($1,$2,$3,$4,$5)`, [c, req.user.id, question, r.answer, JSON.stringify(src)]);
-    return { answer: r.answer, sources: src, tools: r.used.map(u => u.tool), tokens: r.tokens };
-  }));
-  app.get('/api/ai/questions', h(async (req) => (await db.query(`select id, question, answer, sources, to_char(at at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') at from ai_question where company_id = $1 and user_id = $2 order by at desc limit 50`, [companyOf(req), req.user.id])).rows));
-
-  // Usage figure for the alerts / settings screen.
-  app.get('/api/ai/usage', h(async (req) => ({ used: await usedThisMonth(db, companyOf(req)) })));
+    return { tools, sources };
 }

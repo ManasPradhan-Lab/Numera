@@ -5,7 +5,7 @@ in the account's home region (Singapore), Docker Compose with three services:
 
 | Service | What |
 |---|---|
-| `db` | PostgreSQL 17 (`postgres:17`), volume `numera-pg`, no public port. The only live database. |
+| `db` | PostgreSQL 17 with pgvector (`pgvector/pgvector:pg17`; deploy.sh switches an older `postgres:17` server over once, same data), volume `numera-pg`, no public port. The only live database. |
 | `numera` | This app, built from `app/Dockerfile` (Node 22). Every start runs `db/migrate.ts`, then the server on :4310. |
 | `caddy` | HTTPS for numera.medoraerp.in (automatic Let's Encrypt), proxies to `numera:4310`. |
 

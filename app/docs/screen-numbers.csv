@@ -1608,6 +1608,18 @@ TRV1-3,Form or pop-up,HRMS,Claims,TRV1,‹number›· ‹from city› to ‹to c
 TRV1-4,Form or pop-up,HRMS,Claims,TRV1,Claim for ‹number›,when opened,travel.tsx:93
 TPL1,Screen,HRMS,Claims,TPL1,Travel Policy,menu or Ctrl K,
 TPL1-1,Form or pop-up,HRMS,Claims,TPL1,Allowances and Limits by Grade,when opened,travel.tsx:49
+ANA1,Screen,Ask Numera,Assistant,ANA1,Ask Numera,menu or Ctrl K,
+ANA1-1,Box,Ask Numera,Assistant,ANA1,Conversations,always,asknumera.tsx:92
+ANA1-2,Box,Ask Numera,Assistant,ANA1,Ask,always,asknumera.tsx:97
+ANK1,Screen,Ask Numera,Assistant,ANK1,Knowledge and Sources,menu or Ctrl K,
+ANK1-1,Box,Ask Numera,Assistant,ANK1,Try a Search,always,asknumera.tsx:115
+ANK1-2,Box,Ask Numera,Assistant,ANK1,Your Sources,always,asknumera.tsx:120
+ANN1,Screen,Ask Numera,Assistant,ANN1,Teach Numera,menu or Ctrl K,
+ANN1-1,Box,Ask Numera,Assistant,ANN1,Notes,always,asknumera.tsx:137
+ANN1-2,Form or pop-up,Ask Numera,Assistant,ANN1,Edit Note / New Note,when opened,asknumera.tsx:140
+ANU1,Screen,Ask Numera,Assistant,ANU1,Use and Feedback,menu or Ctrl K,
+ANU1-1,Box,Ask Numera,Assistant,ANU1,This Month,always,asknumera.tsx:154
+ANU1-2,Box,Ask Numera,Assistant,ANU1,Not Answered Well,always,asknumera.tsx:158
 ASK1,Screen,Reports,Ask,ASK1,Ask Your Books,menu or Ctrl K,
 ASK1-1,Box,Reports,Ask,ASK1,AI is not available yet,always,ai.tsx:36
 ASK1-2,Box,Reports,Ask,ASK1,Drafts,always,ai.tsx:44
@@ -1718,6 +1730,11 @@ AIS1-5,Box,Settings,Setup,AIS1,Trusted suppliers,always,ai.tsx:121
 AIS1-6,Box,Settings,Setup,AIS1,Status,always,ai.tsx:186
 AIS1-7,Box,Settings,Setup,AIS1,Settings,always,ai.tsx:190
 AIS1-8,Box,Settings,Setup,AIS1,Use this month,always,ai.tsx:196
+AIK1,Screen,Settings,Setup,AIK1,AI Services,menu or Ctrl K,
+AIK1-1,Box,Settings,Setup,AIK1,Who Does Each Job,always,aiservices.tsx:26
+AIK1-2,Box,Settings,Setup,AIK1,Services,always,aiservices.tsx:32
+AIK1-3,Form or pop-up,Settings,Setup,AIK1,Change Service / Add a Service,when opened,aiservices.tsx:42
+AIK1-4,Box,Settings,Setup,AIK1,How to Keep It Free,only sometimes,aiservices.tsx:56
 DSK1,Screen,Settings,Setup,DSK1,This Computer,menu or Ctrl K,
 DSK1-1,Box,Settings,Setup,DSK1,Desktop app,always,desktop.tsx:18
 DSK1-2,Box,Settings,Setup,DSK1,Data,always,desktop.tsx:27
@@ -2042,6 +2059,7 @@ TOP1-1,Form or pop-up,Every screen,Top bar,TOP1,Search results (Ctrl K),,shell/S
 TOP1-2,Form or pop-up,Every screen,Top bar,TOP1,Keyboard Shortcuts (F1),,shell/Shell.tsx
 TOP1-3,Form or pop-up,Every screen,Top bar,TOP1,Alerts (bell),,shell/Shell.tsx
 TOP1-4,Form or pop-up,Every screen,Side panel,TOP1,Select Company (switch company),,shell/Shell.tsx
+TOP1-5,Form or pop-up,Every screen,Top bar,TOP1,Ask Numera panel (Alt Q),,shell/Shell.tsx
 MHM1,Screen,Phone app (#/m),Phone app,MHM1,Home tab,,mobile.tsx
 MAP1,Screen,Phone app (#/m),Phone app,MAP1,Approve tab,,mobile.tsx
 MAD1,Screen,Phone app (#/m),Phone app,MAD1,Add tab,,mobile.tsx

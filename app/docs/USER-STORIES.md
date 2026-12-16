@@ -4,7 +4,7 @@ One story per feature, with how we will know it is done, filed under the same nu
 
 Status: **Done** = built and signed off by a CA · **Built** = spec, tables, API, screen and passing tests all proven by the app, waiting for CA review · **In progress (n%)** = some steps proven (what is missing is named) · **Not started**. Status is worked out from the code each time these documents are made, never typed by hand (the same rules as the Build Progress screen BP01).
 
-Last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15). 349 of 418 stories built.
+Last made: 16-Dec-2026, from `main` at beb1183 (2026-12-15). 356 of 426 stories built.
 
 ## Story tree
 
@@ -25,7 +25,8 @@ Last made: 15-Dec-2026, from `main` at 4b657c52 (2026-12-15). 349 of 418 stories
 - [15 ESG](#s-15): 15.1 ESG and BRSR US-ESG-01 to 10 · 15.2 Print formats US-PRN-01 to 15
 - [16 Production](#s-16): 16.1 Manufacturing US-MFG-01 to 08 · 16.2 Plant maintenance US-PM-01 to 03 · 16.3 Shop floor US-SFC-01 to 02 · 16.4 Product lifecycle US-PLM-01 to 08
 - [17 HRMS](#s-17): 17.1 Payroll and HR US-HR-01 to 15 · 17.2 Staff planning US-STP-01 to 05
-- [18 Across the app](#s-18): 18.1 Platform services US-PLT-01 to 08 · 18.2 Editions US-EDN-01 to 05 · 18.3 AI and smart features US-AI-01 to 23
+- [18 Ask Numera](#s-18): 18.1 Ask Numera US-ASK-01 to 07
+- [19 Across the app](#s-19): 19.1 Platform services US-PLT-01 to 08 · 19.2 Editions US-EDN-01 to 05 · 19.3 AI and smart features US-AI-01 to 01
 
 <a id="s-1"></a>
 
@@ -4949,9 +4950,85 @@ Done when:
 
 <a id="s-18"></a>
 
-# 18 Across the app
+# 18 Ask Numera
 
-## 18.1 Platform services
+## 18.1 Ask Numera
+
+<a id="s-ask-01"></a>
+
+### US-ASK-01 · Ask Numera on every screen — Built
+
+As the user, I want ask Numera on every screen: assistant panel on every screen (Alt Q) and full page with conversations; answers in any Indian language with numbered sources, voucher numbers and screens to open; knows the current screen; helpful / not helpful; read-only (AI prepares, a person approves); free search-only mode without any AI service.
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-ask-02"></a>
+
+### US-ASK-02 · Search index (RAG) over help, screens and company knowledge — Built
+
+As the user, I want search index (RAG) over help, screens and company knowledge: feature guides and screens (shared), Document Vault PDF/Word/Excel text, helpdesk articles and Teach Numera notes cut into passages; PostgreSQL full-text search, company and help ranked apart and merged; index status, test search, refresh.
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-ask-03"></a>
+
+### US-ASK-03 · Search by meaning (embeddings, pgvector) — Built
+
+As the user, I want search by meaning (embeddings, pgvector): vectors from the chosen embedding service (Ollama, Gemini, OpenAI, Voyage), one per passage per model, made in the background; fused with word search; pgvector when installed, else compared in the app.
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-ask-04"></a>
+
+### US-ASK-04 · Teach Numera notes — Built
+
+As the user, I want teach Numera notes: owner and accountants write notes (credit terms, rules, who approves) for everyone or managers only; answers cite them.
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-ask-05"></a>
+
+### US-ASK-05 · Agent with tools on any AI model — In progress (70%)
+
+As the user, I want agent with tools on any AI model: passages up front plus tools: search knowledge, open screen, what is due, and read-only books tools; Claude or any OpenAI-compatible model (Ollama, Gemini, Groq, OpenRouter, OpenAI); models without tools still answer from passages.
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-ask-06"></a>
+
+### US-ASK-06 · Who sees what in Ask Numera — In progress (70%)
+
+As the user, I want who sees what in Ask Numera: passages checked per person: modules switched off, Document Vault access (confidential files, profiles), Helpdesk access, managers-only notes; vault can be kept out (ask.documents).
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-ask-07"></a>
+
+### US-ASK-07 · Ask Numera use and feedback — In progress (70%)
+
+As the user, I want ask Numera use and feedback: questions by how answered and model, tokens, time, helpful marks, Claude use against the monthly limit; not-helpful and nothing-found questions for managers.
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-19"></a>
+
+# 19 Across the app
+
+## 19.1 Platform services
 
 <a id="s-plt-01"></a>
 
@@ -5393,7 +5470,7 @@ Done when:
 
 <a id="s-con-03"></a>
 
-### US-CON-03 · Module activation per company — In progress (75%)
+### US-CON-03 · Module activation per company — Built
 
 As the owner, I want module activation per company: 35 modules (Accounting Core always on) switched on or off per company in a keyboard grid with sets (Accounting only, Accounting + HRMS, Trading, Manufacturing, Services, HRMS only, Everything); needs and needed-by applied; a switched-off module disappears from menus, Ctrl K, side panel, phone app, and its API answers 403; data kept.
 
@@ -5447,7 +5524,7 @@ Done when:
 
 <a id="s-con-07"></a>
 
-### US-CON-07 · Account gate on every request — In progress (75%)
+### US-CON-07 · Account gate on every request — Built
 
 As the owner, I want account gate on every request: every signed-in request checks the account: on hold, closed or ended demo cannot sign in or call the API; ended trial is read-only; switched-off modules' own APIs answer 403; /api/auth/me returns modules off, menu groups off, plan and days left.
 
@@ -5468,7 +5545,7 @@ Done when:
 - Every Console change is logged: when, which staff sign-in, what (customer created, put on hold, plan set, trial extended, modules switched with on and off lists, demo reset ...), customer and company, details.
 - Filter by kind; each customer page shows its own history. The log is not part of company backups.
 
-## 18.2 Editions
+## 19.2 Editions
 
 <a id="s-edn-01"></a>
 
@@ -5544,7 +5621,7 @@ Done when:
 - The online app keeps the last 10 copies per key and lists them (size, time, computer). Revoking a key stops further uploads and downloads.
 - A new computer can restore the latest copy with the address and key: it is put back as a new company in that computer's account, with the books unchanged.
 
-## 18.3 AI and smart features
+## 19.3 AI and smart features
 
 <a id="s-ai-01"></a>
 
@@ -5860,6 +5937,16 @@ Done when:
 ### US-AI-23 · Peer benchmarks — Built
 
 As the owner, I want peer benchmarks: compare margins, stock days, collection days with similar businesses (anonymised, with consent).
+
+Done when:
+
+- Acceptance points to be written in the spec.
+
+<a id="s-aik-01"></a>
+
+### US-AIK-01 · AI Services: connect AI APIs, one per job — Built
+
+As the owner, I want aI Services: connect AI APIs, one per job: claude, OpenAI-compatible (Ollama, Gemini, Groq, OpenRouter, OpenAI) and Voyage from presets; key sealed, last 4 shown; Test button; per job (answers, embeddings, AI helpers) Automatic free-first, a service, or off; .env services as fallback.
 
 Done when:
 

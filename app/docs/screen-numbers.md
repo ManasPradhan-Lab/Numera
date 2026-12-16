@@ -10,7 +10,7 @@ Every screen, tab and box in the web app has a number to quote when testing or r
 
 This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themselves; numbers never change once given.
 
-505 screens, 183 tabs, 1389 boxes, forms and pop-ups.
+510 screens, 183 tabs, 1402 boxes, forms and pop-ups.
 
 
 ## Home
@@ -1712,6 +1712,23 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `TPL1` | Screen | **Travel Policy** (Claims) | menu or Ctrl K |  |
 | `TPL1-1` | Form or pop-up | Allowances and Limits by Grade | when opened | travel.tsx:49 |
 
+## Ask Numera
+
+| No. | Kind | Name | Shows | Source |
+|---|---|---|---|---|
+| `ANA1` | Screen | **Ask Numera** (Assistant) | menu or Ctrl K |  |
+| `ANA1-1` | Box | Conversations | always | asknumera.tsx:92 |
+| `ANA1-2` | Box | Ask | always | asknumera.tsx:97 |
+| `ANK1` | Screen | **Knowledge and Sources** (Assistant) | menu or Ctrl K |  |
+| `ANK1-1` | Box | Try a Search | always | asknumera.tsx:115 |
+| `ANK1-2` | Box | Your Sources | always | asknumera.tsx:120 |
+| `ANN1` | Screen | **Teach Numera** (Assistant) | menu or Ctrl K |  |
+| `ANN1-1` | Box | Notes | always | asknumera.tsx:137 |
+| `ANN1-2` | Form or pop-up | Edit Note / New Note | when opened | asknumera.tsx:140 |
+| `ANU1` | Screen | **Use and Feedback** (Assistant) | menu or Ctrl K |  |
+| `ANU1-1` | Box | This Month | always | asknumera.tsx:154 |
+| `ANU1-2` | Box | Not Answered Well | always | asknumera.tsx:158 |
+
 ## Reports
 
 | No. | Kind | Name | Shows | Source |
@@ -1831,6 +1848,11 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `AIS1-6` | Box | Status | always | ai.tsx:186 |
 | `AIS1-7` | Box | Settings | always | ai.tsx:190 |
 | `AIS1-8` | Box | Use this month | always | ai.tsx:196 |
+| `AIK1` | Screen | **AI Services** (Setup) | menu or Ctrl K |  |
+| `AIK1-1` | Box | Who Does Each Job | always | aiservices.tsx:26 |
+| `AIK1-2` | Box | Services | always | aiservices.tsx:32 |
+| `AIK1-3` | Form or pop-up | Change Service / Add a Service | when opened | aiservices.tsx:42 |
+| `AIK1-4` | Box | How to Keep It Free | only sometimes | aiservices.tsx:56 |
 | `DSK1` | Screen | **This Computer** (Setup) | menu or Ctrl K |  |
 | `DSK1-1` | Box | Desktop app | always | desktop.tsx:18 |
 | `DSK1-2` | Box | Data | always | desktop.tsx:27 |
@@ -2170,6 +2192,7 @@ This list is made by `npx tsx scripts/screen-numbers.ts` from the screens themse
 | `TOP1-2` | Form or pop-up | Keyboard Shortcuts (F1) |  | shell/Shell.tsx |
 | `TOP1-3` | Form or pop-up | Alerts (bell) |  | shell/Shell.tsx |
 | `TOP1-4` | Form or pop-up | Select Company (switch company) |  | shell/Shell.tsx |
+| `TOP1-5` | Form or pop-up | Ask Numera panel (Alt Q) |  | shell/Shell.tsx |
 
 ## Phone app (#/m)
 

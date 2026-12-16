@@ -17,6 +17,8 @@ REV=$(git rev-parse --short HEAD 2>/dev/null || echo "?")
 tar czf - --exclude=node_modules --exclude=web/dist --exclude=pages/dist --exclude=progress/out --exclude=desktop \
   --exclude='.env' --exclude='config.env*' --exclude='*.log' --exclude='*.dump' --exclude=scratch . \
   | $SSH "rm -rf /opt/numera/src.new && mkdir -p /opt/numera/src.new && tar xzf - -C /opt/numera/src.new && rm -rf /opt/numera/src.old && { [ -d /opt/numera/src ] && mv /opt/numera/src /opt/numera/src.old || true; } && mv /opt/numera/src.new /opt/numera/src"
+# PostgreSQL 17 with pgvector for Ask Numera (same data folder format as postgres:17; done once, harmless after)
+$SSH "cd /opt/numera && sed -i -E 's#^( +image: )postgres:17\$#\\1pgvector/pgvector:pg17#' compose.yaml"
 $SSH "cd /opt/numera && sudo docker compose up -d --build --remove-orphans && sudo docker image prune -f >/dev/null"
 echo "Waiting for Numera to answer..."
 for i in $(seq 1 40); do
