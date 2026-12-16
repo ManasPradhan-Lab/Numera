@@ -14,7 +14,7 @@ SSH="ssh -i $KEY -o StrictHostKeyChecking=accept-new ubuntu@$IP"
   echo "NODE_ENV=production"; echo "TZ=Asia/Kolkata"; echo "PORT=4310"; echo "HOST=0.0.0.0"
 } | $SSH "umask 077; cat > /opt/numera/numera.env"
 REV=$(git rev-parse --short HEAD 2>/dev/null || echo "?")
-tar czf - --exclude=node_modules --exclude=web/dist --exclude=pages/dist --exclude=progress/out --exclude=desktop \
+COPYFILE_DISABLE=1 tar czf - --exclude="._*" --exclude=.DS_Store --exclude=node_modules --exclude=web/dist --exclude=pages/dist --exclude=progress/out --exclude=desktop \
   --exclude='.env' --exclude='config.env*' --exclude='*.log' --exclude='*.dump' --exclude=scratch . \
   | $SSH "rm -rf /opt/numera/src.new && mkdir -p /opt/numera/src.new && tar xzf - -C /opt/numera/src.new && rm -rf /opt/numera/src.old && { [ -d /opt/numera/src ] && mv /opt/numera/src /opt/numera/src.old || true; } && mv /opt/numera/src.new /opt/numera/src"
 # PostgreSQL 17 with pgvector for Ask Numera (same data folder format as postgres:17; done once, harmless after)
